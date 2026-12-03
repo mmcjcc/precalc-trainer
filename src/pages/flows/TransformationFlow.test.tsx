@@ -165,3 +165,79 @@ describe('TransformationFlow', () => {
     expect(screen.getByRole('heading', { name: /Problem finished/ })).toBeTruthy()
   }, 30_000)
 })
+
+describe('TransformationFlow: the worksheet templates', () => {
+  function find(templateId: string, ok: (a: Extract<ReturnType<typeof generateProblem>['answer'], { type: 'transformations' }>) => boolean) {
+    for (let seed = 1; seed <= 300; seed++) {
+      const p = generateProblem('transformations', templateId, seed)
+      if (p.answer.type === 'transformations' && ok(p.answer)) return { seed, answer: p.answer }
+    }
+    throw new Error(`no ${templateId} seed`)
+  }
+
+  it('shows g as its formula, names a sideways shift told as up or down, then takes the fix', () => {
+    const ex = find('tr.formula', (a) => a.trap === 'f-shift' && a.h !== '0')
+    const amount = ex.answer.h.replace('-', '')
+    const right = ex.answer.h.startsWith('-') ? 'left' : 'right'
+    const view = renderAt(problemPath('transformations', 'tr.formula', ex.seed))
+    expect(screen.getByRole('heading', { name: 'Describe g from its formula' })).toBeTruthy()
+    // The formula of g is on screen, and g in f-notation is not: reading it off the formula is the question.
+    const annotations = [...view.container.querySelectorAll('annotation')].map((n) => n.textContent ?? '')
+    expect(annotations.some((t) => t.startsWith('g(x) = ') && !t.includes('f'))).toBe(true)
+    expect(annotations.some((t) => t.includes('f(') && !t.startsWith('f(x) = '))).toBe(false)
+    expect(screen.getByText(/^f is the .* function\. List every transformation that takes the graph of f to the graph of g\.$/)).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add a shift' }))
+    fireEvent.change(screen.getByLabelText('Direction for step 1'), { target: { value: 'down' } })
+    fireEvent.change(screen.getByLabelText('Amount for step 1'), { target: { value: amount } })
+    fireEvent.click(screen.getByRole('button', { name: 'Check' }))
+    const alert = screen.getByRole('alert')
+    expect(alert.textContent).toContain('Inside moves sideways, outside moves up and down')
+    expect(alert.textContent).toContain(`so g shifts ${right} ${amount}, not down ${amount}`)
+    expect(finals().some((e) => e.t === 'final_answer' && e.pattern === 'tr_shift_wrong_axis' && e.correct === false)).toBe(true)
+
+    fireEvent.change(screen.getByLabelText('Direction for step 1'), { target: { value: right } })
+    fireEvent.click(screen.getByRole('button', { name: 'Check' }))
+    expect(screen.getByRole('heading', { name: /Problem finished/ })).toBeTruthy()
+    // The worked answer starts from g in f-notation.
+    expect(view.container.textContent).toContain('In f-notation, g(x) = ')
+  }, 30_000)
+
+  it('takes a list that draws the same graph', () => {
+    // |bx| is |b|·|x|: the horizontal factor told as a vertical one.
+    const ex = find('tr.formula', (a) => a.trap === 'f-inside' && a.parent === 'abs')
+    const [n, d] = ex.answer.b.split('/')
+    const big = !d
+    renderAt(problemPath('transformations', 'tr.formula', ex.seed))
+    fireEvent.click(screen.getByRole('button', { name: 'Add a stretch or compress' }))
+    fireEvent.change(screen.getByLabelText('Word for step 1'), { target: { value: big ? 'stretch' : 'compress' } })
+    fireEvent.change(screen.getByLabelText('Scale axis for step 1'), { target: { value: 'vertical' } })
+    fireEvent.change(screen.getByLabelText('Factor for step 1'), { target: { value: big ? n! : `${n}/${d}` } })
+    fireEvent.click(screen.getByRole('button', { name: 'Check' }))
+    // Right on the first try, so the heading is the "complete" one.
+    expect(screen.getByRole('heading', { name: /Problem complete/ })).toBeTruthy()
+    expect(screen.getByText(/That draws the same graph as the formula read as written/)).toBeTruthy()
+    expect(finals().every((e) => e.t !== 'final_answer' || e.correct === true)).toBe(true)
+  }, 30_000)
+
+  it('names a horizontal factor written in front, then takes the formula', () => {
+    let example: { seed: number; wrong: string; right: string } | null = null
+    for (let seed = 1; seed <= 300 && !example; seed++) {
+      const p = generateProblem('transformations', 'tr.steps', seed)
+      if (p.answer.type !== 'transformations' || p.answer.trap !== 'f-inside') continue
+      const spec = makeTransform(p.answer.parent, { a: p.answer.a, b: p.answer.b, h: p.answer.h, k: p.answer.k })
+      const hit = equationMistakes(spec)?.find((m) => m.kind === 'h_factor_outside')
+      if (hit) example = { seed, wrong: hit.text, right: p.answer.formula }
+    }
+    if (!example) throw new Error('no tr.steps seed')
+    renderAt(problemPath('transformations', 'tr.steps', example.seed))
+    expect(screen.getByRole('heading', { name: 'Write g from several steps' })).toBeTruthy()
+    fireEvent.change(screen.getByLabelText('Formula for g(x)'), { target: { value: example.wrong } })
+    fireEvent.click(screen.getByRole('button', { name: 'Check' }))
+    expect(screen.getByRole('alert').textContent).toContain('A horizontal factor goes inside, on x')
+    expect(finals().some((e) => e.t === 'final_answer' && e.pattern === 'tr_h_factor_outside')).toBe(true)
+    fireEvent.change(screen.getByLabelText('Formula for g(x)'), { target: { value: example.right } })
+    fireEvent.click(screen.getByRole('button', { name: 'Check' }))
+    expect(screen.getByRole('heading', { name: /Problem finished/ })).toBeTruthy()
+  }, 30_000)
+})

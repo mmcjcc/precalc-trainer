@@ -39,6 +39,8 @@ export interface TransformBuild {
   nudge: string
   ruleCard: string
   ruleCards: string[]
+  /** A describe question that shows g as its explicit formula, not in f-notation. */
+  shown?: 'formula'
 }
 
 function imageOf(spec: TransformSpec, point: ExactPoint, form: StatementForm): { text: string; message: string } {
@@ -53,7 +55,8 @@ export function buildTransform(d: TransformBuild): ProblemInstance {
   const described = describeTransform(spec, { form })
   const sentences = described.map((s) => s.sentence)
   const formula = explicitFormula(spec)
-  const notation = d.question === 'equation' ? '' : fNotation(spec, form)
+  const asFormula = d.question === 'describe' && d.shown === 'formula'
+  const notation = d.question === 'equation' || asFormula ? '' : fNotation(spec, form)
   const parent = spec.parent
   const words = PARENTS[parent].words
   const fText = parentFormula(parent)
@@ -69,9 +72,13 @@ export function buildTransform(d: TransformBuild): ProblemInstance {
     reveal = [mapped.message, ...stepLines]
   }
   if (d.question === 'equation') reveal = [`g(x) = ${show(formula)}.`, ...stepLines]
+  // Her steps are read off the formula; the f-notation is the bridge between the two, so the reveal starts with it.
+  if (asFormula) reveal = [`In f-notation, g(x) = ${show(fNotation(spec, form))}.`, ...stepLines]
 
   const statement =
-    d.question === 'describe'
+    asFormula
+      ? `Let f(x) = ${fText}. g(x) = ${formula}. Describe the transformations that take the graph of f to the graph of g.`
+      : d.question === 'describe'
       ? `Let f(x) = ${fText}. g(x) = ${notation}.`
       : d.question === 'point'
         ? `${sourcePoint} is on the graph of f, where f(x) = ${fText}. g(x) = ${notation}. What point is on the graph of g?`
@@ -107,6 +114,7 @@ export function buildTransform(d: TransformBuild): ProblemInstance {
       form,
       notation,
       formula,
+      ...(asFormula ? { shown: 'formula' as const } : {}),
       sentences,
       sourcePoint,
       imagePoint,

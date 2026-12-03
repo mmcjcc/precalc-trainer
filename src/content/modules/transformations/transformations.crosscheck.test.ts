@@ -69,7 +69,7 @@ function samplesFor(g: (x: number) => number): number[] {
   return out
 }
 
-describe.each(['tr.describe', 'tr.point', 'tr.equation'])('%s over 300 seeds', (templateId) => {
+describe.each(['tr.describe', 'tr.formula', 'tr.point', 'tr.equation', 'tr.steps'])('%s over 300 seeds', (templateId) => {
   it('the formula is a*f(b(x - h)) + k, and the f-notation on screen is the same function', SWEEP, () => {
     for (const seed of SEEDS) {
       const { ans, f, g, label } = transformation(templateId, seed)

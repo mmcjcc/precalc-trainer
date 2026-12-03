@@ -119,6 +119,8 @@ export interface DescribedStep {
  *  - correct: she has this step.
  *  - wrong:   her step for this slot has the wrong number or axis (`mistake` names it when a pattern fits).
  *  - missing: g has this step and she has nothing for it (`mistake`: missing_reflection / missing_step).
+ *  - wrong also covers a shift listed on the other axis: the number inside f read as up or down, or the number
+ *    after f read as left or right (`mistake`: shift_wrong_axis).
  *  - extra:   a step of hers that g does not have (`mistake`: extra_step).
  */
 export interface StepCheck {
@@ -159,6 +161,7 @@ export type TransformMistakeKind =
   // Description only
   | 'missing_step'
   | 'extra_step'
+  | 'shift_wrong_axis'
   // Mapping a point only
   | 'h_order'
   | 'v_order'
@@ -166,6 +169,7 @@ export type TransformMistakeKind =
   // Writing the equation only
   | 'v_factor_inside'
   | 'v_shift_inside'
+  | 'h_factor_outside'
   // Piecewise evaluation
   | 'piecewise_boundary'
   | 'piecewise_wrong_piece'
@@ -187,11 +191,13 @@ export const TRANSFORM_MISTAKE_KINDS: readonly TransformMistakeKind[] = [
   'missing_reflection',
   'missing_step',
   'extra_step',
+  'shift_wrong_axis',
   'h_order',
   'v_order',
   'factors_swapped',
   'v_factor_inside',
   'v_shift_inside',
+  'h_factor_outside',
   'piecewise_boundary',
   'piecewise_wrong_piece',
   'piecewise_value_where_undefined',

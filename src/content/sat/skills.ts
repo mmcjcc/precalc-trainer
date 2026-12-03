@@ -148,7 +148,7 @@ export const SAT_SKILLS: readonly SatSkillDef[] = [
       { moduleId: 'graphFeatures', templateIds: ['gf.features'] },
       { moduleId: 'composition', templateIds: ['comp.value'] },
       { moduleId: 'functionOps', templateIds: ['ops.table', 'ops.graph', 'ops.formula'] },
-      { moduleId: 'transformations', templateIds: ['tr.describe', 'tr.point', 'tr.equation'] },
+      { moduleId: 'transformations', templateIds: ['tr.describe', 'tr.formula', 'tr.point', 'tr.equation', 'tr.steps'] },
       { moduleId: 'quadratics', templateIds: ['cs.vertex'] },
       { moduleId: 'optimization', templateIds: ['opt.wall', 'opt.pens', 'opt.numbers', 'opt.revenue'] },
     ],

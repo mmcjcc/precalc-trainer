@@ -83,8 +83,11 @@ describe('Graph it is offered only for what the problem shows her', () => {
               expect(rows).toHaveLength(1)
               expect(sameFunction(rows[0]!.text, a.formula)).toBe(a.parentFormula === a.formula)
             } else {
-              expect(rows[1]!.text).toBe(`g(x) = ${a.notation}`)
-              expect(inst.statementText).toContain(a.notation)
+              // g as the problem writes it: in f-notation, or (the worksheet template) as its formula.
+              const shown = a.shown === 'formula' ? a.formula : a.notation
+              expect(shown.length).toBeGreaterThan(0)
+              expect(rows[1]!.text).toBe(`g(x) = ${shown}`)
+              expect(inst.statementText).toContain(shown)
             }
           } else if (a.type === 'expLogGraphs') {
             expect(bodyOf(rows[0]!.text)).toBe(a.f)

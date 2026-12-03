@@ -80,9 +80,11 @@ export function graphItFromStatement(instance: ProblemInstance): GraphItRequest 
     case 'transformations': {
       const window = windowOf(instance.graph)
       const f = { text: `f(x) = ${a.parentFormula}` }
-      // Writing g is the question: f alone. Otherwise g is given, as the problem writes it, in terms of f.
-      if (a.question === 'equation' || !a.notation) return { rows: [f], ...(window ? { window } : {}), label: f.text }
-      const g = { text: `g(x) = ${a.notation}` }
+      // Writing g is the question: f alone. Otherwise g is given, as the problem writes it: in terms of f, or (a
+      // worksheet problem) as its own formula.
+      const shown = a.question === 'describe' && a.shown === 'formula' ? a.formula : a.notation
+      if (a.question === 'equation' || !shown) return { rows: [f], ...(window ? { window } : {}), label: f.text }
+      const g = { text: `g(x) = ${shown}` }
       return { rows: [f, g], ...(window ? { window } : {}), label: `${f.text} and ${g.text}` }
     }
     case 'sinusoids':

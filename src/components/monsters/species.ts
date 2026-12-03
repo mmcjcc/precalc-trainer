@@ -525,6 +525,8 @@ export const SPECIES: readonly Species[] = [
       'trig_b_as_period',
       'trig_vertical_shift_sign',
       'trig_model_start_point',
+      'tr_shift_wrong_axis',
+      'tr_h_factor_outside',
     ],
   },
   {

@@ -18,7 +18,7 @@
  */
 import type { Rational } from '@/shared/types'
 import { rat, ratAbs, ratCompare, ratDiv, ratNeg } from '@/notation/rational'
-import { hasUnfactoredForm, insideText, PARENTS, parentFormula, specProblem, unfactoredConstant } from './spec'
+import { hasUnfactoredForm, insideText, PARENTS, parentFormula, sameGraph, specProblem, unfactoredConstant } from './spec'
 import { isMinusOne, isOne, pretty, rp, shiftWords, toRational, xMinus } from './text'
 import type {
   DescribedStep,
@@ -251,7 +251,9 @@ function missingMessage(ctx: Ctx, t: Target, both: boolean): { kind: TransformMi
         : ''
     return { kind: 'missing_reflection', message: body + note }
   }
-  return { kind: 'missing_step', message: `Missing: ${t.described.sentence}. ${cap(t.described.reason)}.` }
+  // A reason that starts with x or f keeps its small letter: "X is multiplied by 2" would be another name.
+  const reason = /^[xf]\b/.test(t.described.reason) ? t.described.reason : cap(t.described.reason)
+  return { kind: 'missing_step', message: `Missing: ${t.described.sentence}. ${reason}.` }
 }
 
 function extraMessage(ctx: Ctx, s: Norm, target: Target | undefined): string {
@@ -351,15 +353,68 @@ function valueMessage(ctx: Ctx, t: Target, s: Norm): { kind?: TransformMistakeKi
 // Grading
 // ---------------------------------------------------------------------------
 
+/** The shift she put on the other axis: the number inside f read as up or down, or the number after f read as left or right. */
+function shiftAxisMessage(ctx: Ctx, t: Target, s: Norm): string {
+  const { spec, form } = ctx
+  const want = t.value!
+  const v = s.value!
+  if (t.slot === 'h_shift') {
+    const factored = pretty(insideText(spec, 'factored'))
+    const inside = form === 'unfactored' && hasUnfactoredForm(spec) ? `${pretty(insideText(spec, 'unfactored'))} = ${factored}` : factored
+    const sign = want.n > 0 ? `− ${rp(want)}` : `+ ${rp(ratAbs(want))}`
+    return `The ${sign} is inside f, joined to x: ${inside}. A number added to or subtracted from x moves the graph sideways, so g shifts ${shiftWords(want, 'h')}, not ${shiftWords(v, 'v')}. A shift up or down comes from a number added or subtracted after f.`
+  }
+  const sign = want.n > 0 ? `+ ${rp(want)}` : `− ${rp(ratAbs(want))}`
+  return `The ${sign} comes after f, outside it. A number added or subtracted after f changes the outputs, so g shifts ${shiftWords(want, 'v')}, not ${shiftWords(v, 'h')}. A shift left or right comes from a number added to or subtracted from x inside f.`
+}
+
+/**
+ * The transformation her steps describe, each slot used at most once (null when a slot repeats). Read in the
+ * standard order, like g's own steps.
+ */
+function specFromSteps(parent: TransformSpec['parent'], hers: readonly Norm[]): TransformSpec | null {
+  const seen = new Set<StepSlot>()
+  let a = rat(1)
+  let b = rat(1)
+  let h = rat(0)
+  let k = rat(0)
+  let aNeg = false
+  let bNeg = false
+  for (const s of hers) {
+    if (seen.has(s.slot)) return null
+    seen.add(s.slot)
+    if (s.slot === 'reflect_x') aNeg = true
+    else if (s.slot === 'reflect_y') bNeg = true
+    else if (s.slot === 'h_scale') b = ratDiv(rat(1), s.value!)
+    else if (s.slot === 'v_scale') a = s.value!
+    else if (s.slot === 'h_shift') h = s.value!
+    else k = s.value!
+  }
+  return { parent, a: aNeg ? ratNeg(a) : a, b: bNeg ? ratNeg(b) : b, h, k }
+}
+
+function drawsSameGraph(s1: TransformSpec, s2: TransformSpec): boolean {
+  try {
+    return sameGraph(s1, s2)
+  } catch {
+    return false
+  }
+}
+
 /**
  * Grade her list of steps as a set (see the file comment). Every step of g gets one check (correct, wrong,
  * missing) and every step of hers that g does not have gets an 'extra' check; each non-correct check names
  * its mistake when one fits. `form` says how the problem wrote the inside of f (the unfactored-shift trap).
+ *
+ * `sameGraph` is for a problem that shows g as a formula with the parent written out and asks how the GRAPH
+ * of f becomes the graph of g. There |2x| and 2|x| are one graph, and so are −x^3 and (−x)^3, so a list that
+ * draws g's graph is correct even when it is not the reading of the formula as written. Without it (the
+ * f-notation problems) the formula is what is being read.
  */
 export function gradeDescription(
   spec: TransformSpec,
   chosen: readonly StepInput[],
-  options: { form?: StatementForm } = {},
+  options: { form?: StatementForm; sameGraph?: boolean } = {},
 ): DescriptionGrade {
   const problem = specProblem(spec)
   if (problem) return { verdict: 'unsupported', message: `This transformation is not valid: ${problem}.` }
@@ -386,12 +441,37 @@ export function gradeDescription(
   if (swap) swap.chosen.used = true
   const bothReflections = !!tX && !!tY
 
+  // A shift of the right size on the other axis is one mistake too: g's shift has no step of hers on its own
+  // axis, and she has a shift of that size on the other axis that is not g's shift there.
+  let shiftSwap: { expected: Target; chosen: Norm } | null = null
+  const tH = bySlot('h_shift')
+  const tV = bySlot('v_shift')
+  const sameSize = (s: Norm, t: Target) => ratCompare(ratAbs(s.value!), ratAbs(t.value!)) === 0
+  if (tH && !mineIn('h_shift').length) {
+    const cand = mineIn('v_shift').find((s) => !(tV && same(s.value, tV.value)) && sameSize(s, tH))
+    if (cand) shiftSwap = { expected: tH, chosen: cand }
+  }
+  if (!shiftSwap && tV && !mineIn('v_shift').length) {
+    const cand = mineIn('h_shift').find((s) => !(tH && same(s.value, tH.value)) && sameSize(s, tV))
+    if (cand) shiftSwap = { expected: tV, chosen: cand }
+  }
+  if (shiftSwap) shiftSwap.chosen.used = true
+
   const checks: StepCheck[] = []
   let optionalOmitted: Target | null = null
   for (const slot of SLOT_ORDER) {
     const t = bySlot(slot)
     if (t) {
-      if (swap && swap.expected === t) {
+      if (shiftSwap && shiftSwap.expected === t) {
+        checks.push({
+          slot,
+          status: 'wrong',
+          expected: t.described,
+          chosen: shiftSwap.chosen.step,
+          mistake: 'shift_wrong_axis',
+          message: shiftAxisMessage(ctx, t, shiftSwap.chosen),
+        })
+      } else if (swap && swap.expected === t) {
         checks.push({
           slot,
           status: 'wrong',
@@ -435,6 +515,18 @@ export function gradeDescription(
       : ''
     const body = list.length ? `${joinList(list)}.` : 'g is f itself: no transformations.'
     return { verdict: 'correct', message: `Correct: ${body}${note}`, checks }
+  }
+  if (options.sameGraph && hers.length > 0) {
+    const alt = specFromSteps(spec.parent, hers)
+    if (alt && drawsSameGraph(spec, alt)) {
+      const mine = SLOT_ORDER.flatMap((slot) => hers.filter((s) => s.slot === slot))
+      const reading = T.filter((t) => !t.optional).map((t) => t.described.sentence)
+      return {
+        verdict: 'correct',
+        message: `Correct: ${joinList(mine.map((s) => stepSentence(s.step)))}. That draws the same graph as the formula read as written: ${joinList(reading)}.`,
+        checks: mine.map((s) => ({ slot: s.slot, status: 'correct', chosen: s.step, message: `${cap(stepSentence(s.step))}.` })),
+      }
+    }
   }
   const named = bad.find((c) => c.mistake)
   if (named) return { verdict: 'mistake', mistake: named.mistake!, witness: named.message, checks }
