@@ -45,9 +45,11 @@ const CARD_FOR: Partial<Record<ErrorPatternId, string>> = {
   tr_v_shift_inside: TR_RULE_IDS.shift,
   tr_missing_step: TR_RULE_IDS.shift,
   tr_extra_step: TR_RULE_IDS.shift,
+  tr_shift_wrong_axis: TR_RULE_IDS.shift,
   tr_h_factor_inverted: TR_RULE_IDS.hScale,
   tr_v_factor_inverted: TR_RULE_IDS.vScale,
   tr_v_factor_inside: TR_RULE_IDS.vScale,
+  tr_h_factor_outside: TR_RULE_IDS.hScale,
   tr_reflection_wrong_axis: TR_RULE_IDS.reflect,
   tr_missing_reflection: TR_RULE_IDS.reflect,
   tr_unfactored_shift: TR_RULE_IDS.factor,
@@ -220,7 +222,7 @@ function TransformationBody({ instance, attempt, flags, templateTitle, completio
 
   function submitSteps() {
     if (done) return
-    const g = gradeDescription(spec, steps, { form: answer.form })
+    const g = gradeDescription(spec, steps, { form: answer.form, sameGraph: answer.shown === 'formula' })
     setGrade(g)
     if (g.verdict === 'invalid' || g.verdict === 'unsupported') return
     const key = JSON.stringify(steps)
@@ -343,6 +345,7 @@ function Statement({ answer }: { answer: TransformAnswer }) {
     <div className="space-y-2">
       <Katex tex={`f(x) = ${safeLatex(answer.parentFormula)}`} display />
       {answer.question !== 'equation' && answer.notation && <Katex tex={`g(x) = ${fNotationTex(answer.notation)}`} display />}
+      {answer.question === 'describe' && answer.shown === 'formula' && <Katex tex={`g(x) = ${safeLatex(answer.formula)}`} display />}
       {answer.question === 'point' && answer.sourcePoint && (
         <p className="text-sm text-navy">
           {showMinus(answer.sourcePoint)} is on the graph of f. What point is on the graph of g?
@@ -358,7 +361,11 @@ function Statement({ answer }: { answer: TransformAnswer }) {
           </ul>
         </div>
       )}
-      {answer.question === 'describe' && <p className="text-sm text-navy">f is the {answer.parentWords} function. List every transformation from f to g.</p>}
+      {answer.question === 'describe' && (
+        <p className="text-sm text-navy">
+          f is the {answer.parentWords} function. {answer.shown === 'formula' ? 'List every transformation that takes the graph of f to the graph of g.' : 'List every transformation from f to g.'}
+        </p>
+      )}
     </div>
   )
 }

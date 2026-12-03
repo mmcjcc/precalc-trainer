@@ -688,6 +688,12 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
     lesson: 'A transformation that is not in the formula does not happen. If nothing is added after f, there is no vertical shift.',
     example: 'shift right 3 and shift up 2 ✗ → shift right 3',
   },
+  tr_shift_wrong_axis: {
+    id: 'tr_shift_wrong_axis',
+    title: 'Inside moves sideways, outside moves up and down',
+    lesson: 'Where the number sits decides which way the graph moves. A number joined to x inside the function, as in f(x − 3), changes the inputs, so the graph moves left or right. A number added after the function, as in f(x) − 3, changes the outputs, so the graph moves up or down.',
+    example: 'f(x − 3): shift down 3 ✗ → shift right 3',
+  },
   tr_h_order: {
     id: 'tr_h_order',
     title: 'Divide x first, then shift',
@@ -717,6 +723,12 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
     title: 'The vertical shift stays outside',
     lesson: 'k is added after f, so it sits outside the parentheses. Putting it inside changes x, not the height.',
     example: '−2(x − 2)^2 ✗ → −2(x − 3)^2 + 1',
+  },
+  tr_h_factor_outside: {
+    id: 'tr_h_factor_outside',
+    title: 'A horizontal factor goes inside, on x',
+    lesson: 'A horizontal stretch or compression changes the x-values, so its number multiplies x inside the function. Written in front of the function, the same number multiplies the heights, which is a vertical change. Inside, the number on x is 1 over the factor.',
+    example: 'compress horizontally by 1/3: 3·sqrt(x) ✗ → sqrt(3x)',
   },
   pw_piecewise_boundary: {
     id: 'pw_piecewise_boundary',

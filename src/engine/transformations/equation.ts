@@ -245,6 +245,13 @@ function rawCandidates(spec: TransformSpec, form: StatementForm): Raw[] {
   if (!isOne(ratAbs(a))) push('v_factor_inverted', { a: ratDiv(Q(1), a) })
   if (!isOne(a)) push('v_factor_inside', { a: Q(1), b: ratMul(a, b) })
   if (k.n !== 0) push('v_shift_inside', { h: ratSub(h, ratDiv(k, b)), k: Q(0) })
+  // The number of the horizontal stretch or compression written in front of f: the multiplier of x itself, or
+  // the factor the problem states (its reciprocal).
+  if (!isOne(ratAbs(b))) {
+    const plain = b.n < 0 ? Q(-1) : Q(1)
+    push('h_factor_outside', { a: ratMul(a, ratAbs(b)), b: plain })
+    push('h_factor_outside', { a: ratDiv(a, ratAbs(b)), b: plain })
+  }
   return out
 }
 
@@ -313,6 +320,8 @@ function witnessFor(spec: TransformSpec, r: Raw): string {
       return `The ${rp(spec.a)} multiplies the OUTPUT of f, so it goes in front: ${T}. Inside the parentheses it multiplies x instead, a horizontal change: ${at}.`
     case 'v_shift_inside':
       return `The ${signText(spec.k)} is added to the OUTPUT of f, so it goes after f: ${T}. Inside f it moves the graph sideways instead: ${at}.`
+    case 'h_factor_outside':
+      return `A horizontal stretch or compression changes the INPUT of f, so its number goes inside, multiplying x: ${T}. In front of f a number multiplies the outputs instead, a vertical change: ${at}.`
     default:
       return `That formula draws a different graph: ${at}.`
   }

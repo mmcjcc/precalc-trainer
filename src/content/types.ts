@@ -1291,10 +1291,15 @@ export type AnswerSpec =
       h: string
       k: string
       form: TransformForm
-      /** f-notation as shown. Empty when the question gives the steps in words. */
+      /** f-notation as shown. Empty when the question gives the steps in words, or shows g as its formula. */
       notation: string
       /** Explicit formula of g, app syntax. */
       formula: string
+      /**
+       * A describe question that shows g as its explicit formula ("3cbrt(x + 2)") in place of the f-notation.
+       * It asks about the graphs, so a list that draws the same graph is correct (`sameGraph` in the grader).
+       */
+      shown?: 'formula'
       /** describeTransform sentences, standard order. */
       sentences: string[]
       /** Point on f, "(4, -2)", for a point question. */

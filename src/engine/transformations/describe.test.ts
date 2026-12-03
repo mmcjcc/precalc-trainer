@@ -282,3 +282,93 @@ describe('gradeDescription — unreadable steps', () => {
     expect(stepSentence({ kind: 'reflect', axis: 'y' })).toBe('reflect over the y-axis')
   })
 })
+
+describe('gradeDescription: a shift on the other axis', () => {
+  it('names the inside number read as up or down', () => {
+    // sqrt(x − 3): "shifted down 3".
+    const g = gradeDescription(makeTransform('sqrt', { h: 3 }), [shiftV('down', 3)])
+    expect(g).toMatchObject({ verdict: 'mistake', mistake: 'shift_wrong_axis' })
+    expect(g.verdict === 'mistake' && g.witness).toBe(
+      'The − 3 is inside f, joined to x: x − 3. A number added to or subtracted from x moves the graph sideways, so g shifts right 3, not down 3. A shift up or down comes from a number added or subtracted after f.',
+    )
+    // One check for it, not a missing step and an extra one.
+    expect(g.verdict === 'mistake' && g.checks.map((c) => [c.slot, c.status, c.mistake])).toEqual([['h_shift', 'wrong', 'shift_wrong_axis']])
+    // 3·cbrt(x + 2): "compress vertically by 3, shifted up 2" is two mistakes, the shift first.
+    const two = gradeDescription(makeTransform('cbrt', { a: 3, h: -2 }), [scale('vertical', 'compress', 3), shiftV('up', 2)])
+    expect(mistakes(two)).toEqual(['shift_wrong_axis', 'v_factor_inverted'])
+    expect(two.verdict === 'mistake' && two.witness).toContain('The + 2 is inside f, joined to x: x + 2.')
+    expect(two.verdict === 'mistake' && two.witness).toContain('g shifts left 2, not up 2')
+  })
+
+  it('names the outside number read as left or right', () => {
+    const g = gradeDescription(makeTransform('square', { a: 2, k: 3 }), [scale('vertical', 'stretch', 2), shiftH('left', 3)])
+    expect(mistakes(g)).toEqual(['shift_wrong_axis'])
+    expect(g.verdict === 'mistake' && g.witness).toBe(
+      'The + 3 comes after f, outside it. A number added or subtracted after f changes the outputs, so g shifts up 3, not left 3. A shift left or right comes from a number added to or subtracted from x inside f.',
+    )
+  })
+
+  it('keeps her own vertical shift when g has both, and shows the factored inside', () => {
+    // (1/2)(x − 2)^3 − 3 with "down 3, down 2": down 3 is g's own, down 2 is the inside number on the wrong axis.
+    const g = gradeDescription(makeTransform('cube', { a: '1/2', h: 2, k: -3 }), [scale('vertical', 'compress', '1/2'), shiftV('down', 3), shiftV('down', 2)])
+    expect(g.verdict === 'mistake' && g.checks.map((c) => [c.slot, c.status, c.mistake ?? ''])).toEqual([
+      ['h_shift', 'wrong', 'shift_wrong_axis'],
+      ['v_scale', 'correct', ''],
+      ['v_shift', 'correct', ''],
+    ])
+    const unf = gradeDescription(makeTransform('sqrt', { b: 2, h: 3 }), [scale('horizontal', 'compress', '1/2'), shiftV('up', 3)], { form: 'unfactored' })
+    expect(unf.verdict === 'mistake' && unf.witness).toContain('joined to x: 2x − 6 = 2(x − 3).')
+  })
+
+  it('is not named when the sizes differ, or when the only vertical shift is g’s own', () => {
+    expect(mistakes(gradeDescription(makeTransform('sqrt', { h: 3 }), [shiftV('down', 5)]))).toEqual(['missing_step', 'extra_step'])
+    expect(mistakes(gradeDescription(makeTransform('square', { h: 3, k: -3 }), [shiftV('down', 3)]))).toEqual(['missing_step'])
+    // A missing step says x and f in small letters.
+    const g = gradeDescription(makeTransform('sqrt', { a: '1/4', b: 2, h: -4, k: 2 }), [scale('vertical', 'compress', '1/4')])
+    expect(g.verdict === 'mistake' && g.checks.filter((c) => c.status === 'missing').map((c) => c.message)).toEqual([
+      'Missing: compress horizontally by a factor of 1/2. x is multiplied by 2 inside f, so x-values are divided by 2.',
+      'Missing: shift left 4. x + 4 inside f, once 2 is factored out: 2(x + 4).',
+      'Missing: shift up 2. 2 is added after f.',
+    ])
+    const v = gradeDescription(makeTransform('square', { a: 3, h: 1 }), [shiftH('right', 1)])
+    expect(v.verdict === 'mistake' && v.witness).toBe('Missing: stretch vertically by a factor of 3. f is multiplied by 3, so y-values are multiplied by 3.')
+  })
+})
+
+describe('gradeDescription: sameGraph', () => {
+  const same = { sameGraph: true }
+
+  it('takes a list that draws the same graph, and says how the formula reads', () => {
+    // |2x| is 2|x|.
+    const abs = makeTransform('abs', { b: 2 })
+    expect(gradeDescription(abs, [scale('vertical', 'stretch', 2)], same)).toMatchObject({
+      verdict: 'correct',
+      message: 'Correct: stretch vertically by a factor of 2. That draws the same graph as the formula read as written: compress horizontally by a factor of 1/2.',
+    })
+    // −x^3 − 4 is (−x)^3 − 4.
+    expect(gradeDescription(makeTransform('cube', { a: -1, k: -4 }), [reflect('y'), shiftV('down', 4)], same).verdict).toBe('correct')
+    // −|(1/2)(x − 4)| + 2 is −(1/2)|x − 4| + 2.
+    const four = makeTransform('abs', { a: -1, b: '1/2', h: 4, k: 2 })
+    expect(gradeDescription(four, [reflect('x'), scale('vertical', 'compress', '1/2'), shiftH('right', 4), shiftV('up', 2)], same).verdict).toBe('correct')
+    // (2x)^2 is 4x^2.
+    expect(gradeDescription(makeTransform('square', { b: 2 }), [scale('vertical', 'stretch', 4)], same).verdict).toBe('correct')
+    // The reading of the formula is still plainly correct, with its reasons.
+    expect(gradeDescription(abs, [scale('horizontal', 'compress', '1/2')], same)).toMatchObject({ verdict: 'correct', message: 'Correct: compress horizontally by a factor of 1/2.' })
+  })
+
+  it('without it, the formula is what is read', () => {
+    expect(mistakes(gradeDescription(makeTransform('abs', { b: 2 }), [scale('vertical', 'stretch', 2)]))).toEqual(['missing_step', 'extra_step'])
+    expect(mistakes(gradeDescription(makeTransform('cube', { a: -1, k: -4 }), [reflect('y'), shiftV('down', 4)]))).toEqual(['reflection_wrong_axis'])
+  })
+
+  it('still names what draws another graph', () => {
+    // sqrt(2x) is not 2·sqrt(x), and a stretch in place of the compression is a different graph.
+    expect(mistakes(gradeDescription(makeTransform('sqrt', { b: 2 }), [scale('vertical', 'stretch', 2)], same))).toEqual(['missing_step', 'extra_step'])
+    expect(mistakes(gradeDescription(makeTransform('abs', { b: 2 }), [scale('horizontal', 'stretch', '1/2')], same))).toEqual(['h_factor_inverted'])
+    expect(mistakes(gradeDescription(makeTransform('abs', { b: 2 }), [scale('vertical', 'stretch', 3)], same))).toEqual(['missing_step', 'extra_step'])
+    expect(mistakes(gradeDescription(makeTransform('sqrt', { h: 3 }), [shiftV('down', 3)], same))).toEqual(['shift_wrong_axis'])
+    // An empty list, and a slot listed twice, are never the same graph.
+    expect(gradeDescription(makeTransform('abs', { b: 2 }), [], same).verdict).toBe('mistake')
+    expect(gradeDescription(makeTransform('abs', { b: 2 }), [scale('vertical', 'stretch', 2), scale('vertical', 'stretch', 2)], same).verdict).toBe('mistake')
+  })
+})

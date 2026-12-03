@@ -281,6 +281,8 @@ export type ErrorPatternId =
   | 'tr_missing_reflection'
   | 'tr_missing_step'
   | 'tr_extra_step'
+  | 'tr_shift_wrong_axis'
+  | 'tr_h_factor_outside'
   | 'tr_h_order'
   | 'tr_v_order'
   | 'tr_factors_swapped'

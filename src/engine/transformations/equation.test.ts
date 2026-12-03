@@ -88,6 +88,8 @@ describe('gradeEquation — each named mistake', () => {
       ['reflection_wrong_axis', 'sqrt(-2(x - 3)) + 1', ['v_factor_inside']],
       ['h_factor_inverted', '-sqrt((1/2)(x - 3)) + 1', []],
       ['v_shift_inside', '-sqrt(2(x - 5/2))', []],
+      ['h_factor_outside', '-2sqrt(x - 3) + 1', []],
+      ['h_factor_outside', '-(1/2)sqrt(x - 3) + 1', []],
     ])
   })
 
@@ -159,5 +161,24 @@ describe('gradeEquation — unreadable answers and problems', () => {
   it('an invalid spec is unsupported', () => {
     expect(gradeEquation({ ...parabola, a: { n: 0, d: 1 } }, 'x^2').verdict).toBe('unsupported')
     expect(equationMistakes({ ...parabola, b: { n: 0, d: 1 } })).toBeNull()
+  })
+})
+
+describe('gradeEquation: the horizontal factor written in front', () => {
+  it('names the multiplier of x, or the stated factor, put in front of f', () => {
+    // Compress horizontally by a factor of 1/3, shift left 1: sqrt(3(x + 1)).
+    const s = makeTransform('sqrt', { b: 3, h: -1 })
+    expect(gradeEquation(s, 'sqrt(3(x + 1))').verdict).toBe('correct')
+    expect(gradeEquation(s, 'sqrt(3x + 3)').verdict).toBe('correct')
+    const g = gradeEquation(s, '3sqrt(x + 1)')
+    expect(g).toMatchObject({ verdict: 'mistake', mistake: 'h_factor_outside' })
+    expect(g.verdict === 'mistake' && g.witness).toContain('A horizontal stretch or compression changes the INPUT of f, so its number goes inside, multiplying x: sqrt(3(x + 1)).')
+    expect(gradeEquation(s, '(1/3)sqrt(x + 1)')).toMatchObject({ verdict: 'mistake', mistake: 'h_factor_outside' })
+  })
+
+  it('is no mistake where it draws the same graph', () => {
+    // |2x| is 2|x|: the factor in front is a correct formula for the absolute value.
+    expect(gradeEquation(makeTransform('abs', { b: 2, h: 1 }), '2abs(x - 1)').verdict).toBe('correct')
+    expect((equationMistakes(makeTransform('abs', { b: 2, h: 1 })) ?? []).filter((c) => c.kind === 'h_factor_outside')).toEqual([])
   })
 })
