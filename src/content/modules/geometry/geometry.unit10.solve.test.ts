@@ -8,6 +8,7 @@ import { generateProblem } from '@/content'
 import type { GeometryAnswer } from '@/content/types'
 import type { GeoFigureSpec, GeoPoint } from '@/shared/types'
 import { geoSum, readGeoAnswer, sameGeoValue, simplifyRadical, type GeoQty, type GeoValue } from './answer'
+import { PYR_OBLIQUE_K, PYR_OBLIQUE_THETAS } from './unit10Solids'
 
 const SEEDS = Array.from({ length: 300 }, (_, i) => i + 1)
 const HEAVY = 240_000
@@ -293,6 +294,36 @@ function dist(a: GeoPoint, b: GeoPoint): number {
   return Math.hypot(a.x - b.x, a.y - b.y)
 }
 
+function unprojectPyr(p: GeoPoint, center: GeoPoint, thetaDeg: number): { x: number; z: number } {
+  const t = (thetaDeg * Math.PI) / 180
+  const px = p.x - center.x
+  const py = p.y - center.y
+  const z = py / (PYR_OBLIQUE_K * Math.sin(t))
+  const x = px - PYR_OBLIQUE_K * z * Math.cos(t)
+  return { x, z }
+}
+
+function distPointSeg(p: GeoPoint, a: GeoPoint, b: GeoPoint): number {
+  const dx = b.x - a.x
+  const dy = b.y - a.y
+  const l2 = dx * dx + dy * dy || 1
+  const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2))
+  return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy))
+}
+
+function pointInOrOnPoly(p: GeoPoint, poly: GeoPoint[]): boolean {
+  for (let i = 0; i < poly.length; i++) {
+    if (distPointSeg(p, poly[i]!, poly[(i + 1) % poly.length]!) < 1e-4) return true
+  }
+  let inside = false
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i]!
+    const b = poly[j]!
+    if ((a.y > p.y) !== (b.y > p.y) && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) inside = !inside
+  }
+  return inside
+}
+
 function figureAgrees(a: GeometryAnswer, solved: Solved): string | null {
   const fig = a.figure
   const close = (got: number, want: number) => Math.abs(got - want) < 1e-4
@@ -307,13 +338,21 @@ function figureAgrees(a: GeometryAnswer, solved: Solved): string | null {
     }
     return null
   }
-  if (!close(dist(point(fig, 'a'), point(fig, 'o')), solved.height)) return 'pyramid height'
-  if (solved.slant !== null && !close(dist(point(fig, 'a'), point(fig, 'm')), solved.slant)) return 'slant height'
+  const apex = point(fig, 'a')
+  const center = point(fig, 'o')
+  if (!close(apex.x, center.x) || !close(apex.y - center.y, solved.height)) return 'pyramid apex not directly above center at height'
+  if (solved.slant !== null && !close(dist(apex, point(fig, 'm')), solved.slant)) return 'slant height'
   const n = solved.edges.length
-  for (let i = 0; i < n; i++) {
-    const got = dist(point(fig, `b${i}`), point(fig, `b${(i + 1) % n}`))
-    if (!close(got, solved.edges[i]!)) return `pyramid edge b${i}`
-  }
+  const basePts = Array.from({ length: n }, (_, i) => point(fig, `b${i}`))
+  if (pointInOrOnPoly(apex, basePts)) return 'pyramid apex inside base polygon'
+  const matches = PYR_OBLIQUE_THETAS.some((theta) => {
+    const unproj = basePts.map((p) => unprojectPyr(p, center, theta))
+    return unproj.every((p, i) => {
+      const q = unproj[(i + 1) % n]!
+      return close(Math.hypot(q.x - p.x, q.z - p.z), solved.edges[i]!)
+    })
+  })
+  if (!matches) return 'pyramid base edges do not match oblique projection'
   return null
 }
 

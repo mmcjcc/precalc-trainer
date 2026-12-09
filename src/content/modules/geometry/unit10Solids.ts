@@ -40,25 +40,28 @@
  *   or "The lateral area of the pyramid is N U². Find the slant height of the pyramid in U."
  * The cube whose total area is given stays on sv.prism.
  *
- * Figure, oblique, base in the picture plane at its true size (a regular hexagon stays regular, a right angle of the
- * base stays a right angle). Depth is a unit vector D, so a true height is drawn at its true length.
- *   Prism point ids: b0..b(n-1) around the base, counterclockwise; t0..t(n-1) the top, t_i = b_i + h·D.
+ * Figure:
+ *   Prisms are drawn in an oblique projection with the base in the picture plane at true size (a regular hexagon stays
+ *   regular, a right angle of the base stays a right angle) and depth a unit vector D, so a true height is drawn at its
+ *   true length. Point ids: b0..b(n-1) around the base, counterclockwise; t0..t(n-1) the top, t_i = b_i + h·D.
  *   The first stated base length is edge b0–b1. A rectangle's second length is b1–b2. A right triangle's right angle
  *   is at b0, the second leg is the edge b2–b0, and the hypotenuse is not labeled. The height, when it is given, is
- *   labeled on a visible lateral edge. A cube labels one base edge and not the height.
- *   Pyramid point ids: b0..b(n-1), o the center, a the apex (a = o + h·D), m the midpoint of b0–b1.
- *   The base is turned so om is perpendicular to oa, and the right-angle mark at o is a true square. The altitude a–o
- *   and the apothem o–m are always drawn dashed. A number will not fit on the altitude (its midpoint lies between
- *   edges), so a given height is labeled on a parallel copy just outside the solid, y0–y1, of the same length. A given
- *   slant height is labeled on the solid segment a–m when that segment has room, otherwise on the same kind of copy
- *   z0–z1. A lateral edge is foreshortened in this view, so a given lateral edge is labeled on a parallel copy of
- *   its true length, x0–x1, not on the foreshortened edge. The given base edge is never
- *   b0–b1 (that edge holds m).
- *   A lateral face is front when its outward normal (right-hand normal of the base edge, flipped to point away from
- *   the center) has positive dot with D, past a thousandth. Grazing and back faces are not front. Base edges are
- *   solid. A prism's top edge is dashed when its face is not front; a lateral edge is dashed when neither face
- *   beside it is front. A pyramid altitude and the segment o–m are dashed; the slant a–m is solid. The whole figure
- *   may then be turned and reflected. Nothing but a given length is labeled.
+ *   labeled on a visible lateral edge. A cube labels one base edge and not the height. A prism lateral face is front
+ *   when its outward normal has positive dot with D, past a thousandth; base edges are solid, a top edge is dashed
+ *   when its face is not front, and a lateral edge is dashed when neither face beside it is front.
+ *   Pyramids are drawn in the standard textbook oblique (cabinet) view: the base lies flat, with base point (x, z)
+ *   drawn at page (x + k·z·cos θ, k·z·sin θ), k = 1/2 and θ ∈ {30°, 40°, 45°, 150°, 140°, 135°} (receding up-right
+ *   or up-left), and the apex a sits straight above the base center o at its true height h (a vertical altitude).
+ *   Point ids: b0..b(n-1) around the base, o the center, a the apex, m the midpoint of b0–b1. The base is turned a
+ *   quarter turn so the apothem o–m runs horizontally along x at true length (toward the receding side), keeping the
+ *   right-angle mark at o a true square and the slant height a–m at true length on the page. Visibility comes from the
+ *   parallel-projection back-face test on each lateral face (b_i, b_{i+1}, a); the bottom base is never visible from
+ *   above. A base edge is solid when its lateral face is visible and dashed otherwise; a lateral edge is solid when
+ *   either face beside it is visible. The altitude a–o and apothem o–m are dashed; slant a–m is solid when given.
+ *   The given base edge sits on a visible base edge (not b0–b1), preferring one parallel to x. The given height sits
+ *   on a–o if it fits cleanly, otherwise on a vertical true-length copy y0–y1 beside the solid. A given slant height
+ *   sits on a–m or a parallel copy z0–z1. A given lateral edge sits on a true-length copy x0–x1. Nothing but a given
+ *   length is labeled.
  */
 import { makeRng, mixSeed, type Rng } from '@/content/rng'
 import type { GeometryQuestion, GeometryStageId } from '@/content/types'
@@ -76,6 +79,7 @@ import {
   qSay,
   rad,
   setDebug7,
+  sqSay,
   squareQ,
   type Stage7,
   type TrapDraft7,
@@ -374,7 +378,7 @@ interface Draft {
   answer: Term
   card: string
   nudge: string
-  reveal: string
+  reveal: string[]
   traps: { id: ErrorPatternId; value: Term; witness: string }[]
 }
 
@@ -398,7 +402,7 @@ function part(p: Draft, givens: readonly GeoQty[]): Stage7 | null {
     answer: p.answer,
     nudge: p.nudge,
     ruleCard: p.card,
-    reveal: [p.reveal],
+    reveal: p.reveal,
     traps,
     givens,
   })
@@ -605,6 +609,26 @@ function baseVerts(kind: PrismBase | PyrBase, l: number, w: number): Pt[] {
   return [240, 300, 0, 60, 120, 180].map((d) => ({ x: l * Math.cos(d * DEG), y: l * Math.sin(d * DEG) }))
 }
 
+/** Oblique (cabinet) foreshortening factor for pyramids. */
+export const PYR_OBLIQUE_K = 0.5
+
+/** Oblique depth angles in degrees: 30°, 40°, 45° receding up-right; 150°, 140°, 135° receding up-left. */
+export const PYR_OBLIQUE_THETAS = [30, 40, 45, 150, 140, 135] as const
+
+export type PyrTheta = (typeof PYR_OBLIQUE_THETAS)[number]
+
+interface PyrPose {
+  theta: PyrTheta
+}
+
+function pyrPoseOf(rng: Rng): PyrPose {
+  return { theta: rng.pick(PYR_OBLIQUE_THETAS) }
+}
+
+function handPyrPoses(): PyrPose[] {
+  return PYR_OBLIQUE_THETAS.map((theta) => ({ theta }))
+}
+
 function poseOf(rng: Rng): Pose {
   return { alpha: rng.int(0, 359), turn: rng.int(0, 359), flip: rng.chance(0.5) }
 }
@@ -675,23 +699,46 @@ function projectPrism(verts: Pt[], h: number, pose: Pose): { base: Pt[]; D: Pt }
   return { base, D }
 }
 
-function projectPyramid(verts: Pt[], h: number, pose: Pose): { base: Pt[]; apex: Pt; D: Pt } | null {
-  if (!proportion(verts, h)) return fail('proportion')
-  // Turn the apothem of edge 0 (it lies on the negative y-axis) onto the perpendicular of D, so the altitude
-  // meets that apothem at a right angle on the page.
-  let base = verts.map((p) => rot(rot(p, pose.alpha + 180), pose.turn))
-  let D = rot(dir(pose.alpha), pose.turn)
-  let apex: Pt = { x: h * D.x, y: h * D.y }
-  if (pose.flip) {
-    base = base.map(refl)
-    apex = refl(apex)
-    D = refl(D)
+/** True when p lies inside or on the boundary of the convex CCW polygon poly. */
+function pointInOrOnPoly(p: Pt, poly: readonly Pt[]): boolean {
+  const n = poly.length
+  for (let i = 0; i < n; i++) {
+    const a = poly[i]!
+    const b = poly[(i + 1) % n]!
+    const cross = (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x)
+    if (cross < -1e-6) return false
   }
+  return true
+}
+
+/** Back-face test for parallel projection: lateral face i is (b[i], b[(i+1)%n], apex) in outward CCW order. */
+function pyramidFrontOf(base: readonly Pt[], apex: Pt): boolean[] {
+  const n = base.length
+  return base.map((a, i) => {
+    const b = base[(i + 1) % n]!
+    return (b.x - a.x) * (apex.y - a.y) - (b.y - a.y) * (apex.x - a.x) > 1e-6
+  })
+}
+
+function projectPyramid(verts: Pt[], h: number, pose: PyrPose): { base: Pt[]; apex: Pt; front: boolean[] } | null {
+  if (!proportion(verts, h)) return fail('proportion')
+  const radT = pose.theta * DEG
+  const kx = PYR_OBLIQUE_K * Math.cos(radT)
+  const ky = PYR_OBLIQUE_K * Math.sin(radT)
+  // Turn the base a quarter turn so edge 0's apothem runs horizontally along x (toward the receding side),
+  // keeping the right-angle mark at o a true square and the slant height a–m at true length on a visible face.
+  const turned: Pt[] = kx >= 0 ? verts.map((p) => ({ x: -p.y, y: p.x })) : verts.map((p) => ({ x: p.y, y: -p.x }))
+  // Cabinet oblique view: base point (x, z) maps to page (x + k·z·cos θ, k·z·sin θ); +y is up in GeoFigure.
+  const base: Pt[] = turned.map((p) => ({ x: p.x + kx * p.y, y: ky * p.y }))
+  const apex: Pt = { x: 0, y: h }
+  if (pointInOrOnPoly(apex, base)) return fail('apex in base')
   const m = { x: (base[0]!.x + base[1]!.x) / 2, y: (base[0]!.y + base[1]!.y) / 2 }
   const dot = apex.x * m.x + apex.y * m.y
   const scale = Math.hypot(apex.x, apex.y) * Math.hypot(m.x, m.y)
   if (scale === 0 || Math.abs(dot) / scale > 1e-6) return fail('right angle')
-  return { base, apex, D }
+  const front = pyramidFrontOf(base, apex)
+  if (!front.some(Boolean) || front.every(Boolean)) return fail('visibility')
+  return { base, apex, front }
 }
 
 function pt(id: string, p: Pt): GeoPoint {
@@ -837,88 +884,91 @@ function pyramidFigure(
   kind: PyrBase,
   s: number,
   hNum: number,
-  pose: Pose,
+  pose: PyrPose,
   show: { edge: string; height: string; slant: string; lateral: string; lateralLen: number },
   aria: string,
 ): GeoFigureSpec | null {
   const verts = baseVerts(kind, s, s)
   const projected = projectPyramid(verts, hNum, pose)
   if (!projected) return null
-  const { base, apex, D } = projected
+  const { base, apex, front } = projected
   const n = base.length
   const m = { x: (base[0]!.x + base[1]!.x) / 2, y: (base[0]!.y + base[1]!.y) / 2 }
   const o = { x: 0, y: 0 }
-  const front = frontOf(base, D)
   const solid: Pt[] = [...base, apex, o, m]
   const obstacles: SegPt[] = []
   for (let i = 0; i < n; i++) obstacles.push({ a: base[i]!, b: base[(i + 1) % n]! })
   for (let i = 0; i < n; i++) obstacles.push({ a: apex, b: base[i]! })
   obstacles.push({ a: apex, b: o }, { a: o, b: m })
   if (show.slant) obstacles.push({ a: apex, b: m })
-  // Edge 0 carries the apothem, so its number would sit on that dashed segment.
-  let baseAt = 1
-  let baseRoom = -1
+  // Edge 0 carries the apothem; label a visible base edge, preferring one parallel to x (true length).
+  const baseCandidates: number[] = []
   for (let i = 1; i < n; i++) {
-    const room = roomOf(base[i]!, base[(i + 1) % n]!, obstacles)
-    if (room > baseRoom) {
-      baseRoom = room
-      baseAt = i
-    }
+    if (front[i]) baseCandidates.push(i)
   }
-  // Picture length of a lateral edge is not the true edge, so the number goes on a true-length copy.
-  // The copy takes the direction of a visible edge.
+  if (baseCandidates.length === 0) return fail('no visible base edge')
+  baseCandidates.sort((i, j) => {
+    const horiz = (k: number) => Math.abs(base[k]!.y - base[(k + 1) % n]!.y) < 1e-6
+    if (horiz(i) !== horiz(j)) return horiz(i) ? -1 : 1
+    return roomOf(base[j]!, base[(j + 1) % n]!, obstacles) - roomOf(base[i]!, base[(i + 1) % n]!, obstacles)
+  })
+  // Picture length of a lateral edge is foreshortened, so the number goes on a true-length copy.
+  // The copy takes the direction of a visible lateral edge.
   const lateralDir = [...Array(n).keys()].sort((i, j) => {
     const hidden = (k: number) => !front[(k - 1 + n) % n] && !front[k]
     if (hidden(i) !== hidden(j)) return hidden(i) ? 1 : -1
     return roomOf(apex, base[j]!, obstacles) - roomOf(apex, base[i]!, obstacles)
   })[0]!
-  const pad = Math.max(1.25, s * 0.22)
-  const heightSides: Array<1 | -1 | 0> = show.height ? [1, -1] : [0]
+  const pad = Math.max(1.25, s * 0.22, hNum * 0.14)
+  const heightModes: Array<'seg' | 1 | -1 | 0> = show.height ? ['seg', 1, -1] : [0]
   const slantModes: Array<'seg' | 1 | -1 | 0> = show.slant ? ['seg', 1, -1] : [0]
   const lateralSides: Array<1 | -1 | 0> = show.lateral ? [1, -1] : [0]
   const right = { vertex: 'o', from: 'm', to: 'a' }
-  for (const hs of heightSides) {
+  for (const hs of heightModes) {
     for (const sm of slantModes) {
       for (const lat of lateralSides) {
-        const points: GeoPoint[] = [pt('o', o), pt('a', apex), pt('m', m)]
-        for (let i = 0; i < n; i++) points.push(pt(`b${i}`, base[i]!))
-        const segments: GeoSegment[] = []
-        for (let i = 0; i < n; i++) segments.push({ from: `b${i}`, to: `b${(i + 1) % n}` })
-        for (let i = 0; i < n; i++) {
-          const prev = front[(i - 1 + n) % n]!
-          const here = front[i]!
-          segments.push({ from: 'a', to: `b${i}`, dashed: !prev && !here })
+        for (const baseAt of baseCandidates) {
+          const points: GeoPoint[] = [pt('o', o), pt('a', apex), pt('m', m)]
+          for (let i = 0; i < n; i++) points.push(pt(`b${i}`, base[i]!))
+          const segments: GeoSegment[] = []
+          for (let i = 0; i < n; i++) segments.push({ from: `b${i}`, to: `b${(i + 1) % n}`, dashed: !front[i] })
+          for (let i = 0; i < n; i++) {
+            const prev = front[(i - 1 + n) % n]!
+            const here = front[i]!
+            segments.push({ from: 'a', to: `b${i}`, dashed: !prev && !here })
+          }
+          segments.push({ from: 'a', to: 'o', dashed: true })
+          segments.push({ from: 'o', to: 'm', dashed: true })
+          if (show.slant) segments.push({ from: 'a', to: 'm' })
+          const labels: LabelOn[] = []
+          if (show.edge) labels.push({ from: `b${baseAt}`, to: `b${(baseAt + 1) % n}`, text: show.edge })
+          if (hs === 'seg') labels.push({ from: 'a', to: 'o', text: show.height })
+          else if (hs !== 0) {
+            const w = witnessOf(o, apex, solid, hs, pad)
+            points.push(pt('y0', w.p), pt('y1', w.q))
+            segments.push({ from: 'y0', to: 'y1' })
+            labels.push({ from: 'y0', to: 'y1', text: show.height })
+          }
+          if (sm === 'seg') labels.push({ from: 'a', to: 'm', text: show.slant })
+          else if (sm !== 0) {
+            const w = witnessOf(apex, m, solid, sm, pad)
+            points.push(pt('z0', w.p), pt('z1', w.q))
+            segments.push({ from: 'z0', to: 'z1' })
+            labels.push({ from: 'z0', to: 'z1', text: show.slant })
+          }
+          if (lat !== 0) {
+            const dx = base[lateralDir]!.x - apex.x
+            const dy = base[lateralDir]!.y - apex.y
+            const pic = Math.hypot(dx, dy) || 1
+            const end = { x: apex.x + (dx / pic) * show.lateralLen, y: apex.y + (dy / pic) * show.lateralLen }
+            const w = witnessOf(apex, end, solid, lat, pad)
+            points.push(pt('x0', w.p), pt('x1', w.q))
+            segments.push({ from: 'x0', to: 'x1' })
+            labels.push({ from: 'x0', to: 'x1', text: show.lateral })
+          }
+          const figure = drawFigure(points, segments, labels, right, aria)
+          if (figure) return figure
         }
-        segments.push({ from: 'a', to: 'o', dashed: true })
-        segments.push({ from: 'o', to: 'm', dashed: true })
-        if (show.slant) segments.push({ from: 'a', to: 'm' })
-        const labels: LabelOn[] = []
-        if (show.edge) labels.push({ from: `b${baseAt}`, to: `b${(baseAt + 1) % n}`, text: show.edge })
-        if (hs !== 0) {
-          const w = witnessOf(o, apex, solid, hs, pad)
-          points.push(pt('y0', w.p), pt('y1', w.q))
-          segments.push({ from: 'y0', to: 'y1' })
-          labels.push({ from: 'y0', to: 'y1', text: show.height })
-        }
-        if (sm === 'seg') labels.push({ from: 'a', to: 'm', text: show.slant })
-        else if (sm !== 0) {
-          const w = witnessOf(apex, m, solid, sm, pad)
-          points.push(pt('z0', w.p), pt('z1', w.q))
-          segments.push({ from: 'z0', to: 'z1' })
-          labels.push({ from: 'z0', to: 'z1', text: show.slant })
-        }
-        if (lat !== 0) {
-          const dx = base[lateralDir]!.x - apex.x
-          const dy = base[lateralDir]!.y - apex.y
-          const pic = Math.hypot(dx, dy) || 1
-          const end = { x: apex.x + (dx / pic) * show.lateralLen, y: apex.y + (dy / pic) * show.lateralLen }
-          const w = witnessOf(apex, end, solid, lat, pad)
-          points.push(pt('x0', w.p), pt('x1', w.q))
-          segments.push({ from: 'x0', to: 'x1' })
-          labels.push({ from: 'x0', to: 'x1', text: show.lateral })
-        }
-        const figure = drawFigure(points, segments, labels, right, aria)
-        if (figure) return figure
       }
     }
   }
@@ -937,6 +987,30 @@ interface PrismSpec {
   reverse: boolean
   unit: Unit
   opener: string
+}
+
+function apothemOf(base: PyrBase, s: number): GeoQty {
+  if (base === 'square') return rad(s, 2, 1)
+  if (base === 'hexagon') return rad(s, 2, 3)
+  return rad(s, 6, 3)
+}
+
+function prismBaseLine(spec: PrismSpec, nums: PrismNums): string {
+  if (spec.base === 'rectangle') return `B = ${spec.l} · ${spec.w} = ${qSay(nums.B)}.`
+  if (spec.base === 'square' || spec.base === 'cube') return `B = ${spec.l}² = ${qSay(nums.B)}.`
+  if (spec.base === 'right') return `B = ½ · ${spec.l} · ${spec.w} = ${qSay(nums.B)}.`
+  if (spec.base === 'equilateral') return `B = (√3/4) · ${spec.l}² = ${qSay(nums.B)}.`
+  return `B = (3√3/2) · ${spec.l}² = ${qSay(nums.B)}.`
+}
+
+function pyrBaseExpr(base: PyrBase, s: number): string {
+  if (base === 'square') return `${s}²`
+  if (base === 'equilateral') return `(√3/4) · ${s}²`
+  return `(3√3/2) · ${s}²`
+}
+
+function pyrBaseLine(base: PyrBase, s: number, B: GeoQty): string {
+  return `B = ${pyrBaseExpr(base, s)} = ${qSay(B)}.`
 }
 
 function buildPrism(spec: PrismSpec, pose: Pose, rng: Rng): GeoBuilt | null {
@@ -975,19 +1049,35 @@ function buildPrism(spec: PrismSpec, pose: Pose, rng: Rng): GeoBuilt | null {
   const labelEdge = !(spec.reverse && spec.ask[0] === 'edge')
   const labelHeight = !spec.reverse && spec.base !== 'cube'
   const figure = prismFigure(spec.base, spec.l, spec.w, spec.h, pose, labelHeight, labelEdge, PRISM_ARIA[spec.base])
+  const answerByKind: Record<PrismAsk, Term> = {
+    lateral: nums.L,
+    total: nums.T,
+    volume: nums.V,
+    height: int(spec.h),
+    edge: int(spec.l),
+  }
+  const laterHas = (i: number, v: Term) => {
+    const t = textOf(v)
+    return spec.ask.slice(i + 1).some((k) => same(textOf(answerByKind[k]!), t))
+  }
+  let baseShown = false
   const drafts: Draft[] = []
   for (let i = 0; i < spec.ask.length; i++) {
     const kind = spec.ask[i]!
     const id = STAGE_IDS[i]!
     if (kind === 'height') {
       const h = int(spec.h)
+      baseShown = true
       drafts.push({
         id,
         label: 'Height',
         answer: h,
         card: SOLID_RULE_IDS.prismVolume,
         nudge: 'Divide the volume by the area of the base.',
-        reveal: `The height is ${qSay(h)}.`,
+        reveal: [
+          prismBaseLine(spec, nums),
+          `V = B · h gives ${qSay(nums.V)} = ${qSay(nums.B)} · h, so h = ${qSay(h)}.`,
+        ],
         traps: [
           { id: 'geo_prism_volume_third', value: int(spec.h * 3), witness: W.thirdOn },
           { id: 'geo_half_applied', value: int(spec.h * 2), witness: W.halfOn },
@@ -1007,13 +1097,14 @@ function buildPrism(spec: PrismSpec, pose: Pose, rng: Rng): GeoBuilt | null {
       const fourFaces = sqrtRat(Tn, 4 * Td)
       const fiveFaces = sqrtRat(Tn, 5 * Td)
       if (!fourFaces || !fiveFaces) return fail('cube edge trap')
+      const face = over(Tq, 6)
       drafts.push({
         id,
         label: 'Edge',
         answer: s,
         card: SOLID_RULE_IDS.prismTotal,
         nudge: 'The total area is six times the area of one face. Divide by six and take the square root.',
-        reveal: `The edge is ${qSay(s)}.`,
+        reveal: [`T = 6s² gives ${qSay(Tq)} = 6s², so s² = ${qSay(face)} and s = ${qSay(s)}.`],
         traps: [
           { id: 'trig_side_not_rooted', value: over(Tq, 6), witness: W.faceForEdge },
           { id: 'geo_bases_left_off', value: fourFaces, witness: W.noBases },
@@ -1022,32 +1113,48 @@ function buildPrism(spec: PrismSpec, pose: Pose, rng: Rng): GeoBuilt | null {
         ],
       })
     } else if (kind === 'lateral') {
+      const pLeaks = laterHas(i, int(nums.p))
+      const hypLine =
+        spec.base === 'right' && !pLeaks && !laterHas(i, int(spec.c))
+          ? [`Hypotenuse c = ${spec.c}, so p = ${spec.l} + ${spec.w} + ${spec.c} = ${nums.p}.`]
+          : []
       drafts.push({
         id,
         label: 'Lateral area',
         answer: nums.L,
         card: SOLID_RULE_IDS.prismLateral,
         nudge: 'Multiply the perimeter of one base by the height of the prism.',
-        reveal: `The lateral area is ${say(nums.L)}.`,
+        reveal: [
+          ...hypLine,
+          pLeaks ? `L = p · h = ${say(nums.L)}.` : `L = p · h = ${nums.p} · ${spec.h} = ${say(nums.L)}.`,
+        ],
         traps: [
           { id: 'geo_half_applied', value: over(nums.L, 2), witness: W.halfOn },
           { id: 'geo_perimeter_for_area', value: int(nums.p), witness: W.perim },
         ],
       })
     } else if (kind === 'total') {
+      const bLeaks = laterHas(i, nums.B)
+      const lLeaks = laterHas(i, nums.L)
+      const bLine = !baseShown && !bLeaks ? [prismBaseLine(spec, nums)] : []
+      if (bLine.length) baseShown = true
+      const lExpr = lLeaks ? `${nums.p} · ${spec.h}` : qSay(nums.L)
+      const bExpr = bLeaks ? 'B' : qSay(nums.B)
       drafts.push({
         id,
         label: 'Total area',
         answer: nums.T,
         card: SOLID_RULE_IDS.prismTotal,
         nudge: 'Add the area of both bases to the lateral area.',
-        reveal: `The total area is ${say(nums.T)}.`,
+        reveal: [...bLine, `T = L + 2B = ${lExpr} + 2 · ${bExpr} = ${say(nums.T)}.`],
         traps: [
           { id: 'geo_bases_left_off', value: nums.L, witness: W.noBases },
           { id: 'geo_prism_one_base', value: nums.oneBase, witness: W.oneBase },
         ],
       })
     } else {
+      const bLine = !baseShown ? [prismBaseLine(spec, nums)] : []
+      baseShown = true
       const traps: Draft['traps'] = [
         { id: 'geo_prism_volume_third', value: over(nums.V, 3), witness: W.thirdOn },
         { id: 'geo_perimeter_for_area', value: nums.L, witness: W.perim },
@@ -1063,7 +1170,7 @@ function buildPrism(spec: PrismSpec, pose: Pose, rng: Rng): GeoBuilt | null {
         answer: nums.V,
         card: SOLID_RULE_IDS.prismVolume,
         nudge: 'Multiply the area of one base by the height of the prism.',
-        reveal: `The volume is ${say(nums.V)}.`,
+        reveal: [...bLine, `V = B · h = ${qSay(nums.B)} · ${spec.h} = ${say(nums.V)}.`],
         traps,
       })
     }
@@ -1096,7 +1203,7 @@ interface PyrSpec {
   opener: string
 }
 
-function buildPyramid(spec: PyrSpec, pose: Pose, rng: Rng): GeoBuilt | null {
+function buildPyramid(spec: PyrSpec, pose: PyrPose, rng: Rng): GeoBuilt | null {
   const nums = pyrNums(spec.base, spec.s, spec.h, spec.ell, spec.e)
   if (!nums) return fail('measures')
   const asked = new Set(spec.ask)
@@ -1153,6 +1260,18 @@ function buildPyramid(spec: PyrSpec, pose: Pose, rng: Rng): GeoBuilt | null {
             : `volume in ${askVol(u)}`,
   )
   const prompt = `${fact} ${joinAsk(phrases)}`
+  const answerByKind: Record<PyrAsk, Term> = {
+    slant: spec.ell,
+    height: spec.h,
+    lateral: nums.L,
+    total: nums.T,
+    volume: nums.V,
+  }
+  const laterHas = (i: number, v: Term) => {
+    const t = textOf(v)
+    return spec.ask.slice(i + 1).some((k) => same(textOf(answerByKind[k]!), t))
+  }
+  let baseShown = false
   const drafts: Draft[] = []
   for (let i = 0; i < spec.ask.length; i++) {
     const kind = spec.ask[i]!
@@ -1161,18 +1280,35 @@ function buildPyramid(spec: PyrSpec, pose: Pose, rng: Rng): GeoBuilt | null {
       // Each slip belongs to the way this slant height is found: from the height (the slant is the hypotenuse), from
       // a lateral edge (the slant is a leg beside half a base edge), or from the lateral area (no square roots).
       const traps: Draft['traps'] = []
+      let reveal: string[]
       if (spec.given === 'lateral') {
         traps.push({ id: 'geo_area_not_halved', value: over(spec.ell, 2), witness: W.noHalf })
+        const halfP = over(int(nums.p), 2)
+        reveal = [
+          `L = ½ · p · ℓ gives ${qSay(nums.L)} = ½ · ${nums.p} · ℓ.`,
+          `So ℓ = ${qSay(nums.L)} ÷ ${qSay(halfP)} = ${qSay(spec.ell)}.`,
+        ]
       } else if (spec.given === 'edge') {
         traps.push({ id: 'trig_side_not_rooted', value: squared(spec.ell), witness: W.notRoot })
         const wrongA = edgeFromSlant(spec.s, spec.e)
         if (wrongA) traps.push({ id: 'trig_pythag_added', value: wrongA, witness: W.added })
+        const half = rad(spec.s, 2, 1)
+        const ell2 = squared(spec.ell)
+        const mid = laterHas(i, ell2) ? '' : ` = ${qSay(ell2)}`
+        reveal = [`Use ℓ² = e² − (s/2)² = ${sqSay(spec.e)} − ${sqSay(half)}${mid}, so ℓ = ${qSay(spec.ell)}.`]
       } else {
         traps.push({ id: 'trig_side_not_rooted', value: squared(spec.ell), witness: W.notRoot })
         const wrongS = slantSubtracted(spec.base, spec.s, spec.h)
         const wrongR = slantFromRadius(spec.base, spec.s, spec.h)
         if (wrongS) traps.push({ id: 'trig_pythag_subtracted', value: wrongS, witness: W.subtracted })
         if (wrongR) traps.push({ id: 'geo_apothem_for_radius', value: wrongR, witness: W.radius })
+        const a = apothemOf(spec.base, spec.s)
+        const ell2 = squared(spec.ell)
+        const mid = laterHas(i, ell2) ? '' : ` = ${qSay(ell2)}`
+        reveal = [
+          ...(laterHas(i, a) ? [] : [`Apothem a = ${qSay(a)}.`]),
+          `Use ℓ² = h² + a² = ${sqSay(spec.h)} + ${sqSay(a)}${mid}, so ℓ = ${qSay(spec.ell)}.`,
+        ]
       }
       drafts.push({
         id,
@@ -1190,20 +1326,34 @@ function buildPyramid(spec: PyrSpec, pose: Pose, rng: Rng): GeoBuilt | null {
             : spec.given === 'edge'
               ? 'The slant height is a leg. Its other leg is half a base edge, and the lateral edge is the hypotenuse. Subtract the squares, then take the square root.'
               : 'The slant height is the hypotenuse of the height and the apothem. Add the squares, then take the square root.',
-        reveal: `The slant height is ${say(spec.ell)}.`,
+        reveal,
         traps,
       })
     } else if (kind === 'height') {
       const traps: Draft['traps'] = []
+      let reveal: string[]
       if (spec.given === 'volume') {
         // h = 3V / B, so no square root is taken: the slips are the third and the perimeter in place of the base.
         traps.push({ id: 'geo_pyramid_volume_not_third', value: over(spec.h, 3), witness: W.thirdOff })
         traps.push({ id: 'geo_perimeter_for_area', value: over(times(nums.V, 3), nums.p), witness: W.perim })
+        const threeV = times(nums.V, 3)
+        baseShown = true
+        reveal = [
+          pyrBaseLine(spec.base, spec.s, nums.B),
+          `V = ⅓ · B · h gives h = 3V ÷ B = ${qSay(threeV)} ÷ ${qSay(nums.B)} = ${qSay(spec.h)}.`,
+        ]
       } else {
         traps.push({ id: 'trig_side_not_rooted', value: squared(spec.h), witness: W.notRoot })
         const added = heightAdded(spec.base, spec.s, spec.ell)
         if (added) traps.push({ id: 'trig_pythag_added', value: added, witness: W.added })
         if (spec.given !== 'edge') traps.push({ id: 'geo_slant_for_height', value: spec.ell, witness: W.slantForHeight })
+        const a = apothemOf(spec.base, spec.s)
+        const h2 = squared(spec.h)
+        const mid = laterHas(i, h2) ? '' : ` = ${qSay(h2)}`
+        reveal = [
+          ...(laterHas(i, a) ? [] : [`Apothem a = ${qSay(a)}.`]),
+          `Use h² = ℓ² − a² = ${sqSay(spec.ell)} − ${sqSay(a)}${mid}, so h = ${qSay(spec.h)}.`,
+        ]
       }
       drafts.push({
         id,
@@ -1214,17 +1364,19 @@ function buildPyramid(spec: PyrSpec, pose: Pose, rng: Rng): GeoBuilt | null {
           spec.given === 'volume'
             ? 'Multiply the volume by three and divide by the area of the base.'
             : 'The height is a leg. Subtract the square of the apothem from the square of the slant height, then take the square root.',
-        reveal: `The height is ${say(spec.h)}.`,
+        reveal,
         traps,
       })
     } else if (kind === 'lateral') {
+      const sides = spec.base === 'hexagon' ? 6 : spec.base === 'equilateral' ? 3 : 4
+      const pExpr = laterHas(i, int(nums.p)) ? `(${sides} · ${spec.s})` : `${nums.p}`
       drafts.push({
         id,
         label: 'Lateral area',
         answer: nums.L,
         card: SOLID_RULE_IDS.pyramidLateral,
         nudge: 'Take half the perimeter of the base times the slant height.',
-        reveal: `The lateral area is ${say(nums.L)}.`,
+        reveal: [`L = ½ · p · ℓ = ½ · ${pExpr} · ${qSay(spec.ell)} = ${qSay(nums.L)}.`],
         traps: [
           { id: 'geo_area_not_halved', value: times(nums.L, 2), witness: W.noHalf },
           { id: 'geo_height_for_slant', value: lateralPyr(nums.p, spec.h), witness: W.heightForSlant },
@@ -1232,13 +1384,23 @@ function buildPyramid(spec: PyrSpec, pose: Pose, rng: Rng): GeoBuilt | null {
         ],
       })
     } else if (kind === 'total') {
+      const bLeaks = laterHas(i, nums.B)
+      const lLeaks = laterHas(i, nums.L)
+      const bLine = !baseShown && !bLeaks ? [pyrBaseLine(spec.base, spec.s, nums.B)] : []
+      if (bLine.length) baseShown = true
+      const lExpr = lLeaks ? `½ · ${nums.p} · ${qSay(spec.ell)}` : qSay(nums.L)
+      const bExpr = bLeaks ? pyrBaseExpr(spec.base, spec.s) : qSay(nums.B)
+      const totalLine =
+        isTerms(nums.T) && !bLeaks && !lLeaks
+          ? `T = L + B = ${say(nums.T)}.`
+          : `T = L + B = ${lExpr} + ${bExpr} = ${say(nums.T)}.`
       drafts.push({
         id,
         label: 'Total area',
         answer: nums.T,
         card: SOLID_RULE_IDS.pyramidTotal,
         nudge: 'Add the one base to the lateral area.',
-        reveal: `The total area is ${say(nums.T)}.`,
+        reveal: [...bLine, totalLine],
         traps: [
           { id: 'geo_bases_left_off', value: nums.L, witness: W.noBases },
           { id: 'geo_pyramid_two_bases', value: nums.twoBase, witness: W.twoBases },
@@ -1246,13 +1408,15 @@ function buildPyramid(spec: PyrSpec, pose: Pose, rng: Rng): GeoBuilt | null {
         ],
       })
     } else {
+      const bLine = !baseShown ? [pyrBaseLine(spec.base, spec.s, nums.B)] : []
+      baseShown = true
       drafts.push({
         id,
         label: 'Volume',
         answer: nums.V,
         card: SOLID_RULE_IDS.pyramidVolume,
         nudge: 'Take one third of the base area times the height of the pyramid.',
-        reveal: `The volume is ${say(nums.V)}.`,
+        reveal: [...bLine, `V = ⅓ · B · h = ⅓ · ${qSay(nums.B)} · ${qSay(spec.h)} = ${qSay(nums.V)}.`],
         traps: [
           { id: 'geo_pyramid_volume_not_third', value: times(nums.V, 3), witness: W.thirdOff },
           { id: 'geo_slant_for_height', value: volumePyr(nums.B, spec.ell), witness: W.slantForHeight },
@@ -1500,7 +1664,7 @@ export function drawPyramid(seed: number): GeoBuilt {
   return generate(seed, 51, (rng) => {
     const spec = rollPyramid(seed, rng)
     if (!spec) return fail('roll')
-    return buildPyramid(spec, poseOf(rng), rng)
+    return buildPyramid(spec, pyrPoseOf(rng), rng)
   })
 }
 
@@ -1509,7 +1673,7 @@ export function drawReverse(seed: number): GeoBuilt {
     const spec = rollReverse(seed, rng)
     if (!spec) return fail('roll')
     if ('reverse' in spec) return buildPrism(spec, poseOf(rng), rng)
-    return buildPyramid(spec, poseOf(rng), rng)
+    return buildPyramid(spec, pyrPoseOf(rng), rng)
   })
 }
 
@@ -1597,7 +1761,7 @@ export function handPyramid(spec: HandPyramid): GeoBuilt {
   const full: PyrSpec = { base: spec.base, s: spec.s, given: spec.given, h, ell, e, ask: spec.ask, unit, opener }
   const rng = makeRng(mixSeed(spec.s * 50 + (spec.n ?? 0), spec.ask.length + 3))
   const counts = new Map<string, number>()
-  for (const pose of handPoses()) {
+  for (const pose of handPyrPoses()) {
     const built = buildPyramid(full, pose, rng)
     if (built) return built
     const key = lastWhy.slice(0, 420)

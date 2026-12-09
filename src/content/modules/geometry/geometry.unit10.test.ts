@@ -14,7 +14,7 @@ import { GEO_UNIT10_MISTAKE_IDS, exampleShowsAnswer, exposedExact, gradeGeoStage
 import { GEO_RULE_FOR } from './rules'
 import { figureIssues7 } from './unit7Build'
 import { EXACT_HINT9 } from './unit9Polygons'
-import { RESERVED10, SUM_HINT10 } from './unit10Solids'
+import { PYR_OBLIQUE_K, PYR_OBLIQUE_THETAS, RESERVED10, SUM_HINT10 } from './unit10Solids'
 import { SOLID_MISTAKE_IDS, SOLID_RULES } from './unit10SolidRules'
 
 const SEEDS = Array.from({ length: 300 }, (_, i) => i + 1)
@@ -93,6 +93,56 @@ function near(a: number, b: number): boolean {
   return Math.abs(a - b) < 1e-4
 }
 
+function unprojectPyr(p: GeoPoint, center: GeoPoint, thetaDeg: number): { x: number; z: number } {
+  const t = (thetaDeg * Math.PI) / 180
+  const px = p.x - center.x
+  const py = p.y - center.y
+  const z = py / (PYR_OBLIQUE_K * Math.sin(t))
+  const x = px - PYR_OBLIQUE_K * z * Math.cos(t)
+  return { x, z }
+}
+
+function unprojectedDist(a: GeoPoint, b: GeoPoint, center: GeoPoint, thetaDeg: number): number {
+  const ua = unprojectPyr(a, center, thetaDeg)
+  const ub = unprojectPyr(b, center, thetaDeg)
+  return Math.hypot(ub.x - ua.x, ub.z - ua.z)
+}
+
+function findPyrTheta(base: GeoPoint[], center: GeoPoint): number | null {
+  const n = base.length
+  for (const theta of PYR_OBLIQUE_THETAS) {
+    const pts = base.map((p) => unprojectPyr(p, center, theta))
+    const edges = pts.map((p, i) => {
+      const q = pts[(i + 1) % n]!
+      return Math.hypot(q.x - p.x, q.z - p.z)
+    })
+    const radii = pts.map((p) => Math.hypot(p.x, p.z))
+    if (edges.every((e) => near(e, edges[0]!)) && radii.every((r) => near(r, radii[0]!))) return theta
+  }
+  return null
+}
+
+function distPointSeg(p: GeoPoint, a: GeoPoint, b: GeoPoint): number {
+  const dx = b.x - a.x
+  const dy = b.y - a.y
+  const l2 = dx * dx + dy * dy || 1
+  const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2))
+  return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy))
+}
+
+function pointInOrOnPoly(p: GeoPoint, poly: GeoPoint[]): boolean {
+  for (let i = 0; i < poly.length; i++) {
+    if (distPointSeg(p, poly[i]!, poly[(i + 1) % poly.length]!) < 1e-4) return true
+  }
+  let inside = false
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i]!
+    const b = poly[j]!
+    if ((a.y > p.y) !== (b.y > p.y) && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) inside = !inside
+  }
+  return inside
+}
+
 /** The oblique solid is the shape named in the prompt: equal lateral edges, a regular base, a true right angle. */
 function shapeProblems(a: GeometryAnswer): string[] {
   const fig = a.figure
@@ -136,27 +186,48 @@ function shapeProblems(a: GeometryAnswer): string[] {
   }
   const apex = point(fig, 'a')
   const center = point(fig, 'o')
+  let pyrTheta: number | null = null
   if (apex && center) {
     const n = ids.length
     const m = point(fig, 'm')
     if (!m) return ['pyramid has no apothem']
-    const mid = { x: (b(0)!.x + b(1)!.x) / 2, y: (b(0)!.y + b(1)!.y) / 2 }
+    const basePts: GeoPoint[] = []
+    for (let i = 0; i < n; i++) {
+      const p = b(i)
+      if (!p) return ['missing pyramid base point']
+      basePts.push(p)
+    }
+    const mid = { x: (basePts[0]!.x + basePts[1]!.x) / 2, y: (basePts[0]!.y + basePts[1]!.y) / 2 }
     if (!near(m.x, mid.x) || !near(m.y, mid.y)) out.push('m is not the midpoint of the first base edge')
+    if (!near(apex.x, center.x) || !(apex.y > center.y)) out.push('the apex is not directly above the center')
+    if (!near(m.y, center.y)) out.push('the apothem is not horizontal')
+    if (pointInOrOnPoly(apex, basePts)) out.push('the apex lies inside the drawn base polygon')
     const dot = (apex.x - center.x) * (m.x - center.x) + (apex.y - center.y) * (m.y - center.y)
     if (Math.abs(dot) > 1e-4) out.push('the altitude does not meet the apothem at a right angle')
     if (!seg('a', 'o')?.dashed) out.push('the altitude is not dashed')
     if (!seg('o', 'm')?.dashed) out.push('the apothem is not dashed')
     if (!fig.angles?.some((g) => g.vertex === 'o' && g.right)) out.push('no right-angle mark at the center')
-    const edges: number[] = []
-    for (let i = 0; i < n; i++) edges.push(dist(b(i)!, b((i + 1) % n)!))
-    if (!edges.every((e) => near(e, edges[0]!))) out.push('a regular pyramid base has unequal edges')
+    pyrTheta = findPyrTheta(basePts, center)
+    if (pyrTheta === null) out.push('a regular pyramid base does not unproject to a regular polygon')
+    const front = basePts.map((p, i) => {
+      const q = basePts[(i + 1) % n]!
+      return (q.x - p.x) * (apex.y - p.y) - (q.y - p.y) * (apex.x - p.x) > 1e-6
+    })
+    if (!front.some((f) => !f)) out.push('no hidden pyramid face')
+    for (let i = 0; i < n; i++) {
+      const bs = seg(`b${i}`, `b${(i + 1) % n}`)
+      if (!bs || Boolean(bs.dashed) !== !front[i]) out.push(`base edge b${i} visibility mismatch`)
+      const ls = seg('a', `b${i}`)
+      const visLat = front[(i - 1 + n) % n] || front[i]
+      if (!ls || Boolean(ls.dashed) !== !visLat) out.push(`lateral edge a-b${i} visibility mismatch`)
+    }
     let cx = 0
     let cy = 0
     for (let i = 0; i < n; i++) {
-      cx += b(i)!.x
-      cy += b(i)!.y
+      cx += basePts[i]!.x
+      cy += basePts[i]!.y
     }
-    if (!near(center.x, cx / n) || !near(center.y, cy / n)) out.push('the apex is not above the center')
+    if (!near(center.x, cx / n) || !near(center.y, cy / n)) out.push('the base center is not the centroid')
   }
   for (const s of fig.segments ?? []) {
     if (!s.label) continue
@@ -164,8 +235,17 @@ function shapeProblems(a: GeometryAnswer): string[] {
     const v = valueOf(s.label)
     const from = point(fig, s.from)
     const to = point(fig, s.to)
-    if (!v || v.kind !== 'qty' || !from || !to) out.push(`label ${s.label} is not a length`)
-    else if (!near(dist(from, to), (v.q.n / v.q.d) * Math.sqrt(v.q.rad))) {
+    if (!v || v.kind !== 'qty' || !from || !to) {
+      out.push(`label ${s.label} is not a length`)
+      continue
+    }
+    const want = (v.q.n / v.q.d) * Math.sqrt(v.q.rad)
+    const isPyrBase = Boolean(apex && center && /^b\d+$/.test(s.from) && /^b\d+$/.test(s.to))
+    if (isPyrBase && s.dashed) out.push(`base-edge label ${s.label} sits on a hidden edge`)
+    if (isPyrBase && !near(from.y, to.y)) {
+      const got = pyrTheta !== null ? unprojectedDist(from, to, center!, pyrTheta) : NaN
+      if (!near(got, want)) out.push(`receding label ${s.label} of ${s.from}-${s.to} unprojects to ${got}`)
+    } else if (!near(dist(from, to), want)) {
       out.push(`label ${s.label} of ${s.from}-${s.to} is drawn ${dist(from, to)}`)
     }
   }

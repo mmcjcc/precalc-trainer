@@ -35,12 +35,19 @@ ft² (and the cubic forms) otherwise. A sum such as `90 + 18√3` uses the exist
 The screen is the shared geometry flow, unchanged. The prompt grammar is the comment at the top of
 `unit10Solids.ts`. The solve test parses that grammar and does not call a generator helper.
 
-Every solid is drawn in an oblique projection with the base at its true size in the picture plane (a regular
-hexagon stays regular; a right angle of the base stays a right angle). Depth is a unit vector, so a true height is
-drawn at its true length. Visible edges are solid. A hidden edge is dashed. The pyramid's altitude and apothem are
-always dashed, and the right-angle mark at the center stays. A label shows only a length the prompt gives. The
-variant, the numbers, which quantity is asked, the pose, the unit and the opener all come from
-`makeRng(mixSeed(seed, k))`; the variant is fixed per seed through `modeOf`. A generated seed gets 160 attempts.
+Prisms are drawn in an oblique projection with the base at its true size in the picture plane (a regular hexagon stays
+regular; a right angle of the base stays a right angle) and depth a unit vector, so a true height is drawn at its true
+length. Pyramids are drawn in the standard textbook oblique (cabinet) view: the base lies flat, mapping base point
+(x, z) to page (x + k·z·cos θ, k·z·sin θ) with k = 1/2 and θ ∈ {30°, 40°, 45°, 150°, 140°, 135°} (receding up-right
+or up-left), and the apex sits straight above the base center at its true height so the altitude is vertical. The
+pyramid base is turned a quarter turn so edge 0's apothem runs horizontally along x (true length on the page), keeping
+the right-angle mark at the center a true square and the slant height a–m at true length. Visible edges are solid and
+hidden edges are dashed, using the parallel-projection back-face test for pyramids (the bottom base is never visible
+from above, so a base edge is solid iff its lateral face is visible, and a lateral edge is solid iff either adjacent
+face is visible). The pyramid's altitude and apothem are always dashed, and the right-angle mark at the center stays.
+A label shows only a length the prompt gives. The variant, the numbers, which quantity is asked, the pose, the unit and
+the opener all come from `makeRng(mixSeed(seed, k))`; the variant is fixed per seed through `modeOf`. A generated seed
+gets 160 attempts.
 
 ## Named mistakes
 
@@ -77,15 +84,19 @@ Rule cards and catalog lessons use letters and words, no digits.
 
 - **A lateral edge is not labeled on the picture edge.** Oblique projection shortens a pyramid's lateral edge, so
   the number sits on a parallel copy of the true length (`x0`–`x1`), in the direction of a visible lateral edge.
-  The shape test requires the labeled segment's drawn length to equal the parsed label.
-- **A given height is not labeled on the altitude.** The altitude stays dashed, with the right-angle mark, but the
-  midpoint has no room for a label at 375 px. The number sits on a parallel copy of the same length just outside
-  the solid (`y0`–`y1`). A given slant height is labeled on the solid segment from the apex to the midpoint of a
-  base edge when that segment has room, otherwise on the same kind of copy (`z0`–`z1`). A prism's height is a
-  lateral edge, which is drawn at its true length, so that number stays on a visible lateral edge.
-- **The picture-plane right angle is locked.** The base is turned so the apothem of the labeled edge is
-  perpendicular to the depth. The altitude, the apothem and the right-angle mark are never dropped to make a label
-  fit. If a label cannot sit cleanly, the pose changes.
+  The shape test requires every true-length labeled segment's drawn length to equal the parsed label, and checks
+  receding base-edge labels by undoing the exported cabinet map (`PYR_OBLIQUE_K`, `PYR_OBLIQUE_THETAS`).
+- **A given pyramid height goes on the altitude when it fits.** The altitude stays vertical and dashed, with the
+  right-angle mark at the center. If the label clears all edges and marks at 375 px it sits directly on `a`–`o`;
+  otherwise it moves to a vertical true-length copy just outside the solid (`y0`–`y1`). A given slant height is
+  labeled on `a`–`m` when that segment has room, otherwise on a parallel copy (`z0`–`z1`). A given base edge sits on a
+  visible base edge (not `b0`–`b1`), preferring one parallel to x (true length on a square; a visible receding edge on
+  a hexagon or equilateral triangle). A prism's height is a lateral edge, drawn at its true length, so that number
+  stays on a visible lateral edge.
+- **The altitude–apothem right angle stays true.** The pyramid base is turned a quarter turn so edge 0's apothem runs
+  horizontally along x toward the receding side; the vertical altitude meets it at a true square on the page, and `a`–`m`
+  has true length on a visible lateral face. The altitude, apothem and right-angle mark are never dropped to make a
+  label fit. If a label cannot sit cleanly, the pose changes.
 - **Edge-given pyramids are square only.** A hexagonal or equilateral pyramid rolled as "lateral edge" is drawn
   from the slant height instead, so every length stays a whole number or a simplest radical.
 - **The equilateral base is included** on both prisms and pyramids, though the brief marked the pyramid's
@@ -105,8 +116,8 @@ Rule cards and catalog lessons use letters and words, no digits.
   and retried. `SUM_HINT10`'s example numbers are reserved the same way.
 - **Generated pyramid problems ask at most four parts.** A hand build may ask five (the square pyramid with a
   lateral edge asks the slant height, the height, both areas and the volume). Stage ids run from a through e.
-- **One pose per generated attempt; a hand build walks a fixed list** (16 depth angles, 8 turns, 2 reflections)
-  until every label is clean.
+- **One pose per generated attempt; a hand build walks a fixed list** (16 depth angles, 8 turns, 2 reflections for
+  prisms; the 6 cabinet angles `30°, 40°, 45°, 150°, 140°, 135°` for pyramids) until every label is clean.
 
 ## Deviations
 
@@ -175,6 +186,30 @@ Changes made in review:
   gives half the height.
 - New tests in `geometry.unit10.hand.test.ts` for each of these, and a sweep of 200 pyramid seeds for the radicand
   limit.
+
+## Figures and reveals (follow-up)
+
+- **Textbook cabinet view for pyramids.** Rewrote `projectPyramid` and `pyramidFigure` in `unit10Solids.ts` (leaving
+  `projectPrism` and `prismFigure` untouched) so the base lies flat under the cabinet oblique map
+  `(x + k·z·cos θ, k·z·sin θ)` with exported `PYR_OBLIQUE_K = 0.5` and `PYR_OBLIQUE_THETAS = [30, 40, 45, 150, 140, 135]`
+  (up-right and up-left), the apex sits directly above the base center at true height `h` and outside the drawn base
+  polygon, edge 0's apothem runs horizontally at true length, `a`–`m` keeps true slant length, and hidden base and
+  lateral edges are dashed by the parallel-projection back-face test. Height labels sit on `a`–`o` when clean and fall
+  back to `y0`–`y1`; base-edge labels sit on a visible edge (preferring one parallel to x).
+- **Worked reveals.** Replaced one-line restatements in `buildPrism` and `buildPyramid` with 1–2 short lines showing
+  each computation using exact formatting helpers (`say`, `textOf`, `qSay`, `sqSay`). The base area `B = …` is written
+  out once per problem where a base area is used, and earlier-stage reveals never leak a later part's answer (e.g.
+  when `h = 3` on a pyramid makes `B = V`).
+- **Tests.** Updated `geometry.unit10.test.ts` and `geometry.unit10.solve.test.ts` to verify the apex is directly above
+  the base center at true height and outside the drawn base polygon, back-face visibility matches dashed/solid edges,
+  and receding base-edge labels unproject to their stated length while all true-length labels keep exact page length.
+  Added three hand tests in `geometry.unit10.hand.test.ts` pinning worked reveals (square base 16 / height 10, regular
+  hexagon base 12 / height 10, and reverse slant height / cube edge).
+- **Verification (follow-up).** Runs after the last code edit on 2026-12-09 (only this document was edited after them):
+  - `npm run typecheck`: exit 0 (app, node, and server configs).
+  - `npm test`: exit 0; 478 test files passed (478), 7,939 tests passed (7,939), 0 failed; duration 1460.75s (jsdom
+    `Window's scrollTo()` and `HTMLCanvasElement's getContext()` notices only, not failures).
+  - `npm run build`: exit 0 (`npm run typecheck` + `vite build`, 2,373 modules transformed, built in 25.00s).
 
 ## Files
 
