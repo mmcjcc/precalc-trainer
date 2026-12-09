@@ -185,6 +185,58 @@ describe('hand-worked pyramids', () => {
   })
 })
 
+describe('worked reveals show the computation', () => {
+  it('square pyramid with base 16 and height 10 shows the slant, lateral, total and volume work, with apex above the base', () => {
+    const a = handPyramid({
+      base: 'square',
+      s: 16,
+      given: 'height',
+      n: 10,
+      ask: ['slant', 'lateral', 'total', 'volume'],
+    }).answer
+    expect(a.stages.map((s) => s.answerText)).toEqual(['2√41', '64√41', '256 + 64√41', '2560/3'])
+    expect(a.stages[0]!.reveal).toEqual(['Apothem a = 8.', 'Use ℓ² = h² + a² = 10² + 8² = 164, so ℓ = 2√41.'])
+    expect(a.stages[1]!.reveal).toEqual(['L = ½ · p · ℓ = ½ · 64 · 2√41 = 64√41.'])
+    expect(a.stages[2]!.reveal).toEqual(['B = 16² = 256.', 'T = L + B = 256 + 64√41.'])
+    expect(a.stages[3]!.reveal).toEqual(['V = ⅓ · B · h = ⅓ · 256 · 10 = 2560/3.'])
+    const apex = a.figure.points.find((p) => p.id === 'a')!
+    const center = a.figure.points.find((p) => p.id === 'o')!
+    const baseMaxY = Math.max(...a.figure.points.filter((p) => /^b\d+$/.test(p.id)).map((p) => p.y))
+    expect(Math.abs(apex.x - center.x)).toBeLessThan(1e-4)
+    expect(Math.abs(apex.y - center.y - 10)).toBeLessThan(1e-4)
+    expect(apex.y).toBeGreaterThan(baseMaxY)
+  })
+
+  it('regular hexagonal pyramid with base 12 and height 10 writes the hexagon base area once and shows every step', () => {
+    const a = handPyramid({
+      base: 'hexagon',
+      s: 12,
+      given: 'height',
+      n: 10,
+      ask: ['slant', 'lateral', 'total', 'volume'],
+    }).answer
+    expect(a.stages.map((s) => s.answerText)).toEqual(['4√13', '144√13', '216√3 + 144√13', '720√3'])
+    expect(a.stages[0]!.reveal).toEqual(['Apothem a = 6√3.', 'Use ℓ² = h² + a² = 10² + (6√3)² = 208, so ℓ = 4√13.'])
+    expect(a.stages[1]!.reveal).toEqual(['L = ½ · p · ℓ = ½ · 72 · 4√13 = 144√13.'])
+    expect(a.stages[2]!.reveal).toEqual(['B = (3√3/2) · 12² = 216√3.', 'T = L + B = 216√3 + 144√13.'])
+    expect(a.stages[3]!.reveal).toEqual(['V = ⅓ · B · h = ⅓ · 216√3 · 10 = 720√3.'])
+    const apex = a.figure.points.find((p) => p.id === 'a')!
+    const center = a.figure.points.find((p) => p.id === 'o')!
+    const baseMaxY = Math.max(...a.figure.points.filter((p) => /^b\d+$/.test(p.id)).map((p) => p.y))
+    expect(Math.abs(apex.x - center.x)).toBeLessThan(1e-4)
+    expect(Math.abs(apex.y - center.y - 10)).toBeLessThan(1e-4)
+    expect(apex.y).toBeGreaterThan(baseMaxY)
+  })
+
+  it('reverse slant height from lateral area and cube edge from total area show the backward steps', () => {
+    const pyr = handPyramid({ base: 'square', s: 14, given: 'lateral', ell: 15, ask: ['slant'] }).answer
+    expect(pyr.stages[0]!.answerText).toBe('15')
+    expect(pyr.stages[0]!.reveal).toEqual(['L = ½ · p · ℓ gives 420 = ½ · 56 · ℓ.', 'So ℓ = 420 ÷ 28 = 15.'])
+    const cube = handPrism({ base: 'cube', l: 5, ask: ['edge'], reverse: true }).answer
+    expect(cube.stages[0]!.reveal).toEqual(['T = 6s² gives 150 = 6s², so s² = 25 and s = 5.'])
+  })
+})
+
 describe('generated pyramids use textbook numbers', () => {
   it('heights and slant heights are whole or whole multiples of small roots, and every radicand is at most 50', () => {
     for (let seed = 1; seed <= 200; seed++) {
