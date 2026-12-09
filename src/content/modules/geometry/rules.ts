@@ -11,6 +11,7 @@ import { UNIT8_RULE_FOR } from './unit8Rules'
 import { UNIT9_RULE_FOR } from './unit9Rules'
 import { UNIT9_CIRCLE_RULE_FOR } from './unit9CircleRules'
 import { UNIT9_RATIO_RULE_FOR } from './unit9RatioRules'
+import { UNIT12_TRANSFORM_RULE_FOR } from './unit12TransformRules'
 
 export const GEO_RULE_IDS = {
   segment: 'geo-segment-add',
@@ -52,6 +53,7 @@ export const GEO_RULE_FOR: Partial<Record<GeoMistakeId, string>> = {
   ...UNIT9_RULE_FOR,
   ...UNIT9_CIRCLE_RULE_FOR,
   ...UNIT9_RATIO_RULE_FOR,
+  ...UNIT12_TRANSFORM_RULE_FOR,
 }
 
 export const SEGMENT_RULES: RuleCard[] = [

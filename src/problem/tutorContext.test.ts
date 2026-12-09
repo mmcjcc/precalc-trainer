@@ -1584,6 +1584,11 @@ describe('buildTutorContext', () => {
       ['geoAreaRatios', 'ra.similar', 'areaRatio'],
       ['geoAreaRatios', 'ra.shaded', 'shadedRegion'],
       ['geoAreaRatios', 'ra.chance', 'geoProbability'],
+      ['geoTransform', 'tf.reflect', 'imagePoint'],
+      ['geoTransform', 'tf.translate', 'imagePoint'],
+      ['geoTransform', 'tf.rotate', 'imagePoint'],
+      ['geoTransform', 'tf.dilate', 'imagePoint'],
+      ['geoTransform', 'tf.compose', 'imagePoint'],
     ] as const
     for (const [moduleId, templateId, question] of cases) {
       const instance = generateProblem(moduleId, templateId, 1)

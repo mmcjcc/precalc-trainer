@@ -165,6 +165,11 @@ export const COVERED_PARTS_TEMPLATES = [
   'ra.similar',
   'ra.shaded',
   'ra.chance',
+  'tf.reflect',
+  'tf.translate',
+  'tf.rotate',
+  'tf.dilate',
+  'tf.compose',
   // Precalc trig, Units 4–5.
   'am.convert',
   'am.coterminal',

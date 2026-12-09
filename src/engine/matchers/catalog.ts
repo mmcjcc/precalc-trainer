@@ -3360,6 +3360,80 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
     lesson: 'The probabilities of landing in a region and of landing outside it add up to one. That answer is the chance of the rest, one minus the probability the question asks for.',
     example: 'the piece is j out of the whole w: the rest out of w ✗ → j out of w',
   },
+  // --- honors geometry Unit 12, transformations in the coordinate plane. Answers are points and numbers, so
+  // examples and lessons use letters and words only, with no digits.
+  geo_reflect_other_axis: {
+    id: 'geo_reflect_other_axis',
+    title: 'Reflected across the other axis',
+    lesson: 'A reflection across the x-axis keeps x and flips the sign of y. A reflection across the y-axis keeps y and flips the sign of x. The same holds for vertical and horizontal mirror lines: check which coordinate stays fixed along the mirror.',
+    example: '(j, k) across the x-axis: (−j, k) ✗ → (j, −k)',
+  },
+  geo_reflect_diag_signs: {
+    id: 'geo_reflect_diag_signs',
+    title: 'Check the signs across y = x and y = −x',
+    lesson: 'Reflecting across the line y = x swaps the coordinates without changing their signs. Reflecting across the line y = −x swaps the coordinates and changes both signs. Mixing the two rules flips the image onto the wrong side.',
+    example: '(j, k) across y = x: (−k, −j) ✗ → (k, j)',
+  },
+  geo_reflect_from_origin: {
+    id: 'geo_reflect_from_origin',
+    title: 'Measure from the line of reflection, not the origin',
+    lesson: 'For a vertical line x = a or a horizontal line y = b, the image sits the same distance on the other side of that line, not across an axis through the origin. Double the line’s number and subtract the coordinate.',
+    example: '(j, k) across x = a: (−j, k) ✗ → (twice a minus j, k)',
+  },
+  geo_translate_reversed: {
+    id: 'geo_translate_reversed',
+    title: 'Check the direction of the translation',
+    lesson: 'Moving right adds to x and moving left subtracts from x; moving up adds to y and moving down subtracts from y. To find the rule from a point to its image, subtract the starting coordinate from the image coordinate, never the reverse.',
+    example: '(j, k) moved a units right and b units up: (j − a, k − b) ✗ → (j + a, k + b)',
+  },
+  geo_translate_swapped: {
+    id: 'geo_translate_swapped',
+    title: 'Keep horizontal with x and vertical with y',
+    lesson: 'In a translation, the horizontal shift changes only the x-coordinate and the vertical shift changes only the y-coordinate. Swapping the two numbers moves the point along the wrong axes.',
+    example: '(j, k) by (x + a, y + b): (j + b, k + a) ✗ → (j + a, k + b)',
+  },
+  geo_rotate_wrong_direction: {
+    id: 'geo_rotate_wrong_direction',
+    title: 'Check clockwise versus counterclockwise',
+    lesson: 'A quarter turn counterclockwise about the origin sends (x, y) to (−y, x), while a quarter turn clockwise, or three quarters of a turn counterclockwise, sends (x, y) to (y, −x). Turning the opposite way lands in the opposite quadrant.',
+    example: '(j, k) turned a quarter turn counterclockwise: (k, −j) ✗ → (−k, j)',
+  },
+  geo_rotate_no_swap: {
+    id: 'geo_rotate_no_swap',
+    title: 'A quarter turn swaps the coordinates',
+    lesson: 'Rotating a quarter turn or three quarters of a turn about the origin swaps x and y before setting the new sign. Changing a sign without swapping the coordinates gives a reflection across an axis instead of a rotation.',
+    example: '(j, k) turned a quarter turn counterclockwise: (−j, k) ✗ → (−k, j)',
+  },
+  geo_rotate_one_sign: {
+    id: 'geo_rotate_one_sign',
+    title: 'A half turn changes both signs',
+    lesson: 'Rotating half a turn about the origin sends (x, y) to (−x, −y): both coordinates change sign and neither swaps. Changing only one sign reflects the point across an axis instead of rotating it halfway round.',
+    example: '(j, k) turned half a turn about the origin: (−j, k) ✗ → (−j, −k)',
+  },
+  geo_dilation_one_coord: {
+    id: 'geo_dilation_one_coord',
+    title: 'Scale both coordinates in a dilation',
+    lesson: 'A dilation multiplies both the horizontal and vertical distances from the center by the scale factor. Scaling only one coordinate stretches the figure in one direction instead of dilating it.',
+    example: '(j, k) dilated about the origin by r: (r·j, k) ✗ → (r·j, r·k)',
+  },
+  geo_dilation_from_origin: {
+    id: 'geo_dilation_from_origin',
+    title: 'Measure the dilation from its center, not the origin',
+    lesson: 'When the center of dilation is a point P other than the origin, find the horizontal and vertical steps from P to the point, scale those steps by the scale factor, and add them back to P. Multiplying the raw coordinates dilates about the origin instead.',
+    example: '(j, k) dilated about P(p, q) by r: (r·j, r·k) ✗ → (p + r(j − p), q + r(k − q))',
+  },
+  geo_dilation_scale_inverted: {
+    id: 'geo_dilation_scale_inverted',
+    title: 'Multiply by the scale factor, image over pre-image',
+    lesson: 'A dilation multiplies distances from the center by the scale factor r, and the scale factor from a pre-image to its image is an image coordinate divided by the matching pre-image coordinate. Inverting the factor shrinks when it should enlarge or enlarges when it should shrink.',
+    example: 'pre-image j to image m: j/m ✗ → m/j',
+  },
+  geo_compose_wrong_order: {
+    id: 'geo_compose_wrong_order',
+    title: 'Apply the two transformations in the order stated',
+    lesson: 'In a composition, do the first transformation on the starting point to get an intermediate point, then apply the second transformation to that result. Doing them in the reverse order usually lands on a different point.',
+    example: 'first move F then second move G: F applied after G ✗ → G applied after F',
+  },
   // --- precalculus Unit 4, trigonometric functions (engine/trig; content/modules/angleMeasure, unitCircle). Answers
   // there are angles, π-multiples and the special values, so examples use letters (d, k, θ, x, y, r) and numbers are
   // written as words: no example or lesson can show a generated answer.
