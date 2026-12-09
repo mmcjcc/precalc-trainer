@@ -55,6 +55,8 @@ import { drawCircle, drawSector, drawSegment } from './unit9Circles'
 import { CIRCLE_RULES } from './unit9CircleRules'
 import { drawChance, drawShaded, drawShared, drawSimilar } from './unit9Ratios'
 import { RATIO_RULES as AREA_RATIO_RULES } from './unit9RatioRules'
+import { SOLID_RULES } from './unit10SolidRules'
+import { drawPrism, drawPyramid, drawReverse } from './unit10Solids'
 
 export { readGeoAnswer, formatPoint, formatQty, formatValue, geoQty, sameGeoValue, sameQty, simplifyRadical } from './answer'
 export type { GeoQty, GeoRead, GeoReadOptions, GeoValue } from './answer'
@@ -909,3 +911,43 @@ export const geoAreaRatiosModule: ModuleDef = {
 }
 
 registerModule(geoAreaRatiosModule)
+
+/**
+ * Prisms and pyramids (honors geometry Unit 10, first half). Lateral area, total area and volume of right prisms
+ * and regular pyramids. Every answer is exact: a whole number, a fraction, a simplest radical, or two unlike terms.
+ */
+export const geoPrismsPyramidsModule: ModuleDef = {
+  id: 'geoPrismsPyramids',
+  subject: 'Geometry',
+  title: 'Prisms and pyramids',
+  blurb: 'Lateral area, total area and volume of right prisms and regular pyramids.',
+  order: 35,
+  templates: [
+    geoTemplate(
+      'geoPrismsPyramids',
+      'sv.prism',
+      'Prisms',
+      'A right prism: the lateral area, the total area and the volume, or one of them, or the height or a cube’s edge worked back.',
+      drawPrism,
+    ),
+    geoTemplate(
+      'geoPrismsPyramids',
+      'sv.pyramid',
+      'Regular pyramids',
+      'A regular pyramid with the base edge and the height, the slant height, or a lateral edge: the missing lengths, the areas and the volume.',
+      drawPyramid,
+    ),
+    geoTemplate(
+      'geoPrismsPyramids',
+      'sv.reverse',
+      'Working backwards',
+      'A volume or a lateral area given: the height of a prism, the height of a pyramid, or the slant height of a square pyramid.',
+      drawReverse,
+    ),
+  ],
+  ruleCards: SOLID_RULES,
+  progress: PROGRESS,
+  nextStep: () => null,
+}
+
+registerModule(geoPrismsPyramidsModule)

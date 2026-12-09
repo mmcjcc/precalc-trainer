@@ -732,6 +732,8 @@ export function assertGeometryQuestion(question: GeometryQuestion): void {
     case 'areaRatio':
     case 'shadedRegion':
     case 'geoProbability':
+    case 'solidArea':
+    case 'solidVolume':
       return
     default: {
       const unexpected: never = question

@@ -223,6 +223,12 @@ export const COURSES: readonly CourseDef[] = [
         title: 'Areas of plane figures',
         moduleIds: ['geoPolygonArea', 'geoCircleArea', 'geoAreaRatios'],
       },
+      {
+        id: 'g10',
+        label: 'Unit 10',
+        title: 'Surface area and volume',
+        moduleIds: ['geoPrismsPyramids'],
+      },
     ],
   },
   {

@@ -3360,6 +3360,56 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
     lesson: 'The probabilities of landing in a region and of landing outside it add up to one. That answer is the chance of the rest, one minus the probability the question asks for.',
     example: 'the piece is j out of the whole w: the rest out of w ✗ → j out of w',
   },
+  // honors geometry Unit 10, first half: prisms and pyramids. Examples use letters, never a digit, so no example can
+  // show a generated answer.
+  geo_pyramid_volume_not_third: {
+    id: 'geo_pyramid_volume_not_third',
+    title: 'A pyramid takes a third of the prism',
+    lesson: 'The volume of a pyramid is one third the area of the base times the height. Leaving the third out gives the volume of the prism with the same base and height, three times too much. Going back from the volume, multiply by three before dividing by the base area.',
+    example: 'base area B and height h: B times h ✗ → one third of B times h',
+  },
+  geo_prism_volume_third: {
+    id: 'geo_prism_volume_third',
+    title: 'A prism fills the whole product',
+    lesson: 'The volume of a right prism is the area of one base times the height, the whole product. The third that a pyramid takes does not belong on a prism. Going back from the volume, divide by the base area once; do not multiply by three.',
+    example: 'base area B and height h: one third of B times h ✗ → B times h',
+  },
+  geo_slant_for_height: {
+    id: 'geo_slant_for_height',
+    title: 'The height of a pyramid is not the slant height',
+    lesson: 'The volume of a pyramid uses the height, the perpendicular distance from the apex to the base. The slant height is the height of a lateral face and is longer. Using it in the volume makes the volume too big.',
+    example: 'base area B, height h, slant height l: one third of B times l ✗ → one third of B times h',
+  },
+  geo_height_for_slant: {
+    id: 'geo_height_for_slant',
+    title: 'The lateral area uses the slant height',
+    lesson: 'The lateral area of a regular pyramid is half the perimeter of the base times the slant height. The height of the pyramid is shorter than the slant height, so using it there makes the lateral area too small.',
+    example: 'perimeter p, height h, slant height l: half of p times h ✗ → half of p times l',
+  },
+  geo_bases_left_off: {
+    id: 'geo_bases_left_off',
+    title: 'Add the bases to the lateral area',
+    lesson: 'The total area of a prism is the lateral area plus both bases, and the total area of a pyramid is the lateral area plus its one base. The lateral area alone leaves the bases out.',
+    example: 'lateral area L and base area B, a prism: L ✗ → L plus two times B',
+  },
+  geo_prism_one_base: {
+    id: 'geo_prism_one_base',
+    title: 'A prism has two bases',
+    lesson: 'A right prism has a base at each end. Adding the lateral area to only one base leaves the other base off the total area.',
+    example: 'lateral area L and base area B: L plus B ✗ → L plus two times B',
+  },
+  geo_pyramid_two_bases: {
+    id: 'geo_pyramid_two_bases',
+    title: 'A pyramid has one base',
+    lesson: 'A pyramid has a single base. Adding the lateral area to two copies of the base counts a base that is not there.',
+    example: 'lateral area L and base area B: L plus two times B ✗ → L plus B',
+  },
+  geo_lateral_edge_for_slant: {
+    id: 'geo_lateral_edge_for_slant',
+    title: 'The slant height is not a lateral edge',
+    lesson: 'The slant height meets the base at the middle of a side. A lateral edge runs to a vertex and is longer. Using the edge in place of the slant height makes the lateral area too big.',
+    example: 'perimeter p, slant height l, lateral edge e: half of p times e ✗ → half of p times l',
+  },
   // --- precalculus Unit 4, trigonometric functions (engine/trig; content/modules/angleMeasure, unitCircle). Answers
   // there are angles, π-multiples and the special values, so examples use letters (d, k, θ, x, y, r) and numbers are
   // written as words: no example or lesson can show a generated answer.
