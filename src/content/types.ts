@@ -539,6 +539,10 @@ export type GeometryQuestion =
   | 'areaRatio'
   | 'shadedRegion'
   | 'geoProbability'
+  | 'coordPartition'
+  | 'coordVector'
+  | 'coordFigure'
+  | 'coordQuad'
   | 'imagePoint'
 
 /**

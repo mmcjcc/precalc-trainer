@@ -3434,6 +3434,62 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
     lesson: 'In a composition, do the first transformation on the starting point to get an intermediate point, then apply the second transformation to that result. Doing them in the reverse order usually lands on a different point.',
     example: 'first move F then second move G: F applied after G ✗ → G applied after F',
   },
+  // --- honors geometry Unit 11, coordinate geometry. Answers are points, numbers, radicals, sums, and choices,
+  // so every title, lesson, and example uses letters and words only, with no digits and no shape names.
+  geo_partition_part_ratio: {
+    id: 'geo_partition_part_ratio',
+    title: 'Divide by the sum of both parts',
+    lesson: 'A ratio m to n splits a segment into m plus n equal shares in all, so point P sits m over (m plus n) of the way from A to B. Using m over n takes a fraction of the other piece instead of a fraction of the whole segment.',
+    example: 'ratio m to n along AB: m over n of the way ✗ → m over (m plus n) of the way',
+  },
+  geo_partition_wrong_end: {
+    id: 'geo_partition_wrong_end',
+    title: 'Measure from the starting endpoint',
+    lesson: 'When AP to PB equals m to n, the m shares begin at A and move toward B. Measuring m shares from B instead swaps the two ends of the ratio and lands on the wrong point of the segment.',
+    example: 'AP to PB is m to n: m shares from B ✗ → m shares from A',
+  },
+  geo_centroid_div_two: {
+    id: 'geo_centroid_div_two',
+    title: 'Divide by three for a centroid',
+    lesson: 'The midpoint averages two endpoints by dividing by two, while the centroid averages all three vertices of a triangle. Add the three x-coordinates and divide by three, and do the same for the three y-coordinates.',
+    example: 'three vertices A, B, and C: sum of coordinates over two ✗ → sum of coordinates over three',
+  },
+  geo_vector_reversed: {
+    id: 'geo_vector_reversed',
+    title: 'Terminal minus initial keeps the vector’s direction',
+    lesson: 'The vector from A to B subtracts the starting point A from the ending point B: ending minus starting for each component. Subtracting in reverse, or flipping the sign of a vector, points it the opposite way.',
+    example: 'vector from A to B: A minus B ✗ → B minus A',
+  },
+  geo_magnitude_no_root: {
+    id: 'geo_magnitude_no_root',
+    title: 'Take the square root for the magnitude',
+    lesson: 'The magnitude of a vector ⟨a, b⟩ is the square root of the sum of the squared components. Leaving off the square root gives the square of the magnitude instead of the length itself.',
+    example: 'vector ⟨a, b⟩: a squared plus b squared ✗ → square root of (a squared plus b squared)',
+  },
+  geo_magnitude_added: {
+    id: 'geo_magnitude_added',
+    title: 'Square the components before adding',
+    lesson: 'A vector’s magnitude is the straight-line length of its hypotenuse, found by squaring both components, adding the squares, and taking the square root. Adding the components directly measures a grid walk, not the vector’s length.',
+    example: 'vector ⟨a, b⟩: a plus b ✗ → square root of (a squared plus b squared)',
+  },
+  geo_vector_perp_sign: {
+    id: 'geo_vector_perp_sign',
+    title: 'A right angle needs the negative reciprocal',
+    lesson: 'Two nonzero vectors meet at a right angle when their slopes are negative reciprocals, so their dot product equals zero. Flipping a slope without changing its sign makes a positive reciprocal, not a right angle.',
+    example: 'slope j over k: k over j ✗ → negative k over j',
+  },
+  geo_coord_quad_less_specific: {
+    id: 'geo_coord_quad_less_specific',
+    title: 'Choose the most specific name that the coordinates prove',
+    lesson: 'Once slopes show both pairs of opposite sides have the same direction, keep checking adjacent slopes for right angles and side lengths for four equal sides. A broader family name misses properties that the vertices prove.',
+    example: 'four right angles and four equal sides: a broader family name ✗ → the most specific name',
+  },
+  geo_coord_quad_one_pair: {
+    id: 'geo_coord_quad_one_pair',
+    title: 'Check both pairs of opposite sides',
+    lesson: 'Find the slopes of all four sides before classifying the figure. Checking only one pair of opposite sides cannot tell whether neither pair, only one pair, or both pairs are parallel.',
+    example: 'one pair of opposite slopes checked ✗ → compare both pairs of opposite slopes',
+  },
   // --- precalculus Unit 4, trigonometric functions (engine/trig; content/modules/angleMeasure, unitCircle). Answers
   // there are angles, π-multiples and the special values, so examples use letters (d, k, θ, x, y, r) and numbers are
   // written as words: no example or lesson can show a generated answer.

@@ -57,6 +57,8 @@ import { drawChance, drawShaded, drawShared, drawSimilar } from './unit9Ratios'
 import { RATIO_RULES as AREA_RATIO_RULES } from './unit9RatioRules'
 import { drawCompose, drawDilate, drawReflect, drawRotate, drawTranslate } from './unit12Transform'
 import { TRANSFORM_RULES } from './unit12TransformRules'
+import { drawClassify as drawCoordClassify, drawFigure, drawPartition, drawVector } from './unit11Coordinate'
+import { COORDINATE_RULES } from './unit11CoordinateRules'
 
 export { readGeoAnswer, formatPoint, formatQty, formatValue, geoQty, sameGeoValue, sameQty, simplifyRadical } from './answer'
 export type { GeoQty, GeoRead, GeoReadOptions, GeoValue } from './answer'
@@ -935,3 +937,26 @@ export const geoTransformModule: ModuleDef = {
 }
 
 registerModule(geoTransformModule)
+
+/**
+ * Coordinate geometry (honors geometry Unit 11). Dividing a segment in a given ratio, centroids, vectors,
+ * perimeters and areas on the coordinate plane, and classifying a quadrilateral from its vertices.
+ */
+export const geoCoordinateModule: ModuleDef = {
+  id: 'geoCoordinate',
+  subject: 'Geometry',
+  title: 'Coordinate geometry',
+  blurb: 'Divide a segment in a given ratio, work with vectors, find perimeters and areas on the coordinate plane, and name a quadrilateral from its vertices.',
+  order: 37,
+  templates: [
+    geoTemplate('geoCoordinate', 'cg.partition', 'Dividing a segment', 'Find the point dividing a segment in a given ratio, or the centroid of a triangle.', drawPartition),
+    geoTemplate('geoCoordinate', 'cg.vector', 'Vectors', 'Find component form, magnitude, sums, scalar multiples, and whether two vectors are parallel, perpendicular, or neither.', drawVector),
+    geoTemplate('geoCoordinate', 'cg.figure', 'Figures on the plane', 'Find the exact perimeter and area of a triangle or quadrilateral from its vertices.', drawFigure),
+    geoTemplate('geoCoordinate', 'cg.classify', 'Naming a quadrilateral', 'Use slopes and side lengths from four vertices to pick the most specific name.', drawCoordClassify),
+  ],
+  ruleCards: COORDINATE_RULES,
+  progress: PROGRESS,
+  nextStep: () => null,
+}
+
+registerModule(geoCoordinateModule)

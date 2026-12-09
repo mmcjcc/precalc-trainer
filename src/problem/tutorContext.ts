@@ -732,6 +732,10 @@ export function assertGeometryQuestion(question: GeometryQuestion): void {
     case 'areaRatio':
     case 'shadedRegion':
     case 'geoProbability':
+    case 'coordPartition':
+    case 'coordVector':
+    case 'coordFigure':
+    case 'coordQuad':
     case 'imagePoint':
       return
     default: {

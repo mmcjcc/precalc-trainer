@@ -224,6 +224,12 @@ export const COURSES: readonly CourseDef[] = [
         moduleIds: ['geoPolygonArea', 'geoCircleArea', 'geoAreaRatios'],
       },
       {
+        id: 'g11',
+        label: 'Unit 11',
+        title: 'Coordinate geometry',
+        moduleIds: ['geoCoordinate'],
+      },
+      {
         id: 'g12',
         label: 'Unit 12',
         title: 'Transformations',
