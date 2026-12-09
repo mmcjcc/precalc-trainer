@@ -539,6 +539,7 @@ export type GeometryQuestion =
   | 'areaRatio'
   | 'shadedRegion'
   | 'geoProbability'
+  | 'imagePoint'
 
 /**
  * One checked part of a geometry problem. `x` and `result` are the Unit 1 boxes.

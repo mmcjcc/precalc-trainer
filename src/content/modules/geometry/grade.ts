@@ -198,6 +198,22 @@ export const GEO_UNIT9B_MISTAKE_IDS = [
   'geo_probability_complement',
 ] as const
 
+/** Unit 12 mistakes: transformations in the coordinate plane. Each is exactly that slip's point or number here. */
+export const GEO_UNIT12_MISTAKE_IDS = [
+  'geo_reflect_other_axis',
+  'geo_reflect_diag_signs',
+  'geo_reflect_from_origin',
+  'geo_translate_reversed',
+  'geo_translate_swapped',
+  'geo_rotate_wrong_direction',
+  'geo_rotate_no_swap',
+  'geo_rotate_one_sign',
+  'geo_dilation_one_coord',
+  'geo_dilation_from_origin',
+  'geo_dilation_scale_inverted',
+  'geo_compose_wrong_order',
+] as const
+
 /**
  * Mistakes of the precalculus right-triangle core (engine/trig) that Unit 7 names too: the special triangles' factors
  * swapped or used the wrong way, the squares added where one side is the hypotenuse (or subtracted for two legs), the
@@ -235,6 +251,7 @@ export type GeoMistakeId =
   | (typeof GEO_UNIT8_MISTAKE_IDS)[number]
   | (typeof GEO_UNIT9_MISTAKE_IDS)[number]
   | (typeof GEO_UNIT9B_MISTAKE_IDS)[number]
+  | (typeof GEO_UNIT12_MISTAKE_IDS)[number]
   | (typeof GEO_BORROWED_TRIG_IDS)[number]
 
 export type GeoGrade =
@@ -507,6 +524,7 @@ export function isGeoMistake(id: ErrorPatternId): id is GeoMistakeId {
     (GEO_UNIT8_MISTAKE_IDS as readonly string[]).includes(id) ||
     (GEO_UNIT9_MISTAKE_IDS as readonly string[]).includes(id) ||
     (GEO_UNIT9B_MISTAKE_IDS as readonly string[]).includes(id) ||
+    (GEO_UNIT12_MISTAKE_IDS as readonly string[]).includes(id) ||
     (GEO_BORROWED_TRIG_IDS as readonly string[]).includes(id)
   )
 }
@@ -748,6 +766,7 @@ const EXACT_BOUND_QUESTIONS: ReadonlySet<string> = new Set([
   'areaRatio',
   'shadedRegion',
   'geoProbability',
+  'imagePoint',
 ])
 
 /**

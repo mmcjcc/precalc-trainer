@@ -135,4 +135,22 @@ describe('WorkedExample figures', () => {
       unmount()
     }
   })
+
+  it('renders a worked coordinate-grid figure for each Unit 12 transformations template', () => {
+    for (const templateId of ['tf.reflect', 'tf.translate', 'tf.rotate', 'tf.dilate', 'tf.compose'] as const) {
+      const instance = generateProblem('geoTransform', templateId, 42)
+      if (instance.answer.type !== 'geometry') throw new Error(templateId)
+      const ex = buildWorkedExample(instance)
+      expect(ex, templateId).not.toBeNull()
+      if (!ex || ex.sibling.answer.type !== 'geometry') throw new Error(templateId)
+      expect(figureJson(instance.answer)).not.toBe(figureJson(ex.sibling.answer))
+      const { container, unmount } = render(<WorkedExample instance={instance} />)
+      const figure = container.querySelector('[data-example-figure]')
+      expect(figure?.querySelector('svg'), templateId).toBeTruthy()
+      expect(figure?.querySelector('[data-geo="grid"]'), templateId).toBeTruthy()
+      expect(figure?.querySelector('svg')?.getAttribute('aria-label')).toBe(ex.sibling.answer.figure.ariaLabel)
+      expect(container.textContent).not.toMatch(/\[object|undefined|NaN/)
+      unmount()
+    }
+  })
 })

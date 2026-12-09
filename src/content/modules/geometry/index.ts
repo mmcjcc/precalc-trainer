@@ -55,6 +55,8 @@ import { drawCircle, drawSector, drawSegment } from './unit9Circles'
 import { CIRCLE_RULES } from './unit9CircleRules'
 import { drawChance, drawShaded, drawShared, drawSimilar } from './unit9Ratios'
 import { RATIO_RULES as AREA_RATIO_RULES } from './unit9RatioRules'
+import { drawCompose, drawDilate, drawReflect, drawRotate, drawTranslate } from './unit12Transform'
+import { TRANSFORM_RULES } from './unit12TransformRules'
 
 export { readGeoAnswer, formatPoint, formatQty, formatValue, geoQty, sameGeoValue, sameQty, simplifyRadical } from './answer'
 export type { GeoQty, GeoRead, GeoReadOptions, GeoValue } from './answer'
@@ -909,3 +911,27 @@ export const geoAreaRatiosModule: ModuleDef = {
 }
 
 registerModule(geoAreaRatiosModule)
+
+/**
+ * Transformations in the plane (honors geometry Unit 12). Reflections, translations, rotations, dilations, and
+ * compositions of two transformations in order on the coordinate plane.
+ */
+export const geoTransformModule: ModuleDef = {
+  id: 'geoTransform',
+  subject: 'Geometry',
+  title: 'Transformations in the plane',
+  blurb: 'Reflect, translate, rotate and dilate points and triangles on the coordinate plane, and combine two transformations in order.',
+  order: 38,
+  templates: [
+    geoTemplate('geoTransform', 'tf.reflect', 'Reflections', 'Reflect a vertex or triangle across an axis, y = x, y = −x, x = a, or y = b.', drawReflect),
+    geoTemplate('geoTransform', 'tf.translate', 'Translations', 'Apply a coordinate translation rule or word description, or find the rule from a point and its image.', drawTranslate),
+    geoTemplate('geoTransform', 'tf.rotate', 'Rotations', 'Rotate a vertex or triangle about the origin by 90° counterclockwise, 90° clockwise, 180°, or 270° counterclockwise.', drawRotate),
+    geoTemplate('geoTransform', 'tf.dilate', 'Dilations', 'Dilate about the origin or another center with a whole-number or fraction scale factor, or find the scale factor.', drawDilate),
+    geoTemplate('geoTransform', 'tf.compose', 'Compositions', 'Apply two transformations in order when order matters.', drawCompose),
+  ],
+  ruleCards: TRANSFORM_RULES,
+  progress: PROGRESS,
+  nextStep: () => null,
+}
+
+registerModule(geoTransformModule)
