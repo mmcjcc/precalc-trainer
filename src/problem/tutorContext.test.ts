@@ -1584,6 +1584,9 @@ describe('buildTutorContext', () => {
       ['geoAreaRatios', 'ra.similar', 'areaRatio'],
       ['geoAreaRatios', 'ra.shaded', 'shadedRegion'],
       ['geoAreaRatios', 'ra.chance', 'geoProbability'],
+      ['geoPrismsPyramids', 'sv.prism', 'solidArea'],
+      ['geoPrismsPyramids', 'sv.pyramid', 'solidArea'],
+      ['geoPrismsPyramids', 'sv.reverse', 'solidVolume'],
       ['geoTransform', 'tf.reflect', 'imagePoint'],
       ['geoTransform', 'tf.translate', 'imagePoint'],
       ['geoTransform', 'tf.rotate', 'imagePoint'],
@@ -1594,7 +1597,8 @@ describe('buildTutorContext', () => {
       const instance = generateProblem(moduleId, templateId, 1)
       if (instance.answer.type !== 'geometry') throw new Error(`${templateId} is not geometry`)
       const a = instance.answer
-      expect(a.question).toBe(question)
+      if (moduleId === 'geoPrismsPyramids') expect(['solidArea', 'solidVolume']).toContain(a.question)
+      else expect(a.question).toBe(question)
       assertGeometryQuestion(a.question)
       const ctx = buildTutorContext(instance, attempt(`u7-${templateId}`, { moduleId }), null, false)
       expect(ctx.kind).toBe('geometry')

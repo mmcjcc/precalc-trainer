@@ -69,6 +69,7 @@ const unit7Titles = [
 ]
 const unit8Titles = ['Tangents, arcs and chords', 'Inscribed and other angles', 'Segment lengths and circle equations']
 const unit9Titles = ['Areas of polygons', 'Circles: circumference, area, arcs and sectors', 'Area ratios, shaded regions and probability']
+const unit10Titles = ['Prisms and pyramids']
 const unit12Titles = ['Transformations in the plane']
 
 function done(at: number, moduleId: string, skill: string): Ev {
@@ -156,7 +157,7 @@ describe('Home: classes and units', () => {
     expect(screen.queryByRole('heading', { name: 'Unit 1 review' })).toBeNull()
   })
 
-  it('shows Honors Geometry Units 1, 2, 3, 4, 5, 6, 7, 8, 9, and 12', () => {
+  it('shows Honors Geometry Units 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, and 12', () => {
     renderHome('/c/geometry')
     expect(screen.getByRole('tab', { name: 'Honors Geometry', selected: true })).toBeTruthy()
     // A first visit lands on the last unit that has modules: Unit 12.
@@ -170,6 +171,7 @@ describe('Home: classes and units', () => {
     const unit7 = screen.getByRole('button', { name: /Unit 7/ })
     const unit8 = screen.getByRole('button', { name: /Unit 8/ })
     const unit9 = screen.getByRole('button', { name: /Unit 9/ })
+    const unit10 = screen.getByRole('button', { name: /Unit 10/ })
     const unit12 = screen.getByRole('button', { name: /Unit 12/ })
     expect(unit1.textContent).not.toMatch(/Coming soon/)
     expect(unit2.textContent).not.toMatch(/Coming soon/)
@@ -180,8 +182,10 @@ describe('Home: classes and units', () => {
     expect(unit7.textContent).not.toMatch(/Coming soon/)
     expect(unit8.textContent).not.toMatch(/Coming soon/)
     expect(unit9.textContent).not.toMatch(/Coming soon/)
+    expect(unit10.textContent).not.toMatch(/Coming soon/)
     expect(unit12.textContent).not.toMatch(/Coming soon/)
     expect(unit12.getAttribute('aria-pressed')).toBe('true')
+    expect(unit10.getAttribute('aria-pressed')).toBe('false')
     expect(unit9.getAttribute('aria-pressed')).toBe('false')
     expect(unit1.textContent).toMatch(/Tools of geometry/)
     expect(unit2.textContent).toMatch(/Reasoning and proof/)
@@ -192,6 +196,7 @@ describe('Home: classes and units', () => {
     expect(unit7.textContent).toMatch(/Right triangles/)
     expect(unit8.textContent).toMatch(/Circles/)
     expect(unit9.textContent).toMatch(/Areas of plane figures/)
+    expect(unit10.textContent).toMatch(/Surface area and volume/)
     expect(unit12.textContent).toMatch(/Transformations/)
     expect(screen.queryByText(/Nothing to practise here yet/)).toBeNull()
     fireEvent.click(unit1)
@@ -212,6 +217,8 @@ describe('Home: classes and units', () => {
     expect(moduleTitles()).toEqual(unit8Titles)
     fireEvent.click(unit9)
     expect(moduleTitles()).toEqual(unit9Titles)
+    fireEvent.click(unit10)
+    expect(moduleTitles()).toEqual(unit10Titles)
     fireEvent.click(unit12)
     expect(moduleTitles()).toEqual(unit12Titles)
   })
@@ -237,7 +244,7 @@ describe('Home: classes and units', () => {
     expect(moduleTitles()).toEqual(['Angles and radian measure', 'Right triangle trigonometry', 'The unit circle and trig functions of any angle'])
     expect(screen.getByRole('button', { name: /Unit 4/, pressed: true }).textContent).toMatch(/Trigonometric functions/)
     expect(screen.queryByRole('heading', { name: 'Unit 1 review' })).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: /Unit 1/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Unit 1\b/ }))
     expect(moduleTitles()).toEqual(unit1Titles)
     expect(moduleTitles().at(-1)).toBe('Difference quotient')
     expect(moduleTitles().indexOf('Domain and range')).toBe(moduleTitles().indexOf('Reading a graph') + 1)

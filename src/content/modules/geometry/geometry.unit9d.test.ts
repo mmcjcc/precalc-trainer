@@ -184,7 +184,8 @@ describe('geometry unit 9 area ratios: registration', () => {
     for (const id of RATIO_MISTAKE_IDS) expect((GEO_UNIT9_MISTAKE_IDS as readonly string[]).includes(id), id).toBe(false)
     const cardIds = new Set(RATIO_RULES.map((c) => c.id))
     const mismeasure = SPECIES.find((s) => s.id === 'mismeasure')!
-    expect(mismeasure.variants.slice(-9)).toEqual([...RATIO_MISTAKE_IDS])
+    // Unit 10 appends its eight ids after these nine.
+    expect(mismeasure.variants.slice(-17, -8)).toEqual([...RATIO_MISTAKE_IDS])
     for (const id of RATIO_MISTAKE_IDS) {
       expect(cardIds.has(GEO_RULE_FOR[id]!), id).toBe(true)
       const info = ERROR_PATTERNS[id]

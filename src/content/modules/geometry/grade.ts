@@ -237,6 +237,18 @@ export const GEO_BORROWED_TRIG_IDS = [
   'trig_depression_from_vertical',
 ] as const
 
+/** Unit 10, first half: lateral area, total area and volume of right prisms and regular pyramids. Each is exactly that slip's value here. */
+export const GEO_UNIT10_MISTAKE_IDS = [
+  'geo_pyramid_volume_not_third',
+  'geo_prism_volume_third',
+  'geo_slant_for_height',
+  'geo_height_for_slant',
+  'geo_bases_left_off',
+  'geo_prism_one_base',
+  'geo_pyramid_two_bases',
+  'geo_lateral_edge_for_slant',
+] as const
+
 export const GEO_UNIT1_MISTAKE_IDS = GEO_MISTAKE_IDS
 
 export type GeoMistakeId =
@@ -253,6 +265,7 @@ export type GeoMistakeId =
   | (typeof GEO_UNIT9B_MISTAKE_IDS)[number]
   | (typeof GEO_UNIT12_MISTAKE_IDS)[number]
   | (typeof GEO_BORROWED_TRIG_IDS)[number]
+  | (typeof GEO_UNIT10_MISTAKE_IDS)[number]
 
 export type GeoGrade =
   | { verdict: 'correct'; message: string }
@@ -525,7 +538,8 @@ export function isGeoMistake(id: ErrorPatternId): id is GeoMistakeId {
     (GEO_UNIT9_MISTAKE_IDS as readonly string[]).includes(id) ||
     (GEO_UNIT9B_MISTAKE_IDS as readonly string[]).includes(id) ||
     (GEO_UNIT12_MISTAKE_IDS as readonly string[]).includes(id) ||
-    (GEO_BORROWED_TRIG_IDS as readonly string[]).includes(id)
+    (GEO_BORROWED_TRIG_IDS as readonly string[]).includes(id) ||
+    (GEO_UNIT10_MISTAKE_IDS as readonly string[]).includes(id)
   )
 }
 
@@ -767,6 +781,8 @@ const EXACT_BOUND_QUESTIONS: ReadonlySet<string> = new Set([
   'shadedRegion',
   'geoProbability',
   'imagePoint',
+  'solidArea',
+  'solidVolume',
 ])
 
 /**

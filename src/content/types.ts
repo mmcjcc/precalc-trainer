@@ -472,6 +472,7 @@ export interface TrigTriangleSpec {
  * found first, then regular polygons; then circles in terms of π: circumference and area, arc length and the area
  * of a sector, and the segment between a chord and its arc; then ratios of areas, shaded regions made of two
  * figures, and geometric probability.
+ * Unit 10 adds the lateral area, total area and volume of right prisms and regular pyramids.
  */
 export type GeometryQuestion =
   | 'addition'
@@ -540,6 +541,8 @@ export type GeometryQuestion =
   | 'shadedRegion'
   | 'geoProbability'
   | 'imagePoint'
+  | 'solidArea'
+  | 'solidVolume'
 
 /**
  * One checked part of a geometry problem. `x` and `result` are the Unit 1 boxes.
