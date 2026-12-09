@@ -94,26 +94,26 @@ function generate12(seed: number, salt: number, make: (rng: Rng) => GeoBuilt | n
 
 // --- exact rational coordinates -----------------------------------------------------------------------------------
 
-const fr = (n: number, d = 1): GeoQty => simplifyRadical(n, d, 1)
-const negQ = (q: GeoQty): GeoQty => fr(-q.n, q.d)
-const addQ = (a: GeoQty, b: GeoQty): GeoQty => fr(a.n * b.d + b.n * a.d, a.d * b.d)
-const subQ = (a: GeoQty, b: GeoQty): GeoQty => fr(a.n * b.d - b.n * a.d, a.d * b.d)
-const mulQ = (a: GeoQty, b: GeoQty): GeoQty => fr(a.n * b.n, a.d * b.d)
-const divQ = (a: GeoQty, b: GeoQty): GeoQty => fr(a.n * b.d, a.d * b.n)
+export const fr = (n: number, d = 1): GeoQty => simplifyRadical(n, d, 1)
+export const negQ = (q: GeoQty): GeoQty => fr(-q.n, q.d)
+export const addQ = (a: GeoQty, b: GeoQty): GeoQty => fr(a.n * b.d + b.n * a.d, a.d * b.d)
+export const subQ = (a: GeoQty, b: GeoQty): GeoQty => fr(a.n * b.d - b.n * a.d, a.d * b.d)
+export const mulQ = (a: GeoQty, b: GeoQty): GeoQty => fr(a.n * b.n, a.d * b.d)
+export const divQ = (a: GeoQty, b: GeoQty): GeoQty => fr(a.n * b.d, a.d * b.n)
 
 export interface PtQ {
   x: GeoQty
   y: GeoQty
 }
 
-const ptI = (x: number, y: number): PtQ => ({ x: fr(x), y: fr(y) })
-const ptNum = (p: PtQ): P2 => ({ x: approxQty(p.x), y: approxQty(p.y) })
-const ptText = (p: PtQ): string => formatPoint(p.x, p.y)
-const ptSay = (p: PtQ): string => ptText(p).replace(/-/g, MINUS)
-const qSay = (q: GeoQty): string => formatQty(q).replace(/-/g, MINUS)
-const numSay = (n: number): string => (n < 0 ? `${MINUS}${Math.abs(n)}` : `${n}`)
-const pairSay = (x: number, y: number): string => `(${numSay(x)}, ${numSay(y)})`
-const samePt = (a: PtQ, b: PtQ): boolean => a.x.n === b.x.n && a.x.d === b.x.d && a.y.n === b.y.n && a.y.d === b.y.d
+export const ptI = (x: number, y: number): PtQ => ({ x: fr(x), y: fr(y) })
+export const ptNum = (p: PtQ): P2 => ({ x: approxQty(p.x), y: approxQty(p.y) })
+export const ptText = (p: PtQ): string => formatPoint(p.x, p.y)
+export const ptSay = (p: PtQ): string => ptText(p).replace(/-/g, MINUS)
+export const qSay = (q: GeoQty): string => formatQty(q).replace(/-/g, MINUS)
+export const numSay = (n: number): string => (n < 0 ? `${MINUS}${Math.abs(n)}` : `${n}`)
+export const pairSay = (x: number, y: number): string => `(${numSay(x)}, ${numSay(y)})`
+export const samePt = (a: PtQ, b: PtQ): boolean => a.x.n === b.x.n && a.x.d === b.x.d && a.y.n === b.y.n && a.y.d === b.y.d
 
 function shiftTerm(v: 'x' | 'y', d: number): string {
   return d >= 0 ? `${v} + ${d}` : `${v} ${MINUS} ${Math.abs(d)}`
@@ -124,7 +124,7 @@ function unitPhrase(n: number, dir: string): string {
   return `${m} ${m === 1 ? 'unit' : 'units'} ${dir}`
 }
 
-function sameAnswer(a: string, b: string): boolean {
+export function sameAnswer(a: string, b: string): boolean {
   const ra = readGeoAnswer(a)
   const rb = readGeoAnswer(b)
   return ra.ok && rb.ok && sameGeoValue(ra.value, rb.value)
@@ -206,19 +206,19 @@ function stepWords(op: StepOp): string {
 
 // --- stages & gate ------------------------------------------------------------------------------------------------
 
-interface PointTrapDraft {
+export interface PointTrapDraft {
   id: ErrorPatternId
   point: PtQ
   witness: string
 }
 
-interface NumTrapDraft {
+export interface NumTrapDraft {
   id: ErrorPatternId
   value: GeoQty
   witness: string
 }
 
-function pointStage12(opts: {
+export function pointStage12(opts: {
   id: GeometryStageId
   label: string
   hint: string
@@ -251,7 +251,7 @@ function pointStage12(opts: {
   }
 }
 
-function numStage12(opts: {
+export function numStage12(opts: {
   id: GeometryStageId
   label: string
   hint: string
@@ -284,13 +284,13 @@ function numStage12(opts: {
   }
 }
 
-function spellings12(display: string): string[] {
+export function spellings12(display: string): string[] {
   const out = [display]
   if (display.includes('-')) out.push(display.replace(/-/g, MINUS))
   return out
 }
 
-function shows12(blob: string, display: string): boolean {
+export function shows12(blob: string, display: string): boolean {
   const d = display.trim()
   if (!d || !blob) return false
   return spellings12(d).some((s) => exposedExact(blob, s))
@@ -475,7 +475,7 @@ function lineEndpoints(line: ReflectLine, grid: NonNullable<GeoFigureSpec['grid'
  * For generated problems (all coordinates within 9), the window is symmetric [-M, M] x [-M, M] so the grid bounds
  * never hint which quadrant or side the image lands in.
  */
-function fitGrid(drawn: readonly P2[], images: readonly P2[], line?: ReflectLine, allowLarge = false): NonNullable<GeoFigureSpec['grid']> | null {
+export function fitGrid(drawn: readonly P2[], images: readonly P2[], line?: ReflectLine, allowLarge = false): NonNullable<GeoFigureSpec['grid']> | null {
   const extra: P2[] = [{ x: 0, y: 0 }]
   if (line?.kind === 'vert') extra.push({ x: line.c, y: 0 })
   if (line?.kind === 'horiz') extra.push({ x: 0, y: line.c })
@@ -496,7 +496,7 @@ function fitGrid(drawn: readonly P2[], images: readonly P2[], line?: ReflectLine
   }
 }
 
-function buildCoordFigure(opts: {
+export function buildCoordFigure(opts: {
   triangle?: [P2, P2, P2]
   points?: { id: string; p: P2; label: string }[]
   line?: ReflectLine

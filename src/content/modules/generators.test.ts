@@ -37,8 +37,8 @@ function sameExpr(a: string, b: string): boolean {
 }
 
 describe('module registry', () => {
-  it('registers all seventy-eight modules in display order', () => {
-    expect(MODULES).toHaveLength(78)
+  it('registers all seventy-nine modules in display order', () => {
+    expect(MODULES).toHaveLength(79)
     expect(MODULES.map((m) => m.id)).toEqual([
       'numberLine',
       'graphFeatures',
@@ -114,6 +114,7 @@ describe('module registry', () => {
       'geoCircleArea',
       'geoAreaRatios',
       'geoPrismsPyramids',
+      'geoCoordinate',
       'geoTransform',
       'rwTransitions',
       'rwBoundaries',

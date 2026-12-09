@@ -214,6 +214,19 @@ export const GEO_UNIT12_MISTAKE_IDS = [
   'geo_compose_wrong_order',
 ] as const
 
+/** Unit 11 mistakes: coordinate geometry (partitions, centroids, vectors, figures, classifying quadrilaterals). */
+export const GEO_UNIT11_MISTAKE_IDS = [
+  'geo_partition_part_ratio',
+  'geo_partition_wrong_end',
+  'geo_centroid_div_two',
+  'geo_vector_reversed',
+  'geo_magnitude_no_root',
+  'geo_magnitude_added',
+  'geo_vector_perp_sign',
+  'geo_coord_quad_less_specific',
+  'geo_coord_quad_one_pair',
+] as const
+
 /**
  * Mistakes of the precalculus right-triangle core (engine/trig) that Unit 7 names too: the special triangles' factors
  * swapped or used the wrong way, the squares added where one side is the hypotenuse (or subtracted for two legs), the
@@ -264,6 +277,7 @@ export type GeoMistakeId =
   | (typeof GEO_UNIT9_MISTAKE_IDS)[number]
   | (typeof GEO_UNIT9B_MISTAKE_IDS)[number]
   | (typeof GEO_UNIT12_MISTAKE_IDS)[number]
+  | (typeof GEO_UNIT11_MISTAKE_IDS)[number]
   | (typeof GEO_BORROWED_TRIG_IDS)[number]
   | (typeof GEO_UNIT10_MISTAKE_IDS)[number]
 
@@ -538,6 +552,7 @@ export function isGeoMistake(id: ErrorPatternId): id is GeoMistakeId {
     (GEO_UNIT9_MISTAKE_IDS as readonly string[]).includes(id) ||
     (GEO_UNIT9B_MISTAKE_IDS as readonly string[]).includes(id) ||
     (GEO_UNIT12_MISTAKE_IDS as readonly string[]).includes(id) ||
+    (GEO_UNIT11_MISTAKE_IDS as readonly string[]).includes(id) ||
     (GEO_BORROWED_TRIG_IDS as readonly string[]).includes(id) ||
     (GEO_UNIT10_MISTAKE_IDS as readonly string[]).includes(id)
   )
@@ -780,6 +795,10 @@ const EXACT_BOUND_QUESTIONS: ReadonlySet<string> = new Set([
   'areaRatio',
   'shadedRegion',
   'geoProbability',
+  'coordPartition',
+  'coordVector',
+  'coordFigure',
+  'coordQuad',
   'imagePoint',
   'solidArea',
   'solidVolume',
