@@ -1188,7 +1188,7 @@ export const SPECIES: readonly Species[] = [
     id: 'bonding',
     name: 'The Electron Hoarder',
     personality: 'Hangs on to electrons that were supposed to move, then flips the charge when they finally do.',
-    family: 'Ionic and metallic bonding slips: valence counts, the direction of the transfer, dot symbols, electrons per formula unit, and what holds a crystal or a metal together.',
+    family: 'Ionic and metallic bonding slips: valence counts, the direction of the transfer, dot symbols, electrons per formula unit, what holds a crystal or a metal together, and what comes apart in water: salts that never split, molecules that do and mixtures called by the wrong name.',
     subject: 'chemistry',
     look: { body: 'bean', hue: 186, sat: 58, light: 54, accent: 36, top: 'sprout', eyes: 'wide', mouth: 'o', feet: 'stubs', arms: 'stubs', mark: 'rings' },
     variants: [
@@ -1229,7 +1229,7 @@ export const SPECIES: readonly Species[] = [
     id: 'mole',
     name: 'The Mole Muddler',
     personality: 'Weighs a single atom and calls it a mole, then turns every conversion factor upside down for good measure.',
-    family: 'Mole slips: the wrong counting unit, Avogadro’s number and the molar volume used backwards, stopping at moles, molar masses missing subscripts, pairs or waters, percents by count, and empirical ratios rounded instead of multiplied up.',
+    family: 'Mole slips: the wrong counting unit, Avogadro’s number and the molar volume used backwards, stopping at moles, molar masses missing subscripts, pairs or waters, percents by count, empirical ratios rounded instead of multiplied up, and solutions: milliliters for liters, the whole solution taken for the solvent and a dilution run backwards.',
     subject: 'chemistry',
     look: { body: 'hex', hue: 24, sat: 56, light: 52, accent: 196, top: 'bulb', eyes: 'squint', mouth: 'flat', feet: 'stubs', arms: 'up', mark: 'scales' },
     variants: [
