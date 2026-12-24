@@ -369,6 +369,69 @@ table('decimal 3.49485, places 2, slack 1 (chem-kit-2 3)', part({ kind: 'decimal
   ['3.60', 'wrong'],
 ])
 
+// 2.4e-6 is nothing at all to the nearest 0.00001, and so is every smaller number: only the slip itself is the slip.
+table('decimal 1.1187e-4, figs 2, with two slips far below it', part({ kind: 'decimal', answer: '0.00011', value: 1.1187e-4, figs: 2, traps: [trap('t_root', '2.4e-6', 2.36643e-6), trap('t_third', '1.9e-12', 1.86667e-12)] }), [
+  ['1.1e-4', 'right'],
+  ['2.4e-6', 't_root'],
+  ['2.366e-6', 't_root'],
+  ['0.0000023664', 't_root'],
+  ['1.9e-12', 't_third'],
+  ['1.8667e-12', 't_third'],
+  ['5.6e-12', 'wrong'],
+  ['1.2e-6', 'wrong'],
+])
+
+// The slip keeps one figure at the answer's last place. One figure agrees with too much: 1.2e-4 is the answer with its point moved.
+table('decimal 1.2108e-3, figs 2, with a slip of 8.4e-5', part({ kind: 'decimal', answer: '0.0012', value: 1.21078e-3, figs: 2, traps: [trap('t_root', '8.4e-5', 8.42615e-5)] }), [
+  ['0.0012', 'right'],
+  ['1.2e-4', 'wrong', /power of ten/],
+  ['0.00012', 'wrong', /power of ten/],
+  ['0.0001', 'wrong'],
+  ['8.4e-5', 't_root'],
+  ['0.0000843', 't_root'],
+  ['8.426e-5', 't_root'],
+  ['8.6e-5', 'wrong'],
+])
+table('decimal 6.5030e-5, figs 2, with a slip of 1.0e-6', part({ kind: 'decimal', answer: '6.5e-5', value: 6.50296e-5, figs: 2, traps: [trap('t_root', '1.0e-6', 1.04881e-6)] }), [
+  ['6.5e-7', 'wrong', /power of ten/],
+  ['6.5e-6', 'wrong', /power of ten/],
+  ['1.0e-6', 't_root'],
+  ['1.05e-6', 't_root'],
+  ['1.0488e-6', 't_root'],
+  ['9.6e-7', 'wrong'],
+])
+table('decimal 278.4, whole number, with a slip of 3.4', part({ kind: 'decimal', answer: '278', value: 278.4, places: 0, slack: 1, traps: [trap('t_small', '3', 3.43)] }), [
+  ['277', 'right'],
+  ['3', 't_small'],
+  ['3.4', 't_small'],
+  ['3.43', 't_small'],
+  ['2.9', 'wrong'],
+])
+
+// Two figures of a number just below a power of ten lie one place further down.
+table('decimal 1.0488e-5, figs 2', part({ kind: 'decimal', answer: '1.0e-5', value: 1.04881e-5, figs: 2 }), [
+  ['1.0e-5', 'right', /^$/],
+  ['1.05e-5', 'right', /More digits/],
+  ['1.049e-5', 'right', /More digits/],
+  ['1e-5', 'right', /zero/],
+  ['9.5e-6', 'wrong'],
+  ['9.8e-6', 'wrong'],
+  ['0.0000098', 'wrong'],
+  ['1.1e-5', 'note', /Very close/],
+])
+table('decimal 9.96, figs 2', part({ kind: 'decimal', answer: '10', value: 9.96, figs: 2 }), [
+  ['10', 'right', /^$/],
+  ['9.96', 'right', /More digits/],
+  ['9.5', 'wrong'],
+])
+table('decimal 100.2, figs 3, slack 1', part({ kind: 'decimal', answer: '100', value: 100.2, figs: 3, slack: 1 }), [
+  ['100', 'right'],
+  ['101', 'right'],
+  ['99', 'right'],
+  ['99.5', 'right'],
+  ['98.9', 'note', /Very close/],
+])
+
 table('decimal 1.8446e-5, figs 2, with a slip (chem-kit-2 4)', part({ kind: 'decimal', answer: '1.8e-5', value: 1.8446e-5, figs: 2, traps: [trap('t_root', '0.013', 1.349e-2)] }), [
   ['1.8e-5', 'right'],
   ['1.8E-5', 'right'],
