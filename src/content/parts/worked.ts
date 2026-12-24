@@ -159,7 +159,17 @@ function valueOfSide(side: readonly Token[]): Value | null {
     let v = signed()
     for (;;) {
       if (take('·') || take('×')) v = times(v, signed())
-      else if (take('÷') || take('/')) v = over(v, signed())
+      else if (take('÷')) v = over(v, divisor())
+      else if (take('/')) v = over(v, signed())
+      else if (factorAhead()) v = times(v, power())
+      else return v
+    }
+  }
+  /** What ÷ divides by. A fraction bar and factors without a sign hold tighter: 6 ÷ 3/4 is 8, as the stacked fraction shows. */
+  const divisor = (): Value => {
+    let v = signed()
+    for (;;) {
+      if (take('/')) v = over(v, signed())
       else if (factorAhead()) v = times(v, power())
       else return v
     }

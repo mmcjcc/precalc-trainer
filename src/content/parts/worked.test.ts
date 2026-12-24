@@ -4,6 +4,9 @@ import { falseLines, joinedLines, workOut } from './worked'
 const TRUE_LINES = [
   '$8 \\div 2 = 4$',
   '$1.8 \\times 235 + 32 = 423 + 32 = 455^\\circ\\text{F}$',
+  '$6 \\div \\dfrac{6}{5} = 5$',
+  '$\\dfrac{5}{8} \\div \\dfrac{5}{2} = \\dfrac{1}{4}$',
+  '$8 \\div 4 \\times \\dfrac{3}{2} = 3$',
   '$r = \\sqrt{(-2)^2 + 2^2} = \\sqrt{8} = 2\\sqrt{2}$',
   '$|\\vec{v}| = \\sqrt{(-15)^2 + 3^2} = \\sqrt{234} = 3\\sqrt{26}$',
   '$\\langle 15, -6\\rangle - \\langle 6, -3\\rangle = \\langle 9, -3\\rangle$',
@@ -31,6 +34,7 @@ const TRUE_LINES = [
 
 const FALSE_LINES = [
   '$8 \\div 2 = 5$',
+  '$6 \\div \\dfrac{6}{5} = \\dfrac{1}{5}$',
   '$-6^2 - 4 \\cdot 13 = -16$',
   '$\\sqrt{234} = 3\\sqrt{25}$',
   '$\\langle 15, -6\\rangle - \\langle 6, -3\\rangle = \\langle 9, -9\\rangle$',
