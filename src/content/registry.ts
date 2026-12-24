@@ -1,4 +1,5 @@
 import type { ModuleId } from '@/shared/types'
+import { mixSeed } from './rng'
 import type { DifficultyKnobs, DrillItem, ModuleDef, ProblemInstance, TemplateDef } from './types'
 
 const registry = new Map<ModuleId, ModuleDef>()
@@ -55,13 +56,38 @@ export function getTemplate(moduleId: ModuleId, templateId: string): TemplateDef
   return t
 }
 
+/**
+ * A few types check every problem they build and refuse one now and then: the answer would show on a rule card, say. A
+ * test has to hear of it, so there the refusal is thrown. A student gets another problem of the same type instead of an
+ * error screen. It depends on the seed alone, so a saved problem, a link and a second device show the same one.
+ */
+export const redraw = { on: import.meta.env.MODE !== 'test' }
+
+const REDRAWS = 8
+
 export function generateProblem(
   moduleId: ModuleId,
   templateId: string,
   seed: number,
   knobs: DifficultyKnobs = {},
 ): ProblemInstance {
-  return getTemplate(moduleId, templateId).generate(seed >>> 0, knobs)
+  const template = getTemplate(moduleId, templateId)
+  const own = seed >>> 0
+  try {
+    return template.generate(own, knobs)
+  } catch (error) {
+    if (!redraw.on) throw error
+    console.error(error)
+    for (let k = 1; k <= REDRAWS; k++) {
+      try {
+        const next = template.generate(mixSeed(own, k), knobs)
+        return { ...next, seed: own, id: `${next.id.slice(0, next.id.lastIndexOf('/') + 1)}${own.toString(36)}` }
+      } catch {
+        // Refused as well: the next one.
+      }
+    }
+    throw error
+  }
 }
 
 export function generateDrill(seed: number, count: number, family?: string): DrillItem[] {

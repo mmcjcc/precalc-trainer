@@ -17,6 +17,39 @@ export function logBase(x: number, b: number): number {
   return v
 }
 
+/** The top of `v` (> 0) as a fraction in lowest terms with an odd bottom, or null: 1/3 gives 1, 0.4 gives 2, 0.3 null. */
+function topOverOdd(v: number): number | null {
+  let [p0, q0, p, q] = [1, 0, Math.floor(v), 1]
+  let rest = v - p
+  // Each step at least doubles q every second time, so this ends after a few dozen at the most.
+  while (Math.abs(v - p / q) >= 1e-14 * v) {
+    const next = 1 / rest
+    const whole = Math.floor(next)
+    rest = next - whole
+    ;[p0, q0, p, q] = [p, q, whole * p + p0, whole * q + q0]
+    if (!(q <= 1e5)) return null
+  }
+  return q % 2 === 1 ? p : null
+}
+
+/**
+ * x^y for real numbers, with the rule of `predictable: true`: a negative number has a power for a whole exponent and for
+ * a fraction with an odd bottom, (-8)^(1/3) = -2, and none for any other. math.js looks for that fraction with up to ten
+ * million steps for a single number: n·log(10n² − 11) written as one log held the page for a minute. It also "finds" one,
+ * with a bottom of millions, for some exponents that are no fraction at all.
+ */
+export function realPow(x: number, y: number): number {
+  if (x < 0 && Number.isFinite(y) && !Number.isInteger(y)) {
+    const top = topOverOdd(Math.abs(y))
+    return top === null ? Number.NaN : (top % 2 === 0 ? 1 : -1) * Math.pow(-x, y)
+  }
+  if ((x < -1 && y === Infinity) || (x > -1 && x < 0 && y === -Infinity)) return Number.NaN
+  if ((x * x < 1 && y === Infinity) || (x * x > 1 && y === -Infinity)) return 0
+  return Math.pow(x, y)
+}
+
+const libraryPow = math.pow as unknown as (x: unknown, y: unknown) => unknown
+
 /**
  * The app's logarithms (her course and her TI-84): log(x) is base 10, ln(x) is base e, log(x, b) is base
  * b. math.js on its own has no `ln` and reads a one-argument `log` as the NATURAL log, so both are
@@ -25,6 +58,7 @@ export function logBase(x: number, b: number): number {
  */
 math.import(
   {
+    pow: (x: unknown, y: unknown) => (typeof x === 'number' && typeof y === 'number' ? realPow(x, y) : libraryPow(x, y)),
     ln: math.typed('ln', { number: (x: number) => (x > 0 ? Math.log(x) : Number.NaN) }),
     log: math.typed('log', {
       number: (x: number) => (x > 0 ? Math.log10(x) : Number.NaN),
@@ -140,25 +174,89 @@ export function nearlyEqual(a: number, b: number, scale = 1): boolean {
 }
 
 // ---------------------------------------------------------------------------
-// Evaluation with a compile cache (node.evaluate() recompiles on every call, ~7x slower).
+// Evaluation. A check looks at a line at thousands of points, so the line is turned once into plain functions of
+// numbers. math.js's own evaluation (typed dispatch, a wrapped scope) is many times slower. It still evaluates every
+// tree that is more than arithmetic and functions of numbers, and math.test.ts holds the two to the same values.
 // ---------------------------------------------------------------------------
 
-type Compiled = { evaluate: (scope?: Record<string, number>) => unknown }
-const COMPILED = new WeakMap<MathNode, Compiled>()
+type Values = Record<string, number>
+type Evaluator = (scope: Values) => unknown
 
-function compiledOf(node: MathNode): Compiled {
-  let c = COMPILED.get(node)
-  if (!c) {
-    c = node.compile() as Compiled
-    COMPILED.set(node, c)
+const COMPILED = new WeakMap<MathNode, Evaluator>()
+
+/** The functions of the course as math.js computes them with `predictable: true`; any other one is called in math.js. */
+const DIRECT: Record<string, (x: number) => number> = {
+  sqrt: Math.sqrt,
+  abs: Math.abs,
+  exp: Math.exp,
+  sin: Math.sin,
+  cos: Math.cos,
+  tan: Math.tan,
+  ln: (x) => (x > 0 ? Math.log(x) : Number.NaN),
+  log: (x) => (x > 0 ? Math.log10(x) : Number.NaN),
+}
+
+const library = math as unknown as Record<string, unknown>
+
+function plain(node: MathNode): ((scope: Values) => number) | null {
+  if (node.type === 'ParenthesisNode') return plain(rec(node).content as MathNode)
+  if (node.type === 'ConstantNode') {
+    const { value } = rec(node)
+    return typeof value === 'number' ? () => value : null
   }
-  return c
+  if (node.type === 'SymbolNode') {
+    const name = rec(node).name as string
+    const constant = library[name]
+    return (scope) => {
+      if (Object.hasOwn(scope, name)) return scope[name]!
+      if (typeof constant === 'number') return constant
+      throw new Error(`no value for ${name}`)
+    }
+  }
+  const args = nodeArgs(node).map(plain)
+  if (!args.every((a) => a !== null)) return null
+  const [a, b] = args
+  if (node.type === 'OperatorNode' && a) {
+    const fn = rec(node).fn
+    if (args.length === 1) return fn === 'unaryMinus' ? (s) => -a(s) : fn === 'unaryPlus' ? a : null
+    if (args.length !== 2 || !b) return null
+    if (fn === 'add') return (s) => a(s) + b(s)
+    if (fn === 'subtract') return (s) => a(s) - b(s)
+    if (fn === 'multiply') return (s) => a(s) * b(s)
+    if (fn === 'divide') return (s) => a(s) / b(s)
+    if (fn === 'pow') return (s) => realPow(a(s), b(s))
+    return null
+  }
+  const name = fnName(node)
+  if (!name || !a) return null
+  const direct = args.length === 1 && Object.hasOwn(DIRECT, name) ? DIRECT[name] : undefined
+  if (direct) return (s) => direct(a(s))
+  const call = library[name]
+  if (typeof call !== 'function') return null
+  return (s) => {
+    const v: unknown = call(...args.map((x) => x(s)))
+    if (typeof v !== 'number') throw new Error(`${name} gave no number`)
+    return v
+  }
+}
+
+function evaluatorOf(node: MathNode): Evaluator {
+  let e = COMPILED.get(node)
+  if (!e) {
+    const slow = () => {
+      const c = node.compile()
+      return (scope: Values): unknown => c.evaluate(scope)
+    }
+    e = plain(node) ?? slow()
+    COMPILED.set(node, e)
+  }
+  return e
 }
 
 /** NaN / Infinity / Complex / thrown error ⇒ 'undef'. */
 export function evalNode(node: MathNode, scope: Record<string, number>): number | 'undef' {
   try {
-    const v = compiledOf(node).evaluate(scope)
+    const v = evaluatorOf(node)(scope)
     if (typeof v !== 'number' || !Number.isFinite(v)) return 'undef'
     return v
   } catch {

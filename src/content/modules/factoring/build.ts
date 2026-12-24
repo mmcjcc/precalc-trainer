@@ -349,6 +349,8 @@ function drawGcf(rng: Rng): FaDraft {
     const c1 = deg === 2 ? (rng.chance(0.25) ? 0 : rng.sign() * rng.int(1, 9)) : 0
     if (gcd(gcd(lead, c1), c0) !== 1) continue
     if (lead === FA_RESERVED.leading) continue
+    // 14x^3 + 21x^2 = 7x^2(2x + 3) is the example on the rule card, and x^2(2x + 3) would stand in it.
+    if (g === 1 && e === 2 && deg === 1 && lead === 2 && c0 === 3) continue
     inner = deg === 1 ? lin(lead, c0) : std(`${lead}x^2 + ${c1}x + ${c0}`)
     if (deg === 2 && !factorOverIntegers(inner)?.prime) continue
     break

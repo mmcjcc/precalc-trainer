@@ -168,8 +168,10 @@ export function strayNumbers(text: string, allowed: readonly number[]): string[]
 
 /** What she might type that is not the answer, for checking that no reply gives the answer away. */
 function nearTries(part: Part): PartEntries[] {
-  const tries = ['', '???', '1001', '-1001', '0.001'].map((text): PartEntries => ({ [part.id]: text }))
   const value = part.kind === 'exact' || part.kind === 'decimal' || part.kind === 'measured' || part.kind === 'reading' ? valueOf(part.answer) : null
+  // A rate of 0.0010 mol/(L·s) exists: what is right is no wrong entry.
+  const fixed = ['', '???', '1001', '-1001', '0.001'].filter((text) => value === null || Number.isNaN(Number(text)) || !text || !sameNumber(Number(text), value))
+  const tries = fixed.map((text): PartEntries => ({ [part.id]: text }))
   if (value !== null) for (const v of [-value, value * 2, value / 2, value + 1, value * 10]) tries.push({ [part.id]: String(Number(v.toPrecision(6))) })
   if (part.kind === 'boxes') tries.push({}, entriesFor(part, part.boxes.map(() => '1001').join('; ')))
   return tries

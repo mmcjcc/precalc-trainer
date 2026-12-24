@@ -769,7 +769,20 @@ function setText(values: readonly number[], v: string): string {
   return values.length ? values.map((t) => `${v} = ${numText(t)}`).join(' or ') : 'no solution'
 }
 
-function slipSets(a: LogEquation, equation: string, vars?: readonly VarName[]): SlipSet[] {
+const SLIP_CACHE = new Map<string, readonly SlipSet[]>()
+
+/** Remembered: a problem is checked against a dozen answers while it is made, and against each one she types. */
+function slipSets(a: LogEquation, equation: string, vars?: readonly VarName[]): readonly SlipSet[] {
+  const key = `${(vars ?? ['x']).join(',')}|${equation}`
+  const hit = SLIP_CACHE.get(key)
+  if (hit) return hit
+  const out = slipSetsUncached(a, equation, vars)
+  if (SLIP_CACHE.size > 256) SLIP_CACHE.clear()
+  SLIP_CACHE.set(key, out)
+  return out
+}
+
+function slipSetsUncached(a: LogEquation, equation: string, vars?: readonly VarName[]): SlipSet[] {
   const v = a.variable
   const right = a.solutions.map((s) => s.value)
   const out: SlipSet[] = []

@@ -32,6 +32,10 @@ describe('domains as open intervals', () => {
     ['log(log(x))', [[1, INF]]],
     ['2^x + e^(-x)', [[-INF, INF]]],
     ['3e^(2x) + 1', [[-INF, INF]]],
+    ['5^x/x', [[-INF, 0], [0, INF]]],
+    ['x^(1/2) + 2^x', [[0, INF]]],
+    ['(x - 1)^(-2) * 3^x', [[-INF, 1], [1, INF]]],
+    ['ln(5) * x + 2^x', [[-INF, INF]]],
   ] as [string, [number, number][]][])('%s', (text, expected) => {
     const got = intervals(text)
     expect(got.length).toBe(expected.length)
@@ -43,6 +47,8 @@ describe('domains as open intervals', () => {
 
   it('an exponential that overflows far out is not given a domain edge there', () => {
     expect(intervals('2^x')).toEqual([[-INF, INF]])
+    expect(intervals('3 * 10^(5x) - 2')).toEqual([[-INF, INF]]) // overflows from x = 61.6 on
+    expect(intervals('(x^2 + 1)^3/4 - abs(x)*e^(100x)')).toEqual([[-INF, INF]])
   })
 
   it('samples are inside the domain', () => {

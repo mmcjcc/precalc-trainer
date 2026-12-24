@@ -124,6 +124,8 @@ const ionText = (ion: Ion) => `${ion.formula}^${Math.abs(ion.charge) === 1 ? '' 
 const PAIRS = new Map<string, [Ion, Ion]>()
 for (const c of CATIONS) for (const a of ANIONS) {
   if (a.formula === 'H' && c.polyatomic) continue
+  // Peroxides are compounds of the metals of groups 1 and 2: PbO2 is lead(IV) oxide.
+  if (a.formula === 'O2' && !['Li', 'Na', 'K', 'Rb', 'Cs', 'Mg', 'Ca', 'Sr', 'Ba'].includes(c.formula)) continue
   const f = formulaOf(c, a)
   if (!PAIRS.has(f)) PAIRS.set(f, [c, a])
 }

@@ -1107,6 +1107,8 @@ export interface StepContext {
   checkValue?: number
   /** Canonical lines (calculator syntax) to anchor chip grading and hints. */
   canonical?: string[]
+  /** What the path calls the step to each of those lines: always a right name for that step. */
+  canonicalTags?: PropertyTag[]
   /** Which module we are in (matchers may specialize). */
   moduleId?: ModuleId
 }
