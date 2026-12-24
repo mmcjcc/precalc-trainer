@@ -8,6 +8,7 @@ import { useKeypadStore } from '@/components/keypadStore'
 import { generateProblem } from '@/content'
 import { problemPath } from '@/problem/url'
 import { loadActiveSet, saveActiveSet, type ActiveSet } from '@/session/activeSet'
+import { returningStudent } from '@/session/firstRunTesting'
 import { resetStoreForTests, useStore } from '@/store'
 import { createReviewSession, loadReview, saveReview } from './review/session'
 import type { FlowProps } from './flows/types'
@@ -311,6 +312,7 @@ describe('a problem that changed in another tab', () => {
 
 describe('a device that does not save', () => {
   it.each(['/', '/progress'])('a fixed line on %s while it lasts', (at) => {
+    returningStudent()
     renderAt(at)
     expect(screen.queryByText(/Not saving on this device/)).toBeNull()
     act(() => useStore.setState({ storageOk: false }))
