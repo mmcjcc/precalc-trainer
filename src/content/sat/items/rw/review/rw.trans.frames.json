@@ -290,7 +290,7 @@
     "date": "2026-12-24"
   },
   "trn-late-fees": {
-    "status": "waiting",
+    "status": "passed",
     "v": 1,
     "topic": "history",
     "truth": "invented-study",
@@ -301,14 +301,16 @@
         "answer": "as the key",
         "alsoDefensible": [],
         "note": "printed with its answer in sat-rw.md 3.2 to 3.6; the reader did not say whether that had been read"
+      },
+      {
+        "reader": "blind teacher reader",
+        "answer": "as the key",
+        "alsoDefensible": []
       }
     ],
     "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
     "tone": "nothing flagged by the readers; no separate reading of the whole bank",
-    "date": "2026-12-24",
-    "needs": [
-      "1 more blind read by someone who has seen neither the key nor the reports"
-    ]
+    "date": "2026-12-24"
   },
   "trn-cordgrass": {
     "status": "passed",

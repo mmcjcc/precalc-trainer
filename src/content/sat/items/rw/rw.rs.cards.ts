@@ -292,7 +292,7 @@ export const RS_CARDS: readonly RsCard[] = [
         solution: [
           'The sentence must be about both kinds of poem, and it must stress what they share.',
           'The notes describe something that comes back in each form: a word or phrase in one, whole lines in the other.',
-          'One sentence calls that repetition and says it of both, while other sentences name both poems only to set them apart.',
+          'One sentence calls that repetition and says it of both; to name both poems only to set them apart is not enough.',
         ],
       },
       {
@@ -361,7 +361,7 @@ export const RS_CARDS: readonly RsCard[] = [
           general: close(half('This states the claim itself in other words and describes no observation.')),
           flamingo: close(half('This describes a change that a person could observe, but it happens in flamingos and not in blue jays.')),
           contrast: half('This compares the causes of the two colors and describes no observation.'),
-          pigments: misses('This is about where two pigments come from, and blue is not mentioned.'),
+          pigments: misses('This is about where two pigments come from, and it says nothing about the color blue.'),
         },
         solution: [
           "The goal has two parts: the claim about the blue jay's blue, and something that a person could observe.",

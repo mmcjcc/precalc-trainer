@@ -353,7 +353,7 @@ const TENSE: readonly LanguageFrame[] = [
     text: 'In the winter of 1609 to 1610, Galileo turned a telescope toward the night sky and saw mountains on the Moon. That same March he ______ what he had seen in a short book. The book sold out within days. It also told of four small moons of Jupiter, which nobody had ever reported before.',
     right: 'described',
     wrong: [
-      time('describes', 'The passage tells of 1610 in the past tense ("turned", "saw"), and the present does not fit there.'),
+      time('describes', 'The passage tells of 1609 and 1610 in the past tense ("turned", "saw"), and the present does not fit there.'),
       time('will describe', '"That same March" was in 1610, so nothing about it lies in the future.'),
       time('has described', '"Has described" does not go with a time that is over, and "that same March" is over.'),
     ],

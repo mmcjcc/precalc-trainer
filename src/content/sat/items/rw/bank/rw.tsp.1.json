@@ -50,16 +50,23 @@
       }
     ],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 3,
-      "blind": [],
-      "facts": "the text is unchanged since the fact check; only the choices, the reasons and the solution are new",
-      "tone": "not read yet in this version",
-      "date": "2026-12-24",
-      "needs": [
-        "1 blind read of version 3 by someone who has seen neither the key nor the reports",
-        "a choices-only test of version 3"
-      ]
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "It follows an artist from her work in a school to a solo show of her paintings.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "It follows an artist from her work in a school to a solo show of her paintings.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker in an earlier version; the text has not changed since, only the choices",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   },
   {
@@ -108,16 +115,23 @@
     ],
     "facts": [],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 3,
-      "blind": [],
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "It follows a girl as her uncle trusts her with bigger and bigger jobs.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "It follows a girl as her uncle trusts her with bigger and bigger jobs.",
+          "alsoDefensible": []
+        }
+      ],
       "facts": "nothing to look up: invented; the text is unchanged",
-      "tone": "not read yet in this version",
-      "date": "2026-12-24",
-      "needs": [
-        "1 blind read of version 3 by someone who has seen neither the key nor the reports",
-        "a choices-only test of version 3"
-      ]
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   },
   {
@@ -182,16 +196,23 @@
       }
     ],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 2,
-      "blind": [],
-      "facts": "the text is unchanged since the fact check; only the choices, the reasons and the solution are new",
-      "tone": "not read yet in this version",
-      "date": "2026-12-24",
-      "needs": [
-        "1 blind read of version 2 by someone who has seen neither the key nor the reports",
-        "a choices-only test of version 2"
-      ]
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "It tells what the gulls have changed on the island.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "It tells what the gulls have changed on the island.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker in an earlier version; the text has not changed since, only the choices",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   },
   {
@@ -250,16 +271,23 @@
       }
     ],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 3,
-      "blind": [],
-      "facts": "the text is unchanged since the fact check; only the choices, the reasons and the solution are new",
-      "tone": "not read yet in this version",
-      "date": "2026-12-24",
-      "needs": [
-        "1 blind read of version 3 by someone who has seen neither the key nor the reports",
-        "a choices-only test of version 3"
-      ]
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "It names a need for ice in a desert summer and then explains how people met it.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "It names a need for ice in a desert summer and then explains how people met it.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker in an earlier version; the text has not changed since, only the choices",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   },
   {
@@ -319,20 +347,27 @@
       {
         "claim": "Her letters to her mother and sisters, brought to light by scholars in the early 2000s, show her as a designer of lamps; about thirty, the Wisteria included, are now credited to her.",
         "source": "https://ngv.vic.gov.au/essay/tiffany-studio-clara-driscoll; https://www.clevelandart.org/articles/women-tiffany-studios-clara-wolcott-driscoll-made-visible",
-        "status": "pages opened by the writer 2026-12-24; the fact checker should confirm the dates of the letters (\"around 1900\")"
+        "status": "pages opened by the writer 2026-12-24; checked by the settler (see review)"
       }
     ],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 4,
-      "blind": [],
-      "facts": "the same claims as in version 3, now in another order; the NGV page was opened again on 2026-12-24 (around 30 lamps, the Wisteria named, letters to her family, one of them from 1898)",
-      "tone": "not read yet in this version",
-      "date": "2026-12-24",
-      "needs": [
-        "1 blind read of version 4 by someone who has seen neither the key nor the reports",
-        "a choices-only test of version 4"
-      ]
+      "blind": [
+        {
+          "reader": "round 2, reader 1",
+          "answer": "It says who gets credit for some lamps today, then who used to get it, and then what brought about the change.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 2, reader 2",
+          "answer": "It says who gets credit for some lamps today, then who used to get it, and then what brought about the change.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "the claims are those the fact checker confirmed, in another order; the NGV page opened again by the settler (around 30 lamps, a letter of 1898)",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   },
   {
@@ -381,16 +416,23 @@
     ],
     "facts": [],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 3,
-      "blind": [],
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "It shows a river leaving its work behind, and then the speaker asks to learn to do the same.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "It shows a river leaving its work behind, and then the speaker asks to learn to do the same.",
+          "alsoDefensible": []
+        }
+      ],
       "facts": "nothing to look up: invented; the text is unchanged",
-      "tone": "not read yet in this version",
-      "date": "2026-12-24",
-      "needs": [
-        "1 blind read of version 3 by someone who has seen neither the key nor the reports",
-        "a choices-only test of version 3"
-      ]
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   },
   {
@@ -450,16 +492,23 @@
       }
     ],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 3,
-      "blind": [],
-      "facts": "the text is unchanged since the fact check; only the choices, the reasons and the solution are new",
-      "tone": "not read yet in this version",
-      "date": "2026-12-24",
-      "needs": [
-        "1 blind read of version 3 by someone who has seen neither the key nor the reports",
-        "a choices-only test of version 3"
-      ]
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "It states a guess that a reader might make, which the text goes on to correct.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "It states a guess that a reader might make, which the text goes on to correct.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker in an earlier version; the text has not changed since, only the choices",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   },
   {
@@ -508,16 +557,23 @@
     ],
     "facts": [],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 3,
-      "blind": [],
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "It raises a doubt about the members' conclusion, and the second count then makes the doubt weaker.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "It raises a doubt about the members' conclusion, and the second count then makes the doubt weaker.",
+          "alsoDefensible": []
+        }
+      ],
       "facts": "nothing to look up: invented; the text is unchanged",
-      "tone": "not read yet in this version",
-      "date": "2026-12-24",
-      "needs": [
-        "1 blind read of version 3 by someone who has seen neither the key nor the reports",
-        "a choices-only test of version 3"
-      ]
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   },
   {
@@ -567,16 +623,23 @@
     ],
     "facts": [],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 3,
-      "blind": [],
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "Showing how habit has made a family fond of faults that a trained player finds hard to bear",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "Showing how habit has made a family fond of faults that a trained player finds hard to bear",
+          "alsoDefensible": []
+        }
+      ],
       "facts": "nothing to look up: invented; the text is unchanged",
-      "tone": "not read yet in this version",
-      "date": "2026-12-24",
-      "needs": [
-        "2 blind reads of version 3 by someone who has seen neither the key nor the reports",
-        "a choices-only test of version 3"
-      ]
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   },
   {
@@ -636,16 +699,23 @@
       }
     ],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 3,
-      "blind": [],
-      "facts": "the text is unchanged since the fact check; only the choices, the reasons and the solution are new",
-      "tone": "not read yet in this version",
-      "date": "2026-12-24",
-      "needs": [
-        "2 blind reads of version 3 by someone who has seen neither the key nor the reports",
-        "a choices-only test of version 3"
-      ]
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "It sets out a usual way of making words last so that the storeroom can be shown as an exception to it.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "It sets out a usual way of making words last so that the storeroom can be shown as an exception to it.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker in an earlier version; the text has not changed since, only the choices",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   },
   {
@@ -704,16 +774,23 @@
       }
     ],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 3,
-      "blind": [],
-      "facts": "the text is unchanged since the fact check; only the choices, the reasons and the solution are new",
-      "tone": "not read yet in this version",
-      "date": "2026-12-24",
-      "needs": [
-        "2 blind reads of version 3 by someone who has seen neither the key nor the reports",
-        "a choices-only test of version 3"
-      ]
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "Suggesting that what has lasted at the shrine is the skill of its carpenters, which each rebuilding keeps in use",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "Suggesting that what has lasted at the shrine is the skill of its carpenters, which each rebuilding keeps in use",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker in an earlier version; the text has not changed since, only the choices",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   },
   {
@@ -777,16 +854,23 @@
       }
     ],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 3,
-      "blind": [],
-      "facts": "the text is unchanged since the fact check; only the choices, the reasons and the solution are new",
-      "tone": "not read yet in this version",
-      "date": "2026-12-24",
-      "needs": [
-        "2 blind reads of version 3 by someone who has seen neither the key nor the reports",
-        "a choices-only test of version 3"
-      ]
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "It sets out an expectation, reports a test that went against it, and offers a possible reason for the result.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "It sets out an expectation, reports a test that went against it, and offers a possible reason for the result.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker in an earlier version; the text has not changed since, only the choices",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   },
   {
@@ -911,16 +995,23 @@
       }
     ],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 2,
-      "blind": [],
-      "facts": "the text is unchanged since the fact check; only the choices, the reasons and the solution are new",
-      "tone": "not read yet in this version",
-      "date": "2026-12-24",
-      "needs": [
-        "1 blind read of version 2 by someone who has seen neither the key nor the reports",
-        "a choices-only test of version 2"
-      ]
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "It explains how a way of heating a house worked and then tells how it failed after a few winters.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "It explains how a way of heating a house worked and then tells how it failed after a few winters.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker in an earlier version; the text has not changed since, only the choices",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   },
   {
@@ -1045,16 +1136,23 @@
     ],
     "facts": [],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 2,
-      "blind": [],
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "It uses an actor's shrug to show how a subtitler chooses the words to leave out.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "It uses an actor's shrug to show how a subtitler chooses the words to leave out.",
+          "alsoDefensible": []
+        }
+      ],
       "facts": "nothing to look up: invented; the text is unchanged",
-      "tone": "not read yet in this version",
-      "date": "2026-12-24",
-      "needs": [
-        "2 blind reads of version 2 by someone who has seen neither the key nor the reports",
-        "a choices-only test of version 2"
-      ]
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   }
 ]

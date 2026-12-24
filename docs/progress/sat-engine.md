@@ -557,34 +557,74 @@ Runs after the last edit of code:
 
 ## Reading and Writing, review records (2026-12-24)
 
-Every bank row now has a `review`, and every record in `items/rw/review/` has its readers and a status: 317 of 362 `passed`, 45
-`waiting`, each with `needs` saying what is missing. No passage, choice or key was changed. The readers' printouts were compared with
-the files: what they read is what stands there now.
+Every item has its record: 361 of 362 `passed`, 1 `retired`, none waiting. Rows of the bank: 101 of 102 passed. Sentences, studies and
+cards (`items/rw/review/`): 260 of 260.
 
-- The settler read all 83 level 3 items (93 questions) from a printout without keys: 93 of 93 match. That counts as a second blind read
-  for 54 of the 83 only. For the 25 that are version 2, the report handed over with the task gave the answers; for `rw-rs-0005`,
-  `bnd-three-crops`, `bnd-dam-credits` and `frm-teacher-diary` it gave hints.
-- Also read blind by the settler, because `sat-rw.md` section 8 prints them: `rw-coet-0001`, `rw-coeq-0001`, `bnd-kora`,
-  `frm-hurston`, `trn-venus-day`, and the card `rw-rs-0002`.
-- Waiting, level 3, one more blind read: wic 0021, 0022, 0024, 0025; tsp 0009-0012; ctc 0006, 0007, 0011; cid 0010-0012, 0016;
-  coet 0011; inf 0008, 0009; coeq 0011-0014; rs 0005, 0017; `bnd-planting-rule` and the three with hints above.
-- Waiting, the reader had seen the key of this or an earlier version: wic 0001, 0002; cid 0001; inf 0001; tsp 0001.
-- Waiting, printed with the answer in `sat-rw.md` section 3, and the reader did not say whether that had been read: `bnd-green-belt`,
-  `bnd-quilting-group`, `bnd-city-owls`, `bnd-valley-maps`, `bnd-hidden-letter`, `frm-trunk-letter`, `frm-galileo`,
-  `frm-tern-summers`, `frm-storm-barns`, `frm-apprentices`, `trn-late-fees`.
-- To be changed first: `rw-inf-0014` (a wrong choice can be defended) and `rw-cid-0016` (V&A pages disagree on whether she liked the
-  streaks).
+How the last 112 were settled. A clean reader read 43 without the key; after two rounds of rewriting, two new readers read every changed item
+of the round. A script compared the printouts with the files: every read that counts is of the version that stands there now, word for
+word, and all the readers' letters equal the key. Level 3 has two clean reads each. Reads of older versions were not counted.
 
-**A waiting sentence, study or card is still drawn by its template**: only bank rows are filtered by their review.
-When `rw-wic-0001` or `rw-wic-0002` passes, `bankJson.test.ts` ("waits for the review") fails: it uses them as rows without a review.
+- **Retired: `rw-inf-0005`** (inference, medium, test pool). Both readers of version 4 could defend "she still missed her work at the
+  bakery". The row stays in the file, and the app does not show it.
+- **Facts.** Where a text had new claims, the settler checked them against the sources (cid 0003, 0006, 0015, 0016; inf 0007, 0008, 0010,
+  0012; tsp 0005; note 4 of `nain-singh-rawat`): pages opened again, or search summaries where a page would not open; each record says
+  which. `rw-cid-0003` says that canal water keeps the soil moist: two sources say so, and a study of 2004 (Crossley) thinks that it
+  mattered less in practice.
+- **Copied phrases.** Two phrases each from cid 0003, 0006, 0015, 0017 and inf 0001, 0008, 0010, 0014 were searched: no match.
+- **Corrected after the last read, without a new version** (explanations only; no passage, question, choice or key; the record says
+  `corrected`): one reason each in cid 0006, cid 0010, inf 0001, ctc 0007, coet 0010, `bird-feather-color` and `frm-galileo`; one
+  solution line in `ghazal-pantoum`; and the mistake named for the boatbuilders-and-shoemakers choice in `river-town-directories`.
+
+### For a later rewrite: guessers see through these
+
+They passed on their readers. Two guessers who saw only the question and the choices both found the answer, one of them sure
+(`choicesOnly` in the record).
+
+- Notes cards, all 14 of the last rounds: rs 0002-0010, 0012-0014, 0016, 0017. The goal is in the question, and mostly only one sentence
+  does what it asks. `sat-rw.md` section 6 leaves this skill out of the count for that reason; harder wrong sentences would still help.
+- `rw-cid-0006`.
+- As a group, central ideas (strong guesser 16 of 16, light 8 of 16 in round 1) and textual evidence and structure (strong 26 of 29) can
+  often be guessed by outside knowledge or by elimination. Cross-text and words in context hold up best.
+
+### Small remarks left alone, because they touch words that were read
+
+- `rw-coeq-0001`: two choices say "and 30 without it" of plants watered every third day; "and 30 with less" would be exact.
+- `rw-coet-0004`: the passage says "The writer of this essay claims", as if someone else described the essay.
+- `frm-galileo`: "That same March" follows a winter, with no March named. `frm-storm-barns`: "the roofs off two farms" is loose.
+
+### What the pools carry (passed, easy / medium / hard)
+
+| Skill | Test | Plan | Practice | Plan |
+|---|---|---|---|---|
+| Words in context | 7 / 8 / 7 | 7 / 8 / 7 | 2 / 2 / 1 | 2 / 2 / 1 |
+| Text structure and purpose | 3 / 4 / 4 | 3 / 4 / 4 | 2 / 2 / 1 | 2 / 2 / 1 |
+| Cross-text connections | 2 / 2 / 2 | 2 / 2 / 2 | 2 / 2 / 1 | 2 / 2 / 1 |
+| Central ideas and details | 3 / 4 / 4 | 3 / 4 / 4 | 2 / 2 / 1 | 2 / 2 / 1 |
+| Evidence, textual | 3 / 4 / 4 | 3 / 4 / 4 | 2 / 2 / 1 | 2 / 2 / 1 |
+| Evidence, quantitative | 3 / 3 / 3 | 3 / 3 / 3 | 2 / 3 / 1 | 2 / 2 / 1 |
+| Inferences | **3 / 2 / 3** | 3 / 3 / 3 | 2 / 2 / 1 | 2 / 2 / 1 |
+| Rhetorical synthesis | 4 / 5 / 4 | 4 / 5 / 4 | 2 / 2 / 1 | 2 / 2 / 1 |
+| **Bank and cards** | **91** | 92 | **41** | 40 |
+| Boundaries (sentences) | 11 / 19 / 12 | | 13 / 26 / 8 | |
+| Form, structure and sense | 7 / 15 / 11 | | 10 / 19 / 6 | |
+| Transitions | 11 / 16 / 5 | | 17 / 21 / 2 | |
+
+**One short of the plan: a medium inference for the test pool.** No test counts it, so no count was changed.
+
+The test pool carries **two full tests** without a repeated question, whichever second modules she gets. `canRun` does not exist yet;
+this was counted by hand, and a small script filled two whole tests with the levels of `sat-engine.md` section 4 (easier and harder
+second module in each combination). A third test is out of reach: it needs 27 words in context, and there are 22.
 
 ### Runs after the last edit
 
 - `node node_modules/vitest/vitest.mjs run src/content/sat/items/rw src/content/modules/satrw src/content/sat/registry.test.ts
-  src/content/sat/bankJson.test.ts src/content/sat/gate.test.ts src/content/sat/rich.test.ts --maxWorkers=2`: 12 files, 123 tests,
-  118 pass, 5 fail: "every sentence in use has passed its review" in boundaries, form, trans, rs and coe-data, for the 21 waiting.
-- `... run src/session/sat src/pages/sat --maxWorkers=2`: 7 files, 87 tests, all pass.
+  src/content/sat/bankJson.test.ts src/content/sat/gate.test.ts --maxWorkers=2`: 11 files, 117 tests, all pass, the five "every sentence
+  in use has passed its review" included.
+- `... run src/session/sat src/pages/sat --maxWorkers=2`: 7 files, 105 tests, all pass.
 - `npm run typecheck`: exit 0.
 
-Not done: the choices-only test on the rewritten items, the web search for copied phrases in passages changed after it (except three),
-a reading of the whole bank for tone, a person's reading, the whole suite.
+`bankJson.test.ts` now uses two made-up rows where it needs rows without a review. Its example of a table still had the numbers from before
+`rw-coeq-0001` was rewritten; it has the present ones now.
+
+Not done: a reading of the whole bank for tone, a person's reading (a tenth of each batch and the hard items of the first), the whole
+suite.

@@ -53,16 +53,23 @@
     ],
     "facts": [],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 3,
-      "blind": [],
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "By replying that labels can add to looking if they answer questions that visitors have raised",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "By replying that labels can add to looking if they answer questions that visitors have raised",
+          "alsoDefensible": []
+        }
+      ],
       "facts": "invented; the passage makes no new claim about the real world",
-      "tone": "not read since the change",
-      "date": "2026-12-24",
-      "needs": [
-        "1 blind read of this version, by someone who has seen neither the key nor the reports",
-        "a choices-only reading of this version"
-      ]
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   },
   {
@@ -119,16 +126,23 @@
     ],
     "facts": [],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 3,
-      "blind": [],
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "By saying that students can copy and still draw in their own way if they learn from several artists",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "By saying that students can copy and still draw in their own way if they learn from several artists",
+          "alsoDefensible": []
+        }
+      ],
       "facts": "invented; the passage makes no new claim about the real world",
-      "tone": "not read since the change",
-      "date": "2026-12-24",
-      "needs": [
-        "1 blind read of this version, by someone who has seen neither the key nor the reports",
-        "a choices-only reading of this version"
-      ]
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   },
   {
@@ -253,16 +267,23 @@
     ],
     "facts": [],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 3,
-      "blind": [],
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "By observing that letters can say little about a town's working families",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "By observing that letters can say little about a town's working families",
+          "alsoDefensible": []
+        }
+      ],
       "facts": "invented; the passage makes no new claim about the real world",
-      "tone": "not read since the change",
-      "date": "2026-12-24",
-      "needs": [
-        "1 blind read of this version, by someone who has seen neither the key nor the reports",
-        "a choices-only reading of this version"
-      ]
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   },
   {
@@ -319,16 +340,23 @@
     ],
     "facts": [],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 3,
-      "blind": [],
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "By replying that such a version can still be a translation if it keeps the beat of the poem's lines",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "By replying that such a version can still be a translation if it keeps the beat of the poem's lines",
+          "alsoDefensible": []
+        }
+      ],
       "facts": "invented; the passage makes no new claim about the real world",
-      "tone": "not read since the change",
-      "date": "2026-12-24",
-      "needs": [
-        "1 blind read of this version, by someone who has seen neither the key nor the reports",
-        "a choices-only reading of this version"
-      ]
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   },
   {
@@ -386,16 +414,23 @@
     ],
     "facts": [],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 3,
-      "blind": [],
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "By replying that trees cool a street less in a dry summer because their leaves then let out less water",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "By replying that trees cool a street less in a dry summer because their leaves then let out less water",
+          "alsoDefensible": []
+        }
+      ],
       "facts": "invented; the passage makes no new claim about the real world",
-      "tone": "not read since the change",
-      "date": "2026-12-24",
-      "needs": [
-        "2 blind reads of this version, by someone who has seen neither the key nor the reports",
-        "a choices-only reading of this version"
-      ]
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   },
   {
@@ -432,7 +467,7 @@
       {
         "text": "By replying that the players of today are too used to modern instruments",
         "slip": "rw_not_stated",
-        "why": "Text 2 never says what else the players play, and what gives them away is that they \"know what is coming\" in this suite."
+        "why": "Text 2 says that \"however old the bow, one hears that they know\" this suite, so the trouble is not the instruments that they are used to."
       },
       {
         "text": "By replying that the listeners of today are too familiar with the piece itself",
@@ -452,16 +487,24 @@
     ],
     "facts": [],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 4,
-      "blind": [],
-      "facts": "invented; Text 2 was rewritten; nobody has checked yet that it teaches nothing false",
-      "tone": "not read since the change",
+      "blind": [
+        {
+          "reader": "round 2, reader 1",
+          "answer": "By replying that the players of today are too familiar with the piece itself",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 2, reader 2",
+          "answer": "By replying that the players of today are too familiar with the piece itself",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the settler looked over the changed text and found nothing false taught",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
       "date": "2026-12-24",
-      "needs": [
-        "2 blind reads of this version, by someone who has seen neither the key nor the reports",
-        "a choices-only reading of this version"
-      ]
+      "corrected": "after the last read, in the explanations only: one reason for a wrong choice"
     }
   },
   {
@@ -518,16 +561,23 @@
     ],
     "facts": [],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 3,
-      "blind": [],
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "By saying that a second reading can show how the author prepared the ending",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "By saying that a second reading can show how the author prepared the ending",
+          "alsoDefensible": []
+        }
+      ],
       "facts": "invented; the passage makes no new claim about the real world",
-      "tone": "not read since the change",
-      "date": "2026-12-24",
-      "needs": [
-        "1 blind read of this version, by someone who has seen neither the key nor the reports",
-        "a choices-only reading of this version"
-      ]
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   },
   {
@@ -584,16 +634,23 @@
     ],
     "facts": [],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 1,
-      "blind": [],
-      "facts": "invented; nobody has checked yet that it teaches nothing false",
-      "tone": "not read since the change",
-      "date": "2026-12-24",
-      "needs": [
-        "1 blind read of this version, by someone who has seen neither the key nor the reports",
-        "a choices-only reading of this version"
-      ]
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "By saying that the road to the town used to be shorter",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "By saying that the road to the town used to be shorter",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the settler looked over the changed text and found nothing false taught",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   },
   {
@@ -718,16 +775,23 @@
     ],
     "facts": [],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 4,
-      "blind": [],
-      "facts": "invented; Text 2 was rewritten; nobody has checked yet that it teaches nothing false",
-      "tone": "not read since the change",
-      "date": "2026-12-24",
-      "needs": [
-        "2 blind reads of this version, by someone who has seen neither the key nor the reports",
-        "a choices-only reading of this version"
-      ]
+      "blind": [
+        {
+          "reader": "round 2, reader 1",
+          "answer": "By replying that the explanation may depend on how the writer is living when she gives it",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 2, reader 2",
+          "answer": "By replying that the explanation may depend on how the writer is living when she gives it",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the settler looked over the changed text and found nothing false taught",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   }
 ]
