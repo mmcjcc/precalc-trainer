@@ -2,6 +2,7 @@ import { defineSatItems } from '../../define'
 import { coef, gcd, isWhole, mathTemplate, money, num, paren, point, range, rat, ratToNumber, say, terms, toRat, type Num } from '../../math/kit'
 import type { XY } from '@/shared/plot'
 import { gridPoints, over, plane, plus, quotient, spoken, times } from './algebra.helpers'
+import { finish } from './data.helpers'
 
 const solve = mathTemplate({
   id: 'st.sy-solve',
@@ -188,4 +189,4 @@ const crossing = mathTemplate({
   },
 })
 
-export default defineSatItems({ skill: 'alg.systems-linear', templates: [solve, graph, sum, story, noSolution, crossing] })
+export default defineSatItems({ skill: 'alg.systems-linear', templates: [solve, graph, sum, story, noSolution, crossing].map(finish) })

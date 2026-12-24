@@ -1,6 +1,7 @@
 import { defineSatItems } from '../../define'
 import { coef, gcd, lin, mathTemplate, num, paren, quad, range, rat, say, terms } from '../../math/kit'
 import { factorAt, sum } from './advanced.helpers'
+import { finish } from './data.helpers'
 
 const upTo = (n: number) => range(-n, n).filter((v) => v !== 0)
 /** x^2 - (r + s)x + rs, the quadratic with the solutions r and s. */
@@ -245,5 +246,5 @@ const tangent = mathTemplate({
 
 export default defineSatItems({
   skill: 'adv.nonlinear-equations',
-  templates: [byFactoring, byFormula, lineAndParabola, absolute, literal, oneSolution, squareRoot, tangent],
+  templates: [byFactoring, byFormula, lineAndParabola, absolute, literal, oneSolution, squareRoot, tangent].map(finish),
 })

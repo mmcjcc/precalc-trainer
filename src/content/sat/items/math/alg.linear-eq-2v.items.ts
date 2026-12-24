@@ -1,6 +1,7 @@
 import { defineSatItems } from '../../define'
 import { coef, gcd, isWhole, lin, mathTemplate, money, num, paren, point, range, rat, ratNeg, ratToNumber, say, terms, toRat } from '../../math/kit'
 import { divided, over, plane, plus, spoken, times } from './algebra.helpers'
+import { finish } from './data.helpers'
 
 const slope = mathTemplate({
   id: 'st.l2-slope',
@@ -151,4 +152,4 @@ const ratio = mathTemplate({
   },
 })
 
-export default defineSatItems({ skill: 'alg.linear-eq-2v', templates: [slope, graph, budget, perpendicular, ratio] })
+export default defineSatItems({ skill: 'alg.linear-eq-2v', templates: [slope, graph, budget, perpendicular, ratio].map(finish) })
