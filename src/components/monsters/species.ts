@@ -599,7 +599,7 @@ export const SPECIES: readonly Species[] = [
     id: 'crunch',
     name: 'The Coefficient Cruncher',
     personality: 'Chews up coefficients and spits out the wrong polynomial.',
-    family: 'Polynomial procedure slips: completing the square, the vertex formula, synthetic division, zeros and factors, rational roots, partial fractions.',
+    family: 'Polynomial procedure slips: completing the square, the vertex formula, synthetic division, zeros and factors, rational roots, partial fractions, and matrix arithmetic, determinants and inverses.',
     subject: 'math',
     look: { body: 'hex', hue: 214, sat: 10, light: 66, accent: 28, top: 'bulb', eyes: 'round', mouth: 'teeth', feet: 'stubs', arms: 'stubs', mark: 'bolts' },
     variants: [
