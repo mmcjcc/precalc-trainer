@@ -92,7 +92,7 @@ export interface QuestInput {
   courseId?: string
   /** Home's unit in each class (Settings): where her path starts when she has no problem in the class. */
   unitByCourse?: Record<string, string>
-  /** A class with no unit chosen opens on its first unit, not its last (`startsAtFirstUnit`, session/firstRun.ts). */
+  /** A class with no unit chosen opens on its first unit (`startsAtFirstUnit`, session/firstRun.ts). */
   fromTheFirst: boolean
 }
 

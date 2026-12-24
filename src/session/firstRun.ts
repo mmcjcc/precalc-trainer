@@ -4,7 +4,7 @@
  *
  * A new student gets the first-run picker (pages/Welcome.tsx) and starts each class at its first unit. A student whose
  * record is older than that rule and who has chosen or done anything keeps what she had: no picker, and a class she
- * never chose a unit in opens on the last unit that has modules, as it always did for her.
+ * never chose a unit in opens where it always did for her: on what was then its last unit.
  */
 import { unitsWithModules, type CourseDef, type UnitDef } from '@/content'
 import type { PersistedState } from '@/store/types'
@@ -43,8 +43,16 @@ export function startsAtFirstUnit(s: Pick<PersistedState, 'meta' | 'events'>): b
   return !s.events.some((e) => e.at < FIRST_UNIT_SINCE)
 }
 
-/** Where a class with no unit chosen opens: its first (or last) unit that has modules, else its first unit. */
+/**
+ * The last unit each class had when the rule changed: where a class opened for an older student who never chose a unit.
+ * Named here, because units added since come after it: "the last unit" would now move her to a chapter her class is months
+ * away from.
+ */
+const LAST_UNIT_THEN: Readonly<Record<string, string>> = { precalc: 'unit7', chemistry: 'ch11', geometry: 'g12' }
+
+/** Where a class with no unit chosen opens: its first unit that has modules (for an older student the last one she knew), else its first unit. */
 export function defaultUnit(course: CourseDef, fromTheFirst: boolean): UnitDef {
   const ready = unitsWithModules(course)
-  return ready[fromTheFirst ? 0 : ready.length - 1] ?? course.units[0]!
+  if (fromTheFirst) return ready[0] ?? course.units[0]!
+  return ready.find((u) => u.id === LAST_UNIT_THEN[course.id]) ?? ready[ready.length - 1] ?? course.units[0]!
 }

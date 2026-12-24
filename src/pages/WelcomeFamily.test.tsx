@@ -9,7 +9,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { questInputOf } from '@/components/quests/useQuests'
 import { getCourse, unitsWithModules } from '@/content'
 import { classTypes } from '@/session/buildSet'
-import { FIRST_UNIT_SINCE, isNewStudent, startsAtFirstUnit } from '@/session/firstRun'
+import { defaultUnit, FIRST_UNIT_SINCE, isNewStudent, startsAtFirstUnit } from '@/session/firstRun'
 import { returningStudent } from '@/session/firstRunTesting'
 import { questSpecs } from '@/session/quests'
 import { addDays, emptyWeeklySkill, resetStoreForTests, useStore, type Ev } from '@/store'
@@ -71,7 +71,7 @@ describe('a student who was here before', () => {
     expect(unitShown('geometry')).toMatch(/^Unit 4 /)
   })
 
-  it('with work but nothing chosen, still opens on the last unit', SLOW, () => {
+  it('with work but nothing chosen, still opens where it always did', SLOW, () => {
     returningStudent()
     useStore.setState({ events: [old] })
     renderHome()
@@ -97,7 +97,7 @@ describe('the path quest', () => {
     const ready = unitsWithModules(course)
     for (const [who, createdAt, expected] of [
       ['new', new Date(FIRST_UNIT_SINCE + DAY).toISOString(), ready[0]!],
-      ['old', '2026-09-15T12:00:00.000Z', ready[ready.length - 1]!],
+      ['old', '2026-09-15T12:00:00.000Z', defaultUnit(course, false)],
     ] as const) {
       useStore.setState((s) => ({ meta: { ...s.meta, createdAt } }))
       useStore.getState().setSettings({ courseId: id })

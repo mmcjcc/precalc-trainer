@@ -370,7 +370,7 @@ describe('Home: classes and units', () => {
     expect(useStore.getState().settings.calculator).toBe('ti84')
   })
 
-  it('opens on the class of the latest event, and the last unit of that class that has modules', () => {
+  it('opens on the class of the latest event, and for an older record on the unit that class always opened on', () => {
     useStore.setState({
       events: [
         done(1, 'inequalities', 'ineq.linear'),
