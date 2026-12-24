@@ -76,12 +76,12 @@ describe('PhoneHeader', () => {
     expect(close.parentElement).toBe(title.parentElement)
   })
 
-  it('the instructions as one line that a tap unfolds; none when they only repeat the title', () => {
+  it('the instructions in at most three lines, which a tap unfolds; none when they only repeat the title', () => {
     const view = renderHeader('Solve for x. Give the answer in interval notation and set-builder notation.')
     const line = screen.getByText(/Give the answer in interval notation/)
-    expect(line.className).toContain('truncate')
+    expect(line.className).toContain('line-clamp-3')
     fireEvent.click(line)
-    expect(line.className).not.toContain('truncate')
+    expect(line.className).not.toContain('line-clamp')
     view.unmount()
     const { container } = renderHeader('Solve the inequality.')
     expect(container.querySelector('[data-instructions]')).toBeNull()

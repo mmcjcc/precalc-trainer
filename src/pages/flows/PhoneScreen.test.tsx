@@ -178,13 +178,13 @@ describe('the problem screen on a phone', () => {
       renderAt(problemPath('expLogEquations', 'ee.exponential', 24))
       leaveTheOtherProblem(other, p)
 
-      // The header: one row, then the instructions as one line (they add to the title).
+      // The header: one row, then the instructions (they add to the title).
       expectCompactHeader(p)
       const instructions = document.querySelector('[data-instructions]')!
       expect(instructions.textContent).toBe('One line at a time, then write the solution in the answer box.')
-      expect(instructions.className).toContain('truncate')
+      expect(instructions.className).toContain('line-clamp-3')
       fireEvent.click(instructions)
-      expect(instructions.className).not.toContain('truncate')
+      expect(instructions.className).not.toContain('line-clamp')
 
       // The pinned problem: nothing while the card is on screen; the statement's math once it scrolls away.
       expect(strip()).toBeNull()

@@ -259,8 +259,8 @@ function WeakSpots({ course, primary }: { course: CourseDef; primary: boolean })
       </h2>
       <p className="mt-1 text-sm text-navy/80">
         {weakest
-          ? `Picks a problem type at random from ${course.title}, leaning toward the ones that trip you up. Right now that's ${weakest.title} (${percent(weakest.rate)} first-try lately).`
-          : `Picks a problem type at random from ${course.title}, leaning toward the ones that trip you up. Types you haven't tried yet get a fair share too.`}
+          ? `A random problem from ${course.title}, most often of a type that trips you up. The hardest for you lately: “${weakest.title}”, ${percent(weakest.rate)} right on the first try.`
+          : `A random problem from ${course.title}, most often of a type that trips you up. Types you haven't tried yet get a fair share too.`}
       </p>
       <button type="button" onClick={go} className={`mt-3 min-h-11 rounded-xl px-4 font-semibold ${actionLook(primary)}`}>
         Practice weak spots

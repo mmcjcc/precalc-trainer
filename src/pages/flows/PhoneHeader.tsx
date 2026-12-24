@@ -94,8 +94,8 @@ export interface PhoneHeaderSet {
 
 /**
  * The phone's problem header: one row with a close button (back to the module page), the title on one line, and
- * the progress dots; then the instructions as one short line, only when they add to the title (a tap shows all
- * of them). In a set, a row above it carries the close button, the set's dots ("2 of 3") and the ⋯ menu (Skip).
+ * the progress dots; then the instructions in at most three lines, only when they add to the title (a tap shows all
+ * of them): one line hid what counts, "round to the nearest tenth" or "in simplest radical form". In a set, a row above it carries the close button, the set's dots ("2 of 3") and the ⋯ menu (Skip).
  */
 export function PhoneHeader({
   title,
@@ -142,8 +142,9 @@ export function PhoneHeader({
         {progress && <ProgressDots progress={progress} />}
       </div>
       {extra && (
-        // Visually one line; a tap unfolds it. Screen readers always get the whole text (the clamp is CSS only).
-        <p onClick={() => setOpen((o) => !o)} className={`cursor-pointer text-sm text-navy/80 ${open ? '' : 'truncate'}`} data-instructions="">
+        // Ten types in four hundred need more than three lines; a tap unfolds them. Screen readers always get the whole
+        // text (the clamp is CSS only).
+        <p onClick={() => setOpen((o) => !o)} className={`cursor-pointer text-sm text-navy/80 ${open ? '' : 'line-clamp-3'}`} data-instructions="">
           {extra}
         </p>
       )}
