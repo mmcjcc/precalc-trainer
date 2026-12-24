@@ -201,7 +201,7 @@ function SkillTables() {
             {g.title}
           </h3>
           <div className="overflow-x-auto rounded-2xl border border-navy-100 bg-white">
-            <table className="w-full min-w-[46rem] text-left text-sm">
+            <table className="w-full min-w-[46rem] text-left text-sm [&_thead_th]:whitespace-nowrap">
               <caption className="sr-only">Mastery, first-try rate, hints and property picks for {g.title}</caption>
               <thead className="bg-navy-50 text-navy">
                 <tr>
