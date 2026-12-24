@@ -112,10 +112,16 @@ export const COURSES: readonly CourseDef[] = [
     short: 'Chemistry',
     units: [
       {
+        id: 'ch2',
+        label: 'Chapter 2',
+        title: 'Matter and change',
+        moduleIds: ['matter'],
+      },
+      {
         id: 'ch3',
         label: 'Chapter 3',
         title: 'Measurements',
-        moduleIds: ['sigFigs'],
+        moduleIds: ['sigFigs', 'unitConversion'],
       },
       {
         id: 'ch4',
@@ -164,6 +170,30 @@ export const COURSES: readonly CourseDef[] = [
         label: 'Chapter 11',
         title: 'Chemical reactions',
         moduleIds: ['reactions'],
+      },
+      {
+        id: 'ch13',
+        label: 'Chapter 13',
+        title: 'States of matter',
+        moduleIds: ['statesOfMatter', 'phaseChanges'],
+      },
+      {
+        id: 'ch18',
+        label: 'Chapter 18',
+        title: 'Kinetics',
+        moduleIds: ['reactionRates'],
+      },
+      {
+        id: 'ch22',
+        label: 'Chapter 22',
+        title: 'Oxidation-reduction reactions',
+        moduleIds: ['redox'],
+      },
+      {
+        id: 'ch23',
+        label: 'Chapter 23',
+        title: 'Electrochemistry',
+        moduleIds: ['electrochem'],
       },
     ],
   },
