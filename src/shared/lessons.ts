@@ -8,7 +8,19 @@
  * A folder that only adds problem types to modules that exist already lists those modules in `extends`. Its id is then no
  * module and has no place in a class: `{ id: 'precalcGaps', prefix: 'gap', extends: ['polyZeros', 'expModels'] }`.
  */
-export const LESSONS = [{ id: 'vectors', prefix: 'vec' }] as const satisfies readonly LessonEntry[]
+export const LESSONS = [
+  { id: 'vectors', prefix: 'vec' },
+  { id: 'stoichiometry', prefix: 'sto' },
+  { id: 'limitingReactants', prefix: 'lr' },
+  { id: 'gasLaws', prefix: 'gas' },
+  { id: 'idealGas', prefix: 'ig' },
+  { id: 'aqueous', prefix: 'aq' },
+  { id: 'solutions', prefix: 'sn' },
+  { id: 'colligative', prefix: 'co' },
+  { id: 'netIonic', prefix: 'ni' },
+  { id: 'heatFlow', prefix: 'th' },
+  { id: 'enthalpy', prefix: 'he' },
+] as const satisfies readonly LessonEntry[]
 
 export interface LessonEntry {
   id: string

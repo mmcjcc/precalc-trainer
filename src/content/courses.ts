@@ -165,6 +165,36 @@ export const COURSES: readonly CourseDef[] = [
         title: 'Chemical reactions',
         moduleIds: ['reactions'],
       },
+      {
+        id: 'ch12',
+        label: 'Chapter 12',
+        title: 'Stoichiometry',
+        moduleIds: ['stoichiometry', 'limitingReactants'],
+      },
+      {
+        id: 'ch14',
+        label: 'Chapter 14',
+        title: 'The behavior of gases',
+        moduleIds: ['gasLaws', 'idealGas'],
+      },
+      {
+        id: 'ch15',
+        label: 'Chapter 15',
+        title: 'Water',
+        moduleIds: ['aqueous'],
+      },
+      {
+        id: 'ch16',
+        label: 'Chapter 16',
+        title: 'Solutions',
+        moduleIds: ['solutions', 'colligative', 'netIonic'],
+      },
+      {
+        id: 'ch17',
+        label: 'Chapter 17',
+        title: 'Thermochemistry',
+        moduleIds: ['heatFlow', 'enthalpy'],
+      },
     ],
   },
   {
