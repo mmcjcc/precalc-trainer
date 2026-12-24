@@ -49,6 +49,7 @@ describe('written for her', () => {
     [p({ kind: 'boxes', answer: '3; -2', boxes: [{ id: 'x', label: 'x' }, { id: 'y', label: 'y' }], layout: 'row' }), 'x = 3, y = −2'],
     [p({ kind: 'boxes', answer: '3', boxes: [{ id: 'x', label: 'Coefficient of O₂' }], layout: 'row' }), 'Coefficient of O₂: 3'],
     [fraction, 'K = [NH₃]² / ([N₂][H₂]³)'],
+    [p({ kind: 'fraction', symbol: 'rate', topOnly: true, answer: 'A=t2;B=t1;D=o', species: ['A', 'B', 'D'].map((id) => ({ id, text: `[${id}]` })) }), 'rate = k[A]²[B]'],
   ])('%#: %o', (part, want) => {
     expect(showAnswer(part)).toBe(want)
   })

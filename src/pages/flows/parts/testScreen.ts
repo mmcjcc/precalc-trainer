@@ -41,7 +41,7 @@ export function enter(part: Part, entries: PartEntries) {
       for (const s of part.species) {
         const typed = entries[`${part.id}.${s.id}`]
         if (!typed) continue
-        fireEvent.click(radio(`${s.text}: ${{ t: 'Top', b: 'Bottom', o: 'Not in it' }[typed[0]!]}`))
+        fireEvent.click(radio(`${s.text}: ${{ t: part.topOnly ? 'In it' : 'Top', b: 'Bottom', o: 'Not in it' }[typed[0]!]}`))
         if (typed[0] !== 'o') type(box(`${s.text}: exponent`), typed.slice(1))
       }
       return

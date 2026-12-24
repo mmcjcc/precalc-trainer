@@ -1,0 +1,13 @@
+import type { RuleCard } from '@/content/types'
+
+/** Rules in words and letters: any number on a card could be some problem's answer. */
+export const CARDS: RuleCard[] = [
+  { id: 'kr-rate', title: 'What a rate is', body: 'A rate is a change divided by the time it took. The amount of a reactant goes down, but the rate at which it is used up is written as a positive number.', example: 'rate = (first reading − last reading)/time' },
+  { id: 'kr-ratio', title: 'Rates and coefficients', body: 'In aX → bY, for every a of X that are used up, b of Y appear. The rates stand in the same ratio as the coefficients.', example: 'rate of Y = rate of X × b/a' },
+  { id: 'kr-hill', title: 'Reading the hill', body: 'The activation energy is the climb from where you start to the top. ΔH is where you finish minus where you start, so it is negative when the reaction ends lower than it began. For the reverse reaction you start from the other side of the same hill.', example: 'barrier = top − start; ΔH = finish − start' },
+  { id: 'kr-catalyst', title: 'What a catalyst does', body: 'A catalyst opens a path with a lower top, and it is not used up. The start and the finish stay where they are, so ΔH does not move. Nothing else gives a reaction a new path: heat, crowding and crushing leave the hill as it is.' },
+  { id: 'kr-collide', title: 'Why reactions go at different speeds', body: 'Particles react when they hit, hit hard enough, and hit the right way round. More crowding or more surface gives more hits in every second. Heat gives harder hits. A catalyst asks for less energy in each hit.' },
+  { id: 'kr-order', title: 'Orders come from data', body: 'Compare two trials where only one concentration changes. If it grows by a factor f and the rate grows by a factor f^m, the order is m. A rate that does not move means order zero. Orders never come from the coefficients of the whole equation. In the rate law each concentration carries its order as an exponent.', example: 'rate = k[A]^m[B]^n' },
+  { id: 'kr-k', title: 'The rate constant and its unit', body: 'Put one whole trial into the rate law and solve for k. Its unit is whatever turns the concentrations, with their exponents, into the unit of a rate. On a TI calculator, enter a power of ten with 2nd [EE].', example: 'k = rate/([A]^m[B]^n)' },
+  { id: 'kr-steps', title: 'Reading a mechanism', body: 'Add the steps and cancel what stands on both sides. Made first and then used up: an intermediate. Used first and then given back: a catalyst. The slow step alone sets the rate law, and within one single step the coefficients are the exponents.' },
+]

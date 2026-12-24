@@ -14,6 +14,7 @@ import { resetStoreForTests, useStore } from '@/store'
 import { problemPath } from '@/problem/url'
 import ProblemPage from '../Problem'
 import { splitMeasured } from './parts/entries'
+import { PowerFraction } from './parts/PartInput'
 import { KINDS, registerTestLesson, TEST_MODULE, threeParts } from './parts/testLesson'
 import { box, check, enter, radio, type } from './parts/testScreen'
 
@@ -246,6 +247,15 @@ describe('the controls of each kind', () => {
     expect(drawn()).toBe('[NH₃] to the power 2 over [N₂]')
     fireEvent.click(radio('[N₂]: Not in it'))
     expect(drawn()).toBe('[NH₃] to the power 2')
+  })
+
+  it('writes the k of a rate law in front of what she has placed', () => {
+    const view = (top: { text: string; power: string }[]) => <PowerFraction symbol="rate" view={{ top, bottom: [] }} fraction={false} />
+    const { container, rerender } = render(view([]))
+    const read = (what: string) => container.querySelector(what)!.textContent
+    expect([read('.sr-only'), read('[aria-hidden]')]).toEqual(['nothing placed yet', '…'])
+    rerender(view([{ text: '[A]', power: '2' }, { text: '[B]', power: '' }]))
+    expect([read('.sr-only'), read('[aria-hidden]')]).toEqual(['k times [A] to the power 2 times [B]', 'k [A]2 [B]'])
   })
 
   it('takes a card back out of the order, and the later ones move up', () => {
