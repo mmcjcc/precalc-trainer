@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type RefObject } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { APP_NAME } from '@/appInfo'
 import { A2HSCard } from '@/components/A2HSCard'
@@ -583,6 +583,20 @@ function UnitModules({ modules }: { modules: ModuleDef[] }) {
   )
 }
 
+/** The class and unit chips scroll sideways on a phone: brings the selected one into view (the row only, never the page). */
+function useSelectedChipInView(selected: string | undefined): RefObject<HTMLDivElement | null> {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const row = ref.current
+    const chip = row?.querySelector<HTMLElement>('[aria-pressed="true"]')
+    if (!row || !chip || row.scrollWidth <= row.clientWidth) return
+    const r = row.getBoundingClientRect()
+    const c = chip.getBoundingClientRect()
+    row.scrollLeft += c.left - r.left - (r.width - c.width) / 2
+  }, [selected])
+  return ref
+}
+
 /**
  * Home, or for someone new (no class chosen, nothing done yet) the first-run picker: which calculator, which class, then
  * which unit (pages/Welcome.tsx). A /c/... link chooses the class itself, so it never shows the picker.
@@ -654,17 +668,8 @@ function HomeScreen() {
     fromTheFirst,
   })
 
-  // The unit chips scroll sideways on a phone: bring the selected one into view (the row only, never the page).
-  const unitRow = useRef<HTMLDivElement>(null)
-  const shownUnit = selection?.unit.id
-  useEffect(() => {
-    const row = unitRow.current
-    const chip = row?.querySelector<HTMLElement>('[aria-pressed="true"]')
-    if (!row || !chip || row.scrollWidth <= row.clientWidth) return
-    const r = row.getBoundingClientRect()
-    const c = chip.getBoundingClientRect()
-    row.scrollLeft += c.left - r.left - (r.width - c.width) / 2
-  }, [shownUnit])
+  const classRow = useSelectedChipInView(selection?.course.id)
+  const unitRow = useSelectedChipInView(selection?.unit.id)
 
   if (!selection) {
     return <p className="text-navy">No classes are ready yet.</p>
@@ -767,6 +772,7 @@ function HomeScreen() {
           sat empty). */}
       <div className="@container space-y-3">
         <div
+          ref={classRow}
           role="group"
           aria-label="Classes"
           className="flex flex-nowrap gap-2 overflow-x-auto py-1 @4xl:flex-wrap @4xl:overflow-x-visible"
