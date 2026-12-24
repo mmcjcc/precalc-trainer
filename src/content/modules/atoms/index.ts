@@ -20,7 +20,7 @@ export const atomsModule: ModuleDef = {
   id: AT_MODULE_ID,
   subject: 'Chemistry',
   title: 'Atomic structure',
-  blurb: 'Protons, neutrons and electrons from a symbol, nuclear notation, isotopes and average atomic mass: chapter 4, with the classic slips built in.',
+  blurb: 'Protons, neutrons and electrons from a symbol, nuclear notation, isotopes and average atomic mass, with the classic slips built in.',
   order: 7,
   templates: [particlesTemplate, notationTemplate, avgmassTemplate, abundanceTemplate],
   ruleCards: AT_RULES,

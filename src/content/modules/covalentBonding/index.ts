@@ -17,7 +17,7 @@ export const covalentBondingModule: ModuleDef = {
   id: 'covalentBonding',
   subject: 'Chemistry',
   title: 'Covalent bonding',
-  blurb: 'Shared pairs and dot structures, the five molecular shapes, electronegativity bands, polar molecules, and the forces that set boiling points. Chapter 9.',
+  blurb: 'Shared pairs and dot structures, the five molecular shapes, electronegativity bands, polar molecules, and the forces that set boiling points.',
   order: 8.9,
   templates: [...CB_TEMPLATES],
   ruleCards: [...CB_RULES],

@@ -56,6 +56,7 @@ import {
   type Ev,
   type HintRung,
   type LinePicks,
+  type Meta,
   type PersistedState,
   type PropertyOutcome,
   type RewardsState,
@@ -254,6 +255,9 @@ function isPlainObject(v: unknown): v is Record<string, unknown> {
 function mergePersisted(persisted: unknown, current: StoreState): StoreState {
   const p = isPlainObject(persisted) ? (persisted as Partial<PersistedState>) : {}
   const base = defaultPersisted()
+  const meta: Partial<Meta> = isPlainObject(p.meta) ? p.meta : {}
+  // A record with no start date is older than we can say, not begun now (session/firstRun.ts). Only an empty device is new.
+  const createdAt = typeof meta.createdAt === 'string' ? meta.createdAt : isPlainObject(persisted) ? iso(0) : base.meta.createdAt
   const settings = normalizeSettings(p.settings)
   const events = Array.isArray(p.events) ? (p.events as unknown[]).filter((e): e is Ev => isPlainObject(e) && typeof e.t === 'string' && typeof e.at === 'number') : []
   const weekly: Weekly = isPlainObject(p.weekly) ? (p.weekly as Weekly) : {}
@@ -261,7 +265,7 @@ function mergePersisted(persisted: unknown, current: StoreState): StoreState {
   const attempt = isPlainObject(p.attempt) && typeof p.attempt.id === 'string' && Array.isArray(p.attempt.steps) ? (p.attempt as Attempt) : null
   return {
     ...current,
-    meta: { ...base.meta, ...(isPlainObject(p.meta) ? p.meta : {}), schemaVersion: SCHEMA_VERSION },
+    meta: { ...meta, createdAt, schemaVersion: SCHEMA_VERSION },
     settings,
     auth: { ok: isPlainObject(p.auth) && p.auth.ok === true },
     attempt,

@@ -156,7 +156,7 @@ export function FinalAnswerCard({ target, initial, onGrade, done = false, variab
                   type="button"
                   disabled={done}
                   onClick={() => insertAtCaret(intervalEl.current, interval, t, (v) => { setInterval(v); setGrade(null) })}
-                  className="min-h-10 min-w-10 rounded-lg border border-navy-100 bg-white px-2 font-mono text-sm text-navy hover:bg-navy-50"
+                  className="min-h-11 min-w-11 rounded-lg border border-navy-100 bg-white px-2 font-mono text-sm text-navy hover:bg-navy-50"
                 >
                   {t === 'U' ? '∪' : t === 'inf' ? '∞' : t === '-inf' ? '−∞' : t}
                 </button>
@@ -212,7 +212,7 @@ export function FinalAnswerCard({ target, initial, onGrade, done = false, variab
                   type="button"
                   disabled={done}
                   onClick={() => insertAtCaret(builderRef.current, builder, t.replace(/x/g, variable), (v) => { setBuilder(v); setGrade(null) })}
-                  className="min-h-10 min-w-10 rounded-lg border border-navy-100 bg-white px-2 font-mono text-sm text-navy hover:bg-navy-50"
+                  className="min-h-11 min-w-11 rounded-lg border border-navy-100 bg-white px-2 font-mono text-sm text-navy hover:bg-navy-50"
                 >
                   {t === '<=' ? '≤' : t === '>=' ? '≥' : t.replace(/x/g, variable)}
                 </button>

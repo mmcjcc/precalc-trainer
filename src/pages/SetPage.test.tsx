@@ -13,6 +13,7 @@ import { installPointer, removePointer } from '@/components/keypadTesting'
 import { problemPath } from '@/problem/url'
 import { loadActiveSet, saveActiveSet, SET_STORAGE_KEY, type ActiveSet } from '@/session/activeSet'
 import { registerSetEndBreak } from '@/session/breaks'
+import { returningStudent } from '@/session/firstRunTesting'
 import { resetStoreForTests, useStore, type Ev } from '@/store'
 import { Home } from './Home'
 import ProblemPage from './Problem'
@@ -76,6 +77,7 @@ let unregister: (() => void) | null = null
 
 beforeEach(() => {
   resetStoreForTests()
+  returningStudent()
   localStorage.clear()
   breakSpy.mockClear()
   unregister = registerSetEndBreak(breakSpy)

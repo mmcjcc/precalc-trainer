@@ -86,7 +86,7 @@ export function HintPanel({ rung, view, onAdvance, onUseLine, highlight = false,
             type="button"
             onClick={onUseLine}
             disabled={disabled}
-            className="mt-2 min-h-10 rounded-lg bg-navy px-3 text-sm font-semibold text-white hover:bg-navy-600 disabled:opacity-50"
+            className="mt-2 min-h-11 rounded-lg bg-navy px-3 text-sm font-semibold text-white hover:bg-navy-600 disabled:opacity-50"
           >
             Use this line
           </button>

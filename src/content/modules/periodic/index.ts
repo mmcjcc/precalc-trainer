@@ -17,7 +17,7 @@ export const periodicModule: ModuleDef = {
   id: 'periodic',
   subject: 'Chemistry',
   title: 'The periodic table',
-  blurb: 'Where an element sits, valence electrons, and the trends in radius, ionization energy and electronegativity. Chapter 6.',
+  blurb: 'Where an element sits, valence electrons, and the trends in radius, ionization energy and electronegativity.',
   order: 8.5,
   templates: [locateTemplate, valenceTemplate, trendsTemplate, ionsTemplate, whyTemplate],
   ruleCards: [...PT_RULES],

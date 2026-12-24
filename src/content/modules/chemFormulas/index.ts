@@ -14,7 +14,7 @@ export const chemFormulasModule: ModuleDef = {
   id: 'chemFormulas',
   subject: 'Chemistry',
   title: 'Percent composition and formulas',
-  blurb: 'Percent by mass from a formula or a sample, percent water in a hydrate, empirical formulas from percents or masses, and molecular formulas from a molar mass. Chapter 10.',
+  blurb: 'Percent by mass from a formula or a sample, percent water in a hydrate, empirical formulas from percents or masses, and molecular formulas from a molar mass.',
   order: 8.92,
   templates: [...CF_TEMPLATES],
   ruleCards: [...ALL_RULES],

@@ -14,6 +14,7 @@ import { COURSES, getCourse, modulesInUnit, type UnitDef } from '@/content'
 import { removePointer } from '@/components/keypadTesting'
 import { loadActiveSet } from '@/session/activeSet'
 import { buildSet } from '@/session/buildSet'
+import { returningStudent } from '@/session/firstRunTesting'
 import { emptyRewards, resetStoreForTests, useStore, type Ev } from '@/store'
 import { Home } from '@/pages/Home'
 import { PATH_STORAGE_KEY, readPathMemory } from './pathMemory'
@@ -108,6 +109,7 @@ const nameOf = (el: Element) => el.getAttribute('aria-label') ?? ''
 
 beforeEach(() => {
   resetStoreForTests()
+  returningStudent()
   localStorage.clear()
   window.scrollTo = () => {}
 })
@@ -461,13 +463,13 @@ describe('Home around the path', () => {
       screen.getByRole('heading', { level: 1 }),
       screen.getByRole('button', { name: 'Start a set' }),
       screen.getByRole('link', { name: 'Continue' }),
-      screen.getByRole('tablist', { name: 'Classes' }),
+      screen.getByRole('group', { name: 'Classes' }),
       screen.getByRole('region', { name: 'Practice weak spots' }),
       screen.getByRole('group', { name: 'Honors Precalculus units' }),
       screen.getByRole('region', { name: 'Unit 1 review' }),
       screen.getByRole('region', { name: 'Unit 1 · Functions and their graphs' }),
       screen.getByRole('region', { name: 'Modules in this unit' }),
-      screen.getByRole('link', { name: /Sandbox/ }),
+      screen.getByRole('link', { name: /^About this app/ }),
     ]
     for (let i = 1; i < order.length; i++) expect(follows(order[i - 1]!, order[i]!)).toBe(true)
     // The path adds no second "Start a set" and no filled action.

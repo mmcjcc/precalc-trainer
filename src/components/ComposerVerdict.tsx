@@ -7,7 +7,7 @@ import { Flame } from './juice/Flame'
 import { CaughtBadge, CaughtBanner, MistakeAvatar } from './monsters/MonsterTag'
 import { CaveatText, RejectionDetails } from './RejectionCard'
 import { PatternLesson } from './SigFigFeedback'
-import { StuckButton } from './Stuck'
+import { StuckButton, TALL_TAP } from './Stuck'
 
 /**
  * The verdict about her latest line, as the phone composer shows it: one line just above her input, where she is
@@ -151,7 +151,7 @@ function FoldToggle({ folded, onToggle }: { folded: boolean; onToggle: () => voi
       aria-expanded={!folded}
       aria-label={folded ? 'More: tools, hints and notes' : 'Less'}
       data-fold-toggle=""
-      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-navy hover:bg-navy-50"
+      className={`${TALL_TAP} flex h-9 w-11 shrink-0 items-center justify-center rounded-lg text-navy hover:bg-navy-50`}
     >
       <svg aria-hidden focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
         <path d={folded ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'} />
@@ -203,7 +203,7 @@ export function ComposerStatus({
       onClick={onWhy}
       aria-haspopup="dialog"
       aria-label={`Why? ${why.title}`}
-      className="min-h-9 shrink-0 rounded-lg px-2 text-sm font-semibold text-navy underline hover:bg-navy-50"
+      className={`${TALL_TAP} min-h-9 min-w-11 shrink-0 rounded-lg px-2 text-sm font-semibold text-navy underline hover:bg-navy-50`}
     >
       Why?
     </button>

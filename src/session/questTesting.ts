@@ -80,8 +80,8 @@ export function busyDay(day: string, specs: readonly QuestSpec[], setId = 'set-b
   return out
 }
 
-/** The quests' input for a log (awards from the rewards, as the app reads them). */
-export function questInput(events: readonly Ev[], goal: DailyGoal = 60, opts: { courseId?: string; rewards?: RewardsState } = {}): QuestInput {
+/** The quests' input for a log (awards from the rewards, as the app reads them), for a student from before the first-unit rule. */
+export function questInput(events: readonly Ev[], goal: DailyGoal = 60, opts: { courseId?: string; rewards?: RewardsState; fromTheFirst?: boolean } = {}): QuestInput {
   const rewards = opts.rewards ?? emptyRewards()
-  return { events, rewards, awards: computeRewards(events, rewards, goal).awards, goal, courseId: opts.courseId ?? 'precalc' }
+  return { events, rewards, awards: computeRewards(events, rewards, goal).awards, goal, courseId: opts.courseId ?? 'precalc', fromTheFirst: opts.fromTheFirst ?? false }
 }

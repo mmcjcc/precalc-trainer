@@ -11,6 +11,7 @@ import { getCourse } from '@/content'
 import { installPointer, removePointer } from '@/components/keypadTesting'
 import { markSlotDone, newActiveSet, nextInSet, noteSetAttempt, saveActiveSet, type ActiveSet } from '@/session/activeSet'
 import { buildSet } from '@/session/buildSet'
+import { returningStudent } from '@/session/firstRunTesting'
 import { emptyRewards, resetStoreForTests, useStore } from '@/store'
 import { Home } from './Home'
 
@@ -29,7 +30,7 @@ function renderHome() {
 /** Filled buttons and links that are actions (a selected class tab or unit chip is a choice, not an action). */
 function primaryActions(): HTMLElement[] {
   return [...document.querySelectorAll<HTMLElement>('button, a')].filter((el) => {
-    if (el.getAttribute('role') === 'tab' || el.hasAttribute('aria-pressed')) return false
+    if (el.hasAttribute('aria-pressed')) return false
     const classes = el.className.split(/\s+/)
     return classes.includes('bg-navy') && classes.includes('text-white')
   })
@@ -61,6 +62,7 @@ const follows = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b)
 
 beforeEach(() => {
   resetStoreForTests()
+  returningStudent()
   localStorage.clear()
 })
 
@@ -81,7 +83,7 @@ describe('Home on a phone: the Today screen', () => {
     expect(primaryActions()).toEqual([start])
     // The class and unit lists are still there, their buttons outlined; the unit's path (it replaced the module
     // cards) adds no primary action: its stops are nodes, not filled buttons.
-    expect(screen.getByRole('tablist', { name: 'Classes' })).toBeTruthy()
+    expect(screen.getByRole('group', { name: 'Classes' })).toBeTruthy()
     expect(document.querySelectorAll('[data-path-stop]').length).toBeGreaterThan(0)
     expect(screen.getByRole('region', { name: 'Modules in this unit' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Practice weak spots' })).toBeTruthy()
@@ -96,7 +98,7 @@ describe('Home on a phone: the Today screen', () => {
     const start = screen.getByRole('button', { name: 'Start a set' })
     const resume = screen.getByRole('link', { name: 'Resume your set · 2 of 3' })
     const other = screen.getByRole('link', { name: 'Continue' })
-    const classes = screen.getByRole('tablist', { name: 'Classes' })
+    const classes = screen.getByRole('group', { name: 'Classes' })
     expect(resume.getAttribute('href')).toBe('/set')
     expect(follows(today, start)).toBe(true)
     expect(follows(start, resume)).toBe(true)

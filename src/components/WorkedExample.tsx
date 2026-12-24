@@ -94,7 +94,7 @@ export function WorkedExample({ instance }: Props) {
         <button
           type="button"
           onClick={showAnother}
-          className="min-h-9 rounded-lg border border-navy-100 bg-white px-2.5 text-xs font-semibold text-navy hover:bg-navy-50"
+          className="min-h-11 rounded-lg border border-navy-100 bg-white px-2.5 text-xs font-semibold text-navy hover:bg-navy-50"
         >
           Another example
         </button>

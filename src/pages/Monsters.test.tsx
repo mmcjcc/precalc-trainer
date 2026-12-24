@@ -14,6 +14,7 @@ import { installPointer, removePointer } from '@/components/keypadTesting'
 import { SPECIES } from '@/components/monsters/species'
 import { getTemplate } from '@/content'
 import { ERROR_PATTERNS } from '@/engine'
+import { returningStudent } from '@/session/firstRunTesting'
 import { resetStoreForTests, useStore, type Ev } from '@/store'
 import { ModulePage } from './Module'
 import { MonstersPage } from './Monsters'
@@ -84,6 +85,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
   resetStoreForTests()
+  returningStudent()
   localStorage.clear()
 })
 

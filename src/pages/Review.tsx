@@ -150,7 +150,7 @@ function StartScreen({ review, onStart }: { review: ReviewDef; onStart: (session
               return (
                 <label
                   key={n}
-                  className={`flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-xl px-4 text-lg font-semibold ${
+                  className={`flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-xl px-4 text-lg font-semibold has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-gold ${
                     checked ? 'bg-navy text-white' : 'border border-navy-100 bg-white text-navy hover:bg-navy-50'
                   }`}
                 >
