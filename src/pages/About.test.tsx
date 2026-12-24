@@ -145,14 +145,14 @@ describe('About this app', () => {
     })
   })
 
-  it('loads the licence notices when they are opened', LAZY, async () => {
+  it('loads the license notices when they are opened', LAZY, async () => {
     renderAt('/about')
     await about()
     const details = screen.getByText('Read the full notices').closest('details')!
-    expect(screen.queryByLabelText('Licence notices')).toBeNull()
+    expect(screen.queryByLabelText('License notices')).toBeNull()
     details.open = true
     fireEvent(details, new Event('toggle'))
-    expect((await screen.findByLabelText('Licence notices', {}, LAZY)).textContent).toContain('SIL OPEN FONT LICENSE')
+    expect((await screen.findByLabelText('License notices', {}, LAZY)).textContent).toContain('SIL OPEN FONT LICENSE')
   })
 })
 
