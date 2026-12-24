@@ -547,6 +547,12 @@ table('decimal, a slip that ends in zeros is not the answer rounded too far', pa
   ['300', 'note'],
 ])
 
+table('decimal, a slip far smaller than the asked place takes no other small number with it', part({ kind: 'decimal', answer: '1.3', value: 1.349, figs: 2, traps: [trap('t_share', '0.013', 0.01349), trap('t_other', '0.018', 0.01845)] }), [
+  ['0.013', 't_share'],
+  ['0.0135', 't_share'],
+  ['0.018', 't_other'],
+  ['0.0002', 'wrong'],
+])
 table('decimal, a slip that rounds like the answer is no slip', part({ kind: 'decimal', answer: '38.24', value: 38.24, places: 2, traps: [trap('t_near', '38.04', 38.04)] }), [
   ['38', 'note', /too far/],
   ['38.0', 't_near'],
