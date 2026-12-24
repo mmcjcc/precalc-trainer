@@ -1,0 +1,10 @@
+import type { RuleCard } from '@/content/types'
+
+/** In letters: a number on a card could be some problem's answer. The equation is a A + ... → b B + ... */
+export const CARDS: RuleCard[] = [
+  { id: 'sto-recipe', title: 'Coefficients are a recipe', body: 'The numbers in front of the formulas count moles: for every a moles of A, b moles of B take part. They are the mole ratio. The small numbers inside a formula belong to that formula and never enter the ratio. A balanced equation has the same atoms of every element on both sides.', example: 'a A + c C → b B: mol B to mol A is b to a' },
+  { id: 'sto-road', title: 'The road from grams to grams', body: 'Grams of A become moles of A, moles of A become moles of B, and moles of B become grams of B. Divide by the molar mass of A, multiply by the mole ratio, multiply by the molar mass of B. Only moles may cross the arrow.', example: 'g B = g A ÷ M_A × b/a × M_B' },
+  { id: 'sto-way-up', title: 'Which way up?', body: 'The substance you want goes on top of the ratio and the substance you have goes below. Then the unit you have cancels, and the unit you want is left. If B has the bigger coefficient, there have to be more moles of B than of A.', example: 'mol A × (b mol B)/(a mol A) = mol B' },
+  { id: 'sto-gas', title: 'Gases at STP', body: 'For a gas at STP (0 °C and 1 atm), the molar volume does the job of the molar mass: divide liters by it to get moles, multiply moles by it to get liters. A solid, a liquid or something dissolved has no such shortcut and goes by its molar mass. Between two gases under the same conditions, the liters follow the coefficients directly.', example: 'mol A = V_A ÷ 22.4 L/mol, and for two gases V_B = V_A × b/a' },
+  { id: 'sto-keys', title: 'Key it in once', body: 'Type the whole chain in one line and round only at the end. If you work in steps instead, use the last answer again rather than typing a rounded number: press 2nd and then (−) on a TI-84, or ctrl and then (−) on a TI-Nspire.', example: 'm_A ÷ M_A × b ÷ a × M_B, then ENTER' },
+]
