@@ -39,7 +39,7 @@ import {
 } from './unit7Build'
 import { SPECIAL_RIGHT_RULES, UNIT7_RULE_IDS } from './unit7Rules'
 
-const INSTRUCTIONS = 'Give each length exactly, in simplest radical form. The figure is there before you answer.'
+const INSTRUCTIONS = 'Give each length exactly, in simplest radical form.'
 
 export type SpecialCase = 'tri45' | 'tri30' | 'square' | 'equilateral' | 'rectangle30' | 'rhombus60' | 'isoRight'
 

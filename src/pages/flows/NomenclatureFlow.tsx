@@ -253,7 +253,7 @@ function PolyatomicTable() {
           </table>
         ))}
       </div>
-      <p className="mt-3 text-xs text-navy/70">Bromine and iodine form the same family as chlorine (not in the textbook’s table):</p>
+      <p className="mt-3 text-xs text-navy/70">Bromine and iodine follow the same pattern as chlorine:</p>
       <p className="mt-1 text-sm">
         {halogens.map((row, i) => (
           <span key={row.name}>

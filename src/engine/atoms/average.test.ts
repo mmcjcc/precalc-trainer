@@ -34,8 +34,8 @@ describe('averageMassTask', () => {
     expect(chlorine.task).toEqual({
       kind: 'mixed',
       operands: [
-        { terms: [{ text: '34.969' }, { text: '75.76' }, { text: '100', exact: true, note: 'per cent: out of 100' }], ops: ['*', '/'] },
-        { terms: [{ text: '36.966' }, { text: '24.24' }, { text: '100', exact: true, note: 'per cent: out of 100' }], ops: ['*', '/'] },
+        { terms: [{ text: '34.969' }, { text: '75.76' }, { text: '100', exact: true, note: 'percent: out of 100' }], ops: ['*', '/'] },
+        { terms: [{ text: '36.966' }, { text: '24.24' }, { text: '100', exact: true, note: 'percent: out of 100' }], ops: ['*', '/'] },
       ],
       ops: ['+'],
     })

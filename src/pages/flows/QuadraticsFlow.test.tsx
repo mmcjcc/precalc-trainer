@@ -2,6 +2,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { raisePowers } from '@/components/powers'
 import { generateProblem } from '@/content'
 import type { AnswerSpec } from '@/content/types'
 import { ERROR_PATTERNS, squareMistakes, vertexMistakes } from '@/engine'
@@ -125,7 +126,7 @@ describe('QuadraticsFlow: vertex form, line by line', () => {
       expect(screen.getByRole('heading', { name: /Problem complete/ })).toBeTruthy()
       expect(workedLines()).toHaveLength(3)
       expect(screen.queryByLabelText('Next line')).toBeNull()
-      for (const line of hit.a.reveal) expect(screen.getByText(line)).toBeTruthy()
+      for (const line of hit.a.reveal) expect(screen.getByText(raisePowers(line))).toBeTruthy()
       // Now, and only now, the parabola with its vertex.
       expect(graph()).toBeTruthy()
       expect(graph()!.getAttribute('aria-label')).toContain(hit.a.vertexText.replace(/-/g, '−'))
@@ -206,7 +207,7 @@ describe('QuadraticsFlow: vertex form, line by line', () => {
       click('Show the rule')
       click(/^Explain the answer/)
       const hints = screen.getByRole('heading', { name: 'Hints' }).closest('section')!
-      for (const line of hit.a.reveal) expect(within(hints).getByText(line)).toBeTruthy()
+      for (const line of hit.a.reveal) expect(within(hints).getByText(raisePowers(line))).toBeTruthy()
       expect(useStore.getState().attempt?.final).toMatchObject({ revealed: true, firstCorrect: false })
       expect(graph()).toBeNull()
 
@@ -276,7 +277,7 @@ describe('QuadraticsFlow: vertex, axis, direction, value', () => {
       expect(doneEvent()).toMatchObject({ finalCorrect: false, firstTryRate: 0, revealed: 0 })
       expect(screen.getByRole('heading', { name: /Problem finished/ })).toBeTruthy()
       expect(screen.queryByRole('alert')).toBeNull()
-      for (const line of hit.a.reveal) expect(screen.getByText(line)).toBeTruthy()
+      for (const line of hit.a.reveal) expect(screen.getByText(raisePowers(line))).toBeTruthy()
       expect(field('Vertex').disabled).toBe(true)
       expect((screen.getByRole('radio', { name: hit.a.opens }) as HTMLInputElement).disabled).toBe(true)
       expect(graph()).toBeTruthy()

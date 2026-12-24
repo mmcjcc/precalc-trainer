@@ -16,6 +16,7 @@ import {
   LogSkip,
   anyShows,
   catalogExample,
+  gcd,
   ipow,
   searchSeed,
   staticTexts,
@@ -155,49 +156,85 @@ function drawExpand(rng: Rng): Drawn {
   return expandDrawn(`ln(e^${k} * x)`, [`ln(e^${k}) * ln(x)`, `ln(e^${k} + x)`, `${k}ln(e) * ln(x)`])
 }
 
+/** One term of a sum of logs: coef · log(letter), added or subtracted. */
+interface LogTerm {
+  coef: string
+  letter: VarName
+  minus: boolean
+}
+
+const LETTERS: readonly VarName[] = ['x', 'y', 'n']
+const WHOLE = ['2', '3', '4', '5'] as const
+const ROOT = ['1/2', '1/3'] as const
+
+/** Different letters in an order from the seed. */
+function lettersFrom(rng: Rng, count: number): VarName[] {
+  const left = [...LETTERS]
+  return Array.from({ length: count }, () => left.splice(rng.int(0, left.length - 1), 1)[0]!)
+}
+
+const power = (t: LogTerm): string => (t.coef === '1' ? t.letter : `${t.letter}^${t.coef.includes('/') ? `(${t.coef})` : t.coef}`)
+
+/**
+ * Two or three logs of one base, each with its own coefficient and letter. The wrong next lines are the four usual ones: the
+ * coefficient multiplied into the log, put on the whole log, and two logs run together by their sum or by their product.
+ */
+function termsDrawn(log: string, terms: readonly LogTerm[], from: number): Drawn {
+  const show = (t: LogTerm) => `${t.coef === '1' ? '' : t.coef.includes('/') ? `(${t.coef})` : t.coef}${log}(${t.letter})`
+  const line = (at: number, text: string, count = 1) =>
+    terms
+      .flatMap((t, i) => (i > at && i < at + count ? [] : [{ sign: t.minus, text: i === at ? text : show(t) }]))
+      .map((t, i) => (i === 0 ? t.text : `${t.sign ? ' - ' : ' + '}${t.text}`))
+      .join('')
+  const inFront = terms.findIndex((t) => t.coef !== '1')
+  const t = terms[inFront]!
+  const [one, two] = [terms[0]!, terms[1]!]
+  const slips = [
+    line(inFront, `${log}(${t.coef.includes('/') ? `(${t.coef})` : t.coef} * ${t.letter})`),
+    line(0, `${log}(${power(one)} ${two.minus ? '-' : '+'} ${power(two)})`, 2),
+    line(inFront, `${log}(${t.letter})^${t.coef.includes('/') ? `(${t.coef})` : t.coef}`),
+    line(0, `${log}(${power(one)}) ${two.minus ? '/' : '*'} ${log}(${power(two)})`, 2),
+  ]
+  return condenseDrawn(line(-1, ''), [...slips.slice(from), ...slips.slice(0, from)])
+}
+
 function drawCondense(rng: Rng): Drawn {
-  const family = rng.int(0, 3)
-  if (family === 0) {
-    const a = rng.int(2, 5)
-    return condenseDrawn(`${a}log(x) + log(y) - log(n)`, [
-      `log(${a} * x) + log(y) - log(n)`,
-      `log(x^${a} + y) - log(n)`,
-      `log(x)^${a} + log(y) - log(n)`,
-      `${a}log(x) + log(y - n)`,
-    ])
+  const family = rng.int(0, 5)
+  if (family <= 3) {
+    const count = family <= 1 ? 3 : 2
+    // One root at the most, and at least one number in front.
+    const rootAt = rng.chance(0.45) ? rng.int(0, count - 1) : -1
+    const coefs: string[] = Array.from({ length: count }, (_, i): string => (i === rootAt ? rng.pick(ROOT) : rng.chance(0.4) ? '1' : rng.pick(WHOLE)))
+    if (!coefs.some((c) => c !== '1')) coefs[rng.int(0, count - 1)] = rng.pick(WHOLE)
+    const minus = count === 2 ? [false, rng.chance(0.6)] : rng.pick([[false, false, true], [false, true, true], [false, true, false]])
+    const terms = lettersFrom(rng, count).map((letter, i) => ({ coef: coefs[i]!, letter, minus: minus[i]! }))
+    return termsDrawn(rng.pick(['log', 'ln', `log_${rng.int(2, 6)}`]), terms, rng.int(0, 3))
   }
-  if (family === 1) {
-    const d = rng.pick([2, 3] as const)
-    const k = rng.int(2, 4)
-    return condenseDrawn(`(1/${d})ln(x) - ${k}ln(y)`, [
-      `ln(x / ${d}) - ${k}ln(y)`,
-      `ln((1/${d}) * x) - ln(y^${k})`,
-      `ln(x^(1/${d})) / ln(y^${k})`,
-      `(1/${d})ln(x - y^${k})`,
-    ])
-  }
-  if (family === 2) {
+  const x = rng.pick(LETTERS)
+  if (family === 4) {
     const base = rng.pick([2, 3, 4, 5] as const)
     const a = rng.int(2, 4)
-    const k = rng.pick([3, 5, 6, 7] as const)
+    // Nothing that would cancel with the base: log_2(4x^2/6) is not finished.
+    const k = rng.pick(([3, 5, 6, 7] as const).filter((n) => gcd(n, base) === 1))
     const m = rng.pick([1, 2] as const)
-    const expr = `${a}log_${base}(x) - log_${base}(${k}) + ${m}`
-    const asLog = `${a}log_${base}(x) - log_${base}(${k}) + log_${base}(${ipow(base, m)})`
-    const single = condenseLog(asLog, ['x'])
+    const expr = `${a}log_${base}(${x}) - log_${base}(${k}) + ${m}`
+    const asLog = `${a}log_${base}(${x}) - log_${base}(${k}) + log_${base}(${ipow(base, m)})`
+    const single = condenseLog(asLog, [x])
     if (!single) throw new LogSkip('constant did not condense')
     return condenseDrawn(expr, [
-      `log_${base}(${a} * x) - log_${base}(${k}) + ${m}`,
-      `log_${base}(x^${a} - ${k}) + ${m}`,
-      `${a}log_${base}(x) - log_${base}(${k} + ${m})`,
-      `log_${base}(x)^${a} - log_${base}(${k}) + ${m}`,
+      `log_${base}(${a} * ${x}) - log_${base}(${k}) + ${m}`,
+      `log_${base}(${x}^${a} - ${k}) + ${m}`,
+      `${a}log_${base}(${x}) - log_${base}(${k} + ${m})`,
+      `log_${base}(${x})^${a} - log_${base}(${k}) + ${m}`,
     ], [asLog, single])
   }
-  const c = rng.int(1, 6)
-  return condenseDrawn(`log(x) + log(x + ${c})`, [
-    `log(x + x + ${c})`,
-    `log(2x + ${c})`,
-    `log(x) * log(x + ${c})`,
-    `log(x + ${c})`,
+  const c = rng.int(1, 9)
+  const log = rng.pick(['log', 'ln'])
+  return condenseDrawn(`${log}(${x}) + ${log}(${x} + ${c})`, [
+    `${log}(${x} + ${x} + ${c})`,
+    `${log}(2${x} + ${c})`,
+    `${log}(${x}) * ${log}(${x} + ${c})`,
+    `${log}(${x} + ${c})`,
   ])
 }
 
@@ -271,9 +308,9 @@ export const condenseTemplate: TemplateDef = {
   id: 'lp.condense',
   title: 'Condense to one logarithm',
   description: 'Condense a sum or difference of logarithms to a single log, one checked line at a time.',
-  version: 1,
+  version: 2,
   knobs: [],
-  generate: generate('condense', 'lp.condense', 1, 22),
+  generate: generate('condense', 'lp.condense', 2, 22),
 }
 
 export const LP_TEMPLATES = [expandTemplate, condenseTemplate] as const

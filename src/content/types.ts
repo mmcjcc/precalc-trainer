@@ -500,6 +500,7 @@ export type GeometryQuestion =
   | 'congruentSolve'
   | 'isoscelesSolve'
   | 'triangleProof'
+  | 'laterProof'
   | 'parallelogramProps'
   | 'parallelogramProve'
   | 'parallelogramCoords'

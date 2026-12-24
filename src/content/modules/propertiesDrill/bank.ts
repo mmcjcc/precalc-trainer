@@ -270,7 +270,7 @@ export const DRILL_PAIRS: readonly DrillPair[] = [
           after: `x + ${b}`,
           verdict: 'illegal',
           patternId: 'cancel_term',
-          lesson: `You cancelled the ${a} with ${a}x only — the ${b} must be divided by ${a} too: x + ${b / a}. Check x = 1: (${a} + ${b})/${a} = ${(a + b) / a}, but 1 + ${b} = ${1 + b}.`,
+          lesson: `You canceled the ${a} with ${a}x only — the ${b} must be divided by ${a} too: x + ${b / a}. Check x = 1: (${a} + ${b})/${a} = ${(a + b) / a}, but 1 + ${b} = ${1 + b}.`,
         },
       ]
     },

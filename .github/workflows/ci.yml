@@ -10,17 +10,22 @@ name: ci
 on:
   pull_request:
   workflow_dispatch:
+    inputs:
+      seed_shift:
+        description: Move every seed by this much, so the tests see problems they have never seen (0 = the usual ones). Tests that name one problem fail then; a wide test that fails has found a rare fault.
+        default: '0'
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.ref }}-${{ inputs.seed_shift || '0' }}
   cancel-in-progress: true
 
 jobs:
   check:
     name: typecheck / build
+    if: ${{ (inputs.seed_shift || '0') == '0' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -72,10 +77,13 @@ jobs:
         run: npm ci --no-audit --no-fund
 
       - name: Test (app and tutor server; the server tests use the mock provider and fake SDK clients)
+        env:
+          SEED_SHIFT: ${{ inputs.seed_shift }}
         run: node node_modules/vitest/vitest.mjs run --shard=${{ matrix.shard }}/6
 
   image:
     name: docker build / smoke
+    if: ${{ (inputs.seed_shift || '0') == '0' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { AppShell } from '@/App'
 import { installFakeCanvas, type FakeCanvas } from '@/components/grapher/canvasTesting'
 import { flushGraphSave, reloadGraphStoreForTests, resetGraphStoreForTests, useGraphStore } from '@/components/grapher/graphStore'
-import { resetKeypadForTests } from '@/components/keypadStore'
+import { resetKeypadForTests, useKeypadStore } from '@/components/keypadStore'
 import { installPointer, keypad, removePointer, tap, tapBox } from '@/components/keypadTesting'
 import { MathKeypad } from '@/components/MathKeypad'
 import { GRAPH_STORAGE_KEY } from '@/grapher/state'
@@ -388,6 +388,25 @@ describe('kept on the device', () => {
 })
 
 describe('the math keypad', () => {
+  it('what a row of numbers comes to is brought into view over the keypad', { timeout: PAGE_TIMEOUT }, async () => {
+    installPointer(true)
+    const shown: Element[] = []
+    Element.prototype.scrollIntoView = function (this: Element) {
+      shown.push(this)
+    }
+    try {
+      renderPage(true)
+      tapBox(row(1))
+      act(() => useKeypadStore.getState().setHeight(300)) // jsdom lays nothing out
+      type(1, '6*7')
+      await waitFor(() => expect(document.querySelector('[data-row-value]')?.textContent).toContain('42'))
+      await settle()
+      expect(shown.at(-1)?.matches('[data-row-value]')).toBe(true)
+    } finally {
+      delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView
+    }
+  })
+
   it('on a touch screen a row opens the keypad with the graphing keys; Next goes to a new row', async () => {
     installPointer(true)
     renderPage(true)

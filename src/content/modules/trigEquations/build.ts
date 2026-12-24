@@ -3,15 +3,16 @@
  * same seed always rebuilds the same problem. Each catalog has more than 60 rows and unique statements,
  * so seeds 1..60 are 60 different statements.
  *
- * The factor instructions never write a bare 0: some solution lists contain the angle 0, and the house
- * leak matcher would treat a 0 in "[0, 2π)" as showing that answer.
+ * Some factor lists contain the angle 0. The interval and the "= 0" of the equation are taken out before
+ * the leak check (`withoutGivens`), since they are givens and say nothing about that answer.
  */
 import { problemId as makeProblemId } from '@/content/registry'
 import type { DifficultyKnobs, ProblemInstance, RuleCard, TemplateDef, TrigEquationsAnswer, TrigFigureSpec, TrigPart } from '@/content/types'
 import type { CalcPanels, ErrorPatternId, GraphSpec } from '@/shared/types'
 import { answerForms, partShownTexts } from '../trig/parts'
 import { plain, showsNumber } from '../trig/text'
-import { FACTOR_CATALOG, factorShapeAt, factorStages, gradeFactorPart } from './factor'
+import { trigEquationCalc } from './calc'
+import { FACTOR_CATALOG, factorShapeAt, factorStages, gradeFactorPart, withoutGivens } from './factor'
 import { LINEAR_CATALOG, gradeLinearPart, linearStages } from './linear'
 import { TE_RULES } from './rules'
 import { assertTraps, close } from '../trigFormulas/grade'
@@ -21,12 +22,11 @@ export const TE_MODULE_ID = 'trigEquations' as const
 const VERSION = 1
 
 const EMPTY_GRAPH: GraphSpec = { kind: 'none' }
-const EMPTY_CALC: CalcPanels = { ti84: [], nspire: [] }
 const NO_FIGURE: TrigFigureSpec = { kind: 'none', deg: 0, label: '', ariaLabel: '' }
 
 const INSTRUCTIONS = {
   linear: 'Isolate the trig function, find the reference angle in radians, then list every solution on [0, 2π).',
-  factor: 'Factor into two equations and list every solution on one full turn, from the positive x-axis up to but not including a full turn. Do not divide both sides by the function.',
+  factor: 'Factor into two equations and list every solution with 0 ≤ x < 2π. Do not divide both sides by the function.',
 } as const
 
 const TITLES = {
@@ -53,7 +53,7 @@ function assertClean(question: TeQuestion, prompt: string, stages: readonly Trig
     INSTRUCTIONS[question],
     ...rules.flatMap((rule) => [rule.title, rule.body, rule.example ?? '']),
     ...stages.flatMap((stage) => partShownTexts(stage)),
-  ]
+  ].map(withoutGivens)
   for (const stage of stages) {
     assertTraps(stage, (text) => gradeOf(question, stage, text))
     const forms = answerForms(stage)
@@ -81,7 +81,7 @@ function finish(question: TeQuestion, seed: number, prompt: string, stages: Trig
   }
 }
 
-function instance(templateId: string, seed: number, knobs: DifficultyKnobs, title: string, instructions: string, answer: TrigEquationsAnswer): ProblemInstance {
+function instance(templateId: string, seed: number, knobs: DifficultyKnobs, title: string, instructions: string, answer: TrigEquationsAnswer, calc: CalcPanels): ProblemInstance {
   return {
     id: makeProblemId(TE_MODULE_ID, templateId, VERSION, seed),
     moduleId: TE_MODULE_ID,
@@ -99,7 +99,7 @@ function instance(templateId: string, seed: number, knobs: DifficultyKnobs, titl
     canonical: [],
     answer,
     graph: EMPTY_GRAPH,
-    calc: EMPTY_CALC,
+    calc,
     params: { question: answer.question, trap: answer.trap ?? '', trapStage: answer.trapStage ?? '' },
   }
 }
@@ -125,7 +125,7 @@ export function linearProblem(seed: number, knobs: DifficultyKnobs = {}): Proble
   const stages = linearStages(item)
   checkLinear(item, stages)
   const answer = finish('linear', seed, item.prompt, stages, ['te-isolate', 'te-solve'])
-  return instance('te.linear', seed, knobs, TITLES.linear, INSTRUCTIONS.linear, answer)
+  return instance('te.linear', seed, knobs, TITLES.linear, INSTRUCTIONS.linear, answer, trigEquationCalc(item.fn, item.sides.left, item.sides.right))
 }
 
 export function factorProblem(seed: number, knobs: DifficultyKnobs = {}): ProblemInstance {
@@ -135,7 +135,7 @@ export function factorProblem(seed: number, knobs: DifficultyKnobs = {}): Proble
   if (fn !== item.fn) throw new Error('factor catalog drifted')
   const stages = factorStages(shape, fn)
   const answer = finish('factor', seed, item.prompt, stages, ['te-factor', 'te-solve'])
-  return instance('te.factor', seed, knobs, TITLES.factor, INSTRUCTIONS.factor, answer)
+  return instance('te.factor', seed, knobs, TITLES.factor, INSTRUCTIONS.factor, answer, trigEquationCalc(fn, item.left, {}))
 }
 
 export const TE_TEMPLATES: TemplateDef[] = [

@@ -125,7 +125,7 @@ export function ratiosProblem(o: RatiosInput): Drafted {
   const labels: Partial<Record<RtRole, { text: string; after?: string }>> = {}
   for (const r of roles) labels[r] = r === missing ? { text: exactSay(third), after: 'side' } : { text: String(o.given[r]!) }
   const corner = cornerWords(shape, shape.at)
-  const said = roles.filter((r) => r !== missing).map((r) => `${cap(roleWords(r, 'θ'))} is labelled ${o.given[r]!}.`)
+  const said = roles.filter((r) => r !== missing).map((r) => `${cap(roleWords(r, 'θ'))} is labeled ${o.given[r]!}.`)
   const ariaLabel = `A right triangle with its right angle marked and the angle θ at ${corner}. ${said.join(' ')} The third side has no label.${shape.toScale ? '' : ' Not drawn to scale.'}`
 
   const first = fnParts[0]!

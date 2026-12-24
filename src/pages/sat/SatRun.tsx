@@ -1,19 +1,22 @@
 /**
- * The run she has open, one question at a time (`/sat/run`). Practice: she checks each answer and gets the explanation at
- * once, then goes on. Everything is saved as she goes, so × and the browser's Back both keep her place.
+ * The run she has open, one question at a time (`/sat/run`). A test has screens of its own (SatTest.tsx). Practice: she
+ * checks each answer and gets the explanation at once, then goes on. Everything is saved as she goes, so × and the browser's Back both keep her place.
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { useDockedComposer, useFullScreenPage } from '@/components/appChrome'
 import { BottomSheet } from '@/components/BottomSheet'
-import type { GraphFromState } from '@/components/grapher/GraphItButton'
+import { useKeypadStore } from '@/components/keypadStore'
 import { Choices } from '@/components/sat/Choices'
+import { Elsewhere } from '@/components/sat/Elsewhere'
 import { Explain } from '@/components/sat/Explain'
 import { ItemsGate } from '@/components/sat/ItemsGate'
 import { ItemView } from '@/components/sat/ItemView'
 import { ReferenceSheet } from '@/components/sat/ReferenceSheet'
-import { CalculatorIcon, MoreIcon, PencilIcon, RunBar, type BarTool } from '@/components/sat/RunBar'
+import { MoreIcon, PencilIcon, RunBar, RunClock, type BarTool } from '@/components/sat/RunBar'
 import { TypedBox } from '@/components/sat/TypedBox'
+import { useCalculator, useCalculatorReady } from '@/components/sat/useCalculator'
+import { ACTION_ROW } from '@/components/sat/useKeypadRoom'
 import { useRun } from '@/components/sat/useRun'
 import { runTitle } from '@/components/sat/words'
 import { ScratchPad } from '@/components/scratch/ScratchPad'
@@ -38,6 +41,7 @@ import {
   toggleStruck,
   type SatRunState,
 } from '@/session/sat/run'
+import { TestScreen } from './SatTest'
 
 const HUB = '/c/sat'
 /** "Next" stands where "Check" was: a tap this soon after it was the second half of a double click. */
@@ -46,7 +50,7 @@ const DOUBLE_CLICK_MS = 400
 export default function SatRunPage() {
   const [run] = useState(() => (satOpen() ? loadRun() : null))
   if (!run) return <Navigate to={HUB} replace />
-  return <ItemsGate>{() => (run.finishedAt !== undefined ? <PutAway /> : <RunScreen opened={run} />)}</ItemsGate>
+  return <ItemsGate>{() => (run.finishedAt !== undefined ? <PutAway /> : run.mode === 'test' ? <TestScreen opened={run} /> : <RunScreen opened={run} />)}</ItemsGate>
 }
 
 /** The app closed between the last question and the result: finish the steps, then show it. */
@@ -62,28 +66,14 @@ function PutAway() {
   return <p role="status">Getting your result…</p>
 }
 
-function Elsewhere({ onUse, onLeave }: { onUse: () => void; onLeave: () => void }) {
-  return (
-    <div className="mx-auto max-w-md space-y-3 py-8" data-sat-elsewhere="">
-      <h1 className="text-2xl font-semibold text-navy">This set is open in another window</h1>
-      <p className="text-navy/80">Go on there, or use it here with everything you have answered so far.</p>
-      <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={onUse} className="min-h-11 rounded-xl bg-navy px-4 font-semibold text-white hover:bg-navy-600">
-          Use it here
-        </button>
-        <button type="button" onClick={onLeave} className="min-h-11 rounded-xl border border-navy-100 bg-white px-4 font-semibold text-navy hover:bg-navy-50">
-          Leave it there
-        </button>
-      </div>
-    </div>
-  )
-}
-
 function RunScreen({ opened }: { opened: SatRunState }) {
   const navigate = useNavigate()
   const phone = useLayout() === 'phone'
   useFullScreenPage()
   useDockedComposer(phone)
+  // The keypad has a Check of its own, and the row of buttons would cover the box she types in. The calculator beside the
+  // question has boxes of its own: with one of those on the keypad, Check stays.
+  const typing = useKeypadStore((s) => s.target !== null && s.target.el.closest('[data-sat-answer]') !== null)
   const { run, update, latest, elsewhere, takeOver, close } = useRun(opened)
   const [sheet, setSheet] = useState<'more' | 'formulas' | 'scratch' | null>(null)
   const [nudge, setNudge] = useState<string | null>(null)
@@ -91,6 +81,7 @@ function RunScreen({ opened }: { opened: SatRunState }) {
   const topRef = useRef<HTMLDivElement>(null)
   const checkedAt = useRef(-Infinity)
   const closeSheet = useCallback(() => setSheet(null), [])
+  const [clockHidden, setClockHidden] = useState(false)
 
   const slot = slotAt(run)
   const item = slotItem(slot)
@@ -100,6 +91,9 @@ function RunScreen({ opened }: { opened: SatRunState }) {
   const section = run.modules[run.at.module]!.section
   const last = number === total
   const usedSecs = run.modules.reduce((n, m) => n + m.usedSecs, 0)
+  const clock = <RunClock secs={usedSecs} hidden={clockHidden} onToggle={() => setClockHidden((h) => !h)} />
+  const calculator = useCalculator({ on: section === 'math', item, number, clock })
+  useCalculatorReady(run.modules.some((m) => m.section === 'math'))
 
   const end = useCallback(() => {
     // Another window may have gone on with it (then the screen says so), and a second tap finds it closed already.
@@ -200,14 +194,6 @@ function RunScreen({ opened }: { opened: SatRunState }) {
     )
   }
 
-  const calculator: BarTool = {
-    label: 'Calculator',
-    icon: <CalculatorIcon />,
-    onClick: () => {
-      const state: GraphFromState = { graphFrom: '/sat/run' }
-      navigate('/graph', { state })
-    },
-  }
   const scratch: BarTool = { label: 'Scratch pad', icon: <PencilIcon />, onClick: () => setSheet('scratch'), dialog: true }
   const more: BarTool = { label: 'More', icon: <MoreIcon />, onClick: () => setSheet('more'), dialog: true }
   const row = 'min-h-11 w-full rounded-xl border border-navy-100 bg-white px-4 text-left font-semibold text-navy hover:bg-navy-50'
@@ -215,7 +201,7 @@ function RunScreen({ opened }: { opened: SatRunState }) {
 
   return (
     <div className={phone ? 'phone-problem-column flex flex-col' : 'mx-auto flex max-w-6xl flex-col'} data-sat-run={run.kind}>
-      <RunBar number={number} total={total} secs={usedSecs} tools={section === 'math' ? [calculator, more] : [scratch, more]} onLeave={leave} />
+      <RunBar number={number} total={total} clock={clock} tools={section === 'math' ? [calculator.tool, more] : [scratch, more]} onLeave={leave} />
       <div ref={topRef} tabIndex={-1} aria-label={`Question ${number} of ${total}`} role="group" className="flex-1 space-y-4 py-3 outline-none">
         {slot.redoOf !== undefined && (
           <p className="text-sm font-semibold text-coral-700">
@@ -223,7 +209,7 @@ function RunScreen({ opened }: { opened: SatRunState }) {
           </p>
         )}
         {item ? (
-          <ItemView key={attemptId} item={item}>
+          <ItemView item={item} id={attemptId} beside={calculator.beside}>
             {(questionId) => (
               <>
                 {item.format === 'mc' ? (
@@ -242,7 +228,7 @@ function RunScreen({ opened }: { opened: SatRunState }) {
                     Your answer: <strong className="font-mono text-lg">{slot.answer?.replace('-', '−')}</strong>
                   </p>
                 ) : (
-                  <TypedBox labelledBy={questionId} value={slot.answer ?? ''} onChange={answer} onEnter={check} enter={{ label: 'Check', name: 'check' }} />
+                  <TypedBox labelledBy={questionId} value={slot.answer ?? ''} onChange={answer} onEnter={check} enter={{ label: 'Check', name: 'check' }} note={typing ? nudge : null} />
                 )}
                 {shown && (
                   <div ref={explainRef} className="scroll-mb-24">
@@ -259,13 +245,13 @@ function RunScreen({ opened }: { opened: SatRunState }) {
         )}
       </div>
       <div
-        className={`composer-sticky sticky z-20 mt-auto border-t border-navy-100 bg-white pt-2 ${phone ? '-mx-4 px-4' : ''}`}
+        className={typing ? 'sr-only' : `${ACTION_ROW} ${phone ? '-mx-4 px-4' : ''}`}
         data-sat-actions=""
       >
-        <p role="status" aria-live="polite" className={nudge ? 'pb-2 font-semibold text-navy' : 'sr-only'}>
-          {nudge ?? ''}
+        <p role="status" aria-live="polite" className={nudge && !typing ? 'pb-2 font-semibold text-navy' : 'sr-only'}>
+          {typing ? '' : (nudge ?? '')}
         </p>
-        <div className="flex gap-2">
+        <div className={typing ? 'hidden' : 'flex gap-2'}>
           {item && (
             <button
               type="button"
@@ -291,6 +277,7 @@ function RunScreen({ opened }: { opened: SatRunState }) {
         </div>
       </div>
 
+      {calculator.cover}
       <BottomSheet open={sheet === 'more'} onClose={closeSheet} title="More">
         <div className="space-y-2">
           <p className="text-sm text-navy/80">{runTitle(run, run.modules[0]?.slots[0]?.skill)}</p>

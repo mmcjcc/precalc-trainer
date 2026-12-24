@@ -21,7 +21,7 @@ export function TrigGraph({ spec, className }: { spec: GraphSpec; className?: st
     spec.ariaLabel ??
     `Graph of the function${labelled.length ? `, with the points ${labelled.join(' and ')} marked` : ''}${(spec.guides?.length ?? 0) > 0 ? ', and its vertical asymptotes dashed' : ''}.`
   const notes: string[] = []
-  if (labelled.length) notes.push('Dots: the labelled points.')
+  if (labelled.length) notes.push('Dots: the labeled points.')
   if ((spec.guides?.length ?? 0) > 0) notes.push('Dashed lines: vertical asymptotes.')
   return (
     <figure className={`space-y-1 ${className ?? ''}`}>

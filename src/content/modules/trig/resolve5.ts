@@ -211,7 +211,7 @@ function sinusoidEquation(a: TrigAnswer, bad: string[]) {
     forms.push(`y = -${spell(A)}cos(${Bs}(x - (${bottom.xText}))) + (${spell(D)})`)
     // The drawn curve is this graph: every sample on it.
     const drawn = (g.runs ?? []).flat()
-    expect(bad, drawn.length > 50 && drawn.every((s) => !Number.isFinite(s.y) || close(s.y, mine(s.x), 1e-6)), 'the drawn curve is not the graph of the labelled points')
+    expect(bad, drawn.length > 50 && drawn.every((s) => !Number.isFinite(s.y) || close(s.y, mine(s.x), 1e-6)), 'the drawn curve is not the graph of the labeled points')
   } else {
     const words = plain(a.prompt).replace(/−/g, '-')
     const m = /a (sine|cosine) curve with amplitude (\S+) and period ([^,.]+?)(?:, shifted (.+))?\.$/.exec(words)

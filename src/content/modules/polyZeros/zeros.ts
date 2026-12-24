@@ -90,7 +90,7 @@ function generate(seed: number, knobs: DifficultyKnobs = {}): ProblemInstance {
 export const zerosTemplate: TemplateDef = {
   id: 'pz.zeros',
   title: 'Zeros of a factored polynomial',
-  description: 'A polynomial in factored form: every zero with its multiplicity, then whether the graph crosses or touches the x-axis at each one. The graph appears once she has finished.',
+  description: 'A polynomial in factored form: every zero with its multiplicity, then whether the graph crosses or touches the x-axis at each one. The graph appears once you have finished.',
   version: VERSION,
   knobs: [],
   generate,

@@ -117,7 +117,7 @@ describe('chapter 7 registration', () => {
     expect(ids.indexOf('moles')).toBe(ids.indexOf('covalentBonding') + 1)
     expect(ids.indexOf('chemFormulas')).toBe(ids.indexOf('moles') + 1)
     expect(ids.indexOf('reactions')).toBe(ids.indexOf('chemFormulas') + 1)
-    expect(ids.indexOf('geoSegments')).toBe(ids.indexOf('reactions') + 1)
+    expect(ids.indexOf('geoSegments')).toBeGreaterThan(ids.indexOf('reactions'))
     expect(ionic.templates.map((t) => t.id)).toEqual(['nm.ion', 'nm.ionicFormula', 'nm.ionicName', 'nm.ionicFromName'])
     expect(molecular.templates.map((t) => t.id)).toEqual(['nm.molecular', 'nm.acid', 'nm.hydrate', 'nm.classify'])
     expect(ionic.ruleCards.map((c) => c.id)).toEqual([...ION_RULE_IDS])

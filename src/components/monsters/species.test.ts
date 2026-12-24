@@ -17,6 +17,9 @@ const CHEMISTRY = /^(sf|at|lt|ec|pt|nm|qn|ib|mb|cb|mo|rx)_/
 /** A parts-kit lesson's mistakes are of its own subject, whatever their prefix. */
 const LESSON_SUBJECT = new Map(lessonPatterns().map((p): [string, boolean] => [p.id, lessonSubject(p.lessonId) === 'Chemistry']))
 const isChemistry = (id: string) => LESSON_SUBJECT.get(id) ?? CHEMISTRY.test(id)
+/** The SAT reading and writing mistakes. */
+const isEnglish = (id: string) => id.startsWith('rw_')
+const subjectOf = (id: string) => (isChemistry(id) ? 'chemistry' : isEnglish(id) ? 'english' : 'math')
 
 describe('the species table', () => {
   it('places every catalog id in exactly one species, or lists it as not a mistake', () => {
@@ -69,17 +72,18 @@ describe('the species table', () => {
 })
 
 describe('the editions', () => {
-  it('chemistry mistakes are chemistry species, and every other mistake is a math species', () => {
+  it('chemistry mistakes are chemistry species, language mistakes the language species, and every other mistake is a math species', () => {
     for (const s of SPECIES) {
-      for (const id of s.variants) expect(isChemistry(id) ? 'chemistry' : 'math', `${id} in ${s.id}`).toBe(s.subject)
+      for (const id of s.variants) expect(subjectOf(id), `${id} in ${s.id}`).toBe(s.subject)
     }
   })
 
   it('the store app (math only) shows the math species and places every math mistake', () => {
     const shown = speciesForEdition(true)
     expect(shown.every((s) => s.subject === 'math')).toBe(true)
+    expect(shown.map((s) => s.id)).not.toContain('clause')
     const ids = new Set(shown.flatMap((s) => s.variants))
-    const math = CATALOG.filter((id) => !isChemistry(id) && !(id in NOT_MONSTERS))
+    const math = CATALOG.filter((id) => subjectOf(id) === 'math' && !(id in NOT_MONSTERS))
     expect(math.filter((id) => !ids.has(id))).toEqual([])
     expect(math.length).toBe(ids.size)
   })

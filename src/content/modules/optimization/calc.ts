@@ -106,7 +106,7 @@ export function optCalc(o: OptCalcInput): CalcPanels {
     {
       title: `Find the ${tool}`,
       keys: `menu → Analyze Graph → ${o.goal === 'max' ? 'Maximum' : 'Minimum'}. Click to the left of the ${where} for the lower bound, then to the right of it for the upper bound.`,
-      why: `The point is labelled with its coordinates: ${o.inputWords} first, then ${o.quantityWords}.`,
+      why: `The point is labeled with its coordinates: ${o.inputWords} first, then ${o.quantityWords}.`,
     },
     {
       title: 'Or work out the vertex formula',

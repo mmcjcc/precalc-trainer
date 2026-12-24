@@ -4,7 +4,7 @@
  * is outside this module.
  *
  * The class is the module's polynomial and fraction forms with her whole numbers: a line ax + b, a quadratic
- * ax² + bx + c, and k/(ax + b) (the template's a/(x + c), with any leading number below). The simplified difference
+ * ax² + bx + c, and k/(ax + b) (the template's own shape, with any leading number below). The simplified difference
  * quotient and every line of the path are worked out exactly from her numbers in the templates' own steps, and each line
  * is kept only when the module's own graders (`gradeFxh`, `gradeDqStep`, the engine's `checkFxhLine` and
  * `checkDqLine`) keep it, as her typed lines are. The square root form is not taken here (see the progress log).
@@ -13,7 +13,7 @@ import type { CanonicalStep, ProblemInstance } from '@/content/types'
 import { parseExpression, parseStatement } from '@/engine'
 import { polyDeg, ratFnOf } from '@/engine/functions/poly'
 import { collectVars, symbolName } from '@/engine/math'
-import { rat, ratIsInteger, ratToString } from '@/notation'
+import { ratIsInteger } from '@/notation'
 import type { MathNode } from 'mathjs'
 import {
   OWN_VERSION,
@@ -33,6 +33,7 @@ import {
   type OwnResult,
 } from '@/content/own/core'
 import { buildInstance, step } from './build'
+import { rationalShape } from './rational'
 import { dqStart, dqSolved, gradeDqStep, gradeFxh } from './grade'
 import { mono, sum, times } from './text'
 
@@ -114,7 +115,7 @@ function linearShape(a: number, b: number): Shape {
       'minus distributed',
     ),
     step(`${mono(a, 0, 1)}/h`, 'combine_like', 'Combine like terms on top: the x terms cancel, and so do the numbers.', 'combine-like', 'like terms combined'),
-    step(String(a), 'simplify', 'Cancel the h on top with the h underneath (h ≠ 0).', 'factor-h', 'h cancelled'),
+    step(String(a), 'simplify', 'Cancel the h on top with the h underneath (h ≠ 0).', 'factor-h', 'h canceled'),
   )
   return {
     templateId: 'dq.linear',
@@ -152,7 +153,7 @@ function quadraticShape(a: number, b: number, c: number): Shape {
     step(`(${sum([...expanded, mono(-a, 2), mono(-b, 1), mono(-c)])})/h`, 'distribute', 'Distribute the minus in front of (f(x)): every term of f(x) changes sign.', 'minus-parens', 'minus distributed'),
     step(`(${sum([mono(2 * a, 1, 1), mono(a, 0, 2), mono(b, 0, 1)])})/h`, 'combine_like', 'Combine like terms on top: everything without an h cancels.', 'combine-like', 'like terms combined'),
     step(`h(${answer})/h`, 'factor', 'Every term on top has an h. Factor it out.', 'factor-h', 'h factored out'),
-    step(answer, 'simplify', 'Cancel the h on top with the h underneath (h ≠ 0).', 'factor-h', 'h cancelled'),
+    step(answer, 'simplify', 'Cancel the h on top with the h underneath (h ≠ 0).', 'factor-h', 'h canceled'),
   )
   const x0 = Math.round(-b / (2 * a)) + 1
   return {
@@ -164,38 +165,6 @@ function quadraticShape(a: number, b: number, c: number): Shape {
     secant: { x0, h0: 2 },
     xDomain: [x0 - 4, x0 + 5],
     params: { a, b, c },
-  }
-}
-
-/** k/(mx + c): the template's a/(x + c) path, with her leading number m below. */
-function rationalShape(k: number, m: number, c: number): Shape {
-  const d0 = sum([mono(m, 1), mono(c)])
-  const d1 = sum([mono(m, 1), mono(m, 0, 1), mono(c)])
-  const f = `${k}/${m === 1 && c === 0 ? 'x' : `(${d0})`}`
-  const fxh = `${k}/(${d1})`
-  const den = m === 1 && c === 0 ? 'x(x + h)' : `(${d0})(${d1})`
-  const top1 = `${times(k, d0)} ${k > 0 ? '-' : '+'} ${times(Math.abs(k), d1)}`
-  const top2 = sum([mono(k * m, 1), mono(k * c), mono(-k * m, 1), mono(-k * m, 0, 1), mono(-k * c)])
-  const answer = `${-k * m}/(${den})`
-  const steps = [
-    step(`((${top1})/(${den}))/h`, 'rewrite_fraction', `Subtract the two fractions on top over the common denominator ${den}.`, 'common-denominator', 'fractions combined'),
-    step(`((${top2})/(${den}))/h`, 'distribute', 'Distribute on top, and let the minus reach every term.', 'minus-parens', 'numerator expanded'),
-    step(`(${mono(-k * m, 0, 1)}/(${den}))/h`, 'combine_like', 'Combine like terms on top: only the h term survives.', 'combine-like', 'like terms combined'),
-    step(`${mono(-k * m, 0, 1)}/(h${den})`, 'rewrite_fraction', 'Dividing by h is multiplying by 1/h: the h joins the denominator.', 'common-denominator', 'divided by h'),
-    step(answer, 'simplify', 'Cancel the h on top with the h underneath (h ≠ 0). Leave the denominator factored.', 'factor-h', 'h cancelled'),
-  ]
-  const shown = ratToString(rat(-c, m))
-  const near = Math.ceil(-c / m)
-  return {
-    templateId: 'dq.rational',
-    f,
-    fxh,
-    steps,
-    restrictions: ['h != 0', `x != ${shown}`, `x + h != ${shown}`],
-    note: 'The answer keeps its h, and x and x + h must both stay away from the vertical asymptote.',
-    secant: { x0: near + 1, h0: 2 },
-    xDomain: [near - 4, near + 5],
-    params: { a: k, c, m },
   }
 }
 

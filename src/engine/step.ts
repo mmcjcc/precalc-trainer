@@ -8,8 +8,8 @@
  *
  * `undecidable` is never accepted.
  */
-import type { ChipId, Counterexample, PatternHit, StepContext, StepResult, Verdict } from '@/shared/types'
-import { REWRITE_CHIPS } from '@/shared/types'
+import type { ChipId, Counterexample, PatternHit, PropertyTag, StepContext, StepResult, Verdict } from '@/shared/types'
+import { CHIP_LABEL, CHIP_OF_TAG, REWRITE_CHIPS } from '@/shared/types'
 import { buildCounterexample, pickNicest, pointDisplay, survivesSnap, type CounterexampleKind } from './counterexample'
 import { isFn, isOp, nodeArgs, tryConst, walkNode, type MathNode } from './math'
 import { runMatchers } from './matchers'
@@ -85,10 +85,10 @@ function unique(chips: ChipId[]): ChipId[] {
  * If `next` is the SAME line as a canonical line and `prev` the same line as the one before it
  * (sides rewritten, or swapped with the symbol reversed — never merely an equivalent relation, or
  * `2x + 8 > 10 → 2x > 2` would anchor on the later `2x > 2 → x > 1`), the canonical pair's move is
- * preferred for chip grading (the canonical lines are plain strings, so the detectors run on that
- * pair to infer the chip).
+ * preferred for chip grading (the detectors run on that pair to infer the chip). `tag` is what the path itself calls
+ * the step, when the context knows it.
  */
-function anchorCanonical(oldS: Statement, newS: Statement, ctx: StepContext): { move: Detection & { kind: 'accept' | 'defer' } } | null {
+function anchorCanonical(oldS: Statement, newS: Statement, ctx: StepContext): { move: (Detection & { kind: 'accept' | 'defer' }) | null; tag?: PropertyTag } | null {
   const lines = ctx.canonical
   if (!lines || lines.length < 2) return null
   const opts = { seed: ctx.seed, checkValue: ctx.checkValue }
@@ -100,8 +100,8 @@ function anchorCanonical(oldS: Statement, newS: Statement, ctx: StepContext): { 
     if (!sameLine(ci.statement, newS, opts)) continue
     if (!sameLine(cp.statement, oldS, opts)) continue
     const d = detectMove(cp.statement, ci.statement, { seed: ctx.seed, checkValue: ctx.checkValue, allowSwap: ctx.allowSwap })
-    if (d && (d.kind === 'accept' || d.kind === 'defer')) return { move: d }
-    return null
+    const tag = ctx.canonicalTags?.[i]
+    return { move: d && (d.kind === 'accept' || d.kind === 'defer') ? d : null, ...(tag ? { tag } : {}) }
   }
   return null
 }
@@ -117,13 +117,23 @@ function acceptResult(
   let move = det?.move
   let chips: ChipId[] = det ? (det.move.exact ? det.chips : unique([...det.chips, ...REWRITE_CHIPS])) : []
   const anchor = anchorCanonical(oldS, newS, ctx)
-  if (anchor) {
+  if (anchor?.move) {
     const am = anchor.move
     const anchorChips = am.move.exact ? am.chips : unique([...am.chips, ...REWRITE_CHIPS])
     if (!move || am.move.chip !== move.chip) {
       move = am.move
       chips = unique([...anchorChips, ...chips])
     }
+  }
+  if (anchor?.tag) {
+    // x - 5 = -(y + 2)^2 → (y + 2)^2 = 5 - x looks like an addition on both sides. The path divides by −1, and that is
+    // as right a name for it.
+    const own = CHIP_OF_TAG[anchor.tag]
+    const rewrites = REWRITE_CHIPS.includes(own)
+    if (!move || (move.chip !== own && !(rewrites && REWRITE_CHIPS.includes(move.chip)))) {
+      move = { tag: anchor.tag, chip: own, exact: !rewrites, detail: CHIP_LABEL[own] }
+    }
+    chips = unique([own, ...chips, ...(rewrites ? REWRITE_CHIPS : [])])
   }
   const result: StepResult = {
     ok: true,

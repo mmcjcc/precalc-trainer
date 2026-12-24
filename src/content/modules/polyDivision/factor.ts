@@ -57,7 +57,7 @@ function generate(seed: number, knobs: DifficultyKnobs = {}): ProblemInstance {
 export const factorTemplate: TemplateDef = {
   id: 'sd.factor',
   title: 'Is x − c a factor?',
-  description: 'The factor theorem: decide whether x − c or x + c is a factor of a cubic or quartic. She types the bottom row of her table, then yes or no. About half are factors.',
+  description: 'The factor theorem: decide whether x − c or x + c is a factor of a cubic or quartic. Type the bottom row of the table, then answer yes or no. About half are factors.',
   version: VERSION,
   knobs: [],
   generate,

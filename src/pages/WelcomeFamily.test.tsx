@@ -47,7 +47,7 @@ describe('a new student on the live site', () => {
     expect((screen.getByRole('radio', { name: /TI-84/ }) as HTMLInputElement).checked).toBe(true)
     fireEvent.click(screen.getByRole('button', { name: /^Chemistry/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Not sure? Start at the beginning' }))
-    expect(unitShown('chemistry')).toMatch(/^Chapter 3/)
+    expect(unitShown('chemistry')).toMatch(/^Chapter 2 /)
     // Another class she never opened starts at its beginning too.
     fireEvent.click(screen.getByRole('button', { name: 'Honors Geometry' }))
     expect(unitShown('geometry')).toMatch(/^Unit 1 /)

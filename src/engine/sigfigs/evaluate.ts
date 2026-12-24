@@ -306,6 +306,11 @@ function termFactSentences(terms: TermInfo[], family: SigFigFamily): string[] {
   return out
 }
 
+/** A number at the end of a sentence. */
+function endSentence(display: string): string {
+  return display.endsWith('.') ? display : `${display}.`
+}
+
 /** How the final value is rounded and written. `target` reads "2 significant figures" or "the tenths place". */
 function roundingSentences(unrounded: string, r: RoundedRat, target: string, forms: { text: string; display: string }): string[] {
   const out: string[] = []
@@ -317,7 +322,8 @@ function roundingSentences(unrounded: string, r: RoundedRat, target: string, for
       r.firstDropped >= 5
         ? `${r.firstDropped}, which is 5 or more, so the last kept digit goes up`
         : `${r.firstDropped}, which is less than 5, so the kept digits stay as they are`
-    out.push(`Round to ${target}: the first dropped digit is ${verdict}. That gives ${forms.display}.`)
+    // "10." already ends in its decimal point: no full stop after it.
+    out.push(`Round to ${target}: the first dropped digit is ${verdict}. That gives ${endSentence(forms.display)}`)
   }
   if (r.carried) out.push('Rounding up carried into a new digit, so the figures are counted again from the new first digit.')
   if (r.m === 0n) return out
@@ -467,7 +473,7 @@ function analyseSingle(task: Extract<SigFigTask, { kind: 'count' | 'round' | 'co
   }
 
   // convert
-  if (n.isZero) throw new SigFigTaskError('zero has no scientific notation worth practising')
+  if (n.isZero) throw new SigFigTaskError('zero has no scientific notation worth practicing')
   const digits = BigInt(n.sigDigits)
   const m = n.negative ? -digits : digits
   const rounded = roundRatToPlace(info.value, n.lastSigPlace)
@@ -504,7 +510,7 @@ function analyseSingle(task: Extract<SigFigTask, { kind: 'count' | 'round' | 'co
     )
   }
   const display = mustParseSigFig(text).display
-  steps.push(`Keep the same ${figuresPhrase(n.sigFigs)} (${n.sigDigits.split('').join(', ')}): ${display}.`)
+  steps.push(`Keep the same ${figuresPhrase(n.sigFigs)} (${n.sigDigits.split('').join(', ')}): ${endSentence(display)}`)
   const limit: SigFigLimit = {
     rule: 'convert',
     termIndices: [0],

@@ -260,7 +260,7 @@ class Parser {
     const node = this.sum()
     const extra = this.toks[this.i]
     if (extra) {
-      if (this.isOp(')')) fail('There is an extra closing bracket.')
+      if (this.isOp(')')) fail('There is an extra closing parenthesis.')
       if (this.isOp(',')) fail('Type one formula here, without a comma.')
       fail('I can’t read that formula. Check it for a missing or an extra sign.')
     }
@@ -283,7 +283,7 @@ class Parser {
   }
 
   private close(): void {
-    if (!this.take(')')) fail('A closing bracket is missing.')
+    if (!this.take(')')) fail('A closing parenthesis is missing.')
   }
 
   private sum(): Ex {
@@ -374,7 +374,7 @@ class Parser {
     if (t.k === 'var') return { t: 'var', name: t.name }
     if (t.k === 'fn') return this.call(t.name, t.word)
     if (t.op === '(') {
-      if (this.isOp(')')) fail('There is nothing inside the brackets.')
+      if (this.isOp(')')) fail('There is nothing inside the parentheses.')
       const outer = this.bars
       this.bars = 0
       const inner = this.sum()
@@ -389,7 +389,7 @@ class Parser {
       this.bars--
       return { t: 'fn', name: 'abs', args: [inner] }
     }
-    if (t.op === ')') fail('Something is missing before the closing bracket.')
+    if (t.op === ')') fail('Something is missing before the closing parenthesis.')
     fail(`Something is missing next to the ${t.op === '*' ? '·' : t.op === '-' ? '−' : t.op}.`)
   }
 
@@ -430,7 +430,7 @@ class Parser {
 
   private brackets(word: string): Ex[] {
     this.i++
-    if (this.isOp(')')) fail(`There is nothing inside the brackets after ${word}.`)
+    if (this.isOp(')')) fail(`There is nothing inside the parentheses after ${word}.`)
     const outer = this.bars
     this.bars = 0
     const args = [this.sum()]
@@ -442,7 +442,7 @@ class Parser {
 
   private bareArgument(name: ExFn, word: string): Ex {
     const t = this.peek()
-    if (!t || (t.k === 'op' && t.op !== '|' && t.op !== '-')) fail(`Put what ${word} covers in brackets, like ${word}( ).`)
+    if (!t || (t.k === 'op' && t.op !== '|' && t.op !== '-')) fail(`Put what ${word} covers in parentheses, like ${word}( ).`)
     // A root sign without brackets covers the one number or letter after it.
     if (name === 'sqrt' || name === 'cbrt') return this.primary()
     if (this.take('-')) return { t: 'neg', a: this.bareArgument(name, word) }
@@ -963,6 +963,30 @@ function bisect(at: (x: number) => Val, lo: number, hi: number): number | null {
 const ENOUGH = 14
 const FEWEST = 8
 
+/**
+ * The last results of a slow function that depends on nothing but its input. Checking one problem asks for the same
+ * comparison about three times: when its slips are built, when they are checked against each other, and when they are graded.
+ */
+class Lately<R> {
+  private readonly known = new Map<string, R>()
+  constructor(private readonly most: number) {}
+
+  of(input: readonly unknown[], work: () => R): R {
+    const key = JSON.stringify(input)
+    let result = this.known.get(key)
+    if (result === undefined) {
+      result = work()
+      if (this.known.size >= this.most) this.known.delete(this.known.keys().next().value!)
+      this.known.set(key, result)
+    }
+    return result
+  }
+}
+
+const comparedEx = new Lately<Compared>(400)
+const comparedEquations = new Lately<ComparedEquations>(400)
+const pointsFound = new Lately<{ found: Point[]; more: Generator<Point> }>(60)
+
 export type Compared =
   /** Equal wherever both are defined. */
   | 'same'
@@ -995,6 +1019,10 @@ function agreeFar(a: Val, b: Val): boolean {
 
 /** Two formulas, compared at many points where both are defined. `close` is how far apart "near" may be. */
 export function compareEx(hers: Ex, answer: Ex, opts: SampleOptions, close = PERCENT): Compared {
+  return comparedEx.of([hers, answer, opts, close], () => compareExNow(hers, answer, opts, close))
+}
+
+function compareExNow(hers: Ex, answer: Ex, opts: SampleOptions, close: number): Compared {
   const farFrom = (a: Val, b: Val, point: Point): boolean => Math.abs(a.v - b.v) > close * sizeAt(answer, b, point, close)
   let good = 0
   let differs = false
@@ -1114,6 +1142,10 @@ export type ComparedEquations =
  * every case; when it is not (y = 4/x against xy = 4), points that solve each one are found and tried in the other.
  */
 export function compareEquations(hers: Equation, answer: Equation, opts: SampleOptions, close = PERCENT): ComparedEquations {
+  return comparedEquations.of([hers, answer, opts, close], () => compareEquationsNow(hers, answer, opts, close))
+}
+
+function compareEquationsNow(hers: Equation, answer: Equation, opts: SampleOptions, close: number): ComparedEquations {
   const f = difference(hers)
   const g = difference(answer)
   const ratios: number[] = []
@@ -1200,11 +1232,24 @@ function landmarks(node: Ex): number[] {
   return [...out].slice(0, 40)
 }
 
+/** The points `pointsOn` finds, each found once: the right equation is tried against every wrong one. */
+function* solutions(eq: Equation, opts: SampleOptions): Generator<Point> {
+  const known = pointsFound.of([eq, opts], () => ({ found: [], more: pointsOn(eq, opts) }))
+  for (let k = 0; ; k++) {
+    if (k === known.found.length) {
+      const next = known.more.next()
+      if (next.done) return
+      known.found.push(next.value)
+    }
+    yield known.found[k]!
+  }
+}
+
 /**
  * Points that solve an equation, near zero and far from it, so that both branches of a curve are found wherever it lies.
  * With a letter alone on one side the other side gives it. Otherwise every letter but one is drawn, and that one is solved for.
  */
-function* solutions(eq: Equation, opts: SampleOptions): Generator<Point> {
+function* pointsOn(eq: Equation, opts: SampleOptions): Generator<Point> {
   const rng = mulberry32(8128)
   const f = difference(eq)
   const own = varsOf(f)

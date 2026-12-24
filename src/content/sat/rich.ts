@@ -73,6 +73,24 @@ export function parseRich(rich: Rich): { parts: RichPart[]; problems: string[] }
   return { parts, problems }
 }
 
+/**
+ * A formula that has its line to itself: its fractions as tall as the text. A power, a root and a fraction inside a
+ * fraction keep the small ones.
+ */
+export function tallFractions(tex: string): string {
+  let out = ''
+  let depth = 0
+  let at = 0
+  while (at < tex.length) {
+    const token = /^\\(?:[a-zA-Z]+|.)/.exec(tex.slice(at))?.[0] ?? tex[at]!
+    if (token === '{') depth += 1
+    else if (token === '}') depth -= 1
+    out += token === '\\frac' && depth === 0 && !/[\^_]\s*$/.test(out) ? '\\dfrac' : token
+    at += token.length
+  }
+  return out
+}
+
 function snippet(text: string, at: number): string {
   return text.slice(at, at + 24)
 }

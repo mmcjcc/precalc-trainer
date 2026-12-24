@@ -14,6 +14,9 @@ export {
   problemId,
   registerDrillGenerator,
   registerModule,
+  retireTemplate,
+  retiredTemplate,
+  type RetiredTemplate,
 } from './registry'
 
 import '@/content/boot'
@@ -22,13 +25,14 @@ export {
   DEFAULT_REVIEW_COUNT,
   DEFAULT_SAT_REVIEW_COUNT,
   REVIEW_COUNTS,
-  REVIEWS,
   SAT_DOMAIN_REVIEW_COUNT,
   SAT_PRACTICE_REVIEW_ID,
   SAT_REVIEW_COUNTS,
   getReview,
   resolveReview,
   satReviews,
+  unitReviewId,
+  unitReviews,
   type ReviewCount,
   type ReviewDef,
   type ReviewTopicRef,

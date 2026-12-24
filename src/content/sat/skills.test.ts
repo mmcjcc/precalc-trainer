@@ -94,10 +94,11 @@ describe('SAT skill map', () => {
       'geoCircleArea: ca.sector',
     ])
     expect(lessons('geo.right-triangles-trig')).toContain('geoTrigRatios: tr.ratio tr.side tr.angle')
+    expect(lessons('alg.systems-linear')).toEqual(['linearSystems: sy.two sy.words'])
+    expect(lessons('adv.nonlinear-equations')).toContain('linearSystems: sy.nonlinear')
     // No class teaches these; their practice is the SAT items alone.
     expect(SAT_SKILLS.filter((k) => k.types.length === 0).map((k) => k.id)).toEqual([
       'alg.linear-eq-1v',
-      'alg.systems-linear',
       'psda.percentages',
       'psda.one-var-data',
       'psda.two-var-data',

@@ -46,7 +46,8 @@ describe('the lessons on the screen', () => {
         const trap = part.traps.find((t) => t.id === answer.trap)!
         enter(part, trapEntries(part, trap))
         check(part.label)
-        const alert = screen.getByRole('alert').textContent!
+        // A number and its unit are joined by a space that does not break.
+        const alert = screen.getByRole('alert').textContent!.replace(/\u00a0/g, ' ')
         expect(alert).toContain(ERROR_PATTERNS[trap.id].title)
         expect(alert).toContain(trap.witness)
       }

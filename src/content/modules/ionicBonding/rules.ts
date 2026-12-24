@@ -87,7 +87,7 @@ export const IB_RULES: readonly RuleCard[] = [
   },
   {
     id: 'ib.lattice',
-    title: 'A lattice of ions explains the behaviour',
+    title: 'A lattice of ions explains the behavior',
     body: 'An ionic solid is one repeating lattice of oppositely charged ions. Pulls in every direction make it hard to melt; a shifted layer puts like charges together and it cracks; and current flows only once the ions themselves can move, in the melt or in solution.',
     example: 'molten RaCl₂ lighting a bulb put down to drifting electrons ✗ → its ions are what move',
   },

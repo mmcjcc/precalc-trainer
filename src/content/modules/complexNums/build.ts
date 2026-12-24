@@ -21,9 +21,9 @@ import {
   cxSqrt,
   cxSub,
   formatCx,
-  formatPair,
   show,
   showCx,
+  showPair,
   splitSquare,
   type Cx,
 } from './arith'
@@ -111,9 +111,16 @@ function evalArith(z1: Cx, z2: Cx, op: CxOp): Cx {
   return cxMul(z1, z2)
 }
 
+/** An integer with the true minus: "−6". */
+const sgn = (n: number) => (n < 0 ? `−${-n}` : `${n}`)
+/** The same as a base or a factor: a negative one in parentheses, since −6² is not (−6)². */
+const par = (n: number) => (n < 0 ? `(−${-n})` : `${n}`)
+/** n times i: "4i", "i", "−i", "0". */
+const imag = (n: number) => (n === 0 ? '0' : `${n < 0 ? '−' : ''}${Math.abs(n) === 1 ? '' : Math.abs(n)}i`)
+
 function explainArith(z1: Cx, z2: Cx, op: CxOp, ans: Cx): string[] {
-  const e = arithExpr(z1, z2, op)
   if (op === '+' || op === '-') {
+    const e = arithExpr(z1, z2, op)
     const verb = op === '+' ? 'Add' : 'Subtract'
     return [
       `${show(e)}.`,
@@ -125,9 +132,9 @@ function explainArith(z1: Cx, z2: Cx, op: CxOp, ans: Cx): string[] {
   const bc = z1.im.n * z2.re.n
   const bd = z1.im.n * z2.im.n
   return [
-    `${show(e)} = (${showCx(z1).replace(/[()]/g, '')})(${showCx(z2).replace(/[()]/g, '')}).`,
-    `First ${z1.re.n}·${z2.re.n} = ${ac}, outer ${z1.re.n}·(${z2.im.n}i) = ${ad}i, inner (${z1.im.n}i)·${z2.re.n} = ${bc}i, last (${z1.im.n}i)(${z2.im.n}i) = ${bd}i².`,
-    `i² = −1, so ${bd}i² = ${-bd}. Combining gives ${showCx(ans)}.`,
+    `Multiply each part of (${showCx(z1)}) by each part of (${showCx(z2)}): four products.`,
+    `First ${par(z1.re.n)}·${par(z2.re.n)} = ${sgn(ac)}, outer ${par(z1.re.n)}·(${imag(z2.im.n)}) = ${imag(ad)}, inner (${imag(z1.im.n)})·${par(z2.re.n)} = ${imag(bc)}, last (${imag(z1.im.n)})(${imag(z2.im.n)}) = ${imag(bd)}².`,
+    `i² = −1, so ${imag(bd)}² = ${sgn(-bd)}. Combining gives ${showCx(ans)}.`,
   ]
 }
 
@@ -162,7 +169,11 @@ function explainPower(p: CxModel): string[] {
     const sp = splitSquare(p.radicand)
     return [
       `√(−${p.radicand}) = i√${p.radicand}.`,
-      `${p.radicand} = ${sp.coeff}² · ${sp.rad}, so √${p.radicand} = ${sp.coeff}${sp.rad === 1 ? '' : `√${sp.rad}`}.`,
+      sp.coeff === 1
+        ? `${p.radicand} has no square factor, so √${p.radicand} stays as it is.`
+        : sp.rad === 1
+          ? `${p.radicand} = ${sp.coeff}², so √${p.radicand} = ${sp.coeff}.`
+          : `${p.radicand} = ${sp.coeff}² · ${sp.rad}, so √${p.radicand} = ${sp.coeff}√${sp.rad}.`,
       `The value is ${showCx(p.values[0]!)}.`,
     ]
   }
@@ -172,7 +183,7 @@ function explainPower(p: CxModel): string[] {
       `i² = −1, so the product is ${showCx(p.values[0]!)}.`,
     ]
   }
-  return [`The value is ${show(formatPair(p.values))}.`]
+  return [`The value is ${showPair(p.values)}.`]
 }
 
 function explainQuadratic(p: CxModel): string[] {
@@ -182,9 +193,9 @@ function explainQuadratic(p: CxModel): string[] {
   const d = b * b - 4 * a * c
   const k = Math.round(Math.sqrt(-d))
   return [
-    `${show(p.expression)}. a = ${a}, b = ${b}, c = ${c}.`,
-    `The discriminant is ${b}² − 4·${a}·${c} = ${d} = −${-d}.`,
-    `√(${d}) = ${k}i. Then x = (${-b} ± ${k}i)/(${2 * a}) = ${show(formatPair(p.values))}.`,
+    `In ${show(p.expression)}, a = ${a}, b = ${sgn(b)}, c = ${sgn(c)}.`,
+    `The discriminant is ${par(b)}² − 4·${a}·${par(c)} = ${b * b} − ${4 * a * c} = ${sgn(d)}.`,
+    `√(${sgn(d)}) = ${imag(k)}. Then x = (${sgn(-b)} ± ${imag(k)})/${2 * a} = ${showPair(p.values)}.`,
   ]
 }
 
@@ -193,12 +204,15 @@ function explainZeros(p: CxModel): string[] {
   const conj = cxConj(given)
   const a = given.re.n
   const b = given.im.n
-  const quad = `x^2 - ${2 * a}x + ${a * a + b * b}`
+  const quad = `x^2 ${a > 0 ? '-' : '+'} ${2 * Math.abs(a)}x + ${a * a + b * b}`
+  const rest = p.reals!.map((z) => showCx(z))
   return [
     `f(x) = ${show(p.f)}. One zero is ${show(p.givenZero)}, so ${showCx(conj)} is a zero too.`,
     `The quadratic factor is (x − (${showCx(given)}))(x − (${showCx(conj)})) = ${show(quad)}.`,
-    `Dividing f by that quadratic leaves the remaining zeros ${p.reals!.map((z) => showCx(z)).join(', ')}.`,
-    `The zeros are ${show(formatPair(p.values))}.`,
+    rest.length === 1
+      ? `Dividing f by that quadratic leaves one more zero, ${rest[0]}.`
+      : `Dividing f by that quadratic leaves the other zeros, ${rest.join(' and ')}.`,
+    `The zeros are ${showPair(p.values)}.`,
   ]
 }
 

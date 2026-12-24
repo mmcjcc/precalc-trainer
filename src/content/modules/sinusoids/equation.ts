@@ -106,7 +106,7 @@ export function equationProblem(o: EquationFromGraph | EquationFromWords): SgDra
     const firstPt = o.first === 'high' ? { x: firstX, y: top } : { x: firstX, y: bottom }
     const secondPt = o.first === 'high' ? { x: secondX, y: bottom } : { x: secondX, y: top }
     const markers = [firstPt, secondPt].map((p) => ({ x: exactNum(p.x), y: exactNum(p.y), label: pointLabel(p.x, p.y), labelSide: exactNum(p.y) > o.D ? ('above' as const) : ('below' as const) }))
-    const shown = waveGraph(answer, { window, markers, ariaLabel: `A wave-shaped graph. ${o.first === 'high' ? 'A highest point' : 'A lowest point'} is labelled ${markers[0]!.label} and the next ${o.first === 'high' ? 'lowest' : 'highest'} point is labelled ${markers[1]!.label}.` })
+    const shown = waveGraph(answer, { window, markers, ariaLabel: `A wave-shaped graph. ${o.first === 'high' ? 'A highest point' : 'A lowest point'} is labeled ${markers[0]!.label} and the next ${o.first === 'high' ? 'lowest' : 'highest'} point is labeled ${markers[1]!.label}.` })
     figure = { kind: 'graph', deg: 0, label: '', graph: shown, ariaLabel: shown.ariaLabel! }
     graph = NO_GRAPH
     prompt = 'The graph below is a sinusoid. Write an equation for it, using sine or cosine.'
@@ -172,7 +172,7 @@ export function equationProblem(o: EquationFromGraph | EquationFromWords): SgDra
     formatHint: SG_EQUATION_HINT,
     nudge:
       o.mode === 'graph'
-        ? `Read the amplitude, the midline and half a period off the two labelled points; then ${m('B = \\frac{2\\pi}{\\text{period}}')}, and a cosine starts at a highest point.`
+        ? `Read the amplitude, the midline and half a period off the two labeled points; then ${m('B = \\frac{2\\pi}{\\text{period}}')}, and a cosine starts at a highest point.`
         : `Put the numbers into ${m(`y = A\\${o.fn}\\left(B\\left(x - C\\right)\\right) + D`)}: ${m('B = \\frac{2\\pi}{\\text{period}}')}, ${m('C')} the phase shift (right is positive), ${m('D')} the vertical shift (up is positive).`,
     ruleCard: o.mode === 'graph' ? SG_RULE_IDS.fromGraph : SG_RULE_IDS.period,
     reveal,
@@ -209,7 +209,7 @@ function equationCalc(markers: { x: number; y: number; label: string }[], usesPi
     ti84: [
       tiMode('rad'),
       { title: 'Enter your equation', keys: 'Y= → Y1 = your equation → ENTER', why: `X,T,θ,n types x.${usesPi ? ' π is 2nd ^.' : ''}` },
-      { title: 'Check it', keys: '2nd TRACE (CALC) → 1:value → type an x → ENTER', why: at ? `At the labelled points: ${at}.` : 'Graph it with ZOOM 7:ZTrig and check the amplitude, period and shifts against the description.' },
+      { title: 'Check it', keys: '2nd TRACE (CALC) → 1:value → type an x → ENTER', why: at ? `At the labeled points: ${at}.` : 'Graph it with ZOOM 7:ZTrig and check the amplitude, period and shifts against the description.' },
     ],
     nspire: [nspireMode('rad'), { title: 'Enter your equation', keys: 'menu → Graph → f1(x) = your equation → enter', why: usesPi ? 'π is the π key.' : 'f1 is your equation.' }],
   }

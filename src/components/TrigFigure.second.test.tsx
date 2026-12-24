@@ -38,7 +38,7 @@ describe('a right triangle', () => {
     before.unmount()
     const after = render(<TrigFigure spec={a.figure} answered={['side']} />)
     expect(texts(after.container)).toContain(third.label)
-    expect(screen.getByRole('img').getAttribute('aria-label')).toContain(`now labelled ${third.label}`)
+    expect(screen.getByRole('img').getAttribute('aria-label')).toContain(`now labeled ${third.label}`)
   })
 
   it('rt.special: both acute angles marked, the given side’s length, x and y on the sides she is asked for, ticks on equal legs', { timeout: LOOP_TIMEOUT }, () => {

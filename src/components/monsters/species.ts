@@ -10,8 +10,8 @@
 import { satVariants } from '@/content/sat/slipNames'
 import { lessonMistakeNames, onLessonPatterns } from '@/engine/matchers/mistakeNames'
 
-/** Which classes a species comes from: the store app (math only) shows the math species. */
-export type MonsterSubject = 'math' | 'chemistry'
+/** Which classes a species comes from: the store app (math only) shows the math species. 'english' is SAT reading and writing. */
+export type MonsterSubject = 'math' | 'chemistry' | 'english'
 
 export type BodyShape =
   | 'blob'
@@ -130,7 +130,7 @@ export interface Species {
  * rejections and wrong checks that name a pattern).
  */
 export const NOT_MONSTERS: Readonly<Record<string, string>> = {
-  abandoned: 'a behaviour (a problem left half-done), never named as a mistake',
+  abandoned: 'a behavior (a problem left half-done), never named as a mistake',
   squaring_caveat: 'a note on a legal line (squaring can add answers), never a mistake',
   log_check_answers: 'a note on a legal line (a log step can let in answers), never a mistake',
 }
@@ -274,7 +274,7 @@ const COURSE_SPECIES: readonly Species[] = [
     id: 'balance',
     name: 'The Scale Tipper',
     personality: 'Does something to one side of the equation and wanders off.',
-    family: 'Equation-move slips: a both-sides move done to one side, out of order, or undone with the wrong operation.',
+    family: 'Equation-move slips: a both-sides move done to one side, out of order, or undone with the wrong operation, and systems of equations combined or read wrongly.',
     subject: 'math',
     look: { body: 'lean', hue: 262, sat: 48, light: 62, accent: 44, top: 'beam', eyes: 'round', mouth: 'o', feet: 'stubs', arms: 'up', mark: 'scales' },
     variants: [
@@ -293,7 +293,7 @@ const COURSE_SPECIES: readonly Species[] = [
     id: 'radical',
     name: 'The Radical',
     personality: 'Totally radical. Totally wrong about roots and fractions.',
-    family: 'Radical and rational slips: square roots and their ±, roots with a domain, fractions split or cancelled.',
+    family: 'Radical and rational slips: square roots and their ±, roots with a domain, fractions split or canceled.',
     subject: 'math',
     look: { body: 'bean', hue: 318, sat: 58, light: 60, accent: 178, top: 'radical', eyes: 'half', mouth: 'tongue', feet: 'stubs', arms: 'none', mark: 'none' },
     variants: [
@@ -338,7 +338,7 @@ const COURSE_SPECIES: readonly Species[] = [
     id: 'power',
     name: 'The Power Grabber',
     personality: 'Grabs exponents and drops them wherever it likes.',
-    family: 'Exponent slips: power rules, negative exponents, a square or an exponent forgotten, a radical squared without the number in front.',
+    family: 'Exponent slips: power rules, negative exponents, a square or an exponent forgotten, a radical squared without the number in front, and the powers and numbers in a binomial expansion.',
     subject: 'math',
     look: { body: 'round', hue: 14, sat: 74, light: 58, accent: 52, top: 'bulb', eyes: 'wide', mouth: 'teeth', feet: 'stubs', arms: 'up', mark: 'superscript' },
     variants: [
@@ -499,7 +499,7 @@ const COURSE_SPECIES: readonly Species[] = [
     id: 'shifty',
     name: 'Shifty',
     personality: 'Slides graphs the wrong way when nobody’s looking.',
-    family: 'Transformation slips: shifts, stretches and reflections the wrong way, the wrong size or in the wrong order, a trig graph’s period, phase shift, midline and starting point, and coordinate-plane reflections, translations, rotations, dilations and compositions.',
+    family: 'Transformation slips: shifts, stretches and reflections the wrong way, the wrong size or in the wrong order, a trig graph’s period, phase shift, midline and starting point, and coordinate-plane reflections, translations, rotations, dilations and compositions, a curve’s parameter, and conic sections: centers, axes, foci and asymptotes.',
     subject: 'math',
     look: { body: 'blob', hue: 176, sat: 56, light: 46, accent: 12, top: 'mohawk', eyes: 'side', mouth: 'smirk', feet: 'stubs', arms: 'none', mark: 'speed' },
     variants: [
@@ -549,7 +549,7 @@ const COURSE_SPECIES: readonly Species[] = [
     id: 'patch',
     name: 'The Patchwork',
     personality: 'Stitches piecewise functions together from the wrong pieces.',
-    family: 'Piecewise slips: which piece, which boundary, the gaps, the domain and range, writing one from a graph.',
+    family: 'Piecewise slips: which piece, which boundary, the gaps, the domain and range, writing one from a graph; and sequences and series: which term, how many terms, what starts the list.',
     subject: 'math',
     look: { body: 'box', hue: 10, sat: 58, light: 58, accent: 48, top: 'ears', eyes: 'mismatch', mouth: 'zigzag', feet: 'stubs', arms: 'stubs', mark: 'stitches' },
     variants: [
@@ -601,7 +601,7 @@ const COURSE_SPECIES: readonly Species[] = [
     id: 'crunch',
     name: 'The Coefficient Cruncher',
     personality: 'Chews up coefficients and spits out the wrong polynomial.',
-    family: 'Polynomial procedure slips: completing the square, the vertex formula, synthetic division, zeros and factors, rational roots.',
+    family: 'Polynomial procedure slips: completing the square, the vertex formula, synthetic division, zeros and factors, rational roots, partial fractions, and matrix arithmetic, determinants and inverses.',
     subject: 'math',
     look: { body: 'hex', hue: 214, sat: 10, light: 66, accent: 28, top: 'bulb', eyes: 'round', mouth: 'teeth', feet: 'stubs', arms: 'stubs', mark: 'bolts' },
     variants: [
@@ -666,7 +666,7 @@ const COURSE_SPECIES: readonly Species[] = [
     id: 'imag',
     name: 'The Imaginary Friend',
     personality: 'Insists i² is +1. Nobody else believes it.',
-    family: 'Complex number slips: i², conjugates, a + bi form, powers of i, roots of negatives.',
+    family: 'Complex number slips: i², conjugates, a + bi form, powers of i, roots of negatives, and the trigonometric form with its powers and roots.',
     subject: 'math',
     look: { body: 'cloud', hue: 226, sat: 62, light: 70, accent: 320, top: 'none', eyes: 'wide', mouth: 'grin', feet: 'none', arms: 'none', mark: 'dashed' },
     variants: [
@@ -847,7 +847,7 @@ const COURSE_SPECIES: readonly Species[] = [
     id: 'reason',
     name: 'The Reason Thief',
     personality: 'Swipes the right reason out of your proof and leaves a wrong one.',
-    family: 'Proof slips: the wrong property for a line, congruence and similarity shortcuts that prove nothing, a pair the figure gives left out, CPCTC too soon.',
+    family: 'Proof slips: the wrong property for a line, congruence and similarity shortcuts that prove nothing, a pair the figure gives left out, CPCTC too soon, a theorem run backward, a proportion written too early.',
     subject: 'math',
     look: { body: 'bean', hue: 236, sat: 34, light: 46, accent: 48, top: 'ears', eyes: 'side', mouth: 'smirk', feet: 'stubs', arms: 'stubs', mark: 'therefore', face: 'high' },
     variants: [
@@ -870,6 +870,13 @@ const COURSE_SPECIES: readonly Species[] = [
       'geo_similarity_test_missed',
       'geo_sss_two_pairs',
       'geo_aa_one_angle',
+      'geo_pf_theorem_for_converse',
+      'geo_pf_converse_for_theorem',
+      'geo_pf_property_for_test',
+      'geo_pf_test_for_property',
+      'geo_pf_congruent_for_similar',
+      'geo_pf_similar_too_soon',
+      'geo_pf_cross_skipped',
     ],
   },
   {
@@ -900,7 +907,7 @@ const COURSE_SPECIES: readonly Species[] = [
     id: 'spin',
     name: 'The Spinner',
     personality: 'Spins angles the wrong way around the circle.',
-    family: 'Trig slips: radians and degrees, coterminal and reference angles, the unit circle’s values, arcs and sectors, special triangles, the calculator’s mode, which trig function a graph is, the laws of sines and cosines, and vectors.',
+    family: 'Trig slips: radians and degrees, coterminal and reference angles, the unit circle’s values, arcs and sectors, special triangles, the calculator’s mode, which trig function a graph is, the laws of sines and cosines, vectors, and polar coordinates.',
     subject: 'math',
     look: { body: 'round', hue: 186, sat: 50, light: 40, accent: 52, top: 'antennae', eyes: 'wide', mouth: 'o', feet: 'stubs', arms: 'stubs', mark: 'swirl', face: 'high' },
     variants: [
@@ -999,7 +1006,7 @@ const COURSE_SPECIES: readonly Species[] = [
     id: 'units',
     name: 'The Unit Smuggler',
     personality: 'Smuggles numbers through without their units.',
-    family: 'Light and unit slips: nanometers to meters, which way the formula goes, c and h in the right places.',
+    family: 'Light and unit slips: nanometers to meters, which way the formula goes, c and h in the right places; conversions, densities and temperatures turned the wrong way; gases: Celsius smuggled into a gas law, a proportion set up the wrong way, the wrong R, water vapor counted as gas; and heat: a sign lost, joules added to kilojoules, a temperature used where its change belongs, an equation turned around without turning the sign of its heat.',
     subject: 'chemistry',
     look: { body: 'bean', hue: 32, sat: 30, light: 44, accent: 196, top: 'none', eyes: 'half', mouth: 'smirk', feet: 'stubs', arms: 'none', mark: 'case' },
     variants: [
@@ -1017,7 +1024,7 @@ const COURSE_SPECIES: readonly Species[] = [
     id: 'atom',
     name: 'The Particle Pickpocket',
     personality: 'Pockets a proton, drops an electron, miscounts the rest.',
-    family: 'Atomic structure slips: protons, neutrons and electrons, ions, symbols, isotopes and average mass.',
+    family: 'Atomic structure slips: protons, neutrons and electrons, ions, symbols, isotopes and average mass, and matter sorted into the wrong box.',
     subject: 'chemistry',
     look: { body: 'blob', hue: 208, sat: 52, light: 46, accent: 4, top: 'ears', eyes: 'side', mouth: 'grin', feet: 'stubs', arms: 'stubs', mark: 'orbiters' },
     variants: [
@@ -1168,7 +1175,7 @@ const COURSE_SPECIES: readonly Species[] = [
     name: 'The Clause Splicer',
     personality: 'Stitches two sentences together with a lone comma and points every verb at the nearest noun.',
     family: 'Reading and language slips: comma splices, run-ons and fragments, marks that do not belong or do not match, verbs and pronouns that agree with the wrong noun, transitions from the wrong logical family, and choices that say more, less or something else than the text does.',
-    subject: 'math',
+    subject: 'english',
     look: { body: 'bean', hue: 218, sat: 44, light: 48, accent: 42, top: 'ears', eyes: 'round', mouth: 'smirk', feet: 'stubs', arms: 'stubs', mark: 'stitches', face: 'high' },
     variants: [
       'rw_comma_splice',
@@ -1190,7 +1197,7 @@ const COURSE_SPECIES: readonly Species[] = [
     id: 'bonding',
     name: 'The Electron Hoarder',
     personality: 'Hangs on to electrons that were supposed to move, then flips the charge when they finally do.',
-    family: 'Ionic and metallic bonding slips: valence counts, the direction of the transfer, dot symbols, electrons per formula unit, and what holds a crystal or a metal together.',
+    family: 'Ionic and metallic bonding slips: valence counts, the direction of the transfer, dot symbols, electrons per formula unit, what holds a crystal or a metal together, and what comes apart in water: salts that never split, molecules that do, mixtures called by the wrong name, and ions that only watch written down as if they react.',
     subject: 'chemistry',
     look: { body: 'bean', hue: 186, sat: 58, light: 54, accent: 36, top: 'sprout', eyes: 'wide', mouth: 'o', feet: 'stubs', arms: 'stubs', mark: 'rings' },
     variants: [
@@ -1211,7 +1218,7 @@ const COURSE_SPECIES: readonly Species[] = [
     id: 'covalent',
     name: 'The Pair Poacher',
     personality: 'Grabs both electrons of every shared pair for one atom, then bends the molecule into whatever shape it fancies.',
-    family: 'Covalent bonding slips: sharing read as a hand-over, hydrogen crowded past its duet, bonding and lone pairs swapped, shapes named after electron groups, wrong-shape angles, backwards electronegativity bands, symmetric molecules called polar, and hydrogen bonding claimed on sight of an H.',
+    family: 'Covalent bonding slips: sharing read as a hand-over, hydrogen crowded past its duet, bonding and lone pairs swapped, shapes named after electron groups, wrong-shape angles, backwards electronegativity bands, symmetric molecules called polar, and hydrogen bonding claimed on sight of an H; and the states of matter: kelvins forgotten when the energy doubles, attractions between particles mixed up with bonds inside them, and curves and phase diagrams read off the wrong line.',
     subject: 'chemistry',
     look: { body: 'pear', hue: 268, sat: 54, light: 58, accent: 92, top: 'antennae', eyes: 'side', mouth: 'grin', feet: 'stubs', arms: 'brackets', mark: 'orbiters' },
     variants: [
@@ -1231,7 +1238,7 @@ const COURSE_SPECIES: readonly Species[] = [
     id: 'mole',
     name: 'The Mole Muddler',
     personality: 'Weighs a single atom and calls it a mole, then turns every conversion factor upside down for good measure.',
-    family: 'Mole slips: the wrong counting unit, Avogadro’s number and the molar volume used backwards, stopping at moles, molar masses missing subscripts, pairs or waters, percents by count, and empirical ratios rounded instead of multiplied up.',
+    family: 'Mole slips: the wrong counting unit, Avogadro’s number and the molar volume used backwards, stopping at moles, molar masses missing subscripts, pairs or waters, percents by count, empirical ratios rounded instead of multiplied up, and solutions: milliliters for liters, the whole solution taken for the solvent, a dilution run backwards, a freezing or boiling point moved the wrong way.',
     subject: 'chemistry',
     look: { body: 'hex', hue: 24, sat: 56, light: 52, accent: 196, top: 'bulb', eyes: 'squint', mouth: 'flat', feet: 'stubs', arms: 'up', mark: 'scales' },
     variants: [
@@ -1260,7 +1267,7 @@ const COURSE_SPECIES: readonly Species[] = [
     id: 'reactions',
     name: 'The Arrow Juggler',
     personality: 'Tosses atoms across the arrow and never counts how many land on the other side.',
-    family: 'Chemical reaction slips: coefficients and subscripts that reach only part of a formula or get added, equations left uneven or not in lowest terms, reaction types mixed up, the activity series read upside down, pair-forming elements written alone, partners that never trade, and fires that burn into the wrong products.',
+    family: 'Chemical reaction slips: coefficients and subscripts that reach only part of a formula or get added, equations left uneven or not in lowest terms, reaction types mixed up, the activity series read upside down, pair-forming elements written alone, partners that never trade, fires that burn into the wrong products, and amounts carried across the arrow without the mole ratio, with the ratio upside down, or from the reactant that is left over.',
     subject: 'chemistry',
     look: { body: 'drop', hue: 18, sat: 62, light: 56, accent: 200, top: 'tuft', eyes: 'spiral', mouth: 'teeth', feet: 'stubs', arms: 'stubs', mark: 'arrow' },
     variants: [
@@ -1331,7 +1338,7 @@ export function isRare(patternId: string): boolean {
   return RARE.has(patternId)
 }
 
-/** The species an edition shows: the store app (math only) leaves out the chemistry species. */
+/** The species an edition shows: the store app (math only) leaves out the chemistry and the language species. */
 export function speciesForEdition(store: boolean): Species[] {
   return SPECIES.filter((s) => !store || s.subject === 'math')
 }

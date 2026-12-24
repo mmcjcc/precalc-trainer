@@ -5,6 +5,7 @@ import { canonicalEntries as rationalFnsCanonicalEntries, RF_KEYS } from '@/cont
 import { canonicalEntries as signChartsCanonicalEntries, SC_KEYS } from '@/content/modules/signCharts'
 import type { AnswerSpec, ProblemInstance, RuleCard, TrigAnswerFields } from '@/content/types'
 import { checkLogRewrite, checkLogStep, gradeLogEquation } from '@/engine'
+import { formulaDisplay } from '@/engine/nomenclature'
 import { verifyTrigStep } from '@/engine/trig'
 import { expLogStepContext, trigIdentitiesStepContext } from '@/problem/cardSources'
 import { stageDisplay } from '@/content/modules/geometry/grade'
@@ -17,7 +18,9 @@ import { mathWords } from '@/shared/mathText'
 
 import { detectInverseCompletion } from '@/problem/inverse'
 import { buildStepContext, classifyStep } from '@/problem/stepEngine'
+import type { GraphSpec } from '@/shared/types'
 import { COVERED_STEP_TEMPLATES, offersExample } from './exampleOffer'
+import { show, unit1Parts, vertexFormSteps } from './workedExampleUnit1'
 
 export * from './exampleOffer'
 
@@ -75,6 +78,10 @@ export interface WorkedPartsExample {
   kind: 'parts'
   sibling: ProblemInstance
   prompt?: string
+  /** Shown in place of the sibling's statement, as text: what to read in a picture, or a sentence with math in it. */
+  statement?: string
+  /** The picture the problem is read from. */
+  graph?: GraphSpec
   /**
    * Algebra lines printed above the parts. The lines are given; the reasons are the answers.
    * Shown only when the sibling's answer carries a non-empty `lines` list.
@@ -84,6 +91,26 @@ export interface WorkedPartsExample {
 }
 
 export type WorkedExample = WorkedStepsExample | WorkedPartsExample
+
+/** A typed chemistry answer as the app prints it: NaNO3 → NaNO₃, Mg^2+ → Mg²⁺, "Al3+, F-" → "Al³⁺, F⁻". Numbers and words stay. */
+export function formulasShown(text: string): string {
+  const shown = (part: string) => {
+    if (/^[A-Z][a-z]?\d?[+-]$/.test(part)) return formulaDisplay(part.replace(/\d?[+-]$/, '^$&'))
+    return /^[A-Z(][A-Za-z0-9()·]*(?:\^\d?[+-])?$/.test(part) ? formulaDisplay(part) : part
+  }
+  return text.split(', ').map(shown).join(', ')
+}
+
+/**
+ * The line on top of the example, and whether it is drawn as a formula. Sentences are not: word problems, chemistry
+ * prompts, "f(x) = x³ (cubing). g is f after: …", a measurement with its units. "f(x) = 2/(x + 3)" is.
+ */
+export function exampleStatement(example: WorkedExample): { text: string; math: boolean } {
+  if (example.kind === 'parts' && example.statement !== undefined) return { text: example.statement, math: false }
+  const { statementText: text, moduleId } = example.sibling
+  const words = /[A-Za-z]{4,}/.test(text.replace(/^\s*[fgh]\(x\)\s*=/, '').replace(/(?<![A-Za-z])(?:sqrt|cbrt|arcsin|arccos|arctan)(?![A-Za-z])/g, ''))
+  return { text, math: moduleId !== 'sigFigs' && !(text.includes(' ') && words) }
+}
 
 function findRule(cards: readonly RuleCard[], id: string | undefined): RuleCard | undefined {
   if (!id) return undefined
@@ -168,6 +195,7 @@ function candidateSeed(baseSeed: number, step: number): number {
  * own step checker. Returns null if the walk fails to reach completion or any line fails the checker.
  */
 function buildStepsExample(sibling: ProblemInstance): WorkedStepsExample | null {
+  if (sibling.answer.type === 'quadratics') return vertexFormSteps(sibling)
   const mod = getModule(sibling.moduleId)
   const cards = mod.ruleCards
 
@@ -589,7 +617,7 @@ function buildPartsForAnswer(sibling: ProblemInstance, ans: AnswerSpec, cards: r
               break
             case 'candidates':
               label = 'Possible rational zeros (±p/q)'
-              answer = entries[PZ_KEYS.candidates] ?? ans.candidatesText ?? ''
+              answer = show(entries[PZ_KEYS.candidates] ?? ans.candidatesText ?? '')
               break
             case 'rational':
               label = 'Actual rational zeros'
@@ -739,7 +767,7 @@ function buildPartsForAnswer(sibling: ProblemInstance, ans: AnswerSpec, cards: r
           return {
             id: stage.id,
             label: labelByQuestion[ans.question],
-            answer: ans.expectedDisplay,
+            answer: show(ans.expectedDisplay),
             why: stage.nudge,
             ...(rule ? { ruleTitle: rule.title, ruleBody: rule.body } : {}),
             details: stage.reveal,
@@ -851,10 +879,10 @@ function buildPartsForAnswer(sibling: ProblemInstance, ans: AnswerSpec, cards: r
           return {
             id: stage.id,
             label: stage.label,
-            answer: choiceText ?? stage.answerText,
+            answer: choiceText ?? formulasShown(stage.answerText),
             why: stage.nudge,
             ...(rule ? { ruleTitle: rule.title, ruleBody: rule.body } : {}),
-            details: stage.reveal,
+            details: stage.reveal.map((line) => (choiceText ? line : line.replace(stage.answerText, formulasShown))),
           }
         }),
       }
@@ -872,10 +900,10 @@ function buildPartsForAnswer(sibling: ProblemInstance, ans: AnswerSpec, cards: r
           return {
             id: stage.id,
             label: stage.label,
-            answer: choiceText ?? stage.answerText,
+            answer: choiceText ?? formulasShown(stage.answerText),
             why: stage.nudge,
             ...(rule ? { ruleTitle: rule.title, ruleBody: rule.body } : {}),
-            details: stage.reveal,
+            details: stage.reveal.map((line) => (choiceText ? line : line.replace(stage.answerText, formulasShown))),
           }
         }),
       }
@@ -893,10 +921,10 @@ function buildPartsForAnswer(sibling: ProblemInstance, ans: AnswerSpec, cards: r
           return {
             id: stage.id,
             label: stage.label,
-            answer: choiceText ?? stage.answerText,
+            answer: choiceText ?? formulasShown(stage.answerText),
             why: stage.nudge,
             ...(rule ? { ruleTitle: rule.title, ruleBody: rule.body } : {}),
-            details: stage.reveal,
+            details: stage.reveal.map((line) => (choiceText ? line : line.replace(stage.answerText, formulasShown))),
           }
         }),
       }
@@ -934,10 +962,10 @@ function buildPartsForAnswer(sibling: ProblemInstance, ans: AnswerSpec, cards: r
           return {
             id: stage.id,
             label: stage.label,
-            answer: choiceText ?? stage.answerText,
+            answer: choiceText ?? formulasShown(stage.answerText),
             why: stage.nudge,
             ...(rule ? { ruleTitle: rule.title, ruleBody: rule.body } : {}),
-            details: stage.reveal,
+            details: stage.reveal.map((line) => (choiceText ? line : line.replace(stage.answerText, formulasShown))),
           }
         }),
       }
@@ -1141,10 +1169,10 @@ function buildPartsForAnswer(sibling: ProblemInstance, ans: AnswerSpec, cards: r
             id: stage.id,
             label: stage.label,
             ...(ask ? { ask } : {}),
-            answer: choiceText ?? stage.answerText,
+            answer: choiceText ?? formulasShown(stage.answerText),
             why: stage.nudge,
             ...(rule ? { ruleTitle: rule.title, ruleBody: rule.body } : {}),
-            details: stage.reveal,
+            details: stage.reveal.map((line) => (choiceText ? line : line.replace(stage.answerText, formulasShown))),
           }
         }),
       }
@@ -1177,7 +1205,7 @@ function buildPartsForAnswer(sibling: ProblemInstance, ans: AnswerSpec, cards: r
 
 function buildPartsExample(sibling: ProblemInstance): WorkedPartsExample | null {
   const mod = getModule(sibling.moduleId)
-  const out = buildPartsForAnswer(sibling, sibling.answer, mod.ruleCards)
+  const out = unit1Parts(sibling, mod.ruleCards) ?? buildPartsForAnswer(sibling, sibling.answer, mod.ruleCards)
   if (!out || out.parts.length === 0) return null
   if (out.parts.some((p) => !p.label.trim() || !p.answer.trim() || !p.why.trim())) return null
   return out
@@ -1251,6 +1279,16 @@ function buildKitExample(instance: ProblemInstance, hers: PartsAnswer, offset: n
 }
 
 /**
+ * What makes two problems the same to a student. Usually the statement; a problem read from a picture, or from the
+ * pieces printed under it, has the same sentence on every seed, so its data is what counts.
+ */
+export function problemKey(p: ProblemInstance): string {
+  if (p.answer.type === 'graphFeatures') return JSON.stringify([p.answer.turns, p.answer.leftEnd, p.answer.rightEnd])
+  if (p.answer.type === 'piecewiseRate' && p.answer.pieces) return JSON.stringify([p.statementText, p.answer.pieces])
+  return p.statementText.trim()
+}
+
+/**
  * Generate a worked example for a sibling seed of the same module and template.
  * Never uses `instance.seed`, and always steps to the next seed if a candidate produces the same
  * `statementText`, the same drawn figure, or a step walk that does not complete cleanly.
@@ -1260,7 +1298,7 @@ export function buildWorkedExample(instance: ProblemInstance, offset = 1): Worke
   if (instance.answer.type === 'parts') return buildKitExample(instance, instance.answer, offset)
   const isStep = STEP_SET.has(instance.templateId)
   const startStep = Math.max(1, offset)
-  const herStatement = instance.statementText.trim()
+  const hers = problemKey(instance)
 
   for (let tries = 0; tries < 48; tries++) {
     const seed = candidateSeed(instance.seed, startStep + tries)
@@ -1273,7 +1311,7 @@ export function buildWorkedExample(instance: ProblemInstance, offset = 1): Worke
     }
     if ((sibling.seed >>> 0) === (instance.seed >>> 0)) continue
     if (sibling.id === instance.id) continue
-    if (sibling.statementText.trim() === herStatement) continue
+    if (problemKey(sibling) === hers) continue
     if (sameFigure(instance.answer, sibling.answer)) continue
 
     const example = isStep ? buildStepsExample(sibling) : buildPartsExample(sibling)

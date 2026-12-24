@@ -188,4 +188,25 @@ describe('WorkedExample figures', () => {
       unmount()
     }
   })
+
+  it('renders a worked figure for each template of the later two-column proofs', () => {
+    for (const [moduleId, templateId] of [
+      ['geoQuadProofs', 'gpf.triangles'],
+      ['geoQuadProofs', 'gpf.quads'],
+      ['geoSimilarProofs', 'gpf.similar'],
+    ] as const) {
+      const instance = generateProblem(moduleId, templateId, 42)
+      if (instance.answer.type !== 'geometry') throw new Error(templateId)
+      const ex = buildWorkedExample(instance)
+      expect(ex, templateId).not.toBeNull()
+      if (!ex || ex.sibling.answer.type !== 'geometry') throw new Error(templateId)
+      expect(figureJson(instance.answer)).not.toBe(figureJson(ex.sibling.answer))
+      const { container, unmount } = render(<WorkedExample instance={instance} />)
+      const figure = container.querySelector('[data-example-figure]')
+      expect(figure?.querySelector('svg'), templateId).toBeTruthy()
+      expect(figure?.querySelector('svg')?.getAttribute('aria-label')).toBe(ex.sibling.answer.figure.ariaLabel)
+      expect(container.textContent).not.toMatch(/\[object|undefined|NaN/)
+      unmount()
+    }
+  })
 })

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { generateProblem, getModule } from '@/content'
 import { convertExpr } from '@/content/calc/format'
-import type { ProblemInstance } from '@/content/types'
+import { lessonOf } from '@/content/parts/define'
+import type { ProblemInstance, TemplateDef } from '@/content/types'
 import {
   ERROR_PATTERNS,
   POLY_MISTAKE_KINDS,
@@ -79,15 +80,18 @@ const verdict = (a: PolyZerosAnswer, stage: PolyZerosAnswer['stages'][number]['i
 /** Words that would hand her the method or the trap. The sentences above the work may not use them. */
 const METHOD_WORDS = /opposite|exponent|\beven\b|\bodd\b|leading|constant term|\bsign\b|factors? of|p\/q|numerator|denominator/i
 
+/** Without the problem types that a lesson folder adds to the module (content/lessons). */
+const own = (templates: readonly TemplateDef[]) => templates.filter((t) => !lessonOf(t.id))
+
 describe('polyZeros module', () => {
   it('is registered after synthetic division with four templates and its own rule cards', () => {
     const mod = getModule('polyZeros')
     expect(mod.title).toBe('Zeros and end behavior')
     expect(mod.subject).toBeUndefined()
-    expect(mod.templates.map((t) => t.id)).toEqual(['pz.zeros', 'pz.end', 'pz.build', 'pz.rational'])
+    expect(own(mod.templates).map((t) => t.id)).toEqual(['pz.zeros', 'pz.end', 'pz.build', 'pz.rational'])
     expect(mod.order).toBeGreaterThan(getModule('polyDivision').order)
     expect(mod.order).toBeLessThan(getModule('sigFigs').order)
-    expect(mod.ruleCards).toBe(PZ_RULES)
+    expect(mod.ruleCards.slice(0, PZ_RULES.length)).toEqual(PZ_RULES)
     expect(new Set(PZ_RULES.map((c) => c.id)).size).toBe(PZ_RULES.length)
     expect(PZ_RULES.map((c) => c.id).sort()).toEqual(Object.values(PZ_RULE_IDS).sort())
     for (const template of mod.templates) expect(template.knobs).toEqual([])

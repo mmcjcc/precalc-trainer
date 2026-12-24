@@ -20,7 +20,7 @@ beforeEach(() => {
 })
 
 describe('the store app’s Monsters tab', () => {
-  it('the math species only; a chemistry mistake (from a family backup) has no monster here', { timeout: 120_000 }, () => {
+  it('the math species only, no grammar monster; a chemistry mistake (from a family backup) has no monster here', { timeout: 120_000 }, () => {
     useStore.setState({ events: [{ t: 'final_answer', at: Date.now() - 86_400_000, attemptId: 'a', skill: 'sf.count', correct: false, pattern: 'sf_leading_zeros', via: 'text' }] })
     render(
       <MemoryRouter>
@@ -30,6 +30,8 @@ describe('the store app’s Monsters tab', () => {
     const shown = [...document.querySelectorAll('[data-species]')].map((s) => s.getAttribute('data-species'))
     expect(shown).toEqual(SPECIES.filter((s) => s.subject === 'math').map((s) => s.id))
     expect(screen.queryByRole('region', { name: /^The Zero Hoarder/ })).toBeNull()
+    // Nobody can catch a grammar monster here.
+    expect(shown).not.toContain('clause')
     expect(document.querySelector('[data-monster-tally]')!.textContent).toBe('0 squashed · 0 on the loose')
     const sign = screen.getByRole('region', { name: /^The Sign Flipper/ })
     expect(within(sign).getByText('None caught yet')).toBeTruthy()

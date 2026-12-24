@@ -19,7 +19,7 @@ import { along, bounds, gcd, pickLetters6, pointAt, rad, readable, turned, type 
 import { weighted } from './unit6Ratios'
 import { PARTS_RULES, UNIT6_RULE_IDS } from './unit6Rules'
 
-const NUMBER_INSTRUCTIONS = 'Find x, then the part the question asks for. The figure is there before you answer.'
+const NUMBER_INSTRUCTIONS = 'Find x, then the part the question asks for.'
 const r3 = (n: number) => Math.round(n * 1000) / 1000
 
 type Piece = 'AD' | 'DB' | 'AE' | 'EC'

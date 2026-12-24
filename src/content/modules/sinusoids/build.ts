@@ -37,7 +37,7 @@ export const featuresTemplate: TemplateDef = {
 export const equationTemplate: TemplateDef = {
   id: 'sg.equation',
   title: 'An equation for a sinusoid',
-  description: 'An equation from a graph with its highest and lowest points labelled, or from a description; any equivalent equation is right.',
+  description: 'An equation from a graph with its highest and lowest points labeled, or from a description; any equivalent equation is right.',
   version: VERSION,
   knobs: [],
   generate: generate5<SinusoidsAnswer>(SG_MODULE, 'sinusoids', 'sg.equation', 502, drawEquation),
@@ -46,7 +46,7 @@ export const equationTemplate: TemplateDef = {
 export const modelTemplate: TemplateDef = {
   id: 'sg.model',
   title: 'Sinusoidal models',
-  description: 'A Ferris wheel, tides, daylight or temperature: write the model, find a value, and the first time it reaches a height, in RADIAN mode.',
+  description: 'A Ferris wheel, tides, daylight or temperature: write the model, find a value, and the first time it reaches a given value, in RADIAN mode.',
   version: VERSION,
   knobs: [],
   generate: generate5<SinusoidsAnswer>(SG_MODULE, 'sinusoids', 'sg.model', 503, drawModel),

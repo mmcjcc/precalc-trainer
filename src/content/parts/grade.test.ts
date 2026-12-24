@@ -352,12 +352,43 @@ table('decimal −32.7662, places 1 (chem-kit-2 2)', part({ kind: 'decimal', ans
   ['-328', 'wrong', /power of ten/],
 ])
 
+// A sum of tabulated tenths is exact: a last digit that is off comes from the arithmetic, never from rounding.
+table('decimal −2057.6 with nothing to round', part({ kind: 'decimal', answer: '-2057.6', value: -2057.6, places: 1, exact: true }), [
+  ['-2057.6', 'right', /^$/],
+  ['-2057.5', 'wrong', /^Very close.*arithmetic/],
+  ['-2057.7', 'wrong', /^Very close.*arithmetic/],
+  ['-2058', 'note', /rounded too far/],
+  ['2057.6', 'wrong', /sign/],
+  ['-2050.0', 'wrong', /^Look again at the setup/],
+])
+
+table('decimal −877.1 with nothing to round', part({ kind: 'decimal', answer: '-877.1', value: -877.1, places: 1, exact: true }), [
+  ['-877.0', 'wrong', /^Very close.*arithmetic/],
+  ['-877', 'note', /rounded too far/],
+])
+
 table('decimal 3.49485, places 2 (chem-kit-2 3)', part({ kind: 'decimal', answer: '3.49', value: 3.49485, places: 2 }), [
   ['3.49', 'right'],
   ['3.495', 'right'],
   ['3.50', 'wrong'],
   ['3.5', 'note', /rounded too far/],
   ['3.51', 'note', /Very close/],
+])
+
+table('decimal, a difference of table values that is exact as it stands', part({ kind: 'decimal', answer: '1.94', value: 1.94, places: 2, exact: true }), [
+  ['1.94', 'right', /^$/],
+  ['1.940', 'right'],
+  ...['1.90', '1.92', '1.93', '1.95', '1.96'].map((t): [string, string, RegExp] => [t, 'wrong', /^Very close.*arithmetic/]),
+  ...['1.941', '1.936'].map((t): [string, string, RegExp] => [t, 'wrong', new RegExp(WRONG_NOTE)]),
+  ['1.9', 'note', /rounded too far/],
+  ['-1.94', 'wrong', /sign/],
+  ['19.4', 'wrong', /power of ten/],
+])
+
+table('decimal, an exact value that ends in zeros', part({ kind: 'decimal', answer: '2.00', value: 2, places: 2, exact: true }), [
+  ['2', 'right', /^$|zero/],
+  ['2.00', 'right', /^$/],
+  ['2.01', 'wrong', /^Very close.*arithmetic/],
 ])
 
 table('decimal 3.49485, places 2, slack 1 (chem-kit-2 3)', part({ kind: 'decimal', answer: '3.49', value: 3.49485, places: 2, slack: 1 }), [
@@ -535,6 +566,45 @@ describe('measured parts', () => {
     expect(grade(measured, '33.2').message).toMatch(/power of ten/)
     expect(grade(measured, '4444').message).toBe(WRONG_NOTE)
   })
+  it('a power of ten lost in a calculation is not called a rounding mistake', () => {
+    // 385 cm in mm: nothing was rounded, so 385 has not lost any placeholder zeros.
+    const change = measuredPart(base, { kind: 'muldiv', terms: [{ text: '385' }, { text: '10', exact: true, note: 'defined by the prefix' }], ops: ['*'] }, [])
+    expect(change.answer).toBe('3850')
+    for (const [p, text] of [[change, '385'], [measured, '332']] as const) {
+      expect(verdict(p, text), text).toBe('wrong')
+      expect(grade(p, text).message).toMatch(/off by a power of ten/)
+      expect(grade(p, text).message).not.toMatch(/started from|Rounding/)
+    }
+    // In a rounding task it is just that.
+    const round = measuredPart(base, { kind: 'round', text: '12345', sigFigs: 2 }, [])
+    expect(verdict(round, '12')).toBe('sf_lost_placeholders')
+  })
+
+  it('takes °C typed after the number, in every spelling', () => {
+    const point: SigFigTask = { kind: 'muldiv', terms: [{ text: '3', exact: true }, { text: '1.86' }, { text: '0.271' }], ops: ['*', '*'] }
+    const p = measuredPart({ ...base, unit: '°C' }, point, [])
+    for (const text of ['1.51', '1.51°C', '1.51 °C', '1.51 ° C', '1.51 C', '1.51 ºC', '1.51 degrees C', '1.51 deg C', '1.51 degrees Celsius', '1.51°']) expect(verdict(p, text), text).toBe('right')
+    const below = measuredPart({ ...base, unit: '°C', signed: true }, { kind: 'mixed', operands: [{ text: '0', exact: true }, { terms: point.terms, ops: point.ops }], ops: ['-'] }, [])
+    for (const text of ['-1.51 °C', '−1.51°C', '-1.51 C']) expect(verdict(below, text), text).toBe('right')
+    expect(verdict(p, '1.51 °F')).toBe('note')
+    const rounded = part({ kind: 'decimal', answer: '21.4', value: 21.4, places: 1, unit: '°C' })
+    for (const text of ['21.4°C', '21.4 °C', '21.4 C']) expect(verdict(rounded, text), text).toBe('right')
+  })
+  it('a minus sign on a part that has none is about the sign, not about the method', () => {
+    expect(grade(measured, '-3320')).toMatchObject({ verdict: 'invalid', message: expect.stringMatching(/without a minus sign/) })
+    expect(verdict(measured, '−3320 J')).toBe('note')
+    expect(verdict(measured, '-795')).toBe('t_no_c')
+    expect(grade(measured, '-4444')).toMatchObject({ verdict: 'wrong', message: WRONG_NOTE })
+    // Where the sign is part of the question, it counts.
+    expect(grade({ ...measured, signed: true } as Part, '-3320')).toMatchObject({ verdict: 'wrong', message: WRONG_NOTE })
+  })
+  it('too many digits, worked out from rounded numbers, is about the digits and not about the method', () => {
+    // 12.5 × 4.18 is 52.25; she goes on with 52.2 or 52.3 and types all that the calculator shows.
+    for (const text of ['3319.9', '3323.9', '3324', '-3324']) expect(grade(measured, text), text).toMatchObject({ verdict: 'wrong', message: expect.stringMatching(/too many digits/) })
+    // A slip with too many digits is still that slip, and another number is not.
+    expect(verdict(measured, '1662.1')).toBe('t_half')
+    for (const text of ['3326', '3314.9', '3300', '3310']) expect(grade(measured, text).message, text).not.toMatch(/too many digits/)
+  })
   it('agreeing compares other honest routes at the answer’s figures', () => {
     const with4184: SigFigTask = { ...heat, terms: [{ text: '12.5' }, { text: '4.184' }, { text: '63.6' }] } as SigFigTask
     expect(agreeing(heat, [])).toBe(true)
@@ -564,7 +634,7 @@ table('tuple (3, −1, 2) (pre-kit)', part({ kind: 'point', answer: ['3', '-1', 
   ['(3, -1)', 'note', /three numbers/],
   ['(3, -1, )', 'note'],
   ['⟨3, -1, 2⟩', 'note', /vector/],
-  ['(3, -1, 2', 'note', /bracket/],
+  ['(3, -1, 2', 'note', /parenthesis/],
   ['(3, -1, two)', 'note'],
 ])
 
@@ -687,6 +757,44 @@ table('expr r, θ (pre-kit)', part({ kind: 'expression', answer: '4cos(θ)', var
   ['4sin(θ + π/2)', 'right'],
   ['4sin θ', 'wrong'],
   ['4cos x', 'note', /θ/],
+])
+
+// "rsin θ" is r times a sine, not the name of a formula.
+table('expr r = 3csc θ, equations not solved for r', part({ kind: 'expression', answer: 'r = 3csc(θ)', vars: ['θ'], traps: [trap('t_sine', 'r = 3sin(θ)')] }), [
+  ['r = 3/sin θ', 'right'],
+  ['r(θ) = 3 csc θ', 'right'],
+  ['r(theta) = 3 csc theta', 'right'],
+  ['3 csc θ = r', 'right'],
+  ['3 csc θ', 'right'],
+  ['r = 3 sin θ', 't_sine'],
+  ['rsinθ=3', 'note', /solved for r/],
+  ['rsin(θ)=3', 'note', /solved for r/],
+  ['r sin(θ) = 3', 'note', /solved for r/],
+  ['rsintheta=3', 'note', /solved for r/],
+  ['3=rsinθ', 'note', /solved for r/],
+  ['rsinθ=3cscθ', 'note', /solved for r/],
+  ['r(sinθ)=3', 'note', /solved for r/],
+  ['r^2 = 3r csc θ', 'note', /solved for r/],
+  ['r^-1 = sin(θ)/3', 'note', /solved for r/],
+])
+
+table('expr r of a slanted line, not solved for r', part({ kind: 'expression', answer: 'r = -3/(cos(θ) + 3sin(θ))', vars: ['θ'] }), [
+  ['r = -3/(cosθ+3sinθ)', 'right'],
+  ['r(cosθ+3sinθ)=-3', 'note', /solved for r/],
+  ['r (cosθ+3sinθ) = -3', 'note', /solved for r/],
+  ['rcosθ+3rsinθ=-3', 'note', /solved for r/],
+])
+
+table('expr whose answer has no name, with a product on the left', part({ kind: 'expression', answer: '6sec(θ)', vars: ['θ'] }), [
+  ['rcos(θ)=6', 'note'],
+  ['rcosθ=6secθ', 'note'],
+  ['r = 6 sec θ', 'right'],
+])
+
+table('expr with a longer name in front', part({ kind: 'expression', answer: '5t', vars: ['t'] }), [
+  ['distance(t) = 5t', 'right'],
+  ['cost = 5t', 'right'],
+  ['f(g(t)) = 5t', 'right'],
 ])
 
 table('expr factored', part({ kind: 'expression', answer: '(x - 3)(x + 3)', vars: ['x'], form: 'factored' }), [
@@ -831,6 +939,25 @@ table('interval [0, ∞) (pre-kit)', part({ kind: 'interval', answer: '[0, ∞)'
   ['zero and up', 'note'],
 ])
 
+// She copies the interval of the angle, π and all: a set like any other.
+table('interval [-6, 6], with a slip that has π in it', part({ kind: 'interval', answer: '[-6, 6]', traps: [trap('t_turn', '[0, 2π]')] }), [
+  ['[-6, 6]', 'right'],
+  ['|x| <= 6', 'right'],
+  ['|x| ≤ 6', 'right'],
+  ['|x| < 6', 'wrong'],
+  ['|x| <= 2', 'wrong'],
+  ['|x - 1| <= 6', 'note', /Write it like/],
+  ['[0,2π]', 't_turn'],
+  ['[0, 2pi]', 't_turn'],
+  ['[0, 2 π]', 't_turn'],
+  ['[0, 2*pi]', 't_turn'],
+  ['0≤t≤2π', 't_turn'],
+  ['0 <= x <= 2pi', 't_turn'],
+  ['[-π, π]', 'wrong'],
+  ['[0, 3π/2]', 'wrong'],
+  ['[0, 2π)', 'wrong'],
+])
+
 table('list ordered 2, 5, 8, 11 (pre-kit)', part({ kind: 'values', answer: ['2', '5', '8', '11'], what: 'terms', ordered: true }), [
   ['2, 5, 8, 11', 'right'],
   ['2 , 5 , 8 , 11 ,', 'right'],
@@ -856,6 +983,42 @@ table('list rad π/6, 5π/6 (pre-kit)', part({ kind: 'values', answer: ['π/6', 
   ['5π/6', 'wrong', /more solutions/],
   ['π/6, 7π/6', 'wrong'],
   ['0.52, 2.62', 'note', /exact/],
+])
+
+table('list deg 45, 135, 225, 315: the degree sign ends a number', part({ kind: 'values', answer: ['45', '135', '225', '315'], what: 'arguments', angle: 'deg' }), [
+  ['45°, 135°, 225°, 315°', 'right'],
+  ['45 135 225 315', 'note', /comma/],
+  ['45° 135° 225° 315°', 'note', /comma/],
+  ['45°\n135°\n225°\n315°', 'note', /comma/],
+  ['45°135°225°315°', 'note', /comma/],
+  ['45 deg 135 deg 225 deg 315 deg', 'note', /comma/],
+  ['45º, 135º 225º, 315º', 'note', /comma/],
+  ['45° -45°', 'note', /comma/],
+  ['45°, 135°, -135°, -45°', 'wrong'],
+])
+
+table('list deg oneTurn 30, 150, 270', part({ kind: 'values', answer: ['30', '150', '270'], what: 'arguments', angle: 'deg', oneTurn: true, traps: [trap('t_one', '30'), trap('t_half', '30, 90, 150')] }), [
+  ['270, 30, 150', 'right'],
+  ['30, 150, -90', 'note', /range/],
+  ['30°, 150°, -90°', 'note', /range/],
+  ['390, 510, 630', 'note', /range/],
+  ['30, -90', 'note', /range/],
+  ['-330', 'note', /range/],
+  // The same direction twice, or a direction that is none of them.
+  ['30, 390, 150', 'wrong', /setup/],
+  ['30, 150, 270, -90', 'wrong', /setup/],
+  ['30, 150, -80', 'wrong', /setup/],
+  ['30, 150', 'wrong', /more arguments/],
+  ['30', 't_one'],
+  ['30, 90, 150', 't_half'],
+  ['π/6, 5π/6, 3π/2', 'note', /radians/],
+  ['π/6, 5π/6, -π/2', 'note', /radians/],
+])
+
+table('list rad oneTurn π/6, 5π/6', part({ kind: 'values', answer: ['π/6', '5π/6'], what: 'solutions', angle: 'rad', oneTurn: true }), [
+  ['π/6, -7π/6', 'note', /range/],
+  ['30, 150', 'note', /radians/],
+  ['π/6, 7π/6', 'wrong'],
 ])
 
 table('points (3 ± √5, −2) (pre-kit)', part({ kind: 'values', answer: ['(3 + √5, -2)', '(3 - √5, -2)'], what: 'points' }), [

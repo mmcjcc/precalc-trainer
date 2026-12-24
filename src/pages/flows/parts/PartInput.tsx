@@ -454,7 +454,7 @@ export function PowerFraction({ symbol, view, fraction }: { symbol: string; view
       <span>
         <MathText text={symbol} /> =
       </span>
-      <span className="sr-only">{fractionWords(view)}</span>
+      <span className="sr-only">{fraction || empty ? fractionWords(view) : `k times ${fractionWords(view)}`}</span>
       <span aria-hidden className="inline-flex flex-col items-center text-center">
         {empty ? (
           <span className="text-navy/50">…</span>
@@ -464,7 +464,10 @@ export function PowerFraction({ symbol, view, fraction }: { symbol: string; view
             <span className="border-t-2 border-navy px-2 pt-0.5">{side(view.bottom)}</span>
           </>
         ) : (
-          <span>{side(view.top)}</span>
+          <span>
+            {!fraction && 'k '}
+            {side(view.top)}
+          </span>
         )}
       </span>
     </div>

@@ -1,5 +1,5 @@
 import { calcPanels } from '@/content/calc'
-import { makeRng } from '@/content/rng'
+import { makeRng, type Rng } from '@/content/rng'
 import type { DifficultyKnobs, ProblemInstance, TemplateDef } from '@/content/types'
 import { checkParity, evalExpr } from '@/engine/parity'
 
@@ -15,39 +15,143 @@ export type BankItem = {
   fNegXSimpl: string
   /** −f(x) simplified (the unsimplified form is always `-(f)`). */
   negF: string
-  /** Friendly check values (CG-08); the generator draws one. */
+  /** Friendly check values (CG-08), all positive; the generator draws one. */
   ks: readonly number[]
 }
 
+/** "+3", "-3" or "". */
+const plus = (c: number): string => (c === 0 ? '' : c > 0 ? `+${c}` : `${c}`)
+/** "+3x", "-x" or "" (`x` may be the bracket (-x)). */
+const plusX = (k: number, x = 'x'): string => (k === 0 ? '' : `${k > 0 ? '+' : '-'}${Math.abs(k) === 1 ? '' : Math.abs(k)}${x}`)
+/** "3x", "-x"; "3(-x)" with x = '(-x)'. */
+const lead = (k: number, x = 'x'): string => plusX(k, x).replace(/^\+/, '')
+
+/** A value the plug-in table can show without a calculator: halves, thirds, quarters and fifths at the most. */
+function friendly(v: number | 'undef'): boolean {
+  return v !== 'undef' && [1, 2, 3, 4, 5].some((d) => Math.abs(v * d - Math.round(v * d)) < 1e-9)
+}
+
 /**
- * Item bank verified against checkParity (CG-07) with stored check values chosen per CG-08:
- *  - cbrt family: k = ±8 (cbrt(−8) = −2 makes the sign fold visible);
- *  - sqrt(25 − x²) family: k ∈ {3, 4} (legs of the 3-4-5 triangle → f(k) integer);
- *  - sqrt(x + b): k with k + b a perfect square and −k + b < 0 (shows the domain failure);
- *  - rationals: k ∈ {1, 2, 3} with nonzero denominators at ±k and |f(k)| with denominator ≤ 5;
- *  - 1/(x+2): k = 2 so that f(−2) is undefined — the domain question answered by the plug-in.
+ * Check values out of `ks` whose f(k) is a friendly number and not 0 (0 = −0 says nothing about even or odd). f(−k) exists
+ * too, unless `lopsided`: then it must NOT exist, so that plugging in answers the domain question.
  */
-export const BANK: readonly BankItem[] = [
-  // abs
-  { family: 'abs', f: 'abs(x)', fNegX: 'abs(-x)', fNegXSimpl: 'abs(x)', negF: '-abs(x)', ks: [2, 3] },
-  { family: 'abs', f: 'x*abs(x)', fNegX: '(-x)*abs(-x)', fNegXSimpl: '-x*abs(x)', negF: '-x*abs(x)', ks: [2, 3] },
-  { family: 'abs', f: 'abs(x)+x', fNegX: 'abs(-x)+(-x)', fNegXSimpl: 'abs(x)-x', negF: '-abs(x)-x', ks: [2, 3] },
-  // roots
-  { family: 'root', f: 'cbrt(x)', fNegX: 'cbrt(-x)', fNegXSimpl: '-cbrt(x)', negF: '-cbrt(x)', ks: [8, -8] },
-  { family: 'root', f: 'x*cbrt(x)', fNegX: '(-x)*cbrt(-x)', fNegXSimpl: 'x*cbrt(x)', negF: '-x*cbrt(x)', ks: [8, -8] },
-  { family: 'root', f: 'cbrt(x)+1', fNegX: 'cbrt(-x)+1', fNegXSimpl: '-cbrt(x)+1', negF: '-cbrt(x)-1', ks: [8, -8] },
-  { family: 'root', f: 'sqrt(25-x^2)', fNegX: 'sqrt(25-(-x)^2)', fNegXSimpl: 'sqrt(25-x^2)', negF: '-sqrt(25-x^2)', ks: [3, 4] },
-  { family: 'root', f: 'x*sqrt(25-x^2)', fNegX: '(-x)*sqrt(25-(-x)^2)', fNegXSimpl: '-x*sqrt(25-x^2)', negF: '-x*sqrt(25-x^2)', ks: [3, 4] },
-  { family: 'root', f: 'sqrt(x+3)', fNegX: 'sqrt(-x+3)', fNegXSimpl: 'sqrt(3-x)', negF: '-sqrt(x+3)', ks: [6] },
-  { family: 'root', f: 'sqrt(x+1)', fNegX: 'sqrt(-x+1)', fNegXSimpl: 'sqrt(1-x)', negF: '-sqrt(x+1)', ks: [3] },
-  // rationals
-  { family: 'rational', f: '1/x', fNegX: '1/(-x)', fNegXSimpl: '-1/x', negF: '-1/x', ks: [1, 2, 3] },
-  { family: 'rational', f: '1/(x^2-4)', fNegX: '1/((-x)^2-4)', fNegXSimpl: '1/(x^2-4)', negF: '-1/(x^2-4)', ks: [1, 3] },
-  { family: 'rational', f: 'x/(x^2-1)', fNegX: '(-x)/((-x)^2-1)', fNegXSimpl: '-x/(x^2-1)', negF: '-x/(x^2-1)', ks: [2] },
-  { family: 'rational', f: '(x^2+1)/(x^2-3)', fNegX: '((-x)^2+1)/((-x)^2-3)', fNegXSimpl: '(x^2+1)/(x^2-3)', negF: '-(x^2+1)/(x^2-3)', ks: [1, 2, 3] },
-  { family: 'rational', f: '(x^2+1)/x', fNegX: '((-x)^2+1)/(-x)', fNegXSimpl: '-(x^2+1)/x', negF: '-(x^2+1)/x', ks: [1, 2, 3] },
-  { family: 'rational', f: '1/(x+2)', fNegX: '1/(-x+2)', fNegXSimpl: '1/(2-x)', negF: '-1/(x+2)', ks: [2] },
+function checkValues(f: string, ks: readonly number[], lopsided = false): number[] {
+  return ks.filter((k) => {
+    const [here, there] = [evalExpr(f, { x: k }), evalExpr(f, { x: -k })]
+    return friendly(here) && here !== 0 && (there === 'undef') === lopsided
+  })
+}
+
+/**
+ * The hint for simplifying f(−x) when f is |ax + c|: there is no power in it, and "the bars drop the minus" would turn
+ * |−2x + 3| into |2x + 3|. Null for every other f.
+ */
+export function insideBarsNudge(f: string): string | null {
+  const m = /^abs\((\d*)\*?x[+-]\d+\)$/.exec(f.replace(/\s/g, ''))
+  if (!m) return null
+  const first = m[1] === '' || m[1] === '1' ? 'Take the parentheses off (−x) inside the bars.' : `Multiply ${m[1]} by (−x) inside the bars.`
+  return `${first} The bars drop a minus only when it stands in front of everything inside them.`
+}
+
+type Draw = (rng: Rng) => BankItem
+
+const small = [1, 2, 3] as const
+/** c for which some whole number k makes c − k² a square, so that √(c − x²) has a check value. */
+const CIRCLES = [2, 5, 8, 10, 13, 17, 18, 20, 25] as const
+
+const DRAWS: readonly Draw[] = [
+  // --- even
+  (rng) => {
+    const c = rng.int(-6, 6)
+    const f = `abs(x)${plus(c)}`
+    return { family: 'abs', f, fNegX: `abs(-x)${plus(c)}`, fNegXSimpl: f, negF: `-abs(x)${plus(-c)}`, ks: checkValues(f, [2, 3, 4, 5]) }
+  },
+  (rng) => {
+    const c = rng.pick([0, 0, -3, -2, -1, 1, 2, 3])
+    const f = `x*cbrt(x)${plus(c)}`
+    return { family: 'root', f, fNegX: `(-x)*cbrt(-x)${plus(c)}`, fNegXSimpl: f, negF: `-x*cbrt(x)${plus(-c)}`, ks: [8] }
+  },
+  (rng) => {
+    const f = `sqrt(${rng.pick(CIRCLES)}-x^2)`
+    return { family: 'root', f, fNegX: f.replace('x', '(-x)'), fNegXSimpl: f, negF: `-${f}`, ks: checkValues(f, [1, 2, 3, 4]) }
+  },
+  (rng) => {
+    const [n, c] = [rng.int(1, 5), rng.int(1, 9)]
+    const f = `${n}/(x^2-${c})`
+    return { family: 'rational', f, fNegX: `${n}/((-x)^2-${c})`, fNegXSimpl: f, negF: `-${f}`, ks: checkValues(f, small) }
+  },
+  (rng) => {
+    const [a, b] = [rng.int(1, 5), rng.int(1, 9)]
+    const f = `(x^2+${a})/(x^2-${b})`
+    return { family: 'rational', f, fNegX: `((-x)^2+${a})/((-x)^2-${b})`, fNegXSimpl: f, negF: `-${f}`, ks: checkValues(f, small) }
+  },
+  // --- odd
+  (rng) => {
+    const k = rng.int(-5, 5)
+    const f = `x*abs(x)${plusX(k)}`
+    const minus = `-x*abs(x)${plusX(-k)}`
+    return { family: 'abs', f, fNegX: `(-x)*abs(-x)${plusX(k, '(-x)')}`, fNegXSimpl: minus, negF: minus, ks: checkValues(f, [1, 2, 3, 4]) }
+  },
+  (rng) => {
+    const m = rng.int(1, 5)
+    const f = `${m === 1 ? '' : m}cbrt(x)`
+    return { family: 'root', f, fNegX: f.replace('x', '-x'), fNegXSimpl: `-${f}`, negF: `-${f}`, ks: [8] }
+  },
+  (rng) => {
+    const root = `sqrt(${rng.pick(CIRCLES)}-x^2)`
+    return { family: 'root', f: `x*${root}`, fNegX: `(-x)*${root.replace('x', '(-x)')}`, fNegXSimpl: `-x*${root}`, negF: `-x*${root}`, ks: checkValues(root, [1, 2, 3, 4]) }
+  },
+  (rng) => {
+    const f = `${rng.int(1, 5)}/x`
+    return { family: 'rational', f, fNegX: f.replace('x', '(-x)'), fNegXSimpl: `-${f}`, negF: `-${f}`, ks: small }
+  },
+  (rng) => {
+    const [n, c] = [rng.int(1, 4), rng.int(1, 9)]
+    const f = `${lead(n)}/(x^2-${c})`
+    return { family: 'rational', f, fNegX: `${lead(n, '(-x)')}/((-x)^2-${c})`, fNegXSimpl: `-${f}`, negF: `-${f}`, ks: checkValues(f, small) }
+  },
+  (rng) => {
+    const [c, p] = [rng.intExcept(-6, 6, [0]), rng.pick(['', '^3'])]
+    const f = `(x^2${plus(c)})/x${p}`
+    return { family: 'rational', f, fNegX: `((-x)^2${plus(c)})/(-x)${p}`, fNegXSimpl: `-${f}`, negF: `-${f}`, ks: checkValues(f, small) }
+  },
+  // --- neither, the values differ
+  (rng) => {
+    const k = rng.intExcept(-5, 5, [0])
+    const f = `abs(x)${plusX(k)}`
+    return { family: 'abs', f, fNegX: `abs(-x)${plusX(k, '(-x)')}`, fNegXSimpl: `abs(x)${plusX(-k)}`, negF: `-abs(x)${plusX(-k)}`, ks: checkValues(f, [1, 2, 3]) }
+  },
+  (rng) => {
+    const [a, c] = [rng.int(1, 4), rng.intExcept(-6, 6, [0])]
+    const f = `abs(${lead(a)}${plus(c)})`
+    // |−2x + 3| stays; |−2x − 3| is |2x + 3|.
+    const minus = c > 0 ? `abs(${c}-${lead(a)})` : `abs(${lead(a)}${plus(-c)})`
+    return { family: 'abs', f, fNegX: `abs(${lead(a, '(-x)')}${plus(c)})`, fNegXSimpl: minus, negF: `-${f}`, ks: checkValues(f, [1, 2, 3]) }
+  },
+  (rng) => {
+    const c = rng.intExcept(-5, 5, [0])
+    return { family: 'root', f: `cbrt(x)${plus(c)}`, fNegX: `cbrt(-x)${plus(c)}`, fNegXSimpl: `-cbrt(x)${plus(c)}`, negF: `-cbrt(x)${plus(-c)}`, ks: checkValues(`cbrt(x)${plus(c)}`, [8]) }
+  },
+  // --- neither, because the domain is lopsided
+  (rng) => {
+    const b = rng.intExcept(-5, 4, [0])
+    const f = `sqrt(x${plus(b)})`
+    return { family: 'root', f, fNegX: `sqrt((-x)${plus(b)})`, fNegXSimpl: b > 0 ? `sqrt(${b}-x)` : `sqrt(-x${b})`, negF: `-${f}`, ks: checkValues(f, [1, 2, 3, 4, 5, 6, 7, 8], true) }
+  },
+  (rng) => {
+    const [n, b] = [rng.int(1, 5), rng.int(1, 5)]
+    const f = `${n}/(x+${b})`
+    return { family: 'rational', f, fNegX: `${n}/((-x)+${b})`, fNegXSimpl: `${n}/(${b}-x)`, negF: `-${f}`, ks: checkValues(f, [b], true) }
+  },
 ]
+
+/** One function from the seed. A draw with no friendly check value is drawn again. */
+export function drawSpecial(rng: Rng): BankItem {
+  for (;;) {
+    const item = rng.pick(DRAWS)(rng)
+    if (item.ks.length) return item
+  }
+}
 
 /** −f(x) lines the student can match: the raw negation first, then the simplified form. */
 export function negFLines(f: string, simplified: string): string[] {
@@ -59,11 +163,11 @@ export const evenOddBankTemplate: TemplateDef = {
   id: 'evenOdd.special',
   title: 'Roots, abs, and rationals',
   description: 'Same even/odd test on abs, cube roots, square roots, and simple rationals — including asymmetric domains.',
-  version: 2,
+  version: 3,
   knobs: [],
   generate(seed, knobs: DifficultyKnobs = {}): ProblemInstance {
     const rng = makeRng(seed)
-    const item = rng.pick(BANK)
+    const item = drawSpecial(rng)
     const k = rng.pick(item.ks)
     const checked = checkParity(item.f, [k])
     const fk = evalExpr(item.f, { x: k })
@@ -72,11 +176,11 @@ export const evenOddBankTemplate: TemplateDef = {
         ? ' Ask first: is f(−x) even defined where f(x) is?'
         : ''
     return {
-      id: `evenOdd/evenOdd.special@2/${(seed >>> 0).toString(36)}`,
+      id: `evenOdd/evenOdd.special@3/${(seed >>> 0).toString(36)}`,
       moduleId: 'evenOdd',
       templateId: 'evenOdd.special',
       skill: 'evenOdd.special',
-      genVersion: 2,
+      genVersion: 3,
       seed,
       knobs,
       kind: 'evenOdd',
@@ -97,7 +201,7 @@ export const evenOddBankTemplate: TemplateDef = {
         {
           text: `y = ${item.fNegXSimpl}`,
           tag: 'simplify',
-          nudge: 'Simplify. Even powers and |·| drop the minus; odd roots and odd powers keep it.',
+          nudge: insideBarsNudge(item.f) ?? 'Simplify. Even powers and |·| drop the minus; odd roots and odd powers keep it.',
           ruleCard: 'simplify-neg',
           stage: 'f(-x) simplified',
         },

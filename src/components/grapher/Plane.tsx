@@ -157,6 +157,9 @@ export function Plane(props: Props) {
     () => () => {
       if (frame.current !== null) caf(frame.current)
       if (anim.current !== null) caf(anim.current)
+      // Forgotten as well as cancelled: effects that run again (StrictMode) would wait for them for ever.
+      frame.current = null
+      anim.current = null
       clearTimeout(wheelCommit.current)
     },
     [],

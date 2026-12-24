@@ -20,6 +20,29 @@ const neverCacheGlobs: Plugin = {
 }
 
 /**
+ * `SEED_SHIFT=5000000 node node_modules/vitest/vitest.mjs run`: the whole suite on problems no test has ever drawn. Every
+ * random choice of a generator comes from `mulberry32` (src/content/rng.ts); its seed is moved here, in the tests only.
+ * A test that names one problem by its seed fails then, and that means nothing. A wide test ("300 seeds of ...") that
+ * fails has found a rare fault. On GitHub: `gh workflow run ci --ref <branch> -f seed_shift=5000000`.
+ */
+const SEED_SHIFT = Number(process.env.SEED_SHIFT || 0)
+const freshSeeds: Plugin = {
+  name: 'fresh-seeds',
+  enforce: 'pre',
+  apply: () => SEED_SHIFT !== 0 && process.env.VITEST !== undefined,
+  configureVitest({ experimental_defineCacheKeyGenerator }) {
+    experimental_defineCacheKeyGenerator(({ id }) => (isRng(id) ? false : undefined))
+  },
+  transform(code, id) {
+    if (!isRng(id)) return undefined
+    const start = 'let a = seed >>> 0'
+    if (!code.includes(start)) throw new Error(`SEED_SHIFT: mulberry32 no longer starts with "${start}"`)
+    return { code: code.replace(start, `let a = (seed + ${SEED_SHIFT}) >>> 0`), map: null }
+  },
+}
+const isRng = (id: string): boolean => id.replaceAll('\\', '/').endsWith('/src/content/rng.ts')
+
+/**
  * UPDATE_CATALOG=1 (src/content/catalog.test.ts) writes the generated catalog from the modules alone, so the old one is
  * read as empty: it may be out of date, or full of conflict marks after a merge.
  */
@@ -56,7 +79,7 @@ const woff2Only: Plugin = {
 const engineFileWithoutEffects = (id: string) => /\/src\/engine\/(?!math\.ts|numberMath\.ts)/.test(id.replaceAll('\\', '/'))
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), satBankPlugin(), neverCacheGlobs, freshCatalog, woff2Only],
+  plugins: [react(), tailwindcss(), satBankPlugin(), neverCacheGlobs, freshSeeds, freshCatalog, woff2Only],
   resolve: {
     // The app loads its content and some pages when they are needed; the tests have them at once. Vitest sets VITEST
     // before it reads this file. The first alias that fits is taken, so these come before '@' (`test.alias` comes after).

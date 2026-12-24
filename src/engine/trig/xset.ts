@@ -111,9 +111,9 @@ export function readXSet(raw: string): XSetRead {
       continue
     }
     const step = exactAdd(v1!, exactNeg(v0!))
-    if (!step || isZero(step)) return { ok: false, message: 'k has to change the value: write a family as a + kp, with p the distance between neighbours.' }
+    if (!step || isZero(step)) return { ok: false, message: 'k has to change the value: write a family as a + kp, with p the distance between neighbors.' }
     const linear = [exactAdd(v2!, exactNeg(v1!)), exactAdd(v3!, exactNeg(v2!)), exactAdd(v0!, exactNeg(vm!))].every((d) => d && exactEq(d, step))
-    if (!linear) return { ok: false, message: 'Write a family as a + kp: a starting value plus k times the distance between neighbours.' }
+    if (!linear) return { ok: false, message: 'Write a family as a + kp: a starting value plus k times the distance between neighbors.' }
     if (!isZero(v0!) && v0!.pi !== step.pi) return { ok: false, message: 'In a family a + kp, a and p are measured the same way: both with π, or both without.' }
     set.families.push(normalFamily(v0!, step))
   }

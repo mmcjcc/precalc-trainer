@@ -25,13 +25,13 @@ export const GF_RULES: RuleCard[] = [
   {
     id: GF_RULE_IDS.xValues,
     title: 'Intervals use x-values',
-    body: 'Increasing and decreasing are read along the x-axis: the inputs where the graph climbs or falls as you move left to right. The y-coordinate is the height of a labelled point, not an endpoint of those intervals.',
+    body: 'Increasing and decreasing are read along the x-axis: the inputs where the graph climbs or falls as you move left to right. The y-coordinate is the height of a labeled point, not an endpoint of those intervals.',
     example: 'turns at x = -2.5, 2, 7.25 → increasing (-2.5, 2) U (7.25, inf), not the heights',
   },
   {
     id: GF_RULE_IDS.open,
     title: 'Parentheses at a turning point',
-    body: 'At a labelled turn the graph is flat for an instant, so that x is not strictly increasing or strictly decreasing. Leave it out: parentheses, not brackets.',
+    body: 'At a labeled turn the graph is flat for an instant, so that x is not strictly increasing or strictly decreasing. Leave it out: parentheses, not brackets.',
     example: '[-2.5, 2] ✗ → (-2.5, 2)',
   },
   {
@@ -60,8 +60,8 @@ export const GF_RULES: RuleCard[] = [
   },
   {
     id: GF_RULE_IDS.points,
-    title: 'Only the labelled turns, (x, y)',
-    body: 'A local max or min is one of the labelled turning points. Write it (x, y): how far across, then how high. A point that is not a turn does not belong, and swapping the coordinates names a different point.',
+    title: 'Only the labeled turns, (x, y)',
+    body: 'A local max or min is one of the labeled turning points. Write it (x, y): how far across, then how high. A point that is not a turn does not belong, and swapping the coordinates names a different point.',
     example: '(3.25, 2) ✗ → (2, 3.25)     (0, 0) is not a turn',
   },
 ]

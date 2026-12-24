@@ -157,8 +157,8 @@ export function specialProblem(o: SpecialInput): Drafted {
     tri === '45'
       ? 'Both acute angles are marked 45°, and tick marks show the two legs are equal.'
       : `The angle at ${cornerWords(shape, shape.at)} is marked 30° and the angle at ${cornerWords(shape, otherCorner)} is marked 60°.`
-  const askedWords = asked.map((to, i) => (to === 'leg' ? `both legs are labelled ${letters[i]}` : `${WORDS_PLAIN[to]} is labelled ${letters[i]}`))
-  const ariaLabel = `A right triangle with its right angle marked. ${anglesWords} ${cap(GIVEN_PLAIN[given])} is labelled ${exactSay(value)}, and ${askedWords.join(' and ')}.`
+  const askedWords = asked.map((to, i) => (to === 'leg' ? `both legs are labeled ${letters[i]}` : `${WORDS_PLAIN[to]} is labeled ${letters[i]}`))
+  const ariaLabel = `A right triangle with its right angle marked. ${anglesWords} ${cap(GIVEN_PLAIN[given])} is labeled ${exactSay(value)}, and ${askedWords.join(' and ')}.`
 
   return {
     question: 'special',

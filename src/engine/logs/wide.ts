@@ -12,7 +12,7 @@
  * changes sign), plus tangential minima of |L − R| refined by golden section.
  */
 import type { Truth } from '@/shared/types'
-import { collectVars, domainSubexpressions, evalNode, type MathNode } from '../math'
+import { collectVars, domainSubexpressions, evalNode, isFn, isOp, nodeArgs, type MathNode } from '../math'
 import { mulberry32, type Scope } from '../samples'
 import type { Relation, Statement } from '../types'
 
@@ -387,7 +387,29 @@ function fixedKey(fixed: Scope): string {
   return Object.keys(fixed).length ? JSON.stringify(fixed) : ''
 }
 
+/**
+ * Sums, products, whole powers and exponentials of v have a value at every number, whatever floating point makes of
+ * 10^(5x) at x = 100. Anything that could be undefined somewhere is not of this kind and is searched for its edges.
+ */
+function definedEverywhere(node: MathNode, v: string): boolean {
+  if (!mentions(node, v)) return collectVars(node).length === 0 && evalNode(node, {}) !== 'undef'
+  if (node.type === 'SymbolNode') return true
+  if (node.type === 'ParenthesisNode') return definedEverywhere((node as unknown as { content: MathNode }).content, v)
+  if (isFn(node, 'exp') || isFn(node, 'abs')) return nodeArgs(node).every((a) => definedEverywhere(a, v))
+  const [a, b] = nodeArgs(node)
+  if (node.type !== 'OperatorNode' || !a || !definedEverywhere(a, v)) return false
+  if (!b) return isOp(node, '-') || isOp(node, '+')
+  if (!definedEverywhere(b, v)) return false
+  if (isOp(node, '+') || isOp(node, '-') || isOp(node, '*')) return true
+  if (isOp(node, '/')) return !mentions(b, v) && evalNode(b, {}) !== 0
+  if (!isOp(node, '^')) return false
+  if (mentions(b, v)) return !mentions(a, v) && Number(evalNode(a, {})) > 0
+  const power = Number(evalNode(b, {}))
+  return Number.isInteger(power) && power >= 0
+}
+
 export function domainBoundaries(nodes: readonly MathNode[], v: string, fixed: Scope = {}): number[] {
+  if (nodes.every((n) => definedEverywhere(n, v))) return []
   const key = `${v}|${fixedKey(fixed)}|${nodes.map((n) => n.toString()).join(';')}`
   return memo(BOUNDARY_MEMO, key, () => domainBoundariesUncached(nodes, v, fixed))
 }

@@ -19,10 +19,9 @@ import type {
   TrigPart,
 } from '@/content/types'
 import { problemId as makeProblemId, registerModule } from '@/content/registry'
-import { mulberry32 as makeRng, mixSeed } from '@/content/rng'
+import { makeRng as makeSeededRng, mulberry32 as makeRng, mixSeed, type Rng } from '@/content/rng'
 import type { TrigPartGrade } from '../trig/parts'
 import {
-  detectTrigStepFamily,
   gradeTiExpressExpr,
   isSimplifiedTrig,
   readTrigIdentityExpr,
@@ -34,8 +33,11 @@ import {
   type ExpressPartGrade,
   type TrigFn,
   type Quadrant,
+  type TrigSlipCandidate,
 } from '@/engine/trig'
 import type { CalcPanels, GraphSpec } from '@/shared/types'
+
+import { drawTrigItem, NoItem, type TrigItem } from './items'
 
 export type { TrigIdentitiesAnswer }
 
@@ -491,625 +493,61 @@ function generateExpress(seed: number, knobs: DifficultyKnobs): ProblemInstance 
 }
 
 // ---------------------------------------------------------------------------
-// 2. ti.simplify (STEP BY STEP)
+// 2 and 3. ti.simplify and ti.verify (STEP BY STEP)
 // ---------------------------------------------------------------------------
 
-interface StepSpecItem {
-  expr: string
-  target?: string
-  steps: { text: string; why: string }[]
-  nudge: string
+const STEP_VERSION = 2
+/** Lines in all, the start included. */
+const MAX_LINES = 6
+
+type CheckedItem = TrigItem & { slip: TrigSlipCandidate }
+
+/** An item whose every line the step checker keeps, with a wrong next line it names; null when this draw has none. */
+function checkedItem(kind: 'simplify' | 'verify', seed: number, rng: Rng): CheckedItem | null {
+  const drawn = drawTrigItem(kind, rng)
+  const { expr, target } = drawn
+  const ctx = { kind, variable: 'x' as const, start: expr, target, seed }
+  // A line that comes out as the one above it (nothing to cancel, say) is not a step.
+  const steps = drawn.steps.filter((s, i) => !sameTrigExpr(i === 0 ? expr : drawn.steps[i - 1]!.text, s.text, 'x'))
+  if (steps.length < 2 || steps.length > MAX_LINES - 1) return null
+  let prev = expr
+  for (const [i, s] of steps.entries()) {
+    const r = verifyTrigStep(prev, s.text, ctx)
+    // Finished on the last line, and not a line sooner.
+    if (!r.ok || r.done !== (i === steps.length - 1)) return null
+    prev = s.text
+  }
+  // A lone tan, cot, sec or csc is the engine's fallback for "some wrong function". It is not what its slip gives on this line.
+  const slips = trigIdentitySlips(expr, ctx).filter((s) => !/^(?:tan|cot|sec|csc) x$/.test(s.text))
+  const from = slips.length ? rng.int(0, slips.length - 1) : 0
+  const slip = [...slips.slice(from), ...slips.slice(0, from)].find((s) => {
+    const r = verifyTrigStep(expr, s.text, ctx)
+    return !r.ok && r.pattern?.id === s.mistake
+  })
+  return slip ? { ...drawn, steps, slip } : null
 }
 
-const SIMPLIFY_POOL: readonly StepSpecItem[] = [
-  {
-    expr: 'tan x cos x',
-    steps: [
-      { text: '(sin x / cos x) cos x', why: 'Use the quotient identity tan x = sin x / cos x.' },
-      { text: 'sin x', why: 'Cancel the common factor cos x.' },
-    ],
-    nudge: 'Rewrite tan x in terms of sin x and cos x using the quotient identity.',
-  },
-  {
-    expr: 'cot x sin x',
-    steps: [
-      { text: '(cos x / sin x) sin x', why: 'Use the quotient identity cot x = cos x / sin x.' },
-      { text: 'cos x', why: 'Cancel the common factor sin x.' },
-    ],
-    nudge: 'Rewrite cot x in terms of cos x and sin x using the quotient identity.',
-  },
-  {
-    expr: 'sec x cot x sin x',
-    steps: [
-      { text: '(1 / cos x)(cos x / sin x) sin x', why: 'Rewrite sec x and cot x in terms of sin x and cos x.' },
-      { text: '1', why: 'Cancel cos x and sin x in the numerator and denominator.' },
-    ],
-    nudge: 'Rewrite sec x and cot x in terms of sin x and cos x.',
-  },
-  {
-    expr: 'csc x tan x cos x',
-    steps: [
-      { text: '(1 / sin x)(sin x / cos x) cos x', why: 'Rewrite csc x and tan x in terms of sin x and cos x.' },
-      { text: '1', why: 'Cancel sin x and cos x in the numerator and denominator.' },
-    ],
-    nudge: 'Rewrite csc x and tan x in terms of sin x and cos x.',
-  },
-  {
-    expr: '(1 − cos²x) / sin x',
-    steps: [
-      { text: 'sin²x / sin x', why: 'Use the Pythagorean identity 1 − cos²x = sin²x.' },
-      { text: 'sin x', why: 'Cancel one factor of sin x.' },
-    ],
-    nudge: 'Replace 1 − cos²x using the Pythagorean identity sin²x + cos²x = 1.',
-  },
-  {
-    expr: '(1 − sin²x) / cos x',
-    steps: [
-      { text: 'cos²x / cos x', why: 'Use the Pythagorean identity 1 − sin²x = cos²x.' },
-      { text: 'cos x', why: 'Cancel one factor of cos x.' },
-    ],
-    nudge: 'Replace 1 − sin²x using the Pythagorean identity sin²x + cos²x = 1.',
-  },
-  {
-    expr: 'cot x sec x',
-    steps: [
-      { text: '(cos x / sin x)(1 / cos x)', why: 'Rewrite cot x and sec x in terms of sin x and cos x.' },
-      { text: '1 / sin x', why: 'Cancel the common factor cos x.' },
-      { text: 'csc x', why: 'Use the reciprocal identity 1 / sin x = csc x.' },
-    ],
-    nudge: 'Rewrite cot x and sec x in terms of sin x and cos x, then cancel.',
-  },
-  {
-    expr: 'tan x csc x',
-    steps: [
-      { text: '(sin x / cos x)(1 / sin x)', why: 'Rewrite tan x and csc x in terms of sin x and cos x.' },
-      { text: '1 / cos x', why: 'Cancel the common factor sin x.' },
-      { text: 'sec x', why: 'Use the reciprocal identity 1 / cos x = sec x.' },
-    ],
-    nudge: 'Rewrite tan x and csc x in terms of sin x and cos x, then cancel.',
-  },
-  {
-    expr: 'csc²x − cot²x',
-    steps: [
-      { text: '(1 + cot²x) − cot²x', why: 'Use the Pythagorean identity csc²x = 1 + cot²x.' },
-      { text: '1', why: 'Combine the cot²x terms.' },
-    ],
-    nudge: 'Use the Pythagorean identity that connects csc²x and cot²x.',
-  },
-  {
-    expr: 'sec²x − tan²x',
-    steps: [
-      { text: '(1 + tan²x) − tan²x', why: 'Use the Pythagorean identity sec²x = 1 + tan²x.' },
-      { text: '1', why: 'Combine the tan²x terms.' },
-    ],
-    nudge: 'Use the Pythagorean identity that connects sec²x and tan²x.',
-  },
-  {
-    expr: 'cos x + sin x tan x',
-    steps: [
-      { text: 'cos x + sin x (sin x / cos x)', why: 'Rewrite tan x as sin x / cos x.' },
-      { text: '(cos²x + sin²x) / cos x', why: 'Combine over the common denominator cos x.' },
-      { text: '1 / cos x', why: 'Use the Pythagorean identity cos²x + sin²x = 1.' },
-      { text: 'sec x', why: 'Use the reciprocal identity 1 / cos x = sec x.' },
-    ],
-    nudge: 'Rewrite tan x as sin x / cos x, then combine the two terms over the common denominator cos x.',
-  },
-  {
-    expr: 'sin x + cos x cot x',
-    steps: [
-      { text: 'sin x + cos x (cos x / sin x)', why: 'Rewrite cot x as cos x / sin x.' },
-      { text: '(sin²x + cos²x) / sin x', why: 'Combine over the common denominator sin x.' },
-      { text: '1 / sin x', why: 'Use the Pythagorean identity sin²x + cos²x = 1.' },
-      { text: 'csc x', why: 'Use the reciprocal identity 1 / sin x = csc x.' },
-    ],
-    nudge: 'Rewrite cot x as cos x / sin x, then combine the two terms over the common denominator sin x.',
-  },
-  {
-    expr: 'cos²x (1 + tan²x)',
-    steps: [
-      { text: 'cos²x sec²x', why: 'Use the Pythagorean identity 1 + tan²x = sec²x.' },
-      { text: 'cos²x (1 / cos²x)', why: 'Use the reciprocal identity sec²x = 1 / cos²x.' },
-      { text: '1', why: 'Multiply cos²x by its reciprocal.' },
-    ],
-    nudge: 'Replace 1 + tan²x using a Pythagorean identity first.',
-  },
-  {
-    expr: 'sin²x (1 + cot²x)',
-    steps: [
-      { text: 'sin²x csc²x', why: 'Use the Pythagorean identity 1 + cot²x = csc²x.' },
-      { text: 'sin²x (1 / sin²x)', why: 'Use the reciprocal identity csc²x = 1 / sin²x.' },
-      { text: '1', why: 'Multiply sin²x by its reciprocal.' },
-    ],
-    nudge: 'Replace 1 + cot²x using a Pythagorean identity first.',
-  },
-  {
-    expr: 'sin x sec x',
-    steps: [
-      { text: 'sin x (1 / cos x)', why: 'Use the reciprocal identity sec x = 1 / cos x.' },
-      { text: 'sin x / cos x', why: 'Multiply to form a single quotient.' },
-      { text: 'tan x', why: 'Use the quotient identity sin x / cos x = tan x.' },
-    ],
-    nudge: 'Rewrite sec x using its reciprocal identity.',
-  },
-  {
-    expr: 'cos x csc x',
-    steps: [
-      { text: 'cos x (1 / sin x)', why: 'Use the reciprocal identity csc x = 1 / sin x.' },
-      { text: 'cos x / sin x', why: 'Multiply to form a single quotient.' },
-      { text: 'cot x', why: 'Use the quotient identity cos x / sin x = cot x.' },
-    ],
-    nudge: 'Rewrite csc x using its reciprocal identity.',
-  },
-  {
-    expr: '(sec²x − 1) / tan x',
-    steps: [
-      { text: 'tan²x / tan x', why: 'Use the Pythagorean identity sec²x − 1 = tan²x.' },
-      { text: 'tan x', why: 'Cancel one factor of tan x.' },
-    ],
-    nudge: 'Replace sec²x − 1 using the Pythagorean identity 1 + tan²x = sec²x.',
-  },
-  {
-    expr: '(csc²x − 1) / cot x',
-    steps: [
-      { text: 'cot²x / cot x', why: 'Use the Pythagorean identity csc²x − 1 = cot²x.' },
-      { text: 'cot x', why: 'Cancel one factor of cot x.' },
-    ],
-    nudge: 'Replace csc²x − 1 using the Pythagorean identity 1 + cot²x = csc²x.',
-  },
-  {
-    expr: 'sec x / csc x',
-    steps: [
-      { text: '(1 / cos x) / (1 / sin x)', why: 'Rewrite sec x and csc x using reciprocal identities.' },
-      { text: 'sin x / cos x', why: 'Multiply by the reciprocal of the denominator.' },
-      { text: 'tan x', why: 'Use the quotient identity sin x / cos x = tan x.' },
-    ],
-    nudge: 'Rewrite sec x and csc x in terms of cos x and sin x.',
-  },
-  {
-    expr: 'csc x / sec x',
-    steps: [
-      { text: '(1 / sin x) / (1 / cos x)', why: 'Rewrite csc x and sec x using reciprocal identities.' },
-      { text: 'cos x / sin x', why: 'Multiply by the reciprocal of the denominator.' },
-      { text: 'cot x', why: 'Use the quotient identity cos x / sin x = cot x.' },
-    ],
-    nudge: 'Rewrite csc x and sec x in terms of sin x and cos x.',
-  },
-  {
-    expr: '(sec x − cos x) cot x',
-    steps: [
-      { text: '((1 − cos²x) / cos x)(cos x / sin x)', why: 'Rewrite in terms of sin x and cos x over a common denominator.' },
-      { text: 'sin²x / sin x', why: 'Use 1 − cos²x = sin²x and cancel cos x.' },
-      { text: 'sin x', why: 'Cancel one factor of sin x.' },
-    ],
-    nudge: 'Rewrite sec x and cot x in terms of sin x and cos x.',
-  },
-  {
-    expr: '(csc x − sin x) tan x',
-    steps: [
-      { text: '((1 − sin²x) / sin x)(sin x / cos x)', why: 'Rewrite in terms of sin x and cos x over a common denominator.' },
-      { text: 'cos²x / cos x', why: 'Use 1 − sin²x = cos²x and cancel sin x.' },
-      { text: 'cos x', why: 'Cancel one factor of cos x.' },
-    ],
-    nudge: 'Rewrite csc x and tan x in terms of sin x and cos x.',
-  },
-  {
-    expr: 'tan²x cos²x + cos²x',
-    steps: [
-      { text: 'sin²x + cos²x', why: 'Use tan²x cos²x = (sin²x / cos²x) cos²x = sin²x.' },
-      { text: '1', why: 'Use the Pythagorean identity sin²x + cos²x = 1.' },
-    ],
-    nudge: 'Simplify tan²x cos²x first, or factor out cos²x.',
-  },
-  {
-    expr: 'cot²x sin²x + sin²x',
-    steps: [
-      { text: 'cos²x + sin²x', why: 'Use cot²x sin²x = (cos²x / sin²x) sin²x = cos²x.' },
-      { text: '1', why: 'Use the Pythagorean identity cos²x + sin²x = 1.' },
-    ],
-    nudge: 'Simplify cot²x sin²x first, or factor out sin²x.',
-  },
-  {
-    expr: '(1 − cos²x) csc x',
-    steps: [
-      { text: 'sin²x (1 / sin x)', why: 'Use 1 − cos²x = sin²x and csc x = 1 / sin x.' },
-      { text: 'sin x', why: 'Cancel one factor of sin x.' },
-    ],
-    nudge: 'Replace 1 − cos²x using the Pythagorean identity and rewrite csc x as 1 / sin x.',
-  },
-  {
-    expr: '(1 − sin²x) sec x',
-    steps: [
-      { text: 'cos²x (1 / cos x)', why: 'Use 1 − sin²x = cos²x and sec x = 1 / cos x.' },
-      { text: 'cos x', why: 'Cancel one factor of cos x.' },
-    ],
-    nudge: 'Replace 1 − sin²x using the Pythagorean identity and rewrite sec x as 1 / cos x.',
-  },
-  {
-    expr: '(sec²x − 1) cot x',
-    steps: [
-      { text: 'tan²x (1 / tan x)', why: 'Use sec²x − 1 = tan²x and cot x = 1 / tan x.' },
-      { text: 'tan x', why: 'Cancel one factor of tan x.' },
-    ],
-    nudge: 'Replace sec²x − 1 using the Pythagorean identity 1 + tan²x = sec²x.',
-  },
-  {
-    expr: '(csc²x − 1) tan x',
-    steps: [
-      { text: 'cot²x (1 / cot x)', why: 'Use csc²x − 1 = cot²x and tan x = 1 / cot x.' },
-      { text: 'cot x', why: 'Cancel one factor of cot x.' },
-    ],
-    nudge: 'Replace csc²x − 1 using the Pythagorean identity 1 + cot²x = csc²x.',
-  },
-]
+function stepItem(kind: 'simplify' | 'verify', seed: number): CheckedItem {
+  const salt = kind === 'simplify' ? 0x73696d70 : 0x76657269
+  for (let n = 0; n < 200; n++) {
+    try {
+      const item = checkedItem(kind, seed, makeSeededRng(mixSeed(seed, salt + n * 97)))
+      if (item) return item
+    } catch (e) {
+      if (!(e instanceof NoItem)) throw e
+    }
+  }
+  throw new Error(`ti.${kind}: no item for seed ${seed}`)
+}
 
-// ---------------------------------------------------------------------------
-// 3. ti.verify (STEP BY STEP)
-// ---------------------------------------------------------------------------
-
-const VERIFY_POOL: readonly StepSpecItem[] = [
-  {
-    expr: 'sec x − cos x',
-    target: 'sin x tan x',
-    steps: [
-      { text: '(1 / cos x) − cos x', why: 'Rewrite sec x as 1 / cos x.' },
-      { text: '(1 − cos²x) / cos x', why: 'Combine over the common denominator cos x.' },
-      { text: 'sin²x / cos x', why: 'Use the Pythagorean identity 1 − cos²x = sin²x.' },
-      { text: 'sin x tan x', why: 'Factor sin²x / cos x as sin x (sin x / cos x) = sin x tan x.' },
-    ],
-    nudge: 'Rewrite sec x as 1 / cos x and combine the two terms over the common denominator cos x.',
-  },
-  {
-    expr: 'csc x − sin x',
-    target: 'cos x cot x',
-    steps: [
-      { text: '(1 / sin x) − sin x', why: 'Rewrite csc x as 1 / sin x.' },
-      { text: '(1 − sin²x) / sin x', why: 'Combine over the common denominator sin x.' },
-      { text: 'cos²x / sin x', why: 'Use the Pythagorean identity 1 − sin²x = cos²x.' },
-      { text: 'cos x cot x', why: 'Factor cos²x / sin x as cos x (cos x / sin x) = cos x cot x.' },
-    ],
-    nudge: 'Rewrite csc x as 1 / sin x and combine the two terms over the common denominator sin x.',
-  },
-  {
-    expr: 'tan x + cot x',
-    target: 'sec x csc x',
-    steps: [
-      { text: '(sin x / cos x) + (cos x / sin x)', why: 'Rewrite tan x and cot x using quotient identities.' },
-      { text: '(sin²x + cos²x) / (sin x cos x)', why: 'Combine the fractions over the common denominator sin x cos x.' },
-      { text: '1 / (sin x cos x)', why: 'Use the Pythagorean identity sin²x + cos²x = 1.' },
-      { text: 'sec x csc x', why: 'Use the reciprocal identities 1 / cos x = sec x and 1 / sin x = csc x.' },
-    ],
-    nudge: 'Rewrite tan x and cot x in terms of sin x and cos x, then find a common denominator.',
-  },
-  {
-    expr: '(1 + sin x)(1 − sin x)',
-    target: 'cos²x',
-    steps: [
-      { text: '1 − sin²x', why: 'Multiply the sum and difference to get a difference of squares.' },
-      { text: 'cos²x', why: 'Use the Pythagorean identity 1 − sin²x = cos²x.' },
-    ],
-    nudge: 'Multiply out (1 + sin x)(1 − sin x) first.',
-  },
-  {
-    expr: '(1 + cos x)(1 − cos x)',
-    target: 'sin²x',
-    steps: [
-      { text: '1 − cos²x', why: 'Multiply the sum and difference to get a difference of squares.' },
-      { text: 'sin²x', why: 'Use the Pythagorean identity 1 − cos²x = sin²x.' },
-    ],
-    nudge: 'Multiply out (1 + cos x)(1 − cos x) first.',
-  },
-  {
-    expr: '(sec²x − 1) / sec²x',
-    target: 'sin²x',
-    steps: [
-      { text: 'tan²x / sec²x', why: 'Use the Pythagorean identity sec²x − 1 = tan²x.' },
-      { text: '(sin²x / cos²x) / (1 / cos²x)', why: 'Rewrite tan²x and sec²x in terms of sin x and cos x.' },
-      { text: 'sin²x', why: 'Cancel the common denominator cos²x.' },
-    ],
-    nudge: 'Replace sec²x − 1 using the Pythagorean identity 1 + tan²x = sec²x.',
-  },
-  {
-    expr: '(csc²x − 1) / csc²x',
-    target: 'cos²x',
-    steps: [
-      { text: 'cot²x / csc²x', why: 'Use the Pythagorean identity csc²x − 1 = cot²x.' },
-      { text: '(cos²x / sin²x) / (1 / sin²x)', why: 'Rewrite cot²x and csc²x in terms of cos x and sin x.' },
-      { text: 'cos²x', why: 'Cancel the common denominator sin²x.' },
-    ],
-    nudge: 'Replace csc²x − 1 using the Pythagorean identity 1 + cot²x = csc²x.',
-  },
-  {
-    expr: '(sec x + 1)(sec x − 1)',
-    target: 'tan²x',
-    steps: [
-      { text: 'sec²x − 1', why: 'Multiply the sum and difference to get sec²x − 1.' },
-      { text: 'tan²x', why: 'Use the Pythagorean identity sec²x − 1 = tan²x.' },
-    ],
-    nudge: 'Multiply out (sec x + 1)(sec x − 1) first.',
-  },
-  {
-    expr: '(csc x + 1)(csc x − 1)',
-    target: 'cot²x',
-    steps: [
-      { text: 'csc²x − 1', why: 'Multiply the sum and difference to get csc²x − 1.' },
-      { text: 'cot²x', why: 'Use the Pythagorean identity csc²x − 1 = cot²x.' },
-    ],
-    nudge: 'Multiply out (csc x + 1)(csc x − 1) first.',
-  },
-  {
-    expr: 'sin x (csc x − sin x)',
-    target: 'cos²x',
-    steps: [
-      { text: 'sin x (1 / sin x) − sin²x', why: 'Distribute sin x and rewrite csc x as 1 / sin x.' },
-      { text: '1 − sin²x', why: 'Simplify sin x (1 / sin x) to 1.' },
-      { text: 'cos²x', why: 'Use the Pythagorean identity 1 − sin²x = cos²x.' },
-    ],
-    nudge: 'Rewrite csc x as 1 / sin x and distribute sin x.',
-  },
-  {
-    expr: 'cos x (sec x − cos x)',
-    target: 'sin²x',
-    steps: [
-      { text: 'cos x (1 / cos x) − cos²x', why: 'Distribute cos x and rewrite sec x as 1 / cos x.' },
-      { text: '1 − cos²x', why: 'Simplify cos x (1 / cos x) to 1.' },
-      { text: 'sin²x', why: 'Use the Pythagorean identity 1 − cos²x = sin²x.' },
-    ],
-    nudge: 'Rewrite sec x as 1 / cos x and distribute cos x.',
-  },
-  {
-    expr: 'sin²x + tan²x sin²x',
-    target: 'tan²x',
-    steps: [
-      { text: 'sin²x (1 + tan²x)', why: 'Factor out the common factor sin²x.' },
-      { text: 'sin²x sec²x', why: 'Use the Pythagorean identity 1 + tan²x = sec²x.' },
-      { text: 'sin²x / cos²x', why: 'Rewrite sec²x as 1 / cos²x.' },
-      { text: 'tan²x', why: 'Use the quotient identity sin²x / cos²x = tan²x.' },
-    ],
-    nudge: 'Factor out sin²x from both terms on the left side.',
-  },
-  {
-    expr: 'cos²x + cot²x cos²x',
-    target: 'cot²x',
-    steps: [
-      { text: 'cos²x (1 + cot²x)', why: 'Factor out the common factor cos²x.' },
-      { text: 'cos²x csc²x', why: 'Use the Pythagorean identity 1 + cot²x = csc²x.' },
-      { text: 'cos²x / sin²x', why: 'Rewrite csc²x as 1 / sin²x.' },
-      { text: 'cot²x', why: 'Use the quotient identity cos²x / sin²x = cot²x.' },
-    ],
-    nudge: 'Factor out cos²x from both terms on the left side.',
-  },
-  {
-    expr: '(1 + tan²x) / csc²x',
-    target: 'tan²x',
-    steps: [
-      { text: 'sec²x / csc²x', why: 'Use the Pythagorean identity 1 + tan²x = sec²x.' },
-      { text: '(1 / cos²x) / (1 / sin²x)', why: 'Rewrite sec²x and csc²x using reciprocal identities.' },
-      { text: 'sin²x / cos²x', why: 'Multiply by the reciprocal of the denominator.' },
-      { text: 'tan²x', why: 'Use the quotient identity sin²x / cos²x = tan²x.' },
-    ],
-    nudge: 'Replace 1 + tan²x with sec²x, then rewrite in terms of sin x and cos x.',
-  },
-  {
-    expr: '(1 + cot²x) / sec²x',
-    target: 'cot²x',
-    steps: [
-      { text: 'csc²x / sec²x', why: 'Use the Pythagorean identity 1 + cot²x = csc²x.' },
-      { text: '(1 / sin²x) / (1 / cos²x)', why: 'Rewrite csc²x and sec²x using reciprocal identities.' },
-      { text: 'cos²x / sin²x', why: 'Multiply by the reciprocal of the denominator.' },
-      { text: 'cot²x', why: 'Use the quotient identity cos²x / sin²x = cot²x.' },
-    ],
-    nudge: 'Replace 1 + cot²x with csc²x, then rewrite in terms of sin x and cos x.',
-  },
-  {
-    expr: 'sec²x + csc²x',
-    target: 'sec²x csc²x',
-    steps: [
-      { text: '(1 / cos²x) + (1 / sin²x)', why: 'Rewrite sec²x and csc²x using reciprocal identities.' },
-      { text: '(sin²x + cos²x) / (sin²x cos²x)', why: 'Combine over the common denominator sin²x cos²x.' },
-      { text: '1 / (sin²x cos²x)', why: 'Use the Pythagorean identity sin²x + cos²x = 1.' },
-      { text: 'sec²x csc²x', why: 'Use the reciprocal identities 1 / cos²x = sec²x and 1 / sin²x = csc²x.' },
-    ],
-    nudge: 'Rewrite sec²x and csc²x in terms of cos²x and sin²x, then combine the fractions.',
-  },
-  {
-    expr: '(1 − cos²x) / tan x',
-    target: 'sin x cos x',
-    steps: [
-      { text: 'sin²x / tan x', why: 'Use the Pythagorean identity 1 − cos²x = sin²x.' },
-      { text: 'sin²x / (sin x / cos x)', why: 'Rewrite tan x as sin x / cos x.' },
-      { text: 'sin x cos x', why: 'Multiply by cos x / sin x and cancel one factor of sin x.' },
-    ],
-    nudge: 'Replace 1 − cos²x with sin²x and rewrite tan x as sin x / cos x.',
-  },
-  {
-    expr: '(1 − sin²x) / cot x',
-    target: 'sin x cos x',
-    steps: [
-      { text: 'cos²x / cot x', why: 'Use the Pythagorean identity 1 − sin²x = cos²x.' },
-      { text: 'cos²x / (cos x / sin x)', why: 'Rewrite cot x as cos x / sin x.' },
-      { text: 'sin x cos x', why: 'Multiply by sin x / cos x and cancel one factor of cos x.' },
-    ],
-    nudge: 'Replace 1 − sin²x with cos²x and rewrite cot x as cos x / sin x.',
-  },
-  {
-    expr: 'sec x − sec x sin²x',
-    target: 'cos x',
-    steps: [
-      { text: 'sec x (1 − sin²x)', why: 'Factor out the common factor sec x.' },
-      { text: 'sec x cos²x', why: 'Use the Pythagorean identity 1 − sin²x = cos²x.' },
-      { text: '(1 / cos x) cos²x', why: 'Rewrite sec x as 1 / cos x.' },
-      { text: 'cos x', why: 'Cancel one factor of cos x.' },
-    ],
-    nudge: 'Factor sec x out of both terms on the left side.',
-  },
-  {
-    expr: 'csc x − csc x cos²x',
-    target: 'sin x',
-    steps: [
-      { text: 'csc x (1 − cos²x)', why: 'Factor out the common factor csc x.' },
-      { text: 'csc x sin²x', why: 'Use the Pythagorean identity 1 − cos²x = sin²x.' },
-      { text: '(1 / sin x) sin²x', why: 'Rewrite csc x as 1 / sin x.' },
-      { text: 'sin x', why: 'Cancel one factor of sin x.' },
-    ],
-    nudge: 'Factor csc x out of both terms on the left side.',
-  },
-  {
-    expr: '(cos x / sin x) + (sin x / cos x)',
-    target: 'sec x csc x',
-    steps: [
-      { text: '(cos²x + sin²x) / (sin x cos x)', why: 'Combine the two fractions over the common denominator sin x cos x.' },
-      { text: '1 / (sin x cos x)', why: 'Use the Pythagorean identity cos²x + sin²x = 1.' },
-      { text: 'sec x csc x', why: 'Use the reciprocal identities 1 / cos x = sec x and 1 / sin x = csc x.' },
-    ],
-    nudge: 'Combine the two fractions over the common denominator sin x cos x.',
-  },
-  {
-    expr: 'sin x tan x + cos x',
-    target: 'sec x',
-    steps: [
-      { text: 'sin x (sin x / cos x) + cos x', why: 'Rewrite tan x as sin x / cos x.' },
-      { text: '(sin²x + cos²x) / cos x', why: 'Combine over the common denominator cos x.' },
-      { text: '1 / cos x', why: 'Use the Pythagorean identity sin²x + cos²x = 1.' },
-      { text: 'sec x', why: 'Use the reciprocal identity 1 / cos x = sec x.' },
-    ],
-    nudge: 'Rewrite tan x as sin x / cos x and combine over the common denominator cos x.',
-  },
-  {
-    expr: 'cos x cot x + sin x',
-    target: 'csc x',
-    steps: [
-      { text: 'cos x (cos x / sin x) + sin x', why: 'Rewrite cot x as cos x / sin x.' },
-      { text: '(cos²x + sin²x) / sin x', why: 'Combine over the common denominator sin x.' },
-      { text: '1 / sin x', why: 'Use the Pythagorean identity cos²x + sin²x = 1.' },
-      { text: 'csc x', why: 'Use the reciprocal identity 1 / sin x = csc x.' },
-    ],
-    nudge: 'Rewrite cot x as cos x / sin x and combine over the common denominator sin x.',
-  },
-  {
-    expr: 'tan x (cot x + tan x)',
-    target: 'sec²x',
-    steps: [
-      { text: 'tan x (1 / tan x) + tan²x', why: 'Distribute tan x and rewrite cot x as 1 / tan x.' },
-      { text: '1 + tan²x', why: 'Simplify tan x (1 / tan x) to 1.' },
-      { text: 'sec²x', why: 'Use the Pythagorean identity 1 + tan²x = sec²x.' },
-    ],
-    nudge: 'Distribute tan x across the parentheses.',
-  },
-  {
-    expr: 'cot x (tan x + cot x)',
-    target: 'csc²x',
-    steps: [
-      { text: 'cot x (1 / cot x) + cot²x', why: 'Distribute cot x and rewrite tan x as 1 / cot x.' },
-      { text: '1 + cot²x', why: 'Simplify cot x (1 / cot x) to 1.' },
-      { text: 'csc²x', why: 'Use the Pythagorean identity 1 + cot²x = csc²x.' },
-    ],
-    nudge: 'Distribute cot x across the parentheses.',
-  },
-  {
-    expr: 'tan²x − sin²x',
-    target: 'tan²x sin²x',
-    steps: [
-      { text: '(sin²x / cos²x) − sin²x', why: 'Rewrite tan²x as sin²x / cos²x.' },
-      { text: 'sin²x (sec²x − 1)', why: 'Factor out sin²x and use 1 / cos²x = sec²x.' },
-      { text: 'tan²x sin²x', why: 'Use the Pythagorean identity sec²x − 1 = tan²x.' },
-    ],
-    nudge: 'Rewrite tan²x in terms of sin²x and cos²x, then factor out sin²x.',
-  },
-  {
-    expr: 'cot²x − cos²x',
-    target: 'cot²x cos²x',
-    steps: [
-      { text: '(cos²x / sin²x) − cos²x', why: 'Rewrite cot²x as cos²x / sin²x.' },
-      { text: 'cos²x (csc²x − 1)', why: 'Factor out cos²x and use 1 / sin²x = csc²x.' },
-      { text: 'cot²x cos²x', why: 'Use the Pythagorean identity csc²x − 1 = cot²x.' },
-    ],
-    nudge: 'Rewrite cot²x in terms of cos²x and sin²x, then factor out cos²x.',
-  },
-  {
-    expr: '(1 − cos²x)(1 + cot²x)',
-    target: 'sin²x csc²x',
-    steps: [
-      { text: 'sin²x (1 + cot²x)', why: 'Use the Pythagorean identity 1 − cos²x = sin²x.' },
-      { text: 'sin²x csc²x', why: 'Use the Pythagorean identity 1 + cot²x = csc²x.' },
-    ],
-    nudge: 'Replace each parenthesized factor with its Pythagorean partner.',
-  },
-]
-
-function buildStepProblem(
-  kind: 'simplify' | 'verify',
-  templateId: 'ti.simplify' | 'ti.verify',
-  pool: readonly StepSpecItem[],
-  seed: number,
-  knobs: DifficultyKnobs,
-): ProblemInstance {
-  const rng = makeRng(mixSeed(seed, kind === 'simplify' ? 0x73696d70 : 0x76657269))
-  const item = pool[Math.floor(rng() * pool.length)]!
-  const answerText = item.target ?? item.steps.at(-1)!.text
+function buildStepProblem(kind: 'simplify' | 'verify', templateId: 'ti.simplify' | 'ti.verify', seed: number, knobs: DifficultyKnobs): ProblemInstance {
+  const item = stepItem(kind, seed)
+  const answerText = item.target
   const answerLatex = trigIdentityToLatex(answerText, 'x')
-
   const ruleCardId = kind === 'verify' ? 'ti-verify' : 'ti-simplify'
-  const canonical: CanonicalStep[] = item.steps.map((s, idx) => {
-    const prev = idx === 0 ? item.expr : item.steps[idx - 1]!.text
-    const fam = detectTrigStepFamily(prev, s.text, 'x')
-    const stepNudge =
-      idx === 0
-        ? item.nudge
-        : fam === 'pythagorean'
-          ? 'Apply a Pythagorean identity to replace the squared trig expression.'
-          : fam === 'reciprocal'
-            ? 'Use a reciprocal identity to rewrite between sin/csc, cos/sec, or tan/cot.'
-            : fam === 'quotient'
-              ? 'Use a quotient identity to rewrite between the tangent or cotangent and the sine and cosine.'
-              : 'Simplify the algebraic fraction or factor and cancel common factors.'
-    return {
-      text: s.text,
-      tag: 'simplify',
-      nudge: stepNudge,
-      ruleCard: ruleCardId,
-      stage: `line-${idx + 1}`,
-    }
-  })
-
-  // Self-verify canonical walk at generation
-  const ctx = {
-    kind,
-    variable: 'x' as const,
-    start: item.expr,
-    target: answerText,
-    seed,
-  }
-  const allLines = [item.expr, ...canonical.map((c) => c.text)]
-  if (allLines.length > 6) {
-    throw new Error(`${templateId} walk exceeds 6 lines: ${allLines.length}`)
-  }
-  for (let i = 0; i < canonical.length; i++) {
-    const prev = i === 0 ? item.expr : canonical[i - 1]!.text
-    const next = canonical[i]!.text
-    if (sameTrigExpr(prev, next, 'x')) {
-      throw new Error(`${templateId} has consecutive identical lines: ${prev} -> ${next}`)
-    }
-    const stepRes = verifyTrigStep(prev, next, ctx)
-    if (!stepRes.ok) {
-      throw new Error(`${templateId} canonical step failed verifyTrigStep: ${prev} -> ${next} (${stepRes.message})`)
-    }
-    if (i === canonical.length - 1 && !stepRes.done) {
-      throw new Error(`${templateId} final line did not trigger done: ${next}`)
-    }
-  }
-
-  // Pick a promised slip from trigIdentitySlips on the starting expression
-  const slips = trigIdentitySlips(item.expr, ctx)
-  if (slips.length === 0) {
-    throw new Error(`${templateId} generated no slips for ${item.expr}`)
-  }
-  const chosenSlip = slips[Math.floor(rng() * slips.length)]!
-  const trapCheck = verifyTrigStep(item.expr, chosenSlip.text, ctx)
-  if (trapCheck.ok || trapCheck.pattern?.id !== chosenSlip.mistake) {
-    throw new Error(
-      `${templateId} promised slip failed for ${item.expr}: ${chosenSlip.text} expected ${chosenSlip.mistake}, got ${trapCheck.pattern?.id}`,
-    )
-  }
+  const canonical: CanonicalStep[] = item.steps.map((s, idx) => ({ text: s.text, tag: 'simplify', nudge: s.nudge, ruleCard: ruleCardId, stage: `line-${idx + 1}` }))
+  const nudge = item.steps[0]!.nudge
+  const chosenSlip = item.slip
 
   const statementText = kind === 'verify' ? `${item.expr} = ${answerText}` : item.expr
   const prompt =
@@ -1137,7 +575,7 @@ function buildStepProblem(
     figure: NO_FIGURE,
     stages: [],
     expectedDisplay: answerText,
-    nudge: item.nudge,
+    nudge,
     ruleCard: kind === 'verify' ? 'ti-verify' : 'ti-simplify',
     ruleCards: [kind === 'verify' ? 'ti-verify' : 'ti-simplify', 'ti-fundamental'],
     reveal,
@@ -1146,11 +584,11 @@ function buildStepProblem(
   }
 
   return {
-    id: makeProblemId('trigIdentities', templateId, GEN_VERSION, seed),
+    id: makeProblemId('trigIdentities', templateId, STEP_VERSION, seed),
     moduleId: 'trigIdentities',
     templateId,
     skill: templateId,
-    genVersion: GEN_VERSION,
+    genVersion: STEP_VERSION,
     seed,
     knobs,
     kind: 'trigIdentities',
@@ -1243,17 +681,17 @@ export const TEMPLATES: TemplateDef[] = [
     id: 'ti.simplify',
     title: 'Simplify a trig expression',
     description: 'Use reciprocal, quotient, and Pythagorean identities to simplify an expression in x to a single trig function or a constant.',
-    version: GEN_VERSION,
+    version: STEP_VERSION,
     knobs: [],
-    generate: (seed, knobs) => buildStepProblem('simplify', 'ti.simplify', SIMPLIFY_POOL, seed, knobs),
+    generate: (seed, knobs) => buildStepProblem('simplify', 'ti.simplify', seed, knobs),
   },
   {
     id: 'ti.verify',
     title: 'Verify a trig identity',
     description: 'Transform the left side of an identity into the right side one line at a time using fundamental trig identities.',
-    version: GEN_VERSION,
+    version: STEP_VERSION,
     knobs: [],
-    generate: (seed, knobs) => buildStepProblem('verify', 'ti.verify', VERIFY_POOL, seed, knobs),
+    generate: (seed, knobs) => buildStepProblem('verify', 'ti.verify', seed, knobs),
   },
 ]
 

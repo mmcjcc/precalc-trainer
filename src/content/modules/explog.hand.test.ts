@@ -3,6 +3,7 @@
  * These are not generated seeds: each line is a problem a precalculus book prints.
  */
 import { describe, expect, it } from 'vitest'
+import { generateProblem } from '@/content'
 import {
   analyzeLogEquation,
   checkLogRewrite,
@@ -86,6 +87,36 @@ describe('log base 2 of 7, exact and rounded', () => {
     }
   })
 })
+
+describe('lp.condense from the seed', () => {
+  const problems = Array.from({ length: 100 }, (_, i) => generateProblem('logProperties', 'lp.condense', i + 1))
+  const exprs = problems.map((p) => p.statementText)
+
+  it('a hundred seeds give at least ninety expressions, with the letters in every order and roots among the numbers', () => {
+    expect(new Set(exprs).size).toBeGreaterThanOrEqual(90)
+    const orders = new Set(exprs.map((e) => [...e.matchAll(/\(([xyn])\)/g)].map((m) => m[1]).join('')).filter((o) => o.length === 3))
+    expect(orders.size).toBe(6)
+    expect(exprs.some((e) => e.includes('(1/2)'))).toBe(true)
+    expect(exprs.some((e) => e.includes('(1/3)'))).toBe(true)
+    // Every term keeps its own number: 5ln(x) - 4ln(n), not the same number twice.
+    expect(new Set(exprs.flatMap((e) => [...e.matchAll(/(^|[-+] )([2-5])(?:log|ln)/g)].map((m) => m[2])))).toEqual(new Set(['2', '3', '4', '5']))
+  })
+
+  it('by hand: the powers go up, what is subtracted goes below, and a number that stands alone becomes a log', () => {
+    const answer = (expr: string) => {
+      const p = problems.find((q) => q.statementText === expr)
+      return p && p.answer.type === 'logProperties' ? p.answer.answerText : `${expr} is not among them`
+    }
+    expect(HAND.map(([expr]) => [expr, answer(expr)])).toEqual(HAND)
+  })
+})
+
+/** Worked out on paper from the statement alone. */
+const HAND: [string, string][] = [
+  ['(1/3)ln(y) - 4ln(n) - 4ln(x)', 'ln(cbrt(y)/(n^4x^4))'],
+  ['2log(x) - 2log(y) + 4log(n)', 'log(x^2n^4/y^2)'],
+  ['ln(x) - (1/3)ln(n)', 'ln(x/cbrt(n))'],
+]
 
 describe('expand and condense', () => {
   it('log(x^2 * y^3) expands to 2log(x) + 3log(y)', () => {

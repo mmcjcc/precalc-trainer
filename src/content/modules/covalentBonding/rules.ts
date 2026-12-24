@@ -103,7 +103,7 @@ export const CB_RULES: readonly RuleCard[] = [
   {
     id: 'cb.polar',
     title: 'Polar molecule: polar bonds plus a lopsided shape',
-    body: 'A molecule is polar only when both things hold: at least one bond pulls unevenly, AND the shape fails to cancel the pulls. Equal bonds pointing straight out opposite ends, or spread evenly around the center, cancel exactly — that molecule is nonpolar however hard each bond tugs. Lone pairs that bend the molecule stop the cancelling.',
+    body: 'A molecule is polar only when both things hold: at least one bond pulls unevenly, AND the shape fails to cancel the pulls. Equal bonds pointing straight out opposite ends, or spread evenly around the center, cancel exactly — that molecule is nonpolar however hard each bond tugs. Lone pairs that bend the molecule stop the canceling.',
     example: 'HBr called nonpolar for being small ✗ → one lopsided bond and nothing to cancel it: the molecule is polar',
   },
   {

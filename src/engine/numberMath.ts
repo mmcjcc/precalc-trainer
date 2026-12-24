@@ -103,52 +103,35 @@ export const math = create(
   { predictable: true },
 )
 
-const LARGEST_DEN = 10_000_000
-/** Nothing below it has a fraction next to it, and the walk to find that out is long. */
-const SMALLEST = 1 / LARGEST_DEN
-
-/** The fraction next to 0 < y < ∞ with a denominator up to ten million, as fraction.js finds it (a walk down the Farey tree). */
-function nearestFraction(y: number): { n: bigint; d: bigint } {
-  if (Number.isInteger(y)) return { n: BigInt(y), d: 1n }
-  const z = y >= 1 ? 10 ** Math.floor(1 + Math.log10(y)) : 1
-  const t = y / z
-  let [a, b, c, d] = [0, 1, 1, 1]
-  let best: [number, number] = [0, 1]
-  while (b <= LARGEST_DEN && d <= LARGEST_DEN) {
-    const m = (a + c) / (b + d)
-    if (t === m) {
-      best = b + d <= LARGEST_DEN ? [a + c, b + d] : d > b ? [c, d] : [a, b]
-      break
-    }
-    if (t > m) {
-      a += c
-      b += d
-    } else {
-      c += a
-      d += b
-    }
-    best = b > LARGEST_DEN ? [c, d] : [a, b]
+/** The top of `v` (> 0) as a fraction in lowest terms with an odd bottom, or null: 1/3 gives 1, 0.4 gives 2, 0.3 null. */
+function topOverOdd(v: number): number | null {
+  let [p0, q0, p, q] = [1, 0, Math.floor(v), 1]
+  let rest = v - p
+  // Each step at least doubles q every second time, so this ends after a few dozen at the most.
+  while (Math.abs(v - p / q) >= 1e-14 * v) {
+    const next = 1 / rest
+    const whole = Math.floor(next)
+    rest = next - whole
+    ;[p0, q0, p, q] = [p, q, whole * p + p0, whole * q + q0]
+    if (!(q <= 1e5)) return null
   }
-  let [n, den] = [BigInt(best[0]) * BigInt(z), BigInt(best[1])]
-  let [p, q] = [n, den]
-  while (q) [p, q] = [q, p % q]
-  if (p > 1n) {
-    n /= p
-    den /= p
-  }
-  return { n, d: den }
+  return q % 2 === 1 ? p : null
 }
 
-/** x^y as the whole library has it with `predictable`: real for a negative x when y is a fraction with an odd denominator. */
-function pow(x: number, y: number): number {
-  if (x < 0 && Number.isFinite(y) && !Number.isInteger(y) && Math.abs(y) >= SMALLEST) {
-    const { n, d } = nearestFraction(Math.abs(y))
-    const v = (y < 0 ? -1 : 1) * (Number(n) / Number(d))
-    if ((y === v || Math.abs((y - v) / y) < 1e-14) && d % 2n === 1n) return (n % 2n === 0n ? 1 : -1) * (-x) ** y
+/**
+ * x^y for real numbers, with the rule of `predictable: true`: a negative number has a power for a whole exponent and for
+ * a fraction with an odd bottom, (-8)^(1/3) = -2, and none for any other. math.js looks for that fraction with up to ten
+ * million steps for a single number: n·log(10n² − 11) written as one log held the page for a minute. It also "finds" one,
+ * with a bottom of millions, for some exponents that are no fraction at all.
+ */
+export function realPow(x: number, y: number): number {
+  if (x < 0 && Number.isFinite(y) && !Number.isInteger(y)) {
+    const top = topOverOdd(Math.abs(y))
+    return top === null ? Number.NaN : (top % 2 === 0 ? 1 : -1) * Math.pow(-x, y)
   }
   if ((x < -1 && y === Infinity) || (x > -1 && x < 0 && y === -Infinity)) return Number.NaN
   if ((x * x < 1 && y === Infinity) || (x * x > 1 && y === -Infinity)) return 0
-  return x ** y
+  return Math.pow(x, y)
 }
 
 const REL_TOL = 1e-12
@@ -171,12 +154,12 @@ const two = (name: string, f: (a: number, b: number) => number) => math.typed(na
 
 math.import(
   {
-    pow: two('pow', pow),
+    pow: two('pow', realPow),
     round: math.typed('round', { number: (x: number) => round(x), 'number, number': round }),
     mod: two('mod', (x, y) => (y === 0 ? x : x - y * floor(x / y))),
     dotMultiply: two('dotMultiply', (a, b) => a * b),
     dotDivide: two('dotDivide', (a, b) => a / b),
-    dotPow: two('dotPow', pow),
+    dotPow: two('dotPow', realPow),
     ctranspose: math.typed('ctranspose', { number: (x: number) => x }),
   },
   { override: true },

@@ -45,9 +45,9 @@ import {
 } from './unit8Build'
 import { MEASURE_RULES, UNIT8_RULE_IDS } from './unit8Rules'
 
-const LEN_INST = 'Give the exact length, in simplest radical form when it is not a whole number. The figure is there before you answer.'
-const TWO_INST = 'The center is a point, like (8, 13), and the radius is a length. The figure is there before you answer.'
-const PICK_INST = 'Pick one. The figure is there before you answer.'
+const LEN_INST = 'Give the exact length, in simplest radical form when it is not a whole number.'
+const TWO_INST = 'The center is a point, like (8, 13), and the radius is a length.'
+const PICK_INST = 'Pick one.'
 
 const CROSSED = 'That multiplies a part of one chord by a part of the other. Each chord multiplies its own parts.'
 const NOT_WHOLE = 'That multiplies the outside part by the inside part. The product uses the whole secant.'

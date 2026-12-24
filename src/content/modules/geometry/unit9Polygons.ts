@@ -36,7 +36,7 @@ import {
   type TrapDraft7,
 } from './unit7Build'
 
-const INSTRUCTIONS = 'Give each answer exactly. The box takes the number only. The figure is there before you answer.'
+const INSTRUCTIONS = 'Give each answer exactly. The box takes the number only.'
 
 const OPENERS = [
   '',

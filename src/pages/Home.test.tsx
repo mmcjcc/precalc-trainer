@@ -80,8 +80,8 @@ const unit4Titles = modulesInUnit(precalc.units[3]!).map((module) => module.titl
 const precalcUnit5Titles = modulesInUnit(precalc.units[4]!).map((module) => module.title)
 const precalcUnit6Titles = modulesInUnit(precalc.units[5]!).map((module) => module.title)
 const precalcUnit7Titles = modulesInUnit(precalc.units[6]!).map((module) => module.title)
-const unit5Titles = ['Parallelograms', 'Rectangles, rhombuses, and squares', 'Trapezoids, kites, and midsegments']
-const unit6Titles = ['Ratio, proportion and similar polygons', 'Similar triangles', 'Proportional parts']
+const unit5Titles = ['Parallelograms', 'Rectangles, rhombuses, and squares', 'Trapezoids, kites, and midsegments', 'Longer proofs and quadrilaterals']
+const unit6Titles = ['Ratio, proportion and similar polygons', 'Similar triangles', 'Proportional parts', 'Proofs with similar triangles']
 const unit7Titles = [
   'Similarity in right triangles',
   'The Pythagorean Theorem and its converse',
@@ -225,7 +225,7 @@ describe('Home: classes and units', () => {
     expect(unit1.textContent).toMatch(/Tools of geometry/)
     expect(unit2.textContent).toMatch(/Reasoning and proof/)
     expect(unit3.textContent).toMatch(/Parallel and perpendicular lines/)
-    expect(unit4.textContent).toMatch(/Congruent triangles/)
+    expect(unit4.textContent).toMatch(/Unit 4 · Triangles/)
     expect(unit5.textContent).toMatch(/Quadrilaterals/)
     expect(unit6.textContent).toMatch(/Similarity/)
     expect(unit7.textContent).toMatch(/Right triangles/)
@@ -234,7 +234,7 @@ describe('Home: classes and units', () => {
     expect(unit10.textContent).toMatch(/Surface area and volume/)
     expect(unit11.textContent).toMatch(/Coordinate geometry/)
     expect(unit12.textContent).toMatch(/Transformations/)
-    expect(screen.queryByText(/Nothing to practise here yet/)).toBeNull()
+    expect(screen.queryByText(/Nothing to practice here yet/)).toBeNull()
     fireEvent.click(unit1)
     expect(moduleTitles()).toEqual(['Segments, midpoints and distance', 'Angles and angle pairs'])
     fireEvent.click(unit2)
@@ -330,8 +330,8 @@ describe('Home: classes and units', () => {
     expect(moduleLinks()).toEqual(['/m/periodic'])
 
     fireEvent.click(screen.getByRole('button', { name: /Chapter 3/ }))
-    expect(moduleTitles()).toEqual(['Significant figures'])
-    expect(moduleLinks()).toEqual(['/m/sigFigs'])
+    expect(moduleTitles()).toEqual(['Significant figures', 'Units, density and temperature'])
+    expect(moduleLinks()).toEqual(['/m/sigFigs', '/m/unitConversion'])
     expect(screen.queryByRole('heading', { name: 'Unit 1 review' })).toBeNull()
 
     fireEvent.click(screen.getByRole('button', { name: /Chapter 4/ }))
@@ -343,7 +343,7 @@ describe('Home: classes and units', () => {
     fireEvent.click(screen.getByRole('button', { name: /Unit 2/ }))
     expect(moduleTitles()).toEqual(unit2Titles)
     expect(moduleTitles()).toContain('Completing the square')
-    expect(screen.queryByText('Nothing to practise here yet: this unit is being built.')).toBeNull()
+    expect(screen.queryByText('Nothing to practice here yet: this unit is being built.')).toBeNull()
     expect(moduleLinks()).toContain('/m/quadratics')
     // The factoring review comes first in Unit 2, before completing the square.
     expect(moduleLinks()[0]).toBe('/m/factoring')
@@ -487,7 +487,7 @@ describe('Home: classes and units', () => {
     try {
       fireEvent.click(screen.getByRole('button', { name: 'Practice weak spots' }))
       const path = screen.getByTestId('path').textContent ?? ''
-      expect(path.startsWith('/p/sigFigs/')).toBe(true)
+      expect(path.startsWith('/p/matter/')).toBe(true)
       expect(path.includes('ineq')).toBe(false)
       expect(path.includes('numberLine')).toBe(false)
     } finally {

@@ -17,7 +17,7 @@ export function projectionDraft(u: Pair, v: Pair): PartsDraft {
   const tip: Pair = [(product * v[0]) / vv, (product * v[1]) / vv]
   const ratio = frac(product, vv)
   const shown = (n: string): string => (n === '1' ? '' : n === '-1' ? '-' : tex(n))
-  const words = 'A coordinate plane with two arrows from the origin, one labelled u and one labelled v.'
+  const words = 'A coordinate plane with two arrows from the origin, one labeled u and one labeled v.'
   const given = [arrow(u, 'u'), arrow(v, 'v', 'teal')]
   return {
     title: 'Projection of one vector onto another',

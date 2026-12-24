@@ -50,8 +50,8 @@ export const ELEVATION_RULES: RuleCard[] = [
   {
     id: UNIT7B_RULE_IDS.two,
     title: 'Two angles of elevation',
-    body: 'Two observations of the same top give two right triangles that share the height. On the same side of the tower, the farther distance is the closer one plus the space between the points, so the tangents are subtracted. On opposite sides, the two distances add up to the space between the observers, so the tangents are added.',
-    example: 'both points on the same side → the farther distance is the closer one plus the space between',
+    body: 'Two observations of the same top give two right triangles that share the height. Each distance from the tower is the height divided by the tangent of the angle there. On the same side of the tower, the farther distance minus the closer one is the space between the points. On opposite sides, the two distances add up to the space between the observers. It is the distances you add or subtract, never the tangents.',
+    example: 'same side, angles A (farther) and B (closer): h/tan A − h/tan B = the space between',
   },
   TRIG_RATIO_RULES[1]!,
   TRIG_RATIO_RULES[2]!,

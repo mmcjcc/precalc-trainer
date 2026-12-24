@@ -175,7 +175,7 @@ describe('the quests row on Home', () => {
         <SettingsPage />
       </MemoryRouter>,
     )
-    expect(screen.queryByRole('group', { name: 'Colour theme' })).toBeNull()
+    expect(screen.queryByRole('group', { name: 'Color theme' })).toBeNull()
     // Rewards off: navy, whatever she picked before.
     expect(document.documentElement.style.getPropertyValue('--color-navy')).toBe('')
   })
@@ -266,7 +266,7 @@ describe('the chest', () => {
     expect(ev).toMatchObject({ t: 'chest_opened', day, reward: { kind: 'theme' } })
     if (ev.t !== 'chest_opened' || ev.reward.kind !== 'theme') throw new Error('expected a theme')
     const theme = THEMES[ev.reward.theme]
-    expect(screen.getByRole('status').textContent).toContain(`A new colour theme: ${theme.name}`)
+    expect(screen.getByRole('status').textContent).toContain(`A new color theme: ${theme.name}`)
     expect(document.documentElement.style.getPropertyValue('--color-navy')).toBe('')
     fireEvent.click(screen.getByRole('button', { name: `Use ${theme.name} now` }))
     expect(store().settings.theme).toBe(theme.id)
@@ -317,7 +317,7 @@ describe('the colour themes in Settings', () => {
     )
     // Plum was never won: navy applies, and Navy is the one checked.
     expect(document.documentElement.style.getPropertyValue('--color-navy')).toBe('')
-    const group = screen.getByRole('group', { name: 'Colour theme' })
+    const group = screen.getByRole('group', { name: 'Color theme' })
     const options = within(group).getAllByRole('radio')
     expect(options.map((o) => (o as HTMLInputElement).value)).toEqual(['navy', 'ocean'])
     expect((within(group).getByRole('radio', { name: 'Navy' }) as HTMLInputElement).checked).toBe(true)

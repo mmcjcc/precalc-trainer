@@ -208,7 +208,7 @@ describe('desktop problem layout and worked example', () => {
     'hides the Example button on uncovered types and while a timed SAT set is running',
     () => {
       setWindowSize(...WINDOWS.desktop, { coarse: false })
-      const { unmount } = renderProblemAt(problemPath('quadratics', 'cs.form', 7))
+      const { unmount } = renderProblemAt(problemPath('expLogGraphs', 'eg.match', 7))
       expect(screen.queryByRole('button', { name: 'Example' })).toBeNull()
       unmount()
 

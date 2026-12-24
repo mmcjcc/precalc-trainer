@@ -14,8 +14,9 @@ import {
   type LogEquation,
   type LogMistakeCandidate,
 } from '@/engine'
-import type { CalcPanels, PropertyTag } from '@/shared/types'
+import type { PropertyTag } from '@/shared/types'
 import { logSame } from '../explog/anchor'
+import { equationCheckCalc } from '../explog/calc'
 import {
   EQUATION_HINT,
   EQUATION_NUDGE,
@@ -37,7 +38,6 @@ export type ExpLogAnswer = Extract<AnswerSpec, { type: 'expLogEquations' }>
 export const EE_KEYS = { answer: 'answer' } as const
 
 const NO_GRAPH = { kind: 'none' as const }
-const NO_CALC: CalcPanels = { ti84: [], nspire: [] }
 const TAG: PropertyTag = 'simplify'
 
 const analyzed = new Map<string, LogEquation | null>()
@@ -118,6 +118,8 @@ interface Drawn {
   trapAnswer: string
   reveal: string[]
   question: ExpLogAnswer['question']
+  /** The solutions as the engine writes them, exact where they are exact: the calculator steps check these. */
+  solutions: string[]
 }
 
 function formsFor(eq: string, primary: string, extras: readonly string[], places?: number): string[] {
@@ -197,6 +199,10 @@ function take(eq: string, question: ExpLogAnswer['question'], opts: {
     trapAnswer: trap.text,
     reveal: a.explanation,
     question,
+    // A solution with no exact text of its own (e, e^2 - 3) is read off the constructed answer line.
+    solutions: a.solutions.every((s) => s.exact)
+      ? [...a.solutions].sort((p, q) => p.value - q.value).map((s) => s.text)
+      : answer.split(' or ').map((s) => s.replace(/^x\s*=\s*/, '')),
   }
 }
 
@@ -552,7 +558,7 @@ function assemble(templateId: string, version: number, seed: number, knobs: Diff
     canonical,
     answer,
     graph: NO_GRAPH,
-    calc: NO_CALC,
+    calc: equationCheckCalc(drawn.equation, drawn.solutions, { rounded: Boolean(drawn.places), logs: drawn.question === 'logarithmic' }),
     params: { question: drawn.question, equation: drawn.equation, answer: drawn.answer, trap: drawn.trap, places: drawn.places ?? 0 },
   }
 }

@@ -48,9 +48,9 @@ import {
 } from './unit7Build'
 import { PYTHAGOREAN_RULES, UNIT7_RULE_IDS } from './unit7Rules'
 
-const SIDE_INSTRUCTIONS = 'Give the exact length, in simplest radical form when it is not a whole number. The figure is there before you answer.'
+const SIDE_INSTRUCTIONS = 'Give the exact length, in simplest radical form when it is not a whole number.'
 const CLASSIFY_INSTRUCTIONS = 'Decide from the three lengths alone.'
-const APPLY_INSTRUCTIONS = 'Round only at the end, as the problem asks. The figure is there before you answer.'
+const APPLY_INSTRUCTIONS = 'Round only at the end, as the problem asks.'
 
 /** Pythagorean triples whose triangles are not too thin to draw and label (smallest angle at least 16°). */
 export const TRIPLES: readonly (readonly [number, number, number])[] = [

@@ -67,6 +67,10 @@ interface Story5 {
   period: Q
   givens: number[]
   startWitness: string
+  /** What the model gives, for the notes: "height", "depth", "temperature". */
+  quantity: string
+  /** The moment the cosine is anchored to (a high point in most stories, the low point in one). */
+  anchor: string
 }
 
 const half = (v: Q) => q(v.n, v.d * 2)
@@ -111,6 +115,8 @@ function story(o: ModelInput): Story5 {
         w.start === 'bottom'
           ? 'Your model starts at its highest point: cos is largest at zero. A rider who boards at the bottom starts at the lowest height, so the cosine needs a minus sign in front.'
           : 'Your model starts at a highest or lowest point. This rider starts at the height of the center going up, which is how sin starts.',
+      quantity: 'height',
+      anchor: w.start === 'bottom' ? 'The rider is at the bottom' : 'The rider passes the center',
     }
   }
   if (o.story === 'tide') {
@@ -138,6 +144,8 @@ function story(o: ModelInput): Story5 {
       period,
       givens: [qNum(t.high), qNum(t.at), qNum(t.low), qNum(t.half), qNum(o.at), qNum(o.target)],
       startWitness: 'Your model starts at a low point at the high tide’s time. At high tide the depth is at its greatest, which is how cos starts: no minus sign in front.',
+      quantity: 'depth',
+      anchor: 'High tide comes',
     }
   }
   if (o.story === 'daylight') {
@@ -163,6 +171,8 @@ function story(o: ModelInput): Story5 {
       period: q(365),
       givens: [d.longest, qNum(d.maxHours), qNum(d.minHours), 365, qNum(o.at), qNum(o.target)],
       startWitness: 'Your model starts at a low point on the longest day. On the longest day the hours are at their greatest, which is how cos starts: no minus sign in front.',
+      quantity: 'number of hours',
+      anchor: 'The longest day comes',
     }
   }
   if (o.story === 'temperature') {
@@ -188,6 +198,8 @@ function story(o: ModelInput): Story5 {
       period: q(12),
       givens: [t.high, t.low, 7, 1, 12, qNum(o.at), qNum(o.target)],
       startWitness: 'Your model starts at a low point in July. July is the warmest month, the highest point, which is how cos starts: no minus sign in front.',
+      quantity: 'temperature',
+      anchor: 'The warmest month comes',
     }
   }
   const t = o.dayTemp!
@@ -212,6 +224,8 @@ function story(o: ModelInput): Story5 {
     period: q(24),
     givens: [t.low, t.at, t.high, 12, 24, qNum(o.at), qNum(o.target)],
     startWitness: 'Your model starts at a high point at the coldest hour. The day starts its cycle at the low, so the cosine needs a minus sign in front.',
+    quantity: 'temperature',
+    anchor: 'The coldest hour comes',
   }
 }
 
@@ -304,7 +318,7 @@ export function modelProblem(o: ModelInput): SgDrafted {
     { id: 'trig_midline_zero', text: slipModel({ ...w, D: q(0) }), witness: 'Your model has no midline: it swings around zero. Add the middle value, halfway between the highest and the lowest.' },
     { id: 'trig_b_as_period', text: slipModel({ ...w, B: tx(s.period) }), witness: 'Your model puts the period where B goes. B is 2π divided by the period, so one cycle takes exactly one period.' },
     { id: 'trig_model_start_point', text: slipModel(s.startSlip), witness: s.startWitness },
-    ...(t0 !== 0 ? [{ id: 'trig_shift_wrong_way' as const, text: slipModel({ ...w, C: tx(q(-w.C.c.n, w.C.c.d)) }), witness: 'Your model is shifted the wrong way. The high point at a time c means t − c inside, which is zero at t = c.' }] : []),
+    ...(t0 !== 0 ? [{ id: 'trig_shift_wrong_way' as const, text: slipModel({ ...w, C: tx(q(-w.C.c.n, w.C.c.d)) }), witness: `Your model is shifted the wrong way. ${s.anchor} at a time c, and that means t − c inside, which is zero at t = c.` }] : []),
   ])
   const forms = sameForms(check, [
     answerText.replace(/^(\w)\(t\)/, '$1'),
@@ -331,7 +345,7 @@ export function modelProblem(o: ModelInput): SgDrafted {
   const at = qNum(o.at)
   const v = modelValue(w, at)
   const vText = roundPlaces(v, s.valuePlaces)
-  const valueSlips = [{ id: 'trig_degree_mode' as const, value: modelValue(w, at, true), witness: 'That is what the calculator gives in DEGREE mode: it read the inside of the cosine as degrees. Press MODE, choose RADIAN, and work it out again.' }]
+  const valueSlips = [{ id: 'trig_degree_mode' as const, value: modelValue(w, at, true), witness: 'That is what the calculator gives in DEGREE mode: it read the inside of the function as degrees. Press MODE, choose RADIAN, and work it out again.' }]
   const value: TrigPart = {
     id: 'value',
     kind: 'decimal',
@@ -357,7 +371,7 @@ export function modelProblem(o: ModelInput): SgDrafted {
   const degTimes = crossings((t) => modelValue(w, t, true), target, 400 * P)
   const timeSlips = [
     ...(degTimes[0] !== undefined ? [{ id: 'trig_degree_mode' as const, value: degTimes[0], witness: 'That is the time the calculator finds in DEGREE mode, where the model barely moves. Press MODE, choose RADIAN, and find the crossing again.' }] : []),
-    { id: 'trig_model_later_time' as const, value: second, witness: 'That is the second time it reaches that height. The first time comes earlier: look for the first crossing after the start.' },
+    { id: 'trig_model_later_time' as const, value: second, witness: `That is the second time it reaches that ${s.quantity}. The first time comes earlier: look for the first crossing after the start.` },
   ]
   const time: TrigPart = {
     id: 'time',
@@ -365,13 +379,13 @@ export function modelProblem(o: ModelInput): SgDrafted {
     label: 'First time',
     ask: s.timeAsk,
     formatHint: SG_DECIMAL_HINT,
-    nudge: `Graph ${m('Y_1')} = your model and ${m('Y_2')} = the height in RADIAN mode, and use intersect near the first crossing after ${m('t = 0')}.`,
+    nudge: `Graph ${m('Y_1')} = your model and ${m('Y_2')} = the ${s.quantity} you were given, in RADIAN mode, and use intersect near the first crossing after ${m('t = 0')}.`,
     ruleCard: SG_RULE_IDS.model,
     reveal: [`The model first equals ${m(qDec(o.target))} at ${m(`t \\approx ${first.toFixed(4)}`)}, which rounds to ${m(tText)}.`],
     answerText: tText,
     forms: [],
     check: { kind: 'decimal', value: first, places: s.timePlaces, units: s.timeUnits },
-    wrongNote: 'That is not the first time. Solve model = height on the calculator, in RADIAN mode, and take the earliest crossing after zero.',
+    wrongNote: `That is not the first time. Set your model equal to that ${s.quantity} on the calculator, in RADIAN mode, and take the earliest crossing after zero.`,
     traps: decimalTraps(first, s.timePlaces, timeSlips),
   }
 

@@ -116,6 +116,8 @@ Unicode (√3, x², V₁), never KaTeX. `ariaLabel` says what is drawn, never an
   or in the unit, box labels or choices of an earlier part. Nothing sits on a rounding edge.
 - At least 40 different problems in 60 seeds; no typed answer over 10 %, no choice (or position of it) over 60 %.
 - Every declared mistake is promised somewhere; KaTeX draws; English is clean; figures fit a 375 px phone.
+- American English: labeled, canceled, center, color, neighbor, meter, liter, vapor, gray, practice, percent, oxidize, sulfur. ( ) are PARENTHESES;
+  brackets are [ ] or a vector's ⟨ ⟩. American words too: store, trash, apartment, sidewalk, fall, soccer, math; prices in dollars.
 
 A rule that cannot hold gets an exception WITH A REASON: `lessonContract(L, { repeats: { 'vec.project/b': { max: 0.35, reason: '...' } } })`; also `fewer`, `cardNumbers`,
 `unpromised`. An answer that must stand in the prompt (the median of a printed list) gets `printed: 'why'` on its part. A prompt that says 3/8 or 3 ÷ 8 and asks for the same
@@ -158,3 +160,26 @@ A lesson's test imports only its lesson and the kit, never `@/content`: that wou
 - **"a ${n}"** in a sentence: 8, 11 and 18 need "an". Write "a force of 80 lb", or use `article(n)`.
 - **When the number of parts is a hint** ("how many triangles?"), set `countAfter: 'a'` on EVERY seed of the template.
 - **More digits than a spec's table.** A hand-worked case is graded directly and does not have to be a problem `draw` can reach.
+
+## What the checkers found, lesson after lesson
+
+A second person solves every lesson from its words. These came back in nearly all of the first twenty-five; look for them before you hand over.
+
+- **A note that is untrue of the student who typed that value.** Take each slip's value and ask which OTHER thought gives it: one atom's mass instead of
+  two is not "the coefficient used twice"; a wrong sign in the middle of a formula is not "a lost quadrant sign"; an arithmetic miss of 0.02 is not
+  "rounding". If two thoughts meet in one value, say what the value IS ("that is the difference of the angles"), or leave the slip out for those numbers.
+- **The slip a student makes first has no name.** Write down the three likeliest wrong answers of every part before you read the spec's list, also as she
+  would round them, and also for the forms with a minus sign, a zero or a one.
+- **Something she can read settles a later part**: the "Related rule" under the second hint, the title and lesson of a mistake (they open after part b and
+  may answer part c), a card that names the very species, salts or numbers the problems draw, a word of the prompt that repeats a choice, a tool or panel that
+  is only there in one case, a choice that is always right or never right when it appears.
+- **`slack` that lets a slip pass as right.** With a reading or a tolerance, every slip has to lie outside it on every seed, or the numbers are drawn again.
+- **Right answers in a student's own writing are refused**: the unit typed behind the number, a comma in 1,250 as the story prints it, 2π beside 0, a list
+  without commas, `r=4cos(θ)` without spaces, "6 electrons". A form you ask for ("multiply it out") is checked, and the unfinished form gets a note, not a cross.
+- **Calculator steps nobody has followed.** Menus and key names come from `src/content/calc`; a TI-Nspire has no TI-84 keys; the window shows the whole curve
+  and every crossing.
+- **A picture or a story that cannot be**: 60 mL from a 50 mL buret, an arrow through the triple point, a hydroxide called a salt, "stir until you cannot see
+  it" for a colored solution, a trinomial written as (x + 4)x.
+- **English that a teacher would not say**: "even" for balanced, "one turn up", "right" for correct where it can mean a direction, a sentence that thirty
+  problems repeat word for word, a box label with a comma in a list of boxes. Worked answers go step by step: no jump from the formula to the result.
+- **A test run over one minute.** The contract's 300 seeds are enough for the ordinary run; your own sweeps take 20 to 40, the rest waits for `SWEEP=1`.

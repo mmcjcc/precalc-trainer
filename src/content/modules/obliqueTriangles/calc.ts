@@ -45,7 +45,7 @@ export function ambiguousCalc(o: { A: number; a: string; b: string; h: number; B
 export function sasCalc(o: { a: string; b: string; C: number; value: number }): CalcPanels {
   const why = `It shows about ${about(o.value)}. ${ROUND}`
   return panels(
-    [{ title: 'The third side, by the law of cosines', keys: `2nd x² (√) ${o.a} x² + ${o.b} x² − 2 × ${o.a} × ${o.b} × COS( ${o.C} ) ) → ENTER`, why, caution: 'Close no bracket before COS: the calculator must multiply 2ab by cos C before it subtracts.' }],
+    [{ title: 'The third side, by the law of cosines', keys: `2nd x² (√) ${o.a} x² + ${o.b} x² − 2 × ${o.a} × ${o.b} × COS( ${o.C} ) ) → ENTER`, why, caution: 'Do not close a parenthesis before COS: the calculator must multiply 2ab by cos C before it subtracts.' }],
     [{ title: 'The third side, by the law of cosines', keys: `√(${o.a}²+${o.b}²−2·${o.a}·${o.b}·cos(${o.C})) → ctrl enter`, why }],
   )
 }
@@ -54,7 +54,7 @@ export function sasCalc(o: { a: string; b: string; C: number; value: number }): 
 export function sssCalc(o: { a: string; b: string; c: string; value: number }): CalcPanels {
   const why = `It shows about ${about(o.value)}, the angle in degrees. ${ROUND}`
   return panels(
-    [{ title: 'The angle, by the law of cosines', keys: `2nd COS (COS⁻¹) ( ${o.a} x² + ${o.b} x² − ${o.c} x² ) ÷ ( 2 × ${o.a} × ${o.b} ) ) → ENTER`, why, caution: 'Bracket the whole top and the whole bottom.' }],
+    [{ title: 'The angle, by the law of cosines', keys: `2nd COS (COS⁻¹) ( ${o.a} x² + ${o.b} x² − ${o.c} x² ) ÷ ( 2 × ${o.a} × ${o.b} ) ) → ENTER`, why, caution: 'Put the whole top and the whole bottom in parentheses.' }],
     [{ title: 'The angle, by the law of cosines', keys: `cos⁻¹((${o.a}²+${o.b}²−${o.c}²)/(2·${o.a}·${o.b})) → ctrl enter`, why }],
   )
 }

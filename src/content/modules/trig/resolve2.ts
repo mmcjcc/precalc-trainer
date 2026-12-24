@@ -115,7 +115,7 @@ function resolveTriangle(a: TrigAnswer): string[] {
     for (const part of a.stages) {
       const lettered = tri.sides.find((s) => s.label === part.id)
       if (!lettered) {
-        bad.push(`${part.id}: no side is labelled ${part.id}`)
+        bad.push(`${part.id}: no side is labeled ${part.id}`)
         continue
       }
       const want = hyp * Math.sin(angles[across(tri, lettered.from, lettered.to)]! * RAD)

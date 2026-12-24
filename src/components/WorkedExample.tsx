@@ -1,14 +1,16 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import type { AnswerSpec, ProblemInstance } from '@/content/types'
 import { toLatex } from '@/notation'
-import { buildWorkedExample, type WorkedExample as WorkedExampleData } from '@/problem/workedExample'
+import { buildWorkedExample, exampleStatement, type WorkedExample as WorkedExampleData } from '@/problem/workedExample'
 import { PartsFigureView } from './figures/PartsFigureView'
 import { GeoFigure } from './GeoFigure'
+import { GraphPanel } from './GraphPanel'
 import { Katex } from './Katex'
 import { MathText } from './MathText'
 import { OptFigure } from './OptFigure'
 import { OrbitalFigure } from './OrbitalFigure'
 import { PartsStatement } from './PartsStatement'
+import { raisePowers } from './powers'
 import { TrigFigure } from './TrigFigure'
 
 /** The sibling's figure as the problem first shows it: nothing revealed. */
@@ -43,11 +45,6 @@ function safeTex(text: string): string {
   }
 }
 
-function isProseStatement(text: string): boolean {
-  // Word problems and chemistry prompts are prose sentences rather than bare algebra expressions.
-  return text.includes(' ') && /[A-Za-z]{4,}/.test(text) && !/^[fgh]\(x\)\s*=/.test(text.trim())
-}
-
 type Props = {
   instance: ProblemInstance
 }
@@ -71,8 +68,8 @@ export function WorkedExample({ instance }: Props) {
   if (!example) return null
 
   const { sibling } = example
-  const prose = isProseStatement(sibling.statementText)
-  const statementTex = prose ? '' : safeTex(sibling.statementText)
+  const { text: statement, math } = exampleStatement(example)
+  const statementTex = math ? safeTex(statement) : ''
 
   const revealNextLine = () => {
     if (example.kind !== 'steps') return
@@ -86,7 +83,8 @@ export function WorkedExample({ instance }: Props) {
     setOffset((n) => n + 1)
   }
 
-  const figure = exampleFigure(sibling.answer)
+  const graph = example.kind === 'parts' ? example.graph : undefined
+  const figure = graph ? <GraphPanel spec={graph} /> : exampleFigure(sibling.answer)
   // A parts-kit lesson poses its problem with formulas and figures of its own.
   const kit = sibling.answer.type === 'parts' ? sibling.answer : null
 
@@ -119,17 +117,17 @@ export function WorkedExample({ instance }: Props) {
           <div className="mt-1">
             <Katex tex={statementTex} display />
             <span className="sr-only" data-example-statement-text="">
-              {sibling.statementText}
+              {statement}
             </span>
           </div>
         ) : (
           <p className="mt-1 text-sm font-medium text-navy" data-example-statement-text="">
-            {sibling.statementText}
+            {statement}
           </p>
         )}
         {example.kind === 'parts' &&
           example.prompt &&
-          example.prompt.trim() !== sibling.statementText.trim() && (
+          example.prompt.trim() !== statement.trim() && (
             <p className="mt-1 text-xs text-navy/80">{example.prompt}</p>
           )}
         {figure && (
@@ -254,7 +252,7 @@ export function WorkedExample({ instance }: Props) {
                   data-example-part-answer=""
                   className="rounded-lg bg-ok-100 px-2 py-0.5 text-sm font-semibold text-navy"
                 >
-                  {part.answer}
+                  {raisePowers(part.answer)}
                 </span>
               </div>
               {part.ask && <p className="text-xs text-navy/80">{part.math?.ask ? <MathText text={part.math.ask} /> : part.ask}</p>}
@@ -270,7 +268,7 @@ export function WorkedExample({ instance }: Props) {
                 {part.ruleTitle && <span className="font-semibold text-navy">{part.ruleTitle}: </span>}
                 <span>{part.why}</span>
               </div>
-              {part.math && part.math.lines.length > 0 && (
+              {part.math && part.math.lines.length > 0 ? (
                 <ol className="space-y-1 overflow-x-auto text-sm text-navy" data-example-part-lines="">
                   {part.math.lines.map((line, i) => (
                     <li key={i}>
@@ -278,6 +276,15 @@ export function WorkedExample({ instance }: Props) {
                     </li>
                   ))}
                 </ol>
+              ) : (
+                part.details &&
+                part.details.length > 0 && (
+                  <ol data-example-part-work="" aria-label={`${part.label}, worked out`} className="list-decimal space-y-0.5 pl-5 text-sm text-navy">
+                    {part.details.map((line, index) => (
+                      <li key={index}>{raisePowers(line)}</li>
+                    ))}
+                  </ol>
+                )
               )}
             </li>
           ))}

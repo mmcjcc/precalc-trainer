@@ -55,6 +55,29 @@ export const REASONS = [
   { id: 'thm-hl', label: 'HL theorem', group: 'theorem' },
   { id: 'thm-cpctc', label: 'Corresponding parts of congruent triangles are congruent', group: 'theorem' },
   { id: 'thm-alt-int', label: 'Alternate interior angles theorem', group: 'theorem' },
+  // `later`: only the proofs of Units 5 and 6 offer these, so the list in Units 2 and 4 stays short.
+  { id: 'thm-isos', label: 'Isosceles triangle theorem', group: 'theorem', later: true },
+  { id: 'thm-isos-conv', label: 'Converse of the isosceles triangle theorem', group: 'theorem', later: true },
+  { id: 'thm-alt-int-conv', label: 'Converse of the alternate interior angles theorem', group: 'theorem', later: true },
+  { id: 'post-corr', label: 'Corresponding angles postulate', group: 'postulate', later: true },
+  { id: 'thm-perp-adj', label: 'Perpendicular lines form congruent adjacent angles', group: 'theorem', later: true },
+  { id: 'thm-adj-perp', label: 'Lines that form congruent adjacent angles are perpendicular', group: 'theorem', later: true },
+  { id: 'def-pgm', label: 'Definition of a parallelogram', group: 'definition', later: true },
+  { id: 'def-rect', label: 'Definition of a rectangle', group: 'definition', later: true },
+  { id: 'def-rhombus', label: 'Definition of a rhombus', group: 'definition', later: true },
+  { id: 'thm-pgm-sides', label: 'Opposite sides of a parallelogram are congruent', group: 'theorem', later: true },
+  { id: 'thm-pgm-angles', label: 'Opposite angles of a parallelogram are congruent', group: 'theorem', later: true },
+  { id: 'thm-pgm-diag', label: 'Diagonals of a parallelogram bisect each other', group: 'theorem', later: true },
+  { id: 'thm-test-pair', label: 'One pair of sides both parallel and congruent makes a parallelogram', group: 'theorem', later: true },
+  { id: 'thm-test-diag', label: 'Diagonals that bisect each other make a parallelogram', group: 'theorem', later: true },
+  { id: 'thm-test-sides', label: 'Both pairs of opposite sides congruent makes a parallelogram', group: 'theorem', later: true },
+  { id: 'post-aa', label: 'AA similarity postulate', group: 'postulate', later: true },
+  { id: 'thm-sas-sim', label: 'SAS similarity theorem', group: 'theorem', later: true },
+  { id: 'thm-sss-sim', label: 'SSS similarity theorem', group: 'theorem', later: true },
+  { id: 'sim-sides', label: 'Corresponding sides of similar triangles are proportional', group: 'definition', later: true },
+  { id: 'sim-angles', label: 'Corresponding angles of similar triangles are congruent', group: 'definition', later: true },
+  { id: 'prop-cross', label: 'Cross products of a proportion are equal', group: 'equality', later: true },
+  { id: 'def-altitude', label: 'Definition of an altitude', group: 'definition', later: true },
 ] as const
 
 export type ReasonId = (typeof REASONS)[number]['id']
@@ -69,8 +92,8 @@ export function reasonLabel(id: string): string {
   return BY_ID.get(id)?.label ?? id
 }
 
-export function reasonsInGroup(group: ReasonGroupId): readonly (typeof REASONS)[number][] {
-  return REASONS.filter((reason) => reason.group === group)
+export function reasonsInGroup(group: ReasonGroupId, includeLater = false): readonly (typeof REASONS)[number][] {
+  return REASONS.filter((reason) => reason.group === group && (includeLater || !('later' in reason)))
 }
 
 /**
@@ -113,6 +136,31 @@ const SWAPS: readonly { correct: ReasonId; picked: ReasonId; mistake: ErrorPatte
   { correct: 'cong-refl', picked: 'given', mistake: 'geo_shared_side_missed' },
 ]
 
+/**
+ * The swaps of the later proofs (Units 5 and 6). They stay out of `SWAPS`, which grades every row of Units 2 and 4:
+ * a later proof names a slip from the list its own row carries.
+ */
+const LATER_SWAPS: typeof SWAPS = [
+  { correct: 'thm-alt-int-conv', picked: 'thm-alt-int', mistake: 'geo_pf_theorem_for_converse' },
+  { correct: 'thm-alt-int', picked: 'thm-alt-int-conv', mistake: 'geo_pf_converse_for_theorem' },
+  { correct: 'thm-isos', picked: 'thm-isos-conv', mistake: 'geo_pf_converse_for_theorem' },
+  { correct: 'thm-test-diag', picked: 'thm-pgm-diag', mistake: 'geo_pf_property_for_test' },
+  { correct: 'thm-test-pair', picked: 'thm-pgm-sides', mistake: 'geo_pf_property_for_test' },
+  { correct: 'thm-pgm-diag', picked: 'thm-test-diag', mistake: 'geo_pf_test_for_property' },
+  { correct: 'thm-pgm-sides', picked: 'thm-test-sides', mistake: 'geo_pf_test_for_property' },
+  { correct: 'sim-sides', picked: 'thm-cpctc', mistake: 'geo_pf_congruent_for_similar' },
+  { correct: 'sim-angles', picked: 'thm-cpctc', mistake: 'geo_pf_congruent_for_similar' },
+  { correct: 'post-aa', picked: 'post-asa', mistake: 'geo_pf_congruent_for_similar' },
+  { correct: 'post-aa', picked: 'thm-aas', mistake: 'geo_pf_congruent_for_similar' },
+  { correct: 'post-aa', picked: 'post-aas', mistake: 'geo_pf_congruent_for_similar' },
+  { correct: 'post-aa', picked: 'thm-cpctc', mistake: 'geo_pf_congruent_for_similar' },
+  { correct: 'thm-sas-sim', picked: 'post-sas', mistake: 'geo_pf_congruent_for_similar' },
+  { correct: 'thm-sas-sim', picked: 'thm-cpctc', mistake: 'geo_pf_congruent_for_similar' },
+  { correct: 'post-aa', picked: 'sim-sides', mistake: 'geo_pf_similar_too_soon' },
+  { correct: 'thm-sas-sim', picked: 'sim-sides', mistake: 'geo_pf_similar_too_soon' },
+  { correct: 'prop-cross', picked: 'sim-sides', mistake: 'geo_pf_cross_skipped' },
+]
+
 /** The named mistake for this pick, or null when the pick is merely wrong. */
 export function reasonMistake(correct: string, picked: string): ErrorPatternId | null {
   const hit = SWAPS.find((swap) => swap.correct === correct && swap.picked === picked)
@@ -122,6 +170,11 @@ export function reasonMistake(correct: string, picked: string): ErrorPatternId |
 /** Every classic swap that applies when `correct` is the reason the line needs. */
 export function swapsFor(correct: string): readonly { picked: ReasonId; mistake: ErrorPatternId }[] {
   return SWAPS.filter((swap) => swap.correct === correct).map((swap) => ({ picked: swap.picked, mistake: swap.mistake }))
+}
+
+/** Every swap that applies to a row of a later proof: the ones every unit shares, then the later ones. */
+export function laterSwapsFor(correct: string): readonly { picked: ReasonId; mistake: ErrorPatternId }[] {
+  return [...SWAPS, ...LATER_SWAPS].filter((swap) => swap.correct === correct).map((swap) => ({ picked: swap.picked, mistake: swap.mistake }))
 }
 
 /**
@@ -155,9 +208,25 @@ export function reasonWitness(mistake: ErrorPatternId, picked: string): string {
     case 'geo_sas_not_included':
       return 'That reason needs the included angle, the one between the two sides. The angle here is not between them.'
     case 'geo_shared_side_missed':
-      return 'That reason treats the side as one of the facts at the start. A side in both triangles is congruent to itself, and that still has to be written.'
+      return 'That reason treats the side or the angle as one of the facts at the start. A side or an angle in both triangles is congruent to itself, and that still has to be written.'
     case 'geo_vertical_angles_missed':
       return 'The two lines cross, so the opposite angles are congruent. That pair still counts toward proving the triangles congruent.'
+    case 'geo_pf_theorem_for_converse':
+      return 'That theorem starts from parallel lines and ends with congruent angles. Here the angles are what you know, and the parallel lines are what this row says.'
+    case 'geo_pf_converse_for_theorem':
+      return picked === 'thm-isos-conv'
+        ? 'The converse starts from two congruent angles and ends with two sides. Here the sides are what you know, and the angles are what this row says.'
+        : 'The converse starts from congruent angles and ends with parallel lines. Here the lines are parallel already, and the angles are what this row says.'
+    case 'geo_pf_property_for_test':
+      return 'That is a fact about a figure you already know is a parallelogram. Here that is the very thing you are trying to show.'
+    case 'geo_pf_test_for_property':
+      return 'That reason is a way to show that a figure is a parallelogram. You know that much already. This row uses it to say something new.'
+    case 'geo_pf_congruent_for_similar':
+      return 'That reason is about congruent triangles, which have the same shape and the same size. Nothing in this proof says these two triangles are the same size.'
+    case 'geo_pf_similar_too_soon':
+      return 'That reason takes equal ratios from two triangles that are already similar. This row is where the proof says they are similar, so it needs a reason that ends with similar triangles.'
+    case 'geo_pf_cross_skipped':
+      return 'That reason gives you two equal ratios, and the row above already has them. This row says that two products are equal, which takes one more step.'
     default:
       return `${name} does not justify this line.`
   }

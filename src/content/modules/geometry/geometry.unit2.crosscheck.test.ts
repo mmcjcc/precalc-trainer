@@ -5,10 +5,10 @@
 import { describe, expect, it } from 'vitest'
 import { generateProblem } from '@/content'
 import { ERROR_PATTERNS } from '@/engine'
-import type { GeometryAnswer } from '@/content/types'
+import type { GeometryAnswer, RuleCard } from '@/content/types'
 import type { ModuleId } from '@/shared/types'
 import { containsAnswer, gradeGeoStage, stageDisplay } from './grade'
-import { LOGIC_RULES, PROOF_RULES } from './unit2Rules'
+import { cardsBefore, isRelatedForm, LOGIC_RULES, PROOF_RULES, ruleCardLeaks } from './unit2Rules'
 import { auditAlgebra, auditLogic, auditReasonLine, auditTwoColumn } from './unit2Check'
 
 const HEAVY = 120_000
@@ -26,7 +26,7 @@ function problem(module: ModuleId, template: string, seed: number): GeometryAnsw
   return Object.assign(p.answer, { skeleton: String(p.params.skeleton ?? '') })
 }
 
-function leaks(answer: GeometryAnswer, cards: readonly { body: string; example?: string }[]): string[] {
+function leaks(answer: GeometryAnswer, cards: readonly RuleCard[]): string[] {
   const errors: string[] = []
   for (const stage of answer.stages) {
     const display = stageDisplay(stage)
@@ -46,8 +46,8 @@ function leaks(answer: GeometryAnswer, cards: readonly { body: string; example?:
       const lesson = `${info.title}\n${info.lesson}\n${info.example}`
       if (containsAnswer(lesson, display)) errors.push(`${stage.id} catalog ${trap.id} contains “${display}”`)
     }
-    for (const card of cards) {
-      if (containsAnswer(`${card.body}\n${card.example ?? ''}`, display)) errors.push(`${stage.id} rule card contains “${display}”`)
+    for (const card of isRelatedForm(display) ? cardsBefore(answer, stage, cards) : cards) {
+      if (ruleCardLeaks(card, display)) errors.push(`${stage.id} rule card contains “${display}”`)
     }
     for (const said of [stage.hint, stage.nudge, stage.note ?? '']) {
       if (containsAnswer(said, display)) errors.push(`${stage.id} shows “${display}” in ${said}`)

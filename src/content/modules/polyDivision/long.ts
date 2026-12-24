@@ -1,12 +1,10 @@
 /**
- * Long division of a cubic by a quadratic (her worksheet of 2026-11-10: f(x) = cubic / quadratic,
- * problems 5 to 8). Synthetic division cannot take a quadratic divisor, so the work is the long
- * form: divide the leading terms, multiply the whole divisor, subtract, twice, then read off the
+ * Long division of a cubic by a quadratic (f(x) = cubic / quadratic). Synthetic division cannot take a
+ * quadratic divisor, so the work is the long form: divide the leading terms, multiply the whole divisor, subtract, twice, then read off the
  * quotient and the remainder. The templates pick the quotient, the divisor and the remainder; the
  * rounds, the worked lines and every grade come from the engine's `longDivision` / `gradeLongPart`.
  *
- * Two templates: `ld.long` draws a new division each seed, and `ld.worksheet` is the worksheet's own
- * four problems, so she can check her paper work one step at a time.
+ * `ld.long` draws a new division each seed. `ld.worksheet` (four fixed problems) is retired: it still builds, in no list.
  */
 import { problemId } from '@/content/registry'
 import { makeRng, mixSeed, type Rng } from '@/content/rng'
@@ -229,17 +227,18 @@ export const longTemplate: TemplateDef = {
   id: 'ld.long',
   title: 'Long division by a quadratic',
   description:
-    'Divide a cubic by a quadratic, where synthetic division does not apply. She finds each term of the quotient, multiplies the whole divisor by it and subtracts, one checked step at a time, then gives the quotient and the remainder.',
+    'Divide a cubic by a quadratic, where synthetic division does not apply. Find each term of the quotient, multiply the whole divisor by it and subtract, one checked step at a time, then give the quotient and the remainder.',
   version: VERSION,
   knobs: [],
   generate,
 }
 
 // ---------------------------------------------------------------------------
-// ld.worksheet: the four problems of her worksheet
+// ld.worksheet: four fixed problems, retired (index.ts, `retireTemplate`). In no list any more, `ld.long` covers the
+// skill; kept so a saved attempt, a link and the history of it still open.
 // ---------------------------------------------------------------------------
 
-/** Problems 5 to 8 of the worksheet, as printed: dividend and divisor, highest power first. */
+/** The four divisions: dividend and divisor, highest power first. */
 export const LD_WORKSHEET: readonly { n: number; dividend: readonly number[]; divisor: readonly number[] }[] = [
   { n: 5, dividend: [1, 3, 2, -5], divisor: [1, 0, 1] },
   { n: 6, dividend: [2, -3, 4, 7], divisor: [1, -1, 2] },
@@ -253,7 +252,7 @@ function generateWorksheet(seed: number, knobs: DifficultyKnobs = {}): ProblemIn
     templateId: 'ld.worksheet',
     seed,
     knobs,
-    title: `Worksheet problem ${w.n}`,
+    title: 'Long division',
     instructions: INSTRUCTIONS,
     dividend: w.dividend,
     divisor: w.divisor,
@@ -263,8 +262,8 @@ function generateWorksheet(seed: number, knobs: DifficultyKnobs = {}): ProblemIn
 
 export const worksheetTemplate: TemplateDef = {
   id: 'ld.worksheet',
-  title: 'Worksheet problems 5 to 8',
-  description: 'The four long divisions from her worksheet (a cubic over a quadratic), each worked one checked step at a time. A new problem cycles to the next of the four.',
+  title: 'Long division, four set problems',
+  description: 'Four long divisions of a cubic by a quadratic, each worked one checked step at a time.',
   version: VERSION,
   knobs: [],
   generate: generateWorksheet,

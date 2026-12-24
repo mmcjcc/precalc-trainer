@@ -88,9 +88,25 @@ export function dollarsPair(text: string): boolean {
   return text.replace(/\\\$/g, '').split('$').length % 2 === 1
 }
 
+/**
+ * The gate reads the same few texts (every rule card, every prompt) once for each part and each draw. What it made of the
+ * last thousand or so is kept, or most of the time of a lesson's tests goes into reading the cards again.
+ */
+function remembered<T>(work: (text: string) => T): (text: string) => T {
+  const known = new Map<string, T>()
+  return (text) => {
+    const had = known.get(text)
+    if (had !== undefined) return had
+    const made = work(text)
+    if (known.size >= 1000) known.clear()
+    known.set(text, made)
+    return made
+  }
+}
+
 /** A math text as one plain line: ASCII minus, `^` for powers, `√11`, `3/2`, `⟨3, -4⟩`. */
-export function flat(text: string): string {
-  return mathPieces(text)
+export const flat = remembered((text: string): string =>
+  mathPieces(text)
     .map((p) => (p.tex ? flatTex(p.text) : p.text.replace(UNIT_BEHIND, ' ').replace(LETTER_BEHIND, ' ')))
     .join('')
     .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿˣ⁽⁾]+/g, (run) => {
@@ -104,8 +120,8 @@ export function flat(text: string): string {
     .replace(/[\u00a0\u2009\u202f]/g, ' ')
     .replace(/[ \t\n]+/g, ' ')
     .replace(/(?<=[(⟨[]) | (?=[)⟩\]])/g, '')
-    .trim()
-}
+    .trim(),
+)
 
 // --- the numbers of a plain line ----------------------------------------------------------------------------
 
@@ -199,7 +215,9 @@ const SCI = /\s*[×x·*]\s*10\^\(?(-?\d+)\)?/y
 const POWER_OF_TEN = /\^\(?(-?\d+)\)?/y
 
 /** Every number of a plain line, in order. */
-export function numbersIn(s: string): NumberToken[] {
+export const numbersIn = (s: string): NumberToken[] => [...tokensOf(s)]
+
+const tokensOf = remembered((s: string): readonly NumberToken[] => {
   const out: NumberToken[] = []
   let i = 0
   while (i < s.length) {
@@ -303,7 +321,7 @@ export function numbersIn(s: string): NumberToken[] {
     i = Math.max(end, i + 1)
   }
   return out
-}
+})
 
 /** The numbers that stand on their own. */
 export function standing(s: string): NumberToken[] {

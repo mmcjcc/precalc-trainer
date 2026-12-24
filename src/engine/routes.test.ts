@@ -138,11 +138,12 @@ describe('ER-3: canonical anchoring matches the same line', () => {
         const problems: string[] = []
         for (let seed = 1; seed <= 5; seed++) {
           const p = generateProblem(moduleId, t.id, seed)
-          const canonical = [...p.canonical, ...(p.canonicalAlt ?? [])].map((s) => s.text)
+          const path = [...p.canonical, ...(p.canonicalAlt ?? [])]
+          const canonical = path.map((s) => s.text)
           let prev = p.start!
           let swapped = false
           for (const step of p.canonical) {
-            const ctx: StepContext = { ...ctxOf(p, p.kind === 'inverse' && !swapped), canonical }
+            const ctx: StepContext = { ...ctxOf(p, p.kind === 'inverse' && !swapped), canonical, canonicalTags: path.map((s) => s.tag) }
             const r = verifyStep(prev, step.text, ctx)
             const want = CHIP_OF_TAG[step.tag]
             const det = tags(r)
@@ -159,6 +160,16 @@ describe('ER-3: canonical anchoring matches the same line', () => {
       })
     }
   }
+
+  it('the path\'s own name for a step is always right, beside the one the line looks like', () => {
+    const line = (prev: string, next: string, tag: 'div_both' | 'add_both') => verifyStep(prev, next, { ...XY, canonical: [prev, next], canonicalTags: ['swap_xy', tag] })
+    const flipped = line('x - 5 = -(y + 2)^2', '(y + 2)^2 = 5 - x', 'div_both')
+    expect(flipped.detected?.chip).toBe('mul_div')
+    expect(flipped.acceptableChips).toEqual(['mul_div', 'add_sub'])
+    const roots = line('y - 1 = +-sqrt((x - 8)/3)', 'y = 1 + sqrt((x - 8)/3) or y = 1 - sqrt((x - 8)/3)', 'add_both')
+    expect(roots.detected?.chip).toBe('add_sub')
+    expect(roots.acceptableChips).toEqual(['add_sub'])
+  })
 
   it('mul_div is not a correct chip for the add/subtract step of a one-variable problem', () => {
     const canonical = ['2x > 2', 'x > 1']

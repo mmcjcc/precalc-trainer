@@ -184,6 +184,10 @@ describe('plain English', () => {
     'Infinity is not a number.',
     'The table reads 1, 2, 3.',
     '$1s^2$ is full.',
+    'The labeled sides are 3 meters and 4 meters.',
+    'In four hours we pour an organic liquid.',
+    'Put the noble gas in square brackets.',
+    'Write [Ne] in the brackets.',
   ])('takes “%s”', (text) => {
     expect(englishIssue(text)).toBeNull()
   })
@@ -205,6 +209,11 @@ describe('plain English', () => {
     'So $y = 1x + 2$.',
     'It ends here .',
     'It ends here..',
+    'The labelled side is x.',
+    'It is 3 metres long.',
+    'Find the vapour pressure.',
+    'The metal is oxidised.',
+    'Put the exponent in brackets.',
     '  ',
   ])('refuses “%s”', (text) => {
     expect(englishIssue(text)).not.toBeNull()

@@ -41,7 +41,7 @@ import {
 import { RIGHT_SIMILAR_RULES, UNIT7_RULE_IDS } from './unit7Rules'
 
 const MEAN_INSTRUCTIONS = 'Give an exact answer, in simplest radical form when it is not a whole number.'
-const ALTITUDE_INSTRUCTIONS = 'Find each part in order, exactly. The figure is there before you answer.'
+const ALTITUDE_INSTRUCTIONS = 'Find each part in order, exactly.'
 
 // =================================================================================================================
 // rs.mean

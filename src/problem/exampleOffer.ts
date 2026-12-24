@@ -30,6 +30,7 @@ export const COVERED_STEP_TEMPLATES = [
   'ee.quadratic',
   'ti.simplify',
   'ti.verify',
+  'cs.form',
 ] as const
 
 /**
@@ -37,6 +38,30 @@ export const COVERED_STEP_TEMPLATES = [
  * cleanly with its answer and the module's own hint/rule wording as the reason.
  */
 export const COVERED_PARTS_TEMPLATES = [
+  // Precalc Unit 1 (workedExampleUnit1.ts).
+  'nl.read',
+  'gf.features',
+  'comp.expr',
+  'comp.value',
+  'comp.domain',
+  'comp.decompose',
+  'ops.table',
+  'ops.graph',
+  'ops.formula',
+  'tr.describe',
+  'tr.formula',
+  'tr.point',
+  'tr.equation',
+  'tr.steps',
+  'pw.evaluate',
+  'pw.graph',
+  'pw.domain',
+  'pw.continuous',
+  'pw.write',
+  'arc.rate',
+  'evenOdd.poly',
+  'evenOdd.special',
+  'inv.quadratic-not',
   'cs.vertex',
   'opt.wall',
   'opt.pens',
@@ -45,6 +70,7 @@ export const COVERED_PARTS_TEMPLATES = [
   'sd.table',
   'sd.value',
   'sd.factor',
+  'ld.long',
   'pz.zeros',
   'pz.end',
   'pz.build',
@@ -166,6 +192,9 @@ export const COVERED_PARTS_TEMPLATES = [
   'tf.rotate',
   'tf.dilate',
   'tf.compose',
+  'gpf.triangles',
+  'gpf.quads',
+  'gpf.similar',
   // Precalc trig, Units 4–5.
   'am.convert',
   'am.coterminal',

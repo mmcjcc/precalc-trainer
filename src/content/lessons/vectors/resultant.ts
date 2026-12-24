@@ -69,7 +69,7 @@ export function forcesDraft(story: ForceStory, f1: number, a1: number, f2: numbe
   return {
     title: 'Resultant of two forces',
     prompt: `${story.who} ${story.one} with a force of $${f1}$ ${unit} at an angle of $${a1}^\\circ$, and ${story.other} with $${f2}$ ${unit} at $${a2}^\\circ$. Both angles are measured counterclockwise from the positive x-axis.`,
-    figures: [plane(given, 'Two arrows from the origin, one for each force, each labelled with its size.', [p, q, total], look)],
+    figures: [plane(given, 'Two arrows from the origin, one for each force, each labeled with its size.', [p, q, total], look)],
     parts: [
       makePart(
         {

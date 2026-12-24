@@ -70,12 +70,15 @@ function ReasonList({
   disabled,
   onChange,
   searchRef,
+  includeLater,
 }: {
   stageId: string
   value: string
   disabled: boolean
   onChange: (id: string) => void
   searchRef?: Ref<HTMLInputElement>
+  /** The later proofs also offer the reasons of Units 5 and 6. */
+  includeLater: boolean
 }) {
   const [query, setQuery] = useState('')
   const groupRef = useRef<HTMLDivElement>(null)
@@ -83,7 +86,7 @@ function ReasonList({
   const q = query.trim().toLowerCase()
   const groups = REASON_GROUPS.map((group) => ({
     ...group,
-    reasons: reasonsInGroup(group.id).filter((reason) => !q || reason.label.toLowerCase().includes(q)),
+    reasons: reasonsInGroup(group.id, includeLater).filter((reason) => !q || reason.label.toLowerCase().includes(q)),
   })).filter((group) => group.reasons.length > 0)
   const visible = groups.flatMap((group) => group.reasons)
   const firstId = visible[0]?.id ?? ''
@@ -352,7 +355,7 @@ function Body({ instance, attempt, flags, templateTitle, completion, finish, ans
                     firstRef={register(key)}
                   />
                 ) : s.kind === 'reason' ? (
-                  <ReasonList stageId={s.id} value={entries[key] ?? ''} disabled={false} onChange={(v) => update(key, v)} searchRef={register(key)} />
+                  <ReasonList stageId={s.id} value={entries[key] ?? ''} disabled={false} onChange={(v) => update(key, v)} searchRef={register(key)} includeLater={answer.question === 'laterProof'} />
                 ) : (
                   <>
                     <PolyTextBox

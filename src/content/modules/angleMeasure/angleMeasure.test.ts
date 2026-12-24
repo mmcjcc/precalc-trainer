@@ -1,17 +1,22 @@
 import { describe, expect, it } from 'vitest'
 import { generateProblem, getModule } from '@/content'
+import { lessonOf } from '@/content/parts/define'
+import type { TemplateDef } from '@/content/types'
 import { sweep, trigAnswerOf } from '../trig/testkit'
 import { AM_HINTS, AM_RULES } from '.'
 
 const LOOP_TIMEOUT = 120_000
 
+/** Without the problem types that a lesson folder adds to the module (content/lessons). */
+const own = (templates: readonly TemplateDef[]) => templates.filter((t) => !lessonOf(t.id))
+
 describe('the angleMeasure module', () => {
   it('is registered after the growth and decay module, with its four templates and five rule cards', () => {
     const mod = getModule('angleMeasure')
     expect(mod.title).toBe('Angles and radian measure')
-    expect(mod.templates.map((t) => t.id)).toEqual(['am.convert', 'am.coterminal', 'am.reference', 'am.arc'])
+    expect(own(mod.templates).map((t) => t.id)).toEqual(['am.convert', 'am.coterminal', 'am.reference', 'am.arc'])
     expect(mod.order).toBeGreaterThan(getModule('expModels').order)
-    expect(mod.ruleCards.map((c) => c.id)).toEqual(['am-radians', 'am-coterminal', 'am-quadrant', 'am-reference', 'am-arc'])
+    expect(mod.ruleCards.slice(0, AM_RULES.length).map((c) => c.id)).toEqual(['am-radians', 'am-coterminal', 'am-quadrant', 'am-reference', 'am-arc'])
   })
 
   it('a problem shows its angle on a figure, with the angle given as its label, and no answer in its words', () => {

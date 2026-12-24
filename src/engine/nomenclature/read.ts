@@ -100,7 +100,7 @@ function ionicOf(parts: readonly FormulaPart[], label: string): CompoundRead | n
   if (balanced.length === 0) return { ok: false, message: `The charges in ${label} do not balance.` }
   const s = balanced.find((x) => gcd(x.cationCount, x.anionCount) === 1)
   if (!s) return { ok: false, message: `${label} is not written in the lowest whole-number ratio.` }
-  if (!splitParensRight(s)) return { ok: false, message: `${label} has parentheses where the textbook does not put them (or none where it does).` }
+  if (!splitParensRight(s)) return { ok: false, message: `Check the parentheses in ${label}: they go around a polyatomic ion that appears two or more times, and nowhere else.` }
   return { ok: true, compound: ionicCompound(s.cation, s.anion) }
 }
 
@@ -226,7 +226,7 @@ export function readCompoundName(text: string): CompoundRead {
   }
   const metal = NUMERAL_METALS.find((s) => key.startsWith(`${elementBySymbol(s)!.name}(`))
   if (metal) return { ok: false, message: `“${text}” is outside the model: check the Roman numeral against the taught charges of ${elementBySymbol(metal)!.name}.` }
-  return { ok: false, message: `“${text}” is not a name the model knows: the ions come from the textbook tables, and molecular compounds use the prefixes mono- to deca-.` }
+  return { ok: false, message: `“${text}” is not a name I know. Check the spelling: ions use the names in the ion tables, and molecular compounds use the prefixes mono- to deca-.` }
 }
 
 /** The compound of a name, or null. */

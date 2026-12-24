@@ -509,7 +509,7 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
     id: 'gf_not_turning_point',
     title: 'Only the turning points',
     lesson:
-      'A local max or min is a labelled turning point, where the graph changes from climbing to falling or back. A point that is not a turn does not count.',
+      'A local max or min is a labeled turning point, where the graph changes from climbing to falling or back. A point that is not a turn does not count.',
     example: 'local max (0, 0) ✗ → (2, 3.25)',
   },
   gf_swapped_coordinates: {
@@ -1733,31 +1733,31 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
     lesson: 'The Pauli exclusion principle says no two electrons in an atom have the same four quantum numbers. One exact set describes one electron, not two.',
     example: 'two electrons with one set ✗ → one electron for that set',
   },
-  // --- periodic table (content/modules/periodic; chemistry chapter 6). Examples use Fr, Ra, Po, At, Rn, ---
-  // which the templates never ask about, and they never use a bare answer the templates can generate.
+  // --- periodic table (content/modules/periodic; chemistry chapter 6). Examples use everyday elements or ---
+  // none, name only the slip, and never use a bare answer the templates can generate.
   pt_trend_reversed: {
     id: 'pt_trend_reversed',
     title: 'The list runs the other way',
     lesson: 'The order you were asked for starts at one end of the property. Writing the same elements from the other end reverses the ranking, even when every symbol is one you were given.',
-    example: 'Fr, Ra, At from the large end when the small end was asked ✗ → start at the end the question names',
+    example: 'asked for smallest to largest, listed from the largest ✗ → start at the end the question names',
   },
   pt_radius_like_ionization: {
     id: 'pt_radius_like_ionization',
     title: 'Radius and ionization energy run opposite ways',
     lesson: 'Atomic radius and first ionization energy move in opposite directions. A bigger atom holds its outer electron less tightly, so the largest atom is not the one that takes the most energy to ionize.',
-    example: 'Fr, Ra, At listed in the ionization order on a radius question ✗ → radius puts the largest atom at the other end',
+    example: 'the ionization order given on a radius question ✗ → radius puts the largest atom at the other end',
   },
   pt_group_number_valence: {
     id: 'pt_group_number_valence',
     title: 'The column number is not the valence count',
     lesson: 'On the right side of the table the column numbers run through the teens, but the outer shell holds fewer electrons than that. Valence electrons are only that outer shell: take ten off the column number there.',
-    example: "At's column number used as the valence count ✗ → only the outer shell counts",
+    example: 'the column number of sulfur, 16, used as its valence count ✗ → take ten off for the outer shell',
   },
   pt_hydrogen_metal: {
     id: 'pt_hydrogen_metal',
-    title: 'Hydrogen is not with the losers',
-    lesson: 'Hydrogen sits in the first column, but it does not lose an electron the way the elements under it do. Treat it with the elements on the right side of the staircase, not with that column.',
-    example: 'H grouped with the losers under it ✗ → group it with the right side of the staircase',
+    title: 'Hydrogen is not like the metals below it',
+    lesson: 'Hydrogen sits in the first column, but it is a gas and does not give up its electron the way the metals under it do. Group it with the elements on the right side of the staircase, not with that column.',
+    example: 'H grouped with the metals under it ✗ → group it with the right side of the staircase',
   },
   pt_helium_p_block: {
     id: 'pt_helium_p_block',
@@ -1769,19 +1769,19 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
     id: 'pt_cation_larger',
     title: 'A positive ion is smaller than its atom',
     lesson: 'A positive ion has lost electrons. The nucleus then pulls a smaller cloud in more tightly, so the ion is not the larger of the two.',
-    example: 'Fr+ called the larger one ✗ → the neutral atom is larger',
+    example: 'the positive ion called larger ✗ → the neutral atom is larger',
   },
   pt_anion_smaller: {
     id: 'pt_anion_smaller',
     title: 'A negative ion is larger than its atom',
     lesson: 'A negative ion has gained electrons. Those extra electrons repel one another and the cloud spreads out, so the ion is not the smaller of the two.',
-    example: 'At− called the smaller one ✗ → the ion is larger',
+    example: 'the negative ion called smaller ✗ → the ion is larger',
   },
   pt_isoelectronic_electron_count: {
     id: 'pt_isoelectronic_electron_count',
     title: 'Same electron count, so compare the protons',
     lesson: 'In an isoelectronic series every ion has the same number of electrons. Size then follows the nucleus: fewer protons hold that cloud less tightly, and the ion is larger. Ordering them by the electron count of the neutral atoms reverses this.',
-    example: "Fr+, Ra2+ and At− ordered by the neutral atoms' electron counts ✗ → fewer protons means the larger ion",
+    example: 'ions ordered by the electrons of their neutral atoms ✗ → fewer protons means the larger ion',
   },
   pt_period_as_valence: {
     id: 'pt_period_as_valence',
@@ -1805,37 +1805,37 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
     id: 'pt_valence_is_atomic_number',
     title: 'Valence electrons are not every electron',
     lesson: 'The atomic number counts every electron in the neutral atom, inner shells included. Valence electrons are only the outer shell. The two counts match only on the first row.',
-    example: "Rn's place in the table used as the valence count ✗ → count the outer shell only",
+    example: 'every electron of the atom counted ✗ → count the outer shell only',
   },
   pt_valence_is_period: {
     id: 'pt_valence_is_period',
     title: 'The row number is not the valence count',
     lesson: 'The period numbers the row. Valence electrons are the count in the outer shell, not the number of the row. They match for some atoms and not for others.',
-    example: "Po's row number used as the valence count ✗ → count the outer shell",
+    example: 'the row number used as the valence count ✗ → count the outer shell',
   },
   pt_alkaline_called_alkali: {
     id: 'pt_alkaline_called_alkali',
     title: 'The second column is not the first column’s family',
-    lesson: 'The first column, under hydrogen, is one family. The second column is the next family: those atoms lose a pair of outer electrons, not a single one.',
-    example: 'Ra called a first-column element ✗ → the second column is its own family',
+    lesson: 'The alkali metals are the first column, under hydrogen: those atoms lose one outer electron. The second column is the next family, and its atoms lose a pair.',
+    example: 'a second-column element put with the alkali metals ✗ → the second column is its own family',
   },
   pt_alkali_called_alkaline: {
     id: 'pt_alkali_called_alkaline',
     title: 'The first column is not the second column’s family',
-    lesson: 'The second column is its own family. The first column, other than hydrogen, loses one outer electron. That is a different family from the column beside it.',
-    example: 'Fr called a second-column element ✗ → the first column under hydrogen is its own family',
+    lesson: 'The alkaline earth metals are the second column: those atoms lose a pair of outer electrons. The first column, other than hydrogen, loses one. That is a different family from the column beside it.',
+    example: 'a first-column element put with the alkaline earth metals ✗ → the first column under hydrogen is its own family',
   },
   pt_metalloid_called_metal: {
     id: 'pt_metalloid_called_metal',
     title: 'The staircase elements are the in-between group',
-    lesson: 'Elements that touch the staircase are not the losers on the left and not the gainers on the right. They are the in-between group. Calling one a loser puts it on the wrong side.',
-    example: 'A staircase element called a loser ✗ → the staircase elements are the in-between group',
+    lesson: 'Six elements sit along the staircase, between the metals on the left and the nonmetals on the right: boron, silicon, germanium, arsenic, antimony, and tellurium. They have some properties of each side, so they have a class of their own.',
+    example: 'one of the six staircase elements put with the metals ✗ → the six have a class of their own',
   },
   pt_metal_called_metalloid: {
     id: 'pt_metal_called_metalloid',
-    title: 'Left of the staircase is not the in-between group',
-    lesson: 'An element well to the left of the staircase loses electrons. The in-between group is only the elements that touch the staircase itself. The losers are not in that group.',
-    example: 'Ra called an in-between element ✗ → it sits with the losers on the left',
+    title: 'Only six elements are metalloids',
+    lesson: 'The metalloids are only six elements along the staircase: boron, silicon, germanium, arsenic, antimony, and tellurium. Aluminum touches the staircase too, but it is not one of them: it is shiny, it bends, and it gives up electrons.',
+    example: 'aluminum counted with the metalloids ✗ → only the six named here are metalloids',
   },
   pt_why_shells_across_period: {
     id: 'pt_why_shells_across_period',
@@ -1853,7 +1853,7 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
     id: 'pt_why_protons_down_group',
     title: 'Down a column, the shared-shell pull is not the reason',
     lesson: 'Going down a column adds a shell, and the inner electrons stand between the nucleus and the outer electron. The across-the-row reason, a harder pull on one shared shell, is not what changes here.',
-    example: 'Cs and Fr explained by a harder pull on one shell ✗ → a new shell and the electrons inside it are what change',
+    example: 'two elements in one column explained by a harder pull on one shell ✗ → a new shell and the electrons inside it are what change',
   },
   // --- honors geometry Unit 3. Examples use 4, 17, 1/4, −4, 24, 165, 90/11, and 180/11.
   // No template generates those as an answer. Button names (Corresponding, Yes, Parallel, …) stay out of these lines.
@@ -2500,7 +2500,7 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
   cb_transfer_share: {
     id: 'cb_transfer_share',
     title: 'Who keeps the electrons depends on who is pulling',
-    lesson: 'Two nonmetals pull on the same electrons almost equally hard, so neither can take them: the pair sits between the atoms and belongs to both. Only a metal beside a nonmetal lets its electrons go outright. Match the behaviour to the atoms in front of you.',
+    lesson: 'Two nonmetals pull on the same electrons almost equally hard, so neither can take them: the pair sits between the atoms and belongs to both. Only a metal beside a nonmetal lets its electrons go outright. Match the behavior to the atoms in front of you.',
     example: 'PH₃ pictured as ions after a hand-over ✗ → phosphorus and hydrogen hold the pairs together',
   },
   cb_h_octet: {
@@ -2790,9 +2790,9 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
   },
   geo_shared_side_missed: {
     id: 'geo_shared_side_missed',
-    title: 'A side in both triangles still has to be named',
-    lesson: 'A side that lies in both triangles is congruent to itself. That row is not one of the facts written at the start, so the proof still has to name the side.',
-    example: 'the side treated as a starting fact ✗ → the side congruent to itself',
+    title: 'A side or an angle in both triangles still has to be named',
+    lesson: 'A side or an angle that lies in both triangles is congruent to itself. That row is not one of the facts written at the start, so the proof still has to name it.',
+    example: 'the common part treated as a starting fact ✗ → the common part congruent to itself',
   },
   geo_base_angles_wrong_vertex: {
     id: 'geo_base_angles_wrong_vertex',
@@ -3094,7 +3094,7 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
   geo_distances_combined: {
     id: 'geo_distances_combined',
     title: 'The two distances combine the other way',
-    lesson: 'When both observations are on the same side of the tower, the farther distance is the closer one plus the space between the two points, so the tangents are subtracted. When the observers stand on opposite sides, the two distances add up to the space between them, so the tangents are added. Adding where the picture subtracts, or subtracting where it adds, builds the other kind of picture.',
+    lesson: 'When both observations are on the same side of the tower, the farther distance minus the closer one is the space between the two points. When the observers stand on opposite sides, the two distances add up to the space between them. Each distance is the height divided by the tangent of its angle, and it is those distances that are added or subtracted, never the tangents. Adding where the picture subtracts, or subtracting where it adds, builds the other kind of picture.',
     example: 'the two distances added ✗ → the farther one is the closer one plus the space between',
   },
   // --- honors geometry Unit 8 (circles). Examples use letters only, no digit, so none can show a generated answer.
@@ -3539,6 +3539,49 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
     title: 'Check both pairs of opposite sides',
     lesson: 'Find the slopes of all four sides before classifying the figure. Checking only one pair of opposite sides cannot tell whether neither pair, only one pair, or both pairs are parallel.',
     example: 'one pair of opposite slopes checked ✗ → compare both pairs of opposite slopes',
+  },
+  // --- honors geometry Units 5 and 6, the later two-column proofs. No letters: every problem draws its own.
+  geo_pf_theorem_for_converse: {
+    id: 'geo_pf_theorem_for_converse',
+    title: 'Check where the theorem starts',
+    lesson: 'A theorem and its converse run in opposite directions. One starts with parallel lines and ends with congruent angles. The other starts with the angles and ends with the lines. Pick the one that starts with what you already know.',
+    example: 'angles known, lines wanted: the reason that starts from the lines ✗ → the reason that starts from the angles',
+  },
+  geo_pf_converse_for_theorem: {
+    id: 'geo_pf_converse_for_theorem',
+    title: 'The converse runs the other way',
+    lesson: 'A converse swaps the start and the finish of a theorem. It fits only when you know the finish and want to go back to the start. Ask which of the two your proof has already, then pick the reason that begins there.',
+    example: 'the start is known: the reason that runs backward ✗ → the reason that runs forward',
+  },
+  geo_pf_property_for_test: {
+    id: 'geo_pf_property_for_test',
+    title: 'You cannot use what you are trying to prove',
+    lesson: 'Facts about parallelograms are for figures you already know are parallelograms. When that is the last line of the proof, you need a test instead: a reason that ends with a parallelogram.',
+    example: 'the figure is not named yet: a fact about parallelograms ✗ → a test that ends with one',
+  },
+  geo_pf_test_for_property: {
+    id: 'geo_pf_test_for_property',
+    title: 'The figure already has its name',
+    lesson: 'A test shows that a figure is a parallelogram. Once you know that it is one, the test has nothing left to do. Use a fact that starts from a parallelogram and tells you something about its sides, its angles or its diagonals.',
+    example: 'the figure is already named: a test that ends with the name ✗ → a fact that starts from it',
+  },
+  geo_pf_congruent_for_similar: {
+    id: 'geo_pf_congruent_for_similar',
+    title: 'Similar is not congruent',
+    lesson: 'Congruent triangles have the same shape and the same size. Similar triangles have the same shape, and one can be larger. Until you know that a pair of matching sides is congruent, nothing says that two similar triangles are congruent.',
+    example: 'same shape, sizes unknown: a reason for congruent triangles ✗ → a reason for similar triangles',
+  },
+  geo_pf_similar_too_soon: {
+    id: 'geo_pf_similar_too_soon',
+    title: 'First show that the triangles are similar',
+    lesson: 'The fact about proportional sides starts from two triangles that you already know are similar. The row that says they are similar cannot use it. That row needs a reason that ends with similar triangles.',
+    example: 'on the row that says the triangles are similar: a reason that starts from similar triangles ✗ → a reason that ends with them',
+  },
+  geo_pf_cross_skipped: {
+    id: 'geo_pf_cross_skipped',
+    title: 'Two ratios are not yet two products',
+    lesson: 'Similar triangles give you a proportion: two equal ratios. Turning it into two equal products is a separate step, so it needs its own reason.',
+    example: 'the reason for the ratios, used again for the products ✗ → the reason that turns ratios into products',
   },
   // --- precalculus Unit 4, trigonometric functions (engine/trig; content/modules/angleMeasure, unitCircle). Answers
   // there are angles, π-multiples and the special values, so examples use letters (d, k, θ, x, y, r) and numbers are
@@ -4137,7 +4180,7 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
   ot_cosines_order: {
     id: 'ot_cosines_order',
     title: 'Multiply before you subtract',
-    lesson: 'In a² + b² − 2ab cos C, the 2ab multiplies cos C first, and that product is subtracted. Typed as (a² + b² − 2ab) cos C, the calculator subtracts first. Enter 2ab cos C as one product, or close no bracket before cos.',
+    lesson: 'In a² + b² − 2ab cos C, the 2ab multiplies cos C first, and that product is subtracted. Typed as (a² + b² − 2ab) cos C, the calculator subtracts first. Enter 2ab cos C as one product: do not close a parenthesis before cos.',
     example: '(a² + b² − 2ab) · cos C ✗ → a² + b² − (2ab · cos C)',
   },
   ot_cosines_wrong_side: {
@@ -4229,7 +4272,7 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
   opt_pen_long_short: {
     id: 'opt_pen_long_short',
     title: 'Count the long sides on both edges',
-    lesson: 'Each pen in the row has a side on the top edge and another on the bottom edge, and neighbours do not share those. A row of n pens has 2n of them, unless a wall takes the place of one edge.',
+    lesson: 'Each pen in the row has a side on the top edge and another on the bottom edge, and neighbors do not share those. A row of n pens has 2n of them, unless a wall takes the place of one edge.',
     example: 'n pens: n·w ✗ → 2n·w',
   },
   opt_coefficients_swapped: {

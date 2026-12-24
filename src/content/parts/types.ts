@@ -125,6 +125,8 @@ export type Part = PartBase &
      * significant figures (exactly one of the two; the part's words say which). `alt` lists other honest values (another
      * accepted constant or method). `slack` 1 also takes one unit of the last place either way, for a part that carries a
      * rounded number from an earlier part. `early` lists what rounding too soon gives: a note, not a wrong answer.
+     * `exact` says that `value` ends at the place asked (a sum or a difference of table values): nothing is rounded, so a
+     * last digit that is off is a wrong answer with a word about the arithmetic, not a note about rounding.
      */
     | {
         kind: 'decimal'
@@ -135,6 +137,7 @@ export type Part = PartBase &
         alt?: number[]
         slack?: 0 | 1
         early?: number[]
+        exact?: boolean
         angle?: 'deg' | 'rad'
         /** With `angle`: the same direction a whole number of turns away is a note, not a wrong answer. */
         oneTurn?: boolean
@@ -146,6 +149,7 @@ export type Part = PartBase &
     /**
      * A measured quantity with significant figures, worked by the sig-fig engine from the printed numbers. `signed` shows
      * a ± button (a phone's number pad has no minus): set it whenever the template can have a negative answer.
+     * Without it, the right size typed with a minus sign gets a note about the sign.
      */
     | { kind: 'measured'; answer: string; task: SigFigTask; signed?: boolean }
     /**
@@ -176,13 +180,15 @@ export type Part = PartBase &
     /**
      * A set of real numbers: interval notation, an inequality or set-builder, in any one letter. Endpoints must be whole
      * numbers, fractions or decimals: the set reader knows no radicals and no π, so such a set takes another kind of part.
+     * A trap may have π in it ("[0, 2π]", the interval of the angle).
      */
     | { kind: 'interval'; answer: string }
     /**
      * Several exact values, or points written "(a, b)", in any order unless `ordered`. `what` names them in the notes
-     * ("solutions", "terms"). An empty list is "no solution". "a ± b" is read as two values.
+     * ("solutions", "terms"). An empty list is "no solution". "a ± b" is read as two values. With `angle` and `oneTurn`, a
+     * list whose angles are all right up to whole turns is a note, not a wrong answer.
      */
-    | { kind: 'values'; answer: ExactText[]; what: string; ordered?: boolean; angle?: 'deg' | 'rad'; words?: AnswerWord[] }
+    | { kind: 'values'; answer: ExactText[]; what: string; ordered?: boolean; angle?: 'deg' | 'rad'; oneTurn?: boolean; words?: AnswerWord[] }
     /** One complex number, or several in any order: "2√3 + 2i". */
     | { kind: 'complex'; answer: string[] }
     /** One choice. The traps of the wrong choices use the choice's id. `accept` lists other ids that are right too. */
@@ -210,7 +216,8 @@ export type Part = PartBase &
     | { kind: 'formula'; answer: string; ion?: boolean; accept?: string[] }
     /**
      * A product of powers over a product of powers, built by saying for each species whether it goes on top, on the bottom
-     * or is left out, and its exponent (an equilibrium expression; with `topOnly` a rate law). Written "N2=b1;H2=b3;NH3=t2;C=o".
+     * or is left out, and its exponent (an equilibrium expression; with `topOnly` a rate law, whose k
+     * the kit writes itself). Written "N2=b1;H2=b3;NH3=t2;C=o".
      */
     | { kind: 'fraction'; answer: string; species: { id: string; text: string }[]; symbol: string; topOnly?: boolean }
     /** Put the cards in order. `answer` is the ids in order; a trap joins ids with commas. */

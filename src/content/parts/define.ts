@@ -133,7 +133,7 @@ export function commonRefusals(refusals: readonly Refusal[], most = 3): string[]
 
 function defaultInstructions({ parts, countAfter }: PartsDraft): string {
   // When the number of parts is not told, a problem with one part must not say so either.
-  if (parts.length > 1 || countAfter !== undefined) return 'Answer one part at a time. Each part is checked on its own.'
+  if (parts.length > 1 || countAfter !== undefined) return 'Answer one part at a time.'
   const kind = parts[0]?.kind
   if (kind === 'choice') return 'Choose your answer, then check it.'
   if (kind === 'multi') return 'Choose every answer that applies, then check.'

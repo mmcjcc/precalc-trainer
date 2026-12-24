@@ -1,6 +1,7 @@
 import { defineSatItems } from '../../define'
 import { coef, gcd, lin, mathTemplate, num, paren, quad, range, rat, say, terms } from '../../math/kit'
 import { factor } from './advanced.helpers'
+import { finish } from './data.helpers'
 
 const upTo = (n: number) => range(-n, n).filter((v) => v !== 0)
 const ROOT_LETTERS = 'where $x > 0$ and $y > 0$'
@@ -193,4 +194,4 @@ const identity = mathTemplate({
   },
 })
 
-export default defineSatItems({ skill: 'adv.equivalent-expressions', templates: [expand, subtract, factorOf, roots, combine, identity] })
+export default defineSatItems({ skill: 'adv.equivalent-expressions', templates: [expand, subtract, factorOf, roots, combine, identity].map(finish) })

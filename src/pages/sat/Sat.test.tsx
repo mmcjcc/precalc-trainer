@@ -3,6 +3,8 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { installFakeCanvas } from '@/components/grapher/canvasTesting'
+import { useKeypadStore } from '@/components/keypadStore'
 import { resetWindowSize, setWindowSize, WINDOWS } from '@/components/layoutTesting'
 import { setSatGateForTests } from '@/content/sat/gate'
 import { loadSatItems, satPool } from '@/content/sat/registry'
@@ -45,7 +47,6 @@ function open(at: string) {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/c/:courseId" element={<Home />} />
-        <Route path="/graph" element={<p>grapher</p>} />
         <Route path="/review/:reviewId" element={<ReviewPage />} />
         <Route path="/sat" element={<p>sat</p>} />
         <Route path="/sat/run" element={<SatRunPage />} />
@@ -218,6 +219,23 @@ describe('the run', () => {
     expect(useStore.getState().events).toContainEqual(expect.objectContaining({ t: 'problem_done', finalCorrect: true }))
   })
 
+  it('with the keypad open nothing covers the box, and what Check says stands under it', async () => {
+    openRun('typed', 1)
+    open('/sat/run')
+    const box = await screen.findByRole<HTMLInputElement>('textbox', { name: 'Your answer' })
+    const row = () => document.querySelector<HTMLElement>('[data-sat-actions]')!
+    expect(row().className).toContain('composer-sticky')
+    // The keypad has a Check of its own (it sends what Enter sends), so the row of buttons gives way.
+    act(() => useKeypadStore.getState().activate({ id: 'box', el: box, keys: [], inputMode: 'text' }))
+    expect(row().className).toBe('sr-only')
+    fireEvent.change(box, { target: { value: '7/' } })
+    fireEvent.submit(box.form!)
+    expect(document.querySelector('[data-sat-entry-line]')!.textContent).toMatch(/^That is not a number yet\./)
+    act(() => useKeypadStore.getState().deactivate('box'))
+    expect(row().className).toContain('composer-sticky')
+    expect(screen.getAllByText(/^That is not a number yet\./)).toHaveLength(1)
+  })
+
   it('keeps her place when she leaves, and Home brings her back', async () => {
     const run = openRun()
     open('/sat/run')
@@ -230,10 +248,23 @@ describe('the run', () => {
     fireEvent.click(link)
     expect((await screen.findByRole<HTMLInputElement>('radio', { name: /^C: / })).checked).toBe(true)
     expect(loadRun()!.id).toBe(run.id)
-    // The calculator is the grapher's own page: the answer waits.
-    press('Calculator')
-    expect(path()).toBe('/graph')
-    expect(slotAt(loadRun()!).answer).toBe('C')
+  })
+
+  it('has the calculator beside the question, and the answer waits', { timeout: 60_000 }, async () => {
+    const canvas = installFakeCanvas()
+    try {
+      openRun()
+      open('/sat/run')
+      fireEvent.click(await screen.findByRole('radio', { name: /^C: / }))
+      press('Calculator')
+      const panel = screen.getByRole('region', { name: 'Calculator' })
+      expect(await within(panel).findByLabelText('Row 1', {}, { timeout: 50_000 })).toBeTruthy()
+      expect(path()).toBe('/sat/run')
+      expect(radio('C').checked).toBe(true)
+      expect(screen.getByRole('button', { name: 'Calculator', pressed: true })).toBeTruthy()
+    } finally {
+      canvas.restore()
+    }
   })
 
   it('counts the seconds she works, and a tap hides the clock', async () => {
@@ -426,7 +457,7 @@ describe('the hub', () => {
     expect(screen.queryByText(/Redo what I missed/)).toBeNull()
     expect(screen.getAllByText(/SAT is a trademark/)).toHaveLength(1)
     // A skill with questions has a button, one without has none and says nothing about it.
-    expect(screen.getAllByRole('button', { name: 'Practise Percentages', hidden: true }).length).toBeGreaterThan(0)
+    expect(screen.getAllByRole('button', { name: 'Practice Percentages', hidden: true }).length).toBeGreaterThan(0)
     expect(screen.queryByText(/coming/i)).toBeNull()
   })
 

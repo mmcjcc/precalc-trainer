@@ -142,7 +142,7 @@ export function nspireSteps(inst: CalcInstance): CalcStep[] {
           testWhy: `true means x = ${fmtNum(k)} makes every part true, so it belongs in your answer; false means it does not. The and / or reads exactly like your set-builder form.`,
           restWhy: between
             ? 'true appears only between the lines. At an endpoint itself, true means that endpoint is included (closed dot, ≤) and false means it is left out (open dot, <).'
-            : 'At an endpoint itself, true means it is included (closed dot) and false means it is left out (open dot); the neighbours show which side is shaded.',
+            : 'At an endpoint itself, true means it is included (closed dot) and false means it is left out (open dot); the neighbors show which side is shaded.',
         }),
       )
       return steps

@@ -61,7 +61,7 @@ function ionicNamingSteps(c: IonicCompound, label: string): string[] {
       `${capitalized(countWord(y))} ${an.name} ion${y === 1 ? '' : 's'} carr${y === 1 ? 'ies' : 'y'} ${y} × (${chargeWords(an.charge)}) = ${totalWords(-total)}. ${capitalized(countWord(x))} ${unit}${x === 1 ? '' : 's'} balance${x === 1 ? 's' : ''} that, so each is ${total}+ ÷ ${x} = ${chargeWords(cat.charge)}: ${ionDisplay(cat)}.`,
     )
     if (cat.numeralOptional)
-      steps.push(`Nickel has one taught charge, 2+, but the textbook writes it with its numeral: ${cat.name}. Plain nickel is accepted too.`)
+      steps.push(`Nickel has one charge in this course, 2+, but it is usually written with its numeral: ${cat.name}. Plain nickel is accepted too.`)
     else {
       const all = [cat, ...otherChargesOf(cat)].sort((p, q) => p.charge - q.charge).map(ionDisplay)
       steps.push(`${capitalized(cat.metalName!)} forms more than one ion (${joinAnd(all)}), so the name gives this one’s charge as a Roman numeral: ${cat.name}.`)
@@ -265,7 +265,7 @@ export function explainIon(ion: IonLike): NmExplanation {
       I.numeral !== null && !I.numeralOptional
         ? `${capitalized(I.metalName!)} forms more than one ion, so the name carries the charge as a Roman numeral: ${I.name}.`
         : I.numeralOptional
-          ? `The textbook writes it ${I.name}; nickel has only one taught charge, so plain nickel is accepted.`
+          ? `It is usually written ${I.name}; nickel has only one charge in this course, so plain nickel is accepted.`
           : `${capitalized(I.metalName!)} has only one charge, so the ion is simply ${I.name}.`,
     )
   } else {

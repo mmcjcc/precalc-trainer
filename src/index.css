@@ -65,6 +65,12 @@ input[type="text"], input[type="password"], input:not([type]), textarea { font-s
    not a control, so it draws no ring. */
 #main h1[tabindex="-1"]:focus-visible { outline: none; box-shadow: none; }
 
+/* What scrolls sideways also holds the words only a screen reader gets (sr-only is position: absolute). Without this they
+   count from the page: far right in a wide table they made a phone's page as wide as the table. */
+@layer base {
+  .overflow-x-auto, .overflow-auto { position: relative; }
+}
+
 /* Symbol strip: one horizontally scrolling row that snaps key by key. */
 .symbol-strip { scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
 .symbol-strip > * { scroll-snap-align: start; }
@@ -230,6 +236,16 @@ kbd.keycap {
 
 /* KaTeX: let long lines scroll instead of overflowing the phone width. */
 .katex-display { margin: 0.25rem 0; overflow-x: auto; overflow-y: hidden; }
+/* Two or three equations under each other in a lesson stand together (KaTeX's own sheet comes later, with 1em). */
+[data-parts-display] .katex-display { margin: 0.25rem 0; }
+
+/* A box that scrolls sideways also clips above and below, and a tall fraction or a root stands a few pixels out of its
+   line. Such a box leaves that room (taken back from its margins, unless it has padding of its own) and never scrolls up
+   and down. */
+@layer base {
+  .overflow-x-auto:has(.katex) { overflow-y: hidden; }
+  .overflow-x-auto:has(.katex):not([class*='py-'], [class*=' p-'], [class^='p-']) { padding-block: 6px; margin-block: -6px; }
+}
 
 /* ---- Juice (components/juice, docs/progress/phone-juice.md). Every animation here is off under reduced motion. ---- */
 

@@ -28,7 +28,7 @@ import {
 } from './unit8Build'
 import { ANGLE_RULES_8, UNIT8_RULE_IDS } from './unit8Rules'
 
-const DEG_INST = 'Give a whole number of degrees. The figure is there before you answer.'
+const DEG_INST = 'Give a whole number of degrees.'
 const R = 5
 const O0: P2 = { x: 0, y: 0 }
 

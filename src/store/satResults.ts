@@ -51,7 +51,10 @@ export interface SatResultModule {
   asked: number
   right: number
   rightLate?: number
+  /** Tests: blank when the time was up, also when she went on. */
   blank: number
+  /** Tests: questions of another level than planned, because the pool was short of one (always of the planned skill). */
+  filled?: number
   /** She ended the test before handing this module in. */
   partial?: true
 }
@@ -69,9 +72,27 @@ export interface SatResult {
   seenBefore: number
   modules: SatResultModule[]
   rows?: SatResultRow[]
+  /**
+   * Passages and sentences she met that no row here names (`metKey`): those of rows that were dropped, and the ones she
+   * only looked at in a test she ended. There are only so many, so a test has to know them for good.
+   */
+  met?: string[]
   /** 'earlier' only: right on the first try, of the problems finished, per math domain. */
   earlier?: { domain: string; right: number; finished: number }[]
 }
+
+/**
+ * What makes a reading question one she has met: the bank item, or the passage behind a generated one. Null for a question
+ * with fresh numbers, of which there is no end.
+ */
+export function metKey(q: Pick<SatResultRow, 'r' | 'f'>): string | null {
+  const bank = /^b\/([^/]+)\.\d+\//.exec(q.r)
+  if (bank) return `b/${bank[1]}`
+  return q.f !== undefined ? `f/${q.f}` : null
+}
+
+/** False for a test she ended before there was a result: it only keeps the passages she saw (`met`), and no list shows it. */
+export const isShown = (r: Pick<SatResult, 'modules'>): boolean => r.modules.length > 0
 
 /** Rows are kept for this many results, the newest. */
 export const SAT_ROWS_KEPT = 60
@@ -122,6 +143,7 @@ function normalizeModule(raw: unknown): SatResultModule | null {
     right: count(raw.right),
     ...(finite(raw.rightLate) ? { rightLate: count(raw.rightLate) } : {}),
     blank: count(raw.blank),
+    ...(count(raw.filled) > 0 ? { filled: count(raw.filled) } : {}),
     ...(raw.partial === true ? { partial: true as const } : {}),
   }
 }
@@ -134,6 +156,7 @@ function normalizeOne(raw: unknown): SatResult | null {
   // A row names its module by place: with one unreadable, the places would shift.
   if (modules.some((m) => m === null)) return null
   const rows = Array.isArray(raw.rows) ? raw.rows.map(normalizeRow).filter((r): r is SatResultRow => r !== null && r.m < modules.length) : undefined
+  const met = Array.isArray(raw.met) ? raw.met.filter((k): k is string => typeof k === 'string') : undefined
   const earlier = Array.isArray(raw.earlier)
     ? raw.earlier
         .filter((e): e is Record<string, unknown> & { domain: string } => isRecord(e) && typeof e.domain === 'string')
@@ -151,18 +174,20 @@ function normalizeOne(raw: unknown): SatResult | null {
     seenBefore: count(raw.seenBefore),
     modules: modules as SatResultModule[],
     ...(rows ? { rows } : {}),
+    ...(met && met.length > 0 ? { met } : {}),
     ...(earlier ? { earlier } : {}),
   }
 }
 
-/** Oldest first, and the rows of the newest 60 only. The same list comes back when there is nothing to change. */
+/** Oldest first, and the rows of the newest 60 only (of the others, which passages they were). The same list comes back when there is nothing to change. */
 function tidy(list: readonly SatResult[]): SatResult[] {
   const sorted = [...list].sort((a, b) => a.endedAt - b.endedAt || (a.id < b.id ? -1 : 1))
   const from = sorted.length - SAT_ROWS_KEPT
   const out = sorted.map((r, i) => {
     if (i >= from || !r.rows) return r
-    const { rows: _rows, ...totals } = r
-    return totals
+    const { rows, ...totals } = r
+    const met = [...new Set([...(r.met ?? []), ...rows.flatMap((row) => metKey(row) ?? [])])]
+    return met.length > 0 ? { ...totals, met } : totals
   })
   return out
 }

@@ -135,7 +135,9 @@ export const SAT_SKILLS: readonly SatSkillDef[] = [
     section: 'math',
     domainId: 'algebra',
     title: 'Systems of two linear equations in two variables',
-    types: [],
+    types: [
+      { moduleId: 'linearSystems', templateIds: ['sy.two', 'sy.words'] },
+    ],
   },
   {
     id: 'alg.linear-inequalities',
@@ -167,6 +169,7 @@ export const SAT_SKILLS: readonly SatSkillDef[] = [
     types: [
       { moduleId: 'polyZeros', templateIds: ['pz.zeros'] },
       { moduleId: 'rationalFns', templateIds: ['rf.equation'] },
+      { moduleId: 'linearSystems', templateIds: ['sy.nonlinear'] },
     ],
   },
   {

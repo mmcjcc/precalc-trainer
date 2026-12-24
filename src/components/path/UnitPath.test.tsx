@@ -10,7 +10,7 @@ import { join } from 'node:path'
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { COURSES, getCourse, modulesInUnit, type UnitDef } from '@/content'
+import { COURSES, getCourse, modulesInUnit, shownUnits, type UnitDef } from '@/content'
 import { setSatGateForTests } from '@/content/sat/gate'
 import { removePointer } from '@/components/keypadTesting'
 import { loadActiveSet } from '@/session/activeSet'
@@ -20,6 +20,7 @@ import { emptyRewards, resetStoreForTests, useStore, type Ev } from '@/store'
 import { Home } from '@/pages/Home'
 import { PATH_STORAGE_KEY, readPathMemory } from './pathMemory'
 import { setStart, unitPath } from './pathModel'
+import { UnitPath } from './UnitPath'
 
 const PAGE_TIMEOUT = 120_000
 const DAY = 86_400_000
@@ -173,12 +174,13 @@ describe('the stops', () => {
   })
 
   it('every unit of every class renders, an empty one too, with no stop disabled', { timeout: PAGE_TIMEOUT }, () => {
-    const empty: UnitDef = { id: 'unit9', label: 'Unit 9', title: 'Conics', moduleIds: ['conicsNotYet'] }
+    const empty: UnitDef = { id: 'unit99', label: 'Unit 99', title: 'Not written yet', moduleIds: ['notWrittenYet'] }
     const units = precalc.units as UnitDef[]
     units.push(empty)
     try {
       for (const course of COURSES) {
-        for (const unit of course.units) {
+        // A unit that only waits for lessons still being written is not shown at all (courses.ts).
+        for (const unit of shownUnits(course)) {
           const view = renderHome(`/c/${course.id}/${unit.id}`)
           expect(screen.getByRole('button', { name: new RegExp(`^${unit.label} · `), pressed: true })).toBeTruthy()
           const types = modulesInUnit(unit).flatMap((m) => m.templates)
@@ -188,7 +190,7 @@ describe('the stops', () => {
               expect(setStart(course, [], emptyRewards(), Date.now(), unit.id)).toBeNull()
               expect(screen.getByRole('heading', { name: 'SAT practice set' })).toBeTruthy()
             } else {
-              expect(screen.getByText('Nothing to practise here yet: this unit is being built.')).toBeTruthy()
+              expect(screen.getByText('Nothing to practice here yet: this unit is being built.')).toBeTruthy()
             }
             expect(screen.queryByRole('list', { name: /^Path through / })).toBeNull()
           } else {
@@ -355,13 +357,19 @@ describe('the end of the path', () => {
   })
 
   it('a unit with no review ends with a finish flag that counts the solid types', { timeout: PAGE_TIMEOUT }, () => {
-    seedUnit3()
-    renderHome('/c/precalc/unit3')
+    // One module: too little for a mixed review. Made up here, because the real units keep getting lessons.
+    const course = getCourse('precalc')!
+    const unit = { ...course.units[0]!, id: 'one-lesson', moduleIds: ['vectors'], reviewId: undefined }
+    render(
+      <MemoryRouter>
+        <UnitPath course={{ ...course, units: [unit] }} unit={unit} phone onShowUnit={() => {}} />
+      </MemoryRouter>,
+    )
     const items = within(pathList()).getAllByRole('listitem')
     const flag = items.at(-1)!
     expect(flag.querySelector('[data-path-flag]')).toBeTruthy()
     expect(flag.textContent).toContain('Finish line')
-    expect(flag.textContent).toContain(`2 of ${stops().length} types solid`)
+    expect(flag.textContent).toContain(`0 of ${stops().length} types solid`)
     expect(within(pathList()).queryByRole('link')).toBeNull()
   })
 })

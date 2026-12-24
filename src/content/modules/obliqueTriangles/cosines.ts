@@ -89,7 +89,7 @@ export function sasFigure(o: SasInput, tri: Tri, extra = '') {
   const [P, Q] = others(o.at)
   const x = lengthText(o.x)
   const y = lengthText(o.y)
-  const ariaLabel = `Triangle ABC drawn to its true shape.${extra} Side ${lower(P)} is labelled ${x}, side ${lower(Q)} is labelled ${y}, and the angle between them, ${o.at}, is marked ${o.C}°. Side ${lower(o.at)} is labelled with its letter only.`
+  const ariaLabel = `Triangle ABC drawn to its true shape.${extra} Side ${lower(P)} is labeled ${x}, side ${lower(Q)} is labeled ${y}, and the angle between them, ${o.at}, is marked ${o.C}°. Side ${lower(o.at)} is labeled with its letter only.`
   const spec = triangleFigure(tri, { sides: { [P]: `${lower(P)} = ${x}`, [Q]: `${lower(Q)} = ${y}`, [o.at]: lower(o.at) }, angles: { [o.at]: `${o.C}°` }, mirror: o.mirror, ariaLabel })
   return { spec, ariaLabel }
 }
@@ -159,7 +159,7 @@ export function sssPart(o: SssInput): { part: TrigPart; early: number[]; value: 
 export function sssFigure(o: SssInput, tri: Tri, extra = '') {
   const s = o.sides
   const marked = o.largest ? 'The angle across from the longest side is marked with an arc and no number.' : `Angle ${o.asked} is marked with an arc and no number.`
-  const ariaLabel = `Triangle ABC drawn to its true shape.${extra} Side a is labelled ${lengthText(s.A)}, side b ${lengthText(s.B)} and side c ${lengthText(s.C)}. ${marked}`
+  const ariaLabel = `Triangle ABC drawn to its true shape.${extra} Side a is labeled ${lengthText(s.A)}, side b ${lengthText(s.B)} and side c ${lengthText(s.C)}. ${marked}`
   const spec = triangleFigure(tri, { sides: Object.fromEntries(VERTICES.map((v) => [v, `${lower(v)} = ${lengthText(s[v])}`])), angles: { [o.asked]: null }, mirror: o.mirror, ariaLabel })
   return { spec, ariaLabel }
 }

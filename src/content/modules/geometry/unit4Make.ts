@@ -210,7 +210,7 @@ function choiceAnswer(
     trapStage: 'a',
     trapAnswer: trapChoice,
   }
-  return { answer: built, title, instructions: 'One part. The figure is there before you answer.', params }
+  return { answer: built, title, instructions: 'Use what the figure and the givens tell you. There is one part.', params }
 }
 
 function numberStages(
@@ -281,7 +281,7 @@ function numberAnswer(
     trapStage,
     trapAnswer,
   }
-  return { answer, title, instructions: 'Find x, then the part the question asks for. The figure is there before you answer.', params }
+  return { answer, title, instructions: 'Find x, then the part the question asks for.', params }
 }
 
 // --- corresponding parts -------------------------------------------------------

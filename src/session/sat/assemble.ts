@@ -1,5 +1,6 @@
 /**
- * Builds a practice run: which questions, in which order. Pure: the same results and seed give the same run.
+ * Builds a practice run: which questions, in which order (drawTest.ts builds the tests). Pure: the same results and seed
+ * give the same run.
  *
  * Two passes. First every slot gets a source (a template or a bank item), a level and a format, and the slots are put in
  * order, easy to hard. Then each source gets its seed, one slot after another, chosen so that the right answers spread
@@ -47,12 +48,18 @@ export interface Assembled {
 }
 
 /** A slot before it has its seed. */
-interface Draft {
+export interface Draft {
   source: SatSource
   skill: SatSkillId
   level: SatLevel
   format: SatFormat
   redoOf?: string
+  /** Tests: drawn from the test pool. */
+  test?: true
+  /** Tests: the one passage of its template that is meant. */
+  family?: string
+  /** Tests: only questions of one group may change places. */
+  group?: string
 }
 
 /** The skills with something to practise on. */
@@ -61,7 +68,7 @@ export function practiceSkills(items: SatItems = APP_ITEMS): SatSkillId[] {
 }
 
 /** A source at a level and in a format, for the list of those with nothing new left. */
-const sourceKey = (d: Draft): string => [d.source.kind, d.source.id, d.level, d.format, d.redoOf ?? ''].join('/')
+const sourceKey = (d: Draft): string => [d.source.kind, d.source.id, d.level, d.format, d.redoOf ?? '', d.family ?? ''].join('/')
 
 const nearest = (levels: readonly SatLevel[], want: SatLevel): SatLevel =>
   levels.reduce((best, l) => (Math.abs(l - want) < Math.abs(best - want) ? l : best), levels[0]!)
@@ -167,6 +174,8 @@ function redoDraft(miss: Miss, items: SatItems): Draft | null {
 
 /** Seeds tried for a slot before another slot goes first, or its answer stands elsewhere. */
 const TRIES = 60
+/** ... and when one passage of a template with a handful of them is meant. */
+const TRIES_FAMILY = 400
 /** The right answer never stands in the same place this many times in a row. */
 const TOO_MANY = 4
 const PLACES = ['A', 'B', 'C', 'D'] as const
@@ -178,11 +187,11 @@ interface Found {
   wanted: boolean
 }
 
-/** Second pass: seeds, with the right answers spread over the four places. */
-function seeder(rng: Rng, items: SatItems, empty: Set<string>) {
+/** Second pass: seeds, with the right answers spread over the four places. `taken`: what may not come again. */
+export function seeder(rng: Rng, items: SatItems, empty: Set<string>, taken: { families?: Iterable<string>; sigs?: Iterable<string> } = {}) {
   const past: string[] = []
-  const families = new Set<string>()
-  const sigs = new Set<string>()
+  const families = new Set<string>(taken.families)
+  const sigs = new Set<string>(taken.sigs)
 
   const tooMany = (place: string) => past.length >= TOO_MANY - 1 && past.slice(1 - TOO_MANY).every((p) => p === place)
 
@@ -204,15 +213,16 @@ function seeder(rng: Rng, items: SatItems, empty: Set<string>) {
     let best: Found | null = null
     let any = false
     const missed = draft.redoOf !== undefined && draft.source.kind === 'template' ? items.resolve(draft.redoOf)?.sig : undefined
-    for (let t = 0; t < TRIES; t++) {
+    for (let t = 0; t < (draft.family === undefined ? TRIES : TRIES_FAMILY); t++) {
       const seed = rng.int(1, 0xffffffff)
       // A template question she missed comes back from the practice pool, whichever pool it was in.
-      const ref = source.kind === 'bank' ? source.ref(seed) : source.ref(seed, draft.level, draft.format, 'practice')
+      const ref = source.kind === 'bank' ? source.ref(seed) : source.ref(seed, draft.level, draft.format, draft.test ? 'test' : 'practice')
       const item = items.resolve(ref)
       if (!item) {
         if (source.kind === 'bank') break
         continue
       }
+      if (draft.family !== undefined && item.family !== draft.family) continue
       if (item.sig === missed || sigs.has(item.sig) || (item.family !== undefined && families.has(item.family))) {
         // Another order of the choices is still the same passage.
         if (source.kind === 'bank') break
@@ -255,7 +265,7 @@ function seeder(rng: Rng, items: SatItems, empty: Set<string>) {
   }
 }
 
-function seedModule(drafts: readonly Draft[], seeds: ReturnType<typeof seeder>, instead: (draft: Draft) => Draft | null): SatSlot[] {
+export function seedModule(drafts: readonly Draft[], seeds: ReturnType<typeof seeder>, instead: (draft: Draft) => Draft | null): SatSlot[] {
   const left = [...drafts]
   const slots: SatSlot[] = []
   const put = (i: number, found: Found | null): boolean => {
@@ -268,9 +278,9 @@ function seedModule(drafts: readonly Draft[], seeds: ReturnType<typeof seeder>, 
     const first = seeds.find(left[0]!, false)
     if (!first?.wanted) {
       // Its answer cannot stand where it should: another question of the same level that can goes first.
-      const level = left[0]!.level
+      const { level, group } = left[0]!
       const swapped = left.some((draft, i) => {
-        if (i === 0 || draft.level !== level || draft.format !== 'mc') return false
+        if (i === 0 || draft.level !== level || draft.group !== group || draft.format !== 'mc') return false
         const found = seeds.find(draft, false)
         return found?.wanted === true && put(i, found)
       })
@@ -278,7 +288,7 @@ function seedModule(drafts: readonly Draft[], seeds: ReturnType<typeof seeder>, 
     }
     if (put(0, first)) continue
     // It can only stand in the same place a fourth time: a later one goes first.
-    if (left.some((draft, i) => i > 0 && put(i, seeds.find(draft, false)))) continue
+    if (left.some((draft, i) => i > 0 && draft.group === left[0]!.group && put(i, seeds.find(draft, false)))) continue
     const other = instead(left[0]!)
     if (other) {
       left[0] = other

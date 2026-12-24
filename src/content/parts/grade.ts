@@ -347,28 +347,47 @@ const ratAt = (r: Rat, figs: number): Rat => {
   return ratFromDec({ int: at.m, exp: at.place })
 }
 
+const NO_MINUS = 'The size is right. Here the answer is written without a minus sign.'
+const TOO_MANY_DIGITS = 'Right so far, but with too many digits. Decide how many of them the answer can keep, and round to that.'
+
 /** The engine's last-resort sentences. In their place she reads the part's own note about where to look. */
 const NO_REASON = /^(?:The digits themselves are off|Those are not the right digits)/
 
+/** The engine takes 385 for 3850 as zeros lost in rounding. In a calculation nobody can tell: it may be a factor of ten. */
+const WRONG_SIZE = 'Your digits are right, but the number is the wrong size: it is off by a power of ten. Check where the decimal point belongs.'
+
 function gradeMeasured(part: PartOf<'measured'>, raw: string): PartGrade {
   if (raw === '') return invalid(EMPTY)
-  const base = gradeSigFigAnswer(part.task, tidySign(dropUnit(raw, part.unit)))
+  const typed = tidySign(dropUnit(raw, part.unit))
+  const base = gradeSigFigAnswer(part.task, typed)
   if (base.status === 'correct') return base.note ? { verdict: 'correct', message: base.message, note: base.note } : { verdict: 'correct', message: base.message }
   if (base.status === 'parse_error') return invalid(base.message)
   const engine = (): PartGrade => {
+    if (base.pattern?.id === 'sf_lost_placeholders' && part.task.kind !== 'round') return wrong(WRONG_SIZE)
     if (base.pattern) return { verdict: 'mistake', mistake: base.pattern.id, witness: base.message, message: base.message }
     return wrong(NO_REASON.test(base.message) ? part.wrongNote : base.message)
   }
   if (!base.parsed || base.parsed.isZero || base.parsed.sigFigs < 1) return engine()
   const figs = base.parsed.sigFigs
   const hers = ratFromDec(sigFigDec(base.parsed))
-  const exact = analyseSigFigTask(part.task).exactValue
+  const { exactValue: exact, evaluation } = analyseSigFigTask(part.task)
   // The right value with the wrong figures: the engine has already said what is off.
   if (exact.n !== 0n && ratEq(ratAt(exact, figs), hers)) return engine()
   for (const trap of part.traps) {
     const value = trap.value === undefined ? ratOfText(trap.answer) : ratOfNumber(trap.value)
     if (!value) throw new Error(`parts: the slip “${trap.answer}” is not a number`)
     if (value.n !== 0n && ratEq(ratAt(value, figs), hers)) return slip(trap)
+  }
+  // A size typed with a minus sign, on a part whose answers never have one: judge the number itself.
+  if (!part.signed && exact.n > 0n && hers.n < 0n) {
+    if (ratEq(rat(-hers.n, hers.d), ratOfText(part.answer)!)) return invalid(NO_MINUS)
+    return gradeMeasured(part, typed.replace(/^\s*[-−–]\s*/, ''))
+  }
+  // Worked out from rounded numbers and not rounded at the end: the engine knows only the digits of the unrounded road.
+  const { place, sigFigs } = evaluation.expected
+  if (NO_REASON.test(base.message) && figs > sigFigs && base.parsed.lastSigPlace < place) {
+    const kept = ratFromDec({ int: roundRatToPlace(hers, place).m, exp: place })
+    if (ratEq(kept, ratOfText(part.answer)!)) return wrong(TOO_MANY_DIGITS)
   }
   return engine()
 }
@@ -591,7 +610,7 @@ function polarTargets(hers: readonly DecimalRead[], [r, angle]: [number, number]
 // ---------------------------------------------------------------------------
 
 const AMBIGUOUS =
-  'That can be read in two ways. Put brackets around what belongs together: the whole bottom of a fraction, the whole exponent, or everything a function covers.'
+  'That can be read in two ways. Put parentheses around what belongs together: the whole bottom of a fraction, the whole exponent, or everything a function covers.'
 const ROUNDED_NUMBERS = 'That is a rounded version of a right answer. Write it with the numbers the problem gives.'
 const EXACT_NUMBERS = 'That is very close to a right answer, but it has a rounded decimal in it. Use exact numbers, like a fraction or a root.'
 
@@ -609,15 +628,27 @@ const SHAPE_NOTES: Record<ShapeIssue, string> = {
 const FORMULA_NAME =
   /^\s*(?:d\s*[a-z]\s*\/\s*d\s*[a-zθ]|\(\s*[A-Za-z]\s*[∘o+\-−·*/]\s*[A-Za-z]\s*\)|[A-Za-zθα-ω]+(?:\s*_\s*(?:\{[^{}]*\}|\([^()]*\)|[A-Za-z0-9]+)|[₀-₉ₙ]+)?(?:\s*['′″]+|\s*\^\s*(?:\(\s*[-−]\s*1\s*\)|\{\s*[-−]\s*1\s*\}|[-−]\s*1)|⁻¹)?)(?:\s*\(.*\))?\s*$/
 
-/** The formula itself, without "a_n =" in front. An equation with something else on the left is not a formula. */
-function formulaOf(text: string, vars: readonly string[]): { ok: true; text: string } | { ok: false; message: string } {
+/** "rsin θ" and "Tcos(x)": one letter times a function, which only looks like a long name. "distance" and "cost" are names. */
+const LETTER_TIMES_TRIG = /^\s*[A-Za-z]\s*(?:sin|cos|tan|sec|csc|cot)\s*(?:\^\s*\d+\s*)?(?:\(|θ|theta|[a-z]\s*$)/
+
+/** The one letter an answer gives its formula ("r" in "r = 3csc(θ)"), if it does. */
+const letterNamed = (answer: string): string | undefined => /^\s*([A-Za-z])\s*=/.exec(answer)?.[1]
+
+/**
+ * The formula itself, without "a_n =" in front. An equation with something else on the left is not a formula. With the
+ * letter the answer solves for, "r(cos θ + sin θ) = 3" is known to be unsolved: r stands there as a factor, not as a name.
+ */
+function formulaOf(text: string, vars: readonly string[], solvedFor?: string): { ok: true; text: string } | { ok: false; message: string } {
   const sides = text.split('=')
   if (sides.length === 1) return { ok: true, text }
-  const alone = 'Type only the formula, without an equation around it.'
+  const factor = solvedFor && new RegExp(`(?<![A-Za-z])${solvedFor}(?![A-Za-z])|(?<![A-Za-z])${solvedFor}(?=sin|cos|tan|sec|csc|cot)`)
+  const isLetter = solvedFor && new RegExp(`^\\s*${solvedFor}\\s*(?:\\(\\s*(?:theta|[A-Za-zθ])\\s*\\)\\s*)?$`)
+  const unsolved = (side: string): boolean => !!factor && !!isLetter && factor.test(side) && !isLetter.test(side)
+  const alone = sides.some(unsolved) ? `That equation is not solved for ${solvedFor} yet. Get ${solvedFor} alone on one side.` : 'Type only the formula, without an equation around it.'
   if (sides.length > 2 || /[<>≤≥!]\s*$/.test(sides[0]!)) return { ok: false, message: alone }
   const isName = (side: string): boolean => {
     const letter = /^\s*([A-Za-zθα-ω](?:_[A-Za-z0-9]+)?)\s*(?:\(|$)/.exec(side)?.[1]
-    return FORMULA_NAME.test(side) && !(letter && vars.includes(letter))
+    return FORMULA_NAME.test(side) && !(letter && vars.includes(letter)) && !LETTER_TIMES_TRIG.test(side) && !unsolved(side)
   }
   const [left, right] = sides as [string, string]
   if (isName(left)) return right.trim() === '' ? { ok: false, message: 'Type the formula after the equals sign.' } : { ok: true, text: right }
@@ -671,7 +702,7 @@ function roundedNote(hers: readonly Ex[], answer: readonly Ex[], near: (close: n
 
 function gradeExpression(part: PartOf<'expression'>, text: string): PartGrade {
   if (text === '') return invalid(EMPTY)
-  const body = formulaOf(text, part.vars)
+  const body = formulaOf(text, part.vars, letterNamed(part.answer))
   if (!body.ok) return invalid(body.message)
   const read = readExpr(body.text, { vars: part.vars })
   if (!read.ok) return invalid(read.message)
@@ -730,7 +761,7 @@ function gradeEquation(part: PartOf<'equation'>, text: string): PartGrade {
  */
 export function takesAsRight(part: Part, line: string): boolean {
   if (part.kind === 'expression') {
-    const body = formulaOf(line, part.vars)
+    const body = formulaOf(line, part.vars, letterNamed(part.answer))
     const read = body.ok ? readExpr(body.text, { vars: part.vars }) : body
     return body.ok && read.ok && 'node' in read && rightFormula(part, body.text, read.node, ownFormula(part, part.answer))?.verdict === 'correct'
   }
@@ -758,20 +789,28 @@ function inX(typed: string): string {
   return letters.size === 1 && only!.length === 1 ? text.replace(new RegExp(`(?<![A-Za-z])${only}(?![A-Za-z])`, 'g'), 'x') : text
 }
 
+/** π as a decimal, for the set reader, which knows none: "[0, 2π]" is the interval of an angle that she copies. */
+const withoutPi = (text: string): string =>
+  text.replace(/(\d+(?:\.\d+)?)?\s*\*?\s*(?:π|\bpi\b|(?<=\d)pi\b)(?:\s*\/\s*(\d+))?/gi, (_, times?: string, by?: string) => ` ${((Number(times ?? 1) * Math.PI) / Number(by ?? 1)).toFixed(6)}`)
+
+/** "|x| ≤ 6" as the interval it means. */
+const withoutBars = (text: string): string =>
+  text.replace(/^\s*\|\s*([A-Za-zθ])\s*\|\s*(<=|≤|<)\s*(\d+(?:\.\d+)?|\d+\s*\/\s*\d+)\s*$/, (_, letter: string, sign: string, n: string) => `-${n} ${sign} ${letter} ${sign} ${n}`)
+
 function gradeInterval(part: PartOf<'interval'>, text: string): PartGrade {
   if (text === '') return invalid(EMPTY)
   const bare = text.replace(/^\s*(?:domain|range)\s*(?:is|[:=])\s*/i, '').replace(/^\s*[a-zθ]\s*(?:∈|\bis\s+in\b|\bin\b)\s*/i, '')
   const word = readWord(bare)
   const everything = /^\s*(?:(?:any|every|all)\s+(?:real\s+)?(?:numbers?|values?|x)|(?:all|any)\s+reals?|everything)\s*\.?\s*$/i.test(bare)
-  const hers = word === 'no solution' || word === 'no real solution' ? '∅' : everything ? '(-inf, inf)' : inX(bare)
+  const hers = word === 'no solution' || word === 'no real solution' ? '∅' : everything ? '(-inf, inf)' : inX(withoutPi(withoutBars(bare)))
   const read = parseSetAnswer(hers)
   if (!read.ok) {
     // The reader is shared with a screen that has two boxes, and speaks of the other one. And a lone 4 or t is no set.
-    const elsewhere = /set-builder|isn't a set|belongs|Unexpected/.test(read.error.message) || !/[[(<>≤≥]/.test(bare)
+    const elsewhere = /set-builder|isn't a set|belongs|Unexpected|before the bar/.test(read.error.message) || !/[[(<>≤≥]/.test(bare)
     return invalid(elsewhere ? SET_SHAPE : read.error.message)
   }
   const own = (t: string) => {
-    const r = parseSetAnswer(t)
+    const r = parseSetAnswer(withoutPi(t))
     if (!r.ok) throw new Error(`parts: the lesson's interval “${t}” cannot be read: ${r.error.message}`)
     return r.set
   }
@@ -784,10 +823,15 @@ function gradeInterval(part: PartOf<'interval'>, text: string): PartGrade {
 type Item = ExactRead[]
 type ListRead = { ok: true; items: Item[] } | { ok: false; message: string }
 
+const COMMA_BETWEEN = 'Put a comma between the numbers.'
+/** "45° 135°" and "45° -45°": the degree sign ends a number, so the next one is another item. "90° - 45°" stays a difference. */
+const SECOND_ANGLE = /(?:[°º˚]|deg(?:rees?)?)(?:\s*|\s+[-−+])[\d.√π]/i
+
 /** `size` is how many coordinates an item has: 1 for plain numbers. */
 function readList(text: string, size: number, unit?: string): ListRead {
   const items: Item[] = []
   for (const item of readItems(text, size > 1)) {
+    if (size === 1 && SECOND_ANGLE.test(item)) return { ok: false, message: COMMA_BETWEEN }
     let texts = [item]
     if (size > 1) {
       const tuple = readTuple(item, 'point', size)
@@ -795,7 +839,7 @@ function readList(text: string, size: number, unit?: string): ListRead {
       texts = tuple.items
     } else if (isPoint(item)) return { ok: false, message: 'Type plain numbers here, not points.' }
     const all = readAll(texts, unit)
-    if (!all.ok) return { ok: false, message: /space inside/.test(all.message) ? 'Put a comma between the numbers.' : all.message }
+    if (!all.ok) return { ok: false, message: /space inside/.test(all.message) ? COMMA_BETWEEN : all.message }
     items.push(all.reads)
   }
   return items.length === 0 ? { ok: false, message: EMPTY } : { ok: true, items }
@@ -842,6 +886,8 @@ function pairUp(hers: readonly Item[], answers: readonly Item[], ordered: boolea
   return { paired: pairs.length, worst: pairs.includes('rounded') ? 'rounded' : pairs.includes('form') ? 'form' : 'same' }
 }
 
+const EACH_IN_RANGE = 'Same directions, but give every angle in the range asked.'
+
 function gradeValues(part: PartOf<'values'>, typed: string): PartGrade {
   if (typed === '') return invalid(EMPTY)
   const inUnit = inAskedUnit(typed, part.angle)
@@ -882,7 +928,15 @@ function gradeValues(part: PartOf<'values'>, typed: string): PartGrade {
   if (part.angle && size === 1 && answers.length > 0) {
     const asked = part.angle
     const other = asked === 'deg' ? ASKED_DEG : ASKED_RAD
-    if (hers.every((h) => answers.some((a) => angleNote(h[0]!, a[0]!.value, asked, false) === other))) return invalid(other)
+    const oneTurn = part.oneTurn === true
+    if (hers.every((h) => answers.some((a) => angleNote(h[0]!, a[0]!.value, asked, oneTurn) === other))) return invalid(other)
+    // -90° for 270°, as a calculator shows it. Every angle needs an answer of its own: 30° and 390° are one direction.
+    const left = [...answers]
+    const turned = hers.every((h) => {
+      const at = left.findIndex((a) => equal(h, a) || angleNote(h[0]!, a[0]!.value, asked, oneTurn) === IN_RANGE)
+      return at >= 0 && left.splice(at, 1).length > 0
+    })
+    if (oneTurn && turned && !nothingWrong) return invalid(hers.length === 1 ? IN_RANGE : EACH_IN_RANGE)
   }
   if (nothingWrong) return wrong(`Right so far, but there are more ${part.what} to find.`)
   if (ordered && hers.length === answers.length && pairUp(hers, answers, false).paired === answers.length) return wrong(`Those are the right ${part.what}, but not in the right order.`)

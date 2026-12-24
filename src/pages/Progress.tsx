@@ -1,12 +1,13 @@
 import { Fragment, useId, useMemo, useRef, useState, type ChangeEvent } from 'react'
 import { CardColumns } from '@/components/CardColumns'
 import { Link } from 'react-router-dom'
-import { allTemplates, COURSES, courseOfModule, courseOfSkill, modulesInUnit, unitsWithModules } from '@/content'
+import { allTemplates, COURSES, courseOfModule, courseOfSkill, modulesInUnit, retiredTemplate, unitsWithModules } from '@/content'
 import { STORE } from '@/edition'
 import { mistakeTitle as patternTitle } from '@/engine/matchers/mistakeNames'
 import { MistakeCardList } from '@/components/rewards/MistakeCards'
 import { SkillRing } from '@/components/rewards/Rings'
 import { RING_WORD } from '@/components/rewards/words'
+import { SatProgress } from '@/components/sat/SatProgress'
 import { SaveNotice } from '@/components/SaveNotice'
 import { useBreakpoint } from '@/components/useBreakpoint'
 import {
@@ -176,7 +177,11 @@ function SkillTables() {
     for (const skill of knownSkills(events, weekly)) {
       // SAT questions are not problem types: their numbers are in the SAT class.
       if (templateIds.has(skill) || skill.startsWith('sat:')) continue
-      ensure('other', 'Other').extra.push(rowFor(skill, skill))
+      // A retired type keeps its row, under its class and by its name.
+      const old = retiredTemplate(skill)
+      const home = old ? courseOfModule(old.moduleId) : null
+      const group = home ? ensure(home.course.id, home.course.title) : ensure('other', 'Other')
+      group.extra.push(rowFor(skill, old?.template.title ?? skill))
     }
     const ordered: ClassSkillGroup[] = []
     for (const course of COURSES) {
@@ -782,6 +787,8 @@ export function ProgressPage() {
           note={drill.denominator === 0 ? 'not tried yet' : `${drill.numerator} of ${drill.denominator} right`}
         />
       </div>
+
+      <SatProgress />
 
       {/* The mistake collection first: it is short and each card has a Practice button; the rings can be long. */}
       {rewards && (

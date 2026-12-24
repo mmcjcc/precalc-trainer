@@ -25,15 +25,15 @@ export function penFigure(o: PenFigureOptions): OptFigureSpec {
   const whole = Boolean(o.divider)
   let aria: string
   if (o.divider) {
-    aria = `A rectangular ${o.noun} with ${o.wall ? `the ${o.wallLabel} along its top side` : 'fence all around'}, split in two by a fence from the ${o.wallLabel} to the far side. The two ends and the dividing fence are labelled ${o.across}, and the side across from the ${o.wallLabel} is labelled ${o.along}.`
+    aria = `A rectangular ${o.noun} with ${o.wall ? `the ${o.wallLabel} along its top side` : 'fence all around'}, split in two by a fence from the ${o.wallLabel} to the far side. The two ends and the dividing fence are labeled ${o.across}, and the side across from the ${o.wallLabel} is labeled ${o.along}.`
   } else if (pens === 1) {
-    aria = `A rectangular ${o.noun} with the ${o.wallLabel} along its top side and fence on the other three sides. The two sides that meet the ${o.wallLabel} are labelled ${o.across}, and the side across from the ${o.wallLabel} is labelled ${o.along}.`
+    aria = `A rectangular ${o.noun} with the ${o.wallLabel} along its top side and fence on the other three sides. The two sides that meet the ${o.wallLabel} are labeled ${o.across}, and the side across from the ${o.wallLabel} is labeled ${o.along}.`
   } else {
     const between = pens - 1
-    const fencesAcross = `the two ends and the ${between === 1 ? 'one' : countWord(between)} between neighbours`
+    const fencesAcross = `the two ends and the ${between === 1 ? 'one' : countWord(between)} between neighbors`
     aria = o.wall
-      ? `${capital(countWord(pens))} identical rectangular ${o.noun}s side by side along the ${o.wallLabel}, which runs along their top sides. Every fence across the row (${fencesAcross}) is labelled ${o.across}, and each ${o.noun}’s side across from the ${o.wallLabel} is labelled ${o.along}.`
-      : `${capital(countWord(pens))} identical rectangular ${o.noun}s side by side in a row, sharing the fences between them. Every fence across the row (${fencesAcross}) is labelled ${o.across}, and each ${o.noun}’s top side and bottom side are labelled ${o.along}.`
+      ? `${capital(countWord(pens))} identical rectangular ${o.noun}s side by side along the ${o.wallLabel}, which runs along their top sides. Every fence across the row (${fencesAcross}) is labeled ${o.across}, and each ${o.noun}’s side across from the ${o.wallLabel} is labeled ${o.along}.`
+      : `${capital(countWord(pens))} identical rectangular ${o.noun}s side by side in a row, sharing the fences between them. Every fence across the row (${fencesAcross}) is labeled ${o.across}, and each ${o.noun}’s top side and bottom side are labeled ${o.along}.`
   }
   return { pens, whole, wall: o.wall, wallLabel: o.wallLabel, across: o.across, along: o.along, ariaLabel: `${aria} Not drawn to scale.` }
 }

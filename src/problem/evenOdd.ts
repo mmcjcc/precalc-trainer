@@ -4,6 +4,7 @@
  * reload restores both columns. Pure — no React, no store.
  */
 import { checkParityWithK, exprEquivalent, negateExpr, substituteNegX, verifyRewrite } from '@/engine'
+import { insideBarsNudge } from '@/content/modules/evenOdd/bank'
 import type { AnswerSpec, Parity, ParityReason } from '@/content/types'
 import type { PatternHit, StepContext, StepResult } from '@/shared/types'
 
@@ -176,7 +177,7 @@ export function slotHintView(
   if (compact(last) === compact(simplified)) {
     return { nudge: `f(−x) is simplified. Is it f(x) = ${answer.f} again (even), your −f(x) (odd), or neither?`, card: card('verdict'), reveal: null }
   }
-  return { nudge: 'Simplify the powers of (−x): even powers drop the minus, odd powers keep it.', card: card('simplify-neg'), reveal: simplified }
+  return { nudge: insideBarsNudge(answer.f) ?? 'Simplify the powers of (−x): even powers drop the minus, odd powers keep it.', card: card('simplify-neg'), reveal: simplified }
 }
 
 /** Hints for slot B (the module's canonical path only covers slot A). */

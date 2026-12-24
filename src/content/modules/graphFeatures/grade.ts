@@ -150,12 +150,12 @@ function gradeIntervalField(
     return { id, status: 'wrong', message: witness, pattern: patternHit('gf_y_for_intervals', witness) }
   }
   if (setsEqual(opened(parsed.set), target)) {
-    const witness = `At each labelled turn the graph is flat for an instant, so that x is not included. Write ${targetText} — parentheses at the turns.`
+    const witness = `At each labeled turn the graph is flat for an instant, so that x is not included. Write ${targetText} — parentheses at the turns.`
     return { id, status: 'wrong', message: witness, pattern: patternHit('gf_brackets_at_turns', witness) }
   }
   const cmp = compareAnswerSet(parsed.set, target, 'x')
   if (cmp.pattern?.id === 'endpoint_type') {
-    const witness = `At each labelled turn the graph is flat for an instant, so that x is not included. Write ${targetText} — parentheses at the turns.`
+    const witness = `At each labeled turn the graph is flat for an instant, so that x is not included. Write ${targetText} — parentheses at the turns.`
     return { id, status: 'wrong', message: witness, pattern: patternHit('gf_brackets_at_turns', witness) }
   }
   if (cmp.pattern) {
@@ -266,7 +266,7 @@ function gradePoints(answer: GfAnswer, id: 'globalMax' | 'globalMin' | 'localMax
   const stranger = parsed.points.find((g) => !answer.turns.some((t) => same(g, t)))
   if (stranger) {
     const turns = answer.turns.map((t) => formatPointLocal(t)).join(', ')
-    const witness = `${formatPointLocal(stranger)} is not a turning point on this graph. The labelled turns are ${turns}.`
+    const witness = `${formatPointLocal(stranger)} is not a turning point on this graph. The labeled turns are ${turns}.`
     return { id, status: 'wrong', message: witness, pattern: patternHit('gf_not_turning_point', witness) }
   }
   const leftOut = globalLeftOut(answer, id, parsed.points, expected)

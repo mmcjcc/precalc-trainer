@@ -179,7 +179,7 @@ export function chooseProblem(o: ChooseInput): Drafted {
     value = (second.check as { value: number }).value
     const C = 180 - o.A - value
     const tri = { angles: { A: o.A, B: value, C }, sides: { A: o.a, B: o.b, C: (o.a * sinD(C)) / sinD(o.A) } }
-    ariaLabel = `Triangle ABC drawn to its true shape.${also} Angle A is marked ${o.A}°; angle B has an arc and no number. Side a is labelled ${lengthText(o.a)} and side b is labelled ${lengthText(o.b)}.`
+    ariaLabel = `Triangle ABC drawn to its true shape.${also} Angle A is marked ${o.A}°; angle B has an arc and no number. Side a is labeled ${lengthText(o.a)} and side b is labeled ${lengthText(o.b)}.`
     figure = triangleFigure(tri, { sides: { A: `a = ${lengthText(o.a)}`, B: `b = ${lengthText(o.b)}` }, angles: { A: `${o.A}°`, B: null }, mirror: false, ariaLabel })
     prompt = `In triangle ${m('ABC')}, ${m(`A = ${deg(o.A)}`)}, ${m(`a = ${lengthText(o.a)}`)} and ${m(`b = ${lengthText(o.b)}`)}. Which law starts the solution? Then find angle ${m('B')} to the nearest tenth of a degree.`
     calc = ambiguousCalc({ A: o.A, a: lengthText(o.a), b: lengthText(o.b), h: o.b * sinD(o.A), B: value, obtuse: false })
@@ -241,8 +241,8 @@ export function chooseProblem(o: ChooseInput): Drafted {
     const angleLabels: Partial<Record<V, string | null>> = {}
     for (const v of VERTICES) if (v !== o.right.right && r.given.angles[v] !== undefined) angleLabels[v] = `${r.given.angles[v]}°`
     const sayAngle = VERTICES.filter((v) => v !== o.right.right && r.given.angles[v] !== undefined).map((v) => ` Angle ${v} is marked ${r.given.angles[v]}°.`).join('')
-    const saySides = VERTICES.filter((v) => r.given.sides[v] !== undefined).map((v) => `side ${lower(v)} is labelled ${lengthText(r.given.sides[v]!)}`).join(' and ')
-    ariaLabel = `Triangle ABC drawn to its true shape, with a right angle marked at ${o.right.right}.${also}${sayAngle} ${saySides.charAt(0).toUpperCase()}${saySides.slice(1)}; side ${lc} is labelled with its letter only.`
+    const saySides = VERTICES.filter((v) => r.given.sides[v] !== undefined).map((v) => `side ${lower(v)} is labeled ${lengthText(r.given.sides[v]!)}`).join(' and ')
+    ariaLabel = `Triangle ABC drawn to its true shape, with a right angle marked at ${o.right.right}.${also}${sayAngle} ${saySides.charAt(0).toUpperCase()}${saySides.slice(1)}; side ${lc} is labeled with its letter only.`
     figure = triangleFigure({ angles: r.angles, sides: r.sides }, { sides: sideLabels, angles: angleLabels, right: o.right.right, mirror: o.right.mirror, ariaLabel })
     prompt = `In triangle ${m('ABC')}, ${givenList(r.given.angles, r.given.sides)}. Which law starts the solution? Then find side ${m(lc)} to the nearest tenth.`
     calc = r.calc

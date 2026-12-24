@@ -23,13 +23,14 @@ import {
 // ---------------------------------------------------------------------------
 
 export function buildStepContext(instance: ProblemInstance, swapped: boolean): StepContext {
-  const canonical = [...instance.canonical, ...(instance.canonicalAlt ?? [])].map((s) => s.text)
+  const path = [...instance.canonical, ...(instance.canonicalAlt ?? [])]
   return {
     vars: instance.vars,
     seed: instance.seed,
     allowSwap: instance.kind === 'inverse' && !swapped,
     checkValue: instance.check?.k,
-    canonical,
+    canonical: path.map((s) => s.text),
+    canonicalTags: path.map((s) => s.tag),
     moduleId: instance.moduleId,
   }
 }

@@ -1,14 +1,15 @@
 import { defineSatItems } from '../../define'
 import { M, coef, lin, mathTemplate, money, num, point, range, rat, say, terms, type Num } from '../../math/kit'
 import { commas, gridPoints, halfPlane, linBig, plane, spoken } from './algebra.helpers'
+import { drawnAs, finish } from './data.helpers'
 
 type Symbol = '<' | '≤' | '>' | '≥'
 const TEX: Readonly<Record<Symbol, string>> = { '<': '<', '≤': '\\le', '>': '>', '≥': '\\ge' }
 const TURNED: Readonly<Record<Symbol, Symbol>> = { '<': '>', '≤': '≥', '>': '<', '≥': '≤' }
 
-const solve = mathTemplate({
+const solve = drawnAs({
   id: 'st.in-solve',
-  version: 1,
+  version: 2,
   title: 'Solve an inequality',
   level: 1,
   formats: ['mc'],
@@ -35,6 +36,18 @@ const solve = mathTemplate({
       solution: [`${undo}: $${bx} ${kept} ${c - a}$.`, `Divide by ${say(-b)} and ${turns ? 'turn' : 'keep'} the symbol: $x ${right} ${v}$.`],
     }
   },
+}, (built, { a, b, v, op }) => {
+  // Each symbol with each boundary, so that neither the odd symbol nor the odd number gives the answer away.
+  const turns = b > 0
+  const [kept, turned] = [TEX[op], TEX[TURNED[op]]]
+  const [symbol, ...numbers] = built.pool
+  const number = numbers[Math.abs(a + v) % 2]!
+  const both = {
+    value: `${number.value}`.replace(` ${turns ? turned : kept} `, ` ${turns ? kept : turned} `),
+    slip: number.slip,
+    why: `${number.why} ${turns ? 'Dividing by a negative turns the symbol around.' : 'Dividing by a positive keeps the symbol as it is.'}`,
+  }
+  return { ...built, pool: [symbol!, number, both] }
 })
 
 const SPENDING: readonly { price: (fee: string, rate: string) => string; has: (total: string) => string; many: string; one: string; verb: string }[] = [
@@ -208,4 +221,4 @@ const corner = mathTemplate({
   },
 })
 
-export default defineSatItems({ skill: 'alg.linear-inequalities', templates: [solve, budget, model, pointIn, graph, corner] })
+export default defineSatItems({ skill: 'alg.linear-inequalities', templates: [solve, budget, model, pointIn, graph, corner].map(finish) })

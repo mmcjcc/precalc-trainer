@@ -27,7 +27,7 @@ const SPELLED: Readonly<Record<string, string>> = {
   foot: 'ft', feet: 'ft', inch: 'in', inches: 'in', yard: 'yd', mile: 'mi', mph: 'mi/h', kph: 'km/h', kmh: 'km/h',
   meter: 'm', metre: 'm', kilometer: 'km', kilometre: 'km', centimeter: 'cm', centimetre: 'cm', millimeter: 'mm', millimetre: 'mm',
   pound: 'lb', ounce: 'oz', gram: 'g', kilogram: 'kg', milligram: 'mg', newton: 'n', joule: 'j', kilojoule: 'kj', watt: 'w', volt: 'v',
-  second: 's', sec: 's', minute: 'min', hour: 'h', hr: 'h', liter: 'l', litre: 'l', milliliter: 'ml', millilitre: 'ml', mole: 'mol', atmosphere: 'atm', kelvin: 'k',
+  second: 's', sec: 's', minute: 'min', hour: 'h', hr: 'h', liter: 'l', litre: 'l', milliliter: 'ml', millilitre: 'ml', mole: 'mol', atmosphere: 'atm', kelvin: 'k', celsius: 'c', fahrenheit: 'f',
 }
 
 const symbolOf = (word: string): string => SPELLED[word] ?? (word.length > 2 && word.endsWith('s') ? (SPELLED[word.slice(0, -1)] ?? word) : word)
@@ -48,10 +48,13 @@ const unitKey = (u: string): string =>
 
 /** The part's own unit typed after the number. It is printed beside the box, so she need not type it, but may. */
 export function dropUnit(text: string, unit: string | undefined): string {
-  const t = text.trim()
+  // Phones have two look-alikes of the degree sign, and one of them counts as a letter.
+  const t = text.trim().replace(/[º˚]/g, '°')
   if (!unit) return t
   const wanted = unitKey(unit)
   if (!wanted) return t
+  // The key of °C is that of C, so the search below stops at the letter: the degree sign in front of it goes here.
+  const bare = (s: string): string => (unit.startsWith('°') ? s.trim().replace(/\s*(?:°|deg(?:rees?)?\.?)$/i, '') : s.trim())
   // Try every place where the number could end, longest number first, so "5 m" and "5m" both lose the m.
   for (let i = t.length - 1; i > 0; i--) {
     const tail = t.slice(i)
@@ -59,9 +62,9 @@ export function dropUnit(text: string, unit: string | undefined): string {
     // Not in the middle of a word: the m of "km" is not a meter.
     if (/^\p{L}/u.test(tail) && /[^π\P{L}]/u.test(t[i - 1]!)) continue
     const key = unitKey(tail)
-    if (key !== '' && (key === wanted || (wanted.length > 1 && (`${key}s` === wanted || key === `${wanted}s`)))) return t.slice(0, i).trim()
+    if (key !== '' && (key === wanted || (wanted.length > 1 && (`${key}s` === wanted || key === `${wanted}s`)))) return bare(t.slice(0, i))
   }
-  return t
+  return bare(t)
 }
 
 /** Her entry without the unit she typed, whatever the unit is: for showing it with the part's own unit behind it. */
@@ -405,6 +408,8 @@ export interface DecimalTarget {
   alt?: readonly number[]
   slack?: 0 | 1
   early?: readonly number[]
+  /** The value ends at the place asked, so nothing is rounded. */
+  exact?: boolean
 }
 
 export interface DecimalTrapValue {
@@ -435,6 +440,8 @@ const times = (r: Rat, n: number): Rat => rat(r.n * BigInt(Math.round(n * 100)),
 export const TOO_EARLY =
   'Close, but not quite: that is what comes out when a number is rounded partway through. Keep every digit on the calculator and round only at the end.'
 export const VERY_CLOSE = 'Very close, but not quite. Keep full precision on the calculator until the end, then round once.'
+/** Where nothing was ever rounded, a last digit that is off is a slip in the arithmetic. */
+export const VERY_CLOSE_EXACT = 'Very close. Nothing here has to be rounded, so check your arithmetic once more.'
 const POWER_OF_TEN = 'The digits are right, but the size is off by a power of ten. Check where the decimal point goes.'
 const SIGN = 'The size is right, but the sign is not. Check whether it should be positive or negative.'
 const EXTRA = 'More digits than the question asked for, and they are right.'
@@ -480,8 +487,8 @@ export function judgeDecimal(hers: DecimalRead, target: DecimalTarget, traps: re
     return index < 0 ? null : { is: 'trap', index }
   }
 
-  /** The answer is a whole number and a whole number was asked for, so no rounding can explain a miss. */
-  const isWhole = (exact: Rat): boolean => place === 0 && ratEq(exact, rounded(exact, 0))
+  /** The answer ends at the place asked (a whole number, or a value the lesson calls exact), so no rounding can explain a miss. */
+  const isWhole = (exact: Rat): boolean => (place === 0 || target.exact === true) && ratEq(exact, rounded(exact, place))
   let invented = false
   for (const exact of honest) {
     const want = rounded(exact, place)
@@ -520,15 +527,17 @@ export function judgeDecimal(hers: DecimalRead, target: DecimalTarget, traps: re
   }
 
   // 3.50 for 3.49: the zero claims a place that was rounded away, so this is a wrong last digit, not a short answer.
-  if (!zero && place < 0 && hers.place <= place && roundsTheAnswer(place + 1)) return { is: 'wrong' }
+  if (!zero && place < 0 && hers.place <= place && roundsTheAnswer(place + 1)) return target.exact ? { is: 'wrong', message: VERY_CLOSE_EXACT } : { is: 'wrong' }
   // Rounded too far (12.4 for 12.37), or cut off there (12.3).
   const cutOff = hers.place > place && hers.figs >= 2 && honest.some((exact) => ratEq(her, cut(exact, hers.place)))
   if (!zero && ((hers.countedPlace > place && roundsTheAnswer(hers.countedPlace)) || cutOff)) {
     return { is: 'note', message: `Right so far, but that is rounded too far. Round ${askedPhrase(target)}.` }
   }
 
-  if (!zero && honest.some((exact) => exact.n !== 0n && !isWhole(exact) && within(atPlace, rounded(exact, place), times(unit, 2)) && within(her, exact, times(ratAbs(exact), 0.05)))) {
-    return { is: 'note', message: VERY_CLOSE }
+  if (!zero) {
+    const near = honest.filter((exact) => exact.n !== 0n && within(atPlace, rounded(exact, place), times(unit, 2)) && within(her, exact, times(ratAbs(exact), 0.05)))
+    if (near.length && target.exact) return { is: 'wrong', message: VERY_CLOSE_EXACT }
+    if (near.some((exact) => !isWhole(exact))) return { is: 'note', message: VERY_CLOSE }
   }
 
   if (!zero) {
