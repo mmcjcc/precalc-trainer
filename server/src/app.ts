@@ -183,12 +183,11 @@ export function createHandler(deps: AppDeps): Handler {
 
     let answer = ''
     try {
-      const history = isFreeform(context)
-        ? deps.log.conversationHistory(user, context.conversationId, TUTOR_LIMITS.historyTurns).map((h) => ({
-            question: redactPersonal(h.question),
-            answer: h.answer,
-          }))
+      const earlier = isFreeform(context)
+        ? deps.log.conversationHistory(user, context.conversationId, TUTOR_LIMITS.historyTurns)
         : deps.log.history(user, context.problemId, context.attemptId, TUTOR_LIMITS.historyTurns)
+      // The log keeps what she typed; what goes out again is cleaned like the question she asks now.
+      const history = earlier.map((h) => ({ question: redactPersonal(h.question), answer: h.answer }))
       const request = isFreeform(context)
         ? buildFreeformRequest(redactFreeform(context), redactPersonal(question), history)
         : buildRequest(context, redactPersonal(question), history)

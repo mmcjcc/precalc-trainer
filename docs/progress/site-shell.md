@@ -102,12 +102,15 @@ and the CSP still name Google, and the About page says so. To switch:
 
 `src/fonts/inter.test.ts` fails while these disagree. The font's licence is already in the notices.
 
-## Found on the way, not changed
+## Found on the way
 
-- **The tutor server replays an email address or phone number it had removed.** `redactPersonal` cleans the question that is
-  being asked, but on a problem page the earlier questions are replayed from the log uncleaned (`server/src/app.ts`, the
-  `deps.log.history(...)` branch; the Ask page's branch does clean them). One `.map` as in the branch above it fixes it.
-  The About page makes no promise about removing them.
+- **Fixed after the review: personal details the tutor server had removed could still go out.** `redactPersonal` cleaned the
+  question being asked, but on a problem page the earlier questions were replayed from the log uncleaned (`server/src/app.ts`).
+  Both branches now clean them. The new test also showed that a phone number followed by a full stop was never removed
+  (`server/src/validate.ts`); it is now, and digits that belong to a decimal are still left alone. The parent's log keeps what
+  she typed. The About page makes no promise about the removal, because it catches only emails and formatted phone numbers.
+- **Fixed after the review: fractions in the preview of an interval or a set** came out as "rac" and digits: `ratToLatex` in
+  `src/notation/rational.ts` had one backslash where a string needs two. `rational.test.ts` reads the previews with KaTeX.
 - `Settings.tsx`, the parent's Tutor card, still says "Questions she asked" (item 4, not on this list).
 
 ## Tests
