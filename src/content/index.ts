@@ -16,7 +16,7 @@ export {
   registerModule,
 } from './registry'
 
-import './modules'
+import '@/content/boot'
 
 export {
   DEFAULT_REVIEW_COUNT,

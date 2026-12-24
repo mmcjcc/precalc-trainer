@@ -1,5 +1,8 @@
-import { useId, useMemo, useState } from 'react'
+import { useEffect, useId, useMemo, useState } from 'react'
 import { CardColumns } from '@/components/CardColumns'
+import { ContentGate } from '@/components/ContentGate'
+import { ErrorBoundary } from '@/components/ErrorBoundary'
+import { ChunkLine, PageScreen } from '@/components/ErrorScreens'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { MasteryBar } from '@/components/MasteryBar'
 import { SatNotice } from '@/components/sat/SatNotice'
@@ -14,9 +17,12 @@ import {
   type TemplateDef,
 } from '@/content'
 import { defaultKnobs, flagsFromKnobs, problemPath } from '@/problem/url'
-import { hasOwnProblems } from '@/content/own'
+import { hasOwnProblems } from '@/content/own/modules'
+import { contentLoaded, ruleCardCount } from '@/content/packs'
 import { ownBuilderPath } from '@/problem/ownUrl'
+import { ChunkError } from '@/lazyRetry'
 import { useMastery, useModuleMastery } from '@/store'
+import { keepCardsOpen, letCardsClose, wereCardsOpen } from './module/cardsOpen'
 import { StepBadge } from '@/components/StepBadge'
 import { pickModule, stepByStepModule } from '@/problem/solveStyle'
 
@@ -156,6 +162,56 @@ function OwnProblemCard({ moduleId }: { moduleId: ModuleDef['id'] }) {
   )
 }
 
+/** Reads the module itself: the one the page was given may be its outline, which has no cards. */
+function RuleCardList({ moduleId }: { moduleId: ModuleDef['id'] }) {
+  useEffect(letCardsClose, [])
+  return (
+    <ul className="mt-2 space-y-3">
+      {getModule(moduleId).ruleCards.map((card) => (
+        <li key={card.id} className="rounded-xl bg-navy-50 p-3">
+          <p className="font-semibold text-navy">{card.title}</p>
+          <p className="mt-1 text-sm text-navy">{card.body}</p>
+          {card.example && <p className="mt-1 font-mono text-sm text-navy/80">{card.example}</p>}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** The number is known at once; the cards come with the lesson's files, which are fetched when she opens the list. */
+function RuleCards({ moduleId }: { moduleId: ModuleDef['id'] }) {
+  const count = ruleCardCount(moduleId)
+  // After a new release the first tap reloads the page: the list she opened is open again.
+  const [openAtFirst] = useState(() => wereCardsOpen(moduleId))
+  const [open, setOpen] = useState(openAtFirst)
+  const [wanted, setWanted] = useState(() => openAtFirst || contentLoaded(moduleId))
+  useEffect(() => {
+    if (!open || contentLoaded(moduleId)) return
+    keepCardsOpen(moduleId)
+    return letCardsClose
+  }, [open, moduleId])
+  if (count === 0) return null
+  return (
+    <details
+      open={openAtFirst}
+      className="rounded-2xl border border-navy-100 bg-white p-4"
+      onToggle={(e) => {
+        setOpen(e.currentTarget.open)
+        if (e.currentTarget.open) setWanted(true)
+      }}
+    >
+      <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-navy">Rule cards for this module ({count})</summary>
+      {wanted && (
+        <ErrorBoundary fallback={(error, reset) => (error instanceof ChunkError ? <ChunkLine error={error} what="The rule cards" /> : <PageScreen error={error} reset={reset} />)}>
+          <ContentGate modules={[moduleId]}>
+            <RuleCardList moduleId={moduleId} />
+          </ContentGate>
+        </ErrorBoundary>
+      )}
+    </details>
+  )
+}
+
 function ModuleView({ module }: { module: ModuleDef }) {
   const skills = useMemo(() => module.templates.map((t) => t.id), [module])
   const mm = useModuleMastery(skills)
@@ -228,22 +284,7 @@ function ModuleView({ module }: { module: ModuleDef }) {
         </>
       )}
 
-      {module.ruleCards.length > 0 && (
-        <details className="rounded-2xl border border-navy-100 bg-white p-4">
-          <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-navy">
-            Rule cards for this module ({module.ruleCards.length})
-          </summary>
-          <ul className="mt-2 space-y-3">
-            {module.ruleCards.map((card) => (
-              <li key={card.id} className="rounded-xl bg-navy-50 p-3">
-                <p className="font-semibold text-navy">{card.title}</p>
-                <p className="mt-1 text-sm text-navy">{card.body}</p>
-                {card.example && <p className="mt-1 font-mono text-sm text-navy/80">{card.example}</p>}
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
+      <RuleCards key={module.id} moduleId={module.id} />
       {/* The English lessons are the SAT Reading & Writing class. */}
       {module.subject === 'English' && <SatNotice />}
     </div>

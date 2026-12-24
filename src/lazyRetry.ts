@@ -6,7 +6,7 @@
  * reload brings the new build or the sign-in page (`index.html` is never cached), and the address and the open problem
  * survive it.
  */
-import { createElement, lazy, type ComponentProps, type ComponentType, type LazyExoticComponent, type ReactElement } from 'react'
+import { createElement, lazy, useState, type ComponentProps, type ComponentType, type LazyExoticComponent, type ReactElement } from 'react'
 import { useStore } from '@/store'
 
 /** A part of the app could not be loaded. `part` names it, for the one reload by itself (`reloadOnce`). */
@@ -193,6 +193,17 @@ export async function importWithRetry<T>(load: () => Promise<T>, part?: string):
 /** A failed load is remembered this long: enough for React to show it. The next visit to the page loads it again. */
 export const FORGET_AFTER_MS = 1_000
 
+/** The pages that were fetched ahead, by `part`. */
+const arrived = new Map<string, ComponentType<any>>()
+
+/**
+ * A page fetched before she opens it (pages/prefetch.ts), with the `load` and `part` of its `lazyRetry`. It then opens
+ * at once: `React.lazy` alone shows "Loading…" first, and once that is up React leaves it there for 0.3 s.
+ */
+export async function fetchPage(load: () => Promise<{ default: ComponentType<any> }>, part: string): Promise<void> {
+  arrived.set(part, (await importWithRetry(load, part)).default)
+}
+
 /**
  * `React.lazy` for a page or a flow, with `importWithRetry`. `part` names it (`ChunkError.part`). React keeps a failed
  * load for the life of the page; this one is tried again when the page is opened again.
@@ -209,6 +220,9 @@ export function lazyRetry<T extends ComponentType<any>>(load: () => Promise<{ de
     )
   let current = make()
   return function LazyPart(props) {
+    // Asked once: a page must not start again because its file has arrived a second time.
+    const [ready] = useState(() => arrived.get(part))
+    if (ready) return createElement(ready, props)
     if (failedAt !== null && Date.now() - failedAt > FORGET_AFTER_MS) {
       failedAt = null
       current = make()

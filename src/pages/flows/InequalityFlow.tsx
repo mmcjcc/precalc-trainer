@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { buildStepContext, classifyStep, hintView, liveParseError, progressLine, safeLatex } from '@/problem/stepEngine'
-import { verdictFromSetAnswer, verdictFromStep } from '@/problem/tutorContext'
+import { verdictFromSetAnswer, verdictFromStep } from '@/problem/tutorVerdict'
 import type { TutorVerdict } from '@/shared/tutor'
 import { currentLineOf, useStepEngine } from '@/problem/useStepEngine'
 import { useGuidedCards } from '@/problem/useGuidedCards'

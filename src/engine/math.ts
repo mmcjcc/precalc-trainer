@@ -1,7 +1,7 @@
-import { create, all, type MathNode } from 'mathjs'
+import type { MathNode } from 'mathjs'
+import { math } from './numberMath'
 
-/** `predictable: true` keeps sqrt(-4) = NaN (not Complex) and (-8)^(1/3) = -2. */
-export const math = create(all, { predictable: true })
+export { math }
 export type { MathNode }
 
 /**

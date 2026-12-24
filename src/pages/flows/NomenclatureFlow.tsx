@@ -17,7 +17,7 @@ import {
 import type { NmStage, NomenclatureAnswer, RuleCard } from '@/content/types'
 import { formulaDisplay, formulaLatex, ionByFormula, readChemicalFormula, readIonFormula } from '@/engine'
 import type { ProgressLine } from '@/problem/stepEngine'
-import { verdictFromNm } from '@/problem/tutorContext'
+import { verdictFromNm } from '@/problem/tutorVerdict'
 import { useStore } from '@/store'
 import { HintLadder, NotAnAttemptNotice, useHintLadder } from './hintLadder'
 import { PolyChoice, savePolyEntries } from './polyUi'

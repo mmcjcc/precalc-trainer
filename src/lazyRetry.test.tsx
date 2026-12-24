@@ -9,7 +9,7 @@ import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { AppScreen, PageScreen } from '@/components/ErrorScreens'
 import { SaveNotice } from '@/components/SaveNotice'
 import { resetStoreForTests, useStore } from '@/store'
-import { ChunkError, FORGET_AFTER_MS, RELOADED_FOR_KEY, RETRY_AFTER_MS, importWithRetry, lazyRetry, setReloadForTests } from './lazyRetry'
+import { ChunkError, FORGET_AFTER_MS, RELOADED_FOR_KEY, RETRY_AFTER_MS, fetchPage, importWithRetry, lazyRetry, setReloadForTests } from './lazyRetry'
 
 type Page = { default: () => ReactElement }
 const failure = () => new TypeError('Failed to fetch dynamically imported module: /assets/Problem-old.js')
@@ -175,7 +175,7 @@ describe('a page that does not load', () => {
     answers.mockResolvedValue(false)
     show(gone)
     await pass(RETRY_AFTER_MS)
-    expect(screen.getByText(/^You are offline\. Home, Study and Progress still work\./)).toBeTruthy()
+    expect(screen.getByText(/^You are offline\. Home still works\./)).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
     await pass(0)
     expect(screen.getByText(/this page was not reloaded/)).toBeTruthy()
@@ -187,6 +187,15 @@ describe('a page that does not load', () => {
     expect(reload).toHaveBeenCalledTimes(1)
     fireEvent.click(screen.getByRole('link', { name: 'Home' }))
     expect(screen.getByLabelText('Her text')).toBeTruthy()
+  })
+
+  it('a page fetched ahead opens at once, without "Loading…"', async () => {
+    const load = () => Promise.resolve({ default: () => <p>the page</p> })
+    const Ahead = lazyRetry(load, 'Ahead')
+    await fetchPage(load, 'Ahead')
+    render(<Suspense fallback={<p>Loading…</p>}><Ahead /></Suspense>)
+    expect(screen.getByText('the page')).toBeTruthy()
+    expect(screen.queryByText('Loading…')).toBeNull()
   })
 
   it('a small part of a page she is reading: the caller hears of it, and nothing reloads', async () => {

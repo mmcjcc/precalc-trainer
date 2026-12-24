@@ -1,0 +1,12 @@
+/** Chemistry: the files that load together when she opens one of its problems. */
+import '../sigFigs'
+import '../atoms'
+import '../electrons'
+import '../quantumNumbers'
+import '../periodic'
+import '../nomenclature'
+import '../ionicBonding'
+import '../covalentBonding'
+import '../moles'
+import '../chemFormulas'
+import '../reactions'

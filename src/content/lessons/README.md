@@ -15,7 +15,8 @@ tutor, worked example, catalog, monsters and standard tests. `vectors/` is the m
 | `<id>.test.ts` | the contract, the hand-worked cases, one `solveAgain` per template |
 
 Outside the folder the reviewer adds two lines, once: `{ id, prefix }` at the END of `LESSONS` in `src/shared/lessons.ts`, and the id in one unit of
-`src/content/courses.ts` (where `order` places it). Template ids are `<prefix>.<name>`, mistake ids `<prefix>_<name>`.
+`src/content/courses.ts` (where `order` places it). Then `UPDATE_CATALOG=1 node node_modules/vitest/vitest.mjs run src/content/catalog.test.ts`
+writes the app's list of lessons again; commit it, and run it again after every merge (Git Bash; for PowerShell see docs/progress/content-on-demand.md). Template ids are `<prefix>.<name>`, mistake ids `<prefix>_<name>`.
 
 **Adding problem types to an existing module:** list the folder with `extends: ['polyZeros']`, import that module at the top of `index.ts`
 (`import '@/content/modules/polyZeros'`), and end with `extendModule({ id, module: 'polyZeros', templates, cards, mistakes, blurb })`. Call it once for each

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { ContentGate } from '@/components/ContentGate'
 import { Katex } from '@/components/Katex'
 import { useBreakpoint } from '@/components/useBreakpoint'
 import { generateDrill, randomSeed, type DrillItem } from '@/content'
@@ -87,6 +88,14 @@ function ChoiceMark({ state }: { state: 'idle' | 'right' | 'wrong' | 'dim' }) {
 }
 
 export function Drill() {
+  return (
+    <ContentGate modules={['propertiesDrill']}>
+      <DrillRun />
+    </ContentGate>
+  )
+}
+
+function DrillRun() {
   const record = useStore((s) => s.recordDrillAnswer)
   const [seed, setSeed] = useState(() => randomSeed())
   const items = useMemo(() => generateDrill(seed, SET_SIZE), [seed])

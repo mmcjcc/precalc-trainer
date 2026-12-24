@@ -39,7 +39,7 @@
  * Nothing here ever asks for a mistake, a timed problem or anything paid.
  */
 import { COURSES, allTemplates, mulberry32, unitsWithModules, type CourseDef } from '@/content'
-import { OWN_MODULES } from '@/content/own'
+import { OWN_MODULES } from '@/content/own/modules'
 import { satOpen } from '@/content/sat/gate'
 import { includesSubject } from '@/edition'
 import { isFirstTryRight, slotEvents } from '@/pages/review/session'

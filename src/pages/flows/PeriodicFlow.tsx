@@ -7,7 +7,7 @@ import type { OrbitalId, PeriodicAnswer, PtStageId, QnStageId, QuantumAnswer, Ru
 import type { ErrorPatternId } from '@/shared/types'
 import { patternHit } from '@/engine'
 import { type ProgressLine } from '@/problem/stepEngine'
-import { verdictFromPt, verdictFromQn } from '@/problem/tutorContext'
+import { verdictFromPt, verdictFromQn } from '@/problem/tutorVerdict'
 import type { TutorVerdict } from '@/shared/tutor'
 import { useStore } from '@/store'
 import { getModule } from '@/content/registry'

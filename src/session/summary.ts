@@ -4,6 +4,7 @@
  * problem-type rings that moved and the mistakes squashed. Pure.
  */
 import { generateProblem, getTemplate, hasModule } from '@/content'
+import { throwIfNotLoaded } from '@/content/outline'
 import { isFirstTryRight, slotEvents } from '@/pages/review/session'
 import { knobsFromFlags } from '@/problem/url'
 import type { ModuleId } from '@/shared/types'
@@ -53,7 +54,8 @@ function problemTitleOf(set: ActiveSet, index: number, fallback: string): string
   if (!hasModule(p.moduleId)) return fallback
   try {
     return generateProblem(p.moduleId as ModuleId, p.templateId, p.seed, knobsFromFlags(p.flags)).title
-  } catch {
+  } catch (error) {
+    throwIfNotLoaded(error)
     return fallback
   }
 }

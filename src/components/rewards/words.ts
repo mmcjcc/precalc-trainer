@@ -1,15 +1,12 @@
 /** Words for the rewards: catalog titles, problem-type titles, and the lines of a finished problem's XP. */
 import { MODULES, allTemplates, randomSeed, type ModuleDef, type TemplateDef } from '@/content'
 import { getSatSkill } from '@/content/sat/skills'
-import { ERROR_PATTERNS } from '@/engine'
+import { mistakeTitle } from '@/engine/matchers/mistakeNames'
 import { defaultKnobs, flagsFromKnobs, problemPath } from '@/problem/url'
-import type { ErrorPatternId } from '@/shared/types'
 import type { RingLevel, XpAward } from '@/store'
 
 /** A named mistake's title from the error catalog. */
-export function patternTitle(id: string): string {
-  return id in ERROR_PATTERNS ? ERROR_PATTERNS[id as ErrorPatternId].title : id.replace(/_/g, ' ')
-}
+export const patternTitle = mistakeTitle
 
 let byTemplate: { size: number; map: Map<string, { module: ModuleDef; template: TemplateDef }> } | null = null
 

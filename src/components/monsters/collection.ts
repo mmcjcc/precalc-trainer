@@ -5,8 +5,7 @@
  * seen while it has none. Pure: no XP here (rewards off, the collection is the same).
  */
 import { mistakeIsLive } from '@/content/sat/gate'
-import { ERROR_PATTERNS } from '@/engine'
-import type { ErrorPatternId } from '@/shared/types'
+import { mistakeTitle } from '@/engine/matchers/mistakeNames'
 import { SQUASH_AFTER, type MistakeCard } from '@/store'
 import { isRare, type Species } from './species'
 
@@ -43,9 +42,7 @@ export interface Collection {
   onTheLoose: number
 }
 
-export function patternTitle(id: string): string {
-  return id in ERROR_PATTERNS ? ERROR_PATTERNS[id as ErrorPatternId].title : id.replace(/_/g, ' ')
-}
+export const patternTitle = mistakeTitle
 
 /** The open card that is closest to squashed, then the most recent (the order the rewards list them in). */
 function activeCard(open: readonly MistakeCard[]): MistakeCard | undefined {

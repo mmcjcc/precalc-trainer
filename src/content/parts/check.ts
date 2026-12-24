@@ -9,12 +9,14 @@
  */
 import { ERROR_PATTERNS, validateSigFigTask } from '@/engine'
 import { drawingIssues, layoutIssues } from '@/engine/plot'
+import { lessonMistakeNames } from '@/engine/matchers/mistakeNames'
 import { analyseSigFigTask } from '@/engine/sigfigs/evaluate'
 import { mathPieces } from '@/shared/mathText'
 import type { ChartSpec, PlotSpec, TableSpec, XY } from '@/shared/plot'
 import type { ErrorPatternId } from '@/shared/types'
 import type { RuleCard } from '../types'
 import { figureIssues7 } from '../modules/geometry/unit7Build'
+import { ContentNotLoaded } from '../outline'
 import { ownShapeIssue, readExpr } from './expr'
 import { HINTS, RESERVED } from './format'
 import { answerEntries, gradePart, showAnswer, trapEntries } from './grade'
@@ -465,7 +467,13 @@ export function issuesOf(answer: PartsAnswer, def: LessonWords, options: { first
   for (const part of answer.parts) {
     if (!cards.has(part.ruleCard)) lesson(`${part.id}: rule card ${part.ruleCard} is not in this lesson`)
     if (part.reveal.length === 0) lesson(`${part.id}: no worked line`)
-    for (const t of part.traps) if (!known(t.id)) lesson(`${part.id}: ${t.id} is not a mistake in the catalog`)
+    for (const t of part.traps) {
+      if (known(t.id)) continue
+      // Another lesson's mistake, and that lesson is not loaded. Drawing again would give this seed another problem.
+      const owner = lessonMistakeNames().find((m) => m.id === t.id)
+      if (owner) throw new ContentNotLoaded(owner.lessonId, `the mistake ${t.id}`)
+      lesson(`${part.id}: ${t.id} is not a mistake in the catalog`)
+    }
   }
   if (answer.countAfter !== undefined && !answer.parts.some((p) => p.id === answer.countAfter)) lesson(`countAfter names part ${answer.countAfter}, which does not exist`)
   for (const id of answer.ruleCards) if (!cards.has(id)) lesson(`rule card ${id} is not in this lesson`)

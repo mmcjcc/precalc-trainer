@@ -9,7 +9,8 @@
  * the same gate the module registry uses.
  */
 import { ELEMENTS, type ElementInfo } from '@/engine/chem/elements'
-import { ionDisplay, nmIons, type NmIon } from '@/engine'
+import { ionDisplay, nmIons } from '@/engine/nomenclature/ions'
+import type { NmIon } from '@/engine/nomenclature/types'
 import { transitionGlossary } from '@/content/modules/satrw/transitions'
 import { includesSubject } from '@/edition'
 import type { StudyDraftCard } from '@/store/studySets'

@@ -5,11 +5,10 @@
  * A variant's tagline is its catalog title (engine/matchers/catalog.ts); a species has a name and a one-line
  * personality. Pure data (no React): the art (art.ts) draws a species from its `look` and varies it per id.
  * The SAT items bring their own mistakes with a species each (content/sat/items/README.md): they are added below the table.
+ * Only names are read here, from the generated catalog: this file is on the first screen, and the texts are not.
  */
-import '@/content/modules/satrw/mistakes'
-import { satVariants } from '@/content/sat/slips'
-
-import { lessonPatterns, onLessonPatterns } from '@/engine'
+import { satVariants } from '@/content/sat/slipNames'
+import { lessonMistakeNames, onLessonPatterns } from '@/engine/matchers/mistakeNames'
 
 /** Which classes a species comes from: the store app (math only) shows the math species. */
 export type MonsterSubject = 'math' | 'chemistry'
@@ -1298,7 +1297,7 @@ const WRITTEN = new Map<string, readonly string[]>(SPECIES.map((s) => [s.id, s.v
  * own tests and species.test.ts.
  */
 function placeVariants(): void {
-  const added = lessonPatterns()
+  const added = lessonMistakeNames()
   PLACE.clear()
   for (const species of SPECIES) {
     const extra = added.filter((p) => p.species === species.id).map((p): string => p.id)

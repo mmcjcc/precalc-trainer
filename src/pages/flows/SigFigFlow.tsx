@@ -5,7 +5,7 @@ import { composeSigFigText, evaluateSigFigTask, gradeSigFigAnswer, gradeSigFigIn
 import type { PatternHit, SigFigGrade, SigFigIntermediate, SigFigTapGrade } from '@/shared/types'
 import { useStore, type Attempt, type AttemptFinal } from '@/store'
 import type { ProgressLine } from '@/problem/stepEngine'
-import { verdictFromSigFig, verdictFromTaps } from '@/problem/tutorContext'
+import { verdictFromSigFig, verdictFromTaps } from '@/problem/tutorVerdict'
 import { RuleCardView } from '@/components/HintPanel'
 import { SigFigDigits } from '@/components/SigFigDigits'
 import { SigFigCorrect, SigFigExplanation, SigFigRejection } from '@/components/SigFigFeedback'

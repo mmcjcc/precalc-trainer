@@ -1,7 +1,9 @@
 /**
  * The named mistakes of the SAT items: every `items/<section>/*.slips.ts` file, put into the mistake catalog
- * (ERROR_PATTERNS) as soon as this module loads, and handed to the monsters (components/monsters/species.ts) by species.
- * A new file is found by itself; nothing here changes. Imports only the types and the catalog, so there is no cycle.
+ * (ERROR_PATTERNS) as soon as this module loads. That is with the questions (registry.ts): the first screen has only
+ * their names and species, from the generated catalog (slipNames.ts). A new file is found by itself; nothing here
+ * changes, but the catalog has to be written again (docs/progress/content-on-demand.md).
+ * Imports only the types and the catalog, so there is no cycle.
  */
 import { ERROR_PATTERNS } from '@/engine/matchers/catalog'
 import type { ErrorPatternId, ErrorPatternInfo } from '@/shared/types'
@@ -37,7 +39,4 @@ export const SAT_SLIP_CLASHES: readonly string[] = (() => {
   return clashes
 })()
 
-/** The mistakes a species gets from the SAT items, after its own (species.ts). */
-export function satVariants(speciesId: string): string[] {
-  return [...new Set(SAT_SLIPS.filter((s) => s.species === speciesId).map((s) => s.id))]
-}
+export { satVariants } from './slipNames'
