@@ -138,7 +138,7 @@ export function PhoneHeader({
       )}
       <div className="flex items-center gap-2">
         {!set && close}
-        <h1 className="min-w-0 flex-1 truncate text-lg font-semibold text-navy">{title}</h1>
+        <h1 className="line-clamp-2 min-w-0 flex-1 text-lg font-semibold leading-snug text-navy">{title}</h1>
         {progress && <ProgressDots progress={progress} />}
       </div>
       {extra && (

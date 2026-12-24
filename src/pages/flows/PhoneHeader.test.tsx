@@ -67,12 +67,12 @@ describe('PhoneHeader', () => {
     )
   }
 
-  it('one row: × back to the module, the title on one line, the dots', () => {
+  it('one row: × back to the module, the title (a long one takes a second line), the dots', () => {
     renderHeader('Solve for x. Give the answer in interval notation and set-builder notation.')
     const close = screen.getByRole('link', { name: 'Close, back to Inequalities' })
     expect(close.getAttribute('href')).toBe('/m/inequalities')
     const title = screen.getByRole('heading', { level: 1, name: 'Solve the inequality' })
-    expect(title.className).toContain('truncate')
+    expect(title.className).toContain('line-clamp-2')
     expect(close.parentElement).toBe(title.parentElement)
   })
 

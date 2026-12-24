@@ -65,6 +65,12 @@ input[type="text"], input[type="password"], input:not([type]), textarea { font-s
    not a control, so it draws no ring. */
 #main h1[tabindex="-1"]:focus-visible { outline: none; box-shadow: none; }
 
+/* What scrolls sideways also holds the words only a screen reader gets (sr-only is position: absolute). Without this they
+   count from the page: far right in a wide table they made a phone's page as wide as the table. */
+@layer base {
+  .overflow-x-auto, .overflow-auto { position: relative; }
+}
+
 /* Symbol strip: one horizontally scrolling row that snaps key by key. */
 .symbol-strip { scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
 .symbol-strip > * { scroll-snap-align: start; }
