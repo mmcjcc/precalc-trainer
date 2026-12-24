@@ -2,6 +2,7 @@ import { ratAdd, ratMul, ratSub } from '@/notation/rational'
 import { defineSatItems } from '../../define'
 import { dec, isWhole, mathTemplate, money, range, rat, sayDec, toRat, type Num, type Rational } from '../../math/kit'
 import { exactDecimal } from '../../typed'
+import { finish } from './data.helpers'
 
 /** A percent as a choice: 35, 56.3 (one decimal place, half up), and 0.35 for the decimal somebody forgot to multiply. */
 const percent = (v: Rational) => `$${dec(v.n < v.d ? v : rat(Math.floor((20 * v.n + v.d) / (2 * v.d)), 10))}$`
@@ -37,6 +38,8 @@ const part = mathTemplate({
         { value: 100 - p, slip: 'st_complement', why: `That is the percent for the other ${N - n}.` },
         { value: rat(100 * n, N - n), slip: 'geo_part_to_part_for_whole', why: `Compare ${n} with all ${N}, not with the other ${N - n}.` },
         { value: rat(n, N), slip: 'st_percent_as_amount', why: 'That is the decimal. Multiply by 100 for the percent.' },
+        { value: rat(N, n), slip: 'st_ratio_inverted', why: `That is ${N} ÷ ${n}, the whole over the part. Divide the part by the whole, then multiply by 100.` },
+        { value: n, slip: 'st_percent_as_amount', why: `${n} is the count itself. A percent says how many that is out of every 100.` },
       ],
       solution: [`$${n} \\div ${N} = ${dec(rat(n, N))}$.`, `As a percent: ${p}%.`],
     }
@@ -77,6 +80,8 @@ const reverse = mathTemplate({
         { value: toCents(ratMul(rat(P), over100(100 - p))), slip: 'st_percent_base', why: `${money(P)} already has the ${p}% taken off. The old price is higher.` },
         { value: P + p, slip: 'st_percent_as_amount', why: `${p}% is not ${money(p)}. It is ${p} hundredths of the old price.` },
         { value: toCents(rat(100 * P, p)), slip: 'st_wrong_operation', why: `${money(P)} is not ${p}% of the old price. It is the ${100 - p}% that is left.` },
+        { value: toCents(ratMul(rat(P), over100(200 - p))), slip: 'st_percent_base', why: `That puts ${100 - p}% of ${money(P)} on top of it. What came off was ${p}% of the old price.` },
+        { value: toCents(rat(100 * O, 100 - p)), slip: 'st_step_count', why: `That divides by ${left} twice. Once gives the old price: $${P} \\div ${left}$.` },
       ],
       solution: [`After ${p}% off, ${100 - p}% is left: $${left} \\cdot x = ${P}$.`, `$x = ${P} \\div ${left} = ${O}$.`],
     }
@@ -112,6 +117,8 @@ const twice = mathTemplate({
         { value: w, slip: 'st_direction_reversed', why: `First up ${p}%, which is $\\times ${dec(over100(100 + p))}$; then down ${q}%, which is $\\times ${dec(over100(100 - q))}$.` },
         { value: 100 + p, slip: 'st_stopped_early', why: `That is after the first change. Now take ${q}% off it.` },
         { value: change.n < 0 ? rat(-change.n, change.d) : change, slip: 'st_other_question', why: 'That is the change. The question asks what percent the final amount is of the first.' },
+        { value: 100 - q, slip: 'st_part_left_out', why: `That is only the second change. It starts from ${100 + p}, the amount after the first one.` },
+        { value: over100((100 + p) * (100 + q)), slip: 'st_direction_reversed', why: `The second change goes down, so take ${q}% off ${100 + p}. Do not add it.` },
       ],
       solution: [`Start with 100. Up ${p}%: ${100 + p}.`, `${q}% of ${100 + p} is ${sayDec(off)}.`, `$${100 + p} - ${dec(off)} = ${dec(v)}$.`],
     }
@@ -146,6 +153,8 @@ const change = mathTemplate({
         { value: rat(100 * (B - A), B), slip: 'st_percent_base', why: `Compare the change with where it started, ${A}, not with ${B}.` },
         { value: 100 + p, slip: 'st_percent_base', why: `${B} is ${100 + p}% of ${A}. The increase is the part above 100%.` },
         { value: B - A, slip: 'st_percent_as_amount', why: `That is the change itself. Divide it by ${A}.` },
+        ...(p < 100 ? [{ value: over100(p), slip: 'st_percent_as_amount', why: 'That is the decimal. Multiply by 100 for the percent.' }] : []),
+        { value: rat(100 * A, B), slip: 'st_percent_base', why: `That is ${A} as a percent of ${B}. The question is about the change, ${B - A}, as a percent of ${A}.` },
       ],
       solution: [`Change: $${B} - ${A} = ${B - A}$.`, `$${B - A} \\div ${A} = ${dec(over100(p))}$, so ${p}%.`],
     }
@@ -178,4 +187,4 @@ const factor = mathTemplate({
   },
 })
 
-export default defineSatItems({ skill: 'psda.percentages', templates: [part, reverse, change, twice, factor] })
+export default defineSatItems({ skill: 'psda.percentages', templates: [part, reverse, change, twice, factor].map(finish) })

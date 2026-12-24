@@ -11,6 +11,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { COURSES, getCourse, modulesInUnit, type UnitDef } from '@/content'
+import { setSatGateForTests } from '@/content/sat/gate'
 import { removePointer } from '@/components/keypadTesting'
 import { loadActiveSet } from '@/session/activeSet'
 import { buildSet } from '@/session/buildSet'
@@ -107,6 +108,8 @@ const stop = (templateId: string) => pathList().querySelector<HTMLButtonElement>
 const nameOf = (el: Element) => el.getAttribute('aria-label') ?? ''
 
 beforeEach(() => {
+  // The old SAT sets, as they are until the new practice is live (pages/sat/Sat.test.tsx has what comes after).
+  setSatGateForTests(false)
   resetStoreForTests()
   localStorage.clear()
   window.scrollTo = () => {}

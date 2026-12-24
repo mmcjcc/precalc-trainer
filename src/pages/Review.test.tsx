@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { generateProblem, getModule } from '@/content'
+import { setSatGateForTests } from '@/content/sat/gate'
 import { buildReviewSet } from '@/pages/review/buildReview'
 import { loadReview, saveReview, type ReviewSession } from '@/pages/review/session'
 import { ERROR_PATTERNS } from '@/engine'
@@ -47,6 +48,8 @@ beforeAll(async () => {
 }, 120000)
 
 beforeEach(() => {
+  // The old SAT sets, as they are until the new practice is live (pages/sat/Sat.test.tsx has what comes after).
+  setSatGateForTests(false)
   resetStoreForTests()
   localStorage.removeItem('pct.review.unit1')
   localStorage.removeItem('pct.review.sat')

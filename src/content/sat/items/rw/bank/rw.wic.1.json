@@ -48,11 +48,29 @@
         "source": "NIST khipu exhibit; plus.maths.org, Not just knots: the secrets of khipu",
         "status": "checked by web search 2026-12-23"
       }
-    ]
+    ],
+    "review": {
+      "status": "waiting",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "blind reader 1",
+          "answer": "arbitrary",
+          "alsoDefensible": [],
+          "note": "not blind: an earlier version or this one had been seen with its key"
+        }
+      ],
+      "facts": "confirmed by the fact checker",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24",
+      "needs": [
+        "1 more blind read by someone who has seen neither the key nor the reports"
+      ]
+    }
   },
   {
     "id": "rw-wic-0002",
-    "v": 1,
+    "v": 2,
     "section": "rw",
     "domain": "craft",
     "skill": "rw.wic",
@@ -71,30 +89,171 @@
     "question": "What does the word \"sparing\" mean in this text?",
     "choices": [
       {
-        "text": "Restrained",
+        "text": "Giving very little",
         "right": true
       },
       {
-        "text": "Merciful",
+        "text": "Trying not to hurt",
         "slip": "rw_wrong_sense",
-        "why": "To spare someone can mean to show mercy, but here the word describes how much praise he gives."
+        "why": "To spare someone's feelings is to try not to hurt, but here the word is about praise, and nothing that he says is a kind way of giving bad news."
       },
       {
-        "text": "Dishonest",
-        "slip": "rw_word_off_topic",
-        "why": "He says very little, but nothing suggests that he does not mean it."
+        "text": "Saving some for later",
+        "slip": "rw_wrong_sense",
+        "why": "What we can spare may be kept for another day, but nothing in the text shows that he has more praise to come."
       },
       {
-        "text": "Impatient",
-        "slip": "rw_word_off_topic",
-        "why": "He reads the essay to the end and squares its edges, which is the reverse of hurrying."
+        "text": "Doing without",
+        "slip": "rw_word_too_strong",
+        "why": "To spare a thing can mean to do without it, but he does give some praise when he says that the third paragraph would do."
       }
     ],
     "solution": [
-      "Look at what he does: after the whole essay, he says only that one paragraph \"would do\".",
+      "Look at what he does: after the whole essay, he says only that one paragraph \"would do.\"",
       "Tobi treats that small remark as something precious, so praise from him must be rare.",
-      "Someone who gives little of something is restrained with it."
+      "To be sparing with something is to give very little of it."
     ],
-    "facts": []
+    "facts": [],
+    "review": {
+      "status": "waiting",
+      "v": 2,
+      "blind": [],
+      "facts": "invented; the passage makes no new claim about the real world",
+      "tone": "not read since the change",
+      "date": "2026-12-24",
+      "needs": [
+        "1 blind read of this version, by someone who has seen neither the key nor the reports",
+        "a choices-only reading of this version"
+      ]
+    }
+  },
+  {
+    "id": "rw-wic-0003", "v": 1, "section": "rw", "domain": "craft", "skill": "rw.wic", "difficulty": 1, "format": "mc", "pool": "practice",
+    "topic": "humanities", "topicKey": "choir-director-piano", "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "Before the first rehearsal, the director of a town choir sat down at the piano with the score of a new song. She turned its pages slowly. She circled the places where the low voices come in and penciled a small breath mark above the longest line.",
+      "underline": "score"
+    },
+    "question": "What does the word \"score\" mean in this text?",
+    "choices": [
+      { "text": "Printed music", "right": true },
+      { "text": "Point total", "slip": "rw_wrong_sense", "why": "A game has a score of points, but this score has pages and lines that the director can mark." },
+      { "text": "Set of twenty", "slip": "rw_wrong_sense", "why": "A score can be a group of twenty, but nothing in the text is being counted." },
+      { "text": "Seating plan", "slip": "rw_word_off_topic", "why": "She marks where the low voices start to sing in the song, not where the singers sit." }
+    ],
+    "solution": [
+      "Look at what she does with the score: she turns its pages at the piano and marks where voices come in.",
+      "It also has lines that need a breath mark, so it shows what the choir will sing.",
+      "The score of a song is its printed music."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "blind reader 1",
+          "answer": "Printed music",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-wic-0004", "v": 1, "section": "rw", "domain": "craft", "skill": "rw.wic", "difficulty": 1, "format": "mc", "pool": "practice",
+    "topic": "science", "topicKey": "painted-boxes-sun", "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "A class set two boxes in the sun, one painted white and one painted black, with a thermometer inside each. After an hour, the black box was much warmer than the white one. From this, the students ______ that the black paint had taken in more of the sunlight."
+    },
+    "question": "Which word or phrase fits the blank best, judging by the rest of the text?",
+    "choices": [
+      { "text": "concluded", "right": true },
+      { "text": "doubted", "slip": "rw_word_opposite", "why": "The black box was much warmer, which gives them a reason to believe this and not to doubt it." },
+      { "text": "regretted", "slip": "rw_word_off_topic", "why": "Nothing in the text shows that the students were sorry about the result." },
+      { "text": "forgot", "slip": "rw_word_off_topic", "why": "\"From this\" says that the idea came out of what they had just measured, so they had not forgotten it." }
+    ],
+    "solution": [
+      "\"From this\" points back to the result: the black box was much warmer.",
+      "The rest of the sentence is an idea that explains that result.",
+      "Reaching an idea from evidence is concluding."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "blind reader 1",
+          "answer": "concluded",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-wic-0005",
+    "v": 2,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.wic",
+    "difficulty": 3,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "humanities",
+    "topicKey": "family-album-gaps",
+    "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from an essay written for this app.",
+      "text": "Nobody puts a dull afternoon into a family album. In go the cake, the new coat, and the first day of school, so that the pages end up true about each day and a little false about the years. The album does not set out to fool anyone. Still, its very neatness ______ a mistaken conclusion: that life between the pictures went on in the same way. Nobody who filled the pages believes this. Whoever opens them years later may."
+    },
+    "question": "Which word or phrase fits the blank best, judging by the rest of the text?",
+    "choices": [
+      {
+        "text": "invites",
+        "right": true
+      },
+      {
+        "text": "reflects",
+        "slip": "rw_word_opposite",
+        "why": "This turns the order around, because the people who made the neat pages do not believe the wrong idea, and it is those who see them later who may."
+      },
+      {
+        "text": "corrects",
+        "slip": "rw_word_opposite",
+        "why": "To correct a wrong idea is to help people see better, but the text says that the pages are \"a little false about the years.\""
+      },
+      {
+        "text": "disguises",
+        "slip": "rw_word_off_topic",
+        "why": "What stays out of sight is the dull afternoons, while the conclusion after the colon is what people may come to believe when they open the album."
+      }
+    ],
+    "solution": [
+      "After the colon comes a wrong idea: that every day was like the days in the pictures.",
+      "The people who filled the pages do not believe it, and the album does not mean to fool anyone. \"Still,\" whoever opens the neat pages later may come to this idea.",
+      "To lead people to something without meaning to is to invite it."
+    ],
+    "facts": [],
+    "review": {
+      "status": "waiting",
+      "v": 2,
+      "blind": [],
+      "facts": "invented; the passage makes no new claim about the real world",
+      "tone": "not read since the change",
+      "date": "2026-12-24",
+      "needs": [
+        "2 blind reads of this version, by someone who has seen neither the key nor the reports",
+        "a choices-only reading of this version"
+      ]
+    }
   }
 ]

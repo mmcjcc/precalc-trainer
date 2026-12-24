@@ -15,8 +15,8 @@ export const SCRATCH_INDEX_KEY = 'pct.scratch'
 export const SCRATCH_PAD_PREFIX = 'pct.scratch.'
 /** About 0.8 MB of localStorage (it counts UTF-16 code units) for every pad together. */
 export const SCRATCH_CAP = 400_000
-/** At most this many pads are kept, whatever their size. */
-export const SCRATCH_MAX_PADS = 40
+/** At most this many pads are kept, whatever their size (a SAT run has one for each question she writes on). */
+export const SCRATCH_MAX_PADS = 80
 
 export interface PadEntry {
   /** The attempt the pad belongs to. */

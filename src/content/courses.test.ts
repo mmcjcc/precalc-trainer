@@ -1,9 +1,14 @@
-import { describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { getReview } from './reviews'
 import { hasModule, MODULES } from './registry'
 import { COURSES, courseOfModule, courseOfSkill, getCourse, modulesInUnit, unitsWithModules } from './courses'
 
 import './modules'
+import { setSatGateForTests } from './sat/gate'
+
+// The SAT class's name changes with the new practice (session/sat/around.test.ts).
+beforeAll(() => setSatGateForTests(false))
+afterAll(() => setSatGateForTests(null))
 
 describe('course registry', () => {
   it('puts every registered module in exactly one unit of exactly one course', () => {

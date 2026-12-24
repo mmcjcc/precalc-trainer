@@ -1,0 +1,1512 @@
+{
+  "frm-flower-catalog": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-antikythera": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Sponge divers recovered the Antikythera mechanism from a shipwreck off Greece in 1901, and its gears followed the Sun and the Moon.",
+        "source": "scientificamerican.com; gla.ac.uk; history.com",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      },
+      {
+        "claim": "Nothing as complex is known from the next thousand years.",
+        "source": "scientificamerican.com, Decoding an Ancient Computer",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-marsh-grass": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Dense marsh grasses take energy out of waves.",
+        "source": "news.mit.edu 2021; coastalscience.noaa.gov",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      },
+      {
+        "claim": "Shallow mudflats do so as well.",
+        "source": "cam.ac.uk, salt marsh plants key to reducing coastal erosion and flooding; usgs.gov, marsh restoration and wave attenuation",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-tapestry-photos": {
+    "status": "passed",
+    "v": 1,
+    "topic": "humanities",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-hall-niches": {
+    "status": "passed",
+    "v": 2,
+    "topic": "humanities",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Balconies, niches and statues in old concert halls scatter the sound.",
+        "source": "bso.org, Symphony Hall's cast of characters; invaluable.com, acoustics behind concert halls",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 4",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-snow-route": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-songbook-color": {
+    "status": "passed",
+    "v": 1,
+    "topic": "humanities",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-vault-sketches": {
+    "status": "passed",
+    "v": 1,
+    "topic": "humanities",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-clay-pipes": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-bog-cores": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Peat is acid and nearly without oxygen and keeps pollen for thousands of years.",
+        "source": "landcareresearch.co.nz, sediments",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-sea-clock": {
+    "status": "passed",
+    "v": 2,
+    "topic": "history",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "John Harrison's third sea clock (H3, finished in the late 1750s) has a strip of brass and steel against changes of temperature.",
+        "source": "rmg.co.uk/collections/objects/rmgc-object-79141; en.wikipedia.org/wiki/Bimetallic_strip",
+        "status": "web search 2026-12-24 by the editor: the search summary was read, the page was not opened"
+      },
+      {
+        "claim": "Brass and steel grow by different amounts when warmed, so the strip bends.",
+        "source": "en.wikipedia.org/wiki/Bimetallic_strip; rmg.co.uk, H3",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 4",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker; the changed wording by blind reader 4 in pages or search summaries",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-delta-maps": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-bristlecone": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Bristlecone pines live for thousands of years, and the width of their rings records good and bad years.",
+        "source": "ltrr.arizona.edu; earthobservatory.nasa.gov, Paleoclimatology",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-ribbon-notes": {
+    "status": "passed",
+    "v": 1,
+    "topic": "humanities",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-clear-glass": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Iron tints glass green, manganese offsets the tint, and Roman glassmakers used it.",
+        "source": "libanswers.cmog.org/faq/144879; edu.rsc.org, Roman glass; penn.museum",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      },
+      {
+        "claim": "Too much manganese can turn glass purple.",
+        "source": "penn.museum, Roman Glass; edu.rsc.org, Roman glass and its chemistry",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-moth-cameras": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-ash-glaze": {
+    "status": "passed",
+    "v": 1,
+    "topic": "humanities",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-chauvet": {
+    "status": "passed",
+    "v": 1,
+    "topic": "humanities",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "The drawings of Chauvet Cave show lions, rhinoceroses and mammoths, animals that were not the usual prey.",
+        "source": "metmuseum.org/essays/chauvet-cave-ca-30000-b-c",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      },
+      {
+        "claim": "Some animals overlap, and rock relief makes some seem to come out of the wall.",
+        "source": "smarthistory.org; en.wikipedia.org/wiki/Chauvet_Cave",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-finger-feathers": {
+    "status": "passed",
+    "v": 2,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "The slotted wingtips of a gliding hawk reduce drag.",
+        "source": "ncbi.nlm.nih.gov/pmc/articles/PMC5454299; Tucker 1993 and 1995",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      },
+      {
+        "claim": "Winglets on aircraft lower drag in much the same way as the slotted feathers.",
+        "source": "Tucker 1993, Gliding Birds (scilit.com)",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 4",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-papyrus-receipts": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "The rubbish heaps of Oxyrhynchus kept receipts, leases, loans and tax papers of ordinary people.",
+        "source": "oxyrhynchus.web.ox.ac.uk; thecollector.com/oxyrhynchus; britac.ac.uk, Parsons",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      },
+      {
+        "claim": "Lost poems and plays were found in the same heaps.",
+        "source": "oxyrhynchus.web.ox.ac.uk; thecollector.com/oxyrhynchus",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-trunk-letter": {
+    "status": "waiting",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": [],
+        "note": "printed with its answer in sat-rw.md 3.2 to 3.6; the reader did not say whether that had been read"
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24",
+    "needs": [
+      "1 more blind read by someone who has seen neither the key nor the reports"
+    ]
+  },
+  "frm-tower-bells": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-last-maps": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "settler",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-bakery-ovens": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-choosing-letters": {
+    "status": "passed",
+    "v": 1,
+    "topic": "literature",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "settler",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-account-books": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "settler",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-music-school": {
+    "status": "passed",
+    "v": 1,
+    "topic": "humanities",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-lichens": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Lichens have no roots, take water and pollutants from the air, and some kinds die out in dirty air.",
+        "source": "fs.usda.gov/air/lichens.htm; nps.gov/articles/lichens-as-bioindicators.htm",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      },
+      {
+        "claim": "The kinds of lichen that are missing show where city air is polluted.",
+        "source": "link.springer.com/article/10.1007/s11356-023-26652-8",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-sun-probe": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-puffins": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Atlantic puffins dive for small fish and beat their short wings under water like flippers.",
+        "source": "allaboutbirds.org, Atlantic Puffin; nationalgeographic.com; audubon.org",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      },
+      {
+        "claim": "A parent carries several fish crosswise in its beak to the burrow.",
+        "source": "allaboutbirds.org, Atlantic Puffin; audubon.org",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-wool-guild": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-saguaros": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "A saguaro takes in water after rain, and its pleats open like an accordion.",
+        "source": "nps.gov/sagu/learn/nature/saguaro.htm",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      },
+      {
+        "claim": "The folds open like an accordion, and a large plant weighs two tons or more.",
+        "source": "nps.gov/sagu/learn/nature/saguaro.htm",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-craft-center": {
+    "status": "passed",
+    "v": 2,
+    "topic": "humanities",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 4",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the words changed after the fact check were read by blind reader 4 only",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-kelp": {
+    "status": "passed",
+    "v": 2,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Giant kelp can reach about 100 feet, has a gas float at the base of each blade, and spreads out at the surface.",
+        "source": "sanctuaries.noaa.gov; fisheries.noaa.gov, kelp forest habitat; en.wikipedia.org/wiki/Macrocystis_pyrifera",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      },
+      {
+        "claim": "Each blade has a float at its base, and otters rest in the kelp.",
+        "source": "nps.gov/articles/giant-kelp.htm; oceana.org",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 4",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker; the open or changed points by the settler in search summaries",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-harbor-museum": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-typesetters": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Typesetters set metal letters by hand in a small tray and read them upside down and backward.",
+        "source": "blogs.loc.gov/bibliomania/2025/01/15; en.wikipedia.org/wiki/Composing_stick",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      },
+      {
+        "claim": "In speed contests, compositors picked up 85 to 100 letters a minute.",
+        "source": "publicdomainreview.org, Twilight of the Velocipede; historyofinformation.com id 4737",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-textile-mill": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-cavefish": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Blind cavefish sense the movement of the water with rows of sense organs along the body.",
+        "source": "elifesciences.org/articles/77387; ncbi.nlm.nih.gov/pmc/articles/PMC6450390",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      },
+      {
+        "claim": "Cavefish follow walls in the dark by means of the lateral line.",
+        "source": "pmc.ncbi.nlm.nih.gov/articles/PMC9554722; elifesciences.org/articles/77387",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-glacier": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-temple-joints": {
+    "status": "passed",
+    "v": 1,
+    "topic": "humanities",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "The main beams of many old Japanese temples meet in cut joints, and the frame can be taken apart for repair.",
+        "source": "finewoodworking.com 2021/09/29; en.wikipedia.org/wiki/Japanese_carpentry",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      },
+      {
+        "claim": "Wooden buildings of this kind can be taken apart for repair and put together again.",
+        "source": "bunka.nii.ac.jp, Horyu-ji, history of preservation",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-hurston": {
+    "status": "passed",
+    "v": 1,
+    "topic": "humanities",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Zora Neale Hurston studied anthropology at Barnard, collected folktales in Florida, and published Mules and Men in 1935.",
+        "source": "pbs.org, American Experience; en.wikipedia.org/wiki/Mules_and_Men",
+        "status": "web search 2026-12-23 (from the sample item of sat-rw.md)"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "settler",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-hummingbird": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "A ruby-throated hummingbird weighs 3 to 3.5 grams (a penny 2.5), and some cross the Gulf without a stop.",
+        "source": "audubon.org; nwf.org; sciencenews.org",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-east-room-portrait": {
+    "status": "passed",
+    "v": 1,
+    "topic": "humanities",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "settler",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-alice-ball": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "In 1915 Alice Ball, a chemist at the College of Hawaii, turned chaulmoogra oil into a form that could be injected against leprosy.",
+        "source": "smithsonianmag.com, 180979772; nationalgeographic.com 2018/02; en.wikipedia.org/wiki/Alice_Ball",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-teacher-diary": {
+    "status": "waiting",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "settler",
+        "answer": "as the key",
+        "alsoDefensible": [],
+        "note": "not blind: the key, or a remark about the choices, had been seen in the reports"
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24",
+    "needs": [
+      "1 more blind read by someone who has seen neither the key nor the reports"
+    ]
+  },
+  "frm-timetable-note": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "settler",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-galileo": {
+    "status": "waiting",
+    "v": 1,
+    "topic": "history",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Galileo saw mountains on the Moon in the winter of 1609 to 1610 and published a short book in March 1610.",
+        "source": "loc.gov; en.wikipedia.org/wiki/Sidereus_Nuncius",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      },
+      {
+        "claim": "The 550 copies sold out within days, and the book reported four moons of Jupiter.",
+        "source": "cabinet.ox.ac.uk/node/6002; lindahall.org; loc.gov",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": [],
+        "note": "printed with its answer in sat-rw.md 3.2 to 3.6; the reader did not say whether that had been read"
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24",
+    "needs": [
+      "1 more blind read by someone who has seen neither the key nor the reports"
+    ]
+  },
+  "frm-mauna-loa": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Carbon dioxide has been measured at Mauna Loa since March 1958, with few gaps, and shows a yearly wave on a steady rise.",
+        "source": "gml.noaa.gov; scripps.ucsd.edu",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      },
+      {
+        "claim": "It is the longest record of direct measurements of carbon dioxide in the air, with a yearly rise and fall.",
+        "source": "gml.noaa.gov; scrippsco2.ucsd.edu",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-last-ferries": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "settler",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-dahlias": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Gardeners dig up dahlia roots after frost has blackened the leaves and store them, for example in sand. Extension pages advise slightly damp sand.",
+        "source": "extension.unh.edu; yardandgarden.extension.iastate.edu",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      },
+      {
+        "claim": "The roots of different dahlias look alike, so growers label them.",
+        "source": "extension.psu.edu; dahlia.org",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-seed-jars": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "settler",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-dictionary": {
+    "status": "passed",
+    "v": 1,
+    "topic": "literature",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "settler",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-tern-summers": {
+    "status": "waiting",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "The arctic tern flies between the polar regions each year and sees two summers.",
+        "source": "discoverwildlife.com; arcticportal.org; en.wikipedia.org/wiki/Arctic_tern",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      },
+      {
+        "claim": "The tern breeds in the north and spends the southern summer near Antarctica.",
+        "source": "pmc.ncbi.nlm.nih.gov/articles/PMC6745660; discoverwildlife.com",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": [],
+        "note": "printed with its answer in sat-rw.md 3.2 to 3.6; the reader did not say whether that had been read"
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24",
+    "needs": [
+      "1 more blind read by someone who has seen neither the key nor the reports"
+    ]
+  },
+  "frm-potter-bowl": {
+    "status": "passed",
+    "v": 1,
+    "topic": "humanities",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-undated-letter": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "settler",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-heron": {
+    "status": "passed",
+    "v": 2,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "A heron waits without moving in the shallows and strikes very fast at a fish.",
+        "source": "pugetsound.edu, great blue heron; heraldnet.com",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 4",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-lighthouse-claim": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "settler",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-patient-historian": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "settler",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-storm-barns": {
+    "status": "waiting",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": [],
+        "note": "printed with its answer in sat-rw.md 3.2 to 3.6; the reader did not say whether that had been read"
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24",
+    "needs": [
+      "1 more blind read by someone who has seen neither the key nor the reports"
+    ]
+  },
+  "frm-village-banners": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-last-weaver": {
+    "status": "passed",
+    "v": 1,
+    "topic": "humanities",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "settler",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-two-doctors": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-river-name": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "settler",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-two-sisters": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "settler",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-apprentices": {
+    "status": "waiting",
+    "v": 1,
+    "topic": "humanities",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": [],
+        "note": "printed with its answer in sat-rw.md 3.2 to 3.6; the reader did not say whether that had been read"
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24",
+    "needs": [
+      "1 more blind read by someone who has seen neither the key nor the reports"
+    ]
+  },
+  "frm-weaver-returns": {
+    "status": "passed",
+    "v": 1,
+    "topic": "humanities",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "settler",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-keeper-log": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "frm-one-reviewer": {
+    "status": "passed",
+    "v": 1,
+    "topic": "literature",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "settler",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  }
+}

@@ -4,6 +4,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { getCourse, getModule, getReview, resolveReview, SAT_SKILLS } from '@/content'
+import { setSatGateForTests } from '@/content/sat/gate'
 import type { ModuleId } from '@/shared/types'
 import { classTypes } from '@/session/buildSet'
 import { resetStoreForTests, useStore } from '@/store'
@@ -19,6 +20,8 @@ vi.mock('@/edition', () => ({
 }))
 
 beforeEach(() => {
+  // The old SAT sets, as they are until the new practice is live (pages/sat/Sat.test.tsx has what comes after).
+  setSatGateForTests(false)
   resetStoreForTests()
 })
 

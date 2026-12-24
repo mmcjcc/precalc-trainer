@@ -1,7 +1,7 @@
 /**
  * App store: Zustand + persist, fanned out into `pct.*` localStorage keys (see ./storage.ts).
  *
- * Persisted: meta, settings, auth, attempt (current), events (append-only), weekly, streak, rewards, studySets.
+ * Persisted: meta, settings, auth, attempt (current), events (append-only), weekly, streak, rewards, studySets, satResults.
  * Transient: toasts, hydrated, storageOk.
  *
  * Selectors are pure functions in ./selectors.ts and ./rewards.ts; the hooks at the bottom memoize them.
@@ -30,7 +30,8 @@ import {
   patternCounts,
   propertyAccuracy,
 } from './selectors'
-import { createFanOutStorage, PERSIST_NAME } from './storage'
+import { addSatResultIn, mergeSatResults, normalizeSatResults, type SatResult } from './satResults'
+import { createFanOutStorage, PERSIST_NAME, safeRead, STORAGE_KEYS } from './storage'
 import {
   createStudySetIn,
   normalizeStudySets,
@@ -72,6 +73,7 @@ export * from './catches'
 export * from './chest'
 export * from './dash'
 export * from './themes'
+export type { SatResult, SatResultModule, SatResultRow, SatRunKind } from './satResults'
 export { compact, keptForGood } from './compaction'
 export { STORAGE_KEYS, saveReturnTo, takeReturnTo } from './storage'
 export { relativeDays, daysAgo, dayKey, isoWeekKey, startOfIsoWeek } from './time'
@@ -123,6 +125,19 @@ export interface FinishAttemptInput {
   /** Extra seconds to add on top of attempt.activeSecs. */
   secs?: number
   now?: number
+}
+
+/** One answered SAT question, as the log takes it (session/sat/run.ts makes them). */
+export interface SatAnswerRow {
+  /** `<run id>.<module>.<slot>`: the same question of the same run is logged once, however often it is handed in. */
+  attemptId: string
+  /** `sat:<skill id>`. */
+  skill: string
+  ok: boolean
+  /** The named mistake behind a wrong answer. */
+  pattern?: string
+  secs: number
+  mode: AttemptMode
 }
 
 export interface ProblemSummary {
@@ -209,6 +224,15 @@ interface Actions {
    * tokens (src/dash/tokens.ts) — and keeps the best score. False when no token is left today.
    */
   noteDashRun: (input: { runner: string; score: number; now?: number }) => boolean
+  // SAT practice (docs/progress/sat-engine.md)
+  /**
+   * SAT questions she answered: one checked question in practice, every answered one when a test ends. Each is one
+   * `final_answer` and one `problem_done`; ids already in the log are left out, so handing the same rows in again adds
+   * nothing. The day counts for the streak in both modes.
+   */
+  recordSatAnswers: (rows: readonly SatAnswerRow[], now?: number) => void
+  /** A finished run's result (store/satResults.ts), beside those another window saved. The same run again changes nothing. */
+  addSatResult: (result: SatResult) => void
   // study sets (src/store/studySets.ts)
   createStudySet: (input: { title: string; cards?: readonly StudyDraftCard[]; source?: StudySet['source']; now?: number }) => StudyWriteResult
   renameStudySet: (id: string, title: string, now?: number) => StudyWriteResult
@@ -270,6 +294,7 @@ function mergePersisted(persisted: unknown, current: StoreState): StoreState {
     streak,
     rewards: normalizeRewards(p.rewards),
     studySets: normalizeStudySets(p.studySets),
+    satResults: normalizeSatResults(p.satResults),
   }
 }
 
@@ -662,6 +687,43 @@ export const useStore = create<StoreState>()(
         return accepted
       },
 
+      // --- SAT practice -----------------------------------------------------
+      recordSatAnswers: (rows, now = Date.now()) =>
+        set((s) => {
+          const logged = new Set(s.events.flatMap((e) => (e.t === 'problem_done' && e.moduleId === 'sat' ? [e.attemptId] : [])))
+          const fresh = rows.filter((r) => !logged.has(r.attemptId))
+          if (fresh.length === 0) return {}
+          const evs = fresh.flatMap((r): Ev[] => [
+            { t: 'final_answer', at: now, attemptId: r.attemptId, skill: r.skill, correct: r.ok, ...(r.pattern && !r.ok ? { pattern: r.pattern } : {}) },
+            {
+              t: 'problem_done',
+              at: now,
+              attemptId: r.attemptId,
+              skill: r.skill,
+              moduleId: 'sat',
+              steps: 0,
+              firstTryRate: r.ok ? 1 : 0,
+              hints: 0,
+              revealed: 0,
+              finalCorrect: r.ok,
+              mode: r.mode,
+              secs: Math.round(r.secs),
+            },
+          ])
+          // A run from an earlier day that is put away only now: the streak has gone on since. (A last day that is still to
+          // come is a clock that ran ahead once: that one starts over.)
+          const day = dayKey(now)
+          const past = day < s.streak.lastDay && s.streak.lastDay <= dayKey(Date.now())
+          return { events: [...s.events, ...evs], streak: past ? s.streak : bumpStreak(s.streak, day) }
+        }),
+      addSatResult: (result) =>
+        set((s) => {
+          // With what is on the device: another window may have finished a run since this one read the list.
+          const stored = normalizeSatResults(safeRead(STORAGE_KEYS.satResults))
+          const satResults = addSatResultIn(mergeSatResults(s.satResults, stored), result)
+          return satResults === s.satResults ? {} : { satResults }
+        }),
+
       // --- study sets -------------------------------------------------------
       createStudySet: (input) => {
         let result: StudyWriteResult = { ok: false, error: 'Give the set a title.' }
@@ -703,7 +765,7 @@ export const useStore = create<StoreState>()(
       resetProgress: () => {
         if (draftTimer) clearTimeout(draftTimer)
         pendingDraft = null
-        set({ attempt: null, events: [], weekly: {}, streak: { ...EMPTY_STREAK }, rewards: emptyRewards() })
+        set({ attempt: null, events: [], weekly: {}, streak: { ...EMPTY_STREAK }, rewards: emptyRewards(), satResults: [] })
       },
 
       exportJson: () => {
@@ -721,7 +783,7 @@ export const useStore = create<StoreState>()(
         const settings = settingsAfterImport(s.settings, r.settings, mode)
         // The imported log is read again from where the slice stopped settling (a merge goes back to the earlier one).
         const rewards = settled({ rewards: r.rewards, events: r.events, settings }, Date.now())
-        set({ events: r.events, weekly: r.weekly, streak: r.streak, settings, rewards, studySets: r.studySets })
+        set({ events: r.events, weekly: r.weekly, streak: r.streak, settings, rewards, studySets: r.studySets, satResults: r.satResults })
         return { ok: true, added: r.added }
       },
 
@@ -768,6 +830,7 @@ export const useStore = create<StoreState>()(
         streak: s.streak,
         rewards: s.rewards,
         studySets: s.studySets,
+        satResults: s.satResults,
       }),
       merge: (persisted, current) => mergePersisted(persisted, current),
       migrate: (persisted) => persisted as PersistedState, // v1 is the first schema; add steps here.

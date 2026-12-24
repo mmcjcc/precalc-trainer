@@ -4,6 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AppShell } from '@/App'
 import { generateProblem, SAT_PRACTICE_REVIEW_ID } from '@/content'
+import { setSatGateForTests } from '@/content/sat/gate'
 import { resetKeypadForTests } from '@/components/keypadStore'
 import { resetWindowSize, setWindowSize, WINDOWS } from '@/components/layoutTesting'
 import { MathKeypad } from '@/components/MathKeypad'
@@ -39,6 +40,8 @@ function renderProblemAt(path: string) {
 }
 
 beforeEach(() => {
+  // The old SAT sets, as they are until the new practice is live (pages/sat/Sat.test.tsx has what comes after).
+  setSatGateForTests(false)
   resetStoreForTests()
   resetKeypadForTests()
   localStorage.clear()

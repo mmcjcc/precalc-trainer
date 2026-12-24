@@ -266,12 +266,15 @@ function run(events: readonly Ev[], start: Pick<RewardsState, 'cards' | 'mastere
   function finished(e: Extract<Ev, { t: 'problem_done' }>, live: boolean): void {
     const t = skillOf(e.skill)
     if (live) {
+      // A SAT question is one answer: it pays when it is right and nothing for being done, or tapping A forty times
+      // would earn 1,200 XP. Only a right one counts toward squashing.
+      const sat = e.moduleId === 'sat'
       const half = halfAt(e.skill, e.at)
-      pay('finish', XP.finish, e, { attemptId: e.attemptId }, half)
-      if (e.hints === 0 && e.revealed === 0) pay('no_hints', XP.noHints, e, { attemptId: e.attemptId }, half)
+      if (!sat) pay('finish', XP.finish, e, { attemptId: e.attemptId }, half)
+      if (!sat && e.hints === 0 && e.revealed === 0) pay('no_hints', XP.noHints, e, { attemptId: e.attemptId }, half)
       // Her own problem pays its XP but never squashes a monster: its difficulty is unknown, and three trivial
       // problems must not squash one.
-      for (const card of e.own ? [] : cards.values()) {
+      for (const card of e.own || (sat && !e.finalCorrect) ? [] : cards.values()) {
         if (card.skill !== e.skill || card.clean >= SQUASH_AFTER || card.lastAttempt === e.attemptId) continue
         card.clean += 1
         if (card.clean >= SQUASH_AFTER && card.squashedAt === undefined) {

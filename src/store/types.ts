@@ -3,6 +3,7 @@
  * ("localStorage schema (key prefix pct.)"). Types only.
  */
 import type { CalcId, ChipId } from '@/shared/types'
+import type { SatResult } from './satResults'
 import type { StudySet } from './studySets'
 
 export const SCHEMA_VERSION = 1
@@ -496,6 +497,8 @@ export interface PersistedState {
   rewards: RewardsState
   /** Her study sets. A save from before this slice has none. */
   studySets: StudySet[]
+  /** Her finished SAT runs (./satResults.ts). A save from before this slice has none. */
+  satResults: SatResult[]
 }
 
 export type PersistedSlice = keyof PersistedState
@@ -536,5 +539,6 @@ export function defaultPersisted(now = Date.now()): PersistedState {
     streak: { ...EMPTY_STREAK },
     rewards: emptyRewards(),
     studySets: [],
+    satResults: [],
   }
 }

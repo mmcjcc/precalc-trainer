@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { A2HSCard } from '@/components/A2HSCard'
 import { includesSubject, STORE } from '@/edition'
 import { UnitPath } from '@/components/path/UnitPath'
 import { TodayCard } from '@/components/rewards/TodayCard'
+import { SatContinueCard } from '@/components/sat/ContinueCard'
 import { SatNotice } from '@/components/sat/SatNotice'
 import { ResumeSetCard, StartSetButton } from '@/components/set/TodaySet'
 import { useBreakpoint } from '@/components/useBreakpoint'
@@ -32,6 +33,7 @@ import {
   type TemplateDef,
   type UnitDef,
 } from '@/content'
+import { satOpen } from '@/content/sat/gate'
 import {
   createReviewSession,
   loadReview,
@@ -64,6 +66,8 @@ import {
 import { useTutorStatus } from '@/tutor/useTutorStatus'
 import { Welcome } from './Welcome'
 
+const SatHub = lazy(() => import('./sat/SatHub'))
+
 function percent(rate: number): string {
   return `${Math.round(rate * 100)}%`
 }
@@ -90,9 +94,15 @@ function templateTitle(moduleId: string, templateId: string): string {
   }
 }
 
+/** Home has one SAT class with both sections: work, a link or a choice in the reading class opens it too. */
+function homeClass(id: string): string {
+  return id === 'satrw' && satOpen() ? 'sat' : id
+}
+
 /** Courses that have something to practise in the active edition. A course with no problem types stays hidden. */
 function visibleCourses(): CourseDef[] {
   return COURSES.filter((course) => {
+    if (homeClass(course.id) !== course.id) return false
     const units = unitsWithModules(course)
     if (units.length > 0) {
       return units.some((unit) => modulesInUnit(unit).some((m) => includesSubject(m.subject)))
@@ -116,7 +126,7 @@ function eventCourseId(event: Ev): string | null {
 }
 
 /** Class of the latest event that belongs to a registered module, if there is one. */
-function courseFromEvents(events: Ev[], courses: CourseDef[]): CourseDef | null {
+function latestClassId(events: Ev[]): string | null {
   let bestAt = Number.NEGATIVE_INFINITY
   let bestIndex = -1
   let bestId: string | null = null
@@ -130,8 +140,7 @@ function courseFromEvents(events: Ev[], courses: CourseDef[]): CourseDef | null 
       bestId = id
     }
   }
-  if (!bestId) return null
-  return courses.find((course) => course.id === bestId) ?? null
+  return bestId
 }
 
 function resolveSelection(input: {
@@ -143,9 +152,10 @@ function resolveSelection(input: {
 }): { course: CourseDef; unit: UnitDef } | null {
   const courses = visibleCourses()
   if (courses.length === 0) return null
-  const routeCourse = input.routeCourseId ? courses.find((c) => c.id === input.routeCourseId) : undefined
-  const savedCourse = input.courseId ? courses.find((c) => c.id === input.courseId) : undefined
-  const course = routeCourse ?? savedCourse ?? courseFromEvents(input.events, courses) ?? courses[0]!
+  const find = (id: string | null | undefined) => (id ? courses.find((c) => c.id === homeClass(id)) : undefined)
+  const routeCourse = find(input.routeCourseId)
+  const savedCourse = find(input.courseId)
+  const course = routeCourse ?? savedCourse ?? find(latestClassId(input.events)) ?? courses[0]!
   const routeUnit = routeCourse && input.routeUnitId ? course.units.find((u) => u.id === input.routeUnitId) : undefined
   const savedUnitId = input.unitByCourse?.[course.id]
   const savedUnit = savedUnitId ? course.units.find((u) => u.id === savedUnitId) : undefined
@@ -592,7 +602,7 @@ function HomeScreen() {
 
   // A real /c/:courseId link is remembered. An unknown id is ignored (Home falls back, no error page).
   useEffect(() => {
-    if (!routeCourseId || !visibleCourses().some((c) => c.id === routeCourseId)) return
+    if (!routeCourseId || !visibleCourses().some((c) => c.id === homeClass(routeCourseId))) return
     const current = useStore.getState().settings
     const sel = resolveSelection({
       routeCourseId,
@@ -601,7 +611,7 @@ function HomeScreen() {
       unitByCourse: current.unitByCourse,
       events: useStore.getState().events,
     })
-    if (!sel || sel.course.id !== routeCourseId) return
+    if (!sel || sel.course.id !== homeClass(routeCourseId)) return
     remember(sel.course.id, sel.unit.id)
   }, [routeCourseId, routeUnitId, remember])
 
@@ -632,6 +642,9 @@ function HomeScreen() {
   const courses = visibleCourses()
   const modules = modulesInUnit(unit)
   const isSat = course.id === 'sat'
+  // The new SAT practice in place of the old sets: its hub has its own way to start, so nothing here starts a class set.
+  const satHub = isSat && satOpen()
+  const satSection = (routeCourseId ?? settings.courseId ?? latestClassId(events)) === 'satrw' ? 'rw' : 'both'
   const reviewId = !isSat && unit.reviewId && getReview(unit.reviewId) ? unit.reviewId : undefined
 
   function selectCourse(id: string) {
@@ -710,7 +723,8 @@ function HomeScreen() {
       </header>
 
       {rewards && <TodayCard />}
-      {setCount > 0 && (
+      <SatContinueCard primary={!phone} />
+      {setCount > 0 && !satHub && (
         <div className={phone ? 'space-y-1' : 'max-w-sm space-y-1'}>
           <StartSetButton count={setCount} onStart={startASet} />
           {stepModule && (
@@ -771,9 +785,9 @@ function HomeScreen() {
 
         <AskAnythingCard />
 
-        <WeakSpots course={course} primary={!phone} />
+        {!satHub && <WeakSpots course={course} primary={!phone} />}
 
-        <div
+        {!satHub && <div
           ref={unitRow}
           role="group"
           aria-label={`${course.title} units`}
@@ -801,12 +815,16 @@ function HomeScreen() {
               </button>
             )
           })}
-        </div>
+        </div>}
       </div>
 
       {reviewId && <ReviewCard reviewId={reviewId} unitLabel={unit.label} primary={!phone} />}
 
-      {isSat ? (
+      {satHub ? (
+        <Suspense fallback={<p role="status">Getting SAT practice…</p>}>
+          <SatHub key={satSection} section={satSection} />
+        </Suspense>
+      ) : isSat ? (
         <SatPrepSection selectedUnitId={unit.id} primary={!phone} />
       ) : modules.length > 0 ? (
         <>

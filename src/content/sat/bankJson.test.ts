@@ -92,7 +92,13 @@ describe('what the build ships', () => {
   it('goes through the build plugin, which touches the bank files only', () => {
     const plugin = satBankPlugin()
     const code = JSON.stringify([passed(rows(wic)[0]!), rows(wic)[1]])
-    expect(plugin.apply).toBe('build')
+    // In development and in the tests the files stay whole; how many passed rows practice can draw is there either way.
+    const bank = '/x/src/content/sat/items/rw/bank/rw.wic.1.json'
+    plugin.configResolved({ command: 'serve' })
+    expect(plugin.transform(code, bank)).toBeNull()
+    expect(plugin.transform(code, `${bank}?passed`)!.code).toBe('1')
+    plugin.configResolved({ command: 'build' })
+    expect(plugin.transform(code, `${bank}?passed`)!.code).toBe('1')
     expect(JSON.parse(plugin.transform(code, 'C:\\x\\src\\content\\sat\\items\\rw\\bank\\rw.wic.1.json')!.code)).toHaveLength(1)
     expect(plugin.transform(code, '/x/src/other.json')).toBeNull()
   })

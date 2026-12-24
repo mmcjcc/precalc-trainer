@@ -13,6 +13,8 @@
 import { STORE } from '@/edition'
 import type { ModuleDef } from './types'
 import { getModule, hasModule, MODULES } from './registry'
+import { satOpen } from './sat/gate'
+import { getSatSkill, SAT_DOMAINS, SAT_RW_DOMAINS } from './sat/skills'
 
 export interface UnitDef {
   id: string
@@ -245,7 +247,10 @@ export const COURSES: readonly CourseDef[] = [
   },
   {
     id: 'sat',
-    title: 'SAT Math Prep',
+    // With the new SAT practice this class has both sections, except in the store app, which is math only.
+    get title() {
+      return satOpen() && !STORE ? 'SAT Prep' : 'SAT Math Prep'
+    },
     short: 'SAT',
     units: [
       {
@@ -327,9 +332,19 @@ export function courseOfModule(moduleId: string): { course: CourseDef; unit: Uni
 
 /**
  * The class and unit that own this problem-type id (a template id). A skill that is
- * not a registered template — a drill family, a retired id — returns null.
+ * not a registered template — a drill family, a retired id — returns null. A SAT question's skill (`sat:<skill id>`)
+ * belongs to its domain's unit in one of the two SAT classes.
  */
 export function courseOfSkill(skill: string): { course: CourseDef; unit: UnitDef } | null {
+  if (skill.startsWith('sat:')) {
+    const def = getSatSkill(skill.slice(4))
+    const domain = def && [...SAT_DOMAINS, ...SAT_RW_DOMAINS].find((d) => d.id === def.domainId)
+    for (const course of COURSES) {
+      const unit = course.units.find((u) => u.id === domain?.unitId)
+      if (unit) return { course, unit }
+    }
+    return null
+  }
   for (const mod of MODULES) {
     if (mod.templates.some((template) => template.id === skill)) return courseOfModule(mod.id)
   }

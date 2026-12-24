@@ -4,7 +4,8 @@
  * slips still in the event log: a rejection, a wrong final answer, and a named mistake.
  */
 import { DEFAULT_REVIEW_COUNT, getReview, resolveReview, type ResolvedTopic } from '@/content'
-import { makeRng, mixSeed, type Rng } from '@/content/rng'
+import { makeRng, mixSeed } from '@/content/rng'
+import { groupQuotas, takeOne } from '@/session/sat/plan'
 import { weakSpotWeights, withoutOwn } from '@/store/selectors'
 import type { Ev } from '@/store/types'
 import type { ReviewProblem } from './session'
@@ -40,22 +41,6 @@ export function reviewTemplateWeights(all: Ev[], templateIds: string[]): Map<str
   return out
 }
 
-function pickIndex(rng: Rng, weights: number[]): number {
-  const total = weights.reduce((s, w) => s + w, 0)
-  if (!(total > 0)) return Math.max(0, weights.length - 1)
-  let r = rng.next() * total
-  for (let i = 0; i < weights.length; i++) {
-    r -= weights[i]!
-    if (r < 0) return i
-  }
-  return weights.length - 1
-}
-
-function takeOne<T>(rng: Rng, items: readonly T[], weight: (item: T) => number): { picked: T; rest: T[] } {
-  const index = pickIndex(rng, items.map(weight))
-  return { picked: items[index]!, rest: items.filter((_, i) => i !== index) }
-}
-
 interface TopicGroup {
   key: string
   weight: number
@@ -79,47 +64,6 @@ function buildTopicGroups(topics: readonly ResolvedTopic[]): TopicGroup[] {
     }
   }
   return [...byKey.values()]
-}
-
-/**
- * How many problems each weighted group gets: its share of the count, at least one each, the rest by largest
- * remainder (ties to the earlier group), so 8 problems at 35 / 35 / 15 / 15 are always 3 / 3 / 1 / 1 and 22 are
- * 8 / 8 / 3 / 3. With fewer problems than groups, that many groups are drawn by weight, one problem each.
- * Review 2026-10-25: drawing the counts at random gave an 8-problem SAT set 2 / 4 / 1 / 1.
- */
-function groupQuotas(rng: Rng, groups: readonly TopicGroup[], count: number): number[] {
-  const quota = groups.map(() => 0)
-  if (count < groups.length) {
-    let pool = groups.map((g, i) => ({ g, i }))
-    for (let k = 0; k < count; k++) {
-      const { picked, rest } = takeOne(rng, pool, (x) => x.g.weight)
-      pool = rest
-      quota[picked.i] = 1
-    }
-    return quota
-  }
-  const total = groups.reduce((s, g) => s + g.weight, 0) || 1
-  const ideal = groups.map((g) => (count * g.weight) / total)
-  ideal.forEach((x, i) => (quota[i] = Math.max(1, Math.floor(x))))
-  let sum = quota.reduce((s, q) => s + q, 0)
-  const pick = (better: (a: number, b: number) => boolean, eligible: (i: number) => boolean) => {
-    let best = -1
-    for (let i = 0; i < quota.length; i++) {
-      if (eligible(i) && (best < 0 || better(ideal[i]! - quota[i]!, ideal[best]! - quota[best]!))) best = i
-    }
-    return best
-  }
-  while (sum < count) {
-    const i = pick((a, b) => a > b, () => true)
-    quota[i] = quota[i]! + 1
-    sum += 1
-  }
-  while (sum > count) {
-    const i = pick((a, b) => a < b, (j) => quota[j]! > 1)
-    quota[i] = quota[i]! - 1
-    sum -= 1
-  }
-  return quota
 }
 
 /**

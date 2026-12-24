@@ -13,6 +13,7 @@ const useFullScreenStore = create<{ pages: number }>(() => ({ pages: 0 }))
 export function isFullScreenPath(pathname: string): boolean {
   // Her own problem (`/own/<module>/<template>/<statement>`) is a problem screen; its builder (`/own/<module>`) is not.
   const ownProblem = pathname.startsWith('/own/') && pathname.split('/').length >= 5
+  if (pathname === '/sat/run') return true
   return pathname.startsWith('/p/') || pathname.startsWith('/g/') || pathname === '/set' || pathname.startsWith('/set/') || ownProblem
 }
 

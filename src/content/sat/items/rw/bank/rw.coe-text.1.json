@@ -1,0 +1,925 @@
+[
+  {
+    "id": "rw-coet-0001",
+    "v": 3,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.coe-text",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "science",
+    "topicKey": "bees-salvia-color",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "Members of a school garden club noticed that bees visited the club's blue salvia more often than the white salvia planted beside it in the same bed. The members proposed that the bees were responding to the color of the flowers and not to any difference in the amount of nectar that the two kinds of plant offer."
+    },
+    "question": "Which result would give the strongest support to the club members' proposal?",
+    "choices": [
+      {
+        "text": "When blue and white paper flowers held the same amount of sugar water, bees visited the blue ones more often.",
+        "right": true
+      },
+      {
+        "text": "When blue and white paper flowers held the same amount of sugar water, bees visited both kinds equally often.",
+        "slip": "rw_weakens",
+        "why": "If the bees treat the two colors alike once the sugar water is equal, then color was not what drew them to the blue salvia."
+      },
+      {
+        "text": "When blue paper flowers held different amounts of sugar water, bees visited the fuller ones more often.",
+        "slip": "rw_weakens",
+        "why": "Here the bees go where there is more to drink, which is the explanation that the members reject."
+      },
+      {
+        "text": "When blue paper flowers held different amounts of sugar water, bees visited the fuller and emptier ones equally often.",
+        "slip": "rw_off_claim",
+        "why": "This suggests that the amount of nectar matters little, but with blue flowers alone it cannot show that color draws the bees."
+      }
+    ],
+    "solution": [
+      "The proposal has two halves: color draws the bees, and the amount of nectar does not explain the difference.",
+      "So look for a test that offers both colors and keeps the amount of sugar water the same.",
+      "Two results come from such a test, and in only one of them did the bees still prefer blue."
+    ],
+    "facts": [],
+    "review": {
+      "status": "waiting",
+      "v": 3,
+      "blind": [],
+      "facts": "nothing to look up: invented; the text is unchanged",
+      "tone": "not read yet in this version",
+      "date": "2026-12-24",
+      "needs": [
+        "1 blind read of version 3 by someone who has seen neither the key nor the reports",
+        "a choices-only test of version 3"
+      ]
+    }
+  },
+  {
+    "id": "rw-coet-0002",
+    "v": 2,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.coe-text",
+    "difficulty": 1,
+    "format": "mc",
+    "pool": "test",
+    "topic": "science",
+    "topicKey": "ants-floor-trail",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "A class watched ants walking in a line from a crack in the wall to a crumb on the floor. Nothing stood in the way, but the line had a wide bend in it, and each new ant that came out of the crack walked around the same bend. The students proposed that something had stood on that part of the floor earlier and that the ants were still keeping to the path that they had made around it."
+    },
+    "question": "Which result would give the strongest support to the students' proposal?",
+    "choices": [
+      {
+        "text": "In a photograph taken the day before, a box stands on the floor just inside the bend.",
+        "right": true
+      },
+      {
+        "text": "In a photograph taken at noon, a patch of sunlight covers the floor just inside the bend.",
+        "slip": "rw_off_claim",
+        "why": "The ants could be keeping out of the light now, but a patch of sunlight is not a thing that stood there earlier."
+      },
+      {
+        "text": "In a photograph taken from above, the floor just inside the bend is made of a rougher stone.",
+        "slip": "rw_off_claim",
+        "why": "A rough floor would be a reason for the bend that is there today, and the proposal is about something that has gone."
+      },
+      {
+        "text": "In a photograph taken up close, small grains of sugar lie along the outer edge of the bend.",
+        "slip": "rw_weakens",
+        "why": "Sugar along the bend would give the ants a reason to walk there now, so no earlier object would be needed."
+      }
+    ],
+    "solution": [
+      "Say the claim first: something stood there earlier, and the ants still walk around the place.",
+      "So the result has to show an object that was there before and is not there now.",
+      "The text says that nothing stands in the way today, and the photograph shows a box there the day before."
+    ],
+    "facts": [],
+    "review": {
+      "status": "waiting",
+      "v": 2,
+      "blind": [],
+      "facts": "invented; the text was changed, so somebody has to see that it teaches nothing false",
+      "tone": "not read yet in this version",
+      "date": "2026-12-24",
+      "needs": [
+        "1 blind read of version 2 by someone who has seen neither the key nor the reports",
+        "a choices-only test of version 2"
+      ]
+    }
+  },
+  {
+    "id": "rw-coet-0003",
+    "v": 3,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.coe-text",
+    "difficulty": 1,
+    "format": "mc",
+    "pool": "test",
+    "topic": "humanities",
+    "topicKey": "actors-moving-lines",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "A drama teacher noticed that her students remembered some scenes better than others. The scenes that they knew best were the ones in which they crossed the stage, picked things up, or sat down while they spoke. She proposed that moving while they learn their lines helps students to remember the lines later."
+    },
+    "question": "Which result would give the strongest support to the teacher's proposal?",
+    "choices": [
+      {
+        "text": "Students who had learned a scene while walking about recalled more of it a week later than students who had learned it sitting still.",
+        "right": true
+      },
+      {
+        "text": "Students who had learned a scene with a partner recalled more of it a week later than students who had learned it by themselves.",
+        "slip": "rw_off_claim",
+        "why": "This is about memory, but it compares working together with working alone and says nothing about moving."
+      },
+      {
+        "text": "Students who had learned a scene in the evening recalled more of it a week later than students who had learned it in the morning.",
+        "slip": "rw_off_claim",
+        "why": "This is about memory, but it compares two times of day, and the teacher's idea is about moving."
+      },
+      {
+        "text": "Students who had learned a scene by hearing it recalled more of it a week later than students who had learned it by reading it.",
+        "slip": "rw_not_stated",
+        "why": "The text never mentions hearing or reading the lines, so this result tests an idea that the teacher does not have."
+      }
+    ],
+    "solution": [
+      "Say the claim first: moving while learning helps students to remember their lines.",
+      "So the result has to compare students who moved with students who did not.",
+      "Each of the four results measures memory, but only one of them compares walking about with sitting still."
+    ],
+    "facts": [],
+    "review": {
+      "status": "waiting",
+      "v": 3,
+      "blind": [],
+      "facts": "nothing to look up: invented; the text is unchanged",
+      "tone": "not read yet in this version",
+      "date": "2026-12-24",
+      "needs": [
+        "1 blind read of version 3 by someone who has seen neither the key nor the reports",
+        "a choices-only test of version 3"
+      ]
+    }
+  },
+  {
+    "id": "rw-coet-0004",
+    "v": 4,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.coe-text",
+    "difficulty": 1,
+    "format": "mc",
+    "pool": "test",
+    "topic": "literature",
+    "topicKey": "story-four-plates",
+    "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from an essay written for this app. It discusses \"The Quiet House,\" a short story also written for this app.",
+      "text": "Salma's older brother has just left home to work in another city. Her parents talk about him at every meal and count the days until he visits. Salma says very little. The writer of this essay claims that Salma misses her brother as much as they do but tries to hide it."
+    },
+    "question": "Which line from the story would give the strongest support to the claim in the text?",
+    "choices": [
+      {
+        "text": "\"I hardly notice that he is gone,\" said Salma, and she set four plates on the table for three people.",
+        "right": true
+      },
+      {
+        "text": "\"I never wanted his room,\" said Salma, but she had measured its walls for her own shelves before he left.",
+        "slip": "rw_off_claim",
+        "why": "She hides something here too, but it is that she wants his room, not that she misses him."
+      },
+      {
+        "text": "\"I think about him all day long,\" said Salma, and she asked her mother again which city he had moved to.",
+        "slip": "rw_weakens",
+        "why": "Her words say that she misses him, but forgetting where he lives suggests that she thinks of him very little."
+      },
+      {
+        "text": "\"I have written to him every week,\" said Salma, and she pushed a blank sheet of paper under her book.",
+        "slip": "rw_weakens",
+        "why": "Here she claims to care more than she has shown, which is the reverse of hiding how much she misses him."
+      }
+    ],
+    "solution": [
+      "The claim has two parts: Salma misses her brother, and she tries to hide it.",
+      "In all four lines her words and her actions disagree, so ask each time what she is hiding.",
+      "Only once do the words say that she does not care while the action, a plate set for him, shows that she does."
+    ],
+    "facts": [],
+    "review": {
+      "status": "waiting",
+      "v": 4,
+      "blind": [],
+      "facts": "nothing to look up: invented; only the title of the story in the lead is new",
+      "tone": "not read yet in this version",
+      "date": "2026-12-24",
+      "needs": [
+        "1 blind read of version 4 by someone who has seen neither the key nor the reports",
+        "a choices-only test of version 4"
+      ]
+    }
+  },
+  {
+    "id": "rw-coet-0005",
+    "v": 3,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.coe-text",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "test",
+    "topic": "literature",
+    "topicKey": "story-the-plank",
+    "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from an essay written for this app. It discusses \"The Plank,\" a short story also written for this app.",
+      "text": "Linh spends a winter in the yard where her grandmother builds boats. The old woman is known along the river for her skill, and she says little while she works. The writer of this essay claims that she teaches chiefly by giving Linh the chance to discover her own mistakes."
+    },
+    "question": "Which line from the story would give the strongest support to the claim in the text?",
+    "choices": [
+      {
+        "text": "Her grandmother saw that the plank sat too low and went in to make tea, and by the time she came back, Linh had moved it.",
+        "right": true
+      },
+      {
+        "text": "Her grandmother tapped twice on the plank that sat too low, and Linh, who had not seen anything wrong with it, moved it at once.",
+        "slip": "rw_weakens",
+        "why": "The grandmother says nothing, but her tapping points the mistake out, so Linh does not discover it herself."
+      },
+      {
+        "text": "Her grandmother moved the low plank up an inch without a word, and from then on Linh kept her eyes on the old woman's hands.",
+        "slip": "rw_weakens",
+        "why": "The grandmother mends the mistake with her own hands, which leaves Linh nothing to discover."
+      },
+      {
+        "text": "Her grandmother had her lift the same plank into place every morning, and by spring Linh could do it with her eyes shut.",
+        "slip": "rw_off_claim",
+        "why": "This shows teaching by practice, and no mistake is made or found in it."
+      }
+    ],
+    "solution": [
+      "The claim is about a way of teaching: the grandmother lets Linh find her own mistakes.",
+      "So look for a mistake, and then ask who finds it.",
+      "The grandmother sees the low plank and goes to make tea, and Linh finds the mistake while she is alone."
+    ],
+    "facts": [],
+    "review": {
+      "status": "waiting",
+      "v": 3,
+      "blind": [],
+      "facts": "nothing to look up: invented; the text is unchanged",
+      "tone": "not read yet in this version",
+      "date": "2026-12-24",
+      "needs": [
+        "1 blind read of version 3 by someone who has seen neither the key nor the reports",
+        "a choices-only test of version 3"
+      ]
+    }
+  },
+  {
+    "id": "rw-coet-0006",
+    "v": 3,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.coe-text",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "test",
+    "topic": "science",
+    "topicKey": "lichen-north-side",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "Students noticed that lichen grew more thickly on the north side of the trees in a park than on the south side. The north side of these trees gets less sun. It also gets wetter, because the rain there usually comes from the north. One student proposed that the whole difference came from moisture and that nothing else about the two sides played a part."
+    },
+    "question": "Which result would count most against the student's proposal?",
+    "choices": [
+      {
+        "text": "On trees that stayed equally damp on every side, lichen still grew more thickly on the north side.",
+        "right": true
+      },
+      {
+        "text": "On trees that got equally little sun on every side, lichen still grew more thickly on the north side.",
+        "slip": "rw_opposite",
+        "why": "With the light made equal, the wetter side still has more lichen, which is just what the student would expect."
+      },
+      {
+        "text": "On trees that had equally many branches on every side, lichen still grew more thickly on the north side.",
+        "slip": "rw_off_claim",
+        "why": "This rules out branches as the cause, but the student never said that branches made the difference."
+      },
+      {
+        "text": "On trees that had equally rough bark on every side, lichen still grew more thickly on the north side.",
+        "slip": "rw_off_claim",
+        "why": "This rules out rough bark as the cause, and the north side could still have more lichen because it is wetter."
+      }
+    ],
+    "solution": [
+      "The proposal says that moisture explains the whole difference between the two sides.",
+      "To count against it, a result has to show trees on which the moisture is equal and the difference is still there.",
+      "Equal sun, branches, or bark would leave the moisture unequal, so the north side could still be ahead because it is wetter."
+    ],
+    "facts": [],
+    "review": {
+      "status": "waiting",
+      "v": 3,
+      "blind": [],
+      "facts": "invented; the text was changed, so somebody has to see that it teaches nothing false",
+      "tone": "not read yet in this version",
+      "date": "2026-12-24",
+      "needs": [
+        "1 blind read of version 3 by someone who has seen neither the key nor the reports",
+        "a choices-only test of version 3"
+      ]
+    }
+  },
+  {
+    "id": "rw-coet-0007",
+    "v": 2,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.coe-text",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "test",
+    "topic": "history",
+    "topicKey": "clay-disk-weights",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "Near the dry bed of an old river, archaeologists found several dozen small clay disks, each with a hole through the middle. In some places, disks like these were used as weights to hold the threads of a loom tight. In others, they were used as weights on fishing nets. The archaeologists proposed that the people of this settlement had used theirs for fishing."
+    },
+    "question": "Which result would give the strongest support to the archaeologists' proposal?",
+    "choices": [
+      {
+        "text": "Most of the disks lay near the old river in long curved rows, each about a hand's width from the next.",
+        "right": true
+      },
+      {
+        "text": "Most of the disks lay inside the houses in short straight rows, each row between two holes for posts.",
+        "slip": "rw_weakens",
+        "why": "Short rows between two posts inside a house suggest looms that stood there, which is the other use in the text."
+      },
+      {
+        "text": "Most of the disks lay inside the houses in small boxes, each with shells that had been pierced in the same way.",
+        "slip": "rw_off_claim",
+        "why": "Disks kept in boxes with pierced shells look more like beads than like weights on a net."
+      },
+      {
+        "text": "Most of the disks lay near the old gate in neat stacks, each with the same number of disks as the next.",
+        "slip": "rw_off_claim",
+        "why": "Equal stacks beside a gate suggest that the disks were used for counting, and nothing about them points to fishing."
+      }
+    ],
+    "solution": [
+      "The claim is that the disks were weights on fishing nets.",
+      "Picture what each use would leave behind on the ground: a loom, a string of beads, a store of counters, a net.",
+      "A net spread beside a river has weights along its edge, so it would leave long, curved, evenly spaced rows."
+    ],
+    "facts": [],
+    "review": {
+      "status": "waiting",
+      "v": 2,
+      "blind": [],
+      "facts": "nothing to look up: invented; the text is unchanged",
+      "tone": "not read yet in this version",
+      "date": "2026-12-24",
+      "needs": [
+        "1 blind read of version 2 by someone who has seen neither the key nor the reports",
+        "a choices-only test of version 2"
+      ]
+    }
+  },
+  {
+    "id": "rw-coet-0008",
+    "v": 3,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.coe-text",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "test",
+    "topic": "humanities",
+    "topicKey": "radio-sound-effects",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "In a radio play, the sound of a fire may really be the crackle of a plastic wrapper. The producer of one series proposed that listeners accept such a sound because of the story around it: if the scene has a fire in it, they hear a fire. In her view, it matters much less how closely the sound itself resembles the real thing."
+    },
+    "question": "Which result would give the strongest support to the producer's proposal?",
+    "choices": [
+      {
+        "text": "When one recording was used in two scenes, most listeners heard it as a fire in the first and as rain in the second.",
+        "right": true
+      },
+      {
+        "text": "When two recordings were used in one scene, most listeners accepted the real fire and complained about the wrapper.",
+        "slip": "rw_weakens",
+        "why": "The story was the same both times, so what guided these listeners was the sound itself, and the producer says that it matters less."
+      },
+      {
+        "text": "When one recording was played at two volumes, most listeners heard a small fire the first time and a large one the second.",
+        "slip": "rw_off_claim",
+        "why": "The loudness changed here and the story did not, so this does not show that the story guides what listeners hear."
+      },
+      {
+        "text": "When one scene was played to two groups, most new listeners heard a fire and most regular listeners heard a wrapper.",
+        "slip": "rw_weakens",
+        "why": "Both groups had the same scene with a fire in it, so the story alone did not decide what they heard."
+      }
+    ],
+    "solution": [
+      "The claim is that the story decides what listeners hear, more than the sound itself does.",
+      "Ask what changes in each test: the story, the sound, the volume, or the listeners.",
+      "Only one test keeps the sound the same and changes the story, and what the listeners heard changed with it."
+    ],
+    "facts": [],
+    "review": {
+      "status": "waiting",
+      "v": 3,
+      "blind": [],
+      "facts": "nothing to look up: invented; the text is unchanged",
+      "tone": "not read yet in this version",
+      "date": "2026-12-24",
+      "needs": [
+        "1 blind read of version 3 by someone who has seen neither the key nor the reports",
+        "a choices-only test of version 3"
+      ]
+    }
+  },
+  {
+    "id": "rw-coet-0009",
+    "v": 1,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.coe-text",
+    "difficulty": 3,
+    "format": "mc",
+    "pool": "test",
+    "topic": "literature",
+    "topicKey": "poem-the-coin",
+    "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from an essay written for this app. It discusses \"The Coin,\" a poem also written for this app.",
+      "text": "The poem compares a remembered afternoon to a coin, and it is easy to read it as a lament over forgetting, in which time does the damage. That reading misses something stranger. What wears the afternoon away, in this poem, is not neglect but attention: it is the act of remembering that alters the thing remembered, so that the memories to which we return most often may be the ones that we have changed the most."
+    },
+    "question": "Which lines from the poem would give the strongest support to the claim in the text?",
+    "choices": [
+      {
+        "text": "\"I take it out to look at it each night, / and every thumb-stroke leaves the face more smooth.\"",
+        "right": true
+      },
+      {
+        "text": "\"I shut it in a drawer and lost the key, / and years of dark have turned the silver black.\"",
+        "slip": "rw_weakens",
+        "why": "The coin does change here, but it changes because it was left alone, which is the reading that the text rejects."
+      },
+      {
+        "text": "\"I take it out to look at it each night, / and find it bright as on the day it came.\"",
+        "slip": "rw_weakens",
+        "why": "The speaker returns to the memory often, but it stays the same, so remembering has not altered it."
+      },
+      {
+        "text": "\"My sister has a coin from that same day; / she says that hers is gold, and mine is tin.\"",
+        "slip": "rw_off_claim",
+        "why": "Two people remember the day differently, but nothing here shows that remembering is what changed it."
+      }
+    ],
+    "solution": [
+      "Put the claim in one line: attention, not neglect, changes the memory.",
+      "So the lines need two things, a return to the coin and a change that the return causes.",
+      "The coin is taken out every night, and each stroke of the thumb wears its face smoother."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "blind reader 2",
+          "answer": "\"I take it out to look at it each night, / and every thumb-stroke leaves the face more smooth.\"",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "settler",
+          "answer": "\"I take it out to look at it each night, / and every thumb-stroke leaves the face more smooth.\"",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-coet-0010",
+    "v": 3,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.coe-text",
+    "difficulty": 3,
+    "format": "mc",
+    "pool": "test",
+    "topic": "science",
+    "topicKey": "city-birds-pitch",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "Birds of one species sing at a higher pitch in cities than in the forests nearby. High notes stand out better against the low rumble of traffic, but that advantage alone does not tell us how the difference arises. It could be that only birds born with high voices do well in cities. One team proposes instead that the birds do not differ from place to place at all: any bird of the species will raise its pitch while there is noise around it and lower it again when the noise stops."
+    },
+    "question": "Which result would give the strongest support to the team's proposal?",
+    "choices": [
+      {
+        "text": "Birds from the forest sang higher while traffic noise was played to them and went back to their usual pitch when it stopped.",
+        "right": true
+      },
+      {
+        "text": "Birds from the forest sang higher while a silent rival was shown to them and went back to their usual pitch when it was taken away.",
+        "slip": "rw_off_claim",
+        "why": "These birds do raise and lower their pitch, but there is no noise in this test, so it cannot show that noise is what makes them do it."
+      },
+      {
+        "text": "Birds from the city went on singing high after they had been moved to the forest, and so did the young that they raised there.",
+        "slip": "rw_weakens",
+        "why": "The proposal says that a bird lowers its pitch when the noise stops, and neither these birds nor their young did."
+      },
+      {
+        "text": "Birds from the city went on singing high after they had been moved to the forest, but the young that they raised there sang low.",
+        "slip": "rw_weakens",
+        "why": "The young suggest that pitch is learned early in life, but the proposal is that any bird, old or young, lowers its pitch in quiet."
+      }
+    ],
+    "solution": [
+      "The proposal has three parts: any bird can change its pitch, noise makes it rise, and quiet makes it fall again.",
+      "Check each result against all three: two of them show birds that keep their pitch in quiet, and in one there is no noise at all.",
+      "The forest birds sang higher during the noise and went back afterward, which fits every part."
+    ],
+    "facts": [],
+    "review": {
+      "status": "waiting",
+      "v": 3,
+      "blind": [],
+      "facts": "nothing to look up: invented; the text is unchanged",
+      "tone": "not read yet in this version",
+      "date": "2026-12-24",
+      "needs": [
+        "2 blind reads of version 3 by someone who has seen neither the key nor the reports",
+        "a choices-only test of version 3"
+      ]
+    }
+  },
+  {
+    "id": "rw-coet-0011",
+    "v": 3,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.coe-text",
+    "difficulty": 3,
+    "format": "mc",
+    "pool": "test",
+    "topic": "history",
+    "topicKey": "harbor-toll-boats",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "In the account books of one harbor town, the number of large ships falls sharply in the year when the town began to charge them a toll. An earlier historian took this to mean that the toll had driven trade away. A second historian is not persuaded. A ship that is missing from the books, she argues, is not the same as a cargo that never came: merchants went on sending as many goods as before but divided them among boats that were too small to be charged."
+    },
+    "question": "Which result would give the strongest support to the second historian's argument?",
+    "choices": [
+      {
+        "text": "After the toll began, many more small boats arrived than before, and the weight of goods landed each year stayed about the same.",
+        "right": true
+      },
+      {
+        "text": "After the toll began, many more small boats arrived than before, and the weight of goods landed each year fell by about half.",
+        "slip": "rw_weakens",
+        "why": "The small boats are there, but half of the goods are gone, and she argues that as many goods came as before."
+      },
+      {
+        "text": "After the toll began, no more small boats arrived than before, and the weight of goods landed each year stayed about the same.",
+        "slip": "rw_off_claim",
+        "why": "The goods kept coming, but not in small boats, so this fits the idea that fewer large ships were filled more fully."
+      },
+      {
+        "text": "After the toll began, no more small boats arrived than before, and the weight of goods landed each year fell by about half.",
+        "slip": "rw_weakens",
+        "why": "Fewer goods and no added small boats are what the earlier historian would expect if the toll drove trade away."
+      }
+    ],
+    "solution": [
+      "Her argument has two parts: as many goods came as before, and they came in small boats.",
+      "Check each result against both parts and not just one.",
+      "More small boats together with an unchanged weight of goods fits both, and it cannot be explained by lost trade."
+    ],
+    "facts": [],
+    "review": {
+      "status": "waiting",
+      "v": 3,
+      "blind": [],
+      "facts": "nothing to look up: invented; the text is unchanged",
+      "tone": "not read yet in this version",
+      "date": "2026-12-24",
+      "needs": [
+        "2 blind reads of version 3 by someone who has seen neither the key nor the reports",
+        "a choices-only test of version 3"
+      ]
+    }
+  },
+  {
+    "id": "rw-coet-0012",
+    "v": 2,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.coe-text",
+    "difficulty": 3,
+    "format": "mc",
+    "pool": "test",
+    "topic": "humanities",
+    "topicKey": "carpet-border-change",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "The border of a certain carpet is red for two-thirds of its length and brown for the rest. Carpets of this kind are woven row by row from one end to the other, so the brown part of the border was made last, together with the part of the center that lies beside it. The usual explanation is that the weaver had run out of red yarn. One scholar argues, however, that there was red yarn to spare and that the change of color was a choice."
+    },
+    "question": "Which result would give the strongest support to the scholar's argument?",
+    "choices": [
+      {
+        "text": "In the center of the carpet, in the rows beside the brown part of the border, large flowers are woven in red yarn.",
+        "right": true
+      },
+      {
+        "text": "In the center of the carpet, in the rows beside the red part of the border, large flowers are woven in brown yarn.",
+        "slip": "rw_off_claim",
+        "why": "This shows that brown yarn was there early, but it does not show that any red yarn was left when the brown border was woven."
+      },
+      {
+        "text": "On the back of the carpet, where little light has reached it, the brown part of the border is as red as the rest.",
+        "slip": "rw_weakens",
+        "why": "If the brown part was once red and has faded, then nobody chose to change the color of the border."
+      },
+      {
+        "text": "In the border of the carpet, in the last rows before the brown part begins, strands of a second red yarn are mixed in.",
+        "slip": "rw_weakens",
+        "why": "Filling in with another red just before the change suggests that the red yarn was running out, which is the usual explanation."
+      }
+    ],
+    "solution": [
+      "The argument depends on one fact: red yarn was still there when the brown border was woven.",
+      "The text says that the center beside the brown border was woven together with it, row by row.",
+      "Large red flowers in those same rows show that the weaver had red yarn and used brown for the border anyway."
+    ],
+    "facts": [],
+    "review": {
+      "status": "waiting",
+      "v": 2,
+      "blind": [],
+      "facts": "nothing to look up: invented; the text is unchanged",
+      "tone": "not read yet in this version",
+      "date": "2026-12-24",
+      "needs": [
+        "2 blind reads of version 2 by someone who has seen neither the key nor the reports",
+        "a choices-only test of version 2"
+      ]
+    }
+  },
+  {
+    "id": "rw-coet-0013",
+    "v": 3,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.coe-text",
+    "difficulty": 1,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "history",
+    "topicKey": "railroad-town-growth",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "For a school project, Mateo is studying the history of a small town. A sawmill opened there in 1860, a railroad station in 1885, a bridge in 1905, and a high school in 1925. Today the town is many times larger than it was in its first years. Mateo claims that the railroad is what made the town begin to grow, and he is looking through old records for evidence."
+    },
+    "question": "Which result would give the strongest support to Mateo's claim?",
+    "choices": [
+      {
+        "text": "The town had about 400 people in every count up to 1884, and by 1895 it had 2,000.",
+        "right": true
+      },
+      {
+        "text": "The town had about 400 people in every count up to 1859, and by 1870 it had 2,000.",
+        "slip": "rw_weakens",
+        "why": "Here the town grows fifteen years before it has a railroad, just after the sawmill opened."
+      },
+      {
+        "text": "The town had about 400 people in every count up to 1904, and by 1915 it had 2,000.",
+        "slip": "rw_weakens",
+        "why": "Here nearly twenty years pass after the railroad came before the town grows, so something later, such as the bridge, fits better."
+      },
+      {
+        "text": "The town had about 400 people in every count up to 1924, and by 1935 it had 2,000.",
+        "slip": "rw_off_claim",
+        "why": "This growth starts when the high school opened, forty years after the railroad came."
+      }
+    ],
+    "solution": [
+      "Say the claim first: the railroad made the town begin to grow.",
+      "The text gives the year in which the station opened, 1885.",
+      "So look for a town that stays the same size until about 1885 and grows just after it."
+    ],
+    "facts": [],
+    "review": {
+      "status": "waiting",
+      "v": 3,
+      "blind": [],
+      "facts": "invented; the text was changed, so somebody has to see that it teaches nothing false",
+      "tone": "not read yet in this version",
+      "date": "2026-12-24",
+      "needs": [
+        "1 blind read of version 3 by someone who has seen neither the key nor the reports",
+        "a choices-only test of version 3"
+      ]
+    }
+  },
+  {
+    "id": "rw-coet-0014",
+    "v": 3,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.coe-text",
+    "difficulty": 1,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "humanities",
+    "topicKey": "library-covers-out",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "In a school library, most of the books stand on the shelves with only their spines showing. The librarian has noticed that students often walk past these shelves without stopping. She proposes that students will borrow a book more often if they can see its front cover, and she plans to test the idea with books that the library already has."
+    },
+    "question": "Which result would give the strongest support to the librarian's proposal?",
+    "choices": [
+      {
+        "text": "In one month, books with their covers showing were borrowed twice as often as similar books with their spines showing.",
+        "right": true
+      },
+      {
+        "text": "In one month, books on the shelves near the door were borrowed twice as often as similar books farther back in the room.",
+        "slip": "rw_off_claim",
+        "why": "This compares places in the room, and nothing in it depends on seeing the cover."
+      },
+      {
+        "text": "In one month, books on the shelves at eye level were borrowed twice as often as similar books on the lowest shelves.",
+        "slip": "rw_off_claim",
+        "why": "This compares high shelves with low ones, and the books on both could have only their spines showing."
+      },
+      {
+        "text": "In one month, books with a short note from a student were borrowed twice as often as similar books without a note.",
+        "slip": "rw_not_stated",
+        "why": "The text never mentions notes, and her idea is about seeing the front cover."
+      }
+    ],
+    "solution": [
+      "Say the claim first: students borrow a book more often when they can see its cover.",
+      "All four results count how often books are borrowed, so look at what is compared.",
+      "Only one of them compares covers with spines."
+    ],
+    "facts": [],
+    "review": {
+      "status": "waiting",
+      "v": 3,
+      "blind": [],
+      "facts": "nothing to look up: invented; the text is unchanged",
+      "tone": "not read yet in this version",
+      "date": "2026-12-24",
+      "needs": [
+        "1 blind read of version 3 by someone who has seen neither the key nor the reports",
+        "a choices-only test of version 3"
+      ]
+    }
+  },
+  {
+    "id": "rw-coet-0015",
+    "v": 3,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.coe-text",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "literature",
+    "topicKey": "story-market-street",
+    "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from an essay written for this app. It discusses \"Rain on Market Street,\" a short story also written for this app.",
+      "text": "Mr. Okoro keeps a small shop and is always ready to help the children of his neighbors. The writer of this essay claims that what sets him apart is not only that he is kind but how: he takes care to give in a way that leaves the other person with no feeling of being in his debt."
+    },
+    "question": "Which line from the story would give the strongest support to the claim in the text?",
+    "choices": [
+      {
+        "text": "\"You would be doing me a favor,\" he told the boy, holding out the umbrella, \"for it only takes up room in here.\"",
+        "right": true
+      },
+      {
+        "text": "\"I put this one by for you,\" he told the boy, holding out the umbrella, \"when I saw the clouds this morning.\"",
+        "slip": "rw_off_claim",
+        "why": "This shows that he thinks ahead for the boy, and it also lets the boy know how much trouble he took for him."
+      },
+      {
+        "text": "\"Bring it back dry and folded,\" he told the boy, holding out the umbrella, \"and next time you may have the big one.\"",
+        "slip": "rw_weakens",
+        "why": "Here the boy has something to return and a condition to meet, so he would feel that he owes the shopkeeper something."
+      },
+      {
+        "text": "\"Do not tell the others where you got it,\" he told the boy, holding out the umbrella, \"or I shall have none left to sell.\"",
+        "slip": "rw_off_claim",
+        "why": "He hides his kindness from other people, but the boy is told that the umbrella costs him something."
+      }
+    ],
+    "solution": [
+      "The claim is about how he gives: the other person should not feel in debt.",
+      "He is kind in all four lines, so ask how the boy would feel as he walks away.",
+      "If taking the umbrella is a favor to Mr. Okoro, then the boy owes him nothing."
+    ],
+    "facts": [],
+    "review": {
+      "status": "waiting",
+      "v": 3,
+      "blind": [],
+      "facts": "nothing to look up: invented; the text is unchanged",
+      "tone": "not read yet in this version",
+      "date": "2026-12-24",
+      "needs": [
+        "1 blind read of version 3 by someone who has seen neither the key nor the reports",
+        "a choices-only test of version 3"
+      ]
+    }
+  },
+  {
+    "id": "rw-coet-0016",
+    "v": 2,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.coe-text",
+    "difficulty": 3,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "history",
+    "topicKey": "hillside-terraces",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "Stone terraces built some eight hundred years ago climb the sides of a certain valley like stairs. Since a terrace turns a slope into level ground, it has long been supposed that the farmers who built them were short of level ground to plant. A historian who has studied the valley thinks otherwise. In her view the farmers had as much level ground as they could use, and what they lacked was water: the terraces were meant to catch the rain before it ran off the slopes."
+    },
+    "question": "Which result would give the strongest support to the historian's view?",
+    "choices": [
+      {
+        "text": "When the terraces were built, many level fields on the valley floor lay unplanted, and the valley's streams were dry for much of the year.",
+        "right": true
+      },
+      {
+        "text": "When the terraces were built, every level field on the valley floor was planted, and the valley's streams were dry for much of the year.",
+        "slip": "rw_weakens",
+        "why": "The dry streams fit her view, but with every level field in use the farmers could well have been short of level ground."
+      },
+      {
+        "text": "When the terraces were built, many level fields on the valley floor lay unplanted, and the valley's streams ran full for the whole year.",
+        "slip": "rw_weakens",
+        "why": "The empty fields fit her view, but with full streams beside the fields the farmers would not have been short of water."
+      },
+      {
+        "text": "When the terraces were built, every level field on the valley floor was planted, and the valley's streams ran full for the whole year.",
+        "slip": "rw_opposite",
+        "why": "This is what the older explanation would predict: level ground was short, and water was not."
+      }
+    ],
+    "solution": [
+      "Her view has two parts: there was enough level ground, and there was too little water.",
+      "Unplanted level fields show the first part, because no one leaves good ground empty and then builds more out of need.",
+      "Streams that are dry for much of the year show the second part, and only one result has both."
+    ],
+    "facts": [],
+    "review": {
+      "status": "waiting",
+      "v": 2,
+      "blind": [],
+      "facts": "nothing to look up: invented; the text is unchanged",
+      "tone": "not read yet in this version",
+      "date": "2026-12-24",
+      "needs": [
+        "2 blind reads of version 2 by someone who has seen neither the key nor the reports",
+        "a choices-only test of version 2"
+      ]
+    }
+  }
+]

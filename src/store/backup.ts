@@ -1,5 +1,6 @@
 /** Export/import of progress as JSON (she uses a phone AND a desktop). Pure. */
 import { isDailyGoal, mergeRewards, normalizeRewards } from './rewards'
+import { mergeSatResults, normalizeSatResults, type SatResult } from './satResults'
 import { mergeStudySets, normalizeStudySets, type StudySet } from './studySets'
 import { isThemeId } from './themes'
 import {
@@ -36,10 +37,12 @@ export interface BackupFile {
    * Present (even empty): replace takes the file's, merge keeps the newer `updatedAt` per set id.
    */
   studySets?: StudySet[]
+  /** Her SAT results. Absent in an older file: an import then leaves this device's alone. A merge joins them by id. */
+  satResults?: SatResult[]
 }
 
 export function buildBackup(
-  state: Pick<PersistedState, 'settings' | 'events' | 'weekly' | 'streak'> & { rewards?: RewardsState; studySets?: readonly StudySet[] },
+  state: Pick<PersistedState, 'settings' | 'events' | 'weekly' | 'streak'> & { rewards?: RewardsState; studySets?: readonly StudySet[]; satResults?: readonly SatResult[] },
   now = Date.now(),
 ): BackupFile {
   return {
@@ -52,13 +55,14 @@ export function buildBackup(
     streak: state.streak,
     rewards: state.rewards ?? emptyRewards(),
     studySets: state.studySets ? [...state.studySets] : [],
+    satResults: state.satResults ? [...state.satResults] : [],
   }
 }
 
 export type ImportMode = 'merge' | 'replace'
 
 export type ImportResult =
-  | { ok: true; events: Ev[]; weekly: Weekly; streak: Streak; rewards: RewardsState; settings: Settings; studySets: StudySet[]; added: number }
+  | { ok: true; events: Ev[]; weekly: Weekly; streak: Streak; rewards: RewardsState; settings: Settings; studySets: StudySet[]; satResults: SatResult[]; added: number }
   | { ok: false; error: string }
 
 /**
@@ -202,6 +206,7 @@ export function parseBackup(text: string): { ok: true; backup: BackupFile } | { 
       streak,
       rewards: normalizeRewards(raw.rewards),
       ...(Object.prototype.hasOwnProperty.call(raw, 'studySets') ? { studySets: normalizeStudySets(raw.studySets) } : {}),
+      ...(Array.isArray(raw.satResults) ? { satResults: normalizeSatResults(raw.satResults) } : {}),
     },
   }
 }
@@ -222,8 +227,18 @@ function studySetsAfter(
   return mergeStudySets(mine, imported)
 }
 
+function satResultsAfter(current: readonly SatResult[] | undefined, imported: SatResult[] | undefined, mode: ImportMode): SatResult[] {
+  const mine = current ?? []
+  if (imported === undefined) return [...mine]
+  return mode === 'replace' ? imported : mergeSatResults(mine, imported)
+}
+
 export function importBackup(
-  current: Pick<PersistedState, 'events' | 'weekly' | 'streak'> & { rewards?: RewardsState; studySets?: readonly StudySet[] },
+  current: Pick<PersistedState, 'events' | 'weekly' | 'streak'> & {
+    rewards?: RewardsState
+    studySets?: readonly StudySet[]
+    satResults?: readonly SatResult[]
+  },
   text: string,
   mode: ImportMode,
 ): ImportResult {
@@ -239,6 +254,7 @@ export function importBackup(
       rewards: b.rewards,
       settings: b.settings,
       studySets: studySetsAfter(current.studySets, b.studySets, 'replace'),
+      satResults: satResultsAfter(current.satResults, b.satResults, 'replace'),
       added: b.events.length,
     }
   }
@@ -263,6 +279,7 @@ export function importBackup(
     rewards,
     settings: b.settings,
     studySets: studySetsAfter(current.studySets, b.studySets, 'merge'),
+    satResults: satResultsAfter(current.satResults, b.satResults, 'merge'),
     added,
   }
 }

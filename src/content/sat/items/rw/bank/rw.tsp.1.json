@@ -1,0 +1,1060 @@
+[
+  {
+    "id": "rw-tsp-0001",
+    "v": 3,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.tsp",
+    "difficulty": 1,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "humanities",
+    "topicKey": "alma-thomas",
+    "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "For most of her working life, Alma Thomas taught art at a junior high school in Washington, DC, and painted when time allowed. After she retired in 1960, she gave herself fully to painting and developed a style built from short, bright dabs of color arranged in bands and rings. Twelve years later, the Whitney Museum of American Art in New York held a solo exhibition of her work."
+    },
+    "question": "How is the text organized?",
+    "choices": [
+      {
+        "text": "It follows an artist from her work in a school to a solo show of her paintings.",
+        "right": true
+      },
+      {
+        "text": "It follows an artist from a solo show of her paintings to her work in a school.",
+        "slip": "rw_opposite",
+        "why": "The order is turned around, because the text begins with her teaching and ends with the exhibition."
+      },
+      {
+        "text": "It follows an artist from the paintings of her youth to those of her later years.",
+        "slip": "rw_not_stated",
+        "why": "The text says that she painted when time allowed, but it never describes any early paintings."
+      },
+      {
+        "text": "It follows an artist from a change in her style to the students who carried it on.",
+        "slip": "rw_not_stated",
+        "why": "Her new style is there, but the text says nothing about what her students painted."
+      }
+    ],
+    "solution": [
+      "Name what the text starts with: her years as an art teacher at a junior high school.",
+      "Then name what it ends with: the exhibition at the Whitney Museum, twelve years after she retired.",
+      "The sentences between them move forward in time, so the text goes from the school to the show."
+    ],
+    "facts": [
+      {
+        "claim": "Alma Thomas taught at Shaw Junior High School in Washington, DC, retired in 1960 and had a solo exhibition at the Whitney in 1972.",
+        "source": "whitney.org/artists/1326; americanart.si.edu artist page",
+        "status": "checked by web search 2026-12-23 (the National Gallery page gives a looser retirement date)"
+      }
+    ],
+    "review": {
+      "status": "waiting",
+      "v": 3,
+      "blind": [],
+      "facts": "the text is unchanged since the fact check; only the choices, the reasons and the solution are new",
+      "tone": "not read yet in this version",
+      "date": "2026-12-24",
+      "needs": [
+        "1 blind read of version 3 by someone who has seen neither the key nor the reports",
+        "a choices-only test of version 3"
+      ]
+    }
+  },
+  {
+    "id": "rw-tsp-0002",
+    "v": 3,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.tsp",
+    "difficulty": 1,
+    "format": "mc",
+    "pool": "test",
+    "topic": "literature",
+    "topicKey": "bakery-key",
+    "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from a short story written for this app.",
+      "text": "Every month, Rosa's uncle let her do one more job in the bakery. In March she swept the flour from the floor. In April she weighed the dough, and in May she was allowed to shape the small rolls, which came out as lumpy as potatoes. In June her uncle handed her the key to the front door, asked her to open the shop by herself the next morning, and went home whistling."
+    },
+    "question": "How is the text organized?",
+    "choices": [
+      {
+        "text": "It follows a girl as her uncle trusts her with bigger and bigger jobs.",
+        "right": true
+      },
+      {
+        "text": "It follows a girl as she learns to shape better and better rolls.",
+        "slip": "rw_not_stated",
+        "why": "She shapes rolls only in May, when they come out lumpy, and the text never says that they got better."
+      },
+      {
+        "text": "It follows a girl as she grows fonder and fonder of the bakery.",
+        "slip": "rw_not_stated",
+        "why": "The text tells what Rosa does each month and never says how she feels about it."
+      },
+      {
+        "text": "It follows a girl as she finds out more and more of the recipes.",
+        "slip": "rw_wrong_action",
+        "why": "She sweeps, weighs, and shapes, but the text never mentions a recipe that she is told or finds out."
+      }
+    ],
+    "solution": [
+      "Look at the words that start each step: March, April, May, June.",
+      "Then look at the jobs: sweeping, weighing, shaping, and at last opening the shop alone.",
+      "Each job asks for more trust than the one before, so the text follows her as that trust grows."
+    ],
+    "facts": [],
+    "review": {
+      "status": "waiting",
+      "v": 3,
+      "blind": [],
+      "facts": "nothing to look up: invented; the text is unchanged",
+      "tone": "not read yet in this version",
+      "date": "2026-12-24",
+      "needs": [
+        "1 blind read of version 3 by someone who has seen neither the key nor the reports",
+        "a choices-only test of version 3"
+      ]
+    }
+  },
+  {
+    "id": "rw-tsp-0003",
+    "v": 2,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.tsp",
+    "difficulty": 1,
+    "format": "mc",
+    "pool": "test",
+    "topic": "science",
+    "topicKey": "surtsey",
+    "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "In November 1963, a volcano off the coast of Iceland pushed a new island out of the sea. The island, named Surtsey, began as bare rock and sand, and scientists have kept a record of the living things that have reached it. The first plants were carried there by the sea. In the 1980s, a colony of gulls began to nest on the island. In the area around their nests, the soil has become richer, and thick grass covers ground that was once bare.",
+      "underline": "In the area around their nests, the soil has become richer, and thick grass covers ground that was once bare."
+    },
+    "question": "What job does the underlined sentence do in the text?",
+    "choices": [
+      {
+        "text": "It tells what the gulls have changed on the island.",
+        "right": true
+      },
+      {
+        "text": "It tells what drew the gulls to the island at first.",
+        "slip": "rw_opposite",
+        "why": "The richer soil and the thick grass came after the gulls had nested, so they are not what drew the birds there."
+      },
+      {
+        "text": "It tells what the gulls eat while they are nesting.",
+        "slip": "rw_not_stated",
+        "why": "The sentence is about soil and grass around the nests, and it never says that the gulls eat either of them."
+      },
+      {
+        "text": "It tells what the gulls found when they arrived.",
+        "slip": "rw_part_for_whole",
+        "why": "What was there earlier was bare ground, and the sentence is about what covers that ground now."
+      }
+    ],
+    "solution": [
+      "Read the sentence just before it: gulls began to nest on the island.",
+      "The underlined sentence stays \"around their nests\" and sets now against then: \"has become richer,\" \"once bare.\"",
+      "So its job is to tell what is different since the gulls came."
+    ],
+    "facts": [
+      {
+        "claim": "Surtsey, off Iceland, broke the surface of the sea in November 1963 in a volcanic eruption, and its colonization by living things has been recorded since.",
+        "source": "https://en.wikipedia.org/wiki/Surtsey; https://bg.copernicus.org/articles/11/5521/2014/",
+        "status": "pages opened by the writer 2026-12-24"
+      },
+      {
+        "claim": "The first plant colonizers were dispersed by sea.",
+        "source": "https://bg.copernicus.org/articles/11/5521/2014/ (\"The first colonizers were dispersed by sea\")",
+        "status": "page opened by the writer 2026-12-24"
+      },
+      {
+        "claim": "A gull colony formed in the mid-1980s (1984 to 1986 in different sources), and soil carbon and plant cover are higher and dense grassland has formed where the gulls nest.",
+        "source": "https://bg.copernicus.org/articles/11/5521/2014/; https://en.wikipedia.org/wiki/Surtsey",
+        "status": "pages opened by the writer 2026-12-24"
+      }
+    ],
+    "review": {
+      "status": "waiting",
+      "v": 2,
+      "blind": [],
+      "facts": "the text is unchanged since the fact check; only the choices, the reasons and the solution are new",
+      "tone": "not read yet in this version",
+      "date": "2026-12-24",
+      "needs": [
+        "1 blind read of version 2 by someone who has seen neither the key nor the reports",
+        "a choices-only test of version 2"
+      ]
+    }
+  },
+  {
+    "id": "rw-tsp-0004",
+    "v": 3,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.tsp",
+    "difficulty": 1,
+    "format": "mc",
+    "pool": "test",
+    "topic": "history",
+    "topicKey": "yakhchal",
+    "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "Long before there were freezers, people in the deserts of Persia wanted ice for the hot summer. Their answer was a building called a yakhchal. On cold winter nights, workers filled shallow pools beside the building with water, and some of the water froze. A high wall shaded the pools during the day. The ice was gathered and stored in a deep pit under a thick dome, where it could last into the summer."
+    },
+    "question": "How is the text organized?",
+    "choices": [
+      {
+        "text": "It names a need for ice in a desert summer and then explains how people met it.",
+        "right": true
+      },
+      {
+        "text": "It names a problem with carrying ice across a desert and then explains how people solved it.",
+        "slip": "rw_not_stated",
+        "why": "The ice was made and stored in the same place, and the text never says that anyone carried it across the desert."
+      },
+      {
+        "text": "It names a building that was made for ice and then explains how people put it up.",
+        "slip": "rw_wrong_action",
+        "why": "The text tells how the pools, the wall, and the pit were used, and it never tells how they were built."
+      },
+      {
+        "text": "It names a building that was made for ice and then explains how people use it today.",
+        "slip": "rw_not_stated",
+        "why": "Everything in the text happens \"long before there were freezers,\" and nothing is said about today."
+      }
+    ],
+    "solution": [
+      "The first sentence tells what people wanted: ice in the hot summer.",
+      "\"Their answer was\" turns to the solution, and the other sentences go through it: the pools, the wall, the pit.",
+      "So the text moves from a need to the way it was met."
+    ],
+    "facts": [
+      {
+        "claim": "In Persia, before mechanical refrigeration, ice for summer was made in winter in shallow pools beside a yakhchal, shaded from the day's sun by a high wall.",
+        "source": "https://en.wikipedia.org/wiki/Yakhch%C4%81l; https://www.fieldstudyoftheworld.com/persian-ice-house-how-make-ice-desert/",
+        "status": "pages opened by the writer 2026-12-24"
+      },
+      {
+        "claim": "The ice was collected and stored in a deep pit under a thick-walled dome, and it could last into the summer.",
+        "source": "https://en.wikipedia.org/wiki/Yakhch%C4%81l; https://www.fieldstudyoftheworld.com/persian-ice-house-how-make-ice-desert/",
+        "status": "pages opened by the writer 2026-12-24"
+      }
+    ],
+    "review": {
+      "status": "waiting",
+      "v": 3,
+      "blind": [],
+      "facts": "the text is unchanged since the fact check; only the choices, the reasons and the solution are new",
+      "tone": "not read yet in this version",
+      "date": "2026-12-24",
+      "needs": [
+        "1 blind read of version 3 by someone who has seen neither the key nor the reports",
+        "a choices-only test of version 3"
+      ]
+    }
+  },
+  {
+    "id": "rw-tsp-0005",
+    "v": 4,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.tsp",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "test",
+    "topic": "humanities",
+    "topicKey": "clara-driscoll",
+    "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "About thirty of the glass lamps made at Tiffany Studios in New York, the well-known Wisteria among them, are now credited to Clara Driscoll, who ran the department in which women chose and cut the glass. For much of the twentieth century, however, these lamps were thought to be the designs of the head of the company, Louis Comfort Tiffany, and the men on his staff. The change came after researchers read a collection of letters that Driscoll had written to her family around 1900. In the letters she writes about lamps that she designed herself."
+    },
+    "question": "How is the text organized?",
+    "choices": [
+      {
+        "text": "It says who gets credit for some lamps today, then who used to get it, and then what brought about the change.",
+        "right": true
+      },
+      {
+        "text": "It says who first got credit for some lamps, then what brought about a change, and then who gets the credit today.",
+        "slip": "rw_opposite",
+        "why": "These are the right three steps in order of time, but the text begins with today's credit and goes back from there."
+      },
+      {
+        "text": "It says who gets credit for some lamps today, then how the lamps were made, and then why they became well known.",
+        "slip": "rw_part_for_whole",
+        "why": "The making of the lamps comes up only in half of one sentence, to say who Driscoll was, and the text never says why any lamp became well known."
+      },
+      {
+        "text": "It says who first got credit for some lamps, then who questioned this, and then why the matter is still in doubt.",
+        "slip": "rw_not_stated",
+        "why": "The text begins with today's credit and not with the earlier view, and it never says that the matter is still in doubt."
+      }
+    ],
+    "solution": [
+      "Mark the time in each sentence: \"now,\" then \"for much of the twentieth century,\" then \"the change came after.\"",
+      "The text starts with the credit that Driscoll has today and steps back to the time when Tiffany and his men had it.",
+      "The last two sentences give the cause of the change, which is what researchers read in her letters."
+    ],
+    "facts": [
+      {
+        "claim": "Many Tiffany lamps were long attributed to Louis Comfort Tiffany and his staff of male designers.",
+        "source": "https://en.wikipedia.org/wiki/Clara_Driscoll_(glass_designer); https://ngv.vic.gov.au/essay/tiffany-studio-clara-driscoll",
+        "status": "pages opened by the writer 2026-12-24"
+      },
+      {
+        "claim": "Driscoll ran the Women's Glass Cutting Department, where women selected and cut the glass.",
+        "source": "https://en.wikipedia.org/wiki/Clara_Driscoll_(glass_designer); https://ngv.vic.gov.au/essay/tiffany-studio-clara-driscoll",
+        "status": "pages opened by the writer 2026-12-24"
+      },
+      {
+        "claim": "Her letters to her mother and sisters, brought to light by scholars in the early 2000s, show her as a designer of lamps; about thirty, the Wisteria included, are now credited to her.",
+        "source": "https://ngv.vic.gov.au/essay/tiffany-studio-clara-driscoll; https://www.clevelandart.org/articles/women-tiffany-studios-clara-wolcott-driscoll-made-visible",
+        "status": "pages opened by the writer 2026-12-24; the fact checker should confirm the dates of the letters (\"around 1900\")"
+      }
+    ],
+    "review": {
+      "status": "waiting",
+      "v": 4,
+      "blind": [],
+      "facts": "the same claims as in version 3, now in another order; the NGV page was opened again on 2026-12-24 (around 30 lamps, the Wisteria named, letters to her family, one of them from 1898)",
+      "tone": "not read yet in this version",
+      "date": "2026-12-24",
+      "needs": [
+        "1 blind read of version 4 by someone who has seen neither the key nor the reports",
+        "a choices-only test of version 4"
+      ]
+    }
+  },
+  {
+    "id": "rw-tsp-0006",
+    "v": 3,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.tsp",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "test",
+    "topic": "literature",
+    "topicKey": "river-mill-poem",
+    "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from a poem written for this app.",
+      "text": "The river does not worry for the mill.\nIt turns the wheel and does not ask what for,\nThen slips away at evening, shining still\nWith light it did not have an hour before.\n\nI count my errands, one by weary one,\nAnd carry all of them upstairs to bed.\nTeach me, old neighbor, when the work is done,\nTo leave the wheel and take the light instead."
+    },
+    "question": "How is the text organized?",
+    "choices": [
+      {
+        "text": "It shows a river leaving its work behind, and then the speaker asks to learn to do the same.",
+        "right": true
+      },
+      {
+        "text": "It shows a river working without a rest, and then the speaker asks to learn to do the same.",
+        "slip": "rw_opposite",
+        "why": "The river \"slips away at evening,\" and the speaker asks to \"leave the wheel,\" not to stay at it."
+      },
+      {
+        "text": "It shows a river leaving its work behind, and then the speaker tells of having done the same.",
+        "slip": "rw_wrong_action",
+        "why": "The speaker still carries every errand \"upstairs to bed,\" and \"Teach me\" asks for something not yet learned."
+      },
+      {
+        "text": "It shows a river working without a rest, and then the speaker tells of having done the same.",
+        "slip": "rw_not_stated",
+        "why": "The speaker is weary and has errands, but the river of this poem does stop, for it \"slips away at evening.\""
+      }
+    ],
+    "solution": [
+      "Say what the river does: it turns the wheel, does not ask what for, and \"slips away at evening.\"",
+      "Then look at what the speaker says to it: \"Teach me ... to leave the wheel.\"",
+      "That is a request, and it is for the leaving and not for the work."
+    ],
+    "facts": [],
+    "review": {
+      "status": "waiting",
+      "v": 3,
+      "blind": [],
+      "facts": "nothing to look up: invented; the text is unchanged",
+      "tone": "not read yet in this version",
+      "date": "2026-12-24",
+      "needs": [
+        "1 blind read of version 3 by someone who has seen neither the key nor the reports",
+        "a choices-only test of version 3"
+      ]
+    }
+  },
+  {
+    "id": "rw-tsp-0007",
+    "v": 3,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.tsp",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "test",
+    "topic": "history",
+    "topicKey": "raising-of-chicago",
+    "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "In the 1850s, Chicago stood so low and flat that water did not drain from its streets. The city decided to raise the streets and put sewers in, and many buildings had to be lifted to the new level. Crews set rows of jackscrews under a building and turned them together, a little at a time. A modern reader might suppose that a hotel would close its doors for such work. Yet when a large hotel, the Tremont House, was lifted about six feet in 1861, it stayed open, with guests in its rooms.",
+      "underline": "A modern reader might suppose that a hotel would close its doors for such work."
+    },
+    "question": "What job does the underlined sentence do in the text?",
+    "choices": [
+      {
+        "text": "It states a guess that a reader might make, which the text goes on to correct.",
+        "right": true
+      },
+      {
+        "text": "It states a guess that a reader might make, which the text goes on to confirm.",
+        "slip": "rw_opposite",
+        "why": "The reader's guess is that the hotel would close, and the next sentence says that \"it stayed open.\""
+      },
+      {
+        "text": "It states a complaint that a guest might make, which the text goes on to answer.",
+        "slip": "rw_wrong_action",
+        "why": "The idea belongs to \"a modern reader,\" and expecting a hotel to close is not a complaint about anything."
+      },
+      {
+        "text": "It states a complaint that a guest might make, which the text goes on to support.",
+        "slip": "rw_wrong_action",
+        "why": "No guest objects to anything in the text, and the guests of the Tremont House stayed in their rooms."
+      }
+    ],
+    "solution": [
+      "Notice whose idea the sentence holds: a modern reader \"might suppose\" that a hotel would close.",
+      "The next word is \"Yet,\" and the Tremont House turns out to have stayed open.",
+      "So the sentence brings in an idea that the text then shows to be wrong."
+    ],
+    "facts": [
+      {
+        "claim": "Chicago's low ground drained poorly, and under a sewer plan of the 1850s its streets, and buildings along them, were raised, the buildings on jackscrews.",
+        "source": "https://en.wikipedia.org/wiki/Raising_of_Chicago; https://wbez.org/stories/raising-chicago/aae67013-459b-424d-850e-8d9cb6dcadbf",
+        "status": "pages opened by the writer 2026-12-24"
+      },
+      {
+        "claim": "The Tremont House, among the largest buildings to be raised, was lifted about six feet in 1861 and stayed open, with guests in it.",
+        "source": "https://en.wikipedia.org/wiki/Raising_of_Chicago; https://gizmodo.com/chicago-was-raised-more-than-4-feet-in-the-1800s-to-bui-1646409024; https://en.wikipedia.org/wiki/Tremont_House_(Chicago)",
+        "status": "pages opened by the writer 2026-12-24"
+      }
+    ],
+    "review": {
+      "status": "waiting",
+      "v": 3,
+      "blind": [],
+      "facts": "the text is unchanged since the fact check; only the choices, the reasons and the solution are new",
+      "tone": "not read yet in this version",
+      "date": "2026-12-24",
+      "needs": [
+        "1 blind read of version 3 by someone who has seen neither the key nor the reports",
+        "a choices-only test of version 3"
+      ]
+    }
+  },
+  {
+    "id": "rw-tsp-0008",
+    "v": 3,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.tsp",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "test",
+    "topic": "science",
+    "topicKey": "park-bird-counts",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "A birdwatching club counted the kinds of birds in two parks. The older park, with its tall trees, had nineteen kinds, and the newer park had eleven. Several members concluded that older trees bring in more kinds of birds. The older park also lies beside a river, however, and some birds come for the water. The club therefore made a second count in two other parks, one old and one new, that are both far from any water. Once again, the older park had more kinds.",
+      "underline": "The older park also lies beside a river, however, and some birds come for the water."
+    },
+    "question": "What job does the underlined sentence do in the text?",
+    "choices": [
+      {
+        "text": "It raises a doubt about the members' conclusion, and the second count then makes the doubt weaker.",
+        "right": true
+      },
+      {
+        "text": "It raises a doubt about the members' conclusion, and the second count then makes the doubt stronger.",
+        "slip": "rw_opposite",
+        "why": "In the second count there is no water to draw birds and the older park still has more kinds, so the doubt shrinks."
+      },
+      {
+        "text": "It gives support to the members' conclusion, and the second count then makes the support weaker.",
+        "slip": "rw_wrong_action",
+        "why": "\"However\" sets the river against the conclusion, because the water could explain the birds without the trees."
+      },
+      {
+        "text": "It gives support to the members' conclusion, and the second count then makes the support stronger.",
+        "slip": "rw_wrong_action",
+        "why": "The second count does help the conclusion, but the river does not, since some birds \"come for the water\" and not for the trees."
+      }
+    ],
+    "solution": [
+      "The members say that the trees explain the difference, and then \"however\" brings in the river, which could explain it too.",
+      "So the sentence gives a reason to doubt them, and \"The club therefore made a second count\" is the reply to that doubt.",
+      "With no water near either park, the older one still had more kinds, so the river matters less than it seemed to."
+    ],
+    "facts": [],
+    "review": {
+      "status": "waiting",
+      "v": 3,
+      "blind": [],
+      "facts": "nothing to look up: invented; the text is unchanged",
+      "tone": "not read yet in this version",
+      "date": "2026-12-24",
+      "needs": [
+        "1 blind read of version 3 by someone who has seen neither the key nor the reports",
+        "a choices-only test of version 3"
+      ]
+    }
+  },
+  {
+    "id": "rw-tsp-0009",
+    "v": 3,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.tsp",
+    "difficulty": 3,
+    "format": "mc",
+    "pool": "test",
+    "topic": "literature",
+    "topicKey": "out-of-tune-piano",
+    "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from a novel written for this app.",
+      "text": "That the piano was out of tune nobody in the family denied, nor did anyone propose to have it seen to. It had been out of tune when Grandmother played it, and its wrong notes had by now become, to us, the right ones. When my cousin Leda, who had studied, sat down one winter and played a waltz we all knew, stopping and wincing, we felt sorry for her, as one does for a guest who cannot eat what the rest of the table is enjoying."
+    },
+    "question": "What is the text mainly doing?",
+    "choices": [
+      {
+        "text": "Showing how habit has made a family fond of faults that a trained player finds hard to bear",
+        "right": true
+      },
+      {
+        "text": "Showing how love for a grandmother has kept a family playing a piano that it no longer enjoys",
+        "slip": "rw_opposite",
+        "why": "Grandmother did play it out of tune, but the family does enjoy the piano, as \"the rest of the table\" enjoys the meal."
+      },
+      {
+        "text": "Showing how kindness has kept a family from telling a cousin what it thinks of her playing",
+        "slip": "rw_not_stated",
+        "why": "The family feels sorry for Leda because she cannot enjoy the piano, and no opinion of her playing is held back."
+      },
+      {
+        "text": "Showing how a cousin's training has made a family hear faults that it had never noticed",
+        "slip": "rw_opposite",
+        "why": "The family knew about the faults before Leda came, because \"nobody in the family denied\" that the piano was out of tune."
+      }
+    ],
+    "solution": [
+      "Start with what the family knows: nobody denies that the piano is out of tune, and nobody proposes to have it tuned.",
+      "Then find the reason: the wrong notes \"had by now become, to us, the right ones.\"",
+      "Leda winces, and the family pities her for missing what the others enjoy.",
+      "So the same faults please the people who are used to them and trouble the one who has studied."
+    ],
+    "facts": [],
+    "review": {
+      "status": "waiting",
+      "v": 3,
+      "blind": [],
+      "facts": "nothing to look up: invented; the text is unchanged",
+      "tone": "not read yet in this version",
+      "date": "2026-12-24",
+      "needs": [
+        "2 blind reads of version 3 by someone who has seen neither the key nor the reports",
+        "a choices-only test of version 3"
+      ]
+    }
+  },
+  {
+    "id": "rw-tsp-0010",
+    "v": 3,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.tsp",
+    "difficulty": 3,
+    "format": "mc",
+    "pool": "test",
+    "topic": "history",
+    "topicKey": "cairo-genizah",
+    "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "People who want their words to last have usually chosen a lasting place for them: a carved stone, a bound book, a locked chest. The writings in the storeroom of the Ben Ezra Synagogue in Old Cairo lasted for another reason. By custom, worn-out writings that might contain the name of God were not to be thrown away, and that name appeared even in everyday papers. So shopping lists and business accounts came to rest there beside pages of scripture. Much that historians value in the storeroom today was never meant to last.",
+      "underline": "People who want their words to last have usually chosen a lasting place for them: a carved stone, a bound book, a locked chest."
+    },
+    "question": "What job does the underlined sentence do in the text?",
+    "choices": [
+      {
+        "text": "It sets out a usual way of making words last so that the storeroom can be shown as an exception to it.",
+        "right": true
+      },
+      {
+        "text": "It sets out a usual way of making words last so that the storeroom can be shown as an example of it.",
+        "slip": "rw_opposite",
+        "why": "The next sentence turns away from the usual way, because the writings in the storeroom lasted \"for another reason.\""
+      },
+      {
+        "text": "It sets out several ways of keeping words safe so that the storeroom can be shown as the safest of them.",
+        "slip": "rw_not_stated",
+        "why": "The text never compares how safe these places are, and it says that much in the storeroom \"was never meant to last.\""
+      },
+      {
+        "text": "It sets out several ways of keeping words safe so that the storeroom can be shown as a careless one.",
+        "slip": "rw_wrong_action",
+        "why": "The writings were put there \"by custom,\" because they were not to be thrown away, so the text finds no carelessness."
+      }
+    ],
+    "solution": [
+      "The underlined sentence is about people who want their words to last and choose a lasting place for them.",
+      "The next sentence turns from it: the writings in the storeroom lasted \"for another reason.\"",
+      "The end says it again, because much that historians value there \"was never meant to last,\" so the storeroom does not fit the usual way."
+    ],
+    "facts": [
+      {
+        "claim": "The Jewish community of Fustat (Old Cairo) placed worn-out writings in the storeroom (genizah) of the Ben Ezra Synagogue, because texts that contained the name of God were not to be thrown away.",
+        "source": "https://www.cam.ac.uk/stories/discarded-history-treasures-of-the-cairo-genizah; https://en.wikipedia.org/wiki/Cairo_Geniza",
+        "status": "pages opened by the writer 2026-12-24"
+      },
+      {
+        "claim": "Because almost all writing of the time mentioned God, everyday papers such as shopping lists and business accounts were put there too, and historians value them.",
+        "source": "https://www.cam.ac.uk/stories/discarded-history-treasures-of-the-cairo-genizah",
+        "status": "page opened by the writer 2026-12-24"
+      }
+    ],
+    "review": {
+      "status": "waiting",
+      "v": 3,
+      "blind": [],
+      "facts": "the text is unchanged since the fact check; only the choices, the reasons and the solution are new",
+      "tone": "not read yet in this version",
+      "date": "2026-12-24",
+      "needs": [
+        "2 blind reads of version 3 by someone who has seen neither the key nor the reports",
+        "a choices-only test of version 3"
+      ]
+    }
+  },
+  {
+    "id": "rw-tsp-0011",
+    "v": 3,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.tsp",
+    "difficulty": 3,
+    "format": "mc",
+    "pool": "test",
+    "topic": "humanities",
+    "topicKey": "ise-shrine",
+    "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "About every twenty years, unless war has interfered, the main buildings of the Ise shrine in Japan are taken down and built again on a neighboring plot. Judged by the age of its timber, then, the shrine is hardly old at all. But the work is done largely with hand tools, by methods that less experienced carpenters learn from those who have done it before, and a method stays alive only as long as someone has a reason to use it. What has grown old at Ise, one might say, is not the wood but the knowledge of how to join it."
+    },
+    "question": "What is the text mainly doing?",
+    "choices": [
+      {
+        "text": "Suggesting that what has lasted at the shrine is the skill of its carpenters, which each rebuilding keeps in use",
+        "right": true
+      },
+      {
+        "text": "Suggesting that what has lasted at the shrine is the design of its buildings, which each rebuilding copies exactly",
+        "slip": "rw_not_stated",
+        "why": "The text never says how closely the new buildings follow the old ones, and what it calls old is \"the knowledge of how to join\" the wood."
+      },
+      {
+        "text": "Suggesting that what has lasted at the shrine is the wish for fresh timber, which each rebuilding satisfies",
+        "slip": "rw_not_stated",
+        "why": "New timber is mentioned to show how young the buildings are, and no wish for it is given as the reason for the work."
+      },
+      {
+        "text": "Suggesting that what has lasted at the shrine is the ground where it stands, which each rebuilding leaves as it was",
+        "slip": "rw_opposite",
+        "why": "The buildings do not stay on one piece of ground, because they are built again \"on a neighboring plot.\""
+      }
+    ],
+    "solution": [
+      "Follow the turn: by its timber the shrine \"is hardly old at all,\" and then \"But\" introduces the methods of the carpenters.",
+      "The third sentence links the two: a method stays alive only if someone has a reason to use it, and the rebuilding is that reason.",
+      "The last sentence names what has grown old, \"the knowledge of how to join\" the wood."
+    ],
+    "facts": [
+      {
+        "claim": "The main buildings of the Ise shrine are dismantled and rebuilt on an adjacent plot about every twenty years, with delays in times of war.",
+        "source": "https://en.wikipedia.org/wiki/Ise_Grand_Shrine; https://www.nationalgeographic.com/travel/article/this-japanese-shrine-is-torn-down-every-20-years",
+        "status": "pages opened by the writer 2026-12-24; confirmed by the fact checker"
+      },
+      {
+        "claim": "The work is done largely with hand tools, and the rebuilding passes building techniques from one generation of carpenters to the next.",
+        "source": "https://en.wikipedia.org/wiki/Ise_Grand_Shrine; https://www.nationalgeographic.com/travel/article/this-japanese-shrine-is-torn-down-every-20-years (skills \"continually practiced and passed on\")",
+        "status": "pages opened by the writer 2026-12-24; \"without power tools\" was softened after the fact check (version 2)"
+      }
+    ],
+    "review": {
+      "status": "waiting",
+      "v": 3,
+      "blind": [],
+      "facts": "the text is unchanged since the fact check; only the choices, the reasons and the solution are new",
+      "tone": "not read yet in this version",
+      "date": "2026-12-24",
+      "needs": [
+        "2 blind reads of version 3 by someone who has seen neither the key nor the reports",
+        "a choices-only test of version 3"
+      ]
+    }
+  },
+  {
+    "id": "rw-tsp-0012",
+    "v": 3,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.tsp",
+    "difficulty": 3,
+    "format": "mc",
+    "pool": "test",
+    "topic": "science",
+    "topicKey": "mantis-shrimp-color",
+    "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "Human eyes detect color with three kinds of receptor cells, while those of some mantis shrimp use twelve. An animal so equipped, one would think, ought to tell apart shades that look identical to us. Yet when shrimp of one species were trained to choose a color in return for food, they confused shades that people can distinguish. Perhaps, the researchers suggest, the shrimp do not compare the signals from their receptors, as we do, but simply register which ones respond, trading fine distinctions for speed."
+    },
+    "question": "How is the text organized?",
+    "choices": [
+      {
+        "text": "It sets out an expectation, reports a test that went against it, and offers a possible reason for the result.",
+        "right": true
+      },
+      {
+        "text": "It sets out an expectation, reports a test that agreed with it, and offers a possible reason for the result.",
+        "slip": "rw_opposite",
+        "why": "\"Yet\" introduces a result that goes against the expectation, because the shrimp confused shades that people can distinguish."
+      },
+      {
+        "text": "It sets out a surprising result, offers a possible reason for it, and reports a test that went against that reason.",
+        "slip": "rw_wrong_action",
+        "why": "The surprising result is that of the test itself, and the reason comes after it, so nothing in the text goes against the reason."
+      },
+      {
+        "text": "It sets out a surprising result, offers a possible reason for it, and reports a test that agreed with that reason.",
+        "slip": "rw_wrong_action",
+        "why": "The reason comes last and begins with \"Perhaps,\" and no later test is reported that could agree with it."
+      }
+    ],
+    "solution": [
+      "\"One would think\" and \"ought to\" mark an expectation: with twelve receptors, the shrimp should see finer differences.",
+      "\"Yet\" brings the test, and its result is the reverse.",
+      "\"Perhaps, the researchers suggest\" brings a possible reason, and the text ends there without testing it."
+    ],
+    "facts": [
+      {
+        "claim": "Humans have three kinds of color receptors, and some mantis shrimp have twelve; researchers expected them to discriminate colors better.",
+        "source": "https://www.nationalgeographic.com/science/article/the-mantis-shrimp-sees-like-a-satellite",
+        "status": "page opened by the writer 2026-12-24"
+      },
+      {
+        "claim": "Trained with food rewards, shrimp of one species (Haptosquilla trispinosa) told similar colors apart less well than people do.",
+        "source": "https://www.nationalgeographic.com/science/article/the-mantis-shrimp-sees-like-a-satellite; https://phys.org/news/2014-01-mantis-shrimp-vision-differently-video.html",
+        "status": "pages opened by the writer 2026-12-24"
+      },
+      {
+        "claim": "The researchers suggest that the shrimp do not compare receptor signals as most animals with color vision do, and that this favors speed over fine distinctions.",
+        "source": "https://www.nationalgeographic.com/science/article/the-mantis-shrimp-sees-like-a-satellite; https://phys.org/news/2014-01-mantis-shrimp-vision-differently-video.html",
+        "status": "pages opened by the writer 2026-12-24"
+      }
+    ],
+    "review": {
+      "status": "waiting",
+      "v": 3,
+      "blind": [],
+      "facts": "the text is unchanged since the fact check; only the choices, the reasons and the solution are new",
+      "tone": "not read yet in this version",
+      "date": "2026-12-24",
+      "needs": [
+        "2 blind reads of version 3 by someone who has seen neither the key nor the reports",
+        "a choices-only test of version 3"
+      ]
+    }
+  },
+  {
+    "id": "rw-tsp-0013",
+    "v": 2,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.tsp",
+    "difficulty": 1,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "literature",
+    "topicKey": "dog-on-the-map",
+    "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from a short story written for this app.",
+      "text": "The map that Grandpa had drawn for Amina showed the pond, the two oaks, and the gate. It did not show the dog. The dog was large and brown, and it lay asleep across the path, exactly where the dotted line went. Amina looked at the map, looked at the dog, and sat down on a stone to wait. After a while she took out her pencil and drew a small dog on the dotted line.",
+      "underline": "The dog was large and brown, and it lay asleep across the path, exactly where the dotted line went."
+    },
+    "question": "What job does the underlined sentence do in the text?",
+    "choices": [
+      {
+        "text": "It presents the difficulty that stops Amina on her way.",
+        "right": true
+      },
+      {
+        "text": "It presents the sign that tells Amina she has arrived.",
+        "slip": "rw_opposite",
+        "why": "The dog lies across the path that she still has to walk, and she sits down to wait."
+      },
+      {
+        "text": "It presents the joke that Grandpa has hidden in the map.",
+        "slip": "rw_not_stated",
+        "why": "The text says that the map did not show the dog, but it never says that Grandpa meant this as a joke."
+      },
+      {
+        "text": "It tells what Amina does to pass the time while she waits.",
+        "slip": "rw_part_for_whole",
+        "why": "The last sentence does that job, when Amina takes out her pencil and draws."
+      }
+    ],
+    "solution": [
+      "The sentence puts a large dog across the path, just where Amina has to go.",
+      "Look at what follows: she sits down on a stone to wait.",
+      "So the sentence brings in the thing that holds her up."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 2,
+      "blind": [
+        {
+          "reader": "blind reader 4",
+          "answer": "It presents the difficulty that stops Amina on her way.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-tsp-0014",
+    "v": 2,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.tsp",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "history",
+    "topicKey": "dover-sun-house",
+    "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "A house built in Dover, Massachusetts, in 1948 was heated only by the sun. In the system that the scientist Maria Telkes had designed for it, sunlight warmed the air behind a wall of windows, and the warm air melted a salt that was kept in large bins. As the salt cooled and hardened, it gave its heat back to the rooms. For two winters the house stayed warm. During the third, the salt settled into layers and some of the bins leaked, and by 1954 the house had an ordinary heating system."
+    },
+    "question": "How is the text organized?",
+    "choices": [
+      {
+        "text": "It explains how a way of heating a house worked and then tells how it failed after a few winters.",
+        "right": true
+      },
+      {
+        "text": "It explains how a way of heating a house worked and then tells how it was improved after a few winters.",
+        "slip": "rw_opposite",
+        "why": "In the third winter the salt settled and the bins leaked, and an ordinary system took over, so nothing was improved."
+      },
+      {
+        "text": "It explains why a new way of heating a house was needed and then tells how it failed after a few winters.",
+        "slip": "rw_wrong_action",
+        "why": "The failure is there, but the sentences before it tell how the heating worked and never why anyone needed it."
+      },
+      {
+        "text": "It explains why a new way of heating a house was needed and then tells how it was improved after a few winters.",
+        "slip": "rw_not_stated",
+        "why": "The text gives neither a need for the new heating nor an improvement to it."
+      }
+    ],
+    "solution": [
+      "The second and third sentences explain how the system worked: air, salt, and rooms.",
+      "Then the time words take over: \"For two winters,\" \"During the third,\" \"by 1954.\"",
+      "By the end the bins leak and the house has an ordinary heating system, so the second part tells of a failure."
+    ],
+    "facts": [
+      {
+        "claim": "The Dover Sun House was built in Dover, Massachusetts, in 1948 and was heated solely by the sun, with a system designed by Maria Telkes.",
+        "source": "https://www.technologyreview.com/2010/06/22/202508/the-house-of-the-day-after-tomorrow/; https://en.wikipedia.org/wiki/Dover_Sun_House",
+        "status": "pages opened by the writer 2026-12-24"
+      },
+      {
+        "claim": "Air warmed behind a wall of windows melted Glauber's salt in storage bins, and the salt gave the heat back as it cooled and hardened.",
+        "source": "https://www.technologyreview.com/2010/06/22/202508/the-house-of-the-day-after-tomorrow/",
+        "status": "page opened by the writer 2026-12-24"
+      },
+      {
+        "claim": "In the third winter the salt had separated into layers and bins leaked, and by 1954 the house had conventional heating.",
+        "source": "https://en.wikipedia.org/wiki/Dover_Sun_House; https://www.technologyreview.com/2010/06/22/202508/the-house-of-the-day-after-tomorrow/",
+        "status": "pages opened by the writer 2026-12-24"
+      }
+    ],
+    "review": {
+      "status": "waiting",
+      "v": 2,
+      "blind": [],
+      "facts": "the text is unchanged since the fact check; only the choices, the reasons and the solution are new",
+      "tone": "not read yet in this version",
+      "date": "2026-12-24",
+      "needs": [
+        "1 blind read of version 2 by someone who has seen neither the key nor the reports",
+        "a choices-only test of version 2"
+      ]
+    }
+  },
+  {
+    "id": "rw-tsp-0015",
+    "v": 1,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.tsp",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "science",
+    "topicKey": "namibia-fairy-circles",
+    "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "In the dry grasslands of Namibia, the ground is dotted with bare circles, many of them edged with a ring of taller grass. Some scientists say that termites clear the circles by feeding on the roots of the plants. Others say that the grasses make the pattern themselves as they compete for the little water there is. A third group has proposed that termites and thirsty plants shape the ground together. The question has not been settled."
+    },
+    "question": "What is the text mainly doing?",
+    "choices": [
+      {
+        "text": "Presenting several explanations for a pattern without choosing among them",
+        "right": true
+      },
+      {
+        "text": "Arguing that two explanations for a pattern are both partly correct",
+        "slip": "rw_part_for_whole",
+        "why": "That is the view of the third group, and the text itself says that the question has not been settled."
+      },
+      {
+        "text": "Telling how scientists gave up one explanation for a pattern in favor of a better one",
+        "slip": "rw_wrong_action",
+        "why": "The text reports what different groups say and never says that any group gave up its view."
+      },
+      {
+        "text": "Describing the harm that termites have done to the plants of a dry region",
+        "slip": "rw_part_for_whole",
+        "why": "Only one group says that termites clear the circles, and the text goes on to give two other explanations."
+      }
+    ],
+    "solution": [
+      "Follow the openings of the sentences: \"Some scientists say,\" \"Others say,\" \"A third group has proposed.\"",
+      "The last sentence keeps the writer out of the argument: the question has not been settled.",
+      "So the text sets out the explanations and leaves the choice open."
+    ],
+    "facts": [
+      {
+        "claim": "Bare circles, often edged with taller or denser grass, are found in the dry grasslands of Namibia.",
+        "source": "https://pringle.princeton.edu/news/theory-seeks-to-explain-namibias-fairy-circles; https://en.wikipedia.org/wiki/Fairy_circle_(arid_grass_formation)",
+        "status": "pages opened by the writer 2026-12-24"
+      },
+      {
+        "claim": "One explanation is termites that feed on roots, another is competition among plants for water, and a third combines the two.",
+        "source": "https://pringle.princeton.edu/news/theory-seeks-to-explain-namibias-fairy-circles; https://daily.jstor.org/the-weird-fairy-circles-of-namibia",
+        "status": "pages opened by the writer 2026-12-24"
+      },
+      {
+        "claim": "The cause has not been settled.",
+        "source": "https://daily.jstor.org/the-weird-fairy-circles-of-namibia (\"there is still no definite answer\"); https://en.wikipedia.org/wiki/Fairy_circle_(arid_grass_formation)",
+        "status": "pages opened by the writer 2026-12-24"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "blind reader 1",
+          "answer": "Presenting several explanations for a pattern without choosing among them",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-tsp-0016",
+    "v": 2,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.tsp",
+    "difficulty": 3,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "humanities",
+    "topicKey": "film-subtitles",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from an essay written for this app.",
+      "text": "A subtitle has a few seconds of the viewer's time, and in those seconds it must compete with a face. That it should say less than the actor does is no surprise. What a good subtitler leaves out, however, is seldom left out at random. The word that the actor's shrug has already said can go; the word that the shrug contradicts has to stay. To complain that a subtitle is shorter than the speech is to forget that the viewer is not only reading.",
+      "underline": "The word that the actor's shrug has already said can go; the word that the shrug contradicts has to stay."
+    },
+    "question": "What job does the underlined sentence do in the text?",
+    "choices": [
+      {
+        "text": "It uses an actor's shrug to show how a subtitler chooses the words to leave out.",
+        "right": true
+      },
+      {
+        "text": "It uses an actor's shrug to show how much of a speech a subtitler has to leave out.",
+        "slip": "rw_part_for_whole",
+        "why": "That a subtitle says less is the point of the second sentence, while the shrug decides which words go and not how many."
+      },
+      {
+        "text": "It uses an actor's shrug to show how a viewer can be misled by a subtitle that is short.",
+        "slip": "rw_wrong_action",
+        "why": "The word that the shrug contradicts \"has to stay,\" so the sentence is about care taken and not about a viewer misled."
+      },
+      {
+        "text": "It uses an actor's shrug to show how a face can draw a viewer's eyes from a subtitle.",
+        "slip": "rw_part_for_whole",
+        "why": "The first sentence says that a subtitle competes with a face, but here the shrug is weighed against single words."
+      }
+    ],
+    "solution": [
+      "The sentence before it makes a claim: what a good subtitler leaves out is \"seldom left out at random.\"",
+      "The underlined sentence sorts words by the shrug: a word that repeats it \"can go,\" and a word that it contradicts \"has to stay.\"",
+      "So its job is to show the choice behind a cut, and not the number of cuts or the reason for them."
+    ],
+    "facts": [],
+    "review": {
+      "status": "waiting",
+      "v": 2,
+      "blind": [],
+      "facts": "nothing to look up: invented; the text is unchanged",
+      "tone": "not read yet in this version",
+      "date": "2026-12-24",
+      "needs": [
+        "2 blind reads of version 2 by someone who has seen neither the key nor the reports",
+        "a choices-only test of version 2"
+      ]
+    }
+  }
+]

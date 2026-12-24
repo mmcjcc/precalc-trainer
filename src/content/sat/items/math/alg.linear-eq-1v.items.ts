@@ -15,6 +15,7 @@ const solve = mathTemplate({
   build: ({ a, b, c, x }) => {
     const d = a * (x + b) - c * x
     if (a <= c || d === 0) return null
+    const [left, right, constant] = [a - c, d - a * b, Math.abs(a * b)]
     return {
       question: `What value of $x$ makes $${a}(${lin(1, b)}) = ${lin(c, d)}$ true?`,
       answer: x,
@@ -22,6 +23,10 @@ const solve = mathTemplate({
         { value: rat(d - b, a - c), slip: 'partial_distribute', why: `The ${a} multiplies both terms in the parentheses, so $${a} \\cdot ${paren(b)} = ${a * b}$ belongs in the equation, not ${say(b)}.` },
         { value: rat(d - a * b, a + c), slip: 'term_across_sign', why: `Subtract $${coef(c, 'x')}$ from both sides: $${coef(a, 'x')} - ${coef(c, 'x')}$, not $${coef(a, 'x')} + ${coef(c, 'x')}$.` },
         { value: d - a * b, slip: 'st_stopped_early', why: `That is where $${coef(a - c, 'x')}$ ends up. Divide by ${a - c} to get $x$.` },
+        // Added to the reference: the answer was never the smallest or the largest.
+        { value: -x, slip: 'st_sign_lost', why: `The sign got lost on the way: $${coef(left, 'x')} = ${right}$, so $x$ is ${x > 0 ? 'positive' : 'negative'}.` },
+        { value: rat(d + a * b, left), slip: 'term_across_sign', why: `Distributing puts ${say(a * b)} on the left. ${b > 0 ? `Subtract ${constant} from` : `Add ${constant} to`} both sides: $${d} ${b > 0 ? '-' : '+'} ${constant} = ${right}$.` },
+        ...(left > 1 ? [{ value: right - left, slip: 'st_wrong_operation', why: `$${coef(left, 'x')}$ means ${left} times $x$, so undo it by dividing by ${left}, not by subtracting ${left}.` }] : []),
       ],
       solution: [`Distribute: $${lin(a, a * b)} = ${lin(c, d)}$.`, `Collect: $${coef(a - c, 'x')} = ${d - a * b}$.`, `Divide: $x = ${x}$.`],
     }
@@ -46,6 +51,11 @@ const expression = mathTemplate({
         { value: rat(u, p), slip: 'st_other_question', why: `That is $x$. The question asks for $${lin(m * p, n)}$.` },
         { value: m * u, slip: 'st_stopped_early', why: `That is $${coef(m * p, 'x')}$. The ${say(n)} still has to be included.` },
         { value: m * r + n, slip: 'op_on_one_term', why: `Multiplying by ${m} has to reach the ${say(q)} as well: take it away before you scale.` },
+        // Added to the reference: the answer was the third choice half of the time.
+        { value: u + n, slip: 'st_other_question', why: `That is $${lin(p, n)}$. The question has $${coef(m * p, 'x')}$, so multiply ${u} by ${m} first.` },
+        { value: m * u - n, slip: 'st_sign_lost', why: `$${coef(m * p, 'x')}$ is ${m * u}. The question then ${n > 0 ? `adds ${n}` : `subtracts ${-n}`}.` },
+        { value: m * (u + n), slip: 'st_wrong_operation', why: `Only $${coef(p, 'x')}$ is multiplied by ${m}. The ${say(n)} stands in the question as it is.` },
+        { value: m * (r + q) + n, slip: 'term_across_sign', why: `$${coef(p, 'x')}$ is $${r} ${q > 0 ? '-' : '+'} ${Math.abs(q)} = ${u}$: ${q > 0 ? `subtract ${q} from` : `add ${-q} to`} both sides.` },
       ],
       solution: [`Isolate the $x$-term: $${coef(p, 'x')} = ${u}$.`, `Multiply by ${m}: $${coef(m * p, 'x')} = ${m * u}$.`, `Include ${say(n)}: ${say(m * u + n)}.`],
     }
@@ -54,8 +64,8 @@ const expression = mathTemplate({
 
 const FEES: readonly ((fee: string, rate: string, total: string) => string)[] = [
   (F, R, T) => `A kayak shop charges a flat fee of ${F} plus ${R} for each hour. A rental cost ${T} in all. How many hours did it last?`,
-  (F, R, T) => `A plumber charges ${F} to come out and ${R} for each hour of work. One visit cost ${T}. How many hours did the work take?`,
-  (F, R, T) => `A print shop charges a ${F} setup fee and ${R} for each poster. An order cost ${T}. How many posters were in it?`,
+  (F, R, T) => `A party room costs ${F} to reserve and ${R} for each guest. One party cost ${T}. How many guests came?`,
+  (F, R, T) => `A print shop charges a setup fee of ${F} and ${R} for each poster. An order cost ${T}. How many posters were in it?`,
   (F, R, T) => `A climbing gym charges ${F} to join and ${R} for each visit. A member has paid ${T} so far. How many visits has the member made?`,
   (F, R, T) => `A van rental costs ${F} plus ${R} for each day. A family paid ${T}. For how many days did they rent the van?`,
   (F, R, T) => `A pottery studio charges ${F} for clay and ${R} for each class. A student paid ${T}. How many classes did the student take?`,
@@ -70,8 +80,14 @@ const story = mathTemplate({
   space: { c: range(0, 5), F: range(12, 96, 4), R: range(4, 30), n: range(3, 12) },
   first: { c: 3, F: 16, R: 8, n: 8 },
   build: ({ c, F, R, n }) => {
+    // Two amounts with the same number could not be told apart in the explanations.
+    if (F === R) return null
     const T = F + R * n
     const [fee, rate, total] = [money(F), money(R), money(T)]
+    const twice = Math.floor((T - 2 * F) / R)
+    /** The same mistake when the division leaves a remainder: she rounds, because the answer has to be a whole number. */
+    const rounded = (top: number, bottom: number, slip: string, why: string) =>
+      top % bottom === 0 ? [] : [{ value: Math.floor(top / bottom), slip, why: `You divided ${money(top)} by ${money(bottom)} and rounded down. ${why}` }]
     return {
       question: FEES[c]!(fee, rate, total),
       answer: n,
@@ -81,6 +97,11 @@ const story = mathTemplate({
         { value: T - F, slip: 'st_stopped_early', why: `That is the money left for the ${rate} charges. Divide it by ${R}.` },
         { value: n - 1, slip: 'st_fixed_and_rate', why: `You took one ${rate} charge away together with the ${fee}. Take away only the ${fee}.` },
         { value: rat(T, F + R), slip: 'st_fixed_and_rate', why: `The ${fee} is paid once, so it is not part of the charge that repeats.` },
+        // Added to the reference: too few of its values were whole, so the answer was mostly the second choice.
+        ...rounded(T, R, 'st_fixed_and_rate', `Take the ${fee} off first: it is paid once.`),
+        ...rounded(T + F, R, 'term_across_sign', `The ${fee} is already inside the ${total}, so subtract it.`),
+        ...rounded(T, F + R, 'st_fixed_and_rate', `The ${fee} is paid once; only the ${rate} repeats.`),
+        ...(twice > 0 ? [{ value: twice, slip: 'st_fixed_and_rate', why: `You took the ${fee} off twice. It is paid once.` }] : []),
       ],
       solution: [`Write the total: $${R}n + ${F} = ${T}$.`, `Subtract the fixed part: $${R}n = ${T - F}$.`, `Divide: $n = ${n}$.`],
     }
@@ -122,9 +143,9 @@ const MEET: readonly ((A: number, B: number, p: number, q: number) => string)[] 
   (A, B, p, q) =>
     `Tank A holds ${A} liters and drains at ${p} liters per minute. Tank B holds ${B} liters and fills at ${q} liters per minute. After how many minutes do the tanks hold the same amount?`,
   (A, B, p, q) =>
-    `A candle is ${A} millimeters tall and burns down ${p} millimeters each hour. A plant is ${B} millimeters tall and grows ${q} millimeters each hour under a lamp. After how many hours are they the same height?`,
+    `The sand in one container is ${A} millimeters deep and drops ${p} millimeters each minute. The sand in a second container is ${B} millimeters deep and rises ${q} millimeters each minute. After how many minutes is the sand equally deep in both?`,
   (A, B, p, q) =>
-    `One freezer room is at ${A} degrees and cools ${p} degrees each hour. Another is at ${B} degrees and warms ${q} degrees each hour. After how many hours are the rooms at the same temperature?`,
+    `One oven is at ${A} degrees and cools ${p} degrees each minute. Another is at ${B} degrees and warms ${q} degrees each minute. After how many minutes are the ovens at the same temperature?`,
 ]
 
 const meet = mathTemplate({
@@ -146,6 +167,9 @@ const meet = mathTemplate({
         { value: rat(A + B, p + q), slip: 'st_wrong_operation', why: `The gap to close is $${A} - ${B} = ${A - B}$, not the sum of the two starting values.` },
         { value: A - p * t, slip: 'st_other_question', why: 'That is the amount they share at that moment. The question asks for the time.' },
         { value: p + q, slip: 'st_stopped_early', why: `That is how much of the gap closes each time. Divide the gap, ${A - B}, by it.` },
+        { value: t - 1, slip: 'st_step_count', why: `After ${t - 1} minutes they are still ${p + q} apart, so one more is needed.` },
+        { value: p - q, slip: 'st_other_question', why: 'That is how much faster one changes than the other. The question asks for the time.' },
+        { value: rat(A - B, 2 * p), slip: 'st_equal_parts', why: `They do not meet halfway: one changes by ${p} and the other by ${q} each time.` },
       ],
       solution: [`Set them equal: $${A} - ${p}t = ${B} + ${q}t$.`, `Collect: $${A - B} = ${p + q}t$.`, `Divide: $t = ${t}$.`],
     }
@@ -173,6 +197,8 @@ const always = mathTemplate({
         { value: c + e - a, slip: 'partial_distribute', why: `The ${a} multiplies $kx$, so the coefficient is $${a}k$, not $${a} + k$.` },
         { value: rat(c, a), slip: 'st_part_left_out', why: `The $- ${ex}$ on the left counts too.` },
         { value: -k, slip: 'st_sign_lost', why: `$${a}k = ${c + e}$, so $k$ has the same sign as ${say(c + e)}.` },
+        // Added to the reference: the answer was never the smallest.
+        { value: c, slip: 'st_stopped_early', why: `That is the whole $x$-coefficient on the right. On the left it is $${a}k - ${e}$: set the two equal and solve for $k$.` },
       ],
       solution: [
         `Left side: $(${a}k - ${e})x ${sign(b)} ${Math.abs(a * b)}$.`,

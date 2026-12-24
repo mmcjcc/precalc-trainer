@@ -1,0 +1,733 @@
+[
+  {
+    "id": "rw-ctc-0001",
+    "v": 3,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.ctc",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "humanities",
+    "topicKey": "museum-labels",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "pair",
+      "texts": [
+        {
+          "label": "Text 1",
+          "text": "Museum labels should be brief. A visitor has come to look, and every added line of text draws the eye from the object to the wall. A title, a maker, a date, and a place are enough. Curiosity will do the rest."
+        },
+        {
+          "label": "Text 2",
+          "text": "At one small museum, visitors who skipped the labels were asked why. Few said that the labels were too long. Most said that the labels answered questions no visitor would ask. When the staff rewrote the labels around questions that visitors had raised, without shortening them, people read more of them and also spent longer in front of the objects."
+        }
+      ]
+    },
+    "question": "How would the author of Text 2 probably answer the claim in Text 1 that \"every added line of text draws the eye from the object to the wall\"?",
+    "choices": [
+      {
+        "text": "By replying that labels can add to looking if they answer questions that visitors have raised",
+        "right": true
+      },
+      {
+        "text": "By replying that labels can add to looking if they point out details that are easy to miss",
+        "slip": "rw_not_stated",
+        "why": "It sounds likely, but the staff in Text 2 rewrote the labels around visitors' questions, and Text 2 never mentions details that people had missed."
+      },
+      {
+        "text": "By replying that labels can add to looking if they are cut to the facts that a visitor needs",
+        "slip": "rw_wrong_author",
+        "why": "Brief labels are what Text 1 asks for, while the labels in Text 2 worked better \"without shortening them.\""
+      },
+      {
+        "text": "By replying that labels can add to looking if they hang where the object stays in view",
+        "slip": "rw_not_stated",
+        "why": "Text 2 tells what the new labels were about and never says where they hung."
+      }
+    ],
+    "solution": [
+      "Text 1's claim is that more text means less looking.",
+      "Text 2 tells of labels that were rewritten but not shortened, and visitors both read more and spent longer with the objects.",
+      "Look for what was changed: the labels now answered questions that visitors had raised. That is the condition its author would name."
+    ],
+    "facts": [],
+    "review": {
+      "status": "waiting",
+      "v": 3,
+      "blind": [],
+      "facts": "invented; the passage makes no new claim about the real world",
+      "tone": "not read since the change",
+      "date": "2026-12-24",
+      "needs": [
+        "1 blind read of this version, by someone who has seen neither the key nor the reports",
+        "a choices-only reading of this version"
+      ]
+    }
+  },
+  {
+    "id": "rw-ctc-0002",
+    "v": 3,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.ctc",
+    "difficulty": 1,
+    "format": "mc",
+    "pool": "test",
+    "topic": "humanities",
+    "topicKey": "copying-drawings",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "pair",
+      "texts": [
+        {
+          "label": "Text 1",
+          "text": "Art teachers should not ask students to copy drawings by other artists. Copying teaches a student to look through someone else's eyes. Students who spend week after week this way end up drawing like the artists they copy."
+        },
+        {
+          "label": "Text 2",
+          "text": "In the drawing class that I have taught for six years, each student copies one drawing a week and chooses a new artist every time. By spring, no two students' own drawings look the same. One girl learned a way of shading from one artist and a way of drawing hands from another. What she makes with them now looks like nobody's work but hers."
+        }
+      ]
+    },
+    "question": "How would the author of Text 2 probably answer the claim in Text 1 that students who copy \"end up drawing like the artists they copy\"?",
+    "choices": [
+      {
+        "text": "By saying that students can copy and still draw in their own way if they learn from several artists",
+        "right": true
+      },
+      {
+        "text": "By saying that students can copy and still draw in their own way if they draw from life as well",
+        "slip": "rw_not_stated",
+        "why": "Drawing from life may help, but Text 2 only tells about copying and never says that the class draws anything else."
+      },
+      {
+        "text": "By saying that students can copy and still draw in their own way if they copy for only a few weeks",
+        "slip": "rw_opposite",
+        "why": "The students in Text 2 copy \"one drawing a week\" and are still doing it when spring comes."
+      },
+      {
+        "text": "By saying that students can copy and still draw in their own way if they let the teacher pick the artists",
+        "slip": "rw_opposite",
+        "why": "In Text 2 it is the student who \"chooses a new artist every time.\""
+      }
+    ],
+    "solution": [
+      "Text 1 says that students who copy an artist end up drawing like that artist.",
+      "In Text 2 each student chooses a new artist every week, and their own drawings all look different.",
+      "The girl shows how it works: shading from one artist, hands from another, and the result \"looks like nobody's work but hers.\""
+    ],
+    "facts": [],
+    "review": {
+      "status": "waiting",
+      "v": 3,
+      "blind": [],
+      "facts": "invented; the passage makes no new claim about the real world",
+      "tone": "not read since the change",
+      "date": "2026-12-24",
+      "needs": [
+        "1 blind read of this version, by someone who has seen neither the key nor the reports",
+        "a choices-only reading of this version"
+      ]
+    }
+  },
+  {
+    "id": "rw-ctc-0003",
+    "v": 2,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.ctc",
+    "difficulty": 1,
+    "format": "mc",
+    "pool": "test",
+    "topic": "science",
+    "topicKey": "unmowed-grass-strip",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "pair",
+      "texts": [
+        {
+          "label": "Text 1",
+          "text": "The town should go back to mowing the strip of grass along Mill Path every week. Since the mowing stopped, the grass has grown as high as a child's waist. Nobody walks in it or sits on it. Left like this, the strip is simply wasted."
+        },
+        {
+          "label": "Text 2",
+          "text": "Last summer our science class watched the tall grass beside Mill Path on ten afternoons. We counted nine kinds of butterflies there, along with grasshoppers, beetles, and the nest of a field mouse. On the lawn across the path, which is still mowed every week, we saw two kinds of butterflies and no nests."
+        }
+      ]
+    },
+    "question": "How would the author of Text 2 probably answer the claim in Text 1 that the strip \"is simply wasted\"?",
+    "choices": [
+      {
+        "text": "By pointing out that many small animals spend time in the tall grass",
+        "right": true
+      },
+      {
+        "text": "By pointing out that the roots of tall grass help to hold the soil in place",
+        "slip": "rw_not_stated",
+        "why": "This may be true of grass, but the class counted animals, and Text 2 says nothing about roots or soil."
+      },
+      {
+        "text": "By pointing out that children can play in tall grass as well as on a lawn",
+        "slip": "rw_not_stated",
+        "why": "Text 2 is about butterflies, insects, and a mouse's nest, and no children play in it."
+      },
+      {
+        "text": "By agreeing that the strip should be mowed, but less often than every week",
+        "slip": "rw_false_agreement",
+        "why": "Text 2 reports good things about the tall grass and never says that it should be mowed."
+      }
+    ],
+    "solution": [
+      "Text 1 looks at the strip and sees only waste, because no person walks or sits there.",
+      "Text 2 lists what the class found in it: butterflies, grasshoppers, beetles, and a mouse's nest.",
+      "So its author would answer that the strip is useful to animals."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 2,
+      "blind": [
+        {
+          "reader": "blind reader 4",
+          "answer": "By pointing out that many small animals spend time in the tall grass",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the words changed after the fact check were read by blind reader 4 only",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-ctc-0004",
+    "v": 3,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.ctc",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "test",
+    "topic": "history",
+    "topicKey": "letters-and-shop-book",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "pair",
+      "texts": [
+        {
+          "label": "Text 1",
+          "text": "For anyone who wants to know how people once lived, nothing equals a bundle of old letters. They were written in the middle of things, by people who did not know how matters would turn out. An account book gives us prices. Letters give us the whole life of a town."
+        },
+        {
+          "label": "Text 2",
+          "text": "Of the four hundred families in one mill town, eleven left letters, and most of the eleven owned land or a mill. The account book of the town's shop names nearly every family. It shows who bought lamp oil in winter and who did without, who paid in coins and who paid in eggs. The letters are livelier reading, but the people who worked at the looms hardly appear in them."
+        }
+      ]
+    },
+    "question": "How would the author of Text 2 probably answer the claim in Text 1 that letters \"give us the whole life of a town\"?",
+    "choices": [
+      {
+        "text": "By observing that letters can say little about a town's working families",
+        "right": true
+      },
+      {
+        "text": "By observing that letters can say little about a town's children",
+        "slip": "rw_not_stated",
+        "why": "Text 2 says who is missing from the letters, and it names \"the people who worked at the looms,\" not children."
+      },
+      {
+        "text": "By observing that letters can say little about what their writers wished to hide",
+        "slip": "rw_not_stated",
+        "why": "It is true that people leave things out of letters, but Text 2 is about who wrote them and never about secrets."
+      },
+      {
+        "text": "By observing that letters can say little about how matters turned out in the end",
+        "slip": "rw_wrong_author",
+        "why": "It is Text 1 that says that the writers did not know how things would turn out, and Text 2 never comes back to it."
+      }
+    ],
+    "solution": [
+      "Put your finger on the word that Text 2 would question: \"whole.\"",
+      "In its town, eleven of four hundred families left letters, and most of the eleven owned land or a mill.",
+      "Then look for who is missing: the people at the looms \"hardly appear in them.\" Those are the working families."
+    ],
+    "facts": [],
+    "review": {
+      "status": "waiting",
+      "v": 3,
+      "blind": [],
+      "facts": "invented; the passage makes no new claim about the real world",
+      "tone": "not read since the change",
+      "date": "2026-12-24",
+      "needs": [
+        "1 blind read of this version, by someone who has seen neither the key nor the reports",
+        "a choices-only reading of this version"
+      ]
+    }
+  },
+  {
+    "id": "rw-ctc-0005",
+    "v": 3,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.ctc",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "test",
+    "topic": "literature",
+    "topicKey": "translating-rhyme",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "pair",
+      "texts": [
+        {
+          "label": "Text 1",
+          "text": "Whoever translates a rhymed poem has to keep the rhyme. Rhyme is part of what the poem does to its reader. A version without it may be accurate in every line, but it is not a translation of the poem."
+        },
+        {
+          "label": "Text 2",
+          "text": "I once translated the same poem twice. My first version rhymed, but to find a rhyme for \"alone\" I had turned a kitchen chair into a throne, and a poem about a plain room had lost its point. My second version did not rhyme. Its short, heavy lines kept the slow beat of the original, and readers who knew the poem said that they could hear it again."
+        }
+      ]
+    },
+    "question": "How would the author of Text 2 probably answer the claim in Text 1 that a version without rhyme \"is not a translation of the poem\"?",
+    "choices": [
+      {
+        "text": "By replying that such a version can still be a translation if it keeps the beat of the poem's lines",
+        "right": true
+      },
+      {
+        "text": "By replying that such a version can still be a translation if it repeats other sounds inside its lines",
+        "slip": "rw_not_stated",
+        "why": "Text 2 praises \"short, heavy lines\" and a \"slow beat,\" and it never mentions sounds that come back inside a line."
+      },
+      {
+        "text": "By replying that such a version can still be a translation if it explains the lost rhymes in a note",
+        "slip": "rw_not_stated",
+        "why": "Text 2 mentions no note, and the readers who liked the second version already knew the poem."
+      },
+      {
+        "text": "By replying that such a version can still be a translation if it changes a few words to help the sound",
+        "slip": "rw_opposite",
+        "why": "A changed word is what spoiled the first version, where a chair became a throne and the poem \"had lost its point.\""
+      }
+    ],
+    "solution": [
+      "Text 1 says that without rhyme there is no real translation.",
+      "Text 2 tells of two versions: the rhymed one lost the poem's point, and the one without rhyme let readers \"hear it again.\"",
+      "Find what the second version kept: its lines \"kept the slow beat of the original.\" That is what its author would point to."
+    ],
+    "facts": [],
+    "review": {
+      "status": "waiting",
+      "v": 3,
+      "blind": [],
+      "facts": "invented; the passage makes no new claim about the real world",
+      "tone": "not read since the change",
+      "date": "2026-12-24",
+      "needs": [
+        "1 blind read of this version, by someone who has seen neither the key nor the reports",
+        "a choices-only reading of this version"
+      ]
+    }
+  },
+  {
+    "id": "rw-ctc-0006",
+    "v": 3,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.ctc",
+    "difficulty": 3,
+    "format": "mc",
+    "pool": "test",
+    "topic": "science",
+    "topicKey": "street-trees-cooling",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "pair",
+      "texts": [
+        {
+          "label": "Text 1",
+          "text": "Street trees are the simplest cure for a hot city. Their leaves block the sun, and the water that the leaves release cools the air as it evaporates. Once they are grown, trees will cool a street by the same amount in any summer, and they ask for little in return."
+        },
+        {
+          "label": "Text 2",
+          "text": "In a rainy summer, students found a street lined with trees to be four degrees cooler than a bare street nearby. The next year, after seven weeks without rain, the trees were still making a difference, though not half so great a one. Trees in dry soil hold on to their water. Their shade had stayed, and with it some of the coolness; what had gone was the share of the cooling that has to be paid for in rain."
+        }
+      ]
+    },
+    "question": "How would the author of Text 2 probably answer the claim in Text 1 that trees will cool a street \"by the same amount in any summer\"?",
+    "choices": [
+      {
+        "text": "By replying that trees cool a street less in a dry summer because their leaves then let out less water",
+        "right": true
+      },
+      {
+        "text": "By replying that trees cool a street less in a dry summer because their leaves then block less of the sun",
+        "slip": "rw_opposite",
+        "why": "The cooling did shrink, but Text 2 says that \"their shade had stayed\" and that what had gone was the part that needs rain."
+      },
+      {
+        "text": "By replying that trees cool a street less in a dry summer because water from their leaves then dries too fast",
+        "slip": "rw_not_stated",
+        "why": "Text 2 says nothing about fast drying, and in dry soil the trees \"hold on to their water,\" so less of it leaves them."
+      },
+      {
+        "text": "By replying that trees cool a street less in a dry summer because shade then does little against the heat",
+        "slip": "rw_opposite",
+        "why": "Text 2 says the reverse about the shade, which \"had stayed, and with it some of the coolness.\""
+      }
+    ],
+    "solution": [
+      "The claim is about the amount of cooling, not about whether trees cool a street at all.",
+      "Text 2 names two sources of coolness, shade and water, and tells what happened to each in the dry weeks.",
+      "The shade \"had stayed.\" The trees \"hold on to their water,\" so the share that is \"paid for in rain\" had gone.",
+      "So its author would answer that the trees cool less in a dry summer because they give off less water."
+    ],
+    "facts": [],
+    "review": {
+      "status": "waiting",
+      "v": 3,
+      "blind": [],
+      "facts": "invented; the passage makes no new claim about the real world",
+      "tone": "not read since the change",
+      "date": "2026-12-24",
+      "needs": [
+        "2 blind reads of this version, by someone who has seen neither the key nor the reports",
+        "a choices-only reading of this version"
+      ]
+    }
+  },
+  {
+    "id": "rw-ctc-0007",
+    "v": 4,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.ctc",
+    "difficulty": 3,
+    "format": "mc",
+    "pool": "test",
+    "topic": "humanities",
+    "topicKey": "period-instruments",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "pair",
+      "texts": [
+        {
+          "label": "Text 1",
+          "text": "To hear an old piece of music on the instruments of its own time is to hear it as its first audience did. The gut strings, the lighter bows, the smaller sound: once these are restored, nothing stands between us and that first evening."
+        },
+        {
+          "label": "Text 2",
+          "text": "The instruments can be rebuilt, and I am glad of it; a harpsichord makes sense of passages that a piano only blurs. Nor do I worry, as some do, about our ears: for an hour, a good listener can forget everything that she has heard before. It is the players who cannot. On the first evening of one suite that I love, they had been given their pages at noon and felt their way into each turn of it along with the audience. Ours have played it since they were students. They know what is coming, and however old the bow, one hears that they know."
+        }
+      ]
+    },
+    "question": "How would the author of Text 2 probably answer the claim in Text 1 that \"nothing stands between us and that first evening\"?",
+    "choices": [
+      {
+        "text": "By replying that the players of today are too familiar with the piece itself",
+        "right": true
+      },
+      {
+        "text": "By replying that the players of today are too used to modern instruments",
+        "slip": "rw_not_stated",
+        "why": "Text 2 never says what else the players play, and what gives them away is that they \"know what is coming\" in this suite."
+      },
+      {
+        "text": "By replying that the listeners of today are too familiar with the piece itself",
+        "slip": "rw_opposite",
+        "why": "The author says that a good listener \"can forget everything that she has heard before,\" and that it is the players who cannot."
+      },
+      {
+        "text": "By replying that the listeners of today are too used to modern music",
+        "slip": "rw_opposite",
+        "why": "Some people do worry \"about our ears,\" but this author does not, because a good listener can forget what she has heard before."
+      }
+    ],
+    "solution": [
+      "Follow what the author sets aside: the instruments can be rebuilt, and a good listener can forget what she has heard before.",
+      "Then comes \"It is the players who cannot.\" The first players had seen the pages only since noon, while ours have played the suite for years.",
+      "\"One hears that they know,\" so what stands between us and that evening is how well the players know the piece."
+    ],
+    "facts": [],
+    "review": {
+      "status": "waiting",
+      "v": 4,
+      "blind": [],
+      "facts": "invented; Text 2 was rewritten; nobody has checked yet that it teaches nothing false",
+      "tone": "not read since the change",
+      "date": "2026-12-24",
+      "needs": [
+        "2 blind reads of this version, by someone who has seen neither the key nor the reports",
+        "a choices-only reading of this version"
+      ]
+    }
+  },
+  {
+    "id": "rw-ctc-0008",
+    "v": 3,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.ctc",
+    "difficulty": 1,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "literature",
+    "topicKey": "rereading-mysteries",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "pair",
+      "texts": [
+        {
+          "label": "Text 1",
+          "text": "There is no reason to read a mystery story twice, however good it is. The pleasure of a mystery is in not knowing who did it. Once the last page has told you, the book has nothing left to give."
+        },
+        {
+          "label": "Text 2",
+          "text": "The second time I read my favorite mystery, I already knew that the gardener had hidden the key, so I watched him. There he was in the second chapter, wiping mud from his hands while everyone else looked at the window. The author had put the answer right in front of me. The first reading gave me a surprise. The second showed me how the surprise was made."
+        }
+      ]
+    },
+    "question": "How would the author of Text 2 probably answer the claim in Text 1 that a mystery \"has nothing left to give\" once you know the ending?",
+    "choices": [
+      {
+        "text": "By saying that a second reading can show how the author prepared the ending",
+        "right": true
+      },
+      {
+        "text": "By saying that a second reading can show why the guilty person did it",
+        "slip": "rw_not_stated",
+        "why": "The author of Text 2 watched what the gardener did and never says why he had hidden the key."
+      },
+      {
+        "text": "By saying that a second reading can show that someone else could have done it",
+        "slip": "rw_opposite",
+        "why": "On the second reading the author found one more sign of the gardener and no reason to suspect someone else."
+      },
+      {
+        "text": "By saying that a second reading can bring back the surprise of the first",
+        "slip": "rw_opposite",
+        "why": "Only the first reading \"gave me a surprise,\" and the second gave something else."
+      }
+    ],
+    "solution": [
+      "Text 1 says that the only pleasure is the surprise, so one reading is enough.",
+      "Text 2 describes a second pleasure: seeing the clue in the second chapter.",
+      "The last sentence names it: the second reading showed \"how the surprise was made,\" which is how the author prepared the ending."
+    ],
+    "facts": [],
+    "review": {
+      "status": "waiting",
+      "v": 3,
+      "blind": [],
+      "facts": "invented; the passage makes no new claim about the real world",
+      "tone": "not read since the change",
+      "date": "2026-12-24",
+      "needs": [
+        "1 blind read of this version, by someone who has seen neither the key nor the reports",
+        "a choices-only reading of this version"
+      ]
+    }
+  },
+  {
+    "id": "rw-ctc-0012",
+    "v": 1,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.ctc",
+    "difficulty": 1,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "history",
+    "topicKey": "kiln-road-stone",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "pair",
+      "texts": [
+        {
+          "label": "Text 1",
+          "text": "The stone beside Kiln Road has a 4 cut into it, and people like to call it a milestone. It cannot be one. A milestone tells travelers how many miles are left to the town, and the town is seven miles away. The stone must have marked the edge of somebody's field."
+        },
+        {
+          "label": "Text 2",
+          "text": "The town library has a map that is almost two hundred years old. The stone is on it, in the same spot as today, and so is the town. Kiln Road is not. In those days, the road to town went straight over Cold Hill, where there is only a footpath now. I measured it on the map. From the stone to the town, it is four miles."
+        }
+      ]
+    },
+    "question": "How would the author of Text 2 probably answer the claim in Text 1 that the stone \"cannot be\" a milestone?",
+    "choices": [
+      {
+        "text": "By saying that the road to the town used to be shorter",
+        "right": true
+      },
+      {
+        "text": "By saying that the stone used to stand closer to the town",
+        "slip": "rw_opposite",
+        "why": "The old map shows both the stone and the town \"in the same spot as today.\""
+      },
+      {
+        "text": "By saying that the stone gave the distance to another town",
+        "slip": "rw_not_stated",
+        "why": "Text 2 speaks of only one town, and by the old road the stone was four miles from it."
+      },
+      {
+        "text": "By saying that a mile used to be longer than it is now",
+        "slip": "rw_not_stated",
+        "why": "Text 2 gives the length of the old road in miles and never says that a mile has changed."
+      }
+    ],
+    "solution": [
+      "Text 1 has one reason: the stone says 4, but the town is seven miles away.",
+      "Text 2 checks an old map. The stone and the town have not moved, but the road was a different one.",
+      "Over the hill it was four miles, so the 4 fits. Its author would point to the shorter road."
+    ],
+    "facts": [],
+    "review": {
+      "status": "waiting",
+      "v": 1,
+      "blind": [],
+      "facts": "invented; nobody has checked yet that it teaches nothing false",
+      "tone": "not read since the change",
+      "date": "2026-12-24",
+      "needs": [
+        "1 blind read of this version, by someone who has seen neither the key nor the reports",
+        "a choices-only reading of this version"
+      ]
+    }
+  },
+  {
+    "id": "rw-ctc-0010",
+    "v": 2,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.ctc",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "science",
+    "topicKey": "two-valleys-rain",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "pair",
+      "texts": [
+        {
+          "label": "Text 1",
+          "text": "A farmer who is choosing what to plant needs one number above all: how much rain falls in a year. Soil can be improved, and seeds can be bought. If two valleys get the same amount of rain, the same crop will do well in both."
+        },
+        {
+          "label": "Text 2",
+          "text": "Two valleys each get about twenty inches of rain a year. In one, it comes in light showers from spring to fall. In the other, most of it falls in a few winter storms and runs off the hard ground before anything has been planted. Beans do well in the first valley. In the second, a farmer who wants beans has to water them from a well."
+        }
+      ]
+    },
+    "question": "How would the author of Text 2 probably answer the claim in Text 1 that with the same amount of rain \"the same crop will do well in both\" valleys?",
+    "choices": [
+      {
+        "text": "By pointing out that it also matters in what season most of the rain falls",
+        "right": true
+      },
+      {
+        "text": "By pointing out that it also matters how rich the soil in each valley is",
+        "slip": "rw_not_stated",
+        "why": "Text 2 mentions hard ground in one valley but never says how rich the soil is in either."
+      },
+      {
+        "text": "By pointing out that winter storms do a crop more good than light showers",
+        "slip": "rw_opposite",
+        "why": "Beans do well in the valley with the light showers, while the storms run off before anything has been planted."
+      },
+      {
+        "text": "By agreeing, since beans can be grown in both of the valleys that the text describes",
+        "slip": "rw_false_agreement",
+        "why": "In the second valley beans have to be watered from a well, so the rain there does not do the job."
+      }
+    ],
+    "solution": [
+      "Text 1 says that an equal amount of rain means equal success.",
+      "Text 2 describes two valleys with the same amount, and beans do well with rain alone in only one of them.",
+      "What differs is when the rain comes, \"from spring to fall\" or \"in a few winter storms,\" so its author would add the season to the amount."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 2,
+      "blind": [
+        {
+          "reader": "blind reader 4",
+          "answer": "By pointing out that it also matters in what season most of the rain falls",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-ctc-0011",
+    "v": 4,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.ctc",
+    "difficulty": 3,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "literature",
+    "topicKey": "novelists-explanations",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "pair",
+      "texts": [
+        {
+          "label": "Text 1",
+          "text": "When a novelist tells us, years afterward, what a book means, the question is closed. No one else was in the room when the sentences were chosen. A reader who finds something different there has brought it along."
+        },
+        {
+          "label": "Text 2",
+          "text": "Asked in the same words at forty and again at seventy what her novel was about, one writer gave two answers that could not both be right, although at seventy she could still recite whole chapters. The book will bear out either one if we are patient with it. At forty, with a sick mother upstairs, she had said that it was about duty; at seventy, alone beside the sea, she said that it was about getting away. I would not part with either answer. But I keep them with her letters, and not beside the novel."
+        }
+      ]
+    },
+    "question": "How would the author of Text 2 probably answer the claim in Text 1 that a novelist's explanation means that \"the question is closed\"?",
+    "choices": [
+      {
+        "text": "By replying that the explanation may depend on how the writer is living when she gives it",
+        "right": true
+      },
+      {
+        "text": "By replying that the explanation may depend on how the question is put to the writer",
+        "slip": "rw_opposite",
+        "why": "The writer was asked \"in the same words\" both times and still gave two different answers."
+      },
+      {
+        "text": "By replying that the explanation may depend on how much of the book the writer remembers",
+        "slip": "rw_opposite",
+        "why": "At seventy the writer \"could still recite whole chapters,\" so forgetting is not what changed her answer."
+      },
+      {
+        "text": "By replying that the explanation may depend on how readers have received the book",
+        "slip": "rw_not_stated",
+        "why": "Text 2 tells what was going on around the writer each time, but it never says what readers thought of the novel."
+      }
+    ],
+    "solution": [
+      "The two answers differ, so look for what else had changed: not the wording of the question, and not how well she knew the book.",
+      "Her life had changed: caring for her mother she spoke of duty, and alone beside the sea she spoke of getting away.",
+      "The author keeps the answers \"with her letters, and not beside the novel,\" as something that tells about the writer at the time."
+    ],
+    "facts": [],
+    "review": {
+      "status": "waiting",
+      "v": 4,
+      "blind": [],
+      "facts": "invented; Text 2 was rewritten; nobody has checked yet that it teaches nothing false",
+      "tone": "not read since the change",
+      "date": "2026-12-24",
+      "needs": [
+        "2 blind reads of this version, by someone who has seen neither the key nor the reports",
+        "a choices-only reading of this version"
+      ]
+    }
+  }
+]

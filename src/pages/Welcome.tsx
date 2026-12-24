@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { COURSES, unitsWithModules, type CourseDef } from '@/content'
+import { satOpen } from '@/content/sat/gate'
 import { classTypes } from '@/session/buildSet'
 import { useStore } from '@/store'
 
 /** The classes with problems, in Home's order. */
 function readyCourses(): CourseDef[] {
-  return COURSES.filter((course) => classTypes(course).length > 0)
+  // One SAT class has both sections (pages/Home.tsx).
+  return COURSES.filter((course) => classTypes(course).length > 0 && !(course.id === 'satrw' && satOpen()))
 }
 
 /** "Functions and their graphs, polynomial and rational functions, ...": what a class covers, from its units. */

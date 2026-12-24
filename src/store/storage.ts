@@ -15,6 +15,7 @@ export const STORAGE_KEYS: Record<PersistedSlice, string> = {
   streak: 'pct.streak',
   rewards: 'pct.rewards',
   studySets: 'pct.studySets',
+  satResults: 'pct.satResults',
 }
 
 export const SLICES = Object.keys(STORAGE_KEYS) as PersistedSlice[]

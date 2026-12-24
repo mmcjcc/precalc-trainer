@@ -38,6 +38,9 @@ const DashPage = lazy(() => import('./pages/Dash'))
 const GrapherPage = lazy(() => import('./pages/Grapher'))
 const OwnBuilderPage = lazy(() => import('./pages/OwnBuilder'))
 const OwnProblemPage = lazy(() => import('./pages/OwnProblem'))
+const SatRunPage = lazy(() => import('./pages/sat/SatRun'))
+const SatSkillPage = lazy(() => import('./pages/sat/SatSkill'))
+const SatResultPage = lazy(() => import('./pages/sat/SatResult'))
 const SandboxPage = lazy(() => import('./pages/Sandbox'))
 const AskPage = lazy(() => import('./pages/AskAnything'))
 
@@ -134,6 +137,10 @@ function UnlockedShell() {
             <Route path="/own/:moduleId/:templateId/:statement" element={<OwnProblemPage />} />
             <Route path="/review/:reviewId" element={<ReviewPage />} />
             <Route path="/set" element={<SetPage />} />
+            <Route path="/sat" element={<Navigate to="/c/sat" replace />} />
+            <Route path="/sat/run" element={<SatRunPage />} />
+            <Route path="/sat/skill/:skillId" element={<SatSkillPage />} />
+            <Route path="/sat/result/:id" element={<SatResultPage />} />
             <Route path="/study" element={<StudyPage />} />
             <Route path="/study/import" element={<StudyImportPage />} />
             <Route path="/study/:setId" element={<StudySetPage />} />

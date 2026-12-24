@@ -1,0 +1,235 @@
+{
+  "footbridge-count": {
+    "status": "passed",
+    "v": 2,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 4",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "library-map-exhibit": {
+    "status": "passed",
+    "v": 2,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 4",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "two-market-days": {
+    "status": "passed",
+    "v": 2,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 4",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "poem-from-memory": {
+    "status": "waiting",
+    "v": 3,
+    "topic": "literature",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [],
+    "factCheck": "nothing to look up: invented; whether the new result teaches something false has not been checked by someone else",
+    "tone": "not read again since version 2",
+    "date": "2026-12-24",
+    "needs": [
+      "2 blind reads by people who have seen neither the key nor the reports",
+      "1 reading of the choices alone"
+    ]
+  },
+  "bird-feeder-seeds": {
+    "status": "passed",
+    "v": 2,
+    "topic": "science",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 4",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "library-audiobook-loans": {
+    "status": "passed",
+    "v": 2,
+    "topic": "humanities",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 4",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "reading-club-votes": {
+    "status": "passed",
+    "v": 2,
+    "topic": "literature",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 4",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bus-timetable-districts": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "soaking-dried-beans": {
+    "status": "passed",
+    "v": 2,
+    "topic": "science",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 4",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "river-town-directories": {
+    "status": "waiting",
+    "v": 4,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [],
+    "factCheck": "nothing to look up: invented; whether the new rows (shoemakers fewer, store clerks more, 1880 to 1920) teach something false has not been checked by someone else",
+    "tone": "not read again since version 3",
+    "date": "2026-12-24",
+    "needs": [
+      "1 blind read by someone who has seen neither the key nor the reports",
+      "1 reading of the choices alone"
+    ]
+  },
+  "radio-talk-reading": {
+    "status": "waiting",
+    "v": 3,
+    "topic": "humanities",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [],
+    "factCheck": "nothing to look up: invented; whether the new result teaches something false has not been checked by someone else",
+    "tone": "not read again since version 2",
+    "date": "2026-12-24",
+    "needs": [
+      "2 blind reads by people who have seen neither the key nor the reports",
+      "1 reading of the choices alone"
+    ]
+  },
+  "evening-craft-courses": {
+    "status": "waiting",
+    "v": 2,
+    "topic": "humanities",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 4",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "settler",
+        "answer": "as the key",
+        "alsoDefensible": [],
+        "note": "not blind: the key, or a remark about the choices, had been seen in the reports"
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24",
+    "needs": [
+      "1 more blind read by someone who has seen neither the key nor the reports"
+    ]
+  },
+  "swift-nest-boxes": {
+    "status": "waiting",
+    "v": 2,
+    "topic": "science",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 4",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "settler",
+        "answer": "as the key",
+        "alsoDefensible": [],
+        "note": "not blind: the key, or a remark about the choices, had been seen in the reports"
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24",
+    "needs": [
+      "1 more blind read by someone who has seen neither the key nor the reports"
+    ]
+  }
+}

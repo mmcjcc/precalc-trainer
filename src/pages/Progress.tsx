@@ -176,7 +176,8 @@ function SkillTables() {
       mod.rows.push(rowFor(template.id, template.title))
     }
     for (const skill of knownSkills(events, weekly)) {
-      if (templateIds.has(skill)) continue
+      // SAT questions are not problem types: their numbers are in the SAT class.
+      if (templateIds.has(skill) || skill.startsWith('sat:')) continue
       ensure('other', 'Other').extra.push(rowFor(skill, skill))
     }
     const ordered: ClassSkillGroup[] = []

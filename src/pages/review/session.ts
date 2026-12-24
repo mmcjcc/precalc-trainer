@@ -74,7 +74,7 @@ function isObj(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v)
 }
 
-function isSession(v: unknown): v is ReviewSession {
+export function isSession(v: unknown): v is ReviewSession {
   if (!isObj(v)) return false
   if (v.version !== 1 || typeof v.reviewId !== 'string' || typeof v.timed !== 'boolean') return false
   if (typeof v.seed !== 'number' || typeof v.count !== 'number' || typeof v.index !== 'number') return false

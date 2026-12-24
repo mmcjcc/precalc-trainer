@@ -1,0 +1,1601 @@
+{
+  "trn-dry-plateau": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-beech-leaves": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Young beech trees often keep their dry leaves until spring growth begins.",
+        "source": "extension.psu.edu; hgic.clemson.edu",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-wooden-ceiling": {
+    "status": "passed",
+    "v": 1,
+    "topic": "humanities",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-fresco-tempera": {
+    "status": "passed",
+    "v": 1,
+    "topic": "humanities",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Fresco color becomes part of the drying plaster; tempera binds its color with egg yolk on a dry surface.",
+        "source": "en.wikipedia.org/wiki/Fresco; digi.ub.uni-heidelberg.de, tempera",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-decorator-crabs": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Decorator crabs fasten sponge and seaweed to hooked hairs on their shells and hide.",
+        "source": "oceana.org; utmsi.utexas.edu; nationalgeographic.com",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-curved-wingtip": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-glass-recipes": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Antonio Neri, a priest, published a book on glassmaking in Florence in 1612, while Murano guarded its secrets.",
+        "source": "digital.sciencehistory.org/works/hq37vp32z; en.wikipedia.org/wiki/Antonio_Neri",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      },
+      {
+        "claim": "An English translation of Neri's book came out in 1662.",
+        "source": "catalog.folger.edu/record/155443; en.wikipedia.org/wiki/Antonio_Neri_(chemist)",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-ocean-gyres": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "The centers of the ocean gyres are poor in nutrients, and upwelling along coasts brings nutrients up.",
+        "source": "eos.org; Wikipedia, Oceanic deserts; vos.noaa.gov/MWL/apr_08",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-bridge-piers": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-copper-bronze": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Copper conducts well and is soft; bronze, copper with some tin, is harder.",
+        "source": "en.wikipedia.org/wiki/Bronze",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-night-flight": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Most songbirds migrate at night in cool, calm air; broad-winged hawks glide on warm rising air by day.",
+        "source": "audubon.org; allaboutbirds.org",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-iron-tower": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "French artists published a protest against the Eiffel Tower in February 1887 and called it useless.",
+        "source": "toureiffel.paris; historytoday.com; history.com",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      },
+      {
+        "claim": "The tower drew large crowds from its opening in 1889.",
+        "source": "toureiffel.paris press kit; en.wikipedia.org/wiki/Eiffel_Tower",
+        "status": "web search 2026-12-24: present visitor numbers read; the crowds of 1889 still have to be confirmed"
+      },
+      {
+        "claim": "Nearly two million people climbed the tower during the exposition of 1889.",
+        "source": "toureiffel.paris, universal exhibition; paris19.sitehost.iu.edu",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-tambora": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "The 1815 eruption of Tambora put sulfur high into the air, and 1816 was unusually cold in New England and western Europe.",
+        "source": "ncbi.nlm.nih.gov/pmc/articles/PMC6686350; nationalgeographic.com 2016/04",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-late-fees": {
+    "status": "waiting",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": [],
+        "note": "printed with its answer in sat-rw.md 3.2 to 3.6; the reader did not say whether that had been read"
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24",
+    "needs": [
+      "1 more blind read by someone who has seen neither the key nor the reports"
+    ]
+  },
+  "trn-cordgrass": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Cordgrass pushes salt out through glands in its leaves and grows in tidal marshes.",
+        "source": "efg.cs.umb.edu/sailors/stop20.html; knowitall.org",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-yellow-newspapers": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Wood-pulp paper of the later 1800s turns acid, yellow and brittle.",
+        "source": "loc.gov/preservation/care/deterioratebrochure.html; sciencenews.org",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      },
+      {
+        "claim": "Rag paper from before 1800 has mostly lasted better than later wood-pulp paper.",
+        "source": "loc.gov/preservation; nps.gov, Conserve O Gram 19/14",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-leaking-pipes": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-dry-mountains": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Water vapor absorbs infrared light, so infrared telescopes stand on high, dry mountains.",
+        "source": "ipac.caltech.edu/Outreach/Edu/ground.html; en.wikipedia.org/wiki/Infrared_astronomy",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-beaver-streams": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Water stored by beaver dams keeps streams flowing later in summer.",
+        "source": "usgs.gov (relocated beaver); nwf.org 2020; today.uconn.edu 2025/10",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-iron-ink": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Iron-gall ink is acid and can eat into paper, with cracks and losses along the writing.",
+        "source": "loc.gov/preservation/scientists/projects/iron_gall_ink.html; msa.maryland.gov",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-cool-lamps": {
+    "status": "passed",
+    "v": 1,
+    "topic": "humanities",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-sea-otters": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Sea otters eat the urchins that graze kelp, which helps kelp to last.",
+        "source": "news.ucsc.edu 2021/03; nsf.gov",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-hillside-kiln": {
+    "status": "passed",
+    "v": 1,
+    "topic": "humanities",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "A long kiln on a slope draws air like a chimney and reaches stoneware heat. These potters are invented.",
+        "source": "mlit.go.jp/tagengo-db R3-00633; en.wikipedia.org/wiki/Anagama_kiln",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-cork-walls": {
+    "status": "passed",
+    "v": 2,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Cork has closed, air-filled cells and is used against heat loss and noise.",
+        "source": "arboretum.harvard.edu; amorim.com",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 4",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-moss-campion": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Moss campion grows in cushions that can be about 12 degrees C warmer than the air.",
+        "source": "natuurtijdschriften.nl 539740; phys.org 2023-05",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-holbein": {
+    "status": "passed",
+    "v": 1,
+    "topic": "humanities",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Holbein's The Ambassadors (1533) shows two men beside shelves with globes, sundials and other instruments.",
+        "source": "nationalgallery.org.uk NG1314",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-oyster": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "An adult oyster can filter up to 50 gallons of water a day.",
+        "source": "coastalscience.noaa.gov; fisheries.noaa.gov",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-rail-trail": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-fog-beetle": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "A Namib Desert beetle stands head down in the fog, and water runs down its back to its mouth.",
+        "source": "Frontiers in Zoology 1742-9994-7-23; ncbi.nlm.nih.gov/pmc/articles/PMC2918599",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-machine-music": {
+    "status": "passed",
+    "v": 1,
+    "topic": "humanities",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Antheil's Ballet mecanique calls for player pianos, airplane propellers and electric bells.",
+        "source": "en.wikipedia.org/wiki/Ballet_M%C3%A9canique; soundonsound.com",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-root-partners": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Fungi on the roots of the Douglas fir bring water and minerals and receive sugar.",
+        "source": "nps.gov/parkhistory, Mount Rainier Nature Notes; fs.usda.gov/pnw/sciencef/scifi161.pdf",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-wind-towers": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Old houses in Yazd have wind towers that lead air down into the rooms.",
+        "source": "al-monitor.com 2023/07; theworld.org 2022/09; UNESCO 2017",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-ant-seeds": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Bloodroot seeds carry a fatty part that ants eat, and the ants take the seeds home.",
+        "source": "mass.gov/news/ants-and-spring-wildflowers; mdc.mo.gov",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-street-names": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "The Shambles in York is named after the shelves on which butchers laid out meat.",
+        "source": "yorkcivictrust.co.uk; en.wikipedia.org/wiki/The_Shambles",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-shale-slate": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Shale becomes slate under heat and pressure, and slate is used for roofs.",
+        "source": "geology.com/rocks/slate.shtml",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-hornet-moth": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "The hornet moth is harmless and looks like a hornet.",
+        "source": "en.wikipedia.org/wiki/Hornet_moth",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-willow-bank": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Willow stakes root in stream banks, hold the soil and shade the water.",
+        "source": "hgic.clemson.edu; aces.edu; utk.edu SP781-B",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-glass-negatives": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-seagrass": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Seagrass slows water, settles mud and stores carbon in the seabed.",
+        "source": "whoi.edu, seagrass meadows; wri.org",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-quiet-ferries": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Electric ferries give off no exhaust and are quiet. The city is invented.",
+        "source": "electrek.co 2018/02/03; maritime-executive.com",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-beans-corn": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Beans climb corn and add nitrogen to the soil, mostly for later crops.",
+        "source": "nal.usda.gov, three sisters; warren.cce.cornell.edu",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-lime-mortar": {
+    "status": "passed",
+    "v": 1,
+    "topic": "humanities",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Lime mortar is softer than old brick and lets damp through.",
+        "source": "nps.gov, Preservation Brief 2",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-pale-blocks": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Permeable paving lets rain into the ground.",
+        "source": "epa.gov, permeable pavement",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      },
+      {
+        "claim": "Pale paving throws back more sunlight and stays cooler than asphalt.",
+        "source": "epa.gov, cool pavements; heatisland.lbl.gov",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-sketchbooks": {
+    "status": "passed",
+    "v": 1,
+    "topic": "humanities",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Watermarks and staff rulings help to date composers' sketch pages.",
+        "source": "beethoven.de, Watermarks",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-hedgerows": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Hedgerows shelter insects that eat pests and work as windbreaks against erosion.",
+        "source": "nature.scot; extension.oregonstate.edu EM 8721",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-timber-panels": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Cross-laminated panels are cut to size in a factory, and their surface chars and slows a fire.",
+        "source": "en.wikipedia.org/wiki/Cross-laminated_timber; research.fs.usda.gov 45500",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-shaded-lamps": {
+    "status": "passed",
+    "v": 2,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Lights at night draw migrating birds off course; shielded lights use less energy.",
+        "source": "fws.gov, nighttime lighting; audubon.org/rockies",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 4",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-mustard-field": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Mustard cover crops add plant matter and can hold down some nematodes in potato fields (results are mixed).",
+        "source": "wpcdn.web.wsu.edu PNW693; extension.oregonstate.edu EM 9530",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-etching": {
+    "status": "passed",
+    "v": 1,
+    "topic": "humanities",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "In etching, acid bites the metal where a needle has drawn through the wax ground.",
+        "source": "metmuseum.org, etching; tate.org.uk",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-paper-screen": {
+    "status": "passed",
+    "v": 1,
+    "topic": "humanities",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Paper is made by hand by beating soaked fibers and lifting a sheet on a screen.",
+        "source": "paper.gatech.edu; en.wikipedia.org/wiki/Papermaking",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-lighthouse-move": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-tree-core": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "A tree core is taken with a hollow borer, mounted on wood and sanded to show the rings.",
+        "source": "pubs.usgs.gov/wri/1985/4148/report.pdf",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-lost-wax": {
+    "status": "passed",
+    "v": 1,
+    "topic": "humanities",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "In lost-wax casting, the wax is melted out and bronze is poured into the space.",
+        "source": "nga.gov, lost-wax casting; getty.edu",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-parchment": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Parchment skins were soaked in lime, scraped, stretched on a frame and dried.",
+        "source": "blogs.cornell.edu/culconservation/2015/04/03",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-seafloor-recorder": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Ocean-bottom seismometers are lowered from ships and record on the seafloor; the clock is set before.",
+        "source": "usgs.gov, seismometers; lamont.columbia.edu, Dropping Instruments Into the Abyss; woodshole.er.usgs.gov",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-sourdough": {
+    "status": "passed",
+    "v": 1,
+    "topic": "humanities",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-burned-seeds": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "In flotation, charred seeds rise in a tank of water and are skimmed off and dried.",
+        "source": "uwlax.edu, MVAC flotation; sciencefriday.com",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-linen-canvas": {
+    "status": "passed",
+    "v": 1,
+    "topic": "humanities",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-pollen-slides": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Chemicals dissolve most of a mud sample, and the pollen left is counted on a slide.",
+        "source": "cse.umn.edu, pollen preparation procedure",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-indigo-vat": {
+    "status": "passed",
+    "v": 2,
+    "topic": "humanities",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Yarn leaves an indigo vat yellow-green and turns blue in the air.",
+        "source": "extension.usu.edu, Japanese indigo; en.wikipedia.org/wiki/Indigo_dye",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 4",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker; the open or changed points by the settler in search summaries",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-venus-day": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Venus turns once in about 243 Earth days and circles the Sun in about 225.",
+        "source": "science.nasa.gov/venus/venus-facts; timeanddate.com/astronomy/planets/venus",
+        "status": "web search 2026-12-23 (from the sample item of sat-rw.md)"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "settler",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-four-hundred-letters": {
+    "status": "passed",
+    "v": 1,
+    "topic": "literature",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "settler",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-melon-grower": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-who-knows-what": {
+    "status": "passed",
+    "v": 1,
+    "topic": "literature",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "settler",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-old-dam": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "settler",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-clerks-diary": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "settler",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-barn-crews": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-ferryman": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "settler",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-tuatara": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "The tuatara of New Zealand is not a lizard but the only living rhynchocephalian, a group that was once widespread.",
+        "source": "theconversation.com, article 75921; sciencelearn.org.nz/resources/1382-tuatara",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "settler",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-second-signature": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "settler",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-felt-hat": {
+    "status": "passed",
+    "v": 1,
+    "topic": "humanities",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "A felt hat is steamed, shaped on a block and trimmed at the brim, and the ribbon comes last.",
+        "source": "gutenberg.org/ebooks/47090; makersrow.com",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-ballad-editors": {
+    "status": "passed",
+    "v": 1,
+    "topic": "literature",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  }
+}

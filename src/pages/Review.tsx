@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import {
   DEFAULT_REVIEW_COUNT,
   getReview,
@@ -9,6 +9,7 @@ import {
   type ReviewDef,
 } from '@/content'
 import { seedToBase36 } from '@/content/rng'
+import { satOpen } from '@/content/sat/gate'
 import { useFullScreenPage } from '@/components/appChrome'
 import { SatNotice } from '@/components/sat/SatNotice'
 import { useAttempt, useEvents, useSettings, useStore, type Attempt } from '@/store'
@@ -48,7 +49,13 @@ function sameProblem(attempt: Attempt, problem: ReviewProblem): boolean {
   )
 }
 
+/** The old SAT sets are SAT practice now: their links and bookmarks lead there. */
 export function ReviewPage() {
+  const { reviewId = '' } = useParams()
+  return /^sat(-|$)/.test(reviewId) && satOpen() ? <Navigate to="/sat" replace /> : <ReviewScreen />
+}
+
+function ReviewScreen() {
   const { reviewId = '' } = useParams()
   const review = getReview(reviewId)
   const [session, setSession] = useState<ReviewSession | null>(() => (review ? loadReview(review.id) : null))

@@ -3,6 +3,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { getCourse, modulesInUnit } from '@/content'
+import { setSatGateForTests } from '@/content/sat/gate'
 import { resetStoreForTests, STORAGE_KEYS, useStore, type Ev } from '@/store'
 import { Home } from './Home'
 
@@ -91,6 +92,8 @@ function done(at: number, moduleId: string, skill: string): Ev {
 }
 
 beforeEach(() => {
+  // The old SAT sets, as they are until the new practice is live (pages/sat/Sat.test.tsx has what comes after).
+  setSatGateForTests(false)
   resetStoreForTests()
   localStorage.removeItem('pct.review.unit1')
   localStorage.removeItem('pct.review.sat')

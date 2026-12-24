@@ -8,6 +8,7 @@ import { CardColumns } from '@/components/CardColumns'
 import { isIosSafari, isStandalone, useLayout } from '@/components/useBreakpoint'
 import { useCoarsePointer } from '@/components/useMathKeypad'
 import { clearActiveSet } from '@/session/activeSet'
+import { clearRun } from '@/session/sat/run'
 import { CALC_LABEL, type CalcId } from '@/shared/types'
 import {
   DAILY_GOALS,
@@ -161,6 +162,7 @@ export function SettingsPage() {
     resetProgress()
     // A set in progress names attempts that are gone now: a fresh start has no set to resume.
     clearActiveSet()
+    clearRun()
     setConfirmOpen(false)
     toast('Progress reset.', { tone: 'info', detail: 'Fresh start — every mastery bar is back to “not started”.' })
   }

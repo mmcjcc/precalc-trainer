@@ -24,15 +24,28 @@ export function shipBank(rows: unknown): Row[] {
   })
 }
 
-/** Vite plugin for the build: every bank file goes through shipBank before it becomes a chunk. */
+/** How many questions of a bank file practice can draw. */
+export function passedForPractice(rows: unknown): number {
+  return shipBank(rows).filter((row) => row.pool === 'practice').length
+}
+
+/**
+ * Vite plugin. In the build every bank file goes through shipBank before it becomes a chunk. Everywhere, `<file>.json?passed`
+ * is only the number of questions practice can draw from it: gate.ts asks that at the start, without the questions.
+ */
 export function satBankPlugin() {
+  let build = false
   return {
     name: 'sat-bank',
-    apply: 'build' as const,
     enforce: 'pre' as const,
+    configResolved(config: { command: string }) {
+      build = config.command === 'build'
+    },
     transform(code: string, id: string) {
-      if (!/\/sat\/items\/rw\/bank\/[^/]+\.json(?:\?.*)?$/.test(id.replace(/\\/g, '/'))) return null
-      return { code: JSON.stringify(shipBank(JSON.parse(code))), map: null }
+      const file = /\/sat\/items\/rw\/bank\/[^/]+\.json(\?.*)?$/.exec(id.replace(/\\/g, '/'))
+      if (!file) return null
+      if (/[?&]passed\b/.test(file[1] ?? '')) return { code: String(passedForPractice(JSON.parse(code))), map: null }
+      return build ? { code: JSON.stringify(shipBank(JSON.parse(code))), map: null } : null
     },
   }
 }

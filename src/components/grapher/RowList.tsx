@@ -4,7 +4,7 @@ import { Katex } from '@/components/Katex'
 import { KEYPAD_SETS } from '@/components/keypadKeys'
 import { MathTextInput } from '@/components/MathTextInput'
 import { COLOR_ORDER, GRAPH_COLORS, type GraphColor } from '@/grapher/colors'
-import { plainNumber } from '@/grapher/format'
+import { plainNumber, speakable, valueText } from '@/grapher/format'
 import type { GraphModel, ModelRow } from '@/grapher/model'
 import { planTex } from '@/grapher/preview'
 import type { GraphRowState, SliderState } from '@/grapher/state'
@@ -46,9 +46,11 @@ interface RowProps {
   arrived: boolean
   onOptions: () => void
   slider: SliderState | undefined
+  /** What a row of plain numbers comes to; null for any other row. */
+  value: number | null
 }
 
-function GraphRow({ row, n, total, modelRow, current, names, arrived, onOptions, slider }: RowProps) {
+function GraphRow({ row, n, total, modelRow, current, names, arrived, onOptions, slider, value }: RowProps) {
   const inputId = useId()
   const errorId = `${inputId}-error`
   const inputRef = useRef<HTMLInputElement | null>(null)
@@ -151,6 +153,14 @@ function GraphRow({ row, n, total, modelRow, current, names, arrived, onOptions,
             </span>
             {error.position !== undefined ? `Check character ${Math.min(error.position, row.text.length - 1) + 1}: ` : ''}
             {error.message}
+          </p>
+        )}
+        {value !== null && current && (
+          <p role="status" className="mt-1 break-all font-mono text-lg font-semibold text-navy" data-row-value="">
+            <span aria-hidden>{valueText(value)}</span>
+            <span className="sr-only">
+              Row {n} {speakable(valueText(value).replace('=', 'equals').replace('≈', 'is about'))}
+            </span>
           </p>
         )}
         {constantSlider && constant && (
@@ -273,6 +283,7 @@ export function RowList({ model, current, names }: { model: GraphModel; current:
               arrived={arrived.includes(row.id)}
               onOptions={() => setOptions(row.id)}
               slider={letter ? sliders[letter] : undefined}
+              value={modelRow ? model.value(modelRow.index) : null}
             />
           )
         })}

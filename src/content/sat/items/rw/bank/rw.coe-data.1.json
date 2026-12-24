@@ -1,7 +1,7 @@
 [
   {
     "id": "rw-coeq-0001",
-    "v": 1,
+    "v": 2,
     "section": "rw",
     "domain": "info",
     "skill": "rw.coe-data",
@@ -16,62 +16,74 @@
       "table": {
         "title": "Tomato Seedlings Alive After Six Weeks (out of 40)",
         "columns": [
-          "Soil",
+          "Soil from",
           "Watered every day",
           "Watered every third day"
         ],
         "rows": [
           [
-            "Sand",
-            12,
-            9
-          ],
-          [
-            "Clay",
+            "North garden",
             28,
             15
           ],
           [
-            "Compost",
+            "South garden",
+            19,
+            17
+          ],
+          [
+            "East garden",
             31,
             30
           ]
         ]
       },
-      "text": "A horticulture class planted forty tomato seedlings in each combination of soil and watering schedule and counted the survivors after six weeks. The class concluded that the effect of watering less often depended on the soil. For example, ______"
+      "text": "A horticulture class took soil from three gardens near its school. It planted forty tomato seedlings in each combination of soil and watering schedule and counted the survivors after six weeks. The class concluded that the effect of watering less often depended on the soil. For example, ______"
     },
     "question": "Which choice finishes the example with numbers from the table that back up the conclusion?",
     "choices": [
       {
-        "text": "watering less often barely changed survival in compost (31 to 30) but cut it nearly in half in clay (28 to 15).",
+        "text": "with less frequent watering, the survivors went from 28 to 15 in soil from the north garden but from 31 to 30 in soil from the east garden.",
         "right": true
       },
       {
-        "text": "more seedlings survived in compost than in sand, whether they were watered every day or every third day.",
-        "slip": "rw_true_not_relevant",
-        "why": "The table does show this, but it compares the soils with each other and does not show that the effect of watering changes from one to another."
-      },
-      {
-        "text": "in all three soils, fewer seedlings survived with water every third day than with water every day.",
-        "slip": "rw_true_not_relevant",
-        "why": "This is true, but it shows what the soils have in common, and the conclusion is about how they differ."
-      },
-      {
-        "text": "watering less often barely changed survival in clay (31 to 30) but cut it nearly in half in compost (28 to 15).",
+        "text": "with less frequent watering, the survivors went from 28 to 15 in soil from the east garden but from 31 to 30 in soil from the north garden.",
         "slip": "rw_misread_data",
-        "why": "The rows are swapped: 31 and 30 belong to compost, and 28 and 15 belong to clay."
+        "why": "The rows are swapped: 28 and 15 belong to the north garden, and 31 and 30 belong to the east garden."
+      },
+      {
+        "text": "soil from the east garden kept 31 seedlings alive with daily watering and 30 without it, but soil from the south garden kept only 19 and 17.",
+        "slip": "rw_true_not_relevant",
+        "why": "This is true and shows that one soil was better than another, but watering less often made little difference in either of these two."
+      },
+      {
+        "text": "soil from the south garden kept 31 seedlings alive with daily watering and 30 without it, but soil from the east garden kept only 19 and 17.",
+        "slip": "rw_misread_data",
+        "why": "The rows are swapped, and watering less often made little difference in either of these two soils."
       }
     ],
     "solution": [
       "The conclusion says that the effect of watering less often is different in different soils.",
       "So the example must give the change from one column to the other for at least two soils, and the changes must differ.",
-      "Compost goes from 31 to 30 and clay goes from 28 to 15, which is a small change beside a large one."
+      "The north garden goes from 28 to 15 and the east garden goes from 31 to 30, which is a large change beside a small one."
     ],
-    "facts": []
+    "facts": [],
+    "review": {
+      "status": "waiting",
+      "v": 2,
+      "blind": [],
+      "facts": "nothing to look up: invented; whether the new table teaches something false has not been checked by someone else",
+      "tone": "not read again since version 1",
+      "date": "2026-12-24",
+      "needs": [
+        "1 blind read by someone who has seen neither the key nor the reports",
+        "1 reading of the choices alone"
+      ]
+    }
   },
   {
     "id": "rw-coeq-0002",
-    "v": 1,
+    "v": 3,
     "section": "rw",
     "domain": "info",
     "skill": "rw.coe-data",
@@ -117,7 +129,7 @@
           }
         ]
       },
-      "text": "Students at one school run a club that repairs things people bring in. They counted the bicycles and the radios brought to them in each of the club’s first five years. One member concluded that the two kinds of work had grown at very different rates. For example, ______"
+      "text": "Students at one school run a club that repairs things people bring in. They counted the bicycles and the radios brought to them in each of the club's first five years. One member concluded that the two kinds of work had grown at very different rates. For example, ______"
     },
     "question": "Which choice finishes the example with numbers from the graph that back up the conclusion?",
     "choices": [
@@ -126,19 +138,19 @@
         "right": true
       },
       {
-        "text": "the club was brought more bicycles than radios in every one of its first five years.",
-        "slip": "rw_true_not_relevant",
-        "why": "The graph does show this, but it compares the sizes of the two counts and says nothing about how fast either one grew."
-      },
-      {
-        "text": "in year 3 the club was brought 41 bicycles and 22 radios, which makes 63 items in all.",
-        "slip": "rw_true_not_relevant",
-        "why": "These numbers are right, but a single year cannot show how much anything grew."
-      },
-      {
         "text": "bicycles rose from 8 in year 1 to 37 in year 5, while radios rose only from 40 to 43.",
         "slip": "rw_misread_data",
         "why": "The two lines are swapped: 8 and 37 are the counts for radios, and 40 and 43 are the counts for bicycles."
+      },
+      {
+        "text": "the two counts added together rose from 48 items in year 1 to 80 items in year 5.",
+        "slip": "rw_true_not_relevant",
+        "why": "These sums are right, but they put the two kinds of work together, so they cannot show that one grew faster."
+      },
+      {
+        "text": "in year 3 the club was brought 63 items in all, which is 15 more than in year 1.",
+        "slip": "rw_true_not_relevant",
+        "why": "This is true, but it is about all the items together, and the conclusion sets the two kinds of work apart."
       }
     ],
     "solution": [
@@ -146,6 +158,24 @@
       "It also says that the two rates differ, so the example needs both lines.",
       "Radios go from 8 to 37 and bicycles from 40 to 43, which is a large rise beside a small one."
     ],
-    "facts": []
+    "facts": [],
+    "review": {
+      "status": "waiting",
+      "v": 3,
+      "blind": [
+        {
+          "reader": "blind reader 4",
+          "answer": "radios rose from 8 in year 1 to 37 in year 5, while bicycles rose only from 40 to 43.",
+          "alsoDefensible": [],
+          "note": "read version 2"
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24",
+      "needs": [
+        "someone to confirm that version 3 differs from version 2 in one apostrophe only: version 2 was read blind and passed"
+      ]
+    }
   }
 ]
