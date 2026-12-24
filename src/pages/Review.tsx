@@ -518,7 +518,7 @@ function SummaryScreen({
         </ul>
       )}
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-start gap-2">
         <button type="button" onClick={onAgain} className="min-h-11 rounded-xl bg-navy px-4 font-semibold text-white hover:bg-navy-600">
           Start another set
         </button>

@@ -15,8 +15,9 @@ function Note({ id, className, children }: { id: string; className: string; chil
 }
 
 /**
- * `beside`: it stands beside the page's main button, in a row that wraps (the words take a line of their own below).
- * Otherwise it is as wide as the column, centered under the main button.
+ * `beside`: it stands beside the page's main button, in a row that wraps and lines its parts up at the top (the words
+ * belong to "Done" alone: they stand under it, not under the main button). Otherwise it is as wide as the column,
+ * centered under the main button.
  */
 export function DoneButton({ onDone, timed = false, beside = false }: { onDone: () => void; timed?: boolean; beside?: boolean }) {
   const id = useId()
@@ -33,14 +34,14 @@ export function DoneButton({ onDone, timed = false, beside = false }: { onDone: 
   )
   if (beside)
     return (
-      <>
+      <div className="flex flex-col items-start">
         {button}
         {notice && (
-          <Note id={id} className="basis-full">
+          <Note id={id} className="px-4">
             {notice}
           </Note>
         )}
-      </>
+      </div>
     )
   return (
     <div>
