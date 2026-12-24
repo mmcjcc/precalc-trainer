@@ -49,6 +49,24 @@ export function frameDraft(frame: LanguageFrame, question: string): SatDraft {
   }
 }
 
+/**
+ * One of a list that will grow: each entry gets a number from the seed and its own key, and the largest wins. A new entry
+ * changes only the draws that it wins, so a saved question nearly always opens again after the list has grown; with
+ * rng.pick every draw would move.
+ */
+export function pickByKey<T extends { key: string }>(list: readonly T[], rng: Rng): T {
+  if (list.length === 0) throw new Error('pickByKey: empty list')
+  const seed = Math.floor(rng.next() * 4294967296)
+  const weight = (key: string) => {
+    let h = seed ^ 0x811c9dc5
+    for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 0x01000193)
+    h = Math.imul(h ^ (h >>> 16), 0x85ebca6b)
+    h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35)
+    return (h ^ (h >>> 16)) >>> 0
+  }
+  return list.reduce((best, x) => (weight(x.key) > weight(best.key) ? x : best))
+}
+
 export function pickFrame<F extends { level: SatLevel; pool: SatPool }>(frames: readonly F[], rng: Rng, level: SatLevel, pool: SatPool): F {
   return rng.pick(frames.filter((f) => f.pool === pool && f.level === level))
 }

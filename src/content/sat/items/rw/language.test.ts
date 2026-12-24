@@ -6,12 +6,14 @@
 import { describe, expect, it } from 'vitest'
 import { makeRng } from '../../../rng'
 import type { FrameReviews } from '../../testkit'
-import type { LanguageFrame } from './language'
+import { pickByKey, type LanguageFrame } from './language'
 import boundaryReviews from './review/rw.boundaries.frames.json'
 import formReviews from './review/rw.form.frames.json'
 import transitionReviews from './review/rw.trans.frames.json'
 import { BOUNDARY_FRAMES } from './rw.boundaries.frames'
 import { FORM_FRAMES } from './rw.form.frames'
+import { SCENARIOS } from './rw.coe-data.scenarios'
+import { RS_CARDS } from './rw.rs.cards'
 import { TRANSITION_FRAMES, transitionQuestion, wrongWords } from './rw.trans.frames'
 
 /** One question for each passage and draw: the transitions change their words with the seed. */
@@ -90,6 +92,28 @@ describe('the sentences of the language skills', () => {
       if (against.includes(f.relation)) expect(words.filter((g) => against.includes(g.relation)), f.key).toEqual([])
       expect(words.map((g) => g.relation), f.key).not.toContain(f.relation)
     }
+  })
+})
+
+describe('a list that grows', () => {
+  const keys = (list: readonly { key: string }[], seeds: number) => Array.from({ length: seeds }, (_, i) => pickByKey(list, makeRng(i + 1)).key)
+
+  it('is drawn from evenly', () => {
+    for (const list of [RS_CARDS, SCENARIOS, TRANSITION_FRAMES]) {
+      const got = keys(list, 6000).reduce((m, k) => m.set(k, (m.get(k) ?? 0) + 1), new Map<string, number>())
+      expect(got.size).toBe(list.length)
+      // Five standard deviations either way: one entry in thousands of lists would leave this by chance.
+      const mean = 6000 / list.length
+      for (const [key, n] of got) expect(Math.abs(n - mean), key).toBeLessThan(5 * Math.sqrt(mean))
+    }
+  })
+
+  it('keeps every old draw that a new entry does not win', () => {
+    const list = RS_CARDS.slice(0, 8)
+    const [before, after] = [keys(list, 500), keys([{ key: 'a-new-card' }, ...list], 500)]
+    const moved = before.filter((k, i) => k !== after[i])
+    expect(before.filter((k, i) => k !== after[i] && after[i] !== 'a-new-card')).toEqual([])
+    expect(moved.length).toBeLessThan(100)
   })
 })
 

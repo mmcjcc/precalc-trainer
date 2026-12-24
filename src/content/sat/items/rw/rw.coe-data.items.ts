@@ -7,6 +7,7 @@ import type { Rng } from '../../../rng'
 import { readBank, type BankRow, type BankStimulus } from '../../bankJson'
 import { defineSatItems } from '../../define'
 import type { SatDraft, SatTemplate } from '../../types'
+import { pickByKey } from './language'
 import { SCENARIOS, type Cells, type Reading, type Scenario } from './rw.coe-data.scenarios'
 
 const quotesRight = (c: Cells, r: Reading) => r.cites.every(([row, column, stated]) => c[row]?.[column] === stated)
@@ -83,12 +84,12 @@ export function scenarioDraft(s: Scenario, c: Cells): SatDraft {
 
 const claim: SatTemplate = {
   id: 'rw.coe-data.claim',
-  version: 1,
+  version: 2,
   title: 'Numbers that back up a conclusion',
   levels: [1, 2, 3],
   formats: ['mc'],
   make: (rng, level, _format, pool) => {
-    const s = rng.pick(SCENARIOS.filter((x) => x.pool === pool && x.level === level))
+    const s = pickByKey(SCENARIOS.filter((x) => x.pool === pool && x.level === level), rng)
     return scenarioDraft(s, drawCells(s, rng))
   },
 }
