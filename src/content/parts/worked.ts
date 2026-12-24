@@ -52,7 +52,7 @@ const INVERSE: Record<string, (x: number) => number> = { sin: Math.asin, cos: Ma
 type Token = { t: 'number'; value: number; s: string; unit?: string } | { t: 'word'; s: string; spaced: boolean } | { t: 'mark'; s: string; unit?: string } | { t: 'function'; s: string }
 
 const RAISED: Record<string, string> = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '-', '⁺': '+' }
-const UNITS = 'g|kg|mg|µg|mol|mmol|L|mL|kPa|Pa|atm|torr|mmHg|psi|K|C|F|J|kJ|cal|kcal|Cal|cm|mm|nm|km|dm|m|s|min|h|hr|M|N|V|A|ft|in|mi|yd|lb|oz|gal|qt|rxn|hours?|minutes?|seconds?|days?|years?|feet|foot|inch(?:es)?|miles?|dollars?|cents?|moles?|grams?|liters?|milliliters?|quarts?|cups?|units?|degrees?|kelvins?|atoms?|molecules?|ions?|particles?|electrons?'
+const UNITS = 'g|kg|mg|[µμ]g|ng|Mg|mol|mmol|[µμ]mol|L|mL|cL|dL|kL|[µμ]L|kPa|Pa|atm|torr|mmHg|psi|K|C|F|J|kJ|MJ|cal|kcal|Cal|cm|mm|[µμ]m|nm|pm|km|dm|Mm|m|s|ms|[µμ]s|ns|ks|min|h|hr|M|mM|N|V|A|ft|in|mi|yd|lb|oz|gal|qt|rxn|hours?|minutes?|seconds?|days?|years?|feet|foot|inch(?:es)?|miles?|dollars?|cents?|moles?|grams?|liters?|milliliters?|quarts?|cups?|units?|degrees?|kelvins?|atoms?|molecules?|ions?|particles?|electrons?'
 const UNIT = new RegExp(`^(?:${UNITS})$`)
 const FORMULA = '(?:[A-Z][a-z]?[₀-₉]*|\\((?:[A-Z][a-z]?[₀-₉]*)+\\)[₀-₉]*)+(?:[⁰¹²³⁴⁵⁶⁷⁸⁹]*[⁺⁻])?(?:\\((?:s|l|g|aq)\\))?'
 /** "2 mol of Fe(OH)₃", "18.0 g water": what it is an amount of. */
@@ -94,14 +94,21 @@ function cut(line: string): Token[] {
 }
 
 const isMark = (t: Token | undefined, s: string): boolean => t?.t === 'mark' && t.s === s
-const isUnit = (t: Token | undefined): t is Token & { t: 'word' } => t?.t === 'word' && UNIT.test(t.s) && (t.spaced || t.s.length > 1)
+const unitName = (t: Token | undefined): boolean => t?.t === 'word' && UNIT.test(t.s)
+/** A unit behind a number. "10A" is ten times A: one letter needs its space, except behind another unit ("mol/L"). */
+const isUnit = (t: Token): t is Token & { t: 'word' } => t.t === 'word' && unitName(t) && (t.spaced || t.s.length > 1)
 
 /** Takes the units off ("8.31 J/(mol·K)", "21.7 cm³") and notes them on the number or bracket they stood behind. */
 function withoutUnits(all: Token[]): Token[] {
   const out: Token[] = []
-  const pastBracket = (k: number): number => {
-    while (k < all.length && !isMark(all[k], ')')) k++
-    return k
+  /** From an opening bracket to the one that closes it: (mol·K), (cm^(3)). */
+  const pastBracket = (open: number): number => {
+    let depth = 0
+    for (let k = open; k < all.length; k++) {
+      if (isMark(all[k], '(')) depth++
+      else if (isMark(all[k], ')') && --depth === 0) return k
+    }
+    return all.length
   }
   for (let k = 0; k < all.length; k++) {
     const t = all[k]!
@@ -113,10 +120,10 @@ function withoutUnits(all: Token[]): Token[] {
     let unit = t.s
     for (;;) {
       if (isMark(all[k + 1], '^') && isMark(all[k + 2], '(')) k = pastBracket(k + 2)
-      else if ((isMark(all[k + 1], '/') || isMark(all[k + 1], '·')) && isUnit(all[k + 2])) {
+      else if ((isMark(all[k + 1], '/') || isMark(all[k + 1], '·')) && unitName(all[k + 2])) {
         unit += `/${(all[k + 2] as Token).s}`
         k += 2
-      } else if (isMark(all[k + 1], '/') && isMark(all[k + 2], '(') && isUnit(all[k + 3])) {
+      } else if (isMark(all[k + 1], '/') && isMark(all[k + 2], '(') && unitName(all[k + 3])) {
         unit += `/${(all[k + 3] as Token).s}`
         k = pastBracket(k + 2)
       } else break

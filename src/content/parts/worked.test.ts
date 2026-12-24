@@ -21,6 +21,10 @@ const TRUE_LINES = [
   '$0.768\\ \\text{m} \\times \\frac{1\\ \\text{km}}{1000\\ \\text{m}} = 7.68 \\times 10^{-4}\\ \\text{km}$',
   '0.0821 L·atm/(mol·K) × 298 K × 2.00 mol ÷ 1.00 L = 48.9 atm',
   '3.24 g ÷ 5.72 g × 100 = 56.6%',
+  '0.409 L/min × (1000 mL)/(1 L) × (1 min)/(60 s) ≈ 6.82 mL/s',
+  'The average is (1.065 + 0.959 + 0.967) ÷ 3 = 0.997 mol/L.',
+  '$7.87\\ \\frac{\\text{g}}{\\text{cm}^3} \\times 21.7\\ \\text{cm}^3 \\approx 171\\ \\text{g}$',
+  '$981\\ \\text{ns} \\times \\frac{1\\ \\text{s}}{10^9\\ \\text{ns}} = 9.81 \\times 10^{-7}\\ \\text{s}$',
   '$1200 \\times 329\\ \\text{mL} \\times \\frac{1\\ \\text{L}}{1000\\ \\text{mL}} \\approx 395\\ \\text{L}$',
   '$\\frac{\\vec{v}}{|\\vec{v}|} \\approx 0.316\\langle 3, -1\\rangle \\approx \\langle 0.95, -0.32\\rangle$',
 ]
