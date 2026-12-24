@@ -200,11 +200,13 @@ export function GrapherView({ height, stacked, tools }: Props) {
     else if (typeof active.scrollIntoView === 'function') active.scrollIntoView({ block: 'nearest' })
   }, [keypadOpen, height, inPanel])
 
-  // In the SAT calculator the value is what she came for: it shows over the keypad as soon as there is one.
+  // What a row of plain numbers comes to is what she typed it for: it shows over the keypad as soon as there is one.
   useEffect(() => {
-    if (!inPanel || !keypadOpen) return
+    if (!keypadOpen) return
     const value = document.activeElement?.closest('[data-graph-row]')?.querySelector('[data-row-value]')
-    if (value) showInPanel(value)
+    if (!value) return
+    if (inPanel) showInPanel(value)
+    else if (typeof value.scrollIntoView === 'function') value.scrollIntoView({ block: 'nearest' })
   }, [inPanel, keypadOpen, height, model, stamp])
 
   const planeHeight = stacked ? Math.round(height * (keypadOpen ? 0.45 : 0.55)) : undefined
