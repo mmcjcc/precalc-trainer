@@ -95,7 +95,8 @@ export function motionDraft(scene: Scene, v: number, deg: number, h: number, sec
           unit: 's',
           nudge: 'What is the height of the ball at the moment it lands? That gives you an equation for t.',
           ruleCard: 'pa-landing',
-          reveal: [`$0 = ${h} + (${sin})t - 16t^2$`, `$t = \\dfrac{${sin} + \\sqrt{(${sin})^2 + 4(16)(${h})}}{2(16)} \\approx ${fixed(down, 2)}$`],
+          // The speed as a number first: with "90 sin 25°" in it twice the formula is wider than a phone.
+          reveal: [`$0 = ${h} + (${sin})t - 16t^2$, and $${sin} \\approx ${fixed(up, 3)}$.`, `$t \\approx \\dfrac{${fixed(up, 3)} + \\sqrt{${fixed(up, 3)}^2 + 4(16)(${h})}}{2(16)} \\approx ${fixed(down, 2)}$`],
           wrongNote: 'Set the whole height equal to zero, solve the quadratic equation, and keep the positive answer.',
         },
         [{ id: 'pa_height_dropped', ...roundedSlip(up / 16, HUNDREDTH), witness: 'You left out the starting height. That is when the ball comes back down to the height it left from.' }],

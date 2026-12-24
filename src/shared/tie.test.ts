@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { mathPieces } from './mathText'
-import { ties, type TieInput } from './tie'
+import { keepUnits, ties, type TieInput } from './tie'
 
 const of = (s: string): TieInput[] => mathPieces(s).map((p) => (p.tex ? { tex: p.text, text: '' } : { tex: null, text: p.text }))
 
@@ -46,5 +46,16 @@ describe('ties: marks that stay on the line of their formula', () => {
       { tex: null, text: ')', look: '' },
     ]
     expect(ties(parts).map((t) => t.text)).toEqual(['(', '', ')'])
+  })
+})
+
+describe('a number and its unit', () => {
+  it.each([
+    ['at 1.87 atm and 28 °C. Later', 'at 1.87~atm and 28~°C. Later'],
+    ['0.112 mol of carbon dioxide weighs 4.93 g.', '0.112~mol of carbon dioxide weighs 4.93~g.'],
+    ['8.31 J/(mol·K) or 207.2 g/mol', '8.31~J/(mol·K) or 207.2~g/mol'],
+    ['Make 3 groups of 12 hats, 2 kinds each', 'Make 3 groups of 12 hats, 2 kinds each'],
+  ])('%s', (text, want) => {
+    expect(keepUnits(text).replace(/\u00a0/g, '~')).toBe(want)
   })
 })

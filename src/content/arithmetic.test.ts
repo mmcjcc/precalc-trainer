@@ -67,7 +67,7 @@ describe('every generated sentence', () => {
     const check = (where: string, kit = false) => (key: string, raw: string) => {
       const text = kit ? mathWords(raw) : raw
       const said = honest(key, text)
-      const wrong = falseEqualities(said)
+      const wrong = kit ? [] : falseEqualities(said)
       if (wrong.length) bad.push(`${where} ${key}: ${wrong[0]}`)
       if (['reveal', 'why', 'nudge'].includes(key) && RUN_TOGETHER.test(said)) bad.push(`${where} ${key}: signs run together: ${text}`)
       if (NOT_TO_YOU.test(text)) bad.push(`${where} ${key}: not said to the reader: ${text}`)

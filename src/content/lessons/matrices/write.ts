@@ -27,7 +27,8 @@ export const barsTex = (A: Whole): string => `\\begin{vmatrix}${A.map((r) => r.j
 /** The given matrices: side by side while they are narrow, otherwise one under the other, so that they fit a phone. */
 export function given(named: readonly (readonly [string, Whole])[]): string[] {
   const lines = named.map(([name, A]) => `${name} = ${wholeTex(A)}`)
-  return named.reduce((sum, [, A]) => sum + A[0]!.length, 0) <= 4 ? [`$${lines.join(',\\qquad ')}$`] : lines.map((l) => `$${l}$`)
+  // Two matrices with two columns each are wider than the card of a 360 px phone.
+  return named.reduce((sum, [, A]) => sum + A[0]!.length, 0) <= 3 ? [`$${lines.join(',\\quad ')}$`] : lines.map((l) => `$${l}$`)
 }
 
 const COUNT = ['one', 'two', 'three', 'four'] as const

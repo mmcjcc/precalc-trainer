@@ -10,7 +10,7 @@ import { join } from 'node:path'
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { COURSES, getCourse, modulesInUnit, type UnitDef } from '@/content'
+import { COURSES, getCourse, modulesInUnit, shownUnits, type UnitDef } from '@/content'
 import { setSatGateForTests } from '@/content/sat/gate'
 import { removePointer } from '@/components/keypadTesting'
 import { loadActiveSet } from '@/session/activeSet'
@@ -179,7 +179,8 @@ describe('the stops', () => {
     units.push(empty)
     try {
       for (const course of COURSES) {
-        for (const unit of course.units) {
+        // A unit that only waits for lessons still being written is not shown at all (courses.ts).
+        for (const unit of shownUnits(course)) {
           const view = renderHome(`/c/${course.id}/${unit.id}`)
           expect(screen.getByRole('button', { name: new RegExp(`^${unit.label} · `), pressed: true })).toBeTruthy()
           const types = modulesInUnit(unit).flatMap((m) => m.templates)

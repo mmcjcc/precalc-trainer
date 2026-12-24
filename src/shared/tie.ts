@@ -8,6 +8,14 @@ const OPENING = /[([{“‘"']+$/
 const CLOSING = /^(?:[)\]}”’"'.,;:?!%°]|-\p{L}+)+/u
 const SHORT = 16
 
+/** A unit right behind its number: "28 °C", "0.112 mol", "207.2 g/mol". */
+const BEHIND_NUMBER = /(?<=\d) (?=(?:°[CF]|K|g|kg|mg|mol|L|mL|atm|kPa|Pa|mmHg|torr|M|J|kJ|V|A|m|cm|mm|nm|km|s|h|ft|mi|%)(?![\p{L}\d]))/gu
+
+/** Words with every number and its unit on one line: the space between them becomes one that does not break. */
+export function keepUnits(text: string): string {
+  return text.replace(BEHIND_NUMBER, '\u00a0')
+}
+
 export interface TieInput {
   /** The formula, or null for words. */
   tex: string | null

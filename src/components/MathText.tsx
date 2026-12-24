@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Katex } from '@/components/Katex'
 import { mathPieces, mathWords, soleTex } from '@/shared/mathText'
-import { ties } from '@/shared/tie'
+import { keepUnits, ties } from '@/shared/tie'
 
 /** A formula with the marks that stay on its line (shared/tie.ts). */
 export function Tied({ lead, tail, children }: { lead: string; tail: string; children: ReactNode }) {
@@ -23,7 +23,7 @@ export function MathText({ text }: { text: string }) {
     <>
       {pieces.map((p, i) => {
         const t = tied[i]!
-        if (!p.tex) return t.text ? <span key={i}>{t.text}</span> : null
+        if (!p.tex) return t.text ? <span key={i}>{keepUnits(t.text)}</span> : null
         return (
           <Tied key={i} lead={t.lead} tail={t.tail}>
             <Katex tex={p.text} />
