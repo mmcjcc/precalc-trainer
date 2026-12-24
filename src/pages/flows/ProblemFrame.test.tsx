@@ -149,7 +149,8 @@ describe('the review set on a phone', () => {
         </ReviewChromeProvider>
       </MemoryRouter>,
     )
-    expect(screen.getByRole('link', { name: /^Close, back to/ })).toBeTruthy()
+    // × leaves the set as it is: Home offers it again.
+    expect(screen.getByRole('link', { name: 'Close, back to Home. Your set is kept.' }).getAttribute('href')).toBe('/')
     expect(screen.queryByRole('button', { name: /^Show the problem/ })).toBeNull()
   })
 

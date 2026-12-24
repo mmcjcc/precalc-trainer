@@ -1,5 +1,7 @@
 # Honors Geometry, Unit 2 (reasoning and proof)
 
+The numbers, letters and seeds described below were replaced: every choice now comes from the seed. See `geo-foundations-refresh.md`.
+
 Course `geometry`, unit `g2`, title "Reasoning and proof". Two modules, both on the existing geometry screen (`GeometryFlow`): parts one at a time, three hint rungs, entries kept across a reload, and a figure only when the problem has points. Everyday statements use `points: []`, so the picture is skipped.
 
 Unit `g1` is unchanged. Unit `g3` (Parallel and perpendicular lines) is still empty.

@@ -17,7 +17,7 @@ export const ionicBondingModule: ModuleDef = {
   id: 'ionicBonding',
   subject: 'Chemistry',
   title: 'Ionic and metallic bonding',
-  blurb: 'From atom to ion, electron-dot symbols, the criss-cross into a formula unit, and why ionic crystals and metals behave the way they do. Chapter 8.',
+  blurb: 'From atom to ion, electron-dot symbols, the criss-cross into a formula unit, and why ionic crystals and metals behave the way they do.',
   order: 8.8,
   templates: [...IB_TEMPLATES],
   ruleCards: [...IB_RULES],

@@ -159,7 +159,8 @@ describe('the rewards in a backup', () => {
     const merged = importBackup({ events: [], weekly: {}, streak: { lastDay: '', count: 0 }, rewards: mine }, file(), 'merge')
     if (!merged.ok) throw new Error(merged.error)
     expect(merged.rewards.days).toEqual({ '2026-07-01': 1, '2026-07-02': 2, '2026-09-01': 1 })
-    expect(merged.rewards.settledThrough).toBe('2026-09-10')
+    // The file's record stands for the days it has settled: this device did nothing on them.
+    expect(merged.rewards.settledThrough).toBe('2026-09-15')
     expect(merged.rewards.cards['no_sign_flip|ineq.linear']).toMatchObject({ count: 4, clean: 2 })
   })
 

@@ -21,6 +21,18 @@ import { motionAllowed } from './motion'
 import { installSoundUnlock, playCue, soundsOn } from './sounds'
 import { floatPoint, floatXp } from './XpFloats'
 
+const isSatDone = (e: Ev) => e.t === 'problem_done' && e.moduleId === 'sat'
+
+/**
+ * What a moment sounds like when SAT questions are in it. One checked question in practice is an answer, not a finished
+ * problem (the fanfare for a wrong answer); a whole test handed in is one finish, not 98 answers.
+ */
+export function satMoment(added: readonly Ev[]): { heard: Ev[]; many: boolean } {
+  const n = added.filter(isSatDone).length
+  if (n > 1) return { heard: added.filter(isSatDone), many: true }
+  return { heard: added.filter((e) => !isSatDone(e)), many: false }
+}
+
 /** Events older than this when they reach the log were not just done here (an import): no sound, no float. */
 const FRESH_MS = 10_000
 /**
@@ -174,16 +186,18 @@ export function useJuice(): void {
           milestone = milestoneReached(before.streak.days, days, s.rewards.milestones)
         }
       }
-      if (sounds) {
+      const { heard, many } = satMoment(added)
+      if (sounds && many) for (const c of cuesFor({ added: heard, combo, goalReached: false, squashed: 0, milestone: false })) playCue(c.cue, { step: c.step, delay: c.delay })
+      if (sounds && !many) {
         // A first catch: the state before this moment has never seen the mistake (store/catches.ts).
         const caught = firstCatches(added, prev).filter(isMonster).length
-        for (const c of cuesFor({ added, combo, goalReached: reached, squashed, milestone: milestone !== null, caught })) {
+        for (const c of cuesFor({ added: heard, combo, goalReached: reached, squashed, milestone: milestone !== null, caught })) {
           playCue(c.cue, { step: c.step, delay: c.delay })
         }
       }
       if (!rewards) return
       if (motionAllowed()) {
-        floatAwards(paid, actedOn)
+        if (!many) floatAwards(paid, actedOn)
         // A milestone throws its own, bigger burst.
         if (reached && milestone === null) burstConfetti()
       }

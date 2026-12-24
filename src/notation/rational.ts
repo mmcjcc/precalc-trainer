@@ -77,7 +77,7 @@ export function ratToString(r: Rational): string {
 export function ratToLatex(r: Rational): string {
   if (r.d === 1) return `${r.n}`
   const sign = r.n < 0 ? '-' : ''
-  return `${sign}\frac{${Math.abs(r.n)}}{${r.d}}`
+  return `${sign}\\frac{${Math.abs(r.n)}}{${r.d}}`
 }
 
 export function ratNeg(r: Rational): Rational {

@@ -108,7 +108,7 @@ export function BonusInverseColumn({ instance, bonusInverse }: Props) {
             placeholder="Next line, like x = (y - 2)^2 + 1"
           />
           <div className="space-y-2">
-            <button type="button" onClick={() => setShowNudge(true)} className="min-h-10 rounded-lg bg-gold px-3 text-sm font-semibold text-navy hover:bg-gold/80">
+            <button type="button" onClick={() => setShowNudge(true)} className="min-h-11 rounded-lg bg-gold px-3 text-sm font-semibold text-navy hover:bg-gold/80">
               Nudge me
             </button>
             {showNudge && <p className="rounded-xl bg-navy-50 p-3 text-sm text-navy">{hint.nudge}</p>}

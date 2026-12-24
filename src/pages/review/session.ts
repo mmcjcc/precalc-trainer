@@ -26,7 +26,7 @@ export interface ReviewSession {
   /** Always `problems.length`. */
   count: number
   timed: boolean
-  /** The test-mode setting before the set started; put back when the set ends. */
+  /** Only in sets saved before December 2026, which switched the Test mode setting. Nothing writes it now. */
   testModeBefore?: boolean
   /** Optional elapsed seconds for the set timer. */
   elapsedSecs?: number
@@ -74,7 +74,7 @@ function isObj(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v)
 }
 
-function isSession(v: unknown): v is ReviewSession {
+export function isSession(v: unknown): v is ReviewSession {
   if (!isObj(v)) return false
   if (v.version !== 1 || typeof v.reviewId !== 'string' || typeof v.timed !== 'boolean') return false
   if (typeof v.seed !== 'number' || typeof v.count !== 'number' || typeof v.index !== 'number') return false
@@ -129,7 +129,7 @@ export function clearReview(reviewId: string): void {
 
 export function createReviewSession(
   reviewId: string,
-  opts: { count: number; timed: boolean; testModeBefore?: boolean },
+  opts: { count: number; timed: boolean },
 ): ReviewSession {
   const seed = randomSeed()
   const built = buildReviewSet(reviewId, { seed, count: opts.count, events: useStore.getState().events })
@@ -139,7 +139,6 @@ export function createReviewSession(
     seed: built.seed,
     count: built.problems.length,
     timed: opts.timed,
-    testModeBefore: opts.testModeBefore,
     elapsedSecs: 0,
     problems: built.problems,
     index: 0,

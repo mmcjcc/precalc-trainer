@@ -22,6 +22,9 @@ import { qnWork } from '@/content/modules/quantumNumbers/grade'
 import { nmWork } from '@/content/modules/nomenclature/grade'
 import { moWork } from '@/content/modules/moles/grade'
 import { rxWork, type RxGrade } from '@/content/modules/reactions/grade'
+import type { Part, PartGrade as KitPartGrade } from '@/content/parts/types'
+import { entryWords, partsCanonical, partsStatement, partsWork as kitPartsWork } from '@/problem/parts'
+import { mathWords } from '@/shared/mathText'
 import { EC_PATTERN } from '@/content/modules/electrons/patterns'
 import { POLY_PATTERN } from '@/content/modules/polynomials/patterns'
 import { TR_PATTERN } from '@/content/modules/transformations/patterns'
@@ -495,6 +498,21 @@ export function verdictFromDecomposition(result: { ok: boolean; message: string;
   return withMessage(result.ok ? 'correct' : 'wrong', result.message)
 }
 
+/** A part of any parts-kit lesson; `text` is her answer as the grader read it. */
+export function verdictFromParts(grade: KitPartGrade, part: Part, text: string): TutorVerdict {
+  const line = entryWords(part, text) || undefined
+  if (grade.verdict === 'correct') return withMessage('correct', grade.message, line)
+  if (grade.verdict === 'wrong') return withMessage('wrong', grade.message, line)
+  if (grade.verdict === 'invalid') return withMessage('parse_error', grade.message, line)
+  const info = ERROR_PATTERNS[grade.mistake]
+  return withMessage('wrong', grade.witness, line, {
+    id: grade.mistake,
+    title: clip(info.title, 200),
+    lesson: clip(info.lesson, TUTOR_LIMITS.field),
+    witness: clip(grade.witness, TUTOR_LIMITS.field),
+  })
+}
+
 function pushLine(lines: string[], label: string, text: string | undefined) {
   const t = text?.trim()
   if (!t) return
@@ -639,6 +657,11 @@ function workOf(instance: ProblemInstance, attempt: Attempt | null): string[] {
       .slice(0, TUTOR_LIMITS.lines)
       .map((line) => clip(line, TUTOR_LIMITS.line))
   }
+  if (instance.answer.type === 'parts') {
+    return kitPartsWork(instance.answer, attempt.final?.polyEntries)
+      .slice(0, TUTOR_LIMITS.lines)
+      .map((line) => clip(line, TUTOR_LIMITS.line))
+  }
   const final = attempt.final
   if (!final) return []
   const lines: string[] = []
@@ -747,7 +770,7 @@ export function assertGeometryQuestion(question: GeometryQuestion): void {
   }
 }
 
-function statementOf(instance: ProblemInstance): string {
+function statementOf(instance: ProblemInstance, attempt: Attempt | null, finished: boolean): string {
   const answer = instance.answer
   let text = instance.statementText
   if (answer.type === 'sigFigs' || answer.type === 'atoms' || answer.type === 'electrons') {
@@ -815,6 +838,8 @@ function statementOf(instance: ProblemInstance): string {
     text = answer.prompt
   } else if (answer.type === 'reactions') {
     text = answer.prompt
+  } else if (answer.type === 'parts') {
+    text = partsStatement(answer, finished ? answer.parts.length : (attempt?.final?.polyStage ?? 0))
   }
   const clipped = clip(text, TUTOR_LIMITS.field)
   return clipped.trim() ? clipped : clip(instance.title, TUTOR_LIMITS.field)
@@ -858,6 +883,8 @@ function canonicalOf(instance: ProblemInstance): string[] {
     lines = answer.reveal.map(trigPlain)
   } else if (answer.type === 'optimization') {
     lines = answer.reveal.map(optPlain)
+  } else if (answer.type === 'parts') {
+    lines = partsCanonical(answer)
   }
   return lines.slice(0, TUTOR_LIMITS.lines).map((line) => clip(line, TUTOR_LIMITS.line))
 }
@@ -911,6 +938,9 @@ function answerOf(instance: ProblemInstance): string | undefined {
     case 'mole':
     case 'reactions':
       text = answer.expectedDisplay
+      break
+    case 'parts':
+      text = mathWords(answer.expectedDisplay)
       break
     case 'graphFeatures':
       text = [answer.increasing, answer.decreasing, answer.globalMax, answer.globalMin, answer.localMax, answer.localMin].join(' | ')
@@ -987,7 +1017,7 @@ export function buildTutorContext(
     kind: instance.kind,
     title: clip(instance.title, 200),
     instructions: clip(instance.instructions, TUTOR_LIMITS.field),
-    statement: statementOf(instance),
+    statement: statementOf(instance, attempt, finished),
     work: workOf(instance, attempt),
     ...(verdict ? { verdict: cleanVerdict(verdict) } : {}),
     canonical: canonicalOf(instance),

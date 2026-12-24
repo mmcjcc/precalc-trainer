@@ -174,11 +174,12 @@ describe('geometry unit 11 coordinate geometry: registration', () => {
     for (const card of COORDINATE_RULES) expect(card.body.toLowerCase()).not.toContain('this problem')
   })
 
-  it('lists the nine new mistakes in GEO_UNIT11_MISTAKE_IDS, at the end of The Mismeasurer, with cards and digit-free catalog entries', () => {
+  it('lists the nine new mistakes in GEO_UNIT11_MISTAKE_IDS, together in The Mismeasurer, with cards and digit-free catalog entries', () => {
     expect([...GEO_UNIT11_MISTAKE_IDS]).toEqual([...COORDINATE_MISTAKE_IDS])
     const cardIds = new Set(COORDINATE_RULES.map((c) => c.id))
     const mismeasure = SPECIES.find((s) => s.id === 'mismeasure')!
-    expect(mismeasure.variants.slice(-9)).toEqual([...COORDINATE_MISTAKE_IDS])
+    const at = mismeasure.variants.indexOf(COORDINATE_MISTAKE_IDS[0]!)
+    expect(mismeasure.variants.slice(at, at + COORDINATE_MISTAKE_IDS.length)).toEqual([...COORDINATE_MISTAKE_IDS])
     expect(mismeasure.family.toLowerCase()).toContain('coordinate geometry')
     for (const id of COORDINATE_MISTAKE_IDS) {
       expect(cardIds.has(GEO_RULE_FOR[id]!), id).toBe(true)

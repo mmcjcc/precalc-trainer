@@ -386,6 +386,22 @@ describe('no personal data goes to the provider', () => {
     // The parent's log keeps what she actually typed.
     expect(a.log.recent(1)[0].question).toContain('kid.two@gmail.com')
   })
+
+  it('cleans her earlier questions too, when they go along with the next one', async () => {
+    const provider = scripted(async (_req, onText) => {
+      onText('ok')
+      return { truncated: false }
+    })
+    const a = await app({ provider })
+    await ask(a, askBody('I am kid.two@gmail.com, call (555) 123-4567. Why the flip?'))
+    await ask(a, askBody('and now?'))
+    const sent = provider.requests[1].turns.map((t) => t.text).join('\n')
+    expect(sent).toContain('Why the flip?')
+    expect(sent).toContain('[email removed]')
+    expect(sent).toContain('[phone removed]')
+    expect(sent).not.toContain('kid.two@gmail.com')
+    expect(sent).not.toContain('123-4567')
+  })
 })
 
 describe('history of the same attempt', () => {

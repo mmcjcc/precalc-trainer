@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { evalExpr } from '@/engine'
 import { PALETTE, type GraphDot, type GraphGuide, type GraphSpec, type PlotColor, type PlotStyle, type SolutionSet } from '@/shared/types'
 import { ratToNumber } from '@/notation'
+import { ChunkError, importWithRetry } from '@/lazyRetry'
 import { splitDomain, spansWithValues } from './graphBreaks'
 
 const COLOR: Record<PlotColor, string> = {
@@ -94,7 +95,7 @@ type Props = {
   className?: string
 }
 
-type Status = 'loading' | 'ready' | 'failed'
+type Status = 'loading' | 'ready' | 'failed' | 'missing'
 
 /**
  * Square-window plot: f navy, inverse coral dashed, y = x gray dotted, extra curves as specified.
@@ -107,6 +108,7 @@ type Status = 'loading' | 'ready' | 'failed'
 export function Graph({ spec, className }: Props) {
   const ref = useRef<HTMLDivElement>(null)
   const [status, setStatus] = useState<Status>('loading')
+  const [tries, setTries] = useState(0)
   const f = spec.f
   const fColor = spec.fColor ?? 'navy'
   const fBreaks = spec.fBreaks
@@ -134,7 +136,7 @@ export function Graph({ spec, className }: Props) {
     const guideLines = JSON.parse(guidesKey) as GraphGuide[]
     const dotList = JSON.parse(dotsKey) as GraphDot[]
     const marks = JSON.parse(solutionKey) as SolutionSet | null
-    import('function-plot')
+    importWithRetry(() => import('function-plot'))
       .then((mod) => {
         if (cancelled) return
         const functionPlot = mod.default
@@ -208,14 +210,14 @@ export function Graph({ spec, className }: Props) {
         })
         setStatus('ready')
       })
-      .catch(() => {
-        if (!cancelled) setStatus('failed')
+      .catch((error: unknown) => {
+        if (!cancelled) setStatus(error instanceof ChunkError ? 'missing' : 'failed')
       })
     return () => {
       cancelled = true
       el.innerHTML = ''
     }
-  }, [f, fColor, fBreakKey, fBreaks, finv, extraKey, guidesKey, dotsKey, solutionKey, lo, hi, identity, reflect, spec.kind])
+  }, [f, fColor, fBreakKey, fBreaks, finv, extraKey, guidesKey, dotsKey, solutionKey, lo, hi, identity, reflect, spec.kind, tries])
 
   if (spec.kind !== 'function' || !f) return null
   const legend: string[] = [`${fColor}: f`]
@@ -233,6 +235,22 @@ export function Graph({ spec, className }: Props) {
     <div className={className}>
       <div ref={ref} className="overflow-hidden rounded-xl bg-white" role="img" aria-label={aria} aria-busy={status === 'loading'} />
       {status === 'loading' && <p className="text-sm text-navy/60">Drawing the graph…</p>}
+      {status === 'missing' && (
+        <div className="space-y-2 text-sm text-navy">
+          <p role="alert">
+            <span aria-hidden>⚠ </span>This graph could not be loaded. Your work is not affected. Check the connection, or use
+            the calculator panel.
+          </p>
+          <button
+            type="button"
+            onClick={() => setTries((n) => n + 1)}
+            className="min-h-11 rounded-xl border border-navy-100 bg-white px-4 font-semibold text-navy hover:bg-navy-50"
+          >
+            Try the graph again
+          </button>
+          {tries > 0 && <p>Still not there? Finish and check this problem first. Then reload the page.</p>}
+        </div>
+      )}
       {status === 'failed' && (
         <p role="alert" className="text-sm text-navy">
           <span aria-hidden>⚠ </span>Could not draw this graph here — try the calculator panel instead.

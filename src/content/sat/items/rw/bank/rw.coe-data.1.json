@@ -1,0 +1,195 @@
+[
+  {
+    "id": "rw-coeq-0001",
+    "v": 2,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.coe-data",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "science",
+    "topicKey": "tomato-seedling-soil",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "table",
+      "table": {
+        "title": "Tomato Seedlings Alive After Six Weeks (out of 40)",
+        "columns": [
+          "Soil from",
+          "Watered every day",
+          "Watered every third day"
+        ],
+        "rows": [
+          [
+            "North garden",
+            28,
+            15
+          ],
+          [
+            "South garden",
+            19,
+            17
+          ],
+          [
+            "East garden",
+            31,
+            30
+          ]
+        ]
+      },
+      "text": "A horticulture class took soil from three gardens near its school. It planted forty tomato seedlings in each combination of soil and watering schedule and counted the survivors after six weeks. The class concluded that the effect of watering less often depended on the soil. For example, ______"
+    },
+    "question": "Which choice finishes the example with numbers from the table that back up the conclusion?",
+    "choices": [
+      {
+        "text": "with less frequent watering, the survivors went from 28 to 15 in soil from the north garden but from 31 to 30 in soil from the east garden.",
+        "right": true
+      },
+      {
+        "text": "with less frequent watering, the survivors went from 28 to 15 in soil from the east garden but from 31 to 30 in soil from the north garden.",
+        "slip": "rw_misread_data",
+        "why": "The rows are swapped: 28 and 15 belong to the north garden, and 31 and 30 belong to the east garden."
+      },
+      {
+        "text": "soil from the east garden kept 31 seedlings alive with daily watering and 30 without it, but soil from the south garden kept only 19 and 17.",
+        "slip": "rw_true_not_relevant",
+        "why": "This is true and shows that one soil was better than another, but watering less often made little difference in either of these two."
+      },
+      {
+        "text": "soil from the south garden kept 31 seedlings alive with daily watering and 30 without it, but soil from the east garden kept only 19 and 17.",
+        "slip": "rw_misread_data",
+        "why": "The rows are swapped, and watering less often made little difference in either of these two soils."
+      }
+    ],
+    "solution": [
+      "The conclusion says that the effect of watering less often is different in different soils.",
+      "So the example must give the change from one column to the other for at least two soils, and the changes must differ.",
+      "The north garden goes from 28 to 15 and the east garden goes from 31 to 30, which is a large change beside a small one."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 2,
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "with less frequent watering, the survivors went from 28 to 15 in soil from the north garden but from 31 to 30 in soil from the east garden.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "with less frequent watering, the survivors went from 28 to 15 in soil from the north garden but from 31 to 30 in soil from the east garden.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the settler looked over the changed text and found nothing false taught",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-coeq-0002",
+    "v": 3,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.coe-data",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "science",
+    "topicKey": "school-repair-club",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "line",
+      "chart": {
+        "title": "Items Brought to a School Repair Club",
+        "xLabel": "Year",
+        "yLabel": "Number of items",
+        "categories": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "series": [
+          {
+            "name": "Bicycles",
+            "values": [
+              40,
+              42,
+              41,
+              44,
+              43
+            ]
+          },
+          {
+            "name": "Radios",
+            "values": [
+              8,
+              15,
+              22,
+              30,
+              37
+            ]
+          }
+        ]
+      },
+      "text": "Students at one school run a club that repairs things people bring in. They counted the bicycles and the radios brought to them in each of the club's first five years. One member concluded that the two kinds of work had grown at very different rates. For example, ______"
+    },
+    "question": "Which choice finishes the example with numbers from the graph that back up the conclusion?",
+    "choices": [
+      {
+        "text": "radios rose from 8 in year 1 to 37 in year 5, while bicycles rose only from 40 to 43.",
+        "right": true
+      },
+      {
+        "text": "bicycles rose from 8 in year 1 to 37 in year 5, while radios rose only from 40 to 43.",
+        "slip": "rw_misread_data",
+        "why": "The two lines are swapped: 8 and 37 are the counts for radios, and 40 and 43 are the counts for bicycles."
+      },
+      {
+        "text": "the two counts added together rose from 48 items in year 1 to 80 items in year 5.",
+        "slip": "rw_true_not_relevant",
+        "why": "These sums are right, but they put the two kinds of work together, so they cannot show that one grew faster."
+      },
+      {
+        "text": "in year 3 the club was brought 63 items in all, which is 15 more than in year 1.",
+        "slip": "rw_true_not_relevant",
+        "why": "This is true, but it is about all the items together, and the conclusion sets the two kinds of work apart."
+      }
+    ],
+    "solution": [
+      "The conclusion is about growth, so the example has to compare an early year with a late one.",
+      "It also says that the two rates differ, so the example needs both lines.",
+      "Radios go from 8 to 37 and bicycles from 40 to 43, which is a large rise beside a small one."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 3,
+      "blind": [
+        {
+          "reader": "blind reader 4",
+          "answer": "radios rose from 8 in year 1 to 37 in year 5, while bicycles rose only from 40 to 43.",
+          "alsoDefensible": [],
+          "note": "read version 2"
+        },
+        {
+          "reader": "round 1, reader 1",
+          "answer": "radios rose from 8 in year 1 to 37 in year 5, while bicycles rose only from 40 to 43.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "radios rose from 8 in year 1 to 37 in year 5, while bicycles rose only from 40 to 43.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  }
+]

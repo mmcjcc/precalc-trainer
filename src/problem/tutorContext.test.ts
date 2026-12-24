@@ -106,6 +106,12 @@ function keysOf(value: unknown, out: string[] = []): string[] {
   return out
 }
 
+/** A geometry problem's own answer. The tests below pick a seed by what it asks, since a seed's numbers are not fixed. */
+function partsOf(instance: ReturnType<typeof generateProblem>) {
+  if (instance.answer.type !== 'geometry') throw new Error('expected a geometry problem')
+  return instance.answer
+}
+
 describe('buildTutorContext', () => {
   it('builds a step-flow context from her lines, the canonical path, and a rejection', () => {
     const instance = generateProblem('inequalities', 'ineq.linear', 4)
@@ -895,9 +901,10 @@ describe('buildTutorContext', () => {
     const slip = gradeGeoStage(logic, logic.trapStage, logic.trapAnswer)
     expect(slip.verdict).toBe('mistake')
     if (slip.verdict !== 'mistake') return
-    expect(verdictFromGeo(slip)?.mistake?.id).toBe('geo_converse_inverse_swapped')
+    expect(verdictFromGeo(slip)?.mistake?.id).toBe(logic.trap)
 
-    const everyday = generateProblem('geoLogic', 'gl.related', 17)
+    const drawn = (seed: number) => partsOf(generateProblem('geoLogic', 'gl.related', seed)).figure.points.length
+    const everyday = generateProblem('geoLogic', 'gl.related', Array.from({ length: 60 }, (_, i) => i + 1).find((seed) => drawn(seed) === 0)!)
     if (everyday.answer.type !== 'geometry') throw new Error('expected an everyday conditional')
     expect(everyday.answer.figure.points).toEqual([])
     expect(buildTutorContext(everyday, attempt('geo-6', { moduleId: 'geoLogic' }), null, false).statement).toContain(everyday.answer.prompt)
@@ -1113,8 +1120,10 @@ describe('buildTutorContext', () => {
       verdictFromGeo(slip),
       false,
     )
-    expect(picked.work.join(' ')).toContain('Corresponding')
-    expect(picked.work.join(' ')).not.toContain(pairs.answer.trapAnswer)
+    // The words she picked, not the choice's id.
+    const { stages, trapAnswer } = pairs.answer
+    const choice = stages[0]!.choices!.find((c) => c.id === trapAnswer)!
+    expect(picked.work).toEqual([`The relationship: ${choice.text}`])
 
     const triangle = generateProblem('geoPolygonAngles', 'gpa.triangle', 1)
     if (triangle.answer.type !== 'geometry') throw new Error('expected a triangle')
@@ -1129,10 +1138,11 @@ describe('buildTutorContext', () => {
     expect(shown.answer).toBe(triangle.answer.expectedDisplay)
     expect(shown.canonical[0]).toBe(triangle.answer.reveal[0])
 
-    const line = generateProblem('geoParallel', 'gl3.slopes', 2)
+    const isLine = (seed: number) => partsOf(generateProblem('geoParallel', 'gl3.slopes', seed)).stages[0]!.kind === 'line'
+    const line = generateProblem('geoParallel', 'gl3.slopes', Array.from({ length: 60 }, (_, i) => i + 1).find(isLine)!)
     if (line.answer.type !== 'geometry') throw new Error('expected a line')
     expect(line.answer.stages[0]!.kind).toBe('line')
-    expect(buildTutorContext(line, attempt('geo-12', { moduleId: 'geoParallel' }), null, false).statement).toContain('y = 2x + 3')
+    expect(buildTutorContext(line, attempt('geo-12', { moduleId: 'geoParallel' }), null, false).statement).toContain(line.answer.prompt)
   })
 
   it('describes a logarithm from her box and from her lines, with the named slip', () => {

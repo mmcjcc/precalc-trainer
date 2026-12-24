@@ -1,0 +1,1024 @@
+[
+  {
+    "id": "rw-wic-0006", "v": 1, "section": "rw", "domain": "craft", "skill": "rw.wic", "difficulty": 1, "format": "mc", "pool": "test",
+    "topic": "humanities", "topicKey": "djenne-mosque-plaster", "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "The Great Mosque of Djenné, in Mali, is covered in a smooth coat of mud plaster. Each rainy season wears some of that coat away. So every year the people of the town ______ the walls, spreading fresh mud over them by hand."
+    },
+    "question": "Which word or phrase fits the blank best, judging by the rest of the text?",
+    "choices": [
+      { "text": "restore", "right": true },
+      { "text": "admire", "slip": "rw_word_off_topic", "why": "The people may well admire the walls, but the text describes work with fresh mud, not looking." },
+      { "text": "expose", "slip": "rw_word_opposite", "why": "To expose the walls is to uncover them, and spreading fresh mud covers them." },
+      { "text": "measure", "slip": "rw_word_off_topic", "why": "Nothing in the text is about finding out the size of the walls." }
+    ],
+    "solution": [
+      "Look for the problem: rain wears some of the mud coat away.",
+      "\"So\" tells you that the people answer that problem, and \"spreading fresh mud\" tells you how.",
+      "Putting back what has worn away is restoring."
+    ],
+    "facts": [
+      {
+        "claim": "The Great Mosque of Djenné has a mud plaster surface that the rainy season damages, and a new layer of mud is applied by hand every year by the town's masons with other townspeople helping.",
+        "source": "artsandculture.google.com/story/iAVBFtM7yl3Rtw (Why Does the Great Mosque of Djenne Need to be Repaired Every Year?); arabnews.com/node/2604511",
+        "status": "first page opened 2026-12-24, second read as a search result"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "blind reader 1",
+          "answer": "restore",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-wic-0007", "v": 1, "section": "rw", "domain": "craft", "skill": "rw.wic", "difficulty": 1, "format": "mc", "pool": "test",
+    "topic": "literature", "topicKey": "saturday-breakfast-humming", "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from a short story written for this app.",
+      "text": "Kwame came down to breakfast humming and poured juice for everyone before anybody asked. \"You're bright this morning,\" said his sister, who had not opened both eyes yet. He had slept well, the rain had stopped, and it was Saturday.",
+      "underline": "bright"
+    },
+    "question": "What does the word \"bright\" mean in this text?",
+    "choices": [
+      { "text": "Cheerful", "right": true },
+      { "text": "Clever", "slip": "rw_wrong_sense", "why": "A bright person can be a clever one, but humming and pouring juice show his mood, not how well he thinks." },
+      { "text": "Colorful", "slip": "rw_wrong_sense", "why": "Bright can describe strong colors, but the text says nothing about how Kwame looks or what he wears." },
+      { "text": "Nervous", "slip": "rw_word_opposite", "why": "He hums and has slept well, which is the reverse of being nervous." }
+    ],
+    "solution": [
+      "His sister is commenting on what she sees: he hums and pours juice for everyone.",
+      "The last sentence gives three reasons to be in a good mood.",
+      "So here the word describes someone who is cheerful."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "blind reader 1",
+          "answer": "Cheerful",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-wic-0008", "v": 1, "section": "rw", "domain": "craft", "skill": "rw.wic", "difficulty": 1, "format": "mc", "pool": "test",
+    "topic": "science", "topicKey": "bean-stems-cupboard", "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "A class grew beans in two trays and gave both the same amount of water. One tray stood by a window, and the other stood in a dark cupboard. The plants in the cupboard grew taller, but their stems were so ______ that they bent over under the weight of their own leaves."
+    },
+    "question": "Which word or phrase fits the blank best, judging by the rest of the text?",
+    "choices": [
+      { "text": "weak", "right": true },
+      { "text": "stiff", "slip": "rw_word_opposite", "why": "Stiff stems would stand straight, and these bent over." },
+      { "text": "short", "slip": "rw_word_opposite", "why": "The same sentence says that these plants grew taller." },
+      { "text": "fragrant", "slip": "rw_word_off_topic", "why": "How the stems smell would not make them bend under the leaves." }
+    ],
+    "solution": [
+      "The words \"so ... that\" join a cause to its result, and the result is that the stems bent over.",
+      "Ask what kind of stem bends under its own leaves: one without much strength.",
+      "The word for that is \"weak\"."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "blind reader 1",
+          "answer": "weak",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-wic-0009", "v": 2, "section": "rw", "domain": "craft", "skill": "rw.wic", "difficulty": 1, "format": "mc", "pool": "test",
+    "topic": "humanities", "topicKey": "asawa-looped-wire", "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "In 1947, the artist Ruth Asawa learned to loop wire from people in Toluca, Mexico, who made baskets that way. Back home, she ______ their method to make something new. Instead of baskets, she looped wire into airy sculptures that hang from the ceiling."
+    },
+    "question": "Which word or phrase fits the blank best, judging by the rest of the text?",
+    "choices": [
+      { "text": "adapted", "right": true },
+      { "text": "replaced", "slip": "rw_word_opposite", "why": "She did not put another method in its place, because the last sentence says that she went on looping wire." },
+      { "text": "invented", "slip": "rw_word_opposite", "why": "The method was already in use in Toluca when she learned it, so she cannot have invented it." },
+      { "text": "recorded", "slip": "rw_word_off_topic", "why": "The text shows her using the method to make sculptures, not writing it down or filming it." }
+    ],
+    "solution": [
+      "See what stays the same: she still loops wire.",
+      "See what changes: she makes hanging sculptures instead of baskets.",
+      "Keeping a method but changing it for a new purpose is adapting it."
+    ],
+    "facts": [
+      {
+        "claim": "Ruth Asawa learned a wire-looping technique from craftspeople in Toluca, Mexico, in 1947, where it was used for baskets, and used it for hanging looped-wire sculptures.",
+        "source": "en.wikipedia.org/wiki/Ruth_Asawa; sfmoma.org/read/ruth-asawa",
+        "status": "both pages opened 2026-12-24 (the museum page says Mexico and does not name Toluca)"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 2,
+      "blind": [
+        {
+          "reader": "blind reader 4",
+          "answer": "adapted",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-wic-0010", "v": 2, "section": "rw", "domain": "craft", "skill": "rw.wic", "difficulty": 1, "format": "mc", "pool": "test",
+    "topic": "literature", "topicKey": "boat-sale-put-off", "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from a short story written for this app.",
+      "text": "Old Pilar was ______ to sell her boat. Twice she named a price. Twice, when the buyer reached for his wallet, she remembered some repair that the boat needed and told him to come back in the spring."
+    },
+    "question": "Which word or phrase fits the blank best, judging by the rest of the text?",
+    "choices": [
+      { "text": "reluctant", "right": true },
+      { "text": "delighted", "slip": "rw_word_opposite", "why": "Someone delighted to sell would take the money, and Pilar sends the buyer away twice." },
+      { "text": "forbidden", "slip": "rw_word_off_topic", "why": "Nobody in the text stops her from selling, since the excuses are her own." },
+      { "text": "impatient", "slip": "rw_word_opposite", "why": "An impatient seller would finish the sale at once, and Pilar puts it off until the spring." }
+    ],
+    "solution": [
+      "Watch what she does each time the sale is about to happen: she finds a repair and puts the buyer off.",
+      "Someone who keeps finding reasons to wait does not really want to do the thing.",
+      "That is what \"reluctant\" means."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 2,
+      "blind": [
+        {
+          "reader": "blind reader 4",
+          "answer": "reluctant",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-wic-0011", "v": 1, "section": "rw", "domain": "craft", "skill": "rw.wic", "difficulty": 1, "format": "mc", "pool": "test",
+    "topic": "history", "topicKey": "sequoyah-cherokee-writing", "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "Around 1821, Sequoyah finished a way of writing the Cherokee language. Each sign stands for a syllable, so people who spoke Cherokee could match the signs to sounds they already knew. Reading spread ______: within a few years, a large share of the Cherokee people had learned."
+    },
+    "question": "Which word or phrase fits the blank best, judging by the rest of the text?",
+    "choices": [
+      { "text": "quickly", "right": true },
+      { "text": "gradually", "slip": "rw_word_opposite", "why": "Something gradual takes a long time, but here a large share of the people learned within a few years." },
+      { "text": "secretly", "slip": "rw_word_off_topic", "why": "Nothing in the text suggests that the signs were hidden from anyone." },
+      { "text": "narrowly", "slip": "rw_word_opposite", "why": "Narrow spreading would reach few people, and the text says that a large share learned." }
+    ],
+    "solution": [
+      "The words after the colon explain the blank: a large share of the people learned within a few years.",
+      "That is a short time for so many people.",
+      "So reading spread quickly."
+    ],
+    "facts": [
+      {
+        "claim": "Sequoyah completed the Cherokee syllabary about 1821, its signs represent syllables, and a large proportion of the Cherokee population became literate within a couple of years.",
+        "source": "education.nationalgeographic.org/resource/sequoyah-and-creation-cherokee-syllabary; nps.gov/kemo/learn/historyculture/cherokeelanguage.htm",
+        "status": "both pages opened 2026-12-24 (the speed of learning is on the first page only)"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "blind reader 1",
+          "answer": "quickly",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-wic-0012", "v": 2, "section": "rw", "domain": "craft", "skill": "rw.wic", "difficulty": 1, "format": "mc", "pool": "test",
+    "topic": "science", "topicKey": "hermit-crab-shells", "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "A hermit crab lives in an empty shell that a snail has left behind. The crab's body grows, but the shell does not. When the fit becomes too tight, the crab must ______ its old home and move into a larger shell."
+    },
+    "question": "Which word or phrase fits the blank best, judging by the rest of the text?",
+    "choices": [
+      { "text": "abandon", "right": true },
+      { "text": "lend", "slip": "rw_word_off_topic", "why": "To lend the shell is to expect it back, and the crab has grown too big ever to use it again." },
+      { "text": "enlarge", "slip": "rw_word_off_topic", "why": "The text says that the shell does not grow, and the crab solves the problem by moving." },
+      { "text": "defend", "slip": "rw_word_opposite", "why": "Defending the old shell would mean staying in it, and the crab moves out." }
+    ],
+    "solution": [
+      "The shell has become too tight, and the crab moves into a larger one.",
+      "So the blank has to say what happens to the old shell: the crab leaves it.",
+      "\"Abandon\" means to leave something behind for good."
+    ],
+    "facts": [
+      {
+        "claim": "Hermit crabs live in empty snail shells and must move into larger ones as they grow, because the shell does not grow with them.",
+        "source": "seattleaquarium.org/animal/hermit-crab; nationalzoo.si.edu/animals/land-hermit-crab",
+        "status": "first page opened 2026-12-24, second read as a search result"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 2,
+      "blind": [
+        {
+          "reader": "blind reader 4",
+          "answer": "abandon",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-wic-0013", "v": 2, "section": "rw", "domain": "craft", "skill": "rw.wic", "difficulty": 2, "format": "mc", "pool": "test",
+    "topic": "history", "topicKey": "british-penny-post", "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "In Britain before 1840, the price of sending a letter rose with the distance, and the person who received it usually paid. Then the government introduced a uniform charge. If it was paid for in advance, a light letter now cost one penny, whether it was going to the next street or to the far end of the country.",
+      "underline": "uniform"
+    },
+    "question": "What does the word \"uniform\" mean in this text?",
+    "choices": [
+      { "text": "The same in every case", "right": true },
+      { "text": "Steady from year to year", "slip": "rw_wrong_sense", "why": "A uniform speed does not change with time, but this text compares near and far, not one year and the next." },
+      { "text": "Alike in appearance", "slip": "rw_wrong_sense", "why": "Things that look alike can be called uniform, but the text is about what a letter cost, not how it looked." },
+      { "text": "Set by officials", "slip": "rw_word_off_topic", "why": "The government did set the charge, but the contrast in the text is between a price that changed with distance and one that did not." }
+    ],
+    "solution": [
+      "Find the contrast: before 1840 the price rose with the distance, and \"then\" something changed.",
+      "The last sentence shows the change: one penny to the next street or to the far end of the country.",
+      "A charge that does not depend on where the letter goes is the same in every case."
+    ],
+    "facts": [
+      {
+        "claim": "Before 1840 British postage rose with distance and was usually paid by the recipient; the Uniform Penny Post of 10 January 1840 charged one penny, prepaid, for a letter of up to half an ounce to anywhere in the country.",
+        "source": "victorianweb.org/history/pennypos.html; ebsco.com/research-starters/history/penny-postage",
+        "status": "both pages opened 2026-12-24 (price, weight, and prepayment on the second)"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 2,
+      "blind": [
+        {
+          "reader": "blind reader 4",
+          "answer": "The same in every case",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-wic-0014", "v": 1, "section": "rw", "domain": "craft", "skill": "rw.wic", "difficulty": 2, "format": "mc", "pool": "test",
+    "topic": "science", "topicKey": "coelacanth-1938", "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "Until 1938, coelacanths were known only from fossils, and the whole group was thought to have died out many millions of years ago. Then a museum curator in South Africa, Marjorie Courtenay-Latimer, noticed an unfamiliar fish in a trawler's catch. It was a coelacanth. The find did not just add a detail to what was known about these fish; it ______ a belief that had seemed safe."
+    },
+    "question": "Which word or phrase fits the blank best, judging by the rest of the text?",
+    "choices": [
+      { "text": "overturned", "right": true },
+      { "text": "refined", "slip": "rw_word_off_topic", "why": "To refine a belief is to improve its details, and the text says that this find did more than add a detail." },
+      { "text": "reinforced", "slip": "rw_word_opposite", "why": "The belief was that these fish had died out, and a freshly caught one counts against that." },
+      { "text": "inspired", "slip": "rw_word_off_topic", "why": "The belief was there long before the fish was caught, so the find cannot have inspired it." }
+    ],
+    "solution": [
+      "Name the belief: coelacanths had died out many millions of years ago.",
+      "Then a fishing boat caught one, so the belief could not be true.",
+      "\"Did not just add a detail\" also asks for something bigger than a small change: the find overturned the belief."
+    ],
+    "facts": [
+      {
+        "claim": "Coelacanths were known only from fossils and thought extinct for tens of millions of years until a trawler caught one off South Africa in 1938, where the East London Museum curator Marjorie Courtenay-Latimer spotted it.",
+        "source": "nhm.ac.uk/discover/coelacanths-the-fish-that-outdid-the-loch-ness-monster.html; lindahall.org/about/news/scientist-of-the-day/marjorie-courtenay-latimer",
+        "status": "first page opened 2026-12-24, second read as a search result"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "blind reader 1",
+          "answer": "overturned",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-wic-0015", "v": 1, "section": "rw", "domain": "craft", "skill": "rw.wic", "difficulty": 2, "format": "mc", "pool": "test",
+    "topic": "science", "topicKey": "wang-zhenyi-eclipse-model", "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "In the late 1700s, the Chinese astronomer Wang Zhenyi built a model in her garden pavilion to study eclipses of the Moon. The equipment was ______, but what it showed was not. With a round table for Earth, a lamp for the Sun, and a mirror for the Moon, she could work out how three moving bodies line up to cause an eclipse."
+    },
+    "question": "Which word or phrase fits the blank best, judging by the rest of the text?",
+    "choices": [
+      { "text": "simple", "right": true },
+      { "text": "accurate", "slip": "rw_word_off_topic", "why": "With this word the sentence would say that what the model showed was not accurate, but it did show how an eclipse happens." },
+      { "text": "elaborate", "slip": "rw_word_opposite", "why": "The equipment was a table, a lamp, and a mirror, which is the reverse of elaborate." },
+      { "text": "borrowed", "slip": "rw_word_off_topic", "why": "The text never says who owned the table, the lamp, or the mirror." }
+    ],
+    "solution": [
+      "The blank describes the equipment, and \"but what it showed was not\" says that the result was the reverse.",
+      "The equipment is a table, a lamp, and a mirror. The result is how three moving bodies line up.",
+      "Plain objects beside a complicated movement: the equipment was simple, and what it showed was not."
+    ],
+    "facts": [
+      {
+        "claim": "Wang Zhenyi (who died in 1797) modeled lunar eclipses in a garden pavilion with a round table as Earth, a hanging lamp as the Sun, and a round mirror as the Moon.",
+        "source": "ebsco.com/research-starters/history/wang-zhenyi; en.wikipedia.org/wiki/Wang_Zhenyi_(astronomer)",
+        "status": "first page opened 2026-12-24, second read as a search result"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "blind reader 1",
+          "answer": "simple",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-wic-0016",
+    "v": 3,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.wic",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "test",
+    "topic": "literature",
+    "topicKey": "aunt-goat-gate",
+    "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from a short story written for this app.",
+      "text": "Aunt Rosalind told the story with her usual ______. \"There was a goat,\" she said, and looked out at the yard for a while. \"Then there was no gate.\" My uncle, who had seen the same thing happen, needed twenty minutes and both arms."
+    },
+    "question": "Which word or phrase fits the blank best, judging by the rest of the text?",
+    "choices": [
+      {
+        "text": "economy",
+        "right": true
+      },
+      {
+        "text": "thoroughness",
+        "slip": "rw_word_opposite",
+        "why": "A thorough person would tell what the goat did to the gate, and she leaves that whole part out."
+      },
+      {
+        "text": "urgency",
+        "slip": "rw_word_off_topic",
+        "why": "Her sentences are short, but she is in no hurry, since she looks out at the yard \"for a while\" before the second one."
+      },
+      {
+        "text": "exaggeration",
+        "slip": "rw_word_off_topic",
+        "why": "She tells two plain facts and makes neither of them bigger, and it is the uncle who needs both arms."
+      }
+    ],
+    "solution": [
+      "Look at how she tells it: two very short sentences, and we have to guess the middle.",
+      "The uncle's version is the contrast: it takes twenty minutes and both arms.",
+      "Economy is not only about money. To tell a story with economy is to use no more words than it needs."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 3,
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "economy",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "economy",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "invented; the passage makes no new claim about the real world",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-wic-0017", "v": 2, "section": "rw", "domain": "craft", "skill": "rw.wic", "difficulty": 2, "format": "mc", "pool": "test",
+    "topic": "humanities", "topicKey": "bo-bardi-glass-easels", "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "In the São Paulo museum that the architect Lina Bo Bardi designed, paintings did not have to hang on walls. Each stood in the open on a sheet of glass, with its label on the back. A visitor might have taken the hidden labels for an oversight, but they were ______: Bo Bardi wanted people to meet a painting before they learned who had made it."
+    },
+    "question": "Which word or phrase fits the blank best, judging by the rest of the text?",
+    "choices": [
+      { "text": "deliberate", "right": true },
+      { "text": "accidental", "slip": "rw_word_opposite", "why": "An accident is the same as an oversight, and \"but\" shows that the labels were not one." },
+      { "text": "temporary", "slip": "rw_word_off_topic", "why": "Nothing in the text says that the labels were put on the back for a short time only." },
+      { "text": "permanent", "slip": "rw_word_off_topic", "why": "The words after the colon tell why the labels were hidden, not how long they stayed there." }
+    ],
+    "solution": [
+      "An oversight is something done by mistake, and \"but\" says that these labels were not that.",
+      "The words after the colon give the reason that Bo Bardi had for hiding them.",
+      "Something done for a reason, and not by mistake, is deliberate."
+    ],
+    "facts": [
+      {
+        "claim": "Lina Bo Bardi designed the building of MASP in São Paulo and its easels, glass panels set in concrete blocks and introduced in 1968, with captions on the back so that the first encounter with a work is free of information about its author, title, and date.",
+        "source": "masp.org.br/en/exhibitions/picture-gallery-in-transformation-2020; dezeen.com/2015/10/29 (Lina Bo Bardi's glass easels revived)",
+        "status": "first page opened 2026-12-24, second read as a search result"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 2,
+      "blind": [
+        {
+          "reader": "blind reader 4",
+          "answer": "deliberate",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-wic-0018", "v": 2, "section": "rw", "domain": "craft", "skill": "rw.wic", "difficulty": 2, "format": "mc", "pool": "test",
+    "topic": "science", "topicKey": "agnes-pockels-trough", "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "Agnes Pockels never went to university and never held a post in a laboratory. What she lacked in ______, she made up for in ingenuity. At home in Germany in the 1880s, she built an instrument out of household items, among them a button, to study how the surface of water behaves. Later scientists based their own instruments on hers."
+    },
+    "question": "Which word or phrase fits the blank best, judging by the rest of the text?",
+    "choices": [
+      { "text": "resources", "right": true },
+      { "text": "ideas", "slip": "rw_word_opposite", "why": "She thought of an instrument that later scientists copied, so ideas are something that she had." },
+      { "text": "confidence", "slip": "rw_word_off_topic", "why": "Someone without a degree might feel unsure, but the text never says that she doubted herself." },
+      { "text": "curiosity", "slip": "rw_word_opposite", "why": "She built her own instrument to study water, so curiosity is something that she had." }
+    ],
+    "solution": [
+      "The first sentence lists what she did not have: a university and a laboratory.",
+      "Then the text shows what she used instead: household items.",
+      "Places, money, and equipment to work with are resources, and her ingenuity took their place."
+    ],
+    "facts": [
+      {
+        "claim": "Agnes Pockels did not study at university or hold a scientific post, devised her trough at home in the early 1880s with household items that included a button, studied the surface of water with it, and the trough became the basis of the later Langmuir instruments.",
+        "source": "gdch.de/en/discover-chemistry/biographies-of-female-chemists/biography-of-agnes-pockels; sciencehistory.org/stories/distillations-pod/agnes-pockels-and-the-kitchen-sink-myth",
+        "status": "both pages opened 2026-12-24"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 2,
+      "blind": [
+        {
+          "reader": "blind reader 4",
+          "answer": "resources",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-wic-0019",
+    "v": 2,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.wic",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "test",
+    "topic": "history",
+    "topicKey": "bologna-portico-rule",
+    "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "In 1288, the statutes of the Italian city of Bologna required houses to have a portico, a covered walkway along the street. Owners had to keep it in repair at their own expense, although the public used it. A costly rule like that is easy to put off, but this one was widely ______. Porticoes still run for about thirty-eight kilometers through the old city."
+    },
+    "question": "Which word or phrase fits the blank best, judging by the rest of the text?",
+    "choices": [
+      {
+        "text": "observed",
+        "right": true
+      },
+      {
+        "text": "resented",
+        "slip": "rw_word_off_topic",
+        "why": "Owners may have disliked the cost, but the last sentence is about walkways that were built, and disliking a rule builds nothing."
+      },
+      {
+        "text": "ignored",
+        "slip": "rw_word_opposite",
+        "why": "To put a rule off is one way to ignore it, and \"but\" shows that this rule had a different fate."
+      },
+      {
+        "text": "copied",
+        "slip": "rw_word_off_topic",
+        "why": "Other cities could have copied the rule, but the last sentence stays in Bologna and shows what owners did there."
+      }
+    ],
+    "solution": [
+      "\"But\" sets the blank against \"easy to put off,\" so people did not put this rule off.",
+      "The last sentence is the proof: the walkways were built, and many are still there.",
+      "To observe a rule is to do what it says."
+    ],
+    "facts": [
+      {
+        "claim": "Bologna's statutes of 1288 required houses to have porticoes and owners to maintain them at their own expense; porticoes were private property for public use; those in the historic center run for about 38 km.",
+        "source": "portici.comune.bologna.it/en/studies-and-researches/salaborsa-library-porticoes; en.wikipedia.org/wiki/Porticoes_of_Bologna; whc.unesco.org/document/181034 and related nomination papers",
+        "status": "first two pages opened 2026-12-24; private property for public use read in search results for the UNESCO papers"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 2,
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "observed",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "observed",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "the claims are those of the version before, which the fact checker confirmed; only the choices and the blank are new",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-wic-0020", "v": 1, "section": "rw", "domain": "craft", "skill": "rw.wic", "difficulty": 2, "format": "mc", "pool": "test",
+    "topic": "literature", "topicKey": "umbrella-apology", "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from a short story written for this app.",
+      "text": "Dev had worked on his apology for the whole length of the street. He had tried it sad, then brief, then sad and brief. But when Mrs. Okafor opened the door, every ______ sentence left him, and what came out was, \"I brought your umbrella back.\""
+    },
+    "question": "Which word or phrase fits the blank best, judging by the rest of the text?",
+    "choices": [
+      { "text": "practiced", "right": true },
+      { "text": "sincere", "slip": "rw_word_off_topic", "why": "He may well mean his apology, but the text tells us how he prepared it and never says whether he meant it." },
+      { "text": "hurried", "slip": "rw_word_opposite", "why": "He worked on the apology for the whole length of the street, so its sentences were not hurried." },
+      { "text": "threatening", "slip": "rw_word_off_topic", "why": "He tried the apology sad and brief, and nothing in it was meant to frighten anyone." }
+    ],
+    "solution": [
+      "Ask which sentences leave him: the ones that he worked on as he walked.",
+      "He had tried them one way and then another, which is what people do when they rehearse.",
+      "So they were practiced sentences, and what he says at the door is not one of them."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "blind reader 1",
+          "answer": "practiced",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-wic-0021", "v": 2, "section": "rw", "domain": "craft", "skill": "rw.wic", "difficulty": 3, "format": "mc", "pool": "test",
+    "topic": "science", "topicKey": "bristlecone-slow-growth", "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "Many of the oldest bristlecone pines stand on high, cold, windy slopes. There they grow so slowly that their wood becomes dense enough to resist insects and rot; on lower, milder ground, the same species grows faster and seldom reaches such ages. Their long life is therefore less a victory over hardship than a ______ of it."
+    },
+    "question": "Which word or phrase fits the blank best, judging by the rest of the text?",
+    "choices": [
+      { "text": "product", "right": true },
+      { "text": "cause", "slip": "rw_word_opposite", "why": "This turns the order around, because in the text the hard conditions come first and slow growth and long life follow." },
+      { "text": "defiance", "slip": "rw_word_off_topic", "why": "Defying hardship is nearly the same as a victory over it, and \"less a victory ... than\" asks for a different idea." },
+      { "text": "denial", "slip": "rw_word_off_topic", "why": "To deny hardship is to act as if it were not there, but in the text the cold and the wind shape how the trees grow." }
+    ],
+    "solution": [
+      "Follow the chain: harsh slopes lead to slow growth, slow growth to dense wood, and dense wood to long life.",
+      "The milder ground is the test: without the hardship, the trees seldom get so old.",
+      "\"Less a victory over hardship than\" sets up another way to see it: the long life comes from the hardship, so it is a product of it."
+    ],
+    "facts": [
+      {
+        "claim": "Many of the oldest Great Basin bristlecone pines grow very slowly in harsh conditions at high elevations, which gives dense wood that resists insects, fungi, and rot; at lower elevations they grow more rapidly and rarely reach great ages.",
+        "source": "nps.gov/grba/planyourvisit/identifying-bristlecone-pines.htm; colorado.edu/asmagazine-archive/node/907",
+        "status": "both pages opened 2026-12-24; wording softened after the fact check (version 2)"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 2,
+      "blind": [
+        {
+          "reader": "blind reader 4",
+          "answer": "product",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "settler",
+          "answer": "product",
+          "alsoDefensible": [],
+          "note": "not blind: the key, or a remark about the choices, had been seen in the reports"
+        },
+        {
+          "reader": "blind teacher reader",
+          "answer": "product",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker; the changed wording by blind reader 4 in pages or search summaries",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-wic-0022", "v": 2, "section": "rw", "domain": "craft", "skill": "rw.wic", "difficulty": 3, "format": "mc", "pool": "test",
+    "topic": "history", "topicKey": "chappe-tower-telegraph", "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "From the 1790s, chains of towers carried messages across France. Each crew read the position of the large wooden arms on the tower before it, set its own arms to match, and so passed the signal on. News that took a rider days could arrive in hours. That advantage was real but ______: let night fall, or bad weather hide the next tower, and the whole line had nothing to say."
+    },
+    "question": "Which word or phrase fits the blank best, judging by the rest of the text?",
+    "choices": [
+      { "text": "conditional", "right": true },
+      { "text": "modest", "slip": "rw_word_opposite", "why": "\"Real but modest\" is a common pair, but \"News that took a rider days could arrive in hours\" describes a large advantage." },
+      { "text": "unrivaled", "slip": "rw_word_off_topic", "why": "The towers did beat a rider, but \"but\" and the bad weather call for a weak point and not for more praise." },
+      { "text": "accidental", "slip": "rw_word_off_topic", "why": "The crews passed signals on by a careful plan, and nothing suggests that the speed came by chance." }
+    ],
+    "solution": [
+      "\"Real but\" tells you that the speed was true and also had a limit.",
+      "The words after the colon give the limit: at night or in bad weather, no signal got through.",
+      "An advantage that holds only when the crews can see is conditional."
+    ],
+    "facts": [
+      {
+        "claim": "The Chappe telegraph, in use in France from 1794, passed signals by movable arms from tower to tower; a message from Strasbourg to Paris took about 2 hours against 4 days by horse; it was virtually useless at night or in bad weather.",
+        "source": "en.wikipedia.org/wiki/Chappe_telegraph; sil.si.edu/Exhibitions/Underwater-web/uw-optic-02.htm (Smithsonian Libraries)",
+        "status": "both pages opened 2026-12-24 (speed and arms on the first, night and bad weather on the second)"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 2,
+      "blind": [
+        {
+          "reader": "blind reader 4",
+          "answer": "conditional",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "settler",
+          "answer": "conditional",
+          "alsoDefensible": [],
+          "note": "not blind: the key, or a remark about the choices, had been seen in the reports"
+        },
+        {
+          "reader": "blind teacher reader",
+          "answer": "conditional",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-wic-0023",
+    "v": 2,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.wic",
+    "difficulty": 3,
+    "format": "mc",
+    "pool": "test",
+    "topic": "literature",
+    "topicKey": "generous-sister-ledger",
+    "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from a short story written for this app.",
+      "text": "Of the two sisters it was Ilse who was called generous, and generous she was, with anything that could be wrapped. Her time was another matter. An afternoon spent helping a cousin move was ______ somewhere, to the minute, and there it stayed until, very pleasantly, over somebody's Sunday lunch, it was brought out and payment expected."
+    },
+    "question": "Which word or phrase fits the blank best, judging by the rest of the text?",
+    "choices": [
+      {
+        "text": "entered",
+        "right": true
+      },
+      {
+        "text": "hidden",
+        "slip": "rw_word_off_topic",
+        "why": "Something hidden can be brought out later too, but nothing is hidden \"to the minute,\" which tells how exactly she kept count."
+      },
+      {
+        "text": "repaid",
+        "slip": "rw_word_opposite",
+        "why": "She counts \"to the minute,\" but payment is still \"expected\" at the later lunch, so nobody has repaid her yet."
+      },
+      {
+        "text": "misplaced",
+        "slip": "rw_word_opposite",
+        "why": "Nothing is lost here, because the afternoon stays in its place until she brings it out."
+      }
+    ],
+    "solution": [
+      "Follow what happens to the afternoon: it goes somewhere \"to the minute,\" it stays there, and later it is brought out for payment.",
+      "That is how people treat a debt in an account book.",
+      "What goes into an account book is entered there, and Ilse keeps track of her time in just that way."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 2,
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "entered",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "entered",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "invented; the passage makes no new claim about the real world",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-wic-0024", "v": 2, "section": "rw", "domain": "craft", "skill": "rw.wic", "difficulty": 3, "format": "mc", "pool": "test",
+    "topic": "humanities", "topicKey": "invisible-translator", "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from an essay written for this app.",
+      "text": "Translators are often praised for being invisible. Yet the translator who smooths out every odd phrase of the original has hardly stepped aside; line by line, she has decided which of its oddities her readers will never hear about. Invisibility of this kind is less a way of avoiding choices than a way of ______ them."
+    },
+    "question": "Which word or phrase fits the blank best, judging by the rest of the text?",
+    "choices": [
+      { "text": "concealing", "right": true },
+      { "text": "limiting", "slip": "rw_word_opposite", "why": "She decides something \"line by line\", so she makes a great many choices and does not cut them down." },
+      { "text": "justifying", "slip": "rw_word_off_topic", "why": "To justify her choices she would have to give reasons for them, and her readers \"will never hear about\" them at all." },
+      { "text": "postponing", "slip": "rw_word_opposite", "why": "She \"has decided\" about every odd phrase already, so none of the choices is left for later." }
+    ],
+    "solution": [
+      "The writer says that this translator has not stepped aside: she makes a choice in every line.",
+      "But her readers never hear about what she smoothed out.",
+      "Choices that are made and not shown are concealed, and that is the contrast with \"avoiding choices\"."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 2,
+      "blind": [
+        {
+          "reader": "blind reader 4",
+          "answer": "concealing",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "settler",
+          "answer": "concealing",
+          "alsoDefensible": [],
+          "note": "not blind: the key, or a remark about the choices, had been seen in the reports"
+        },
+        {
+          "reader": "blind teacher reader",
+          "answer": "concealing",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-wic-0025",
+    "v": 3,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.wic",
+    "difficulty": 3,
+    "format": "mc",
+    "pool": "test",
+    "topic": "history",
+    "topicKey": "manor-account-rolls",
+    "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "On many medieval English manors, the official who ran the farm had to account for what was received and spent, and the lord's auditors went through the figures closely and imposed fines for spending too much. That is good reason for a ______ trust in the rolls that survive. A false total was likely to be caught. A false excuse could be harder to catch, and it came from the very person whom it might save from a fine."
+    },
+    "question": "Which word or phrase fits the blank best, judging by the rest of the text?",
+    "choices": [
+      {
+        "text": "qualified",
+        "right": true
+      },
+      {
+        "text": "full",
+        "slip": "rw_word_too_strong",
+        "why": "The checked totals can be trusted, but the last sentence gives a reason to doubt the excuses, so the trust cannot be full."
+      },
+      {
+        "text": "misplaced",
+        "slip": "rw_word_opposite",
+        "why": "Trust is misplaced when it is a mistake, but the text gives \"good reason\" for this trust and says that false totals were likely to be caught."
+      },
+      {
+        "text": "fading",
+        "slip": "rw_word_off_topic",
+        "why": "The text tells which parts of a roll can be trusted and never says that people now trust the rolls less than they once did."
+      }
+    ],
+    "solution": [
+      "The word describes a kind of trust, so ask what the rolls can be trusted for.",
+      "The totals can be trusted, since the auditors checked them. The excuses are less safe, since the official had something to gain.",
+      "Trust that comes with a limit like this one is qualified trust."
+    ],
+    "facts": [
+      {
+        "claim": "Manorial accounts were drawn up by or for officials such as reeves and bailiffs, estates appointed auditors to check them closely, and the auditors imposed fines on farm managers for overspending.",
+        "source": "campop.geog.cam.ac.uk/blog/2025/02/27/could-farm-managers-be-trusted; lancaster.ac.uk/fass/projects/manorialrecords/manors/classes.htm",
+        "status": "both pages opened 2026-12-24; the last two sentences of the passage are the writer's own reasoning, not a finding"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 3,
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "qualified",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "qualified",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "the claims are those of the version before, which the fact checker confirmed; only the choices and the blank are new",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-wic-0026", "v": 1, "section": "rw", "domain": "craft", "skill": "rw.wic", "difficulty": 3, "format": "mc", "pool": "test",
+    "topic": "science", "topicKey": "lichen-dating-reach", "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "Because some lichens grow very slowly, the size of the largest ones on a rock can suggest how long the rock has been exposed. The sizes mean something only beside those on surfaces of known age, such as dated gravestones, and a scale worked out in one area may mislead in another that is wetter or drier. A date from lichens is thus a ______ result: sound near the surfaces that set the scale, unproved beyond them."
+    },
+    "question": "Which word or phrase fits the blank best, judging by the rest of the text?",
+    "choices": [
+      { "text": "local", "right": true },
+      { "text": "conclusive", "slip": "rw_word_too_strong", "why": "\"Sound\" points this way, but the sentence goes on to call the result \"unproved\" beyond one area." },
+      { "text": "worthless", "slip": "rw_word_too_strong", "why": "The scale may mislead in another area, but the text calls the result \"sound\" near the surfaces that set it." },
+      { "text": "surprising", "slip": "rw_word_off_topic", "why": "The text is about where a date can be trusted, not about whether anyone expected it." }
+    ],
+    "solution": [
+      "The words after the colon have two halves, and the blank has to fit both.",
+      "\"Sound near the surfaces that set the scale\" says that the result is good in one place, and \"unproved beyond them\" says that it stops there.",
+      "A result that holds in one area and not farther off is local."
+    ],
+    "facts": [
+      {
+        "claim": "Lichen dating uses the size of the largest lichens, compared with those on surfaces of known age such as gravestones; growth depends on moisture and other local conditions, and curves from one area should not be used in another.",
+        "source": "mdpi.com/2073-445X/12/3/611 (Lichenometric Dating and Its Limitations and Problems); antarcticglaciers.org, Lichenometry",
+        "status": "both pages opened 2026-12-24"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "blind reader 1",
+          "answer": "local",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "settler",
+          "answer": "local",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-wic-0027", "v": 1, "section": "rw", "domain": "craft", "skill": "rw.wic", "difficulty": 3, "format": "mc", "pool": "test",
+    "topic": "literature", "topicKey": "grandfather-silences", "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from a short story written for this app.",
+      "text": "Grandfather's silences were of several kinds, and we in the family told them apart as sailors tell winds: the one after supper meant that he was content, the one before it that a bill had come. Only visitors found him ______, and only visitors, to whom one quiet was the same as another, tried to cure them all with conversation."
+    },
+    "question": "Which word or phrase fits the blank best, judging by the rest of the text?",
+    "choices": [
+      { "text": "hard to read", "right": true },
+      { "text": "easy to know", "slip": "rw_word_opposite", "why": "The family knows what each silence means, but to visitors \"one quiet was the same as another\"." },
+      { "text": "easy to please", "slip": "rw_word_off_topic", "why": "One of the silences does mean that he is content, but only the family can tell which one." },
+      { "text": "eager to talk", "slip": "rw_word_opposite", "why": "The visitors meet a silent man and try to fill the quiet themselves." }
+    ],
+    "solution": [
+      "\"Only visitors\" sets the visitors against the family, so ask what the family can do that visitors cannot.",
+      "The family can tell his silences apart, but to visitors \"one quiet was the same as another\".",
+      "Someone whose moods you cannot make out is hard to read."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "blind reader 1",
+          "answer": "hard to read",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "settler",
+          "answer": "hard to read",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  }
+]

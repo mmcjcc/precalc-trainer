@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest'
 import { generateProblem } from '@/content'
 import type { GeometryAnswer } from '@/content/types'
 import { gradeGeoStage } from './grade'
+import { handEquation } from './unit3Make'
 
 type Q = { n: bigint; d: bigint }
 const gcd = (a: bigint, b: bigint): bigint => (b === 0n ? (a < 0n ? -a : a) : gcd(b, a % b))
@@ -57,29 +58,57 @@ function solveSum(a: Lin, b: Lin, total: number): Q | null {
 }
 
 // --- the eight angles ------------------------------------------------------------------------------
-// Upper crossing: 1 upper-left, 2 upper-right, 3 lower-right, 4 lower-left; lower crossing 5-8 the same.
-// Interior means between the two lines; left and right are sides of the transversal.
-const POS: Record<number, { crossing: 'upper' | 'lower'; up: boolean; left: boolean }> = {
-  1: { crossing: 'upper', up: true, left: true },
-  2: { crossing: 'upper', up: true, left: false },
-  3: { crossing: 'upper', up: false, left: false },
-  4: { crossing: 'upper', up: false, left: true },
-  5: { crossing: 'lower', up: true, left: true },
-  6: { crossing: 'lower', up: true, left: false },
-  7: { crossing: 'lower', up: false, left: false },
-  8: { crossing: 'lower', up: false, left: true },
+// Books number them in different orders, so each angle's place is read off the figure: which crossing it is at,
+// above or below its own line, and left or right of the transversal. Interior means between the two lines.
+type Place = { crossing: 'upper' | 'lower'; up: boolean; left: boolean }
+type XY = { x: number; y: number }
+const cross = (u: XY, v: XY) => u.x * v.y - u.y * v.x
+function placesOf(a: GeometryAnswer): Record<number, Place> {
+  const at = (id: string): XY => a.figure.points.find((p) => p.id === id)!
+  const along = (label: string): XY => {
+    const [p, q] = a.figure.lines!.find((line) => line.label === label)!.through
+    return { x: at(q).x - at(p).x, y: at(q).y - at(p).y }
+  }
+  const angles = a.figure.angles!
+  const top = Math.max(...angles.map((g) => at(g.vertex).y))
+  const [upper, lower] = lineNames(a)
+  const t = along('t')
+  const upward = t.y > 0 ? t : { x: -t.x, y: -t.y }
+  const out: Record<number, Place> = {}
+  for (const g of angles) {
+    const v = at(g.vertex)
+    const ray = (id: string): XY => {
+      const d = { x: at(id).x - v.x, y: at(id).y - v.y }
+      const size = Math.hypot(d.x, d.y)
+      return { x: d.x / size, y: d.y / size }
+    }
+    const [r1, r2] = [ray(g.from), ray(g.to)]
+    const middle = { x: r1.x + r2.x, y: r1.y + r2.y }
+    const crossing = v.y === top ? 'upper' : 'lower'
+    const own = along(crossing === 'upper' ? upper : lower)
+    const rightward = own.x > 0 ? own : { x: -own.x, y: -own.y }
+    out[Number(g.label)] = { crossing, up: cross(rightward, middle) > 0, left: cross(upward, middle) > 0 }
+  }
+  expect(Object.keys(out).sort()).toEqual(['1', '2', '3', '4', '5', '6', '7', '8'])
+  return out
 }
-const interior = (k: number) => (POS[k]!.crossing === 'upper' ? !POS[k]!.up : POS[k]!.up)
-function pairKind(a: number, b: number): string {
-  const A = POS[a]!
-  const B = POS[b]!
+/** The two lines as the figure names them, the upper one first. The transversal is always t. */
+function lineNames(a: GeometryAnswer): [string, string] {
+  const names = a.figure.lines!.map((line) => line.label!)
+  expect(names[2]).toBe('t')
+  return [names[0]!, names[1]!]
+}
+const isInterior = (p: Place) => (p.crossing === 'upper' ? !p.up : p.up)
+function pairKind(places: Record<number, Place>, a: number, b: number): string {
+  const A = places[a]!
+  const B = places[b]!
   if (A.crossing === B.crossing) {
     if (A.up !== B.up && A.left !== B.left) return 'vert'
     return 'linear'
   }
   if (A.up === B.up && A.left === B.left) return 'corr'
-  if (interior(a) && interior(b)) return A.left === B.left ? 'ssi' : 'alt-int'
-  if (!interior(a) && !interior(b) && A.left !== B.left) return 'alt-ext'
+  if (isInterior(A) && isInterior(B)) return A.left === B.left ? 'ssi' : 'alt-int'
+  if (!isInterior(A) && !isInterior(B) && A.left !== B.left) return 'alt-ext'
   return 'none'
 }
 /** Equal for these when the lines are parallel (or always, for vertical angles). */
@@ -147,13 +176,18 @@ function checkGrades(a: GeometryAnswer, where: string) {
   expect(g.verdict === 'mistake' && g.mistake, `${where} trap ${a.trap}=${a.trapAnswer}`).toBe(a.trap)
 }
 
+/** The number of sides in "octagon" or "15-gon", as a student reads it. */
+const SIDES_IN: Record<string, number> = { pentagon: 5, hexagon: 6, octagon: 8, decagon: 10, dodecagon: 12 }
+const sidesIn = (name: string): number => SIDES_IN[name] ?? Number(name.replace('-gon', ''))
+
 describe('unit 3, solved again from the wording', () => {
   it('angle pairs: the named relationship is the one the positions give', () => {
     for (let seed = 1; seed <= SEEDS; seed++) {
       const a = problem('geoParallel', 'gl3.pairs', seed)
       const m = /relationship between ∠(\d) and ∠(\d)\?/.exec(a.prompt)
       expect(m, a.prompt).not.toBeNull()
-      expect(stage(a, 'a').answerText, `gl3.pairs/${seed} ∠${m![1]} ∠${m![2]}`).toBe(pairKind(Number(m![1]), Number(m![2])))
+      expect(a.prompt).toContain(`Lines ${lineNames(a).join(' and ')} are cut by a transversal`)
+      expect(stage(a, 'a').answerText, `gl3.pairs/${seed} ∠${m![1]} ∠${m![2]}`).toBe(pairKind(placesOf(a), Number(m![1]), Number(m![2])))
       checkGrades(a, `gl3.pairs/${seed}`)
     }
   }, 120000)
@@ -167,7 +201,8 @@ describe('unit 3, solved again from the wording', () => {
       expect(m, where).not.toBeNull()
       const [i, j] = [Number(m![1]), Number(m![3])]
       const [e1, e2] = [lin(m![2]!), lin(m![4]!)]
-      const kind = pairKind(i, j)
+      expect(a.prompt, where).toContain(`Lines ${lineNames(a).join(' and ')} are parallel`)
+      const kind = pairKind(placesOf(a), i, j)
       const x = EQUAL.has(kind) ? solveEqual(e1, e2) : SUPPLEMENTARY.has(kind) ? solveSum(e1, e2, 180) : null
       expect(x, `${where} (${kind})`).not.toBeNull()
       expect(show(readQ(stage(a, 'x').answerText)), where).toBe(show(x!))
@@ -184,11 +219,13 @@ describe('unit 3, solved again from the wording', () => {
     for (let seed = 1; seed <= SEEDS; seed++) {
       const a = problem('geoParallel', 'gl3.converse', seed)
       const where = `gl3.converse/${seed}: ${a.prompt}`
-      const numeric = /^∠(\d) = (\d+)° and ∠(\d) = (\d+)°\. Are lines m and n parallel\?/.exec(a.prompt)
-      const algebra = /^∠(\d) = \((.+?)\)° and ∠(\d) = \((.+?)\)°\. Find x so that lines m and n are parallel/.exec(a.prompt)
+      const numeric = /^∠(\d) = (\d+)° and ∠(\d) = (\d+)°\. Are lines ([a-z]) and ([a-z]) parallel\?/.exec(a.prompt)
+      const algebra = /^∠(\d) = \((.+?)\)° and ∠(\d) = \((.+?)\)°\. Find x so that lines ([a-z]) and ([a-z]) are parallel/.exec(a.prompt)
       expect(numeric || algebra, where).toBeTruthy()
+      expect((numeric ?? algebra)!.slice(5, 7), where).toEqual(lineNames(a))
+      const places = placesOf(a)
       if (numeric) {
-        const kind = pairKind(Number(numeric[1]), Number(numeric[3]))
+        const kind = pairKind(places, Number(numeric[1]), Number(numeric[3]))
         const [u, v] = [Number(numeric[2]), Number(numeric[4])]
         const verdict = stage(a, 'a')
         const named = stage(a, 'b')
@@ -209,7 +246,7 @@ describe('unit 3, solved again from the wording', () => {
           seen.cant++
         }
       } else {
-        const kind = pairKind(Number(algebra![1]), Number(algebra![3]))
+        const kind = pairKind(places, Number(algebra![1]), Number(algebra![3]))
         expect(FACT[kind], `${where}: ${kind}`).toBeDefined()
         const [e1, e2] = [lin(algebra![2]!), lin(algebra![4]!)]
         const x = kind === 'ssi' ? solveSum(e1, e2, 180) : solveEqual(e1, e2)
@@ -291,22 +328,53 @@ describe('unit 3, solved again from the wording', () => {
     }
   }, 120000)
 
-  it('polygons: the sums and the regular-polygon formulas, 3 to 20 sides', () => {
+  it('polygons: the sums, the regular-polygon formulas, and angles in x, up to 36 sides', () => {
+    const SIDES: Record<string, number> = { quadrilateral: 4, pentagon: 5, hexagon: 6 }
+    const seen = { interior: 0, exterior: 0 }
     for (let seed = 1; seed <= SEEDS; seed++) {
       const a = problem('geoPolygonAngles', 'gpa.polygon', seed)
       const where = `gpa.polygon/${seed}: ${a.prompt}`
       const p = a.prompt
+      const inside = /^In convex (\w+) ([A-Z]+), (m∠.+)\. Find x, then m∠([A-Z]), the largest of these angles\.$/.exec(p)
+      const outside = /^Convex (\w+) ([A-Z]+) has one exterior angle drawn at each vertex: (.+)\. Find x, then the exterior angle at ([A-Z]), the largest of these angles\.$/.exec(p)
+      const inX = inside ?? outside
+      if (inX) {
+        const [, word, names, list, asked] = inX as unknown as [string, string, string, string, string]
+        const sides = SIDES[word]!
+        expect(names, where).toHaveLength(sides)
+        const read = inside
+          ? [...list.matchAll(/m∠([A-Z]) = \((.+?)\)°/g)].map((g) => ({ at: g[1]!, e: lin(g[2]!) }))
+          : [...list.matchAll(/\((.+?)\)° at ([A-Z])/g)].map((g) => ({ at: g[2]!, e: lin(g[1]!) }))
+        expect(read.map((r) => r.at).join(''), where).toBe(names)
+        const all = read.reduce<Lin>((sum, r) => [add(sum[0], r.e[0]), add(sum[1], r.e[1])], [q(0), q(0)])
+        const none: Lin = [q(0), q(0)]
+        const x = solveSum(all, none, inside ? 180 * sides - 360 : 360)
+        expect(x, `${where} (one solution)`).not.toBeNull()
+        expect(show(readQ(stage(a, 'x').answerText)), where).toBe(show(x!))
+        const measures = read.map((r) => num(at(r.e, x!)))
+        for (const m of measures) expect(m >= (inside ? 25 : 15) && m <= 165, `${where} angle ${m}`).toBe(true)
+        expect(new Set(measures).size, where).toBe(sides)
+        expect(read[measures.indexOf(Math.max(...measures))]!.at, where).toBe(asked)
+        expect(Number(stage(a, 'result').answerText), where).toBe(Math.max(...measures))
+        // The other sum is the slip, and on this many sides it is a different number.
+        const slip = solveSum(all, none, inside ? 180 * sides : 180 * sides - 360)
+        expect(stage(a, 'x').traps.map((t) => t.text), where).toEqual([show(slip!)])
+        expect(show(slip!), where).not.toBe(show(x!))
+        seen[inside ? 'interior' : 'exterior']++
+        checkGrades(a, `gpa.polygon/${seed}`)
+        continue
+      }
       let want: Q
       let n: number
       let m: RegExpExecArray | null
-      if ((m = /^What is the sum of the interior angles of a convex (\d+)-gon\?$/.exec(p))) {
-        n = Number(m[1])
+      if ((m = /^What is the sum of the interior angles of a convex ([a-z]+|\d+-gon)\?$/.exec(p))) {
+        n = sidesIn(m[1]!)
         want = q((n - 2) * 180)
-      } else if ((m = /^What is each interior angle of a regular (\d+)-gon\?$/.exec(p))) {
-        n = Number(m[1])
+      } else if ((m = /^What is each interior angle of a regular ([a-z]+|\d+-gon)\?$/.exec(p))) {
+        n = sidesIn(m[1]!)
         want = q((n - 2) * 180, n)
-      } else if ((m = /^What is each exterior angle of a regular (\d+)-gon\?$/.exec(p))) {
-        n = Number(m[1])
+      } else if ((m = /^What is each exterior angle of a regular ([a-z]+|\d+-gon)\?$/.exec(p))) {
+        n = sidesIn(m[1]!)
         want = q(360, n)
       } else if ((m = /^Each interior angle of a regular polygon measures (\d+(?:\/\d+)?)°\. How many sides does it have\?$/.exec(p))) {
         const angle = readQ(m[1]!)
@@ -319,23 +387,24 @@ describe('unit 3, solved again from the wording', () => {
         expect(sides.d, `${where} whole number of sides`).toBe(1n)
         n = Number(sides.n)
         want = sides
-      } else if ((m = /^What is the sum of the exterior angles of a convex (\d+)-gon, one at each vertex\?$/.exec(p))) {
-        n = Number(m[1])
+      } else if ((m = /^What is the sum of the exterior angles of a convex ([a-z]+|\d+-gon), one at each vertex\?$/.exec(p))) {
+        n = sidesIn(m[1]!)
         want = q(360)
       } else {
         throw new Error(`unread: ${where}`)
       }
-      expect(n >= 3 && n <= 20, `${where} sides ${n}`).toBe(true)
+      expect(n >= 5 && n <= 36, `${where} sides ${n}`).toBe(true)
       expect(show(readQ(stage(a, 'result').answerText)), where).toBe(show(want))
       checkGrades(a, `gpa.polygon/${seed}`)
     }
+    expect(seen.interior > 0 && seen.exterior > 0, JSON.stringify(seen)).toBe(true)
   }, 120000)
 })
 
 describe('line answers, read as a student writes them', () => {
   it('every equivalent form of a right line is correct; the parenthesized slope too', () => {
     // Through (3, 4), perpendicular to y = 5x + 1: y = (-1/5)x + 23/5.
-    const a = problem('geoParallel', 'gl3.slopes', 8)
+    const a = handEquation({ m: [5, 1], k: 1 }, [3, 4], 'perp').answer
     expect(stage(a, 'result').answerText.replace(/\s+/g, '')).toMatch(/y=-\(?1\/5\)?x\+23\/5/)
     for (const typed of ['y = -1/5x + 23/5', 'y = (-1/5)x + 23/5', 'y = -(1/5)x + 23/5', 'y = -x/5 + 23/5', 'y - 4 = -1/5(x - 3)', 'x + 5y = 23', '5y = -x + 23']) {
       expect(gradeGeoStage(a, 'result', typed).verdict, typed).toBe('correct')

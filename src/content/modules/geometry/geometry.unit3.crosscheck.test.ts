@@ -34,8 +34,10 @@ function problem(module: ModuleId, template: string, seed: number): GeometryAnsw
   return p.answer
 }
 
+type Slot = { cross: 0 | 1; side: 'L' | 'R'; band: 'above' | 'below' }
+
 /** Upper crossing: 1 upper-left, 2 upper-right, 3 lower-right, 4 lower-left. Lower crossing: 5–8 the same way. */
-function slot(n: number): { cross: 0 | 1; side: 'L' | 'R'; band: 'above' | 'below' } {
+function slot(n: number): Slot {
   if (n < 1 || n > 8) throw new Error(`angle ${n}`)
   const i = (n - 1) % 4
   return {
@@ -45,15 +47,42 @@ function slot(n: number): { cross: 0 | 1; side: 'L' | 'R'; band: 'above' | 'belo
   }
 }
 
+/** Books number the angles in different orders, so a problem's places are read from the words of its figure. */
+function slotsIn(answer: GeometryAnswer): (n: number) => Slot {
+  const aria = answer.figure.ariaLabel
+  const out = new Map<number, Slot>()
+  const read = (words: string, cross: 0 | 1) => {
+    for (const m of words.matchAll(/(\d) is (upper|lower)-(left|right)/g)) {
+      out.set(Number(m[1]), { cross, side: m[3] === 'left' ? 'L' : 'R', band: m[2] === 'upper' ? 'above' : 'below' })
+    }
+  }
+  const [, upper, lower] = /At the upper crossing, (.+?)\. At the lower crossing, (.+)\.$/.exec(aria) ?? []
+  if (!upper || !lower) throw new Error(`unread figure: ${aria}`)
+  read(upper, 0)
+  if (lower === '5, 6, 7, and 8 follow the same order') for (const [n, s] of [...out]) out.set(n + 4, { ...s, cross: 1 })
+  else read(lower, 1)
+  expect([...out.keys()].sort(), aria).toEqual([1, 2, 3, 4, 5, 6, 7, 8])
+  // The words and the drawing agree: each number is drawn at its own crossing.
+  const crossings = [...new Set((answer.figure.angles ?? []).map((ang) => ang.vertex))].sort((a, b) => point(answer.figure, b).y - point(answer.figure, a).y)
+  for (const ang of answer.figure.angles ?? []) expect(out.get(Number(ang.label))!.cross, aria).toBe(crossings.indexOf(ang.vertex))
+  return (n) => out.get(n)!
+}
+
+function lineNames(answer: GeometryAnswer): string[] {
+  const m = /^Line ([a-z]) \(the upper line\) and line ([a-z]) \(the lower line\) are /.exec(answer.figure.ariaLabel)
+  if (!m) throw new Error(`unread figure: ${answer.figure.ariaLabel}`)
+  expect((answer.figure.lines ?? []).map((line) => line.label)).toEqual([m[1], m[2], 't'])
+  return [m[1]!, m[2]!]
+}
+
 /** Between the two lines: below the upper line, or above the lower line. */
-function interior(n: number): boolean {
-  const s = slot(n)
+function interior(s: Slot): boolean {
   return (s.cross === 0 && s.band === 'below') || (s.cross === 1 && s.band === 'above')
 }
 
-function relation(a: number, b: number): Rel {
-  const A = slot(a)
-  const B = slot(b)
+function relation(a: number, b: number, places: (n: number) => Slot = slot): Rel {
+  const A = places(a)
+  const B = places(b)
   if (A.cross === B.cross) {
     const side = A.side === B.side
     const band = A.band === B.band
@@ -62,8 +91,8 @@ function relation(a: number, b: number): Rel {
     return 'linear'
   }
   if (A.side === B.side && A.band === B.band) return 'corr'
-  const inn = interior(a) && interior(b)
-  const out = !interior(a) && !interior(b)
+  const inn = interior(A) && interior(B)
+  const out = !interior(A) && !interior(B)
   if (inn && A.side !== B.side) return 'alt-int'
   if (out && A.side !== B.side) return 'alt-ext'
   if (inn && A.side === B.side) return 'ssi'
@@ -169,10 +198,11 @@ function stageText(answer: GeometryAnswer, label: string): string {
   return stage.answerText
 }
 
-function pairMeasures(fig: GeoFigureSpec): { a: number; b: number } {
-  const a = labeled(fig, '3')
-  const b = labeled(fig, '7')
-  return { a, b }
+/** The lower-right angle at each crossing: they correspond, so they are drawn equal exactly when the lines are parallel. */
+function pairMeasures(answer: GeometryAnswer): { a: number; b: number } {
+  const places = slotsIn(answer)
+  const at = (cross: 0 | 1) => [1, 2, 3, 4, 5, 6, 7, 8].find((n) => places(n).cross === cross && places(n).side === 'R' && places(n).band === 'below')!
+  return { a: labeled(answer.figure, String(at(0))), b: labeled(answer.figure, String(at(1))) }
 }
 
 function convexCount(fig: GeoFigureSpec): number {
@@ -249,25 +279,27 @@ function leaks(answer: GeometryAnswer, cards: readonly { title: string; body: st
 }
 
 function auditPairs(answer: GeometryAnswer) {
-  const m = /^Lines m and n are cut by a transversal\. What is the relationship between ∠(\d) and ∠(\d)\?$/.exec(answer.prompt)
+  const m = /^Lines [a-z] and [a-z] are cut by a transversal\. What is the relationship between ∠(\d) and ∠(\d)\?$/.exec(answer.prompt)
   if (!m) throw new Error(`unread pairs: ${answer.prompt}`)
+  expect(answer.prompt).toContain(`Lines ${lineNames(answer).join(' and ')} are`)
   const a = Number(m[1])
   const b = Number(m[2])
-  expect(stageText(answer, 'The relationship')).toBe(relation(a, b))
+  expect(stageText(answer, 'The relationship')).toBe(relation(a, b, slotsIn(answer)))
   for (const n of [1, 2, 3, 4, 5, 6, 7, 8]) openAngle(labeled(answer.figure, String(n)), answer.prompt)
-  const gap = Math.abs(pairMeasures(answer.figure).a - pairMeasures(answer.figure).b)
+  const gap = Math.abs(pairMeasures(answer).a - pairMeasures(answer).b)
   expect(gap, answer.prompt).toBeGreaterThan(2)
 }
 
 function auditSolve(answer: GeometryAnswer) {
-  const m = /^Lines m and n are parallel and are cut by a transversal\. ∠(\d) = \(([^)]+)\)° and ∠(\d) = \(([^)]+)\)°\. Find x, then m∠(\d)\.$/.exec(answer.prompt)
+  const m = /^Lines [a-z] and [a-z] are parallel and are cut by a transversal\. ∠(\d) = \(([^)]+)\)° and ∠(\d) = \(([^)]+)\)°\. Find x, then m∠(\d)\.$/.exec(answer.prompt)
   if (!m) throw new Error(`unread solve: ${answer.prompt}`)
+  expect(answer.prompt).toContain(`Lines ${lineNames(answer).join(' and ')} are`)
   const a = Number(m[1])
   const left = lin(m[2]!)
   const b = Number(m[3])
   const right = lin(m[4]!)
   const ask = Number(m[5])
-  const rel = relation(a, b)
+  const rel = relation(a, b, slotsIn(answer))
   expect(parallelFact(rel), answer.prompt).toBe(true)
   const x = rel === 'ssi' ? one(plus(left, right), [rat(0), rat(180)], answer.prompt) : one(left, right, answer.prompt)
   expect(ask === a || ask === b, answer.prompt).toBe(true)
@@ -278,7 +310,7 @@ function auditSolve(answer: GeometryAnswer) {
   openAngle(at(right, x).n, answer.prompt)
   expect(stageText(answer, 'x')).toBe(ratToString(x))
   expect(stageText(answer, `m∠${ask}`)).toBe(ratToString(asked))
-  const drawn = pairMeasures(answer.figure)
+  const drawn = pairMeasures(answer)
   expect(Math.abs(drawn.a - drawn.b), answer.prompt).toBeLessThan(1.5)
   near(labeled(answer.figure, String(a)), at(left, x).n, answer.prompt)
   near(labeled(answer.figure, String(b)), at(right, x).n, answer.prompt)
@@ -301,8 +333,9 @@ function verdictOf(rel: Rel, left: number, right: number): 'yes' | 'no' | 'cant'
 }
 
 function auditConverse(answer: GeometryAnswer) {
-  const numbers = /^∠(\d) = (\d+)° and ∠(\d) = (\d+)°\. Are lines m and n parallel\? Name the angle pair that decides it\.$/.exec(answer.prompt)
-  const findX = /^∠(\d) = \(([^)]+)\)° and ∠(\d) = \(([^)]+)\)°\. Find x so that lines m and n are parallel, and name the fact that decides it\.$/.exec(answer.prompt)
+  const numbers = /^∠(\d) = (\d+)° and ∠(\d) = (\d+)°\. Are lines [a-z] and [a-z] parallel\? Name the angle pair that decides it\.$/.exec(answer.prompt)
+  const findX = /^∠(\d) = \(([^)]+)\)° and ∠(\d) = \(([^)]+)\)°\. Find x so that lines [a-z] and [a-z] are parallel, and name the fact that decides it\.$/.exec(answer.prompt)
+  expect(answer.prompt).toContain(`lines ${lineNames(answer).join(' and ')} `)
   if (numbers) {
     const a = Number(numbers[1])
     const left = Number(numbers[2])
@@ -310,7 +343,7 @@ function auditConverse(answer: GeometryAnswer) {
     const right = Number(numbers[4])
     openAngle(left, answer.prompt)
     openAngle(right, answer.prompt)
-    const rel = relation(a, b)
+    const rel = relation(a, b, slotsIn(answer))
     // Any other pair at the two crossings decides the lines in two steps, so it is never asked here.
     expect(rel, answer.prompt).not.toBe('none')
     // A figure exists only if vertical angles match and a linear pair adds to 180.
@@ -321,9 +354,9 @@ function auditConverse(answer: GeometryAnswer) {
     expect(stageText(answer, 'The angle pair')).toBe(parallelFact(rel) ? rel : 'none')
     near(labeled(answer.figure, String(a)), left, answer.prompt)
     near(labeled(answer.figure, String(b)), right, answer.prompt)
-    // ∠3 and ∠7 correspond, so they are drawn equal exactly when the lines are drawn parallel.
+    // Two corresponding angles are drawn equal exactly when the lines are drawn parallel.
     // A can't-tell figure may be drawn either way.
-    const gap = Math.abs(pairMeasures(answer.figure).a - pairMeasures(answer.figure).b)
+    const gap = Math.abs(pairMeasures(answer).a - pairMeasures(answer).b)
     if (verdict === 'yes') expect(gap, answer.prompt).toBeLessThan(1.5)
     if (verdict === 'no') expect(gap, answer.prompt).toBeGreaterThan(0.8)
     return
@@ -333,7 +366,7 @@ function auditConverse(answer: GeometryAnswer) {
   const left = lin(findX[2]!)
   const b = Number(findX[3])
   const right = lin(findX[4]!)
-  const rel = relation(a, b)
+  const rel = relation(a, b, slotsIn(answer))
   expect(parallelFact(rel), answer.prompt).toBe(true)
   const x = rel === 'ssi' ? one(plus(left, right), [rat(0), rat(180)], answer.prompt) : one(left, right, answer.prompt)
   const leftM = at(left, x)
@@ -344,7 +377,7 @@ function auditConverse(answer: GeometryAnswer) {
   expect(fits(rel, leftM.n, rightM.n), answer.prompt).toBe(true)
   expect(stageText(answer, 'x')).toBe(ratToString(x))
   expect(stageText(answer, 'The fact')).toBe(rel)
-  const drawn = pairMeasures(answer.figure)
+  const drawn = pairMeasures(answer)
   expect(Math.abs(drawn.a - drawn.b), answer.prompt).toBeLessThan(1.5)
   near(labeled(answer.figure, String(a)), leftM.n, answer.prompt)
   near(labeled(answer.figure, String(b)), rightM.n, answer.prompt)
@@ -363,10 +396,12 @@ function relationOf(m1: Rational | null, m2: Rational | null): 'par' | 'perp' | 
 }
 
 function auditSlopes(answer: GeometryAnswer) {
-  const through = /^What is the slope of a line (parallel|perpendicular) to the line through \((-?\d+), (-?\d+)\) and \((-?\d+), (-?\d+)\)\?$/.exec(answer.prompt)
-  const equation = /^What is an equation of the line that passes through \((-?\d+), (-?\d+)\) and is (parallel|perpendicular) to the line (.+)\?$/.exec(answer.prompt)
-  const compare = /^The line (.+?) and the line (.+) are drawn\. Are the lines parallel, perpendicular, or neither\?$/.exec(answer.prompt)
-  const slope = /^What is the slope of a line (parallel|perpendicular) to the line (.+)\?$/.exec(answer.prompt)
+  // Prompts print the Unicode minus.
+  const prompt = answer.prompt.replace(/−/g, '-')
+  const through = /^What is the slope of a line (parallel|perpendicular) to the line through \((-?\d+), (-?\d+)\) and \((-?\d+), (-?\d+)\)\?$/.exec(prompt)
+  const equation = /^What is an equation of the line that passes through \((-?\d+), (-?\d+)\) and is (parallel|perpendicular) to the line (.+)\?$/.exec(prompt)
+  const compare = /^The line (.+?) and the line (.+) are drawn\. Are the lines parallel, perpendicular, or neither\?$/.exec(prompt)
+  const slope = /^What is the slope of a line (parallel|perpendicular) to the line (.+)\?$/.exec(prompt)
   if (through) {
     const word = through[1]!
     const x1 = Number(through[2])
@@ -459,16 +494,61 @@ function markedDegrees(fig: GeoFigureSpec): number | null {
   return m ? Number(m[1]) : null
 }
 
+/** One corner with the true angle marked. A whole polygon would let her count the sides. */
+function oneCorner(fig: GeoFigureSpec, degrees: number, where: string) {
+  expect(markedDegrees(fig), where).toBe(degrees)
+  expect(fig.angles, where).toHaveLength(1)
+  const ang = fig.angles![0]!
+  near(wedge(point(fig, ang.vertex), point(fig, ang.from), point(fig, ang.to)), degrees, where)
+  // Two solid sides, both from the corner, so no outline closes.
+  const sides = (fig.segments ?? []).filter((s) => !s.dashed)
+  expect(sides.map((s) => s.from), where).toEqual([ang.vertex, ang.vertex])
+}
+
+/** Angles in x: the corners and expressions are read from the figure's words, and the drawing has the true angles. */
+function auditPolygonX(answer: GeometryAnswer) {
+  const aria = answer.figure.ariaLabel
+  const [, word, names] = /^Convex (quadrilateral|pentagon|hexagon) ([A-Z]+)/.exec(aria) ?? []
+  if (!word || !names) throw new Error(`unread polygon figure: ${aria}`)
+  const kind = answer.prompt.startsWith('In convex') ? 'interior' : 'exterior'
+  const read = [...aria.matchAll(/he (interior|exterior) angle at ([A-Z]) is labeled \(([^)]+)\)°/g)]
+  expect(read.map((m) => m[1]), aria).toEqual([...names].map(() => kind))
+  expect(read.map((m) => m[2]).join(''), aria).toBe(names)
+  const n = { quadrilateral: 4, pentagon: 5, hexagon: 6 }[word]!
+  expect(convexCount(answer.figure), answer.prompt).toBe(n)
+  for (const m of read) expect(answer.prompt, aria).toContain(`(${m[3]})°`)
+  const exprs = read.map((m) => lin(m[3]!))
+  const total = exprs.reduce(plus)
+  const x = one(total, [rat(0), rat(kind === 'interior' ? (n - 2) * 180 : 360)], answer.prompt)
+  expect(stageText(answer, 'x')).toBe(ratToString(x))
+  const measures = exprs.map((e) => at(e, x).n)
+  for (const [i, measure] of measures.entries()) {
+    openAngle(measure, answer.prompt)
+    // The angle drawn at that letter, between the figure's own points.
+    const corner = answer.figure.points.find((p) => p.label === names[i])!
+    const ang = answer.figure.angles!.find((g) => g.vertex === corner.id)!
+    expect(ang.label, answer.prompt).toBe(`(${read[i]![3]})°`)
+    near(wedge(corner, point(answer.figure, ang.from), point(answer.figure, ang.to)), measure, answer.prompt)
+  }
+  const top = names[measures.indexOf(Math.max(...measures))]!
+  expect(stageText(answer, kind === 'interior' ? `m∠${top}` : `Exterior angle at ${top}`)).toBe(String(Math.max(...measures)))
+}
+
+/** The number of sides in "octagon" or "15-gon", as a student reads it. */
+const SIDES_IN: Record<string, number> = { pentagon: 5, hexagon: 6, octagon: 8, decagon: 10, dodecagon: 12 }
+const sidesIn = (name: string): number => SIDES_IN[name] ?? Number(name.replace('-gon', ''))
+
 function auditPolygon(answer: GeometryAnswer) {
-  const sum = /^What is the sum of the interior angles of a convex (\d+)-gon\?$/.exec(answer.prompt)
-  const eachInt = /^What is each interior angle of a regular (\d+)-gon\?$/.exec(answer.prompt)
-  const eachExt = /^What is each exterior angle of a regular (\d+)-gon\?$/.exec(answer.prompt)
-  const extSum = /^What is the sum of the exterior angles of a convex (\d+)-gon, one at each vertex\?$/.exec(answer.prompt)
+  if (answer.prompt.includes('Find x')) return auditPolygonX(answer)
+  const sum = /^What is the sum of the interior angles of a convex ([a-z]+|\d+-gon)\?$/.exec(answer.prompt)
+  const eachInt = /^What is each interior angle of a regular ([a-z]+|\d+-gon)\?$/.exec(answer.prompt)
+  const eachExt = /^What is each exterior angle of a regular ([a-z]+|\d+-gon)\?$/.exec(answer.prompt)
+  const extSum = /^What is the sum of the exterior angles of a convex ([a-z]+|\d+-gon), one at each vertex\?$/.exec(answer.prompt)
   const sidesExt = /^Each exterior angle of a regular polygon measures (\d+)°\. How many sides does it have\?$/.exec(answer.prompt)
   const sidesInt = /^Each interior angle of a regular polygon measures (\d+)°\. How many sides does it have\?$/.exec(answer.prompt)
   const nOf = (raw: string) => {
-    const n = Number(raw)
-    expect(n >= 3 && n <= 20, answer.prompt).toBe(true)
+    const n = sidesIn(raw)
+    expect(n >= 5 && n <= 36, answer.prompt).toBe(true)
     expect(convexCount(answer.figure), answer.prompt).toBe(n)
     return n
   }
@@ -499,10 +579,9 @@ function auditPolygon(answer: GeometryAnswer) {
     openAngle(degrees, answer.prompt)
     expect(360 % degrees, answer.prompt).toBe(0)
     const n = 360 / degrees
-    expect(n >= 3 && n <= 20, answer.prompt).toBe(true)
+    expect(n >= 5 && n <= 36, answer.prompt).toBe(true)
     expect(stageText(answer, 'The number of sides')).toBe(String(n))
-    expect(convexCount(answer.figure), answer.prompt).toBe(n)
-    expect(markedDegrees(answer.figure), answer.prompt).toBe(degrees)
+    oneCorner(answer.figure, degrees, answer.prompt)
     return
   }
   if (!sidesInt) throw new Error(`unread polygon: ${answer.prompt}`)
@@ -511,10 +590,9 @@ function auditPolygon(answer: GeometryAnswer) {
   const turn = 180 - degrees
   expect(turn > 0 && 360 % turn === 0, answer.prompt).toBe(true)
   const n = 360 / turn
-  expect(n >= 3 && n <= 20, answer.prompt).toBe(true)
+  expect(n >= 5 && n <= 36, answer.prompt).toBe(true)
   expect(stageText(answer, 'The number of sides')).toBe(String(n))
-  expect(convexCount(answer.figure), answer.prompt).toBe(n)
-  expect(markedDegrees(answer.figure), answer.prompt).toBe(degrees)
+  oneCorner(answer.figure, degrees, answer.prompt)
   expect(String(n), answer.prompt).not.toBe(String(degrees))
 }
 

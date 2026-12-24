@@ -1,9 +1,16 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { Suspense, useCallback, useEffect, useId, useMemo, useRef, useState, type RefObject } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { APP_NAME } from '@/appInfo'
 import { A2HSCard } from '@/components/A2HSCard'
+import { focusPageHeading } from '@/components/PageAnnouncer'
+import { SaveNotice } from '@/components/SaveNotice'
 import { includesSubject, STORE } from '@/edition'
+import { ErrorBoundary } from '@/components/ErrorBoundary'
+import { PageScreen } from '@/components/ErrorScreens'
 import { UnitPath } from '@/components/path/UnitPath'
 import { TodayCard } from '@/components/rewards/TodayCard'
+import { SatContinueCard } from '@/components/sat/ContinueCard'
+import { SatNotice } from '@/components/sat/SatNotice'
 import { ResumeSetCard, StartSetButton } from '@/components/set/TodaySet'
 import { useBreakpoint } from '@/components/useBreakpoint'
 import {
@@ -23,18 +30,17 @@ import {
   SAT_DOMAINS,
   SAT_PRACTICE_REVIEW_ID,
   SAT_REVIEW_COUNTS,
-  satCoverageSummary,
   skillsInDomain,
-  skillStatus,
+  shownUnits,
   unitsWithModules,
   type CourseDef,
   type ModuleDef,
   type SatDomainDef,
   type SatReviewCount,
-  type SatSkillStatus,
   type TemplateDef,
   type UnitDef,
 } from '@/content'
+import { satOpen } from '@/content/sat/gate'
 import {
   createReviewSession,
   loadReview,
@@ -43,6 +49,7 @@ import {
   satTimerMinutes,
   saveReview,
 } from '@/pages/review/session'
+import { lazyRetry } from '@/lazyRetry'
 import { startSet } from '@/pages/set/startSet'
 import { attemptResolves } from '@/problem/attemptResolves'
 import { attemptPath } from '@/problem/ownUrl'
@@ -50,6 +57,7 @@ import { stepByStepModule } from '@/problem/solveStyle'
 import { defaultKnobs, flagsFromKnobs, problemPath } from '@/problem/url'
 import { loadActiveSet, resumePosition, resumeSet, sameSetProblem, setFinished, type ActiveSet } from '@/session/activeSet'
 import { classTypes, setSizeFor } from '@/session/buildSet'
+import { defaultUnit, isNewStudent, startsAtFirstUnit } from '@/session/firstRun'
 import {
   mastery,
   pickWeakSpot,
@@ -66,6 +74,8 @@ import {
 } from '@/store'
 import { useTutorStatus } from '@/tutor/useTutorStatus'
 import { Welcome } from './Welcome'
+
+const SatHub = lazyRetry(() => import('./sat/SatHub'), 'SatHub')
 
 function percent(rate: number): string {
   return `${Math.round(rate * 100)}%`
@@ -93,21 +103,21 @@ function templateTitle(moduleId: string, templateId: string): string {
   }
 }
 
+/** Home has one SAT class with both sections: work, a link or a choice in the reading class opens it too. */
+function homeClass(id: string): string {
+  return id === 'satrw' && satOpen() ? 'sat' : id
+}
+
 /** Courses that have something to practise in the active edition. A course with no problem types stays hidden. */
 function visibleCourses(): CourseDef[] {
   return COURSES.filter((course) => {
+    if (homeClass(course.id) !== course.id) return false
     const units = unitsWithModules(course)
     if (units.length > 0) {
       return units.some((unit) => modulesInUnit(unit).some((m) => includesSubject(m.subject)))
     }
     return classTypes(course).length > 0
   })
-}
-
-/** Last unit that already has modules — where a first visit to this class lands (or the first unit when units own no modules). */
-function defaultUnit(course: CourseDef): UnitDef {
-  const ready = unitsWithModules(course)
-  return ready[ready.length - 1] ?? course.units[0]!
 }
 
 function eventCourseId(event: Ev): string | null {
@@ -119,7 +129,7 @@ function eventCourseId(event: Ev): string | null {
 }
 
 /** Class of the latest event that belongs to a registered module, if there is one. */
-function courseFromEvents(events: Ev[], courses: CourseDef[]): CourseDef | null {
+function latestClassId(events: Ev[]): string | null {
   let bestAt = Number.NEGATIVE_INFINITY
   let bestIndex = -1
   let bestId: string | null = null
@@ -133,8 +143,7 @@ function courseFromEvents(events: Ev[], courses: CourseDef[]): CourseDef | null 
       bestId = id
     }
   }
-  if (!bestId) return null
-  return courses.find((course) => course.id === bestId) ?? null
+  return bestId
 }
 
 function resolveSelection(input: {
@@ -143,17 +152,19 @@ function resolveSelection(input: {
   courseId?: string
   unitByCourse?: Record<string, string>
   events: Ev[]
+  fromTheFirst: boolean
 }): { course: CourseDef; unit: UnitDef } | null {
   const courses = visibleCourses()
   if (courses.length === 0) return null
-  const routeCourse = input.routeCourseId ? courses.find((c) => c.id === input.routeCourseId) : undefined
-  const savedCourse = input.courseId ? courses.find((c) => c.id === input.courseId) : undefined
-  const course = routeCourse ?? savedCourse ?? courseFromEvents(input.events, courses) ?? courses[0]!
-  const routeUnit = routeCourse && input.routeUnitId ? course.units.find((u) => u.id === input.routeUnitId) : undefined
+  const find = (id: string | null | undefined) => (id ? courses.find((c) => c.id === homeClass(id)) : undefined)
+  const routeCourse = find(input.routeCourseId)
+  const savedCourse = find(input.courseId)
+  const course = routeCourse ?? savedCourse ?? find(latestClassId(input.events)) ?? courses[0]!
+  const routeUnit = routeCourse && input.routeUnitId ? shownUnits(course).find((u) => u.id === input.routeUnitId) : undefined
   const savedUnitId = input.unitByCourse?.[course.id]
-  const savedUnit = savedUnitId ? course.units.find((u) => u.id === savedUnitId) : undefined
+  const savedUnit = savedUnitId ? shownUnits(course).find((u) => u.id === savedUnitId) : undefined
   // A deep link's unit wins. An unknown unit id is ignored and the saved (or default) unit is used.
-  const unit = routeUnit ?? savedUnit ?? defaultUnit(course)
+  const unit = routeUnit ?? savedUnit ?? defaultUnit(course, input.fromTheFirst)
   return { course, unit }
 }
 
@@ -302,18 +313,6 @@ function ReviewCard({ reviewId, unitLabel, primary }: { reviewId: string; unitLa
   )
 }
 
-const SKILL_STATUS_LABEL: Record<SatSkillStatus, string> = {
-  practiced: 'Practiced',
-  'not-yet': 'Not yet',
-  coming: 'Coming',
-}
-
-const SKILL_STATUS_STYLE: Record<SatSkillStatus, string> = {
-  practiced: 'bg-ok-100 text-ok font-semibold',
-  'not-yet': 'bg-navy-50 text-navy font-semibold',
-  coming: 'bg-navy-50 text-navy/60 font-medium',
-}
-
 function SatPracticeSetCard({ primary }: { primary: boolean }) {
   const navigate = useNavigate()
   const settings = useSettings()
@@ -327,9 +326,7 @@ function SatPracticeSetCard({ primary }: { primary: boolean }) {
   const inProgress = saved != null && saved.index < saved.problems.length
 
   function startMixedSet() {
-    const testModeBefore = useStore.getState().settings.testMode
-    useStore.getState().setSettings({ testMode: timed })
-    const session = createReviewSession(SAT_PRACTICE_REVIEW_ID, { count, timed, testModeBefore })
+    const session = createReviewSession(SAT_PRACTICE_REVIEW_ID, { count, timed })
     saveReview(session)
     navigate(`/review/${SAT_PRACTICE_REVIEW_ID}`)
   }
@@ -355,7 +352,7 @@ function SatPracticeSetCard({ primary }: { primary: boolean }) {
             return (
               <label
                 key={n}
-                className={`flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-xl px-4 text-base font-semibold ${
+                className={`flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-xl px-4 text-base font-semibold has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-gold ${
                   checked ? 'bg-navy text-white' : 'border border-navy-100 bg-white text-navy hover:bg-navy-50'
                 }`}
               >
@@ -431,12 +428,10 @@ function SatPracticeSetCard({ primary }: { primary: boolean }) {
 
 function SatDomainCard({
   domain,
-  events,
   selected,
   primary,
 }: {
   domain: SatDomainDef
-  events: readonly Ev[]
   selected: boolean
   primary: boolean
 }) {
@@ -448,7 +443,6 @@ function SatDomainCard({
     const session = createReviewSession(domain.reviewId, {
       count: SAT_DOMAIN_REVIEW_COUNT,
       timed: false,
-      testModeBefore: useStore.getState().settings.testMode,
     })
     saveReview(session)
     navigate(`/review/${domain.reviewId}`)
@@ -469,22 +463,13 @@ function SatDomainCard({
       </div>
 
       <ul aria-label={`${domain.title} skills`} className="divide-y divide-navy-100">
-        {skills.map((skill) => {
-          const status = skillStatus(skill, events)
-          return (
-            <li
-              key={skill.id}
-              data-sat-skill={skill.id}
-              data-skill-status={status}
-              className="flex items-center justify-between gap-3 py-2 text-sm"
-            >
-              <span className="text-navy">{skill.title}</span>
-              <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs ${SKILL_STATUS_STYLE[status]}`}>
-                {SKILL_STATUS_LABEL[status]}
-              </span>
-            </li>
-          )
-        })}
+        {skills.map((skill) => (
+          <li key={skill.id} data-sat-skill={skill.id} className="flex items-center justify-between gap-3 py-2 text-sm">
+            <span className="text-navy">{skill.title}</span>
+            {/* These sets draw on the class lessons, and no class teaches this one. */}
+            {skill.types.length === 0 && <span className="shrink-0 text-xs text-navy/70">Not in these sets</span>}
+          </li>
+        ))}
       </ul>
 
       <button
@@ -499,9 +484,7 @@ function SatDomainCard({
 }
 
 function SatPrepSection({ selectedUnitId, primary }: { selectedUnitId: string; primary: boolean }) {
-  const events = useEvents()
   const headerId = useId()
-  const coverageLine = useMemo(() => satCoverageSummary(), [])
 
   // A container: when the class column is wide enough (a desktop window), the About and practice-set cards sit
   // side by side and the four domain cards go two by two; on a phone or a tablet everything stays one column.
@@ -519,9 +502,6 @@ function SatPrepSection({ selectedUnitId, primary }: { selectedUnitId: string; p
             (about 35%), Advanced Math (about 35%), Problem-Solving and Data Analysis (about 15%), and Geometry and
             Trigonometry (about 15%).
           </p>
-          <p className="text-sm font-semibold text-navy" data-sat-coverage="">
-            {coverageLine}.
-          </p>
         </section>
 
         <SatPracticeSetCard primary={primary} />
@@ -532,7 +512,6 @@ function SatPrepSection({ selectedUnitId, primary }: { selectedUnitId: string; p
           <SatDomainCard
             key={domain.id}
             domain={domain}
-            events={events}
             selected={domain.unitId === selectedUnitId}
             primary={primary}
           />
@@ -586,14 +565,35 @@ function UnitModules({ modules }: { modules: ModuleDef[] }) {
   )
 }
 
+/** The class and unit chips scroll sideways on a phone: brings the selected one into view (the row only, never the page). */
+function useSelectedChipInView(selected: string | undefined): RefObject<HTMLDivElement | null> {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const row = ref.current
+    const chip = row?.querySelector<HTMLElement>('[aria-pressed="true"]')
+    if (!row || !chip || row.scrollWidth <= row.clientWidth) return
+    const r = row.getBoundingClientRect()
+    const c = chip.getBoundingClientRect()
+    row.scrollLeft += c.left - r.left - (r.width - c.width) / 2
+  }, [selected])
+  return ref
+}
+
 /**
- * Home, or for someone new to the store app (no class chosen, nothing done yet) the first-run picker: which class,
- * then which unit (pages/Welcome.tsx). A /c/... link chooses the class itself, so it never shows the picker.
+ * Home, or for someone new (no class chosen, nothing done yet) the first-run picker: which calculator, which class, then
+ * which unit (pages/Welcome.tsx). A /c/... link chooses the class itself, so it never shows the picker.
  */
 export function Home() {
   const { courseId: routeCourseId } = useParams()
-  const firstRun = useStore((s) => STORE && s.settings.courseId === undefined && s.events.length === 0 && s.attempt === null)
-  return firstRun && !routeCourseId ? <Welcome /> : <HomeScreen />
+  const firstRun = useStore(isNewStudent)
+  const welcome = firstRun && !routeCourseId
+  // Her last choice in the picker opens Home on the same address: focus goes to its heading, as after a navigation.
+  const before = useRef(welcome)
+  useEffect(() => {
+    if (before.current && !welcome) focusPageHeading(true)
+    before.current = welcome
+  }, [welcome])
+  return welcome ? <Welcome /> : <HomeScreen />
 }
 
 function HomeScreen() {
@@ -604,7 +604,7 @@ function HomeScreen() {
   const rewards = useRewardsOn()
   const navigate = useNavigate()
   const { courseId: routeCourseId, unitId: routeUnitId } = useParams()
-  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({})
+  const fromTheFirst = useStore(startsAtFirstUnit)
   // On a phone Home is a Today screen: a short title, one primary action ("Start a set"), Resume, then the lists.
   const phone = useBreakpoint() === 'mobile'
   // The set she left (read once per visit: the set page is where it changes).
@@ -627,7 +627,7 @@ function HomeScreen() {
 
   // A real /c/:courseId link is remembered. An unknown id is ignored (Home falls back, no error page).
   useEffect(() => {
-    if (!routeCourseId || !visibleCourses().some((c) => c.id === routeCourseId)) return
+    if (!routeCourseId || !visibleCourses().some((c) => c.id === homeClass(routeCourseId))) return
     const current = useStore.getState().settings
     const sel = resolveSelection({
       routeCourseId,
@@ -635,8 +635,9 @@ function HomeScreen() {
       courseId: current.courseId,
       unitByCourse: current.unitByCourse,
       events: useStore.getState().events,
+      fromTheFirst: startsAtFirstUnit(useStore.getState()),
     })
-    if (!sel || sel.course.id !== routeCourseId) return
+    if (!sel || sel.course.id !== homeClass(routeCourseId)) return
     remember(sel.course.id, sel.unit.id)
   }, [routeCourseId, routeUnitId, remember])
 
@@ -646,19 +647,11 @@ function HomeScreen() {
     courseId: settings.courseId,
     unitByCourse: settings.unitByCourse,
     events,
+    fromTheFirst,
   })
 
-  // The unit chips scroll sideways on a phone: bring the selected one into view (the row only, never the page).
-  const unitRow = useRef<HTMLDivElement>(null)
-  const shownUnit = selection?.unit.id
-  useEffect(() => {
-    const row = unitRow.current
-    const chip = row?.querySelector<HTMLElement>('[aria-pressed="true"]')
-    if (!row || !chip || row.scrollWidth <= row.clientWidth) return
-    const r = row.getBoundingClientRect()
-    const c = chip.getBoundingClientRect()
-    row.scrollLeft += c.left - r.left - (r.width - c.width) / 2
-  }, [shownUnit])
+  const classRow = useSelectedChipInView(selection?.course.id)
+  const unitRow = useSelectedChipInView(selection?.unit.id)
 
   if (!selection) {
     return <p className="text-navy">No classes are ready yet.</p>
@@ -667,13 +660,16 @@ function HomeScreen() {
   const courses = visibleCourses()
   const modules = modulesInUnit(unit)
   const isSat = course.id === 'sat'
+  // The new SAT practice in place of the old sets: its hub has its own way to start, so nothing here starts a class set.
+  const satHub = isSat && satOpen()
+  const satSection = (routeCourseId ?? settings.courseId ?? latestClassId(events)) === 'satrw' ? 'rw' : 'both'
   const reviewId = isSat ? undefined : unitReviewId(unit)
 
   function selectCourse(id: string) {
     const next = courses.find((c) => c.id === id)
     if (!next) return
     const saved = useStore.getState().settings.unitByCourse?.[id]
-    const nextUnit = next.units.find((u) => u.id === saved) ?? defaultUnit(next)
+    const nextUnit = shownUnits(next).find((u) => u.id === saved) ?? defaultUnit(next, fromTheFirst)
     remember(next.id, nextUnit.id)
     if (routeCourseId !== undefined && (routeCourseId !== next.id || routeUnitId !== nextUnit.id)) {
       navigate(`/c/${next.id}/${nextUnit.id}`, { replace: true })
@@ -685,21 +681,6 @@ function HomeScreen() {
     if (routeCourseId !== undefined && (routeCourseId !== course.id || routeUnitId !== unitId)) {
       navigate(`/c/${course.id}/${unitId}`, { replace: true })
     }
-  }
-
-  function onTabKey(event: KeyboardEvent<HTMLDivElement>) {
-    const index = courses.findIndex((c) => c.id === course.id)
-    if (index < 0) return
-    let next = index
-    if (event.key === 'ArrowRight') next = Math.min(courses.length - 1, index + 1)
-    else if (event.key === 'ArrowLeft') next = Math.max(0, index - 1)
-    else if (event.key === 'Home') next = 0
-    else if (event.key === 'End') next = courses.length - 1
-    else return
-    event.preventDefault()
-    const id = courses[next]!.id
-    if (id !== course.id) selectCourse(id)
-    tabRefs.current[id]?.focus()
   }
 
   const setCount = setSizeFor(course)
@@ -734,7 +715,7 @@ function HomeScreen() {
   const today = (
     <>
       <header className="space-y-2">
-        <h1 className={`${phone ? 'text-2xl' : 'text-3xl'} font-semibold text-navy`}>{STORE ? 'Math Trainer' : 'Math & Science Trainer'}</h1>
+        <h1 className={`${phone ? 'text-2xl' : 'text-3xl'} font-semibold text-navy`}>{APP_NAME}</h1>
         {!phone && (
           <p className="max-w-2xl text-navy/80">
             {STORE
@@ -744,8 +725,10 @@ function HomeScreen() {
         )}
       </header>
 
+      <SaveNotice />
       {rewards && <TodayCard />}
-      {setCount > 0 && (
+      <SatContinueCard primary={!phone} />
+      {setCount > 0 && !satHub && (
         <div className={phone ? 'space-y-1' : 'max-w-sm space-y-1'}>
           <StartSetButton count={setCount} onStart={startASet} />
           {stepModule && (
@@ -776,9 +759,9 @@ function HomeScreen() {
           sat empty). */}
       <div className="@container space-y-3">
         <div
-          role="tablist"
+          ref={classRow}
+          role="group"
           aria-label="Classes"
-          onKeyDown={onTabKey}
           className="flex flex-nowrap gap-2 overflow-x-auto py-1 @4xl:flex-wrap @4xl:overflow-x-visible"
         >
           {courses.map((c) => {
@@ -787,12 +770,7 @@ function HomeScreen() {
               <button
                 key={c.id}
                 type="button"
-                role="tab"
-                aria-selected={selected}
-                tabIndex={selected ? 0 : -1}
-                ref={(node) => {
-                  tabRefs.current[c.id] = node
-                }}
+                aria-pressed={selected}
                 onClick={() => selectCourse(c.id)}
                 className={`min-h-11 min-w-11 shrink-0 whitespace-nowrap rounded-xl px-4 text-sm font-semibold ${
                   selected ? 'bg-navy text-white' : 'border border-navy-100 bg-white text-navy hover:bg-navy-50'
@@ -806,15 +784,15 @@ function HomeScreen() {
 
         <AskAnythingCard />
 
-        <WeakSpots course={course} primary={!phone} />
+        {!satHub && <WeakSpots course={course} primary={!phone} />}
 
-        <div
+        {!satHub && <div
           ref={unitRow}
           role="group"
           aria-label={`${course.title} units`}
           className="flex flex-nowrap gap-2 overflow-x-auto py-1 @4xl:flex-wrap @4xl:overflow-x-visible"
         >
-          {course.units.map((u) => {
+          {shownUnits(course).map((u) => {
             const pressed = u.id === unit.id
             const empty = modulesInUnit(u).length === 0 && !getSatDomainByUnit(u.id)
             return (
@@ -836,12 +814,19 @@ function HomeScreen() {
               </button>
             )
           })}
-        </div>
+        </div>}
       </div>
 
       {reviewId && <ReviewCard reviewId={reviewId} unitLabel={unit.label} primary={!phone} />}
 
-      {isSat ? (
+      {satHub ? (
+        // A boundary of its own: when the hub or its questions do not load, the classes above stay, to choose another.
+        <ErrorBoundary resetKey={satSection} fallback={(error, reset) => <PageScreen error={error} reset={reset} />}>
+          <Suspense fallback={<p role="status">Getting SAT practice…</p>}>
+            <SatHub key={satSection} section={satSection} />
+          </Suspense>
+        </ErrorBoundary>
+      ) : isSat ? (
         <SatPrepSection selectedUnitId={unit.id} primary={!phone} />
       ) : modules.length > 0 ? (
         <>
@@ -856,13 +841,12 @@ function HomeScreen() {
         </p>
       )}
 
-      <Link to="/sandbox" className="block rounded-2xl border border-dashed border-navy-100 p-4 hover:border-navy">
-        <span className="block text-xs font-semibold uppercase tracking-wide text-coral-700">Sandbox</span>
-        <span className="mt-1 block font-semibold text-navy">Try any two lines</span>
-        <span className="mt-1 block text-sm text-navy/80">
-          Type an old line and a new one and see exactly what the checker says about the move.
-        </span>
-      </Link>
+      {(isSat || course.id === 'satrw') && <SatNotice />}
+      <p>
+        <Link to="/about" className="inline-flex min-h-11 items-center text-sm font-semibold text-navy underline">
+          {STORE ? 'About this app' : 'About this app, your privacy, and reporting a problem'}
+        </Link>
+      </p>
     </>
   )
   return phone ? (

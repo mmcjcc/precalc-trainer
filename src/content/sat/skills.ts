@@ -1,12 +1,12 @@
 /**
- * Phase 1 SAT Math skill map: the four College Board content domains and their 19 skills,
- * mapped strictly to the registered problem types (module id + template ids) that practice
- * what each skill tests. Skills without a matching problem type yet have `types: []` ("Coming").
+ * The SAT skill map. Math: the four content domains and their 19 skills. Reading and Writing: its four domains and 11
+ * skills, in lists of their own, because the class sets, the reviews and the quests walk the math lists.
+ * The questions of a skill are the item files in content/sat/items; `types` only names the class lessons behind it.
  */
 import { includesSubject } from '@/edition'
 import type { ModuleId } from '@/shared/types'
-import type { Ev } from '@/store/types'
 import { getModule, hasModule } from '../registry'
+import type { SatMathSkillId, SatRwSkillId, SatSkillId } from './types'
 
 export type SatDomainId = 'algebra' | 'advanced-math' | 'data-analysis' | 'geometry-trig'
 
@@ -30,15 +30,36 @@ export interface SatTypeRef {
 }
 
 export interface SatSkillDef {
-  id: string
+  id: SatMathSkillId
+  section: 'math'
   domainId: SatDomainId
   /** Official College Board skill name. */
   title: string
-  /** Mapped problem types in curriculum (`ModuleDef.order`) order, or empty when coming later. */
+  /** The class lessons behind this skill, in curriculum (`ModuleDef.order`) order; empty when no class teaches it. */
   types: readonly SatTypeRef[]
 }
 
-export type SatSkillStatus = 'practiced' | 'not-yet' | 'coming'
+export type SatRwDomainId = 'craft' | 'info' | 'conventions' | 'expression'
+
+export interface SatRwDomainDef {
+  id: SatRwDomainId
+  /** Matching unit id on the `satrw` course in `src/content/courses.ts`. */
+  unitId: string
+  title: string
+  /** Share of the Reading and Writing section (sums to 1). */
+  share: number
+  shareLabel: string
+}
+
+export interface SatRwSkillDef {
+  id: SatRwSkillId
+  section: 'rw'
+  domainId: SatRwDomainId
+  title: string
+  types: readonly SatTypeRef[]
+}
+
+export type AnySatSkillDef = SatSkillDef | SatRwSkillDef
 
 export const SAT_DOMAINS: readonly SatDomainDef[] = [
   {
@@ -76,21 +97,23 @@ export const SAT_DOMAINS: readonly SatDomainDef[] = [
 ]
 
 /**
- * The College Board skills of the digital SAT Math section and the app's problem types that practise them. Review
+ * The College Board skills of the digital SAT Math section and the class lessons that teach them. Review
  * 2026-10-23: only what the SAT tests counts. Precalculus-only types are left out even where they touch a skill: logs
  * and log models, inverse functions, the difference quotient, even and odd functions, sign charts, the rational root
- * theorem, synthetic division, inverse trig and proofs. A skill no type covers is "Coming".
+ * theorem, synthetic division, inverse trig and proofs.
  */
 export const SAT_SKILLS: readonly SatSkillDef[] = [
   // Algebra (~35%)
   {
     id: 'alg.linear-eq-1v',
+    section: 'math',
     domainId: 'algebra',
     title: 'Linear equations in one variable',
     types: [],
   },
   {
     id: 'alg.linear-functions',
+    section: 'math',
     domainId: 'algebra',
     title: 'Linear functions',
     // Slopes of parallel and perpendicular lines, equations of lines.
@@ -100,6 +123,7 @@ export const SAT_SKILLS: readonly SatSkillDef[] = [
   },
   {
     id: 'alg.linear-eq-2v',
+    section: 'math',
     domainId: 'algebra',
     title: 'Linear equations in two variables',
     types: [
@@ -108,12 +132,14 @@ export const SAT_SKILLS: readonly SatSkillDef[] = [
   },
   {
     id: 'alg.systems-linear',
+    section: 'math',
     domainId: 'algebra',
     title: 'Systems of two linear equations in two variables',
     types: [],
   },
   {
     id: 'alg.linear-inequalities',
+    section: 'math',
     domainId: 'algebra',
     title: 'Linear inequalities in one or two variables',
     types: [
@@ -124,15 +150,18 @@ export const SAT_SKILLS: readonly SatSkillDef[] = [
   // Advanced Math (~35%)
   {
     id: 'adv.equivalent-expressions',
+    section: 'math',
     domainId: 'advanced-math',
     title: 'Equivalent expressions',
     types: [
       { moduleId: 'composition', templateIds: ['comp.expr'] },
+      { moduleId: 'factoring', templateIds: ['fa.gcf', 'fa.squares', 'fa.cubes', 'fa.trinomial', 'fa.grouping', 'fa.complete'] },
       { moduleId: 'quadratics', templateIds: ['cs.form'] },
     ],
   },
   {
     id: 'adv.nonlinear-equations',
+    section: 'math',
     domainId: 'advanced-math',
     title: 'Nonlinear equations in one variable and systems of equations in two variables',
     types: [
@@ -142,6 +171,7 @@ export const SAT_SKILLS: readonly SatSkillDef[] = [
   },
   {
     id: 'adv.nonlinear-functions',
+    section: 'math',
     domainId: 'advanced-math',
     title: 'Nonlinear functions (quadratic, exponential, polynomial, rational, radical, absolute value)',
     types: [
@@ -157,6 +187,7 @@ export const SAT_SKILLS: readonly SatSkillDef[] = [
   // Problem-Solving and Data Analysis (~15%)
   {
     id: 'psda.ratios-rates',
+    section: 'math',
     domainId: 'data-analysis',
     title: 'Ratios, rates, proportional relationships and units',
     types: [
@@ -165,36 +196,42 @@ export const SAT_SKILLS: readonly SatSkillDef[] = [
   },
   {
     id: 'psda.percentages',
+    section: 'math',
     domainId: 'data-analysis',
     title: 'Percentages',
     types: [],
   },
   {
     id: 'psda.one-var-data',
+    section: 'math',
     domainId: 'data-analysis',
     title: 'One-variable data (distributions, center and spread)',
     types: [],
   },
   {
     id: 'psda.two-var-data',
+    section: 'math',
     domainId: 'data-analysis',
     title: 'Two-variable data (models and scatterplots)',
     types: [],
   },
   {
     id: 'psda.probability',
+    section: 'math',
     domainId: 'data-analysis',
     title: 'Probability and conditional probability',
     types: [],
   },
   {
     id: 'psda.inference',
+    section: 'math',
     domainId: 'data-analysis',
     title: 'Inference from sample statistics and margin of error',
     types: [],
   },
   {
     id: 'psda.claims',
+    section: 'math',
     domainId: 'data-analysis',
     title: 'Evaluating statistical claims (observational studies and experiments)',
     types: [],
@@ -203,12 +240,18 @@ export const SAT_SKILLS: readonly SatSkillDef[] = [
   // Geometry and Trigonometry (~15%)
   {
     id: 'geo.area-volume',
+    section: 'math',
     domainId: 'geometry-trig',
     title: 'Area and volume',
-    types: [],
+    types: [
+      { moduleId: 'geoPolygonArea', templateIds: ['ar.basic'] },
+      { moduleId: 'geoCircleArea', templateIds: ['ca.circle'] },
+      { moduleId: 'geoPrismsPyramids', templateIds: ['sv.prism', 'sv.pyramid'] },
+    ],
   },
   {
     id: 'geo.lines-angles-triangles',
+    section: 'math',
     domainId: 'geometry-trig',
     title: 'Lines, angles and triangles',
     types: [
@@ -225,6 +268,7 @@ export const SAT_SKILLS: readonly SatSkillDef[] = [
   },
   {
     id: 'geo.right-triangles-trig',
+    section: 'math',
     domainId: 'geometry-trig',
     title: 'Right triangles and trigonometry',
     types: [
@@ -233,18 +277,56 @@ export const SAT_SKILLS: readonly SatSkillDef[] = [
       { moduleId: 'geoRightSimilar', templateIds: ['rs.altitude'] },
       { moduleId: 'geoPythagorean', templateIds: ['py.side', 'py.classify', 'py.apply'] },
       { moduleId: 'geoSpecialRight', templateIds: ['sp.special'] },
+      { moduleId: 'geoTrigRatios', templateIds: ['tr.ratio', 'tr.side', 'tr.angle'] },
     ],
   },
   {
     id: 'geo.circles',
+    section: 'math',
     domainId: 'geometry-trig',
     title: 'Circles',
-    // Radians and arc length; circle equations and sector area are still to come.
     types: [
       { moduleId: 'angleMeasure', templateIds: ['am.convert', 'am.arc'] },
+      { moduleId: 'geoTangentChords', templateIds: ['tc.arcs'] },
+      { moduleId: 'geoCircleAngles', templateIds: ['ia.inscribed'] },
+      { moduleId: 'geoCircleMeasures', templateIds: ['cm.equation'] },
+      { moduleId: 'geoCircleArea', templateIds: ['ca.sector'] },
     ],
   },
 ]
+
+/** In test order. */
+export const SAT_RW_DOMAINS: readonly SatRwDomainDef[] = [
+  { id: 'craft', unitId: 'satrw-craft', title: 'Craft and Structure', share: 0.28, shareLabel: 'About 28%' },
+  { id: 'info', unitId: 'satrw-info', title: 'Information and Ideas', share: 0.26, shareLabel: 'About 26%' },
+  { id: 'conventions', unitId: 'satrw-conventions', title: 'Standard English Conventions', share: 0.26, shareLabel: 'About 26%' },
+  { id: 'expression', unitId: 'satrw-expression', title: 'Expression of Ideas', share: 0.2, shareLabel: 'About 20%' },
+]
+
+/** The skills of the Reading and Writing section, in test order. The order inside a domain is ours. */
+export const SAT_RW_SKILLS: readonly SatRwSkillDef[] = [
+  { id: 'rw.wic', section: 'rw', domainId: 'craft', title: 'Words in context', types: [] },
+  { id: 'rw.tsp', section: 'rw', domainId: 'craft', title: 'Text structure and purpose', types: [] },
+  { id: 'rw.ctc', section: 'rw', domainId: 'craft', title: 'Cross-text connections', types: [] },
+  { id: 'rw.cid', section: 'rw', domainId: 'info', title: 'Central ideas and details', types: [] },
+  { id: 'rw.coe-text', section: 'rw', domainId: 'info', title: 'Command of evidence: texts', types: [] },
+  { id: 'rw.coe-data', section: 'rw', domainId: 'info', title: 'Command of evidence: tables and graphs', types: [] },
+  { id: 'rw.inf', section: 'rw', domainId: 'info', title: 'Inferences', types: [] },
+  { id: 'rw.boundaries', section: 'rw', domainId: 'conventions', title: 'Boundaries', types: [{ moduleId: 'rwBoundaries' as ModuleId, templateIds: ['rb.join', 'rb.inside'] }] },
+  { id: 'rw.form', section: 'rw', domainId: 'conventions', title: 'Form, structure and sense', types: [{ moduleId: 'rwFormSense' as ModuleId, templateIds: ['rf.agree', 'rf.pronoun'] }] },
+  { id: 'rw.trans', section: 'rw', domainId: 'expression', title: 'Transitions', types: [{ moduleId: 'rwTransitions' as ModuleId, templateIds: ['rt.pick'] }] },
+  { id: 'rw.rs', section: 'rw', domainId: 'expression', title: 'Rhetorical synthesis', types: [] },
+]
+
+/** Any skill of either section. */
+export function getSatSkill(id: string): AnySatSkillDef | undefined {
+  return SAT_SKILLS.find((k) => k.id === id) ?? SAT_RW_SKILLS.find((k) => k.id === id)
+}
+
+/** The skills this edition practises: the store app has math only. */
+export function satSkillIds(): SatSkillId[] {
+  return [...SAT_SKILLS.map((k) => k.id), ...(includesSubject('English') ? SAT_RW_SKILLS.map((k) => k.id) : [])]
+}
 
 export function getSatDomain(id: string): SatDomainDef | undefined {
   return SAT_DOMAINS.find((d) => d.id === id)
@@ -260,25 +342,6 @@ export function getSatDomainByReview(reviewId: string): SatDomainDef | undefined
 
 export function skillsInDomain(domainId: SatDomainId): SatSkillDef[] {
   return SAT_SKILLS.filter((s) => s.domainId === domainId)
-}
-
-/** Mapped template ids for one skill, filtered to registered modules included in the active edition. */
-export function skillTemplateIds(skill: SatSkillDef): string[] {
-  const seen = new Set<string>()
-  const out: string[] = []
-  for (const ref of skill.types) {
-    if (!hasModule(ref.moduleId)) continue
-    const mod = getModule(ref.moduleId)
-    if (!includesSubject(mod.subject)) continue
-    const valid = new Set(mod.templates.map((t) => t.id))
-    for (const id of ref.templateIds) {
-      if (valid.has(id) && !seen.has(id)) {
-        seen.add(id)
-        out.push(id)
-      }
-    }
-  }
-  return out
 }
 
 /**
@@ -317,50 +380,4 @@ export function domainTemplateIds(domainId: SatDomainId): string[] {
     for (const id of ref.templateIds) out.push(id)
   }
   return out
-}
-
-/**
- * Skill status on the domain card:
- * - `'coming'` when no problem type covers the skill yet
- * - `'practiced'` when she has finished (`problem_done`) at least one problem of a mapped type
- * - `'not-yet'` when mapped types exist, but she hasn't finished one yet
- */
-export function skillStatus(skill: SatSkillDef, events: readonly Ev[]): SatSkillStatus {
-  const ids = skillTemplateIds(skill)
-  if (ids.length === 0) return 'coming'
-  const wanted = new Set(ids)
-  const practiced = events.some(
-    (e) => e.t === 'problem_done' && !('own' in e && e.own) && wanted.has(e.skill),
-  )
-  return practiced ? 'practiced' : 'not-yet'
-}
-
-export interface SatCoverage {
-  covered: number
-  total: number
-  byDomain: Record<SatDomainId, { covered: number; total: number }>
-}
-
-export function satCoverage(): SatCoverage {
-  const byDomain: Record<SatDomainId, { covered: number; total: number }> = {
-    algebra: { covered: 0, total: 0 },
-    'advanced-math': { covered: 0, total: 0 },
-    'data-analysis': { covered: 0, total: 0 },
-    'geometry-trig': { covered: 0, total: 0 },
-  }
-  let covered = 0
-  for (const skill of SAT_SKILLS) {
-    const bucket = byDomain[skill.domainId]
-    bucket.total += 1
-    if (skillTemplateIds(skill).length > 0) {
-      bucket.covered += 1
-      covered += 1
-    }
-  }
-  return { covered, total: SAT_SKILLS.length, byDomain }
-}
-
-export function satCoverageSummary(): string {
-  const { covered, total } = satCoverage()
-  return `${covered} of ${total} skills so far; more are coming`
 }

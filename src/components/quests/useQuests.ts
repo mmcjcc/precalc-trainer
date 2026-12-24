@@ -2,15 +2,17 @@
 import { useMemo } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { openableChests, questDay, questDayWithout, questMoves, type ChestSpot, type QuestDay, type QuestInput, type QuestMove } from '@/session/quests'
+import { startsAtFirstUnit } from '@/session/firstRun'
 import { dailyGoalOf, useRewards, useStore, type PersistedState, type XpAward } from '@/store'
 
 /** What the quests read from a store state and its rewards' awards. */
-export function questInputOf(s: Pick<PersistedState, 'events' | 'rewards' | 'settings'>, awards: readonly XpAward[]): QuestInput {
+export function questInputOf(s: Pick<PersistedState, 'meta' | 'events' | 'rewards' | 'settings'>, awards: readonly XpAward[]): QuestInput {
   return {
     events: s.events,
     rewards: s.rewards,
     awards,
     goal: dailyGoalOf(s.settings),
+    fromTheFirst: startsAtFirstUnit(s),
     ...(s.settings.courseId !== undefined ? { courseId: s.settings.courseId } : {}),
     ...(s.settings.unitByCourse !== undefined ? { unitByCourse: s.settings.unitByCourse } : {}),
   }
@@ -18,8 +20,8 @@ export function questInputOf(s: Pick<PersistedState, 'events' | 'rewards' | 'set
 
 export function useQuestInput(): QuestInput {
   const view = useRewards()
-  const { events, rewards, settings } = useStore(useShallow((s) => ({ events: s.events, rewards: s.rewards, settings: s.settings })))
-  return useMemo(() => questInputOf({ events, rewards, settings }, view.awards), [events, rewards, settings, view.awards])
+  const { meta, events, rewards, settings } = useStore(useShallow((s) => ({ meta: s.meta, events: s.events, rewards: s.rewards, settings: s.settings })))
+  return useMemo(() => questInputOf({ meta, events, rewards, settings }, view.awards), [meta, events, rewards, settings, view.awards])
 }
 
 export interface TodayQuests {

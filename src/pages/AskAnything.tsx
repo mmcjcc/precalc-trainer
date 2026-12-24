@@ -70,6 +70,11 @@ function ProblemBox({ value, onChange }: { value: string; onChange: (next: strin
       <label htmlFor={id} className="block text-sm font-semibold text-navy">
         Problem
       </label>
+      {/* server/src/app.ts (ask) logs both with each question; the parent's log page shows them. */}
+      <p id={`${id}-kept`} className="text-sm text-navy/80">
+        When you ask a question, this problem and your class are saved too, and a parent can read them. Leave out anything
+        personal.
+      </p>
       <textarea
         id={id}
         ref={ref}
@@ -77,6 +82,7 @@ function ProblemBox({ value, onChange }: { value: string; onChange: (next: strin
         onChange={(e) => onChange(e.target.value)}
         rows={5}
         maxLength={TUTOR_LIMITS.freeProblem}
+        aria-describedby={`${id}-kept`}
         placeholder="Type a problem from your homework"
         className="min-h-24 w-full resize-y rounded-xl border-2 border-navy-100 bg-white px-3 py-2 text-[max(16px,1rem)] text-navy outline-none focus:border-navy"
       />

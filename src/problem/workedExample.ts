@@ -11,6 +11,9 @@ import { stageDisplay } from '@/content/modules/geometry/grade'
 import { plain as optPlain } from '@/content/modules/optimization/text'
 import { plain as trigPlain } from '@/content/modules/trig/text'
 import { displayOf as moleDisplayOf } from '@/content/modules/moles/build'
+import type { PartsAnswer, PartsFigure } from '@/content/parts/types'
+import { answerWords } from '@/problem/parts'
+import { mathWords } from '@/shared/mathText'
 
 import { detectInverseCompletion } from '@/problem/inverse'
 import { buildStepContext, classifyStep } from '@/problem/stepEngine'
@@ -325,6 +328,11 @@ export interface WorkedPartItem {
   ruleTitle?: string
   ruleBody?: string
   details?: string[]
+  /**
+   * A parts-kit lesson's own math text (KaTeX between dollar signs), drawn instead of the words above: the question,
+   * the worked lines, and the picture when the answer is one.
+   */
+  math?: { ask?: string; lines: readonly string[]; figure?: PartsFigure }
 }
 
 export interface WorkedStepsExample {
@@ -364,6 +372,8 @@ export type WorkedExample = WorkedStepsExample | WorkedPartsExample
  */
 export function offersExample(instance: ProblemInstance): boolean {
   if (instance.own) return false
+  // Every parts-kit lesson: its parts carry their own worked lines.
+  if (instance.answer.type === 'parts') return true
   return STEP_SET.has(instance.templateId) || PARTS_SET.has(instance.templateId)
 }
 
@@ -1443,6 +1453,26 @@ function buildPartsForAnswer(sibling: ProblemInstance, ans: AnswerSpec, cards: r
       }
     }
 
+    case 'parts':
+      return {
+        kind: 'parts',
+        sibling,
+        parts: ans.parts.map((part) => {
+          const rule = findRule(cards, part.ruleCard)
+          const chosen = part.kind === 'choice' ? part.choices.find((c) => c.id === part.answer) : undefined
+          return {
+            id: part.id,
+            label: part.label,
+            ...(part.ask ? { ask: mathWords(part.ask) } : {}),
+            answer: answerWords(part),
+            why: part.nudge,
+            ...(rule ? { ruleTitle: rule.title, ruleBody: rule.body } : {}),
+            details: part.reveal.map(mathWords),
+            math: { ...(part.ask ? { ask: part.ask } : {}), lines: part.reveal, ...(chosen?.figure ? { figure: chosen.figure } : {}) },
+          }
+        }),
+      }
+
     default:
       return null
   }
@@ -1454,6 +1484,73 @@ function buildPartsExample(sibling: ProblemInstance): WorkedPartsExample | null 
   if (!out || out.parts.length === 0) return null
   if (out.parts.some((p) => !p.label.trim() || !p.answer.trim() || !p.why.trim())) return null
   return out
+}
+
+/** Every number a parts-kit problem prints, sorted: two problems with the same ones are the same problem to her. */
+function printedNumbers(a: PartsAnswer): string {
+  const texts = [a.prompt, ...(a.display ?? []), ...a.parts.map((p) => p.ask ?? '')].map(mathWords)
+  return texts.flatMap((t) => t.match(/\d+(?:[.,]\d+)*/g) ?? []).sort().join(' ')
+}
+
+/** What she sees of a parts-kit problem before she starts: its words, its formulas and its pictures. */
+function kitFace(a: PartsAnswer): { words: string; numbers: string; figures: string } {
+  const figures = [...(a.figures ?? []), ...a.parts.flatMap((p) => (p.figure ? [p.figure] : []))]
+  return {
+    words: [a.prompt, ...(a.display ?? []), ...a.parts.map((p) => p.ask ?? '')].join('\n'),
+    numbers: printedNumbers(a),
+    figures: figures.length > 0 ? JSON.stringify(figures) : '',
+  }
+}
+
+/** The parts whose typed answer is hers too: the example would hand it to her. A word answer is a button on every seed. */
+function sharesTyped(a: PartsAnswer, hers: PartsAnswer): boolean {
+  return a.parts.some((part) => {
+    if (part.kind === 'choice' || part.kind === 'multi' || part.kind === 'order') return false
+    const own = hers.parts.find((p) => p.id === part.id && p.kind === part.kind)
+    if (!own) return false
+    const answer = answerWords(part)
+    return /\d/.test(answer) && answer === answerWords(own)
+  })
+}
+
+const KIT_TRIES = 48
+/** A variant that few seeds draw is worth a longer search: another variant explains another method. */
+const KIT_MOST_TRIES = 120
+
+/**
+ * A sibling for a parts-kit problem. The best one is the same variant (`params.variant`) and shares neither her numbers,
+ * nor her picture, nor the answer she has to type in any part. A lesson may have a picture that never changes (a
+ * solubility chart) or only a few possible answers, so when no sibling has it all, the one that has most will do; not
+ * telling her an answer counts most, then the variant. A sibling that only looks like her problem never does.
+ */
+function buildKitExample(instance: ProblemInstance, hers: PartsAnswer, offset: number): WorkedPartsExample | null {
+  const face = kitFace(hers)
+  const best = 15
+  let found: { example: WorkedPartsExample; score: number } | null = null
+  for (let tries = 0; tries < KIT_MOST_TRIES; tries++) {
+    if (tries >= KIT_TRIES && found && found.score >= 12) break
+    const seed = candidateSeed(instance.seed, Math.max(1, offset) + tries)
+    let sibling: ProblemInstance
+    try {
+      sibling = generateProblem(instance.moduleId, instance.templateId, seed, instance.knobs)
+    } catch {
+      continue
+    }
+    const a = sibling.answer
+    if (a.type !== 'parts') continue
+    const other = kitFace(a)
+    const newFigures = face.figures === '' || other.figures !== face.figures
+    // Numbers she has already: the same problem in other words. Without any numbers, the words or the picture decide.
+    if (other.numbers !== '' ? other.numbers === face.numbers && !(newFigures && face.figures !== '') : other.words === face.words && other.figures === face.figures) continue
+    const score =
+      (sharesTyped(a, hers) ? 0 : 8) + (sibling.params?.variant === instance.params?.variant ? 4 : 0) + (a.expectedDisplay !== hers.expectedDisplay ? 2 : 0) + (newFigures && other.numbers !== face.numbers ? 1 : 0)
+    if (found && score <= found.score) continue
+    const example = buildPartsExample(sibling)
+    if (example?.kind !== 'parts') continue
+    if (score === best) return example
+    found = { example, score }
+  }
+  return found?.example ?? null
 }
 
 /**
@@ -1473,6 +1570,7 @@ export function problemKey(p: ProblemInstance): string {
  */
 export function buildWorkedExample(instance: ProblemInstance, offset = 1): WorkedExample | null {
   if (!offersExample(instance)) return null
+  if (instance.answer.type === 'parts') return buildKitExample(instance, instance.answer, offset)
   const isStep = STEP_SET.has(instance.templateId)
   const startStep = Math.max(1, offset)
   const hers = problemKey(instance)

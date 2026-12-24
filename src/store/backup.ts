@@ -1,10 +1,14 @@
 /** Export/import of progress as JSON (she uses a phone AND a desktop). Pure. */
-import { isDailyGoal, mergeRewards, normalizeRewards } from './rewards'
+import { normalizeWeekly } from './compaction'
+import { mergeProgress, tidied } from './merge'
+import { migrateState } from './migrations'
+import { dailyGoalOf, isDailyGoal, normalizeRewards } from './rewards'
+import { mergeSatResults, normalizeSatResults, type SatResult } from './satResults'
+import { normalizeStreak } from './selectors'
 import { mergeStudySets, normalizeStudySets, type StudySet } from './studySets'
 import { isThemeId } from './themes'
 import {
   DEFAULT_SETTINGS,
-  EMPTY_STREAK,
   SCHEMA_VERSION,
   emptyRewards,
   type Ev,
@@ -13,7 +17,6 @@ import {
   type Settings,
   type Streak,
   type Weekly,
-  type WeeklySkill,
 } from './types'
 
 /** Written on every new export. */
@@ -36,10 +39,12 @@ export interface BackupFile {
    * Present (even empty): replace takes the file's, merge keeps the newer `updatedAt` per set id.
    */
   studySets?: StudySet[]
+  /** Her SAT results. Absent in an older file: an import then leaves this device's alone. A merge joins them by id. */
+  satResults?: SatResult[]
 }
 
 export function buildBackup(
-  state: Pick<PersistedState, 'settings' | 'events' | 'weekly' | 'streak'> & { rewards?: RewardsState; studySets?: readonly StudySet[] },
+  state: Pick<PersistedState, 'settings' | 'events' | 'weekly' | 'streak'> & { rewards?: RewardsState; studySets?: readonly StudySet[]; satResults?: readonly SatResult[] },
   now = Date.now(),
 ): BackupFile {
   return {
@@ -52,13 +57,14 @@ export function buildBackup(
     streak: state.streak,
     rewards: state.rewards ?? emptyRewards(),
     studySets: state.studySets ? [...state.studySets] : [],
+    satResults: state.satResults ? [...state.satResults] : [],
   }
 }
 
 export type ImportMode = 'merge' | 'replace'
 
 export type ImportResult =
-  | { ok: true; events: Ev[]; weekly: Weekly; streak: Streak; rewards: RewardsState; settings: Settings; studySets: StudySet[]; added: number }
+  | { ok: true; events: Ev[]; weekly: Weekly; streak: Streak; rewards: RewardsState; settings: Settings; studySets: StudySet[]; satResults: SatResult[]; added: number }
   | { ok: false; error: string }
 
 /**
@@ -133,83 +139,41 @@ function isEvent(v: unknown): v is Ev {
   return isRecord(v) && typeof v.t === 'string' && typeof v.at === 'number'
 }
 
-function eventKey(e: Ev): string {
-  // Stable key: sorted fields. Two events identical in every field are the same event.
-  const rec = e as unknown as Record<string, unknown>
-  return Object.keys(rec)
-    .sort()
-    .map((k) => `${k}=${JSON.stringify(rec[k])}`)
-    .join('|')
-}
-
-function mergeWeeklySkill(a: WeeklySkill, b: WeeklySkill): WeeklySkill {
-  // Without provenance, per-field max is the safe merge (never double-counts a re-imported backup).
-  const patterns: Record<string, number> = { ...a.patterns }
-  for (const [k, v] of Object.entries(b.patterns)) patterns[k] = Math.max(patterns[k] ?? 0, v)
-  return {
-    steps: Math.max(a.steps, b.steps),
-    firstTry: Math.max(a.firstTry, b.firstTry),
-    revealed: Math.max(a.revealed, b.revealed),
-    hints: Math.max(a.hints, b.hints),
-    propAnswered: Math.max(a.propAnswered, b.propAnswered),
-    propCorrect: Math.max(a.propCorrect, b.propCorrect),
-    patterns,
-    done: Math.max(a.done, b.done),
-    abandoned: Math.max(a.abandoned, b.abandoned),
-    drillAnswered: Math.max(a.drillAnswered ?? 0, b.drillAnswered ?? 0),
-    drillCorrect: Math.max(a.drillCorrect ?? 0, b.drillCorrect ?? 0),
-  }
-}
-
-export function mergeWeekly(a: Weekly, b: Weekly): Weekly {
-  const out: Weekly = {}
-  for (const [week, skills] of Object.entries(a)) out[week] = { ...skills }
-  for (const [week, skills] of Object.entries(b)) {
-    const target = (out[week] ??= {})
-    for (const [skill, w] of Object.entries(skills)) target[skill] = target[skill] ? mergeWeeklySkill(target[skill], w) : w
-  }
-  return out
-}
-
 export function parseBackup(text: string): { ok: true; backup: BackupFile } | { ok: false; error: string } {
-  let raw: unknown
+  let file: unknown
   try {
-    raw = JSON.parse(text)
+    file = JSON.parse(text)
   } catch {
     return { ok: false, error: 'That is not valid JSON. Paste the whole export, from { to }.' }
   }
-  if (!isRecord(raw) || (raw.app !== BACKUP_APP_ID && raw.app !== LEGACY_BACKUP_APP_ID)) {
+  if (!isRecord(file) || (file.app !== BACKUP_APP_ID && file.app !== LEGACY_BACKUP_APP_ID)) {
     return { ok: false, error: `That file is not a Math & Science Trainer export (missing "app": "${BACKUP_APP_ID}").` }
   }
-  if (typeof raw.schemaVersion === 'number' && raw.schemaVersion > SCHEMA_VERSION) {
-    return { ok: false, error: `That export is from a newer version (schema ${raw.schemaVersion}); update this app first.` }
+  const schemaVersion = typeof file.schemaVersion === 'number' ? file.schemaVersion : 1
+  if (schemaVersion > SCHEMA_VERSION) {
+    return { ok: false, error: `That export is from a newer version (schema ${schemaVersion}); update this app first.` }
   }
+  const raw = migrateState(file, schemaVersion)
   const events = Array.isArray(raw.events) ? raw.events.filter(isEvent) : []
-  const weekly = isRecord(raw.weekly) ? (raw.weekly as Weekly) : {}
-  const streak =
-    isRecord(raw.streak) && typeof raw.streak.count === 'number' && typeof raw.streak.lastDay === 'string'
-      ? { lastDay: raw.streak.lastDay, count: raw.streak.count }
-      : { ...EMPTY_STREAK }
   return {
     ok: true,
     backup: {
       app: BACKUP_APP_ID,
-      schemaVersion: typeof raw.schemaVersion === 'number' ? raw.schemaVersion : 1,
+      schemaVersion: SCHEMA_VERSION,
       exportedAt: typeof raw.exportedAt === 'string' ? raw.exportedAt : '',
       settings: normalizeSettings(raw.settings),
       events,
-      weekly,
-      streak,
+      weekly: normalizeWeekly(raw.weekly),
+      streak: normalizeStreak(raw.streak),
       rewards: normalizeRewards(raw.rewards),
       ...(Object.prototype.hasOwnProperty.call(raw, 'studySets') ? { studySets: normalizeStudySets(raw.studySets) } : {}),
+      ...(Array.isArray(raw.satResults) ? { satResults: normalizeSatResults(raw.satResults) } : {}),
     },
   }
 }
 
 /**
- * The progress after an import. Replace takes the file's; merge adds the file's events this device does not have,
- * and merges the weekly counters, the streak and the rewards' slice (the caller settles the rewards' days again
- * over the merged log).
+ * The study sets after an import: replace takes the file's (when it has any at all), merge keeps the newer copy of each.
  */
 function studySetsAfter(
   current: readonly StudySet[] | undefined,
@@ -222,14 +186,31 @@ function studySetsAfter(
   return mergeStudySets(mine, imported)
 }
 
+function satResultsAfter(current: readonly SatResult[] | undefined, imported: SatResult[] | undefined, mode: ImportMode): SatResult[] {
+  const mine = current ?? []
+  if (imported === undefined) return [...mine]
+  return mode === 'replace' ? imported : mergeSatResults(mine, imported)
+}
+
+/**
+ * The progress after an import. Replace takes the file's; merge adds what this device does not have yet, in the log or
+ * (work this device or the file folded long ago) in the counters, and counts nothing twice: see ./merge.ts. The caller
+ * settles the rewards' days again over the merged log.
+ */
 export function importBackup(
-  current: Pick<PersistedState, 'events' | 'weekly' | 'streak'> & { rewards?: RewardsState; studySets?: readonly StudySet[] },
+  current: Pick<PersistedState, 'events' | 'weekly' | 'streak'> & {
+    rewards?: RewardsState
+    studySets?: readonly StudySet[]
+    satResults?: readonly SatResult[]
+    settings?: Settings
+  },
   text: string,
   mode: ImportMode,
 ): ImportResult {
   const parsed = parseBackup(text)
   if (!parsed.ok) return parsed
-  const b = parsed.backup
+  // "Copy my progress" hands out what is stored as it is: a log and counters of two writers are made whole here.
+  const b = tidied(parsed.backup, dailyGoalOf(parsed.backup.settings))
   if (mode === 'replace') {
     return {
       ok: true,
@@ -239,30 +220,20 @@ export function importBackup(
       rewards: b.rewards,
       settings: b.settings,
       studySets: studySetsAfter(current.studySets, b.studySets, 'replace'),
+      satResults: satResultsAfter(current.satResults, b.satResults, 'replace'),
       added: b.events.length,
     }
   }
-  const seen = new Set(current.events.map(eventKey))
-  let added = 0
-  const events = current.events.slice()
-  for (const e of b.events) {
-    const k = eventKey(e)
-    if (seen.has(k)) continue
-    seen.add(k)
-    events.push(e)
-    added += 1
-  }
-  events.sort((x, y) => x.at - y.at)
-  const streak = b.streak.lastDay > current.streak.lastDay ? b.streak : current.streak
-  const rewards = mergeRewards(current.rewards ?? emptyRewards(), b.rewards)
+  const r = mergeProgress(
+    { events: current.events, weekly: current.weekly, streak: current.streak, rewards: current.rewards ?? emptyRewards() },
+    b,
+    { a: dailyGoalOf(current.settings ?? DEFAULT_SETTINGS), b: dailyGoalOf(b.settings) },
+  )
   return {
     ok: true,
-    events,
-    weekly: mergeWeekly(current.weekly, b.weekly),
-    streak,
-    rewards,
+    ...r,
     settings: b.settings,
     studySets: studySetsAfter(current.studySets, b.studySets, 'merge'),
-    added,
+    satResults: satResultsAfter(current.satResults, b.satResults, 'merge'),
   }
 }

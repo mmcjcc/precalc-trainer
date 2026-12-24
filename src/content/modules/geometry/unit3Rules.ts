@@ -80,13 +80,13 @@ export const POLYGON_RULES: RuleCard[] = [
   {
     id: UNIT3_RULE_IDS.polygon,
     title: 'Interior angles of a polygon',
-    body: 'The interior angles of a convex polygon add to a straight angle for each side after the first two. A regular polygon shares that sum equally among its sides, so each interior angle is the sum divided by the number of sides.',
+    body: 'The interior angles of a convex polygon with n sides add to (n − 2) straight angles: one for each side after the first two. A regular polygon shares that sum equally among its sides, so each interior angle is the sum divided by the number of sides.',
     example: '(24 − 2) straight angles → the sum divided by the number of sides',
   },
   {
     id: UNIT3_RULE_IDS.exterior,
     title: 'Exterior angles of a polygon',
-    body: 'One exterior angle at each vertex of a convex polygon makes a full turn, however many sides there are. Each exterior angle of a regular polygon is that full turn divided by the number of sides. The number of sides is a full turn divided by one exterior angle, not by an interior angle and not by a straight angle.',
+    body: 'The exterior angles of a convex polygon with n sides, one at each vertex, add to one full turn, whatever n is. Each exterior angle of a regular polygon is that full turn divided by the number of sides. The number of sides is a full turn divided by one exterior angle, not by an interior angle and not by a straight angle.',
     example: 'a full turn shared by the sides → one full turn, however many sides',
   },
 ]

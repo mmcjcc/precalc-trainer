@@ -1,4 +1,4 @@
-import { useCallback } from 'react'
+import { useCallback, type ReactNode } from 'react'
 import type { RuleCard } from '@/content/types'
 import { RuleCardView } from '@/components/HintPanel'
 import { SigFigExplanation } from '@/components/SigFigFeedback'
@@ -46,6 +46,7 @@ export function HintLadder({
   card,
   related = [],
   explanation,
+  worked,
   onAdvance,
   disabled,
 }: {
@@ -54,6 +55,8 @@ export function HintLadder({
   card: RuleCard | null
   related?: RuleCard[]
   explanation: readonly string[]
+  /** Drawn on the last rung in place of `explanation` (lines with formulas in them). */
+  worked?: ReactNode
   onAdvance: () => void
   disabled: boolean
 }) {
@@ -95,7 +98,7 @@ export function HintLadder({
           )}
         </div>
       )}
-      {rung >= 3 && <SigFigExplanation steps={explanation} title="Worked explanation" />}
+      {rung >= 3 && (worked ?? <SigFigExplanation steps={explanation} title="Worked explanation" />)}
     </div>
   )
 }

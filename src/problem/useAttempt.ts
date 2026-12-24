@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { ProblemInstance } from '@/content/types'
+import { useReviewChrome } from '@/pages/review/chrome'
 import { attemptTouched, mastery, useStore, type Attempt, type ProblemSummary } from '@/store'
 import { attemptResolves } from './attemptResolves'
 import { attemptPath } from './ownUrl'
@@ -39,6 +40,8 @@ export interface AttemptLifecycle {
   attempt: Attempt | null
   /** Set while the page is asking whether to leave the other problem; the page shows it (LeaveProblemSheet). */
   leaveQuestion: LeaveQuestion | null
+  /** Start this problem fresh (its attempt was closed in another tab). */
+  restart: () => void
 }
 
 /**
@@ -52,6 +55,9 @@ export interface AttemptLifecycle {
 export function useAttemptLifecycle(instance: ProblemInstance, flags: string, active: boolean): AttemptLifecycle {
   const navigate = useNavigate()
   const attempt = useStore((s) => s.attempt)
+  // A review says for itself whether it is timed; anywhere else the Test mode setting decides (startAttempt).
+  const review = useReviewChrome()
+  const mode = review ? (review.timed ? 'timed' : 'normal') : undefined
   /** The other problem she is being asked about, keyed by this page's problem (one question per page). */
   const [asking, setAsking] = useState<{ key: string; attempt: Attempt } | null>(null)
 
@@ -65,9 +71,10 @@ export function useAttemptLifecycle(instance: ProblemInstance, flags: string, ac
       seed: instance.own !== undefined ? '' : (instance.seed >>> 0).toString(36),
       difficulty: flags,
       genVersion: instance.genVersion,
+      ...(mode ? { mode } : {}),
       ...(instance.own !== undefined ? { own: instance.own } : {}),
     })
-  }, [instance, flags])
+  }, [instance, flags, mode])
 
   useEffect(() => {
     if (!active) return
@@ -117,7 +124,7 @@ export function useAttemptLifecycle(instance: ProblemInstance, flags: string, ac
     }
   }, [asking, start, navigate])
 
-  return { attempt: attempt && isFor(attempt, instance, flags) ? attempt : null, leaveQuestion }
+  return { attempt: attempt && isFor(attempt, instance, flags) ? attempt : null, leaveQuestion, restart: start }
 }
 
 export interface Completion {

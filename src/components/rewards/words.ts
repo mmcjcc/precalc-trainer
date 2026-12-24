@@ -1,5 +1,6 @@
 /** Words for the rewards: catalog titles, problem-type titles, and the lines of a finished problem's XP. */
 import { MODULES, allTemplates, randomSeed, retiredTemplate, type ModuleDef, type TemplateDef } from '@/content'
+import { getSatSkill } from '@/content/sat/skills'
 import { ERROR_PATTERNS } from '@/engine'
 import { defaultKnobs, flagsFromKnobs, problemPath } from '@/problem/url'
 import type { ErrorPatternId } from '@/shared/types'
@@ -23,14 +24,16 @@ export function templateOfSkill(skill: string): { module: ModuleDef; template: T
 }
 
 export function skillTitle(skill: string): string {
+  if (skill.startsWith('sat:')) return getSatSkill(skill.slice(4))?.title ?? skill
   return (templateOfSkill(skill)?.template ?? retiredTemplate(skill)?.template)?.title ?? skill
 }
 
 /**
- * A fresh problem of this type at its default difficulty, or null when the type is not a registered template. A
+ * A fresh problem of this type at its default difficulty (a SAT skill: its page), or null when there is no such type. A
  * retired type opens the type that took its place.
  */
 export function practicePath(skill: string): string | null {
+  if (skill.startsWith('sat:')) return getSatSkill(skill.slice(4)) ? `/sat/skill/${skill.slice(4)}` : null
   const found = templateOfSkill(retiredTemplate(skill)?.successor ?? skill)
   if (!found) return null
   return problemPath(found.module.id, found.template.id, randomSeed(), flagsFromKnobs(defaultKnobs(found.template.knobs)))

@@ -2,12 +2,11 @@
  * The app's destinations (docs/progress/phone-monsters.md, docs/progress/app-grapher.md, docs/progress/app-tablet.md).
  * The bottom tab bar (the phone layout) shows five, on every screen and in both editions: Home, Monsters, Graph,
  * Progress, Settings. The navigation rail (the tablet layout, 840 px and more) shows the same five in the same order,
- * then Ask while the tutor is configured and the Sandbox in the family app (it has the room). The drill has neither: it
- * keeps its route and is reached from its module in Unit 1 and from Progress; Ask and the Sandbox are on Home too.
+ * then Ask while the tutor is configured (it has the room). The drill has neither: it keeps its route and is reached from
+ * its module in Unit 1 and from Progress; Ask is on Home too. The Sandbox is a page for whoever works on the checker: its
+ * route stays, and nothing in the app links to it.
  */
-import { STORE } from '@/edition'
-
-export type NavIcon = 'home' | 'monsters' | 'graph' | 'progress' | 'settings' | 'ask' | 'sandbox'
+export type NavIcon = 'home' | 'monsters' | 'graph' | 'progress' | 'settings' | 'ask'
 
 export interface NavItem {
   to: string
@@ -25,20 +24,19 @@ const TABS: readonly NavItem[] = [
   { to: '/settings', label: 'Settings', icon: 'settings' },
 ]
 const ASK: NavItem = { to: '/ask', label: 'Ask', icon: 'ask' }
-const SANDBOX: NavItem = { to: '/sandbox', label: 'Sandbox', icon: 'sandbox' }
 
 /** The phone's bottom tab bar: the five, always. */
 export function tabItems(): readonly NavItem[] {
   return TABS
 }
 
-/** The navigation rail (tablet layout): the five, then Ask (tutor configured) and the Sandbox (family app). */
+/** The navigation rail (tablet layout): the five, then Ask (tutor configured). */
 export function navItems(askOn: boolean): NavItem[] {
-  return [...TABS, ...(askOn ? [ASK] : []), ...(STORE ? [] : [SANDBOX])]
+  return [...TABS, ...(askOn ? [ASK] : [])]
 }
 
 /** Pages Home leads to without a tab of their own: the tab bar marks Home on them. */
-const UNDER_HOME = ['/drill', '/ask', '/sandbox']
+const UNDER_HOME = ['/drill', '/ask', '/sandbox', '/sat']
 
 /** Top navigation: Home stays current on `/` and on a class deep link (`/c/...`). Other items match their path. */
 export function isNavActive(pathname: string, to: string, end?: boolean): boolean {
@@ -49,17 +47,17 @@ export function isNavActive(pathname: string, to: string, end?: boolean): boolea
 
 /**
  * The tab a page belongs to, so the tab bar always marks one: Home for a class, a module page, the unit review, the
- * drill, Ask and the Sandbox (Home leads to them), Settings for the tutor log (Settings links to it).
+ * drill, Ask and the Sandbox, Settings for the tutor log and the About page (Settings links to them).
  */
 export function tabOf(pathname: string, items: readonly NavItem[]): string | null {
   if (pathname === '/' || pathname === '/c' || /^\/(c|m|review)\//.test(pathname)) return '/'
   if (UNDER_HOME.some((p) => pathname === p || pathname.startsWith(`${p}/`))) return '/'
-  if (pathname === '/tutor-log' || pathname.startsWith('/tutor-log/')) return items.some((i) => i.to === '/settings') ? '/settings' : null
+  if (pathname === '/about' || pathname === '/tutor-log' || pathname.startsWith('/tutor-log/')) return items.some((i) => i.to === '/settings') ? '/settings' : null
   return items.find((i) => i.to !== '/' && isNavActive(pathname, i.to, i.end))?.to ?? null
 }
 
 /**
- * The rail's current item (the tablet layout: the five tabs, then Ask and the Sandbox when they are there): the item
+ * The rail's current item (the tablet layout: the five tabs, then Ask when it is there): the item
  * whose own page this is, else the tab the page belongs to, as the tab bar marks it (Home for a module page).
  */
 export function railOf(pathname: string, items: readonly NavItem[]): string | null {
@@ -136,13 +134,6 @@ export function NavIconSvg({ icon }: { icon: NavIcon }) {
           <path d="M4 5h16v11H9l-5 4z" />
           <path d="M10 8.5a2 2 0 1 1 2.5 1.9c-.4.1-.5.4-.5.8v.3" />
           <path d="M12 13.6v.1" />
-        </svg>
-      )
-    case 'sandbox':
-      return (
-        <svg {...common}>
-          <path d="M4 20h4L19 9l-4-4L4 16z" />
-          <path d="m13.5 6.5 4 4" />
         </svg>
       )
   }

@@ -38,7 +38,7 @@ export const molesModule: ModuleDef = {
   id: 'moles',
   subject: 'Chemistry',
   title: 'The mole: particles, mass and gas volume',
-  blurb: 'Avogadro’s number and the counting unit of each substance, molar mass from a formula, grams to moles to particles, and 22.4 L/mol for a gas at STP. Chapter 10.',
+  blurb: 'Avogadro’s number and the counting unit of each substance, molar mass from a formula, grams to moles to particles, and 22.4 L/mol for a gas at STP.',
   order: 8.91,
   templates: [...MO_TEMPLATES],
   ruleCards: [...ALL_RULES],

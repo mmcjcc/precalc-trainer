@@ -36,7 +36,7 @@ export function PropertyChips({ onPick, onSkip }: Props) {
         <p className="font-semibold text-navy" id="chip-question">
           Which property justified that step?
         </p>
-        <button type="button" onClick={onSkip} className="min-h-9 rounded-lg px-2 text-sm text-navy/70 underline hover:text-navy">
+        <button type="button" onClick={onSkip} className="min-h-11 rounded-lg px-2 text-sm text-navy/70 underline hover:text-navy">
           Skip (Tab)
         </button>
       </div>
@@ -52,7 +52,7 @@ export function PropertyChips({ onPick, onSkip }: Props) {
             aria-checked={false}
             onClick={() => onPick(chip)}
             onKeyDown={(e) => onKey(e, i)}
-            className="min-h-10 rounded-full border border-navy-100 bg-white px-3 text-sm text-navy hover:bg-navy hover:text-white focus-visible:bg-navy focus-visible:text-white"
+            className="min-h-11 rounded-full border border-navy-100 bg-white px-3 text-sm text-navy hover:bg-navy hover:text-white focus-visible:bg-navy focus-visible:text-white"
           >
             {DIGITS[i] && <span className="mr-1 text-xs opacity-60">{DIGITS[i]}</span>}
             {CHIP_LABEL[chip]}

@@ -4,6 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AppShell } from '@/App'
 import { generateProblem, SAT_PRACTICE_REVIEW_ID } from '@/content'
+import { setSatGateForTests } from '@/content/sat/gate'
 import { resetKeypadForTests } from '@/components/keypadStore'
 import { resetWindowSize, setWindowSize, WINDOWS } from '@/components/layoutTesting'
 import { MathKeypad } from '@/components/MathKeypad'
@@ -39,6 +40,8 @@ function renderProblemAt(path: string) {
 }
 
 beforeEach(() => {
+  // The old SAT sets, as they are until the new practice is live (pages/sat/Sat.test.tsx has what comes after).
+  setSatGateForTests(false)
   resetStoreForTests()
   resetKeypadForTests()
   localStorage.clear()
@@ -209,13 +212,8 @@ describe('desktop problem layout and worked example', () => {
       expect(screen.queryByRole('button', { name: 'Example' })).toBeNull()
       unmount()
 
-      // Start a timed SAT review session and render /review/sat-practice
-      useStore.getState().setSettings({ testMode: true })
-      const session = createReviewSession(SAT_PRACTICE_REVIEW_ID, {
-        count: 10,
-        timed: true,
-        testModeBefore: false,
-      })
+      // A timed SAT set, with the Test mode setting off: the set decides.
+      const session = createReviewSession(SAT_PRACTICE_REVIEW_ID, { count: 10, timed: true })
       saveReview(session)
       renderProblemAt(`/review/${SAT_PRACTICE_REVIEW_ID}`)
       expect(screen.getByTestId('sat-timer')).toBeTruthy()

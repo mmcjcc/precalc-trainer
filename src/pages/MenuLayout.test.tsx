@@ -9,6 +9,7 @@ import type { ReactNode } from 'react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { resetWindowSize, setWindowSize, WINDOWS } from '@/components/layoutTesting'
+import { returningStudent } from '@/session/firstRunTesting'
 import { resetStoreForTests, useStore } from '@/store'
 import { Home } from './Home'
 import { ModulePage } from './Module'
@@ -35,6 +36,7 @@ const pageRoot = () => (document.querySelector('[data-columns]')!.closest('.mx-a
 
 beforeEach(() => {
   resetStoreForTests()
+  returningStudent()
   localStorage.clear()
   window.scrollTo = () => {}
 })
@@ -59,7 +61,7 @@ describe.each([
     expect(root.className).toMatch(/max-w-(4xl|\[88rem\])/)
     const title = screen.getByRole('heading', { level: 1, name: 'Math & Science Trainer' })
     const start = screen.getByRole('button', { name: 'Start a set' })
-    const classes = screen.getByRole('tablist', { name: 'Classes' })
+    const classes = screen.getByRole('group', { name: 'Classes' })
     if (n === 2) {
       const today = document.querySelector<HTMLElement>('[data-home-column="today"]')!
       const klass = document.querySelector<HTMLElement>('[data-home-column="class"]')!

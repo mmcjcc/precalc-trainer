@@ -1,14 +1,19 @@
 /**
  * Honors geometry Unit 2, properties and proofs. She picks a reason from the shared bank, or a missing
- * statement from choices. Letters and the algebra change with the seed. x = 4 is never an answer.
+ * statement from choices. The letters, the angle numbers, and the algebra change with the seed. x = 4 is never
+ * an answer, and no angle is numbered 8: the rule cards use both.
+ *
+ * Every proof below is written about angles 1, 2, and 3. `renumbered` gives them this problem's numbers.
  */
-import { makeRng, mixSeed } from '@/content/rng'
+import { makeRng, mixSeed, type Rng } from '@/content/rng'
 import type { ErrorPatternId, GeoFigureSpec, GeoPoint } from '@/shared/types'
 import type { GeometryAnswer } from '@/content/types'
 import type { GeoBuilt } from './build'
+import { drawX, fitThrough, redraw, shareOf } from './draw'
 import { formatLin, lin, showNum } from './expr'
 import { containsAnswer, stageDisplay, stageIdAt } from './grade'
 import { reasonLabel, reasonWitness, swapsFor, type ReasonId } from './reasons'
+import { pickLetters } from './unit4Geom'
 import { UNIT2_RULE_IDS } from './unit2Rules'
 
 const REASON_HINT = 'Pick the reason that makes this line legal.'
@@ -26,12 +31,10 @@ interface Letters {
   f: string
 }
 
-const SETS: readonly Letters[] = [
-  { a: 'A', b: 'B', c: 'C', d: 'D', e: 'E', f: 'F' },
-  { a: 'P', b: 'Q', c: 'R', d: 'S', e: 'T', f: 'U' },
-  { a: 'E', b: 'F', c: 'G', d: 'H', e: 'N', f: 'P' },
-  { a: 'W', b: 'X', c: 'Y', d: 'Z', e: 'N', f: 'P' },
-]
+function lettersOf(names: readonly string[]): Letters {
+  const [a, b, c, d, e, f] = names as [string, string, string, string, string, string]
+  return { a, b, c, d, e, f }
+}
 
 interface Choice {
   id: string
@@ -75,14 +78,50 @@ interface MidParam {
   len: number
 }
 
-const MID: readonly MidParam[] = midpointParams()
+/** This problem's numbers for the angles a proof calls 1, 2, and 3. */
+type AngleNumbers = readonly [number, number, number]
+
+function drawAngleNumbers(rng: Rng): AngleNumbers {
+  const [first, second, third] = rng.shuffle([1, 2, 3, 4, 5, 6, 7])
+  return [first!, second!, third!]
+}
+
+/** The same proof with its angles renumbered, in every sentence and in the figure. */
+function renumbered(built: Built, to: AngleNumbers): Built {
+  const t = (text: string) => text.replace(/\b(angle) ([123])\b/gi, (_, word: string, n: string) => `${word} ${to[Number(n) - 1]!}`)
+  return {
+    ...built,
+    prompt: t(built.prompt),
+    figure: {
+      ...built.figure,
+      ariaLabel: t(built.figure.ariaLabel),
+      ...(built.figure.angles ? { angles: built.figure.angles.map((g) => (g.label ? { ...g, label: String(to[Number(g.label) - 1]!) } : g)) } : {}),
+    },
+    rows: built.rows.map((row) => ({
+      ...row,
+      statement: t(row.statement),
+      ...(row.reasonNote ? { reasonNote: t(row.reasonNote) } : {}),
+      ...(row.choices ? { choices: row.choices.map((c) => ({ ...c, text: t(c.text), ...(c.witness ? { witness: t(c.witness) } : {}) })) } : {}),
+    })),
+  }
+}
 
 export function drawReason(seed: number): GeoBuilt {
-  const letters = SETS[seed % SETS.length]!
+  const rng = makeRng(mixSeed(seed, 501))
   const item = REASON_CASES[(seed - 1) % REASON_CASES.length]!
   const swaps = swapsFor(item.reason)
-  const chosen = swaps[Math.floor((seed - 1) / REASON_CASES.length) % swaps.length]!
-  if (!chosen) throw new Error(`gp.reason/${seed}: ${item.reason} has no named trap`)
+  return reasonProblem(item, Math.floor((seed - 1) / REASON_CASES.length) % swaps.length, lettersOf(pickLetters(rng, 6)), drawAngleNumbers(rng), seed)
+}
+
+export function handReason(id: string, letters = 'ABCDEF', numbers: AngleNumbers = [1, 2, 3]): GeoBuilt {
+  const item = REASON_CASES.find((row) => row.id === id)
+  if (!item) throw new Error(`no reason case ${id}`)
+  return reasonProblem(item, 0, lettersOf([...letters]), numbers, 1)
+}
+
+function reasonProblem(item: (typeof REASON_CASES)[number], swap: number, letters: Letters, numbers: AngleNumbers, seed: number): GeoBuilt {
+  const chosen = swapsFor(item.reason)[swap]
+  if (!chosen) throw new Error(`gp.reason: ${item.reason} has no named trap`)
   const statement = item.statement(letters)
   const built: Built = {
     id: item.id,
@@ -93,12 +132,21 @@ export function drawReason(seed: number): GeoBuilt {
     trap: chosen.mistake,
     trapAnswer: chosen.picked,
   }
-  return finish('reason', 'Name the reason', 'Pick the reason for this line from the list.', built, seed)
+  return finish('reason', 'Name the reason', 'Pick the reason for this line from the list.', renumbered(built, numbers), seed)
 }
 
+/** Half of the proofs distribute. In all of them the x side is turned around once: at the start, or at the end. */
 export function drawAlgebraic(seed: number): GeoBuilt {
-  const which = (seed - 1) % 3
-  const built = which === 0 ? algebraSym(seed) : which === 1 ? algebraDist(seed) : algebraChain(seed)
+  const kind = shareOf(seed, 511, [['sym-div', 25], ['distribute', 50], ['chain', 25]] as const)
+  return redraw('gp.algebraic', seed, 512, (rng) => {
+    const turn = rng.pick(['first', 'last'] as const)
+    if (kind === 'sym-div') return algebraic(algebraSym({ n: rng.int(2, 9), x: drawX(rng), turn }), seed)
+    if (kind === 'distribute') return algebraic(algebraDist({ n: rng.int(2, 9), b: rng.sign() * rng.int(1, 12), x: drawX(rng), turn }), seed)
+    return algebraic(algebraChain(drawMeeting(rng, 10, 99)), seed)
+  })
+}
+
+function algebraic(built: Built, seed: number): GeoBuilt {
   return finish(
     'algebraic',
     'Algebraic proof',
@@ -108,11 +156,37 @@ export function drawAlgebraic(seed: number): GeoBuilt {
   )
 }
 
+export function handAlgebraic(spec: ({ kind: 'sym-div' } & SymParam) | ({ kind: 'distribute' } & DistParam) | ({ kind: 'chain' } & MidParam)): GeoBuilt {
+  return algebraic(spec.kind === 'sym-div' ? algebraSym(spec) : spec.kind === 'distribute' ? algebraDist(spec) : algebraChain(spec), 1)
+}
+
 export function drawTwoColumn(seed: number): GeoBuilt {
-  const letters = SETS[seed % SETS.length]!
   const salt = Math.floor((seed - 1) / SKELETONS.length)
-  const built = SKELETONS[(seed - 1) % SKELETONS.length]!(letters, salt)
+  return redraw('gp.twocolumn', seed, 521, (rng) =>
+    twoColumn(SKELETONS[(seed - 1) % SKELETONS.length]!, lettersOf(pickLetters(rng, 6)), drawAngleNumbers(rng), drawMeeting(rng, 6, 60), salt, seed),
+  )
+}
+
+/** Proof number `index` of the twelve, about these letters and angles. `meeting` is used by the midpoint proof. */
+export function handTwoColumn(index: number, letters = 'ABCDEF', numbers: AngleNumbers = [1, 2, 3], meeting: MidParam = { a: 2, b: 7, c: 3, d: -2, x: 9, len: 25 }): GeoBuilt {
+  return twoColumn(SKELETONS[index]!, lettersOf([...letters]), numbers, meeting, 0, 1)
+}
+
+function twoColumn(skeleton: Skeleton, letters: Letters, numbers: AngleNumbers, meeting: MidParam, salt: number, seed: number): GeoBuilt {
+  const built = renumbered(skeleton(letters, salt, meeting), numbers)
   return finish('twocolumn', 'Two-column proof', 'Each row is missing its statement or its reason. Pick the missing piece.', built, seed)
+}
+
+/** ax + b and cx + d that are both `len` at the same x, with the larger x term second. */
+function drawMeeting(rng: Rng, lo: number, hi: number): MidParam {
+  const x = drawX(rng)
+  const len = rng.int(lo, hi)
+  const first = fitThrough(rng, len, x)
+  const second = fitThrough(rng, len, x, [first.a])
+  const [left, right] = first.a < second.a ? [first, second] : [second, first]
+  // The proof moves the smaller x term first and leaves this constant alone on its side.
+  if (left.b < 0) throw new Error('a negative number would stand alone')
+  return { a: left.a, b: left.b, c: right.a, d: right.b, x, len }
 }
 
 const REASON_CASES: readonly {
@@ -179,7 +253,9 @@ const REASON_CASES: readonly {
   },
 ]
 
-const SKELETONS: readonly ((letters: Letters, salt: number) => Built)[] = [
+type Skeleton = (letters: Letters, salt: number, meeting: MidParam) => Built
+
+const SKELETONS: readonly Skeleton[] = [
   midpointAlgebra,
   segOverlap,
   linearSupp,
@@ -199,8 +275,7 @@ const SKELETONS: readonly ((letters: Letters, salt: number) => Built)[] = [
  * the constant, "6 = x" by division, then "x = 6" by the symmetric property. When the x terms differ by
  * one there is nothing to divide, and the row after the constant moves is already "6 = x".
  */
-function midpointAlgebra(L: Letters, salt: number): Built {
-  const p = MID[salt % MID.length]!
+function midpointAlgebra(L: Letters, salt: number, p: MidParam): Built {
   const am = formatLin(lin(p.a, p.b))
   const mb = formatLin(lin(p.c, p.d))
   const gap = p.c - p.a
@@ -519,44 +594,63 @@ function perpendicular(L: Letters, _salt: number): Built {
   }
 }
 
-function algebraSym(seed: number): Built {
-  const n = [2, 3, 5, 6, 7, 8][(seed - 1) % 6]!
-  const k = [3, 5, 6, 7, 8, 9, 10, 11, 12][Math.floor((seed - 1) / 6) % 9]!
+interface SymParam {
+  n: number
+  x: number
+  turn: 'first' | 'last'
+}
+
+interface DistParam extends SymParam {
+  b: number
+}
+
+function algebraSym({ n, x: k, turn }: SymParam): Built {
   const chosen = swapsFor('eq-sym')[0]!
-  const lines = [`${n * k} = ${n}x`, `${n}x = ${n * k}`, `x = ${k}`]
+  const rows =
+    turn === 'first'
+      ? [reason(`${n * k} = ${n}x`, 'given'), reason(`${n}x = ${n * k}`, 'eq-sym'), reason(`x = ${k}`, 'eq-div')]
+      : [reason(`${n * k} = ${n}x`, 'given'), reason(`${k} = x`, 'eq-div'), reason(`x = ${k}`, 'eq-sym')]
   return {
     id: 'sym-div',
     prompt: 'The first line is the starting equation. Pick the reason for each line.',
     figure: noFigure('No diagram. The lines of the proof are the problem.'),
-    lines,
-    rows: lines.map((line, index) => reason(line, index === 0 ? 'given' : index === 1 ? 'eq-sym' : 'eq-div')),
-    trapIndex: 1,
+    lines: rows.map((row) => row.statement),
+    rows,
+    trapIndex: turn === 'first' ? 1 : 2,
     trap: chosen.mistake,
     trapAnswer: chosen.picked,
   }
 }
 
-function algebraDist(seed: number): Built {
-  const n = [2, 3, 5, 6][(seed - 1) % 4]!
-  const b = [1, 2, 3, 5, 6][Math.floor((seed - 1) / 4) % 5]!
-  const k = [3, 5, 6, 7, 8, 9][Math.floor((seed - 1) / 20) % 6]!
+function algebraDist({ n, b, x: k, turn }: DistParam): Built {
   const total = n * (k + b)
+  if (total <= 0) throw new Error('the total is not positive')
   const chosen = swapsFor('eq-sym')[0]!
-  const lines = [
-    `${total} = ${n}(x + ${b})`,
-    `${n}(x + ${b}) = ${total}`,
-    `${formatLin(lin(n, n * b))} = ${total}`,
-    `${n}x = ${n * k}`,
-    `x = ${k}`,
-  ]
-  const reasons: ReasonId[] = ['given', 'eq-sym', 'eq-dist', 'eq-sub', 'eq-div']
+  const factored = `${n}(${formatLin(lin(1, b))})`
+  const spread = formatLin(lin(n, n * b))
+  const rows =
+    turn === 'first'
+      ? [
+          reason(`${total} = ${factored}`, 'given'),
+          reason(`${factored} = ${total}`, 'eq-sym'),
+          reason(`${spread} = ${total}`, 'eq-dist'),
+          reason(`${n}x = ${n * k}`, moveConstant(b)),
+          reason(`x = ${k}`, 'eq-div'),
+        ]
+      : [
+          reason(`${total} = ${factored}`, 'given'),
+          reason(`${total} = ${spread}`, 'eq-dist'),
+          reason(`${n * k} = ${n}x`, moveConstant(b)),
+          reason(`${k} = x`, 'eq-div'),
+          reason(`x = ${k}`, 'eq-sym'),
+        ]
   return {
     id: 'distribute',
     prompt: 'The first line is the starting equation. Pick the reason for each line.',
     figure: noFigure('No diagram. The lines of the proof are the problem.'),
-    lines,
-    rows: lines.map((line, index) => reason(line, reasons[index]!)),
-    trapIndex: 1,
+    lines: rows.map((row) => row.statement),
+    rows,
+    trapIndex: turn === 'first' ? 1 : 4,
     trap: chosen.mistake,
     trapAnswer: chosen.picked,
   }
@@ -566,14 +660,8 @@ function algebraDist(seed: number): Built {
  * Both givens end in the same total. The second is turned around so the two equalities share the total
  * in the middle, then they chain. Picking the reflexive property for that turn is the promised slip.
  */
-function algebraChain(seed: number): Built {
-  const k = [3, 5, 6, 7, 8, 9, 10, 11, 12][(seed - 1) % 9]!
-  const a = 2 + (seed % 3)
-  const c = a + 1 + (seed % 2)
-  const b = 1 + (seed % 5)
-  const total = a * k + b
-  const d = total - c * k
-  if (c * k + d !== total) throw new Error('chain totals disagree')
+function algebraChain({ a, b, c, d, x: k, len: total }: MidParam): Built {
+  if (a * k + b !== total || c * k + d !== total) throw new Error('chain totals disagree')
   const chosen = swapsFor('eq-sym')[0]!
   const left = formatLin(lin(a, b))
   const right = formatLin(lin(c, d))
@@ -672,7 +760,7 @@ function finish(question: GeometryAnswer['question'], title: string, instruction
     if (correct.length !== 1) throw new Error(`${built.id}: row ${index + 1} does not have one copy of its statement`)
     displays.push(row.statement)
     const traps = choices
-      .filter((choice): choice is Choice & { trap: ErrorPatternId } => Boolean(choice.trap))
+      .filter((choice): choice is Choice & { trap: string } => Boolean(choice.trap))
       .map((choice) => ({ id: choice.trap, text: choice.id, witness: choice.witness ?? 'That statement belongs on a different row.' }))
     return {
       id: stageIdAt(index),
@@ -765,24 +853,6 @@ function term(coeffN: number, constant: number): string {
 
 function seg(left: string, right: string): string {
   return `${left}${right}`
-}
-
-function midpointParams(): MidParam[] {
-  const out: MidParam[] = []
-  for (const x of [3, 5, 6, 7, 8, 9]) {
-    for (const a of [2, 3, 4, 5, 6]) {
-      for (const step of [1, 2, 3]) {
-        const c = a + step
-        for (const b of [1, 2, 3, 5, 6, 7, 8, 9]) {
-          const len = a * x + b
-          const d = len - c * x
-          if (d >= 0 || d < -12 || len === 17) continue
-          out.push({ a, b, c, d, x, len })
-        }
-      }
-    }
-  }
-  return out
 }
 
 function pt(id: string, x: number, y: number, side: NonNullable<GeoPoint['labelSide']>): GeoPoint {
@@ -933,56 +1003,56 @@ function rayFigure(L: Letters): GeoFigureSpec {
   }
 }
 
-function threeAngles(_L: Letters): GeoFigureSpec {
+function threeAngles(L: Letters): GeoFigureSpec {
   return {
-    ariaLabel: 'Three separate angles, labeled 1, 2, and 3.',
+    ariaLabel: 'Three separate angles: angle 1, angle 2, and angle 3.',
     points: [
-      pt('P', 0, 0, 'below'),
+      pt(L.a, 0, 0, 'below'),
       bare('A1', 1.6, 0.2),
       bare('B1', 0.2, 1.6),
-      pt('Q', 3.4, 0, 'below'),
+      pt(L.b, 3.4, 0, 'below'),
       bare('A2', 5, 0.2),
       bare('B2', 3.6, 1.6),
-      pt('R', 6.8, 0, 'below'),
+      pt(L.c, 6.8, 0, 'below'),
       bare('A3', 8.4, 0.2),
       bare('B3', 7, 1.6),
     ],
     rays: [
-      { from: 'P', through: 'A1' },
-      { from: 'P', through: 'B1' },
-      { from: 'Q', through: 'A2' },
-      { from: 'Q', through: 'B2' },
-      { from: 'R', through: 'A3' },
-      { from: 'R', through: 'B3' },
+      { from: L.a, through: 'A1' },
+      { from: L.a, through: 'B1' },
+      { from: L.b, through: 'A2' },
+      { from: L.b, through: 'B2' },
+      { from: L.c, through: 'A3' },
+      { from: L.c, through: 'B3' },
     ],
     angles: [
-      { vertex: 'P', from: 'A1', to: 'B1', label: '1' },
-      { vertex: 'Q', from: 'A2', to: 'B2', label: '2' },
-      { vertex: 'R', from: 'A3', to: 'B3', label: '3' },
+      { vertex: L.a, from: 'A1', to: 'B1', label: '1' },
+      { vertex: L.b, from: 'A2', to: 'B2', label: '2' },
+      { vertex: L.c, from: 'A3', to: 'B3', label: '3' },
     ],
   }
 }
 
-function rightPair(_L: Letters): GeoFigureSpec {
+function rightPair(L: Letters): GeoFigureSpec {
   return {
-    ariaLabel: 'Two right angles, labeled 1 and 2.',
+    ariaLabel: 'Two right angles: angle 1 and angle 2.',
     points: [
-      pt('P', 0, 0, 'below'),
-      pt('A', 2, 0, 'right'),
-      pt('B', 0, 2, 'above'),
-      pt('Q', 4, 0, 'below'),
-      pt('C', 6, 0, 'right'),
-      pt('D', 4, 2, 'above'),
+      pt(L.a, 0, 0, 'below'),
+      pt(L.b, 2, 0, 'right'),
+      pt(L.c, 0, 2, 'above'),
+      pt(L.d, 4, 0, 'below'),
+      pt(L.e, 6, 0, 'right'),
+      pt(L.f, 4, 2, 'above'),
     ],
     rays: [
-      { from: 'P', through: 'A' },
-      { from: 'P', through: 'B' },
-      { from: 'Q', through: 'C' },
-      { from: 'Q', through: 'D' },
+      { from: L.a, through: L.b },
+      { from: L.a, through: L.c },
+      { from: L.d, through: L.e },
+      { from: L.d, through: L.f },
     ],
     angles: [
-      { vertex: 'P', from: 'A', to: 'B', label: '1', right: true },
-      { vertex: 'Q', from: 'C', to: 'D', label: '2', right: true },
+      { vertex: L.a, from: L.b, to: L.c, label: '1', right: true },
+      { vertex: L.d, from: L.e, to: L.f, label: '2', right: true },
     ],
   }
 }

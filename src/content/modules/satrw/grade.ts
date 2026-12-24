@@ -67,6 +67,7 @@ export function buildSatRwOptions(
         text: raw.text,
       }
     }
+    if (!raw.mistake || !raw.nudge) throw new Error(`The wrong choice "${raw.text}" names no mistake or no reason`)
     return {
       id,
       text: raw.text,
@@ -114,8 +115,9 @@ export function gradeSatRwChoice(answer: SatRwAnswer, rawInput: string): SatRwGr
     }
   }
 
-  const mistake = (matched.mistake ?? ('rw_comma_splice' as ErrorPatternId))
-  const nudge = matched.nudge ?? 'Check how this choice fits the grammar and meaning of the sentence.'
+  const { mistake, nudge } = matched
+  // buildSatRwOptions lets no such choice through, and a guess here would count against a mistake she did not make.
+  if (!mistake || !nudge) throw new Error(`The choice "${matched.text}" names no mistake`)
 
   return {
     verdict: 'mistake',

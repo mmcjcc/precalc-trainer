@@ -396,8 +396,8 @@ describe('the problem screen on a phone', () => {
       scrollCard(true)
       const pinned = strip()!
       // Its first sentence: the next one starts with math (m∠ABD), so the givens come along.
-      const first = 'BD bisects ∠ABC. m∠ABD = 4x + 6 and m∠DBC = 7x − 9.'
-      expect(p.statementText.startsWith(first)).toBe(true)
+      const first = p.statementText.slice(0, p.statementText.indexOf(' Find x'))
+      expect(first).toMatch(/^BD bisects ∠ABC\. m∠ABD = \S+ [+−] \d+ and m∠(DBC|ABC) = \S+ [+−] \d+\.$/)
       expect(pinned.textContent).toBe(`${first}Show the figure`)
       expect(pinned.getAttribute('aria-label')).toBe(`${first} Show the figure`)
       // With the keypad up, the figure opens in the sheet.
@@ -410,7 +410,9 @@ describe('the problem screen on a phone', () => {
       expect(keypad()).toBeTruthy()
 
       // A wrong x: the plain verdict under the box, the chip under it.
+      const [rightX, rightAngle] = p.answer.stages.map((s) => s.answerText) as [string, string]
       typeOnKeypad('3')
+      expect(rightX).not.toBe('3')
       tap('check')
       expect(screen.getByRole('alert').textContent).toContain('That is not x.')
       fireEvent.click(screen.getByRole('button', { name: 'Stuck?' }))
@@ -418,12 +420,12 @@ describe('the problem screen on a phone', () => {
       closeSheet('Hints')
 
       tapBox(x)
-      fireEvent.change(x, { target: { value: '5' } })
+      fireEvent.change(x, { target: { value: rightX } })
       tap('check')
       expect(Array.from(document.querySelectorAll('[data-dot]')).map((d) => d.getAttribute('data-dot'))).toEqual(['done', 'current'])
-      const angle = textbox('m∠ABC')
+      const angle = textbox(p.answer.stages[1]!.label)
       expect(document.activeElement).toBe(angle)
-      typeOnKeypad('52°')
+      typeOnKeypad(`${rightAngle}°`)
       tap('check')
       expect(screen.getByRole('heading', { name: /Problem (complete|finished)/ })).toBeTruthy()
       expect(completionToast()).toBe(false)

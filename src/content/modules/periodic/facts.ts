@@ -185,18 +185,11 @@ export function trendAllowed(el: ElementInfo, property: PtProperty): boolean {
   return trendByZ(el.z) != null
 }
 
-function pairsAgree(zs: readonly number[], property: PtProperty): boolean {
-  for (let i = 0; i < zs.length; i++) {
-    for (let j = i + 1; j < zs.length; j++) {
-      const a = elementByZ(zs[i]!)!
-      const b = elementByZ(zs[j]!)!
-      const trend = trendCompare(a, b, property)
-      if (trend === 0) return false
-      if (property === 'metallic') continue
-      if (dataCompare(zs[i]!, zs[j]!, property) !== trend) return false
-    }
-  }
-  return true
+/** The trend's order of these two (as `trendCompare`), or 0 when the measurements do not put them in that order. */
+function agreedOrder(a: number, b: number, property: PtProperty): -1 | 0 | 1 {
+  const trend = trendCompare(elementByZ(a)!, elementByZ(b)!, property)
+  if (trend === 0 || property === 'metallic') return trend
+  return dataCompare(a, b, property) === trend ? trend : 0
 }
 
 /** Increasing order by the trend. Every pair must already agree. */
@@ -216,113 +209,105 @@ export interface TrendSet {
   zs: number[]
 }
 
-function combinations(zs: readonly number[], k: number): number[][] {
-  const out: number[][] = []
-  const acc: number[] = []
-  const walk = (start: number) => {
-    if (acc.length === k) {
-      out.push(acc.slice())
-      return
-    }
-    for (let i = start; i < zs.length; i++) {
-      acc.push(zs[i]!)
-      walk(i + 1)
-      acc.pop()
-    }
+type TrendScope = TrendSet['scope']
+
+const TREND_PROPERTIES: readonly PtProperty[] = ['radius', 'ionization', 'electronegativity', 'metallic']
+/** One more than the largest atomic number ranked (barium, 56). */
+const WIDTH = 57
+const four = (a: number, b: number, c: number, d: number): number => ((a * WIDTH + b) * WIDTH + c) * WIDTH + d
+const TREND_SCOPES: readonly TrendScope[] = ['period', 'group', 'diagonal']
+
+/** Every `k` of `zs`, in order, whose pairs all agree. */
+function* agreeing(zs: readonly number[], k: number, agrees: (a: number, b: number) => boolean, from = 0, acc: number[] = []): Generator<number[]> {
+  if (acc.length === k) {
+    yield acc.slice()
+    return
   }
-  walk(0)
-  return out
-}
-
-function scopeOf(zs: readonly number[]): 'period' | 'group' | 'diagonal' | null {
-  const els = zs.map((z) => elementByZ(z)!)
-  const periods = new Set(els.map((el) => el.period))
-  const groups = new Set(els.map((el) => el.group))
-  if (periods.size === 1 && groups.size === zs.length) return 'period'
-  if (groups.size === 1 && periods.size === zs.length) return 'group'
-  if (periods.size > 1 && groups.size > 1) return 'diagonal'
-  return null
-}
-
-function keep(zs: number[], property: PtProperty, scope: 'period' | 'group' | 'diagonal'): TrendSet | null {
-  if (!pairsAgree(zs, property)) return null
-  const found = scopeOf(zs)
-  if (found !== scope) return null
-  return { property, scope, zs: orderByTrend(zs, property) }
-}
-
-const TREND_BUCKETS = new Map<string, TrendSet[]>()
-
-function buildTrendSets(): TrendSet[] {
-  const sets: TrendSet[] = []
-  const seen = new Set<string>()
-  const add = (set: TrendSet | null) => {
-    if (!set) return
-    const key = `${set.property}|${set.scope}|${set.zs.slice().sort((a, b) => a - b).join(',')}`
-    if (seen.has(key)) return
-    seen.add(key)
-    sets.push(set)
-    const bucketKey = `${set.property}|${set.scope}`
-    const bucket = TREND_BUCKETS.get(bucketKey)
-    if (bucket) bucket.push(set)
-    else TREND_BUCKETS.set(bucketKey, [set])
+  for (let i = from; i < zs.length; i++) {
+    const z = zs[i]!
+    if (!acc.every((a) => agrees(a, z))) continue
+    acc.push(z)
+    yield* agreeing(zs, k, agrees, i + 1, acc)
+    acc.pop()
   }
-  const properties: PtProperty[] = ['radius', 'ionization', 'electronegativity', 'metallic']
-  const byPeriod = new Map<number, number[]>()
-  const byGroup = new Map<number, number[]>()
+}
+
+/** The rows or the columns of the table down to barium, each with the elements this property may rank. */
+function lines(of: 'period' | 'group', property: PtProperty): number[][] {
+  const out = new Map<number, number[]>()
   for (const el of ELEMENTS) {
     if (el.z > 56 || el.group == null) continue
-    const period = byPeriod.get(el.period) ?? []
-    period.push(el.z)
-    byPeriod.set(el.period, period)
-    const group = byGroup.get(el.group) ?? []
-    group.push(el.z)
-    byGroup.set(el.group, group)
+    const key = of === 'period' ? el.period : el.group
+    const line = out.get(key) ?? []
+    if (trendAllowed(el, property)) line.push(el.z)
+    out.set(key, line)
   }
-  for (const property of properties) {
-    const rows = [...byPeriod.values()].map((zs) => zs.filter((z) => trendAllowed(elementByZ(z)!, property)))
-    const cols = [...byGroup.values()].map((zs) => zs.filter((z) => trendAllowed(elementByZ(z)!, property)))
-    for (const row of rows) {
-      for (const k of [3, 4]) {
-        if (row.length < k) continue
-        for (const combo of combinations(row, k)) {
-          add(keep(combo, property, 'period'))
-        }
-      }
+  return [...out.values()]
+}
+
+function isDiagonal(zs: readonly number[]): boolean {
+  const els = zs.map((z) => elementByZ(z)!)
+  return els.some((el) => el.period !== els[0]!.period) && els.some((el) => el.group !== els[0]!.group)
+}
+
+/**
+ * The ranking sets of one property in one scope. The order is part of every problem's link: a seed picks a set by its
+ * place (facts.test.ts holds it).
+ */
+function* buildTrendSets(property: PtProperty, scope: TrendScope): Generator<TrendSet> {
+  // Each pair is compared once: tens of thousands of sets are made of fewer than a thousand pairs.
+  const pool = ELEMENTS.filter((el) => trendAllowed(el, property)).map((el) => el.z)
+  const order = new Int8Array(WIDTH * WIDTH)
+  for (const a of pool) for (const b of pool) order[a * WIDTH + b] = agreedOrder(a, b, property)
+  const agrees = (a: number, b: number): boolean => order[a * WIDTH + b] !== 0
+  const set = (zs: readonly number[]): TrendSet => ({ property, scope, zs: zs.slice().sort((a, b) => order[a * WIDTH + b]!) })
+  if (scope !== 'diagonal') {
+    for (const line of lines(scope, property)) for (const k of [3, 4]) for (const zs of agreeing(line, k, agrees)) yield set(zs)
+    return
+  }
+  const triples: number[][] = []
+  for (const zs of agreeing(pool, 3, agrees)) {
+    if (!isDiagonal(zs)) continue
+    triples.push(zs)
+    yield set(zs)
+  }
+  // Fours: each three and one more, met first through the first three that is part of it.
+  const seen = new Set<number>()
+  for (const triple of triples) {
+    const [a, b, c] = triple as [number, number, number]
+    for (const extra of pool) {
+      // An element does not agree with itself, so `extra` is never one of the three.
+      if (!agrees(a, extra) || !agrees(b, extra) || !agrees(c, extra)) continue
+      // The four atomic numbers from small to large, as one number (a < b < c already).
+      const key = extra < a ? four(extra, a, b, c) : extra < b ? four(a, extra, b, c) : extra < c ? four(a, b, extra, c) : four(a, b, c, extra)
+      if (seen.has(key)) continue
+      seen.add(key)
+      yield set([a, b, c, extra])
     }
-    for (const col of cols) {
-      for (const k of [3, 4]) {
-        if (col.length < k) continue
-        for (const combo of combinations(col, k)) {
-          add(keep(combo, property, 'group'))
-        }
-      }
-    }
-    const pool = ELEMENTS.filter((el) => trendAllowed(el, property)).map((el) => el.z)
-    const triples: number[][] = []
-    for (const combo of combinations(pool, 3)) {
-      const set = keep(combo, property, 'diagonal')
-      if (set) {
-        add(set)
-        triples.push(combo)
-      }
-    }
-    const inPool = new Set(pool)
-    for (const triple of triples) {
-      const have = new Set(triple)
-      for (const extra of pool) {
-        if (!inPool.has(extra) || have.has(extra)) continue
-        add(keep([...triple, extra], property, 'diagonal'))
-      }
-    }
+  }
+}
+
+const TREND_SETS = new Map<string, readonly TrendSet[]>()
+
+/** Built the first time they are asked for: 29,921 of the 31,348 sets are diagonal, and most pages need none of them. */
+export function trendSets(property: PtProperty, scope: TrendScope): readonly TrendSet[] {
+  const key = `${property}|${scope}`
+  let sets = TREND_SETS.get(key)
+  if (!sets) {
+    sets = [...buildTrendSets(property, scope)]
+    TREND_SETS.set(key, sets)
   }
   return sets
 }
 
-export const TREND_SETS: readonly TrendSet[] = buildTrendSets()
+/** Is there any set to rank? Looks for the first one only. */
+export function hasTrendSets(property: PtProperty, scope: TrendScope): boolean {
+  return !buildTrendSets(property, scope).next().done
+}
 
-export function trendSets(property: PtProperty, scope: TrendSet['scope']): readonly TrendSet[] {
-  return TREND_BUCKETS.get(`${property}|${scope}`) ?? []
+/** Every set of every property and scope (tests). */
+export function allTrendSets(): TrendSet[] {
+  return TREND_PROPERTIES.flatMap((property) => TREND_SCOPES.flatMap((scope) => trendSets(property, scope)))
 }
 
 export function symbolOf(z: number): string {

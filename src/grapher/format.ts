@@ -130,6 +130,20 @@ export function plainNumber(v: number): string {
 }
 
 /**
+ * What a row of numbers comes to, as a calculator shows it: up to 10 digits, "= 42", and "≈ 0.3333333333" when digits
+ * were left out.
+ */
+export function valueText(v: number): string {
+  const a = Math.abs(v)
+  // sin(pi) is 1.2e-16 in a computer: nothing, not a number with 16 zeros.
+  if (a > 0 && a < 1e-15) return '≈ 0'
+  const digits = Number(v.toPrecision(10))
+  const same = Math.abs(v - digits) <= a * 1e-13
+  const text = a !== 0 && (a >= 1e10 || a < 1e-4) ? scientific(digits, 9) : sign(String(Math.abs(digits)), digits < 0)
+  return `${same ? '=' : '≈'} ${text}`
+}
+
+/**
  * A tick label for a tick step of 1, 2 or 5 times a power of ten: as many decimals as the step needs (0.5 → one,
  * 0.05 → two), scientific notation for very large or very small steps.
  */

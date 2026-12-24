@@ -1,4 +1,5 @@
-import { ERROR_PATTERNS } from '@/engine'
+// The catalog itself, not the whole engine: the SAT item tests load this file (content/sat/testkit.ts).
+import { ERROR_PATTERNS } from '@/engine/matchers/catalog'
 import type { ErrorPatternId, ErrorPatternInfo } from '@/shared/types'
 
 export const SATRW_MISTAKE_IDS = [

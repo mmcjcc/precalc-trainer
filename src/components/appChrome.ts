@@ -13,6 +13,7 @@ const useFullScreenStore = create<{ pages: number }>(() => ({ pages: 0 }))
 export function isFullScreenPath(pathname: string): boolean {
   // Her own problem (`/own/<module>/<template>/<statement>`) is a problem screen; its builder (`/own/<module>`) is not.
   const ownProblem = pathname.startsWith('/own/') && pathname.split('/').length >= 5
+  if (pathname === '/sat/run') return true
   return pathname.startsWith('/p/') || pathname.startsWith('/g/') || pathname === '/set' || pathname.startsWith('/set/') || ownProblem
 }
 
@@ -31,6 +32,11 @@ export function useFullScreenPage(on = true): void {
 /** Some mounted page asked for the whole screen. */
 export function useFullScreenPageShown(): boolean {
   return useFullScreenStore((s) => s.pages > 0)
+}
+
+/** The same, asked once outside of rendering. */
+export function fullScreenPageIsShown(): boolean {
+  return useFullScreenStore.getState().pages > 0
 }
 
 const useDockedComposerStore = create<{ composers: number }>(() => ({ composers: 0 }))

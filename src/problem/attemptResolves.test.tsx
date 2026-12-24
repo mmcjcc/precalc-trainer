@@ -11,6 +11,7 @@ import { practicePath, skillTitle } from '@/components/rewards/words'
 import { generateProblem } from '@/content'
 import { Home } from '@/pages/Home'
 import ProblemPage from '@/pages/Problem'
+import { returningStudent } from '@/session/firstRunTesting'
 import { resetStoreForTests, STORAGE_KEYS, useStore } from '@/store'
 import { attemptResolves } from './attemptResolves'
 
@@ -32,6 +33,7 @@ async function seedRetiredAttempt(): Promise<string> {
 
 beforeEach(() => {
   resetStoreForTests()
+  returningStudent()
 })
 afterEach(() => {
   cleanup()

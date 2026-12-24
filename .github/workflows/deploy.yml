@@ -113,6 +113,7 @@ jobs:
             ${{ env.IMAGE }}:latest
           build-args: |
             SOURCE_URL=https://github.com/${{ github.repository }}
+            VITE_COMMIT=${{ github.sha }}
           # The home platform (app-broker) deploys by commit and checks that the image says which commit it is.
           labels: |
             org.opencontainers.image.revision=${{ github.sha }}

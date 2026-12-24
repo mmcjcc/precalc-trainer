@@ -1,13 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { generateProblem } from '@/content'
-import type { ModuleId } from '@/shared/types'
 import { gradeGeoStage, type GeometryAnswer } from '.'
-
-function geo(module: ModuleId, template: string, seed: number): GeometryAnswer {
-  const p = generateProblem(module, template, seed)
-  if (p.answer.type !== 'geometry') throw new Error('not geometry')
-  return p.answer
-}
+import { lin } from './expr'
+import { handAddition, handDistance, handEndpoint, handHalves, handMidpoint, handPair, handWord } from './make'
 
 function text(a: GeometryAnswer, id: GeometryAnswer['stages'][number]['id']): string {
   const stage = a.stages.find((s) => s.id === id)
@@ -25,7 +19,7 @@ function trap(a: GeometryAnswer, id: string): string {
 
 describe('hand-worked geometry', () => {
   it('segment addition: AB = 2x + 3, BC = 5x − 4, AC = 41', () => {
-    const a = geo('geoSegments', 'gs.addition', 1)
+    const a = handAddition('segment', { x: 6, left: lin(2, 3), right: lin(5, -4), whole: lin(0, 41), ask: 'left' }).answer
     // (2x + 3) + (5x − 4) = 41 → 7x − 1 = 41 → x = 6. AB = 15, BC = 26.
     expect(a.prompt).toContain('AB = 2x + 3')
     expect(a.prompt).toContain('BC = 5x − 4')
@@ -46,7 +40,7 @@ describe('hand-worked geometry', () => {
   })
 
   it('midpoint: AM = 3x + 5, MB = 5x − 7, so AB = 46', () => {
-    const a = geo('geoSegments', 'gs.midpoint', 1)
+    const a = handHalves('midpoint', { shape: 'A', x: 6, left: lin(3, 5), right: lin(5, -7), whole: lin(0, 46), ask: 'whole' }).answer
     // 3x + 5 = 5x − 7 → x = 6. Each half is 23, and the whole is 46.
     expect(a.prompt).toContain('AM = 3x + 5')
     expect(a.prompt).toContain('MB = 5x − 7')
@@ -60,7 +54,7 @@ describe('hand-worked geometry', () => {
   })
 
   it('angle addition uses the same numbers and asks for m∠ABD', () => {
-    const a = geo('geoAngles', 'ga.addition', 1)
+    const a = handAddition('angle', { x: 6, left: lin(2, 3), right: lin(5, -4), whole: lin(0, 41), ask: 'left' }).answer
     expect(a.prompt).toContain('m∠ABD = 2x + 3')
     expect(a.prompt).toContain('m∠DBC = 5x − 4')
     expect(a.prompt).toContain('m∠ABC = 41')
@@ -71,7 +65,7 @@ describe('hand-worked geometry', () => {
   })
 
   it('bisector: m∠ABD = 4x + 6, m∠DBC = 7x − 9, so m∠ABC = 52', () => {
-    const a = geo('geoAngles', 'ga.bisector', 1)
+    const a = handHalves('bisector', { shape: 'A', x: 5, left: lin(4, 6), right: lin(7, -9), whole: lin(0, 52), ask: 'whole' }).answer
     // 4x + 6 = 7x − 9 → x = 5. Each half is 26, and the whole is 52.
     expect(text(a, 'x')).toBe('5')
     expect(text(a, 'result')).toBe('52')
@@ -82,7 +76,7 @@ describe('hand-worked geometry', () => {
   })
 
   it('complementary: (4x + 2) + (5x + 34) = 90', () => {
-    const a = geo('geoAngles', 'ga.pairs', 1)
+    const a = handPair('comp', 6, lin(4, 2), lin(5, 34), 'left').answer
     // 9x + 36 = 90 → x = 6. The angles are 26° and 64°. Using 180 gives x = 16.
     expect(a.prompt).toContain('complementary')
     expect(a.prompt).not.toMatch(/add to 90/i)
@@ -97,7 +91,7 @@ describe('hand-worked geometry', () => {
   })
 
   it('an angle is 12 more than twice its complement', () => {
-    const a = geo('geoAngles', 'ga.words', 1)
+    const a = handWord({ kind: 'comp', rel: 'more', k: 2, n: 12 }).answer
     // a = 2(90 − a) + 12 → 3a = 192 → a = 64. The complement is 26. Using 180 gives 124.
     expect(a.prompt).toBe('An angle measures 12 more than twice its complement. Find the angle.')
     expect(a.stages).toHaveLength(1)
@@ -112,7 +106,7 @@ describe('hand-worked geometry', () => {
   })
 
   it('midpoint of (2, 4) and (8, 10) is (5, 7), not the difference', () => {
-    const a = geo('geoSegments', 'gs.coord', 1)
+    const a = handMidpoint([2, 4], [8, 10]).answer
     expect(a.prompt).toBe('Find the midpoint of AB.')
     expect(text(a, 'result')).toBe('(5, 7)')
     expect(trap(a, 'geo_midpoint_subtracted')).toBe('(-3, -3)')
@@ -121,7 +115,7 @@ describe('hand-worked geometry', () => {
   })
 
   it('the other endpoint of A(1, 5) and M(4, 7) is B(7, 9)', () => {
-    const a = geo('geoSegments', 'gs.coord', 2)
+    const a = handEndpoint([1, 5], [4, 7]).answer
     // B = 2M − A = (8 − 1, 14 − 5) = (7, 9). Averaging A and M gives (5/2, 6).
     expect(text(a, 'result')).toBe('(7, 9)')
     expect(trap(a, 'geo_endpoint_averaged')).toBe('(5/2, 6)')
@@ -130,7 +124,7 @@ describe('hand-worked geometry', () => {
   })
 
   it('distance from (0, 0) to (3, 4) is 5, not 7 and not 25', () => {
-    const a = geo('geoSegments', 'gs.coord', 3)
+    const a = handDistance([0, 0], [3, 4]).answer
     expect(text(a, 'result')).toBe('5')
     expect(trap(a, 'geo_distance_not_squared')).toBe('7')
     expect(trap(a, 'geo_distance_no_root')).toBe('25')
@@ -140,7 +134,7 @@ describe('hand-worked geometry', () => {
   })
 
   it('distance from (0, 0) to (2, 4) is 2√5, and √20 is not an attempt', () => {
-    const a = geo('geoSegments', 'gs.coord', 6)
+    const a = handDistance([0, 0], [2, 4]).answer
     // √(4 + 16) = √20 = 2√5. |Δx| + |Δy| = 6. The square is 20.
     expect(text(a, 'result')).toBe('2√5')
     expect(trap(a, 'geo_distance_not_squared')).toBe('6')
@@ -155,7 +149,7 @@ describe('hand-worked geometry', () => {
   })
 
   it('an angle is 10 more than its complement', () => {
-    const a = geo('geoAngles', 'ga.words', 4)
+    const a = handWord({ kind: 'comp', rel: 'more', k: 1, n: 10 }).answer
     // a = (90 − a) + 10 → 2a = 100 → a = 50. The complement is 40. Using 180 gives 95.
     expect(a.prompt).toBe('An angle measures 10 more than its complement. Find the angle.')
     expect(text(a, 'result')).toBe('50')
@@ -166,7 +160,7 @@ describe('hand-worked geometry', () => {
   })
 
   it('an angle is 12 less than twice its complement', () => {
-    const a = geo('geoAngles', 'ga.words', 8)
+    const a = handWord({ kind: 'comp', rel: 'less', k: 2, n: 12 }).answer
     // a = 2(90 − a) − 12 → 3a = 168 → a = 56. The complement is 34. Using 180 gives 116.
     expect(a.prompt).toBe('An angle measures 12 less than twice its complement. Find the angle.')
     expect(text(a, 'result')).toBe('56')
@@ -176,7 +170,7 @@ describe('hand-worked geometry', () => {
   })
 
   it('an angle is twice its complement', () => {
-    const a = geo('geoAngles', 'ga.words', 13)
+    const a = handWord({ kind: 'comp', rel: 'times', k: 2, n: 0 }).answer
     // a = 2(90 − a) → a = 60. The complement is 30. Using 180 gives 120.
     expect(a.prompt).toBe('An angle measures twice its complement. Find the angle.')
     expect(text(a, 'result')).toBe('60')
@@ -186,7 +180,7 @@ describe('hand-worked geometry', () => {
   })
 
   it('an angle is 12 more than twice its supplement', () => {
-    const a = geo('geoAngles', 'ga.words', 17)
+    const a = handWord({ kind: 'supp', rel: 'more', k: 2, n: 12 }).answer
     // a = 2(180 − a) + 12 → 3a = 372 → a = 124. The supplement is 56. Using 90 gives 64.
     expect(a.prompt).toBe('An angle measures 12 more than twice its supplement. Find the angle.')
     expect(text(a, 'result')).toBe('124')
@@ -196,7 +190,7 @@ describe('hand-worked geometry', () => {
   })
 
   it('an angle is four times its supplement', () => {
-    const a = geo('geoAngles', 'ga.words', 26)
+    const a = handWord({ kind: 'supp', rel: 'times', k: 4, n: 0 }).answer
     // a = 4(180 − a) → a = 144. The supplement is 36. Using 90 gives 72.
     expect(a.prompt).toBe('An angle measures four times its supplement. Find the angle.')
     expect(text(a, 'result')).toBe('144')

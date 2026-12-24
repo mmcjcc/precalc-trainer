@@ -90,7 +90,7 @@ export const PeriodicTablePanel = memo(function PeriodicTablePanel() {
             value={query}
             onChange={(e) => handleSearchChange(e.target.value)}
             placeholder="Symbol or name (e.g. Fe, iron)"
-            className="mt-1 min-h-9 w-full rounded-xl border border-navy-100 bg-white px-3 py-1 text-sm text-navy outline-none focus:border-navy"
+            className="mt-1 min-h-11 w-full rounded-xl border border-navy-100 bg-white px-3 py-1 text-sm text-navy outline-none focus:border-navy"
           />
         </div>
         <div className="flex flex-wrap items-center gap-2.5 text-[11px] text-navy/80" aria-label="Element classes">

@@ -16,6 +16,8 @@ export { statementHolds, niceNumber, DEFAULT_SEED } from './samples'
 export { detectMove } from './transforms'
 export { runMatchers } from './matchers'
 export { ERROR_PATTERNS, patternHit } from './matchers/catalog'
+export { lessonPatterns, onLessonPatterns, registerLessonPatterns } from './matchers/lessonPatterns'
+export type { LessonPattern, LessonPatternDef } from './matchers/lessonPatterns'
 
 // Difference quotient (precalculus Unit 1 Day 5): f(x + h) lines, DQ lines, the simplified test.
 export {
