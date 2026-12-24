@@ -268,7 +268,7 @@ function SlotColumn({ slot, f, steps, lineCount, engine, guided, pickCard, picke
           <Katex tex={`${SLOT_TEX[slot]} = \\;?`} />
         </span>
       </h2>
-      <p className="text-xs text-navy/70">
+      <p className="text-xs text-navy/80">
         {slot === 'A' ? `Replace every x in ${f} with (−x), then simplify.` : `Negate the whole function −(${f}), then distribute.`}
       </p>
       <WorkedColumn start={null} steps={own} onUndo={engine.undo} canUndo={engine.canUndo} afterLast={chipUi} />
@@ -314,7 +314,7 @@ function SlotColumn({ slot, f, steps, lineCount, engine, guided, pickCard, picke
           />
         </GuidedStep>
       )}
-      {lineCount > 0 && !done && <p className="text-xs text-navy/60">Add another line to simplify, or move on when this column is clean.</p>}
+      {lineCount > 0 && !done && <p className="text-xs text-navy/80">Add another line to simplify, or move on when this column is clean.</p>}
     </section>
   )
 }

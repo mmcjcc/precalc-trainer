@@ -21,7 +21,7 @@ const DAY_WORDS: Record<WeekDayState, string> = {
 const DOT: Record<WeekDayState, string> = {
   met: 'bg-navy text-white',
   repaired: 'bg-navy/60 text-white',
-  rest: 'border-2 border-navy-100 bg-white text-navy/70',
+  rest: 'border-2 border-navy-100 bg-white text-navy/80',
   off: 'bg-navy-100',
   today: 'border-2 border-navy bg-white',
   future: 'border border-dashed border-navy-100 bg-white',
@@ -33,7 +33,7 @@ export function WeekDots({ week }: { week: StreakView['week'] }) {
     <ol aria-label="This week" className="flex gap-1.5">
       {week.map((d, i) => (
         <li key={d.day} className="flex flex-col items-center gap-0.5" data-day-state={d.state}>
-          <span aria-hidden className="text-[10px] font-semibold text-navy/60">
+          <span aria-hidden className="text-[10px] font-semibold text-navy/80">
             {WEEKDAYS[i]!.slice(0, 1)}
           </span>
           <span aria-hidden className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold ${DOT[d.state]}`}>
@@ -96,7 +96,7 @@ export function TodayCard() {
           </p>
           <WeekDots week={streak.week} />
           {streak.days > 0 && streak.restDays > 0 && (
-            <p className="text-xs text-navy/70">
+            <p className="text-xs text-navy/80">
               {streak.restDays} rest {streak.restDays === 1 ? 'day' : 'days'} saved: a day off uses one by itself.
             </p>
           )}

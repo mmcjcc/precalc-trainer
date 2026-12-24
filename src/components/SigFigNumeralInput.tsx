@@ -175,7 +175,7 @@ export function SigFigNumeralInput({ coefficient, power, onChange, onSubmit, uni
       <p id={`${id}-power-help`} className="sr-only">
         Leave the power of ten empty for an ordinary decimal. The ± button makes the power negative.
       </p>
-      <p id={`${id}-preview`} className={`min-h-5 text-sm ${preview ? (preview.ok ? 'text-navy' : 'text-navy/70') : 'text-navy/70'}`}>
+      <p id={`${id}-preview`} className={`min-h-5 text-sm ${preview ? (preview.ok ? 'text-navy' : 'text-navy/80') : 'text-navy/80'}`}>
         {preview ? preview.text : help}
       </p>
       {errorText && (

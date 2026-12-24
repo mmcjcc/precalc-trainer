@@ -16,7 +16,7 @@ export function IsotopeTable({ rows, caption, unknownLabel }: { rows: readonly (
       <table className="w-full min-w-0 border-collapse text-left text-navy">
         <caption className="mb-1 text-left text-sm text-navy/80">{caption}</caption>
         <thead>
-          <tr className="border-b border-navy-100 text-xs uppercase tracking-wide text-navy/70">
+          <tr className="border-b border-navy-100 text-xs uppercase tracking-wide text-navy/80">
             <th scope="col" className="py-1.5 pr-2 font-semibold">
               Isotope
             </th>
@@ -53,7 +53,7 @@ export function PeriodicTiles({ entries }: { entries: readonly AtomPeriodicEntry
   if (entries.length === 0) return null
   return (
     <div>
-      <p className="text-xs font-semibold uppercase tracking-wide text-navy/60">From the periodic table</p>
+      <p className="text-xs font-semibold uppercase tracking-wide text-navy/80">From the periodic table</p>
       <ul className="mt-1 flex flex-wrap gap-1.5" aria-label="Periodic table">
         {entries.map((e) => (
           <li key={e.z} className="min-w-16 rounded-lg border border-navy-100 bg-white px-2 py-1 text-navy" aria-label={`${e.name}, symbol ${e.symbol}, atomic number ${e.z}`}>
@@ -63,7 +63,7 @@ export function PeriodicTiles({ entries }: { entries: readonly AtomPeriodicEntry
             <span className="block text-lg font-semibold leading-tight" aria-hidden>
               {e.symbol}
             </span>
-            <span className="block text-[11px] leading-tight text-navy/70" aria-hidden>
+            <span className="block text-[11px] leading-tight text-navy/80" aria-hidden>
               {e.name}
             </span>
           </li>

@@ -30,7 +30,7 @@ export function TablePanel({ model, rows, stamp }: { model: GraphModel; rows: re
     <details id="graph-table" className="rounded-xl border border-navy-100 bg-white px-3 py-1" data-graph-table="">
       <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-navy">Table</summary>
       {choices.length === 0 ? (
-        <p className="pb-2 text-sm text-navy/70">Type a row like y = x^2 to see its table.</p>
+        <p className="pb-2 text-sm text-navy/80">Type a row like y = x^2 to see its table.</p>
       ) : (
         <div className="space-y-2 pb-2">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-navy">
@@ -74,7 +74,7 @@ export function TablePanel({ model, rows, stamp }: { model: GraphModel; rows: re
               {values.map((v) => (
                 <tr key={v.x} className="border-b border-navy-50">
                   <td className="py-1 pr-4">{formatNumber(v.x)}</td>
-                  <td className={`py-1 ${Number.isNaN(v.y) ? 'text-navy/60' : ''}`}>{formatNumber(v.y)}</td>
+                  <td className={`py-1 ${Number.isNaN(v.y) ? 'text-navy/80' : ''}`}>{formatNumber(v.y)}</td>
                 </tr>
               ))}
             </tbody>

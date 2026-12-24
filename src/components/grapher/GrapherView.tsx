@@ -237,7 +237,7 @@ export function GrapherView({ height, stacked, tools }: Props) {
             {description}
           </p>
           <p role="status" aria-live="polite" className="min-h-5 text-sm text-navy" data-graph-status="">
-            {picked?.say ?? (arrivedWords || <span className="text-navy/60">Tap a curve or a dot to see its coordinates.</span>)}
+            {picked?.say ?? (arrivedWords || <span className="text-navy/80">Tap a curve or a dot to see its coordinates.</span>)}
           </p>
           {!stacked && points}
         </section>
@@ -262,7 +262,7 @@ export function GrapherView({ height, stacked, tools }: Props) {
               + Add a row
             </button>
             {tools}
-            {!keypadOn && <p className="text-xs text-navy/60">Type like a calculator: x^2, sqrt(x), |x|, pi, &lt;=, f(x) = …</p>}
+            {!keypadOn && <p className="text-xs text-navy/80">Type like a calculator: x^2, sqrt(x), |x|, pi, &lt;=, f(x) = …</p>}
           </div>
           <SliderList letters={model.sliders} />
           <TablePanel model={model} rows={rows} stamp={stamp} />

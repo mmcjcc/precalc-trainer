@@ -59,7 +59,7 @@ export function StudyPage() {
               <li key={set.id}>
                 <Link to={`/study/${set.id}`} className="flex min-h-14 flex-col justify-center rounded-2xl border border-navy-100 bg-white px-4 py-3 hover:bg-navy-50">
                   <span className="font-semibold text-navy">{set.title}</span>
-                  <span className="text-sm text-navy/70">
+                  <span className="text-sm text-navy/80">
                     {set.cards.length} {set.cards.length === 1 ? 'card' : 'cards'}
                     {set.source === 'imported' ? ' · Imported' : ''}
                   </span>
@@ -95,7 +95,7 @@ export function StudyPage() {
           <button type="submit" className={btnPrimary}>
             {found > 0 ? `Create set with ${found} ${found === 1 ? 'card' : 'cards'}` : 'Create set'}
           </button>
-          {found === 0 && <p className="text-sm text-navy/70">No notes to paste? Create the set and type the cards in.</p>}
+          {found === 0 && <p className="text-sm text-navy/80">No notes to paste? Create the set and type the cards in.</p>}
         </form>
       </section>
 
@@ -103,7 +103,7 @@ export function StudyPage() {
         <h2 id="starter-heading" className="text-xl font-semibold text-navy">
           Starter sets
         </h2>
-        <p className="text-sm text-navy/70">Ready-made sets for your classes. Add one to get your own copy, which you can change.</p>
+        <p className="text-sm text-navy/80">Ready-made sets for your classes. Add one to get your own copy, which you can change.</p>
         {starterError && (
           <p role="alert" className="text-sm font-semibold text-bad">
             {starterError}
@@ -116,7 +116,7 @@ export function StudyPage() {
               <li key={deck.id} className="flex flex-col gap-2 rounded-2xl border border-navy-100 bg-white px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex min-w-0 flex-col">
                   <span className="font-semibold text-navy">{deck.title}</span>
-                  <span className="text-sm text-navy/70">
+                  <span className="text-sm text-navy/80">
                     {deck.cards.length} cards · {deck.blurb}
                   </span>
                 </div>

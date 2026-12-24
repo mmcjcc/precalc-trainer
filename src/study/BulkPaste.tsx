@@ -110,7 +110,7 @@ function PhotoCards({ draft }: { draft: BulkDraft }) {
   return (
     <div className="flex flex-col gap-2 rounded-2xl border border-dashed border-navy-100 p-3" data-photo-cards="">
       <p className="font-semibold text-navy">Or start from a photo of your notes</p>
-      <p className="text-sm text-navy/70">
+      <p className="text-sm text-navy/80">
         The tutor reads the page and writes the cards. It uses one of today's tutor questions ({remaining} left), and the photo is not kept.
       </p>
       <input
@@ -150,7 +150,7 @@ export function BulkPaste({ draft, label = 'Paste your notes' }: { draft: BulkDr
     <div className="flex flex-col gap-3">
       <label className="flex flex-col gap-1">
         <span className="font-semibold text-navy">{label}</span>
-        <span className="text-sm text-navy/70">
+        <span className="text-sm text-navy/80">
           One card per line, like <span className="font-semibold">term - definition</span>. A list copied from Quizlet, Google Docs or a spreadsheet works too.
         </span>
         <textarea
@@ -169,9 +169,9 @@ export function BulkPaste({ draft, label = 'Paste your notes' }: { draft: BulkDr
           <p className="font-semibold text-navy" data-bulk-count={result.cards.length}>
             {result.cards.length === 0 ? 'No cards found yet.' : `${plural(result.cards.length, 'card', 'cards')} found`}
             {result.cards.length > 0 && typed && split === 'auto' && result.split ? (
-              <span className="font-normal text-navy/70"> · split at {FOUND[result.split]}</span>
+              <span className="font-normal text-navy/80"> · split at {FOUND[result.split]}</span>
             ) : null}
-            {photoCards.length > 0 ? <span className="font-normal text-navy/70"> · {photoCards.length} from your photo</span> : null}
+            {photoCards.length > 0 ? <span className="font-normal text-navy/80"> · {photoCards.length} from your photo</span> : null}
           </p>
           {result.cards.length === 0 && (
             <p className="text-sm text-navy">Put each card on its own line, with a dash, a colon or a tab between the term and its definition.</p>
@@ -186,7 +186,7 @@ export function BulkPaste({ draft, label = 'Paste your notes' }: { draft: BulkDr
               ))}
             </ol>
           )}
-          {result.cards.length > shown.length && <p className="text-sm text-navy/70">and {result.cards.length - shown.length} more</p>}
+          {result.cards.length > shown.length && <p className="text-sm text-navy/80">and {result.cards.length - shown.length} more</p>}
           {result.skipped.length > 0 && (
             <p className="text-sm text-navy">
               {plural(result.skipped.length, 'line', 'lines')} left out (no definition found): {result.skipped.slice(0, 3).join(' · ')}

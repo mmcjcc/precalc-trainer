@@ -52,7 +52,7 @@ function ErrorCaret({ text, error }: { text: string; error: ParseError }) {
 function Row({ term, children }: { term: string; children: ReactNode }) {
   return (
     <div className="py-2">
-      <dt className="text-xs font-semibold uppercase tracking-wide text-navy/70">{term}</dt>
+      <dt className="text-xs font-semibold uppercase tracking-wide text-navy/80">{term}</dt>
       <dd className="mt-0.5 text-navy">{children}</dd>
     </div>
   )

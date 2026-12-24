@@ -69,6 +69,8 @@ input[type="text"], input[type="password"], input:not([type]), textarea { font-s
    count from the page: far right in a wide table they made a phone's page as wide as the table. */
 @layer base {
   .overflow-x-auto, .overflow-auto { position: relative; }
+  /* What an empty box suggests: readable (4.5:1 on white and on the light panels), and still paler than what she types. */
+  ::placeholder { color: color-mix(in srgb, var(--color-ink) 66%, transparent); }
 }
 
 /* Symbol strip: one horizontally scrolling row that snaps key by key. */

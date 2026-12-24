@@ -152,7 +152,7 @@ function useOneReload(error: ChunkError): boolean {
 
 function StillLoading() {
   return (
-    <p role="status" className="py-10 text-center text-navy/70">
+    <p role="status" className="py-10 text-center text-navy/80">
       Loading…
     </p>
   )

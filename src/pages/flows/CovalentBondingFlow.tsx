@@ -230,7 +230,7 @@ function Body({ instance, attempt, flags, templateTitle, completion, finish, ans
                   />
                 )}
                 {s.kind === 'choice' && (
-                  <p id={`cb-${s.id}-hint`} className="text-xs text-navy/70">
+                  <p id={`cb-${s.id}-hint`} className="text-xs text-navy/80">
                     {s.hint}
                   </p>
                 )}

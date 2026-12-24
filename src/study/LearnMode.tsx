@@ -176,12 +176,12 @@ export function LearnMode({ set }: { set: StudySet }) {
         </div>
       </div>
       <div className="rounded-2xl border border-navy-100 bg-white p-6 text-center">
-        <p className="text-xs font-semibold uppercase tracking-wide text-navy/60">Term</p>
+        <p className="text-xs font-semibold uppercase tracking-wide text-navy/80">Term</p>
         <p className={`mt-2 text-2xl font-semibold text-navy ${textClass}`}>{card.term}</p>
       </div>
       {choices ? (
         <>
-          {!picked && <p className="text-sm text-navy/70">Pick the definition that matches.</p>}
+          {!picked && <p className="text-sm text-navy/80">Pick the definition that matches.</p>}
           <div className="flex flex-col gap-2" role="group" aria-label="Choices">
             {choices.map((choice) => {
               const mine = picked?.text === choice.text
@@ -242,10 +242,10 @@ export function LearnMode({ set }: { set: StudySet }) {
       ) : revealed ? (
         <div className="flex flex-col gap-3">
           <div className="study-flip rounded-2xl border border-navy-100 bg-navy-50 p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-navy/60">Definition</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-navy/80">Definition</p>
             <p className={`mt-1 text-lg text-navy ${textClass}`}>{card.definition}</p>
           </div>
-          <p className="text-sm text-navy/70">Did you have it?</p>
+          <p className="text-sm text-navy/80">Did you have it?</p>
           <div className="grid grid-cols-2 gap-2">
             <button type="button" className={btnSecondary} onClick={() => selfGrade(false)}>
               Missed it
@@ -257,7 +257,7 @@ export function LearnMode({ set }: { set: StudySet }) {
         </div>
       ) : (
         <>
-          <p className="text-sm text-navy/70">Say the definition to yourself, then check.</p>
+          <p className="text-sm text-navy/80">Say the definition to yourself, then check.</p>
           <button type="button" className={btnPrimary} onClick={() => setRevealed(true)}>
             Show the definition
           </button>

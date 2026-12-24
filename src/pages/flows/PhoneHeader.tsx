@@ -74,7 +74,7 @@ export function ProgressDots({ progress }: { progress: ProgressLine }) {
           )
         })}
       {total > MAX_DOTS && (
-        <span aria-hidden className="text-xs font-semibold text-navy/70">
+        <span aria-hidden className="text-xs font-semibold text-navy/80">
           {done}/{total}
         </span>
       )}

@@ -357,7 +357,7 @@ function InProgress({
       />
       {shown.current.live ? (
         <ReviewChromeProvider value={chrome}>
-          <Suspense fallback={<p role="status" className="py-6 text-center text-navy/70">Loading…</p>}>
+          <Suspense fallback={<p role="status" className="py-6 text-center text-navy/80">Loading…</p>}>
             <ProblemGate modules={[problem.moduleId]}>
               <ProblemView
                 key={`${index}:${problem.moduleId}/${problem.templateId}/${problem.seed}`}

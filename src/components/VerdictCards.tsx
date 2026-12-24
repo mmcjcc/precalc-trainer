@@ -80,7 +80,7 @@ export function OneToOneCard({ answer, f, seed, done = false, onResult }: OneToO
       <h2 id={`${id}-t`} className="font-semibold text-navy">
         Is f one-to-one?
       </h2>
-      <p className="text-sm text-navy/70">Horizontal line test: does any horizontal line cross the graph twice?</p>
+      <p className="text-sm text-navy/80">Horizontal line test: does any horizontal line cross the graph twice?</p>
       <div className="flex gap-2" role="group" aria-label="One-to-one verdict">
         <VerdictButton active={verdict === 'yes'} disabled={done} onClick={() => { setVerdict('yes'); setGrade(null) }}>
           Yes, one-to-one
@@ -337,7 +337,7 @@ export function ParityVerdictCard({ answer, enabled, done = false, onResult }: P
       <h2 id={`${id}-t`} className="font-semibold text-navy">
         Verdict
       </h2>
-      {!enabled && <p className="text-sm text-navy/70">Write one line for f(−x) and one for −f(x) first — the verdict comes from comparing them.</p>}
+      {!enabled && <p className="text-sm text-navy/80">Write one line for f(−x) and one for −f(x) first — the verdict comes from comparing them.</p>}
       <div className="flex gap-2" role="group" aria-label="Even, odd, or neither">
         {(['even', 'odd', 'neither'] as const).map((v) => (
           <VerdictButton key={v} active={verdict === v} disabled={!enabled || done} onClick={() => { setVerdict(v); setGrade(null) }}>
@@ -363,9 +363,9 @@ export function ParityVerdictCard({ answer, enabled, done = false, onResult }: P
       {(grade || done) && (
         <div className="overflow-x-auto text-sm">
           <table className="w-full text-left">
-            <caption className="mb-1 text-left text-xs font-semibold uppercase tracking-wide text-navy/60">Plug-in check at ±{answer.k}</caption>
+            <caption className="mb-1 text-left text-xs font-semibold uppercase tracking-wide text-navy/80">Plug-in check at ±{answer.k}</caption>
             <thead>
-              <tr className="text-navy/60">
+              <tr className="text-navy/80">
                 <th className="pr-3 font-semibold">k</th>
                 <th className="pr-3 font-semibold">f(k)</th>
                 <th className="pr-3 font-semibold">f(−k)</th>

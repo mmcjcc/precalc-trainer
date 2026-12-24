@@ -360,7 +360,7 @@ export function PageLayout({
                         aria-selected={view === v}
                         aria-controls={`${baseId}-viewpanel-${v}`}
                         onClick={() => setView(v)}
-                        className={`min-h-11 flex-1 rounded-lg px-3 text-sm font-semibold ${view === v ? 'bg-white text-navy shadow-sm' : 'text-navy/70 hover:text-navy'}`}
+                        className={`min-h-11 flex-1 rounded-lg px-3 text-sm font-semibold ${view === v ? 'bg-white text-navy shadow-sm' : 'text-navy/80 hover:text-navy'}`}
                       >
                         {v === 'tools' ? 'Tools' : 'Scratch pad'}
                       </button>

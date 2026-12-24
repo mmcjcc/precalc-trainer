@@ -73,7 +73,7 @@ function KindInput({ part, ...common }: Common & { part: Exclude<Part, { kind: '
 
 function Hint({ id, text }: { id: string; text: string }) {
   return (
-    <p id={id} className="text-xs text-navy/70">
+    <p id={id} className="text-xs text-navy/80">
       {text}
     </p>
   )
@@ -454,7 +454,7 @@ export function PowerFraction({ symbol, view, fraction }: { symbol: string; view
       <span className="sr-only">{fraction || empty ? fractionWords(view) : `k times ${fractionWords(view)}`}</span>
       <span aria-hidden className="inline-flex flex-col items-center text-center">
         {empty ? (
-          <span className="text-navy/50">…</span>
+          <span className="text-navy/80">…</span>
         ) : fraction && view.bottom.length > 0 ? (
           <>
             <span className="px-2 pb-0.5">{side(view.top)}</span>

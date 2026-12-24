@@ -171,7 +171,7 @@ export function SatRwFlow({ instance, attempt, flags, templateTitle, completion,
                     key={opt.id}
                     className={`flex min-h-12 cursor-pointer items-start gap-3 rounded-xl border-2 px-3 py-2.5 text-navy ${
                       selected ? 'border-navy bg-gold-100' : 'border-navy-100 bg-white'
-                    } ${done ? 'opacity-60' : 'hover:border-navy'}`}
+                    } ${done ? '' : 'hover:border-navy'}`}
                   >
                     <input
                       ref={idx === 0 ? firstRef : undefined}

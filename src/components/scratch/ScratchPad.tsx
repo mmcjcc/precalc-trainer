@@ -282,7 +282,7 @@ export function ScratchPad({ attemptId, size }: { attemptId: string; size: 'shee
           <Icon d={ICON.paper} />
         </ToolButton>
       </div>
-      <p className="text-xs text-navy/70" id={`${id}-note`}>
+      <p className="text-xs text-navy/80" id={`${id}-note`}>
         For your own working. Nothing on the pad is read or checked.
       </p>
       <div className={`relative overflow-hidden rounded-xl border border-navy-100 ${paper ? 'scratch-paper' : 'bg-white'} ${size === 'sheet' ? 'h-[52dvh]' : 'h-[min(68dvh,44rem)]'}`} data-paper={paper ? '' : undefined}>

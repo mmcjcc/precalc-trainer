@@ -42,7 +42,7 @@ export function GraphItButton({ request, note, className }: { request: GraphItRe
         <GraphGlyph />
         Graph it
       </button>
-      {note && <p className="mt-1 text-xs text-navy/70">{note}</p>}
+      {note && <p className="mt-1 text-xs text-navy/80">{note}</p>}
     </div>
   )
 }

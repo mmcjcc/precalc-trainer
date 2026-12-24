@@ -26,7 +26,7 @@ function KeysLine({ keys }: { keys: string }) {
           {t.kind === 'kbd' && <Keycap>{t.text}</Keycap>}
           {t.kind === 'code' && <code className="rounded bg-white px-1.5 py-0.5 font-mono text-navy ring-1 ring-navy-100">{t.text}</code>}
           {t.kind === 'arrow' && (
-            <span aria-hidden className="text-navy/50">
+            <span aria-hidden className="text-navy/80">
               →
             </span>
           )}
@@ -101,7 +101,7 @@ export function CalcPanel({ panels, expression, footer, collapsible = false, gra
                 {i + 1}. {step.title}
               </div>
               <KeysLine keys={step.keys} />
-              {step.why && <p className="mt-1 text-navy/70">{step.why}</p>}
+              {step.why && <p className="mt-1 text-navy/80">{step.why}</p>}
               {step.caution && (
                 <p className="mt-1 text-coral-700">
                   <span aria-hidden>⚠ </span>
@@ -111,7 +111,7 @@ export function CalcPanel({ panels, expression, footer, collapsible = false, gra
               )}
             </li>
           ))}
-          {steps.length === 0 && <li className="text-sm text-navy/60">No calculator steps for this problem.</li>}
+          {steps.length === 0 && <li className="text-sm text-navy/80">No calculator steps for this problem.</li>}
         </ol>
       )}
 
@@ -121,13 +121,13 @@ export function CalcPanel({ panels, expression, footer, collapsible = false, gra
           <button type="button" onClick={copy} className="min-h-11 rounded-lg border border-navy-100 px-3 text-sm font-semibold text-navy hover:bg-navy-50">
             Copy expression
           </button>
-          <span role="status" className="text-sm text-navy/70">
+          <span role="status" className="text-sm text-navy/80">
             {copied === 'ok' ? 'Copied' : copied === 'fail' ? 'Could not copy — select it and copy by hand' : ''}
           </span>
         </div>
       )}
       {graphIt && <div className="mt-3">{graphIt}</div>}
-      {footer && <p className="mt-4 text-xs text-navy/50">{footer}</p>}
+      {footer && <p className="mt-4 text-xs text-navy/80">{footer}</p>}
     </section>
   )
 }

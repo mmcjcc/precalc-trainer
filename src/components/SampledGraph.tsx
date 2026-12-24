@@ -18,7 +18,7 @@ export function SampledGraph({ spec }: { spec: GraphSpec }) {
   const [xLo, xHi] = spec.xDomain ?? [Math.min(...samples.map((s) => s.x)), Math.max(...samples.map((s) => s.x))]
   const [yLo, yHi] = spec.yDomain ?? [xLo, xHi]
   if (samples.length < 2 || !(xHi > xLo) || !(yHi > yLo)) {
-    return <p className="text-sm text-navy/60">Nothing to graph for this problem.</p>
+    return <p className="text-sm text-navy/80">Nothing to graph for this problem.</p>
   }
 
   const innerW = W - PAD.left - PAD.right
@@ -85,7 +85,7 @@ export function SampledGraph({ spec }: { spec: GraphSpec }) {
         {fTag && <LetterTag box={fTag} fill={PALETTE.navy} />}
         {gTag && <LetterTag box={gTag} fill={PALETTE.coral700} />}
       </svg>
-      <figcaption className="text-xs text-navy/70">
+      <figcaption className="text-xs text-navy/80">
         {two ? `${fName} is the navy curve and ${gName} is the coral curve. The letter at the end of each curve is its name.` : 'navy: the function · labeled points are the turning points'}
       </figcaption>
     </figure>
@@ -103,7 +103,7 @@ function RunsGraph({ spec }: { spec: GraphSpec }) {
   const [xLo, xHi] = spec.xDomain ?? [Math.min(...xs), Math.max(...xs)]
   const [yLo, yHi] = spec.yDomain ?? [xLo, xHi]
   if (runs.length === 0 || !(xHi > xLo) || !(yHi > yLo)) {
-    return <p className="text-sm text-navy/60">Nothing to graph for this problem.</p>
+    return <p className="text-sm text-navy/80">Nothing to graph for this problem.</p>
   }
   const innerW = W - PAD.left - PAD.right
   const innerH = H - PAD.top - PAD.bottom
@@ -140,7 +140,7 @@ function RunsGraph({ spec }: { spec: GraphSpec }) {
           <Dot key={i} dot={d} cx={sx(d.x)} cy={sy(d.y)} />
         ))}
       </svg>
-      <figcaption className="text-xs text-navy/70">Filled dots are included. Hollow dots are not.</figcaption>
+      <figcaption className="text-xs text-navy/80">Filled dots are included. Hollow dots are not.</figcaption>
     </figure>
   )
 }

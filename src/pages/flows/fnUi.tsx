@@ -59,7 +59,7 @@ export function FnHintLadder({
   useStuckRequest(rung, onAdvance, disabled || rung === 3)
   return (
     <div className="space-y-3">
-      <p className="text-sm text-navy/70">Hints never appear on their own.<span className="pointer-coarse:hidden"> Ctrl+Shift+H steps through them.</span></p>
+      <p className="text-sm text-navy/80">Hints never appear on their own.<span className="pointer-coarse:hidden"> Ctrl+Shift+H steps through them.</span></p>
       <button
         type="button"
         onClick={onAdvance}
@@ -71,13 +71,13 @@ export function FnHintLadder({
       </button>
       {rung >= 1 && (
         <div className="rounded-xl bg-navy-50 p-3 text-sm text-navy">
-          <p className="text-xs font-semibold uppercase tracking-wide text-navy/60">Nudge</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-navy/80">Nudge</p>
           <p className="mt-1">{nudge}</p>
         </div>
       )}
       {rung >= 2 && card && (
         <div>
-          <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-navy/60">Rule</p>
+          <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-navy/80">Rule</p>
           <RuleCardView card={card} />
         </div>
       )}
@@ -201,7 +201,7 @@ export function SetAnswerField({
           Check
         </button>
       </div>
-      <p id={previewId} className={`min-h-5 text-sm ${reading?.ok ? 'text-navy' : 'text-navy/70'}`}>
+      <p id={previewId} className={`min-h-5 text-sm ${reading?.ok ? 'text-navy' : 'text-navy/80'}`}>
         {reading ? (reading.ok ? `reads as ${reading.text}` : 'not readable yet') : 'Interval notation, set-builder, or “all real numbers except 3”.'}
       </p>
       {!keypadOn && <SymbolStrip onInsert={insert} keys={SET_ANSWER_KEYS} disabled={disabled} />}

@@ -293,7 +293,7 @@ export function SettingsPage() {
                           {checked && <span aria-hidden>✓ </span>}
                           {g} XP
                         </span>
-                        <span className={`text-xs ${checked ? 'text-white/85' : 'text-navy/70'}`}>{GOAL_WORDS[g]}</span>
+                        <span className={`text-xs ${checked ? 'text-white/85' : 'text-navy/80'}`}>{GOAL_WORDS[g]}</span>
                       </label>
                     )
                   })}

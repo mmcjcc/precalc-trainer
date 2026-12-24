@@ -76,7 +76,7 @@ function SpeciesSection({ entry, motion, onOpen }: { entry: SpeciesEntry; motion
               {speciesCounts(entry)}
             </span>
           </span>
-          <span aria-hidden className="shrink-0 text-lg text-navy/70">
+          <span aria-hidden className="shrink-0 text-lg text-navy/80">
             ›
           </span>
         </summary>

@@ -85,7 +85,7 @@ export function BonusInverseColumn({ instance, bonusInverse }: Props) {
   return (
     <section className="space-y-3 rounded-2xl border border-gold bg-white p-4" aria-label="Bonus inverse steps">
       <h2 className="font-semibold text-navy">Bonus: the inverse on the restricted domain</h2>
-      <p className="text-xs text-navy/70">Not graded — the problem is already complete.</p>
+      <p className="text-xs text-navy/80">Not graded — the problem is already complete.</p>
       <WorkedColumn start={instance.start} steps={lines} onUndo={undo} canUndo={lines.length > 0} />
       {rejection && <RejectionCard result={rejection} />}
       {finished ? (

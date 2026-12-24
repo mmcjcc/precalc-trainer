@@ -203,7 +203,7 @@ export function TutorChatPanel({
             </p>
             <p className="whitespace-pre-wrap rounded-xl border border-navy-100 bg-white px-3 py-2 text-sm text-navy">
               {turn.answer}
-              {turn.truncated ? <span className="mt-1 block text-navy/70">The answer was cut off there.</span> : null}
+              {turn.truncated ? <span className="mt-1 block text-navy/80">The answer was cut off there.</span> : null}
             </p>
             {turn.id && !turn.error && (
               turn.flagged ? (
@@ -212,7 +212,7 @@ export function TutorChatPanel({
                 </p>
               ) : (
                 <div className="space-y-2">
-                  <label className="block text-xs font-semibold text-navy/70" htmlFor={`${fieldId}-note-${index}`}>
+                  <label className="block text-xs font-semibold text-navy/80" htmlFor={`${fieldId}-note-${index}`}>
                     Optional note
                     <input
                       id={`${fieldId}-note-${index}`}
@@ -274,7 +274,7 @@ export function TutorChatPanel({
           className="min-h-12 w-full resize-y rounded-xl border-2 border-navy-100 bg-white px-3 py-2 text-[max(16px,1rem)] text-navy outline-none focus:border-navy"
         />
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className={`text-sm ${over ? 'font-semibold text-bad' : 'text-navy/70'}`}>
+          <span className={`text-sm ${over ? 'font-semibold text-bad' : 'text-navy/80'}`}>
             {draft.length}/{TUTOR_LIMITS.question}
           </span>
           <button

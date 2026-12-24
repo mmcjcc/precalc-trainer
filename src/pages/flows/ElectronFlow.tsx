@@ -53,7 +53,7 @@ function LightHintPanel({ rung, nudge, card, related, explanation, onAdvance, di
   useStuckRequest(rung, onAdvance, disabled || exhausted)
   return (
     <div className="space-y-3">
-      <p className="text-sm text-navy/70">Hints never appear on their own.<span className="pointer-coarse:hidden"> Ctrl+Shift+H steps through them.</span></p>
+      <p className="text-sm text-navy/80">Hints never appear on their own.<span className="pointer-coarse:hidden"> Ctrl+Shift+H steps through them.</span></p>
       <button
         type="button"
         onClick={onAdvance}
@@ -65,13 +65,13 @@ function LightHintPanel({ rung, nudge, card, related, explanation, onAdvance, di
       </button>
       {rung >= 1 && (
         <div className="rounded-xl bg-navy-50 p-3 text-sm text-navy">
-          <p className="text-xs font-semibold uppercase tracking-wide text-navy/60">Nudge</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-navy/80">Nudge</p>
           <p className="mt-1">{nudge}</p>
         </div>
       )}
       {rung >= 2 && card && (
         <div>
-          <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-navy/60">Rule</p>
+          <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-navy/80">Rule</p>
           <RuleCardView card={card} />
           {related.length > 0 && (
             <details className="mt-2 rounded-xl border border-navy-100 bg-white p-2">
@@ -95,7 +95,7 @@ function LightHintPanel({ rung, nudge, card, related, explanation, onAdvance, di
 function ConstantsCard({ constants }: { constants: LightConstantInfo[] }) {
   return (
     <aside aria-label="Constants" className="rounded-xl border border-navy-100 bg-white/80 p-3 text-sm text-navy">
-      <p className="text-xs font-semibold uppercase tracking-wide text-navy/60">Constants</p>
+      <p className="text-xs font-semibold uppercase tracking-wide text-navy/80">Constants</p>
       <ul className="mt-1 space-y-1">
         {constants.map((c) => (
           <li key={c.symbol}>
@@ -103,11 +103,11 @@ function ConstantsCard({ constants }: { constants: LightConstantInfo[] }) {
               {c.symbol} = {c.display}
               {c.unit ? ` ${c.unit}` : ''}
             </span>
-            <span className="text-navy/70"> · {c.figures}</span>
+            <span className="text-navy/80"> · {c.figures}</span>
           </li>
         ))}
       </ul>
-      <p className="mt-2 text-xs text-navy/70">Use the ones this question needs. Measured constants count toward significant figures; an exact conversion does not.</p>
+      <p className="mt-2 text-xs text-navy/80">Use the ones this question needs. Measured constants count toward significant figures; an exact conversion does not.</p>
     </aside>
   )
 }
@@ -117,7 +117,7 @@ function GivenValue({ given }: { given: SigFigQuantity }) {
     <p className="text-navy" role="group" aria-label="Given">
       <span className="font-mono text-3xl font-semibold tracking-tight sm:text-4xl">{given.display}</span>{' '}
       <span className="text-xl font-semibold">{given.unit}</span>
-      <span className="mt-1 block text-sm font-normal text-navy/70">{given.label}</span>
+      <span className="mt-1 block text-sm font-normal text-navy/80">{given.label}</span>
     </p>
   )
 }
@@ -265,9 +265,9 @@ function ElectronBody({ instance, attempt, flags, templateTitle, completion, fin
         <h2 id="el-answer-title" className="font-semibold text-navy">
           Tap in order
         </h2>
-        <p className="text-sm text-navy/70">Tap them from first to last. Undo removes the last tap. Each target is a button, so the keyboard reaches it.</p>
+        <p className="text-sm text-navy/80">Tap them from first to last. Undo removes the last tap. Each target is a button, so the keyboard reaches it.</p>
         <ol aria-label="Your order" className="space-y-1 text-sm text-navy">
-          {tapped.length === 0 && <li className="text-navy/60">Nothing tapped yet.</li>}
+          {tapped.length === 0 && <li className="text-navy/80">Nothing tapped yet.</li>}
           {tapped.map((id, i) => (
             <li key={id}>
               <span className="font-semibold">{i + 1}.</span> {labels.get(id) ?? id}

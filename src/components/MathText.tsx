@@ -49,7 +49,7 @@ export function MathLines({ lines, title }: { lines: readonly string[]; title: s
   if (lines.length === 0) return null
   return (
     <section className="rounded-2xl border border-navy-100 bg-navy-50 p-3 text-navy" aria-label={title}>
-      <p className="text-xs font-semibold uppercase tracking-wide text-navy/60">{title}</p>
+      <p className="text-xs font-semibold uppercase tracking-wide text-navy/80">{title}</p>
       <ol className="mt-1 list-decimal space-y-1 overflow-x-auto pl-5 text-sm">
         {lines.map((line, i) => (
           <li key={i} data-worked-line="">

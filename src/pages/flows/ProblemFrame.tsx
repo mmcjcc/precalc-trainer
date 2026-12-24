@@ -124,7 +124,7 @@ function RevealGate({ open, note, label, onReveal, children }: { open: boolean; 
   if (open) return <>{children}</>
   return (
     <div className="space-y-2">
-      <p className="text-sm text-navy/70">{note}</p>
+      <p className="text-sm text-navy/80">{note}</p>
       <button
         type="button"
         onClick={onReveal}
@@ -506,7 +506,7 @@ export function ProblemFrame({ instance, attempt, flags, templateTitle, progress
   const nudgeBanner = nudge && (
     <div role="status" className="mb-2 flex items-center justify-between gap-2 rounded-xl bg-gold-100 px-3 py-2 text-sm text-navy">
       <span>{nudge}</span>
-      <button type="button" onClick={() => setNudge(null)} className="-my-1 min-h-11 shrink-0 rounded px-2 text-navy/70 underline">
+      <button type="button" onClick={() => setNudge(null)} className="-my-1 min-h-11 shrink-0 rounded px-2 text-navy/80 underline">
         Dismiss
       </button>
     </div>
@@ -527,7 +527,7 @@ export function ProblemFrame({ instance, attempt, flags, templateTitle, progress
         <div ref={cardRef} tabIndex={-1} className="problem-card rounded-2xl bg-gold-100 px-4 py-3 text-navy outline-none">
           {statementNode}
         </div>
-        {attempt?.mode === 'timed' && <p className="font-mono text-sm text-navy/70">test mode · {elapsed}</p>}
+        {attempt?.mode === 'timed' && <p className="font-mono text-sm text-navy/80">test mode · {elapsed}</p>}
       </header>
       {!composerOpen && (
         <div className="flex flex-wrap gap-2">
@@ -557,7 +557,7 @@ export function ProblemFrame({ instance, attempt, flags, templateTitle, progress
       <div ref={cardRef} className="rounded-2xl bg-gold-100 px-4 py-3 text-navy" data-problem-card="">
         {statementNode}
       </div>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-navy/70" aria-live="polite">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-navy/80" aria-live="polite">
         {progress && (
           <span>
             {progress.open ? `part ${progress.stage + 1}` : `stage ${progress.stage} of ${progress.total}`} · {progress.label}
@@ -622,7 +622,7 @@ export function ProblemFrame({ instance, attempt, flags, templateTitle, progress
           !composer && nudge && !completion ? (
             <div role="status" className="flex items-center justify-between gap-2 rounded-xl bg-gold-100 px-3 py-2 text-sm text-navy">
               <span>{nudge}</span>
-              <button type="button" onClick={() => setNudge(null)} className="-my-1 min-h-11 shrink-0 rounded px-2 text-navy/70 underline">
+              <button type="button" onClick={() => setNudge(null)} className="-my-1 min-h-11 shrink-0 rounded px-2 text-navy/80 underline">
                 Dismiss
               </button>
             </div>
@@ -704,7 +704,7 @@ export function ProblemFrame({ instance, attempt, flags, templateTitle, progress
                 </Link>
               )}
               {!native && (
-                <span role="status" className="text-sm text-navy/70">
+                <span role="status" className="text-sm text-navy/80">
                   {copied === 'ok' ? 'Link copied' : copied === 'fail' ? 'Could not copy — copy the address bar' : ''}
                 </span>
               )}

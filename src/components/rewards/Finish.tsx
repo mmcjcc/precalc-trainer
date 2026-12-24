@@ -115,18 +115,18 @@ export function FinishRewards({
         </ul>
       )}
       {data.info.half && (
-        <p className="text-xs text-navy/70">
+        <p className="text-xs text-navy/80">
           Half XP: you have mastered this type. It pays in full again when it is due for review, two weeks after your last
           problem of it.
         </p>
       )}
       {data.info.picked && (
-        <p className="text-xs text-navy/70" data-picked-note="">
+        <p className="text-xs text-navy/80" data-picked-note="">
           Picked lines count less, and a problem with a picked line does not move the ring. Type every line to move it.
         </p>
       )}
       {data.info.own && (
-        <p className="text-xs text-navy/70" data-own-note="">
+        <p className="text-xs text-navy/80" data-own-note="">
           Your own problem counts for XP and today’s goal. It does not move the ring or squash a monster: I can’t tell how
           hard it is.
         </p>

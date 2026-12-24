@@ -250,7 +250,7 @@ function Body({ instance, attempt, flags, templateTitle, completion, finish, ans
                     <Katex tex={preview} />
                   </div>
                 ) : (
-                  <div aria-label="Preview" className="flex min-h-10 items-center rounded-lg bg-navy-50 px-3 py-1.5 text-sm text-navy/50">
+                  <div aria-label="Preview" className="flex min-h-10 items-center rounded-lg bg-navy-50 px-3 py-1.5 text-sm text-navy/80">
                     preview appears here
                   </div>
                 )}

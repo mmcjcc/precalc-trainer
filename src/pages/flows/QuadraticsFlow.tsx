@@ -287,7 +287,7 @@ function FormBody({ instance, attempt, flags, templateTitle, completion, finish,
         <h2 id="qd-work-title" className="font-semibold text-navy">
           Your work
         </h2>
-        <p className="text-xs text-navy/70">One line at a time. A line is kept when it is still equal to f(x).</p>
+        <p className="text-xs text-navy/80">One line at a time. A line is kept when it is still equal to f(x).</p>
         <WorkedColumn start={answer.f} steps={steps} onUndo={undo} canUndo={canUndo} startLabel="f(x)" />
         {feedback?.kind === 'same' && <NotAnAttemptNotice messages={['That is the line above, written again. Change one thing, then check the new line.']} />}
         {feedback?.kind === 'grade' && feedback.picked && (

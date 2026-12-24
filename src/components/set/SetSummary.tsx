@@ -15,8 +15,8 @@ import { useStore, type TodayView } from '@/store'
 function OutcomeMark({ outcome }: { outcome: SetOutcome }) {
   const base = 'mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-bold'
   if (outcome.kind === 'firstTry') return <span aria-hidden className={`${base} bg-ok text-white`}>✓</span>
-  if (outcome.kind === 'skipped') return <span aria-hidden className={`${base} border-2 border-dashed border-navy/60 text-navy/70`}>–</span>
-  if (outcome.kind === 'open') return <span aria-hidden className={`${base} border-2 border-navy/30 text-navy/70`}>·</span>
+  if (outcome.kind === 'skipped') return <span aria-hidden className={`${base} border-2 border-dashed border-navy/60 text-navy/80`}>–</span>
+  if (outcome.kind === 'open') return <span aria-hidden className={`${base} border-2 border-navy/30 text-navy/80`}>·</span>
   return <span aria-hidden className={`${base} bg-navy text-white`}>✓</span>
 }
 

@@ -38,7 +38,7 @@ import {
 
 function NoData() {
   return (
-    <span className="text-navy/60">
+    <span className="text-navy/80">
       <span aria-hidden>—</span>
       <span className="sr-only">no data yet</span>
     </span>
@@ -50,7 +50,7 @@ function Percent({ r }: { r: RatioInfo }) {
   return (
     <span>
       {Math.round(r.rate * 100)}%{' '}
-      <span className="text-xs text-navy/70">
+      <span className="text-xs text-navy/80">
         ({r.numerator}/{r.denominator})
       </span>
     </span>
@@ -62,7 +62,7 @@ function PerStep({ r }: { r: RatioInfo }) {
   return (
     <span>
       {r.rate.toFixed(1)} per step{' '}
-      <span className="text-xs text-navy/70">
+      <span className="text-xs text-navy/80">
         ({r.numerator}/{r.denominator})
       </span>
     </span>
@@ -74,7 +74,7 @@ function Stat({ label, value, note }: { label: string; value: string; note: stri
     <div className="rounded-2xl border border-navy-100 bg-white p-4">
       <p className="text-sm font-semibold text-navy/80">{label}</p>
       <p className="mt-1 text-3xl font-semibold text-navy">{value}</p>
-      <p className="mt-1 text-xs text-navy/70">{note}</p>
+      <p className="mt-1 text-xs text-navy/80">{note}</p>
     </div>
   )
 }
@@ -100,7 +100,7 @@ function SkillRow({ r }: { r: SkillRowInfo }) {
         ) : (
           <span>
             {Math.round(r.m.rate * 100)}%{' '}
-            <span className="text-xs text-navy/70">
+            <span className="text-xs text-navy/80">
               ({r.m.count} of {r.m.window})
             </span>
           </span>
@@ -112,7 +112,7 @@ function SkillRow({ r }: { r: SkillRowInfo }) {
             <span aria-hidden>✓ </span>mastered
           </span>
         ) : (
-          <span className="text-navy/70">not yet</span>
+          <span className="text-navy/80">not yet</span>
         )}
       </td>
       <td className="px-3 py-2 text-navy">
@@ -419,7 +419,7 @@ function ProblemTypeRings() {
                 <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
                   <h4 className="min-w-0 flex-1 text-sm font-semibold text-navy">
                     {unit.label} · {unit.title}{' '}
-                    <span className="font-normal text-navy/70">
+                    <span className="font-normal text-navy/80">
                       · {mastered} of {templates.length} mastered
                     </span>
                   </h4>
@@ -436,7 +436,7 @@ function ProblemTypeRings() {
                         <span aria-hidden className="line-clamp-2 text-xs font-medium text-navy">
                           {t.title}
                         </span>
-                        <span aria-hidden className={`text-[11px] ${ring.level === 'mastered' ? 'font-semibold text-ok' : 'text-navy/70'}`}>
+                        <span aria-hidden className={`text-[11px] ${ring.level === 'mastered' ? 'font-semibold text-ok' : 'text-navy/80'}`}>
                           {RING_WORD[ring.level]}
                         </span>
                       </li>

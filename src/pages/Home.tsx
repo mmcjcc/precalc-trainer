@@ -468,7 +468,7 @@ function SatDomainCard({
           <li key={skill.id} data-sat-skill={skill.id} className="flex items-center justify-between gap-3 py-2 text-sm">
             <span className="text-navy">{skill.title}</span>
             {/* These sets draw on the class lessons, and no class teaches this one. */}
-            {skill.types.length === 0 && <span className="shrink-0 text-xs text-navy/70">Not in these sets</span>}
+            {skill.types.length === 0 && <span className="shrink-0 text-xs text-navy/80">Not in these sets</span>}
           </li>
         ))}
       </ul>
@@ -817,7 +817,7 @@ function HomeScreen() {
               >
                 {u.label} · {u.title}
                 {empty && (
-                  <span className={`ml-2 text-xs font-semibold uppercase tracking-wide ${pressed ? 'text-white/80' : 'text-navy/60'}`}>
+                  <span className={`ml-2 text-xs font-semibold uppercase tracking-wide ${pressed ? 'text-white/80' : 'text-navy/80'}`}>
                     Coming soon
                   </span>
                 )}

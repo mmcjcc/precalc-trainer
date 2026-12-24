@@ -173,7 +173,7 @@ function FormulaBox({
         aria-describedby={`${id}-hint${reading ? ` ${id}-reads` : ''}`}
         className={`${BOX} ${stage.kind === 'name' ? '' : 'font-mono'}`}
       />
-      <p id={`${id}-hint`} className="mt-1 text-xs text-navy/70">
+      <p id={`${id}-hint`} className="mt-1 text-xs text-navy/80">
         {stage.hint}
       </p>
       {keys.length > 0 && (
@@ -203,7 +203,7 @@ function FormulaBox({
           ) : reading ? (
             <span className="text-bad">{reading.message}</span>
           ) : (
-            <span className="text-navy/60">What you type shows here with real subscripts{stage.kind === 'ion' ? ' and the charge' : ''}.</span>
+            <span className="text-navy/80">What you type shows here with real subscripts{stage.kind === 'ion' ? ' and the charge' : ''}.</span>
           )}
         </p>
       )}
@@ -235,7 +235,7 @@ function PolyatomicTable() {
       <div className="mt-2 grid gap-4 sm:grid-cols-2">
         {groups.map((group) => (
           <table key={group.charge} className="w-full text-left text-sm">
-            <caption className="text-left text-xs font-semibold uppercase tracking-wide text-navy/60">Charge {group.charge}</caption>
+            <caption className="text-left text-xs font-semibold uppercase tracking-wide text-navy/80">Charge {group.charge}</caption>
             <thead className="sr-only">
               <tr>
                 <th scope="col">Name</th>
@@ -253,7 +253,7 @@ function PolyatomicTable() {
           </table>
         ))}
       </div>
-      <p className="mt-3 text-xs text-navy/70">Bromine and iodine follow the same pattern as chlorine:</p>
+      <p className="mt-3 text-xs text-navy/80">Bromine and iodine follow the same pattern as chlorine:</p>
       <p className="mt-1 text-sm">
         {halogens.map((row, i) => (
           <span key={row.name}>
@@ -417,7 +417,7 @@ function Body({ instance, attempt, flags, templateTitle, completion, finish, ans
                       onChange={(v) => update(key, v)}
                       firstRef={register(key)}
                     />
-                    <p className="text-xs text-navy/70">{s.hint}</p>
+                    <p className="text-xs text-navy/80">{s.hint}</p>
                   </>
                 ) : (
                   <FormulaBox stage={s} value={entries[key] ?? ''} invalid={invalid} onChange={(v) => update(key, v)} inputRef={register(key)} />

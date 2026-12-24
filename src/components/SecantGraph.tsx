@@ -54,7 +54,7 @@ export function SecantGraph({ spec }: { spec: GraphSpec }) {
     return { x0, x1, y0, y1, lo, hi, yLo, yHi, samples, slope: (y1 - y0) / h0 }
   }, [f, secant, spec.xDomain])
 
-  if (!model) return <p className="text-sm text-navy/60">Nothing to graph for this problem.</p>
+  if (!model) return <p className="text-sm text-navy/80">Nothing to graph for this problem.</p>
   const { x0, x1, y0, y1, lo, hi, yLo, yHi, samples, slope } = model
   const sx = (x: number) => PAD.left + ((x - lo) / (hi - lo)) * (W - PAD.left - PAD.right)
   const sy = (y: number) => H - PAD.bottom - ((y - yLo) / (yHi - yLo)) * (H - PAD.top - PAD.bottom)
@@ -148,7 +148,7 @@ export function SecantGraph({ spec }: { spec: GraphSpec }) {
           f(x + h)
         </text>
       </svg>
-      <figcaption className="text-xs text-navy/70">
+      <figcaption className="text-xs text-navy/80">
         navy: f · coral dashed: the secant line. Here x = {show(x0)} and h = {show(x1 - x0)}: slope = (f({show(x1)}) − f({show(x0)}))/{show(x1 - x0)} = ({show(y1)} − {y0 < 0 ? `(${show(y0)})` : show(y0)})/
         {show(x1 - x0)} = {show(slope)}.
       </figcaption>

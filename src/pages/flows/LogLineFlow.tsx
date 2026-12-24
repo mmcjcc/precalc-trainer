@@ -490,7 +490,7 @@ function Body({ instance, attempt, flags, templateTitle, completion, finish, mod
         <h2 id="log-work-title" className="font-semibold text-navy">
           Your work
         </h2>
-        <p className="text-xs text-navy/70">
+        <p className="text-xs text-navy/80">
           {mode === 'properties'
             ? 'One line at a time. A line is kept when it is still equal to the original, and the variables stay positive.'
             : 'One line at a time. A line is kept when it has the same solutions, inside the original equation.'}
@@ -524,7 +524,7 @@ function Body({ instance, attempt, flags, templateTitle, completion, finish, mod
           <h2 id="ee-answer-title" className="font-semibold text-navy">
             Your answer
           </h2>
-          <p className="text-xs text-navy/70">
+          <p className="text-xs text-navy/80">
             {answerOpen ? 'The lines above are your work. The solution goes here.' : 'The answer box opens after a line of work is kept.'}
           </p>
           {done ? (

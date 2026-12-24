@@ -405,7 +405,7 @@ function StepBuilder({
           </li>
         ))}
       </ul>
-      {steps.length === 0 && <p className="text-sm text-navy/70">No steps yet. Add each transformation g applies to f.</p>}
+      {steps.length === 0 && <p className="text-sm text-navy/80">No steps yet. Add each transformation g applies to f.</p>}
       <div className="flex flex-wrap gap-2">
         <button type="button" disabled={disabled} onClick={() => onChange([...steps, { kind: 'shift', direction: 'right', amount: '' }])} className="min-h-11 rounded-xl border border-navy-100 bg-white px-3 text-sm font-semibold text-navy hover:bg-navy-50 disabled:opacity-50">
           Add a shift
@@ -506,7 +506,7 @@ function PointField({ value, onChange, onSubmit, disabled }: { value: string; on
           Check
         </button>
       </div>
-      <p id="tr-point-preview" className={`min-h-5 text-sm ${reading.startsWith('reads as ') ? 'text-navy' : 'text-navy/70'}`}>
+      <p id="tr-point-preview" className={`min-h-5 text-sm ${reading.startsWith('reads as ') ? 'text-navy' : 'text-navy/80'}`}>
         {reading}
       </p>
     </form>

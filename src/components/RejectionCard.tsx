@@ -22,7 +22,7 @@ export function RejectionDetails({ result }: { result: StepResult }) {
       {v.witness && <p className="mt-1 text-sm font-medium">{v.witness}</p>}
       {v.example.length > 0 && (
         <p className="mt-2 flex flex-wrap items-center gap-2 text-sm">
-          <span className="text-navy/70">Example:</span>
+          <span className="text-navy/80">Example:</span>
           {v.example.map((seg, i) => (
             <span key={i} className="flex items-center gap-2">
               {i > 0 && <span aria-hidden>→</span>}

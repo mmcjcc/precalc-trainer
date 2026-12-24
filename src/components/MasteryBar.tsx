@@ -63,7 +63,7 @@ export function MasteryBar({
       >
         <div className={`h-full rounded-full ${fill} transition-[width]`} style={{ width: `${pct}%` }} />
       </div>
-      {!compact && lastAt != null && <p className="text-xs text-navy/70">last practiced {relativeDays(lastAt)}</p>}
+      {!compact && lastAt != null && <p className="text-xs text-navy/80">last practiced {relativeDays(lastAt)}</p>}
     </div>
   )
 }

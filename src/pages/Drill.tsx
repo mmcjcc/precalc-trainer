@@ -65,7 +65,7 @@ function choiceClass(state: 'idle' | 'right' | 'wrong' | 'dim'): string {
   const base = 'inline-flex min-h-11 items-center gap-1 rounded-xl px-3 text-sm font-semibold'
   if (state === 'right') return `${base} border-2 border-ok bg-white text-navy`
   if (state === 'wrong') return `${base} border-2 border-bad bg-white text-navy`
-  if (state === 'dim') return `${base} border border-navy-100 bg-white text-navy/60`
+  if (state === 'dim') return `${base} border border-navy-100 bg-white text-navy/80`
   return `${base} border border-navy-100 bg-white text-navy hover:border-navy hover:bg-navy-50`
 }
 

@@ -156,11 +156,11 @@ export function FlashMode({ set }: { set: StudySet }) {
         className={`flex min-h-48 flex-col items-center justify-center rounded-2xl border p-6 text-center ${flipped ? 'border-gold bg-gold-100' : 'border-navy-100 bg-white'}`}
       >
         <span key={flipped ? 'back' : 'front'} className="study-flip flex flex-col items-center gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wide text-navy/60">{flipped ? 'Definition' : 'Term'}</span>
+          <span className="text-xs font-semibold uppercase tracking-wide text-navy/80">{flipped ? 'Definition' : 'Term'}</span>
           <span className={`text-2xl font-semibold text-navy ${textClass}`}>{showing}</span>
         </span>
       </button>
-      <p className="text-sm text-navy/70">
+      <p className="text-sm text-navy/80">
         {flipped ? 'Did you know it? Sort the card.' : 'Say the answer to yourself, then tap the card (or press Space) to turn it over.'}
       </p>
       <div className="grid grid-cols-2 gap-2">

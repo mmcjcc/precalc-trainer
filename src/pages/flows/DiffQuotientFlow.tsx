@@ -225,7 +225,7 @@ function DqBody({ instance, attempt, flags, templateTitle, completion, finish, a
         <h2 id="dq-part1" className="font-semibold text-navy">
           Part 1 · Find f(x + h)
         </h2>
-        <p className="text-xs text-navy/70">
+        <p className="text-xs text-navy/80">
           Replace every x in <Katex tex={safeLatex(f)} /> with (x + h). You may leave it unexpanded.
         </p>
         {fxhStep && <WorkedColumn start={null} steps={fxhRow} onUndo={engine.undo} canUndo={engine.canUndo && lastIsFxh} />}
@@ -253,7 +253,7 @@ function DqBody({ instance, attempt, flags, templateTitle, completion, finish, a
           <h2 id="dq-part2" className="font-semibold text-navy">
             Part 2 · Build and simplify the difference quotient
           </h2>
-          <p className="text-xs text-navy/70">
+          <p className="text-xs text-navy/80">
             Your f(x + h) is dropped in, and f(x) sits in parentheses so the minus reaches all of it. One move per line.
           </p>
           <WorkedColumn start={start} steps={dqSteps} onUndo={engine.undo} canUndo={engine.canUndo && !lastIsFxh} afterLast={chipUi} />

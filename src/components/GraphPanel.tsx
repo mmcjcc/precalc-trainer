@@ -23,12 +23,12 @@ export function GraphPanel({ spec, caption }: { spec: GraphSpec; caption?: strin
       </div>
     )
   }
-  return <p className="text-sm text-navy/60">Nothing to graph for this problem.</p>
+  return <p className="text-sm text-navy/80">Nothing to graph for this problem.</p>
 }
 
 /** Rule cards of the module, all open (they are short). */
 export function RuleCardsPanel({ cards }: { cards: RuleCard[] }) {
-  if (cards.length === 0) return <p className="text-sm text-navy/60">No rule cards for this module.</p>
+  if (cards.length === 0) return <p className="text-sm text-navy/80">No rule cards for this module.</p>
   return (
     <div className="space-y-2">
       {cards.map((c) => (

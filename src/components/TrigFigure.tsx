@@ -389,7 +389,7 @@ function TriangleFigure({ spec, answered }: { spec: TrigFigureSpec; answered: Re
           </text>
         ))}
       </svg>
-      {!tri.toScale && <p className="mt-1 text-center text-xs text-navy/70">Not drawn to scale.</p>}
+      {!tri.toScale && <p className="mt-1 text-center text-xs text-navy/80">Not drawn to scale.</p>}
     </div>
   )
 }

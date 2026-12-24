@@ -289,7 +289,7 @@ function EconfigForm({ instance, attempt, flags, templateTitle, completion, fini
       {diagramInfo && (
         <div role="group" aria-label="Orbital diagram" className="space-y-2">
           <h3 className="font-semibold text-navy">Orbital diagram</h3>
-          <p className="text-sm text-navy/70">Tap a box, then an arrow. A box may hold two arrows the same way: that is a real mistake the checker can name. Clear empties the selected box.</p>
+          <p className="text-sm text-navy/80">Tap a box, then an arrow. A box may hold two arrows the same way: that is a real mistake the checker can name. Clear empties the selected box.</p>
           <div className="flex flex-wrap gap-2">
             {boxes.map((box, i) => (
               <button
@@ -372,7 +372,7 @@ function EconfigForm({ instance, attempt, flags, templateTitle, completion, fini
           ) : reading ? (
             <span className="text-bad">{reading.message}</span>
           ) : (
-            <span className="text-navy/60">What you type shows here with superscripts.</span>
+            <span className="text-navy/80">What you type shows here with superscripts.</span>
           )}
         </p>
       )}

@@ -55,7 +55,7 @@ export function LineEntrySwitch({ value, onChange }: { value: LineEntry; onChang
           )
         })}
       </div>
-      <p id={captionId} className="text-xs text-navy/70">
+      <p id={captionId} className="text-xs text-navy/80">
         Pick: choose each next line from three (counts less)
       </p>
     </div>
@@ -88,7 +88,7 @@ export function GuideSwitch({ on, onChange }: { on: boolean; onChange: (on: bool
         </span>
         <span id={labelId}>Guide me</span>
       </button>
-      <p id={captionId} className="text-xs text-navy/70">
+      <p id={captionId} className="text-xs text-navy/80">
         {on ? 'On: pick each next line from three (counts less)' : 'Off: type your lines. Cards stay in Hints.'}
       </p>
     </div>
@@ -232,7 +232,7 @@ export function PickLineOffer({ onPick }: { onPick: () => void }) {
       >
         Pick the next line
       </button>
-      <p className="mt-1 text-xs text-navy/70">Three next lines, one of them right: pick it, then type again. A picked line counts less.</p>
+      <p className="mt-1 text-xs text-navy/80">Three next lines, one of them right: pick it, then type again. A picked line counts less.</p>
     </div>
   )
 }

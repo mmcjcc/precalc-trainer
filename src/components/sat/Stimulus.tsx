@@ -52,7 +52,7 @@ export function Stimulus({ stimulus }: { stimulus: readonly SatStimulus[] }) {
             return (
               <figure key={i} className="overflow-x-auto">
                 <PartsFigureView figure={s.figure} />
-                {s.toScale === false && <figcaption className="mt-1 text-sm text-navy/70">Figure not drawn to scale</figcaption>}
+                {s.toScale === false && <figcaption className="mt-1 text-sm text-navy/80">Figure not drawn to scale</figcaption>}
               </figure>
             )
         }

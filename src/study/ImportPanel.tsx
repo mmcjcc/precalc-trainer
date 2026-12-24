@@ -41,7 +41,7 @@ export function ImportPanel({ onAdded }: { onAdded?: (id: string) => void }) {
     >
       <label className="flex flex-col gap-1">
         <span className="font-semibold text-navy">Paste the share code</span>
-        <span className="text-sm text-navy/70">A share code is the block of letters a classmate copies from the bottom of their set. To make cards from your own notes, use "Make a new set" instead.</span>
+        <span className="text-sm text-navy/80">A share code is the block of letters a classmate copies from the bottom of their set. To make cards from your own notes, use "Make a new set" instead.</span>
         <textarea
           value={text}
           onChange={(e) => {

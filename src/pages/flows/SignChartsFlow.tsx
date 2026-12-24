@@ -203,7 +203,7 @@ function SignRow({
             >
               {sign === '+' ? '+' : sign === '-' ? '−' : '·'}
             </button>
-            <span className="max-w-24 text-center text-xs text-navy/70">{math(interval)}</span>
+            <span className="max-w-24 text-center text-xs text-navy/80">{math(interval)}</span>
           </div>
         )
       })}

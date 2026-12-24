@@ -278,7 +278,7 @@ function Body<G extends FlowGrade>({ instance, attempt, flags, templateTitle, co
                   />
                 )}
                 {s.kind === 'choice' && (
-                  <p id={`${adapter.prefix}-${s.id}-hint`} className="text-xs text-navy/70">
+                  <p id={`${adapter.prefix}-${s.id}-hint`} className="text-xs text-navy/80">
                     {s.hint}
                   </p>
                 )}

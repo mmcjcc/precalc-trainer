@@ -26,7 +26,7 @@ export function WorkedExample({ instance }: { instance: ProblemInstance }) {
     >
       <Suspense
         fallback={
-          <p role="status" className="text-navy/70">
+          <p role="status" className="text-navy/80">
             Loading…
           </p>
         }

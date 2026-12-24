@@ -112,28 +112,28 @@ export const PeriodicTablePanel = memo(function PeriodicTablePanel() {
             <p className="font-semibold text-navy">
               {capitalize(selected.name)} <span className="font-mono">({selected.symbol})</span>
             </p>
-            <span className="font-mono text-xs text-navy/70">Atomic number {selected.z}</span>
+            <span className="font-mono text-xs text-navy/80">Atomic number {selected.z}</span>
           </div>
           <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-xs sm:grid-cols-4">
             <div>
-              <dt className="text-navy/60">Atomic mass</dt>
+              <dt className="text-navy/80">Atomic mass</dt>
               <dd className="font-mono font-semibold text-navy">{formatAtomicMass(selected)}</dd>
             </div>
             <div>
-              <dt className="text-navy/60">Period</dt>
+              <dt className="text-navy/80">Period</dt>
               <dd className="font-semibold text-navy">{selected.period}</dd>
             </div>
             <div>
-              <dt className="text-navy/60">Group</dt>
+              <dt className="text-navy/80">Group</dt>
               <dd className="font-semibold text-navy">{formatGroup(selected)}</dd>
             </div>
             <div>
-              <dt className="text-navy/60">Class</dt>
+              <dt className="text-navy/80">Class</dt>
               <dd className="font-semibold text-navy">{elementClass(selected)}</dd>
             </div>
             {selected.commonCharges.length > 0 && (
               <div className="col-span-2 sm:col-span-4">
-                <dt className="text-navy/60">Common ion charge(s)</dt>
+                <dt className="text-navy/80">Common ion charge(s)</dt>
                 <dd className="font-mono font-semibold text-navy">{formatCharges(selected.commonCharges)}</dd>
               </div>
             )}
@@ -165,7 +165,7 @@ export const PeriodicTablePanel = memo(function PeriodicTablePanel() {
                 onClick={() => setSelectedZ(el.z)}
                 className={`flex min-h-[34px] min-w-[32px] flex-col items-center justify-center rounded border px-0.5 py-0.5 text-navy transition-colors ${CLASS_TINT[cls]} ${ringClass}`}
               >
-                <span className="block font-mono text-[9px] leading-none text-navy/70" aria-hidden>
+                <span className="block font-mono text-[9px] leading-none text-navy/80" aria-hidden>
                   {el.z}
                 </span>
                 <span className="block text-xs font-semibold leading-tight text-navy" aria-hidden>

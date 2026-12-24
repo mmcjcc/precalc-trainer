@@ -87,7 +87,7 @@ function ProblemBox({ value, onChange }: { value: string; onChange: (next: strin
         className="min-h-24 w-full resize-y rounded-xl border-2 border-navy-100 bg-white px-3 py-2 text-[max(16px,1rem)] text-navy outline-none focus:border-navy"
       />
       <SymbolStrip onInsert={insert} />
-      <p className={`text-sm ${value.length >= TUTOR_LIMITS.freeProblem ? 'font-semibold text-bad' : 'text-navy/70'}`}>
+      <p className={`text-sm ${value.length >= TUTOR_LIMITS.freeProblem ? 'font-semibold text-bad' : 'text-navy/80'}`}>
         {value.length}/{TUTOR_LIMITS.freeProblem}
       </p>
     </div>
@@ -114,7 +114,7 @@ export function AskAnythingPage() {
     return (
       <div className="mx-auto max-w-2xl">
         <h1 className="text-3xl font-semibold text-navy">Ask about any problem</h1>
-        <p role="status" className="mt-3 text-navy/70">
+        <p role="status" className="mt-3 text-navy/80">
           Loading…
         </p>
       </div>

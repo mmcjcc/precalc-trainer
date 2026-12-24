@@ -155,7 +155,7 @@ export function WorkedExample({ instance }: Props) {
               data-example-start=""
               className="flex items-start gap-3 rounded-xl border border-navy-100 bg-navy-50 px-3 py-2"
             >
-              <span className="mt-0.5 w-12 shrink-0 text-xs font-semibold uppercase tracking-wide text-navy/60">
+              <span className="mt-0.5 w-12 shrink-0 text-xs font-semibold uppercase tracking-wide text-navy/80">
                 start
               </span>
               <div className="min-w-0 flex-1 overflow-x-auto text-sm text-navy">
@@ -180,7 +180,7 @@ export function WorkedExample({ instance }: Props) {
                   className="space-y-1.5 rounded-xl border border-navy-100 bg-white px-3 py-2.5"
                 >
                   <div className="flex items-start gap-3">
-                    <span className="mt-0.5 w-12 shrink-0 text-xs font-semibold uppercase tracking-wide text-navy/60">
+                    <span className="mt-0.5 w-12 shrink-0 text-xs font-semibold uppercase tracking-wide text-navy/80">
                       line {line.index}
                     </span>
                     <div className="min-w-0 flex-1 overflow-x-auto text-sm font-semibold text-navy">
@@ -216,7 +216,7 @@ export function WorkedExample({ instance }: Props) {
               >
                 Next line
               </button>
-              <span className="text-xs font-medium text-navy/70">
+              <span className="text-xs font-medium text-navy/80">
                 {revealedCount} of {example.lines.length} {example.lines.length === 1 ? 'line' : 'lines'} shown
               </span>
             </div>
@@ -247,7 +247,7 @@ export function WorkedExample({ instance }: Props) {
               className="space-y-1.5 rounded-xl border border-navy-100 bg-white px-3 py-2.5"
             >
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <span className="text-xs font-semibold uppercase tracking-wide text-navy/70">{part.label}</span>
+                <span className="text-xs font-semibold uppercase tracking-wide text-navy/80">{part.label}</span>
                 <span
                   data-example-part-answer=""
                   className="rounded-lg bg-ok-100 px-2 py-0.5 text-sm font-semibold text-navy"

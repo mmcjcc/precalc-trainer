@@ -59,7 +59,7 @@ function SkillBody({ skill }: { skill: SatSkillId }) {
           {last.map((r, i) => (
             <li
               key={i}
-              className={`flex h-8 w-8 items-center justify-center rounded-lg text-sm font-semibold ${r.ok ? 'bg-ok-100 text-ok' : 'border-2 border-navy-100 text-navy/70'}`}
+              className={`flex h-8 w-8 items-center justify-center rounded-lg text-sm font-semibold ${r.ok ? 'bg-ok-100 text-ok' : 'border-2 border-navy-100 text-navy/80'}`}
             >
               <span aria-hidden>{r.ok ? '✓' : '✗'}</span>
               <span className="sr-only">{r.ok ? 'right' : 'wrong'}</span>

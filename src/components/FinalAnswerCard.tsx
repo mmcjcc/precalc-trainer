@@ -116,7 +116,7 @@ export function FinalAnswerCard({ target, initial, onGrade, done = false, variab
         <h2 id={`${id}-title`} className="font-semibold text-navy">
           Final answer
         </h2>
-        <p className="text-sm text-navy/70">
+        <p className="text-sm text-navy/80">
           Write the solution set {target.requireInterval && target.requireSetBuilder ? 'both ways' : 'in the form asked'}. Both must describe the same numbers.
         </p>
       </div>
@@ -127,7 +127,7 @@ export function FinalAnswerCard({ target, initial, onGrade, done = false, variab
             Interval notation
           </label>
           <div className="flex min-h-10 items-center rounded-lg bg-navy-50 px-3 py-1.5 text-navy">
-            {preview ? <Katex tex={setToLatex(preview, 'interval')} /> : <span className="text-sm text-navy/50">{interval.trim() ? '…' : 'like (-inf, -2] U (5, inf)'}</span>}
+            {preview ? <Katex tex={setToLatex(preview, 'interval')} /> : <span className="text-sm text-navy/80">{interval.trim() ? '…' : 'like (-inf, -2] U (5, inf)'}</span>}
           </div>
           <MathTextInput
             ref={intervalEl}
@@ -171,7 +171,7 @@ export function FinalAnswerCard({ target, initial, onGrade, done = false, variab
             {preview ? (
               <NumberLineSet set={preview} caption="your interval as typed" />
             ) : (
-              <p className="text-xs text-navy/50">The number line of your interval appears here as you type.</p>
+              <p className="text-xs text-navy/80">The number line of your interval appears here as you type.</p>
             )}
           </div>
         </div>
@@ -183,7 +183,7 @@ export function FinalAnswerCard({ target, initial, onGrade, done = false, variab
             Set-builder notation
           </label>
           <div className="flex min-h-10 items-center rounded-lg bg-navy-50 px-3 py-1.5 text-navy">
-            {builderPreview ? <Katex tex={setToLatex(builderPreview, 'builder')} /> : <span className="text-sm text-navy/50">{builder.trim() ? '…' : `like {${variable} | ${variable} <= -2 or ${variable} > 5}`}</span>}
+            {builderPreview ? <Katex tex={setToLatex(builderPreview, 'builder')} /> : <span className="text-sm text-navy/80">{builder.trim() ? '…' : `like {${variable} | ${variable} <= -2 or ${variable} > 5}`}</span>}
           </div>
           <MathTextInput
             ref={builderRef}

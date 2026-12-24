@@ -6,7 +6,7 @@ import { useSatItems } from './useSatItems'
 function Loaded({ children }: { children: () => ReactNode }) {
   if (useSatItems()) return <>{children()}</>
   return (
-    <p role="status" className="py-6 text-navy/70">
+    <p role="status" className="py-6 text-navy/80">
       Getting your questions…
     </p>
   )

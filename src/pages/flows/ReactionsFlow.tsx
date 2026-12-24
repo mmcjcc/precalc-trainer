@@ -114,7 +114,7 @@ function CoefficientBoxes({
           )
         })}
       </div>
-      <p className="text-xs text-navy/70">{stage.hint}</p>
+      <p className="text-xs text-navy/80">{stage.hint}</p>
     </fieldset>
   )
 }
@@ -283,7 +283,7 @@ function Body({ instance, attempt, flags, templateTitle, completion, finish, ans
                   />
                 )}
                 {s.kind === 'choice' && (
-                  <p id={`rx-${s.id}-hint`} className="text-xs text-navy/70">
+                  <p id={`rx-${s.id}-hint`} className="text-xs text-navy/80">
                     {s.hint}
                   </p>
                 )}

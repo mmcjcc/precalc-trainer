@@ -191,7 +191,7 @@ function Body({ instance, attempt, flags, templateTitle, completion, finish, ans
             submitLabel={checkLabel}
             inputRef={numberBox}
           />
-          <p className="text-xs text-navy/70">{s.hint}</p>
+          <p className="text-xs text-navy/80">{s.hint}</p>
         </>
       )
     }
@@ -208,7 +208,7 @@ function Body({ instance, attempt, flags, templateTitle, completion, finish, ans
               onChange={(v) => update({ [key]: v })}
               firstRef={register(key)}
             />
-            <p className="text-xs text-navy/70">{s.hint}</p>
+            <p className="text-xs text-navy/80">{s.hint}</p>
           </>
         )}
         {s.kind === 'whole' && (
@@ -250,7 +250,7 @@ function Body({ instance, attempt, flags, templateTitle, completion, finish, ans
                 )
               })}
             </div>
-            <p className="text-xs text-navy/70">{s.hint}</p>
+            <p className="text-xs text-navy/80">{s.hint}</p>
           </fieldset>
         )}
         <button type="submit" className="btn-chunky min-h-12 rounded-xl bg-navy px-4 font-semibold text-white hover:bg-navy-600">

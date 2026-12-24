@@ -53,7 +53,7 @@ export function NumberLineFlow({ instance, attempt, flags, templateTitle, comple
       statement={
         <div className="flex flex-col items-center gap-1 py-1">
           <NumberLineSet set={answer.set} domain={instance.graph.xDomain} caption="the set to write in both notations" className="max-w-lg" />
-          <p className="text-xs text-navy/70">Filled dot = included · open dot = not included · arrow = keeps going</p>
+          <p className="text-xs text-navy/80">Filled dot = included · open dot = not included · arrow = keeps going</p>
         </div>
       }
       hints={<HintPanel rung={hint.rung} view={view} onAdvance={hint.advance} onUseLine={() => undefined} disabled={done} />}

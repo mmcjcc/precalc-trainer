@@ -64,7 +64,7 @@ export function HintLadder({
   useStuckRequest(rung, onAdvance, disabled || exhausted)
   return (
     <div className="space-y-3">
-      <p className="text-sm text-navy/70">Hints never appear on their own.<span className="pointer-coarse:hidden"> Ctrl+Shift+H steps through them.</span></p>
+      <p className="text-sm text-navy/80">Hints never appear on their own.<span className="pointer-coarse:hidden"> Ctrl+Shift+H steps through them.</span></p>
       <button
         type="button"
         onClick={onAdvance}
@@ -76,13 +76,13 @@ export function HintLadder({
       </button>
       {rung >= 1 && (
         <div className="rounded-xl bg-navy-50 p-3 text-sm text-navy">
-          <p className="text-xs font-semibold uppercase tracking-wide text-navy/60">Nudge</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-navy/80">Nudge</p>
           <p className="mt-1">{nudge}</p>
         </div>
       )}
       {rung >= 2 && card && (
         <div>
-          <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-navy/60">Rule</p>
+          <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-navy/80">Rule</p>
           <RuleCardView card={card} />
           {related.length > 0 && (
             <details className="mt-2 rounded-xl border border-navy-100 bg-white p-2">

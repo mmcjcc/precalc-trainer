@@ -393,7 +393,7 @@ function Body({ instance, attempt, flags, templateTitle, completion, finish, ans
                 Add another zero
               </button>
             )}
-            <p className="text-xs text-navy/70">One row for each zero. Exact numbers: a fraction stays a fraction.</p>
+            <p className="text-xs text-navy/80">One row for each zero. Exact numbers: a fraction stays a fraction.</p>
           </div>
         )
       case 'cross':
@@ -483,7 +483,7 @@ function Body({ instance, attempt, flags, templateTitle, completion, finish, ans
             />
             {typed.trim() && (
               <p className="mt-1 break-words text-sm text-navy">
-                <span className="text-navy/70">Reads as: </span>
+                <span className="text-navy/80">Reads as: </span>
                 {pmShow(typed)}
               </p>
             )}

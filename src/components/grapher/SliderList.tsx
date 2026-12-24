@@ -32,7 +32,7 @@ function SliderRow({ letter, state }: { letter: string; state: SliderState }) {
           aria-controls={`${id}-range`}
           aria-label={`${letter}: range and step`}
           onClick={() => setOpen((o) => !o)}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-navy/70 hover:bg-navy-50"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-navy/80 hover:bg-navy-50"
         >
           <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
             <path d="M4 6h16M4 12h16M4 18h16" />

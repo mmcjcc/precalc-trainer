@@ -187,7 +187,7 @@ export function MathInput({
             <Katex tex={shownTex} />
           </span>
         ) : (
-          <span className="text-sm text-navy/50">{value.trim() ? '…' : 'preview appears here'}</span>
+          <span className="text-sm text-navy/80">{value.trim() ? '…' : 'preview appears here'}</span>
         )}
       </div>
 
@@ -241,7 +241,7 @@ export function MathInput({
         </div>
       )}
       {shownError && (
-        <p id={errorId} role={submitError ? 'alert' : undefined} className={`text-sm ${submitError ? 'font-medium text-bad' : 'text-navy/70'}`}>
+        <p id={errorId} role={submitError ? 'alert' : undefined} className={`text-sm ${submitError ? 'font-medium text-bad' : 'text-navy/80'}`}>
           {caretPos !== null ? `Check character ${caretPos + 1}: ` : ''}
           {shownError.message}
         </p>

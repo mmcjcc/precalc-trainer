@@ -102,7 +102,7 @@ function HintLadder({
   useStuckRequest(rung, onAdvance, disabled || rung === 3)
   return (
     <div className="space-y-3">
-      <p className="text-sm text-navy/70">Hints never appear on their own.<span className="pointer-coarse:hidden"> Ctrl+Shift+H steps through them.</span></p>
+      <p className="text-sm text-navy/80">Hints never appear on their own.<span className="pointer-coarse:hidden"> Ctrl+Shift+H steps through them.</span></p>
       <button
         type="button"
         onClick={onAdvance}
@@ -114,13 +114,13 @@ function HintLadder({
       </button>
       {rung >= 1 && (
         <div className="rounded-xl bg-navy-50 p-3 text-sm text-navy">
-          <p className="text-xs font-semibold uppercase tracking-wide text-navy/60">Nudge</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-navy/80">Nudge</p>
           <p className="mt-1">{nudge}</p>
         </div>
       )}
       {rung >= 2 && card && (
         <div>
-          <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-navy/60">Rule</p>
+          <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-navy/80">Rule</p>
           <RuleCardView card={card} />
         </div>
       )}
@@ -225,7 +225,7 @@ function GraphFeaturesBody({ instance, attempt, flags, templateTitle, completion
         <h2 id="gf-answer-title" className="font-semibold text-navy">
           Your answers
         </h2>
-        <p className="text-sm text-navy/70">
+        <p className="text-sm text-navy/80">
           Increasing and decreasing: interval notation, using x-values. A max or min: (x, y), or none. More than one point: separate them with and or a comma.
         </p>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -291,7 +291,7 @@ function FieldNote({ field }: { field: GfFieldGrade | undefined }) {
   }
   if (!field.message) return null
   return (
-    <p className={`mt-1 text-sm ${field.status === 'wrong' ? 'text-bad' : 'text-navy/70'}`}>
+    <p className={`mt-1 text-sm ${field.status === 'wrong' ? 'text-bad' : 'text-navy/80'}`}>
       {field.status === 'wrong' && <span aria-hidden>✗ </span>}
       {field.message}
     </p>

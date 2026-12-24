@@ -47,7 +47,7 @@ export function firstPolyPattern(grades: readonly AnyPolyGrade[]): PatternHit | 
  * `explanation` is never shown here: it contains the answer and belongs to the last hint rung.
  */
 export function PolyGradeCard({ grade, label }: PolyPart) {
-  const caption = label ? <p className="text-xs font-semibold uppercase tracking-wide text-navy/60">{label}</p> : null
+  const caption = label ? <p className="text-xs font-semibold uppercase tracking-wide text-navy/80">{label}</p> : null
   if (grade.verdict === 'invalid' || grade.verdict === 'unsupported') return <NotAnAttemptNotice messages={[label ? `${label}: ${grade.message}` : grade.message]} />
   const hit = polyGradePattern(grade)
   return (
@@ -138,7 +138,7 @@ export function PolyTextBox({
         aria-describedby={`${id}-hint`}
         className={TEXT_BOX}
       />
-      <p id={`${id}-hint`} className="mt-1 text-xs text-navy/70">
+      <p id={`${id}-hint`} className="mt-1 text-xs text-navy/80">
         {hint}
       </p>
     </div>

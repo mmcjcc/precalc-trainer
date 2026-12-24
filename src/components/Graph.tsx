@@ -234,7 +234,7 @@ export function Graph({ spec, className }: Props) {
   return (
     <div className={className}>
       <div ref={ref} className="overflow-hidden rounded-xl bg-white" role="img" aria-label={aria} aria-busy={status === 'loading'} />
-      {status === 'loading' && <p className="text-sm text-navy/60">Drawing the graph…</p>}
+      {status === 'loading' && <p className="text-sm text-navy/80">Drawing the graph…</p>}
       {status === 'missing' && (
         <div className="space-y-2 text-sm text-navy">
           <p role="alert">
@@ -262,7 +262,7 @@ export function Graph({ spec, className }: Props) {
           {badge}
         </p>
       )}
-      <p className="mt-1 text-xs text-navy/60">{legend.join(' · ')}. Square window — one x-unit looks like one y-unit.</p>
+      <p className="mt-1 text-xs text-navy/80">{legend.join(' · ')}. Square window — one x-unit looks like one y-unit.</p>
     </div>
   )
 }

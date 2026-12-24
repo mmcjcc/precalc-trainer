@@ -157,7 +157,7 @@ export function OptFigure({ spec }: { spec: OptFigureSpec }) {
           </text>
         ))}
       </svg>
-      <figcaption className="mt-1 text-center text-xs text-navy/70">Not drawn to scale.</figcaption>
+      <figcaption className="mt-1 text-center text-xs text-navy/80">Not drawn to scale.</figcaption>
     </figure>
   )
 }

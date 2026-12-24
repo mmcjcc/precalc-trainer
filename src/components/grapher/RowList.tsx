@@ -114,7 +114,7 @@ function GraphRow({ row, n, total, modelRow, current, names, arrived, onOptions,
         aria-pressed={!row.hidden}
         aria-label={`Row ${n} on the graph (${GRAPH_COLORS[row.color].name})`}
         onClick={() => store().toggleHidden(row.id)}
-        className="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-lg text-[11px] font-semibold leading-none text-navy/70 hover:bg-navy-50"
+        className="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-lg text-[11px] font-semibold leading-none text-navy/80 hover:bg-navy-50"
       >
         <Swatch color={row.color} hidden={row.hidden} />
         <span className="mt-0.5">{n}</span>
@@ -144,7 +144,7 @@ function GraphRow({ row, n, total, modelRow, current, names, arrived, onOptions,
           enterKeyHint="next"
           aria-invalid={Boolean(error)}
           aria-describedby={error ? errorId : undefined}
-          className={`min-h-11 w-full min-w-0 rounded-lg border-2 bg-white px-2.5 py-1.5 font-mono text-[max(16px,1rem)] text-ink outline-none focus:border-navy ${row.hidden ? 'border-dashed border-navy-100 text-navy/60' : 'border-navy-100'}`}
+          className={`min-h-11 w-full min-w-0 rounded-lg border-2 bg-white px-2.5 py-1.5 font-mono text-[max(16px,1rem)] text-ink outline-none focus:border-navy ${row.hidden ? 'border-dashed border-navy-100 text-navy/80' : 'border-navy-100'}`}
         />
         {error && (
           <p id={errorId} className="mt-1 text-sm text-navy/80" data-row-error="">
@@ -181,7 +181,7 @@ function GraphRow({ row, n, total, modelRow, current, names, arrived, onOptions,
         aria-haspopup="dialog"
         aria-label={`Row ${n} options`}
         onClick={onOptions}
-        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-xl font-bold text-navy/70 hover:bg-navy-50"
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-xl font-bold text-navy/80 hover:bg-navy-50"
       >
         <span aria-hidden>⋯</span>
       </button>

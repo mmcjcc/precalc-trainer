@@ -81,7 +81,7 @@ export function Choices({
                 aria-pressed={out}
                 aria-label={out ? `Bring back ${c.id}` : `Cross out ${c.id}`}
                 onClick={() => onStrike(c.id)}
-                className="flex min-h-[44px] w-[max(44px,2.75em)] shrink-0 items-center justify-center rounded-xl text-sm font-semibold text-navy/70 hover:bg-navy-50"
+                className="flex min-h-[44px] w-[max(44px,2.75em)] shrink-0 items-center justify-center rounded-xl text-sm font-semibold text-navy/80 hover:bg-navy-50"
               >
                 <span aria-hidden className={out ? 'underline' : 'line-through decoration-2'}>
                   {out ? 'Undo' : c.id}

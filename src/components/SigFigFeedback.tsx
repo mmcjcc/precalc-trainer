@@ -12,7 +12,7 @@ function ExampleLine({ example }: { example: string }) {
   if (parts.length === 0) return null
   return (
     <p className="mt-2 flex flex-wrap items-center gap-2 text-sm">
-      <span className="text-navy/70">Example:</span>
+      <span className="text-navy/80">Example:</span>
       {parts.map((seg, i) => (
         <span key={i} className="flex items-center gap-2">
           {i > 0 && <span aria-hidden>→</span>}
@@ -107,7 +107,7 @@ export function SigFigExplanation({ steps, title = 'How it works out' }: { steps
   if (steps.length === 0) return null
   return (
     <section className="rounded-2xl border border-navy-100 bg-navy-50 p-3 text-navy" aria-label={title}>
-      <p className="text-xs font-semibold uppercase tracking-wide text-navy/60">{title}</p>
+      <p className="text-xs font-semibold uppercase tracking-wide text-navy/80">{title}</p>
       <ol className="mt-1 list-decimal space-y-1 pl-5 text-sm">
         {steps.map((s, i) => (
           <li key={i}>{raisePowers(s)}</li>

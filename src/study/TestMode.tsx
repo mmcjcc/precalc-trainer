@@ -106,7 +106,7 @@ function Paper({ set, onAgain }: { set: StudySet; onAgain: () => void }) {
       ) : (
         <div className="flex flex-col gap-1">
           <p className="text-sm font-semibold text-navy/80">{sampled ? `${picked.length} of ${set.cards.length} cards` : `All ${picked.length} cards`}</p>
-          <p className="text-sm text-navy/70">
+          <p className="text-sm text-navy/80">
             Type the {wantedLabel.toLowerCase()} for each one, then Submit. Capitals, spacing and a small spelling slip don't count against you.
           </p>
         </div>
@@ -123,7 +123,7 @@ function Paper({ set, onAgain }: { set: StudySet; onAgain: () => void }) {
               data-row={submitted ? (good ? 'right' : 'wrong') : undefined}
               className={`flex flex-col gap-2 rounded-2xl border bg-white p-4 ${submitted ? (good ? 'border-2 border-ok' : 'border-2 border-bad') : 'border-navy-100'}`}
             >
-              <p className="text-xs font-semibold uppercase tracking-wide text-navy/60">
+              <p className="text-xs font-semibold uppercase tracking-wide text-navy/80">
                 {i + 1}. {askedLabel}
               </p>
               <p className={`font-semibold text-navy ${textClass}`}>{asked(card)}</p>

@@ -147,7 +147,7 @@ function ReasonList({
       <div ref={groupRef} id={`geo-reasons-${stageId}`} role="radiogroup" aria-label="Reason" className="space-y-3">
         {groups.map((group) => (
           <fieldset key={group.id} className="space-y-1">
-            <legend className="text-xs font-semibold uppercase tracking-wide text-navy/60">{group.title}</legend>
+            <legend className="text-xs font-semibold uppercase tracking-wide text-navy/80">{group.title}</legend>
             {group.reasons.map((reason) => {
               const selected = value === reason.id
               return (
@@ -374,7 +374,7 @@ function Body({ instance, attempt, flags, templateTitle, completion, finish, ans
                   </>
                 )}
                 {(s.kind === 'choice' || s.kind === 'reason') && (
-                  <p id={`geo-${s.id}-hint`} className="text-xs text-navy/70">
+                  <p id={`geo-${s.id}-hint`} className="text-xs text-navy/80">
                     {s.hint}
                   </p>
                 )}

@@ -64,7 +64,7 @@ function ExampleLine({ example }: { example: string }) {
   if (parts.length === 0) return null
   return (
     <p className="mt-2 flex flex-wrap items-center gap-2 text-sm">
-      <span className="text-navy/70">Example:</span>
+      <span className="text-navy/80">Example:</span>
       {parts.map((seg, i) => (
         <span key={i} className="flex items-center gap-2">
           {i > 0 && <span aria-hidden>→</span>}
@@ -127,7 +127,7 @@ function WorkedLines({ lines, title }: { lines: readonly string[]; title: string
   if (lines.length === 0) return null
   return (
     <section className="rounded-2xl border border-navy-100 bg-navy-50 p-3 text-navy" aria-label={title}>
-      <p className="text-xs font-semibold uppercase tracking-wide text-navy/60">{title}</p>
+      <p className="text-xs font-semibold uppercase tracking-wide text-navy/80">{title}</p>
       <ol className="mt-1 list-decimal space-y-1 pl-5 text-sm">
         {lines.map((s, i) => (
           <li key={i} data-worked-line="">
@@ -145,7 +145,7 @@ function OptHintLadder({ rung, nudge, card, related, explanation, onAdvance, dis
   useStuckRequest(rung, onAdvance, disabled || exhausted)
   return (
     <div className="space-y-3">
-      <p className="text-sm text-navy/70">
+      <p className="text-sm text-navy/80">
         Hints never appear on their own.<span className="pointer-coarse:hidden"> Ctrl+Shift+H steps through them.</span>
       </p>
       <button type="button" onClick={onAdvance} disabled={disabled || exhausted} className="min-h-11 w-full rounded-xl bg-gold px-3 font-semibold text-navy hover:bg-gold/80 disabled:opacity-50">
@@ -154,7 +154,7 @@ function OptHintLadder({ rung, nudge, card, related, explanation, onAdvance, dis
       </button>
       {rung >= 1 && (
         <div className="rounded-xl bg-navy-50 p-3 text-sm text-navy">
-          <p className="text-xs font-semibold uppercase tracking-wide text-navy/60">Nudge</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-navy/80">Nudge</p>
           <p className="mt-1">
             <OptTex text={nudge} />
           </p>
@@ -162,7 +162,7 @@ function OptHintLadder({ rung, nudge, card, related, explanation, onAdvance, dis
       )}
       {rung >= 2 && card && (
         <div>
-          <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-navy/60">Rule</p>
+          <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-navy/80">Rule</p>
           <RuleCardView card={card} />
           {related.length > 0 && (
             <details className="mt-2 rounded-xl border border-navy-100 bg-white p-2">

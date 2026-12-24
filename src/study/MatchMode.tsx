@@ -151,7 +151,7 @@ function Board({ set, onAgain }: { set: StudySet; onAgain: () => void }) {
         Board {boardIndex + 1} of {boards.length}. Time {formatMatchTime(elapsed)}.
         {best !== undefined ? ` Best ${formatMatchTime(best)}.` : ''}
       </p>
-      <p className="text-sm text-navy/70">{selected ? 'Now tap its definition.' : 'Tap a term, then its definition.'}</p>
+      <p className="text-sm text-navy/80">{selected ? 'Now tap its definition.' : 'Tap a term, then its definition.'}</p>
       <ul className="grid grid-cols-2 gap-2">
         {tiles
           .filter((tile) => !gone.has(tile.key) || leaving.includes(tile.key))
@@ -180,7 +180,7 @@ function Board({ set, onAgain }: { set: StudySet; onAgain: () => void }) {
                           : 'border-navy-100 bg-white hover:bg-navy-50'
                   }`}
                 >
-                  <span className="text-xs font-semibold uppercase tracking-wide text-navy/60">
+                  <span className="text-xs font-semibold uppercase tracking-wide text-navy/80">
                     {matched ? '✓ Matched' : missed ? '✕ Not a pair' : tile.side === 'term' ? 'Term' : 'Definition'}
                   </span>
                   <span className={`font-semibold text-navy ${textClass}`}>{tile.text}</span>

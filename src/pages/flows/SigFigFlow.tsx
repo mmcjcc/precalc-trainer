@@ -66,7 +66,7 @@ function SigFigHintPanel({ rung, content, onAdvance, disabled }: { rung: 0 | 1 |
   useStuckRequest(rung, onAdvance, disabled || exhausted)
   return (
     <div className="space-y-3">
-      <p className="text-sm text-navy/70">Hints never appear on their own.<span className="pointer-coarse:hidden"> Ctrl+Shift+H steps through them.</span></p>
+      <p className="text-sm text-navy/80">Hints never appear on their own.<span className="pointer-coarse:hidden"> Ctrl+Shift+H steps through them.</span></p>
       <button
         type="button"
         onClick={onAdvance}
@@ -78,13 +78,13 @@ function SigFigHintPanel({ rung, content, onAdvance, disabled }: { rung: 0 | 1 |
       </button>
       {rung >= 1 && (
         <div className="rounded-xl bg-navy-50 p-3 text-sm text-navy">
-          <p className="text-xs font-semibold uppercase tracking-wide text-navy/60">Nudge</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-navy/80">Nudge</p>
           <p className="mt-1">{content.nudge}</p>
         </div>
       )}
       {rung >= 2 && content.card && (
         <div>
-          <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-navy/60">Rule</p>
+          <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-navy/80">Rule</p>
           <RuleCardView card={content.card} />
           {content.related.length > 0 && (
             <details className="mt-2 rounded-xl border border-navy-100 bg-white p-2">
@@ -334,7 +334,7 @@ function SigFigBody({ instance, attempt, flags, templateTitle, completion, finis
             <h2 id="sf-answer-title" className="font-semibold text-navy">
               Mark the significant digits
             </h2>
-            <p className="text-sm text-navy/70">Tap every digit that counts, then check. The zeros are the whole game.</p>
+            <p className="text-sm text-navy/80">Tap every digit that counts, then check. The zeros are the whole game.</p>
             <SigFigDigits text={countText} unit={answer.quantities[0]?.unit ?? ''} selected={taps} onToggle={toggleTap} feedback={tapGrade} disabled={done} />
             {tapGrade && !tapGrade.correct && <SigFigRejection message={tapGrade.message} patterns={tapGrade.patterns} />}
             {tapGrade?.correct && <SigFigCorrect message={tapGrade.message} />}

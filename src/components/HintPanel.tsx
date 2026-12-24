@@ -26,7 +26,7 @@ export function RuleCardView({ card }: { card: RuleCard | { id: string; title: s
     <div className="rounded-xl border border-navy-100 bg-white p-3">
       <p className="font-semibold text-navy">{card.title}</p>
       <p className="mt-1 text-sm text-navy/90">{card.body}</p>
-      {card.example && <p className="mt-1 font-mono text-xs text-navy/70">{card.example}</p>}
+      {card.example && <p className="mt-1 font-mono text-xs text-navy/80">{card.example}</p>}
     </div>
   )
 }
@@ -40,7 +40,7 @@ export function HintPanel({ rung, view, onAdvance, onUseLine, highlight = false,
   useStuckRequest(rung, onAdvance, disabled || exhausted)
   return (
     <div className="space-y-3">
-      <p className="text-sm text-navy/70">Hints never appear on their own.<span className="pointer-coarse:hidden"> Ctrl+Shift+H steps through them.</span></p>
+      <p className="text-sm text-navy/80">Hints never appear on their own.<span className="pointer-coarse:hidden"> Ctrl+Shift+H steps through them.</span></p>
       <button
         type="button"
         onClick={onAdvance}
@@ -66,19 +66,19 @@ export function HintPanel({ rung, view, onAdvance, onUseLine, highlight = false,
       )}
       {rung >= 1 && (
         <div className="rounded-xl bg-navy-50 p-3 text-sm text-navy">
-          <p className="text-xs font-semibold uppercase tracking-wide text-navy/60">Nudge</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-navy/80">Nudge</p>
           <p className="mt-1">{view.nudge}</p>
         </div>
       )}
       {rung >= 2 && view.card && (
         <div>
-          <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-navy/60">Rule</p>
+          <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-navy/80">Rule</p>
           <RuleCardView card={view.card} />
         </div>
       )}
       {rung >= 3 && view.reveal && (
         <div className="rounded-xl border border-navy-100 bg-white p-3">
-          <p className="text-xs font-semibold uppercase tracking-wide text-navy/60">Next line</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-navy/80">Next line</p>
           <div className="mt-1 overflow-x-auto text-navy">
             <Katex tex={toLatex(view.reveal)} />
           </div>

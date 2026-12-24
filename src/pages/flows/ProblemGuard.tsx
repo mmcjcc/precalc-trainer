@@ -103,7 +103,7 @@ export function ProblemSnag({ problem, finished, built = true }: { problem: Name
           Home
         </button>
       </div>
-      <p className="break-all text-xs text-navy/70">
+      <p className="break-all text-xs text-navy/80">
         If you tell someone about it, this names the problem: {moduleId}/{templateId}/{seed}
         {flags && `?d=${flags}`}
       </p>

@@ -124,7 +124,7 @@ function Editor({ id }: { id: string }) {
                 onClick={() => openMode(mode)}
               >
                 <span className="text-lg font-semibold text-navy">{label}</span>
-                <span className="text-sm text-navy/70">{about}</span>
+                <span className="text-sm text-navy/80">{about}</span>
               </button>
             ))}
           </div>
@@ -169,7 +169,7 @@ function Editor({ id }: { id: string }) {
           {rows.map((row, i) => (
             <li key={row.id ?? i} className="flex flex-col gap-2 rounded-2xl border border-navy-100 bg-white p-3">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-semibold text-navy/70">Card {i + 1}</span>
+                <span className="text-sm font-semibold text-navy/80">Card {i + 1}</span>
                 <button
                   type="button"
                   aria-label={`Remove card ${i + 1}`}
@@ -222,7 +222,7 @@ function Editor({ id }: { id: string }) {
         <button type="submit" className={btnPrimary}>
           Save
         </button>
-        {unsaved && <p className="text-sm text-navy/70">You have changes that are not saved yet. Starting a study mode saves them too.</p>}
+        {unsaved && <p className="text-sm text-navy/80">You have changes that are not saved yet. Starting a study mode saves them too.</p>}
       </form>
 
       <section className="flex flex-col gap-2" aria-labelledby="share-heading">

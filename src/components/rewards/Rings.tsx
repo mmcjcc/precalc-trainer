@@ -60,7 +60,7 @@ export function GoalRing({ xp, target, size = 88, label = 'Today’s goal', from
     >
       <Ring value={shown} size={size} tone={met ? 'ok' : 'navy'}>
         <span className={`font-bold text-navy ${size >= 80 ? 'text-2xl' : 'text-lg'}`}>{xp}</span>
-        <span className="mt-0.5 text-[11px] text-navy/70">of {target} XP</span>
+        <span className="mt-0.5 text-[11px] text-navy/80">of {target} XP</span>
       </Ring>
     </span>
   )

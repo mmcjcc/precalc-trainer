@@ -67,7 +67,7 @@ export function TrigGraph({ spec, className }: { spec: GraphSpec; className?: st
           </g>
         ))}
       </svg>
-      {notes.length > 0 && <figcaption className="text-xs text-navy/70">{notes.join(' ')}</figcaption>}
+      {notes.length > 0 && <figcaption className="text-xs text-navy/80">{notes.join(' ')}</figcaption>}
     </figure>
   )
 }

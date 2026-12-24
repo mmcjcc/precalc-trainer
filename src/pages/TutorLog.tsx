@@ -31,7 +31,7 @@ function TokenDays({ days }: { days: readonly TutorUsageDay[] }) {
       <h2 id="tokens-heading" className="font-semibold text-navy">
         Tokens by day
       </h2>
-      <p className="text-sm text-navy/70">
+      <p className="text-sm text-navy/80">
         What the AI provider counted, which is what it bills by. Input is everything sent to it; output is everything it wrote, its thinking included.
       </p>
       <div className="overflow-x-auto">
@@ -75,7 +75,7 @@ function TokenDays({ days }: { days: readonly TutorUsageDay[] }) {
 function LogCard({ item }: { item: TutorLogItem }) {
   return (
     <article className="space-y-2 rounded-2xl border border-navy-100 bg-white p-4">
-      <p className="text-sm text-navy/70">
+      <p className="text-sm text-navy/80">
         <time dateTime={item.at}>{formatWhen(item.at)}</time>
         {item.status !== 'ok' && <span className="ml-2 font-semibold text-navy">· {item.status}</span>}
       </p>
@@ -102,7 +102,7 @@ function LogCard({ item }: { item: TutorLogItem }) {
         {item.answer || '—'}
       </p>
       {item.usage && (
-        <p className="text-xs text-navy/60" data-tokens="">
+        <p className="text-xs text-navy/80" data-tokens="">
           {count(item.usage.input)} tokens in · {count(item.usage.output)} out
           {item.usage.thinking ? ` (${count(item.usage.thinking)} of them thinking)` : ''} · {item.model}
         </p>
@@ -155,7 +155,7 @@ export function TutorLogPage() {
     return (
       <div className="mx-auto max-w-2xl">
         <h1 className="text-3xl font-semibold text-navy">Tutor log</h1>
-        <p role="status" className="mt-3 text-navy/70">
+        <p role="status" className="mt-3 text-navy/80">
           Loading…
         </p>
       </div>
@@ -175,10 +175,10 @@ export function TutorLogPage() {
       <header className="space-y-1">
         <h1 className="text-3xl font-semibold text-navy">Tutor log</h1>
         <p className="text-sm text-navy/80">Newest first. Flagged answers are marked for you to look over.</p>
-        {memory && <p className="text-sm text-navy/70">This log is cleared when the tutor restarts.</p>}
+        {memory && <p className="text-sm text-navy/80">This log is cleared when the tutor restarts.</p>}
       </header>
       {phase === 'wait' && (
-        <p role="status" className="text-navy/70">
+        <p role="status" className="text-navy/80">
           Loading…
         </p>
       )}

@@ -24,7 +24,7 @@ export function PointsPanel({ pois, rowNumber, selection, onPick }: { pois: read
         Points of interest ({pois.length})
       </summary>
       {pois.length === 0 ? (
-        <p className="pb-2 text-sm text-navy/70">None in this window: zeros, highs and lows, y-intercepts and crossings show here.</p>
+        <p className="pb-2 text-sm text-navy/80">None in this window: zeros, highs and lows, y-intercepts and crossings show here.</p>
       ) : (
         <ul className="space-y-1 pb-2">
           {pois.map((p) => (
