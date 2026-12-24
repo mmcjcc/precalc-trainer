@@ -1,0 +1,666 @@
+{
+  "mary-golda-ross": {
+    "status": "passed",
+    "v": 2,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Ross was hired by Lockheed in 1942, was one of the 40 founding members of its Advanced Development Program (Skunk Works) in 1952, and appears on the 2019 Native American $1 coin.",
+        "source": "nps.gov/people/mary-g-ross.htm; usmint.gov 2019 Native American $1 Coin",
+        "status": "nps.gov page opened 2026-12-24; from the sample item, checked by web search 2026-12-23"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 4",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker; the open or changed points by the settler in search summaries",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "kora-mbira": {
+    "status": "passed",
+    "v": 2,
+    "topic": "humanities",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "The kora is played in West Africa, has 21 strings plucked with the fingers, and has a body made from half of a gourd.",
+        "source": "en.wikipedia.org/wiki/Kora_(instrument); metmuseum.org/art/collection/search/503060 (search result only)",
+        "status": "checked by web search 2026-12-24"
+      },
+      {
+        "claim": "The mbira is played in Zimbabwe and has metal keys on a wooden board that are plucked with thumbs or fingers.",
+        "source": "ich.unesco.org RL 01541, Art of crafting and playing Mbira/Sansi; en.wikipedia.org/wiki/Mbira",
+        "status": "checked by web search 2026-12-24"
+      },
+      {
+        "claim": "The mbira is often placed in a gourd (deze) that amplifies it.",
+        "source": "en.wikipedia.org/wiki/Mbira; ich.unesco.org RL 01541",
+        "status": "checked by web search 2026-12-24"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "round 1, reader 1",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "round 1, reader 2",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker (version 1); the notes have not changed since, only the sentences",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24",
+    "choicesOnly": "two guessers who saw no text both found the answer, one of them sure: a later rewrite"
+  },
+  "platypus-echidna": {
+    "status": "passed",
+    "v": 2,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "The platypus and the short-beaked echidna are egg-laying mammals, and both suckle their young.",
+        "source": "australian.museum/learn/animals/mammals/platypus; australian.museum/learn/animals/mammals/short-beaked-echidna",
+        "status": "checked by web search 2026-12-24"
+      },
+      {
+        "claim": "The platypus has webbed feet and feeds in fresh water.",
+        "source": "australian.museum/learn/animals/mammals/platypus",
+        "status": "checked by web search 2026-12-24"
+      },
+      {
+        "claim": "The short-beaked echidna has sharp spines and catches ants and termites with a long, sticky tongue.",
+        "source": "australian.museum/learn/animals/mammals/short-beaked-echidna",
+        "status": "checked by web search 2026-12-24"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "round 1, reader 1",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "round 1, reader 2",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker (version 1); the notes have not changed since, only the sentences",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24",
+    "choicesOnly": "two guessers who saw no text both found the answer, one of them sure: a later rewrite"
+  },
+  "ghazal-pantoum": {
+    "status": "passed",
+    "v": 2,
+    "topic": "literature",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "A ghazal has at least five couplets; the first sets a refrain, which returns in the second line of each later couplet; the form began in Arabia.",
+        "source": "poets.org/glossary/ghazal",
+        "status": "checked by web search 2026-12-24"
+      },
+      {
+        "claim": "A pantoum is in four-line stanzas; lines two and four of a stanza return as lines one and three of the next; the form began in Malaysia.",
+        "source": "poets.org/glossary/pantoum",
+        "status": "checked by web search 2026-12-24"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "round 1, reader 1",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "round 1, reader 2",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker (version 1); the notes have not changed since, only the sentences",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24",
+    "choicesOnly": "two guessers who saw no text both found the answer, one of them sure: a later rewrite",
+    "corrected": "after the last read, in the explanations only: one line of a solution"
+  },
+  "bird-feather-color": {
+    "status": "passed",
+    "v": 2,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Flamingos are gray when young and turn pink from carotenoids in the algae and crustaceans that they eat.",
+        "source": "audubon.org, What Makes Bird Feathers So Colorfully Fabulous?; academy.allaboutbirds.org, How Birds Make Colorful Feathers (search result only)",
+        "status": "checked by web search 2026-12-24"
+      },
+      {
+        "claim": "A jay's blue is not a pigment: air pockets in the feather scatter light. Light shining through the feather from behind makes it look brown because of its melanin.",
+        "source": "audubon.org, What Makes Bird Feathers So Colorfully Fabulous?; academy.allaboutbirds.org, How Birds Make Colorful Feathers (search result only)",
+        "status": "checked by web search 2026-12-24"
+      },
+      {
+        "claim": "Birds make melanin themselves and get carotenoids from food.",
+        "source": "audubon.org, same page (carotenoids); academy.allaboutbirds.org, web.colby.edu/mainebirds (search results only)",
+        "status": "checked by web search 2026-12-24"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "round 1, reader 1",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "round 1, reader 2",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker (version 1); the notes have not changed since, only the sentences",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24",
+    "choicesOnly": "two guessers who saw no text both found the answer, one of them sure: a later rewrite",
+    "corrected": "after the last read, in the explanations only: one reason for a wrong choice"
+  },
+  "noh-kabuki": {
+    "status": "passed",
+    "v": 2,
+    "topic": "humanities",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Noh had its heyday in the 14th and 15th centuries and took its present form in the 14th.",
+        "source": "ich.unesco.org RL 00012, Nogaku theatre; en.wikipedia.org/wiki/Noh",
+        "status": "checked by web search 2026-12-24"
+      },
+      {
+        "claim": "Kabuki began at the start of the 1600s; its actors wear bold makeup; the hanamichi walkway runs through the audience.",
+        "source": "ich.unesco.org RL 00163, Kabuki theatre; kyoto.travel, Kabuki Theater",
+        "status": "checked by web search 2026-12-24"
+      },
+      {
+        "claim": "In noh the main actor (shite) wears a carved wooden mask in most plays.",
+        "source": "en.wikipedia.org/wiki/Noh; ich.unesco.org RL 00012",
+        "status": "checked by web search 2026-12-24"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "round 1, reader 1",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "round 1, reader 2",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker; the open or changed points by the settler in search summaries (version 1); the notes have not changed since, only the sentences",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24",
+    "choicesOnly": "two guessers who saw no text both found the answer, one of them sure: a later rewrite"
+  },
+  "octopus-nautilus": {
+    "status": "passed",
+    "v": 2,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Octopuses and nautiluses are related cephalopods; the nautilus has an outer shell and tentacles without suckers.",
+        "source": "oceanservice.noaa.gov/facts/nautilus.html; aquariumofpacific.org, Chambered Nautilus",
+        "status": "checked by web search 2026-12-24"
+      },
+      {
+        "claim": "Octopuses have eight arms.",
+        "source": "nhm.ac.uk, Octopuses keep surprising us",
+        "status": "checked by web search 2026-12-24"
+      },
+      {
+        "claim": "The shell has chambers with gas and liquid, and the animal controls its buoyancy by moving liquid into or out of them.",
+        "source": "oceanservice.noaa.gov/facts/nautilus.html; aquariumofpacific.org, Chambered Nautilus",
+        "status": "checked by web search 2026-12-24"
+      },
+      {
+        "claim": "A nautilus has up to about 90 tentacles ('dozens' in the card).",
+        "source": "en.wikipedia.org/wiki/Chambered_nautilus; mentalfloss.com, 10 chambered facts about nautiluses (search results only)",
+        "status": "checked by web search 2026-12-24"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "round 1, reader 1",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "round 1, reader 2",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker (version 1); the notes have not changed since, only the sentences",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24",
+    "choicesOnly": "two guessers who saw no text both found the answer, one of them sure: a later rewrite"
+  },
+  "gabriela-mistral": {
+    "status": "passed",
+    "v": 2,
+    "topic": "literature",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Mistral, born Lucila Godoy Alcayaga in Chile in 1889, died in 1957 and was the first Latin American writer to win the Nobel Prize in Literature, in 1945.",
+        "source": "poets.org/poet/gabriela-mistral; nobelprize.org/prizes/literature/1945/mistral (search result only)",
+        "status": "checked by web search 2026-12-24"
+      },
+      {
+        "claim": "She began working as a teacher at about fifteen.",
+        "source": "nobelprize.org biography, womenshistory.org (search results only)",
+        "status": "checked by web search 2026-12-24"
+      },
+      {
+        "claim": "In 1922 she was invited to Mexico to help with the reform of schools and libraries.",
+        "source": "Universidad de Chile, revistaschilenas.uchile.cl/handle/2250/255008; memoriachilena.gob.cl (search results only)",
+        "status": "checked by web search 2026-12-24"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "round 1, reader 1",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "round 1, reader 2",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker (version 1); the notes have not changed since, only the sentences",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24",
+    "choicesOnly": "two guessers who saw no text both found the answer, one of them sure: a later rewrite"
+  },
+  "penny-farthing-rover": {
+    "status": "passed",
+    "v": 2,
+    "topic": "history",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "The penny-farthing of the 1870s and 1880s had a large front wheel with the pedals fixed to its hub; the rider sat high, and falls were dangerous.",
+        "source": "en.wikipedia.org/wiki/Penny-farthing",
+        "status": "checked by web search 2026-12-24"
+      },
+      {
+        "claim": "J. K. Starley's Rover safety bicycle of 1885 had a chain drive to the rear wheel, a lower rider, and wheels of similar size.",
+        "source": "collection.sciencemuseumgroup.org.uk co25833, Rover 'Safety' Bicycle, 1885; en.wikipedia.org/wiki/Penny-farthing",
+        "status": "checked by web search 2026-12-24"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "round 1, reader 1",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "round 1, reader 2",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker (version 1); the notes have not changed since, only the sentences",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24",
+    "choicesOnly": "two guessers who saw no text both found the answer, one of them sure: a later rewrite"
+  },
+  "nain-singh-rawat": {
+    "status": "passed",
+    "v": 2,
+    "topic": "history",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Nain Singh Rawat (1830-1882), headmaster of a school in Milam, Kumaon, surveyed Tibet in secret for the Survey of India in the 1860s.",
+        "source": "himalayanclub.org, The Survey of India and the Pundits; whipplemuseum.cam.ac.uk, Pundits and the Great Game",
+        "status": "checked by web search 2026-12-24"
+      },
+      {
+        "claim": "The pundits' rosaries had 100 beads instead of 108, with one bead for every 100 paces, and notes were hidden in a prayer wheel.",
+        "source": "himalayanclub.org, same article; whipplemuseum.cam.ac.uk, same page; en.wikipedia.org/wiki/Nain_Singh_Rawat",
+        "status": "checked by web search 2026-12-24"
+      },
+      {
+        "claim": "He received the Patron's Medal, one of the Royal Geographical Society's gold medals, in 1877.",
+        "source": "en.wikipedia.org/wiki/Gold_Medal_(RGS); en.wikipedia.org/wiki/Nain_Singh_Rawat",
+        "status": "checked by web search 2026-12-24"
+      },
+      {
+        "claim": "Rosaries and prayer wheels were things that Buddhist pilgrims carried, and with them Nain Singh kept up the appearance of a lama on pilgrimage while he surveyed.",
+        "source": "whipplemuseum.cam.ac.uk, Pundits and the Great Game (disguised as a lama on pilgrimage; the wheel kept up the appearance of a pious lama; notes hidden inside it); himalayanclub.org, The Survey of India and the Pundits (disguised as traders or pilgrims, rosary of 100 beads, results kept in the prayer wheel); en.wikipedia.org/wiki/Nain_Singh_Rawat (common objects used because the survey had to stay secret)",
+        "status": "the three pages read through a page reader 2026-12-24"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "round 1, reader 1",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "round 1, reader 2",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "version 1 confirmed by the fact checker; note 4 (a pilgrim's rosary and prayer wheel) by the settler in search summaries of the Whipple Museum and the Himalayan Club",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24",
+    "choicesOnly": "two guessers who saw no text both found the answer, one of them sure: a later rewrite"
+  },
+  "batik-adire": {
+    "status": "passed",
+    "v": 2,
+    "topic": "humanities",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Javanese batik is drawn in hot wax, often with a canting, a small copper tool; the wax is removed by boiling or scraping.",
+        "source": "en.wikipedia.org/wiki/Batik; australian.museum, The Batik Process",
+        "status": "checked by web search 2026-12-24"
+      },
+      {
+        "claim": "Adire eleko is made by Yoruba women in Nigeria with cassava starch paste as the resist and indigo dye; the paste is washed out.",
+        "source": "en.wikipedia.org/wiki/Adire_(textile_art); Pitt Rivers Museum record of an adire cloth (search result only)",
+        "status": "checked by web search 2026-12-24"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 4",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker; the open or changed points by the settler in search summaries",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "eunice-foote": {
+    "status": "passed",
+    "v": 2,
+    "topic": "history",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Foote's study of 1856: glass cylinders with thermometers, filled with different gases and set in the Sun; the one with carbon dioxide grew warmer than the others and took much longer to cool.",
+        "source": "en.wikipedia.org/wiki/Eunice_Newton_Foote; aps.org/apsnews/2023/07/carbon-dioxide-atmosphere-eunice-foote and publicdomainreview.org (search results only)",
+        "status": "checked by web search 2026-12-24"
+      },
+      {
+        "claim": "Her paper was read by Joseph Henry at the meeting of the American Association for the Advancement of Science in August 1856.",
+        "source": "en.wikipedia.org/wiki/Eunice_Newton_Foote; aps.org/apsnews/2023/07/carbon-dioxide-atmosphere-eunice-foote and publicdomainreview.org (search results only)",
+        "status": "checked by web search 2026-12-24"
+      },
+      {
+        "claim": "She signed the Declaration of Sentiments at Seneca Falls in 1848.",
+        "source": "en.wikipedia.org/wiki/Eunice_Newton_Foote; aps.org/apsnews/2023/07/carbon-dioxide-atmosphere-eunice-foote and publicdomainreview.org (search results only)",
+        "status": "checked by web search 2026-12-24"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "round 1, reader 1",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "round 1, reader 2",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker (version 1); the notes have not changed since, only the sentences",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24",
+    "choicesOnly": "two guessers who saw no text both found the answer, one of them sure: a later rewrite"
+  },
+  "cordel-booklets": {
+    "status": "passed",
+    "v": 3,
+    "topic": "literature",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Literatura de cordel is popular poetry in small, cheap booklets from northeastern Brazil, many with woodcut covers, named for the strings on which the booklets were hung at open-air markets.",
+        "source": "library.brown.edu/create/brasiliana/cordel; en.wikipedia.org/wiki/Cordel_literature",
+        "status": "checked by web search 2026-12-24"
+      },
+      {
+        "claim": "The poems were recited or sung aloud, also to attract buyers.",
+        "source": "en.wikipedia.org/wiki/Cordel_literature; library.brown.edu, same page",
+        "status": "checked by web search 2026-12-24"
+      },
+      {
+        "claim": "Subjects include folk heroes, romance, and current events.",
+        "source": "library.brown.edu, same page",
+        "status": "checked by web search 2026-12-24"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "round 2, reader 1",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "round 2, reader 2",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker (version 1); the notes have not changed since, only the sentences",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24",
+    "choicesOnly": "two guessers who saw no text both found the answer, one of them sure: a later rewrite"
+  },
+  "garden-straw-study": {
+    "status": "passed",
+    "v": 3,
+    "topic": "science",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "round 2, reader 1",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "round 2, reader 2",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24",
+    "choicesOnly": "two guessers who saw no text both found the answer, one of them sure: a later rewrite"
+  },
+  "tree-rings-radiocarbon": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Trees of one region share ring patterns, and crossdating gives each ring an exact calendar year.",
+        "source": "ltrr.arizona.edu/about/treerings; en.wikipedia.org/wiki/Dendrochronology",
+        "status": "checked by web search 2026-12-24"
+      },
+      {
+        "claim": "Radiocarbon dating gives a range of years.",
+        "source": "c14.arch.ox.ac.uk/calibration.html; en.wikipedia.org/wiki/Dendrochronology",
+        "status": "checked by web search 2026-12-24"
+      },
+      {
+        "claim": "Atmospheric carbon-14 has varied, so results are calibrated with tree rings of known age (and, for earlier periods, other records).",
+        "source": "c14.arch.ox.ac.uk/calibration.html",
+        "status": "checked by web search 2026-12-24"
+      },
+      {
+        "claim": "Radiocarbon dating works on remains of living things such as wood, bone, and seeds.",
+        "source": "en.wikipedia.org/wiki/Radiocarbon_dating",
+        "status": "checked by web search 2026-12-24"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "settler",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "longitude-at-sea": {
+    "status": "passed",
+    "v": 2,
+    "topic": "history",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Each hour between local time and Greenwich time equals 15 degrees of longitude.",
+        "source": "en.wikipedia.org/wiki/Lunar_distance_(navigation)",
+        "status": "checked by web search 2026-12-24"
+      },
+      {
+        "claim": "Marine chronometers kept Greenwich time on board and were rare and expensive in the 1700s.",
+        "source": "whipplemuseum.cam.ac.uk, Navigational Arts; rmg.co.uk (search result only)",
+        "status": "checked by web search 2026-12-24"
+      },
+      {
+        "claim": "In the lunar distance method sailors measured the angle between the Moon and a star (or the Sun), found Greenwich time from almanac tables, and had to calculate; no accurate clock was needed.",
+        "source": "en.wikipedia.org/wiki/Lunar_distance_(navigation); whipplemuseum.cam.ac.uk, same page",
+        "status": "checked by web search 2026-12-24"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "round 1, reader 1",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "round 1, reader 2",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker (version 1); the notes have not changed since, only the sentences",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24",
+    "choicesOnly": "two guessers who saw no text both found the answer, one of them sure: a later rewrite"
+  },
+  "kalevala-sundiata": {
+    "status": "passed",
+    "v": 3,
+    "topic": "literature",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Lönnrot made the Kalevala from songs of many singers in Finland and Karelia, arranged them, wrote some linking lines, and published versions in 1835 and 1849.",
+        "source": "en.wikipedia.org/wiki/Kalevala; edblogs.columbia.edu/worldepics/project/kalevala",
+        "status": "checked by web search 2026-12-24"
+      },
+      {
+        "claim": "The epic of Sundiata, founder of the Mali Empire, is passed on by griots, and no single version is authoritative.",
+        "source": "en.wikipedia.org/wiki/Epic_of_Sundiata; edblogs.columbia.edu/worldepics (search result only)",
+        "status": "checked by web search 2026-12-24"
+      },
+      {
+        "claim": "D. T. Niane published a French prose version in 1960 from the telling of the griot Mamadou Kouyate.",
+        "source": "en.wikipedia.org/wiki/Epic_of_Sundiata; bu.edu/africa, Sundiata: An Epic (search result only)",
+        "status": "checked by web search 2026-12-24"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "round 1, reader 1",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "round 1, reader 2",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker (version 2); the notes have not changed since, only the sentences",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24",
+    "choicesOnly": "two guessers who saw no text both found the answer, one of them sure: a later rewrite"
+  },
+  "tuning-systems": {
+    "status": "passed",
+    "v": 1,
+    "topic": "humanities",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Just intonation uses simple whole-number ratios such as 3:2, which sound without beats, and makes key changes difficult.",
+        "source": "en.wikipedia.org/wiki/Just_intonation",
+        "status": "checked by web search 2026-12-24"
+      },
+      {
+        "claim": "Equal temperament divides the octave into twelve equal steps, slightly off the just ratios except the octave, and serves all keys.",
+        "source": "en.wikipedia.org/wiki/12_equal_temperament",
+        "status": "checked by web search 2026-12-24"
+      },
+      {
+        "claim": "Zhu Zaiyu, a Ming prince, published a precise calculation of equal temperament in 1584.",
+        "source": "en.wikipedia.org/wiki/12_equal_temperament; en.wikipedia.org/wiki/Twelfth_root_of_two (search result only)",
+        "status": "checked by web search 2026-12-24"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "settler",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  }
+}

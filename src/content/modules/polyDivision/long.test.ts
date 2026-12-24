@@ -1,11 +1,11 @@
 /**
  * The long-division templates (polyDivision/long.ts): `ld.long` draws a cubic over a quadratic that
- * divides in two clean rounds, `ld.worksheet` is the four problems of her worksheet. Every part takes
+ * divides in two clean rounds, `ld.worksheet` is four fixed problems (retired). Every part takes
  * the engine's own answer, the sentences above the work give none of them away, and the parts are
  * graded in order (a product is not checked against a term that is still wrong).
  */
 import { describe, expect, it } from 'vitest'
-import { generateProblem, getModule } from '@/content'
+import { allTemplates, courseOfSkill, generateProblem, getModule, getReview, getTemplate, resolveReview, retiredTemplate } from '@/content'
 import type { AnswerSpec, ProblemInstance } from '@/content/types'
 import { longDivision } from '@/engine'
 import { polyShow } from '@/content/modules/polynomials/patterns'
@@ -178,7 +178,7 @@ describe('grading the parts in order', () => {
   })
 })
 
-describe('ld.worksheet: problems 5 to 8 of her worksheet', () => {
+describe('ld.worksheet: four fixed problems, retired', () => {
   const WORKED = [
     { n: 5, f: '(x^3 + 3x^2 + 2x - 5)/(x^2 + 1)', quotient: 'x + 3', remainder: 'x - 8' },
     { n: 6, f: '(2x^3 - 3x^2 + 4x + 7)/(x^2 - x + 2)', quotient: '2x - 1', remainder: '-x + 9' },
@@ -186,10 +186,18 @@ describe('ld.worksheet: problems 5 to 8 of her worksheet', () => {
     { n: 8, f: '(4x^3 - 7x^2 + 3x - 8)/(x^2 - 3x + 4)', quotient: '4x + 5', remainder: '2x - 28' },
   ]
 
-  it('is listed in the module with the long division template', () => {
+  it('is retired: in no list, but a saved problem, a link and the history still work', () => {
     const ids = getModule('polyDivision').templates.map((t) => t.id)
     expect(ids).toContain('ld.long')
-    expect(ids).toContain('ld.worksheet')
+    expect(ids).not.toContain('ld.worksheet')
+    expect(allTemplates().some((t) => t.template.id === 'ld.worksheet')).toBe(false)
+    expect(resolveReview(getReview('unit2')!).flatMap((t) => t.templates.map((x) => x.id))).not.toContain('ld.worksheet')
+    // Still resolvable, by id, with its class and the type to practice instead.
+    const old = retiredTemplate('ld.worksheet')!
+    expect(getTemplate('polyDivision', 'ld.worksheet')).toBe(old.template)
+    expect(() => getTemplate('polyZeros', 'ld.worksheet')).toThrow(/Unknown template/)
+    expect(ids).toContain(old.successor)
+    expect(courseOfSkill('ld.worksheet')).toEqual(courseOfSkill('ld.long'))
     expect(LD_WORKSHEET.map((w) => w.n)).toEqual([5, 6, 7, 8])
     for (const w of LD_WORKSHEET) expect(ldProblem(w.dividend, w.divisor)).toBeNull()
   })
@@ -198,7 +206,7 @@ describe('ld.worksheet: problems 5 to 8 of her worksheet', () => {
     const seed = w.n - 5
     const p = generateProblem('polyDivision', 'ld.worksheet', seed)
     const a = ld(p)
-    expect(p.title).toBe(`Worksheet problem ${w.n}`)
+    expect(p.title).toBe('Long division')
     expect(a.f).toBe(w.f)
     expect(a.quotientText).toBe(w.quotient)
     expect(a.remainderText).toBe(w.remainder)

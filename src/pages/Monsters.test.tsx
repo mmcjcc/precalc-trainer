@@ -13,6 +13,7 @@ import { installMotion, removeMotion } from '@/components/juice/audioTesting'
 import { installPointer, removePointer } from '@/components/keypadTesting'
 import { SPECIES } from '@/components/monsters/species'
 import { getTemplate } from '@/content'
+import { mistakeIsLive } from '@/content/sat/gate'
 import { ERROR_PATTERNS } from '@/engine'
 import { returningStudent } from '@/session/firstRunTesting'
 import { resetStoreForTests, useStore, type Ev } from '@/store'
@@ -114,8 +115,8 @@ describe('the collection', () => {
       log.open = true
       log.dispatchEvent(new Event('toggle'))
     })
-    expect(section('Log Splitter').querySelectorAll('[data-monster-tile][data-status="unseen"]')).toHaveLength(SPECIES.find((s) => s.id === 'log')!.variants.length)
-    expect(within(section('Log Splitter')).getByText(`${SPECIES.find((s) => s.id === 'log')!.variants.length} more not caught yet`)).toBeTruthy()
+    expect(section('Log Splitter').querySelectorAll('[data-monster-tile][data-status="unseen"]')).toHaveLength(SPECIES.find((s) => s.id === 'log')!.variants.filter(mistakeIsLive).length)
+    expect(within(section('Log Splitter')).getByText(`${SPECIES.find((s) => s.id === 'log')!.variants.filter(mistakeIsLive).length} more not caught yet`)).toBeTruthy()
   })
 
   it('caught, squashed and not seen, from her log: "1 squashed · 3 on the loose"', { timeout: PAGE_TIMEOUT }, () => {
@@ -145,7 +146,7 @@ describe('the collection', () => {
     expect(unseen.getAttribute('data-status')).toBe('unseen')
     expect(unseen.getAttribute('aria-hidden')).toBe('true')
     expect(unseen.querySelector('svg[data-silhouette]')).toBeTruthy()
-    expect(within(sign).getByText(`${SPECIES[0]!.variants.length - 3} more not caught yet`)).toBeTruthy()
+    expect(within(sign).getByText(`${SPECIES[0]!.variants.filter(mistakeIsLive).length - 3} more not caught yet`)).toBeTruthy()
     // Bracket Gremlin: a wrong check names it too.
     expect(within(section('Bracket Gremlin')).getByText('0 squashed · 1 on the loose')).toBeTruthy()
   })

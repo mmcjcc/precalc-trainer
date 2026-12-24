@@ -11,6 +11,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { COURSES, getCourse, modulesInUnit, type UnitDef } from '@/content'
+import { setSatGateForTests } from '@/content/sat/gate'
 import { removePointer } from '@/components/keypadTesting'
 import { loadActiveSet } from '@/session/activeSet'
 import { buildSet } from '@/session/buildSet'
@@ -19,6 +20,7 @@ import { emptyRewards, resetStoreForTests, useStore, type Ev } from '@/store'
 import { Home } from '@/pages/Home'
 import { PATH_STORAGE_KEY, readPathMemory } from './pathMemory'
 import { setStart, unitPath } from './pathModel'
+import { UnitPath } from './UnitPath'
 
 const PAGE_TIMEOUT = 120_000
 const DAY = 86_400_000
@@ -108,6 +110,8 @@ const stop = (templateId: string) => pathList().querySelector<HTMLButtonElement>
 const nameOf = (el: Element) => el.getAttribute('aria-label') ?? ''
 
 beforeEach(() => {
+  // The old SAT sets, as they are until the new practice is live (pages/sat/Sat.test.tsx has what comes after).
+  setSatGateForTests(false)
   resetStoreForTests()
   returningStudent()
   localStorage.clear()
@@ -352,13 +356,19 @@ describe('the end of the path', () => {
   })
 
   it('a unit with no review ends with a finish flag that counts the solid types', { timeout: PAGE_TIMEOUT }, () => {
-    seedUnit3()
-    renderHome('/c/precalc/unit3')
+    // One module: too little for a mixed review. Made up here, because the real units keep getting lessons.
+    const course = getCourse('precalc')!
+    const unit = { ...course.units[0]!, id: 'one-lesson', moduleIds: ['vectors'], reviewId: undefined }
+    render(
+      <MemoryRouter>
+        <UnitPath course={{ ...course, units: [unit] }} unit={unit} phone onShowUnit={() => {}} />
+      </MemoryRouter>,
+    )
     const items = within(pathList()).getAllByRole('listitem')
     const flag = items.at(-1)!
     expect(flag.querySelector('[data-path-flag]')).toBeTruthy()
     expect(flag.textContent).toContain('Finish line')
-    expect(flag.textContent).toContain(`2 of ${stops().length} types solid`)
+    expect(flag.textContent).toContain(`0 of ${stops().length} types solid`)
     expect(within(pathList()).queryByRole('link')).toBeNull()
   })
 })

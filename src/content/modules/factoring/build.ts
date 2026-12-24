@@ -90,7 +90,7 @@ const NUDGE = {
   squares: 'Count the terms and look at the signs. Two squares with a minus between them have a pattern, and so do a square, a middle term and a square. Two squares with a plus between them and nothing else do not factor.',
   cubed: 'Write each term as something cubed. For the number in front, ask which number multiplied by itself three times gives it; the cube root of x^3 is x.',
   cubedGcf: 'Take the common factor out first. Then write each term inside the parentheses as something cubed: which number multiplied by itself three times gives the number in front?',
-  cubes: 'Use the pattern you wrote at the top of the worksheet: same, opposite, always plus. The binomial is made of the two cube roots, and the trinomial is built from them.',
+  cubes: 'A sum or a difference of two cubes is a binomial times a trinomial. The binomial is made of the two cube roots, with the same sign as the problem. The trinomial is the first root squared, then the product of the roots with the opposite sign, then the second root squared, always with a plus.',
   triMonic: 'Look for two numbers that multiply to the last term and add to the middle coefficient. The signs of the last and middle terms tell you their signs.',
   triLead: 'The first terms of the two binomials multiply to the first term, and their last terms multiply to the last term. Try the pairs until the outer and inner products add to the middle term.',
   pairs: 'Split the four terms into the first two and the last two, and take the greatest common factor out of each pair. When the third term is negative, take out a negative number, so both pairs show the same binomial.',
@@ -676,10 +676,10 @@ function drawGrouping(rng: Rng): FaDraft {
         nudge: NUDGE.groupProduct,
         card: 'group',
         reveal: [
-          `Both pairs share (${faShow(binom)}): ${faShow(firstAnswer)} + ${faShow(secondAnswer)} = (${faShow(binom)})(${faShow(rest)}).`,
+          `Both pairs share (${faShow(binom)}): ${faShow(firstAnswer)} ${u < 0 ? '−' : '+'} ${Math.abs(u)}(${faShow(binom)}) = (${faShow(binom)})(${faShow(rest)}).`,
           scenario === 'square'
             ? `${faShow(rest)} = x^2 − ${k}^2 is a difference of two squares: (x + ${k})(x − ${k}).`
-            : `${faShow(rest)} does not factor over the integers${u < 0 ? `: ${-u} is not a perfect square` : ': it is a sum of two squares'}.`,
+            : `${faShow(rest)} does not factor over the integers${u < 0 ? `: ${-u} is not a perfect square` : ': x^2 plus a positive number never does'}.`,
           `${faShow(f)} = ${ans}.`,
         ],
       },

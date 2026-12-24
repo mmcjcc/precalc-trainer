@@ -1,0 +1,28 @@
+import type { LessonMistake } from '@/content/parts/types'
+
+/** The Spinner's family: directions, angles and the wrong way around. */
+const species = 'spin'
+
+/** In this order they join the species, so only ever add to the end. */
+export const MISTAKES: Record<string, LessonMistake> = {
+  vec_unit_times: { title: 'Divide by the length', lesson: 'A unit vector is one unit long. Dividing by the length shrinks or stretches the vector to exactly that; multiplying takes it further away.', example: '|v|·v ✗ → v/|v|', species },
+  vec_unit_square: { title: 'The length, not its square', lesson: 'The sum of the squares is the square of the length. Take the square root before you divide the vector by it.', example: '⟨a, b⟩/(a² + b²) ✗ → ⟨a, b⟩/√(a² + b²)', species },
+  vec_scalar_one_component: { title: 'The number reaches both components', lesson: 'A number in front of a vector stretches the whole arrow, so it multiplies the second component as well as the first.', example: 'm⟨a, b⟩ = ⟨ma, b⟩ ✗ → ⟨ma, mb⟩', species },
+  vec_minus_one_component: { title: 'The minus reaches both components', lesson: 'Subtracting a vector subtracts each of its components. The minus sign does not stop after the first one.', example: '⟨a, b⟩ − ⟨c, d⟩ = ⟨a − c, b + d⟩ ✗ → ⟨a − c, b − d⟩', species },
+  vec_scalar_dropped: { title: 'Keep the numbers in front', lesson: 'In a combination such as mu + nv, multiply each vector by its own number first and only then add.', example: 'mu + nv = u + v ✗ → mu + nv', species },
+  vec_angle_calculator: { title: 'tan⁻¹ knows only half the plane', lesson: 'The inverse tangent always answers with an angle to the right of the y-axis. Plot the point, and when it is on the left, add a half turn.', example: 'a < 0: θ = tan⁻¹(b/a) ✗ → tan⁻¹(b/a) + a half turn', species },
+  vec_angle_wrong_half: { title: 'Below on the right: count back from a full turn', lesson: 'In the fourth quadrant the calculator’s negative angle already points the right way. Add a full turn, not a half turn, to write it as a positive angle.', example: 'a > 0, b < 0: tan⁻¹(b/a) + a half turn ✗ → tan⁻¹(b/a) + a full turn', species },
+  vec_magnitudes_added: { title: 'Sizes do not simply add', lesson: 'Two forces or speeds at an angle work partly against each other, so the total is smaller than the two sizes added up. Add components, then find the size of the total.', example: '|u + v| = |u| + |v| ✗ → √((a + c)² + (b + d)²)', species },
+  vec_bearing_as_standard: { title: 'A bearing starts at north', lesson: 'A bearing is measured clockwise from north, not counterclockwise from the x-axis. So the sine gives east and the cosine gives north.', example: 'east = s cos β ✗ → s sin β', species, card: 'vec-bearing' },
+  vec_wind_from: { title: 'A west wind blows toward the east', lesson: 'A wind is named for the side it comes from, so it pushes toward the opposite side.', example: 'wind from the west: pushes west ✗ → pushes east', species, card: 'vec-bearing' },
+  vec_drift_inverted: { title: 'The crossing sets the time', lesson: 'The time in the water is the width divided by the speed across. The current carries the boat for that long, so its speed multiplies.', example: 'w · s/c ✗ → w · c/s', species },
+  vec_dot_cross: { title: 'Matching components multiply', lesson: 'A dot product pairs the first components with each other and the second components with each other.', example: 'ad + bc ✗ → ac + bd', species, card: 'vec-dot' },
+  vec_dot_sign_lost: { title: 'Keep the signs in a dot product', lesson: 'Each of the two products keeps its own sign before you add. A dot product can be negative or zero.', example: '|ac| + |bd| ✗ → ac + bd', species, card: 'vec-dot' },
+  vec_angle_unrooted: { title: 'Divide by the lengths, not their squares', lesson: 'The cosine of the angle is the dot product over the two lengths. Take the square root for each length first.', example: '(u · v)/(|u|²|v|²) ✗ → (u · v)/(|u||v|)', species },
+  vec_angle_supplement: { title: 'A negative dot product means a wide angle', lesson: 'Keep the minus sign when you take the inverse cosine. It is what tells an angle wider than a right angle from a narrow one.', example: 'cos⁻¹(|u · v|/(|u||v|)) ✗ → cos⁻¹((u · v)/(|u||v|))', species },
+  vec_perp_sign: { title: 'Watch the sign when you solve for k', lesson: 'Moving a term to the other side of the equation changes its sign. Put your value back into the dot product: it has to come out as zero.', example: 'kc + bd = 0: k = bd/c ✗ → k = −bd/c', species },
+  vec_perp_as_parallel: { title: 'Two tests, two meanings', lesson: 'Perpendicular goes with a dot product of zero. Parallel goes with components in the same ratio. Picture the arrows to choose the right test.', example: 'perpendicular: a/c = b/d ✗ → ac + bd = 0; parallel: a/c = b/d', species },
+  vec_proj_onto_wrong: { title: 'The projection lies along the second vector', lesson: 'The projection of u onto v is a multiple of v. If your answer points along u, the two have traded places.', example: '((u · v)/|u|²)u ✗ → ((u · v)/|v|²)v', species },
+  vec_proj_no_square: { title: 'Divide by the square of the length', lesson: 'One division by the length of v gives the size of the shadow. A second one turns v into a unit vector, so in all you divide by the square.', example: '((u · v)/|v|)v ✗ → ((u · v)/|v|²)v', species },
+  vec_work_no_angle: { title: 'Only the force along the motion works', lesson: 'A slanted force also lifts. Multiply it by the cosine of its angle to get the part along the motion before you multiply by the distance.', example: 'F · d ✗ → F · d · cos θ', species },
+}

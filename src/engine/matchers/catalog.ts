@@ -1733,31 +1733,31 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
     lesson: 'The Pauli exclusion principle says no two electrons in an atom have the same four quantum numbers. One exact set describes one electron, not two.',
     example: 'two electrons with one set ✗ → one electron for that set',
   },
-  // --- periodic table (content/modules/periodic; chemistry chapter 6). Examples use Fr, Ra, Po, At, Rn, ---
-  // which the templates never ask about, and they never use a bare answer the templates can generate.
+  // --- periodic table (content/modules/periodic; chemistry chapter 6). Examples use everyday elements or ---
+  // none, name only the slip, and never use a bare answer the templates can generate.
   pt_trend_reversed: {
     id: 'pt_trend_reversed',
     title: 'The list runs the other way',
     lesson: 'The order you were asked for starts at one end of the property. Writing the same elements from the other end reverses the ranking, even when every symbol is one you were given.',
-    example: 'Fr, Ra, At from the large end when the small end was asked ✗ → start at the end the question names',
+    example: 'asked for smallest to largest, listed from the largest ✗ → start at the end the question names',
   },
   pt_radius_like_ionization: {
     id: 'pt_radius_like_ionization',
     title: 'Radius and ionization energy run opposite ways',
     lesson: 'Atomic radius and first ionization energy move in opposite directions. A bigger atom holds its outer electron less tightly, so the largest atom is not the one that takes the most energy to ionize.',
-    example: 'Fr, Ra, At listed in the ionization order on a radius question ✗ → radius puts the largest atom at the other end',
+    example: 'the ionization order given on a radius question ✗ → radius puts the largest atom at the other end',
   },
   pt_group_number_valence: {
     id: 'pt_group_number_valence',
     title: 'The column number is not the valence count',
     lesson: 'On the right side of the table the column numbers run through the teens, but the outer shell holds fewer electrons than that. Valence electrons are only that outer shell: take ten off the column number there.',
-    example: "At's column number used as the valence count ✗ → only the outer shell counts",
+    example: 'the column number of sulfur, 16, used as its valence count ✗ → take ten off for the outer shell',
   },
   pt_hydrogen_metal: {
     id: 'pt_hydrogen_metal',
-    title: 'Hydrogen is not with the losers',
-    lesson: 'Hydrogen sits in the first column, but it does not lose an electron the way the elements under it do. Treat it with the elements on the right side of the staircase, not with that column.',
-    example: 'H grouped with the losers under it ✗ → group it with the right side of the staircase',
+    title: 'Hydrogen is not like the metals below it',
+    lesson: 'Hydrogen sits in the first column, but it is a gas and does not give up its electron the way the metals under it do. Group it with the elements on the right side of the staircase, not with that column.',
+    example: 'H grouped with the metals under it ✗ → group it with the right side of the staircase',
   },
   pt_helium_p_block: {
     id: 'pt_helium_p_block',
@@ -1769,19 +1769,19 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
     id: 'pt_cation_larger',
     title: 'A positive ion is smaller than its atom',
     lesson: 'A positive ion has lost electrons. The nucleus then pulls a smaller cloud in more tightly, so the ion is not the larger of the two.',
-    example: 'Fr+ called the larger one ✗ → the neutral atom is larger',
+    example: 'the positive ion called larger ✗ → the neutral atom is larger',
   },
   pt_anion_smaller: {
     id: 'pt_anion_smaller',
     title: 'A negative ion is larger than its atom',
     lesson: 'A negative ion has gained electrons. Those extra electrons repel one another and the cloud spreads out, so the ion is not the smaller of the two.',
-    example: 'At− called the smaller one ✗ → the ion is larger',
+    example: 'the negative ion called smaller ✗ → the ion is larger',
   },
   pt_isoelectronic_electron_count: {
     id: 'pt_isoelectronic_electron_count',
     title: 'Same electron count, so compare the protons',
     lesson: 'In an isoelectronic series every ion has the same number of electrons. Size then follows the nucleus: fewer protons hold that cloud less tightly, and the ion is larger. Ordering them by the electron count of the neutral atoms reverses this.',
-    example: "Fr+, Ra2+ and At− ordered by the neutral atoms' electron counts ✗ → fewer protons means the larger ion",
+    example: 'ions ordered by the electrons of their neutral atoms ✗ → fewer protons means the larger ion',
   },
   pt_period_as_valence: {
     id: 'pt_period_as_valence',
@@ -1805,37 +1805,37 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
     id: 'pt_valence_is_atomic_number',
     title: 'Valence electrons are not every electron',
     lesson: 'The atomic number counts every electron in the neutral atom, inner shells included. Valence electrons are only the outer shell. The two counts match only on the first row.',
-    example: "Rn's place in the table used as the valence count ✗ → count the outer shell only",
+    example: 'every electron of the atom counted ✗ → count the outer shell only',
   },
   pt_valence_is_period: {
     id: 'pt_valence_is_period',
     title: 'The row number is not the valence count',
     lesson: 'The period numbers the row. Valence electrons are the count in the outer shell, not the number of the row. They match for some atoms and not for others.',
-    example: "Po's row number used as the valence count ✗ → count the outer shell",
+    example: 'the row number used as the valence count ✗ → count the outer shell',
   },
   pt_alkaline_called_alkali: {
     id: 'pt_alkaline_called_alkali',
     title: 'The second column is not the first column’s family',
-    lesson: 'The first column, under hydrogen, is one family. The second column is the next family: those atoms lose a pair of outer electrons, not a single one.',
-    example: 'Ra called a first-column element ✗ → the second column is its own family',
+    lesson: 'The alkali metals are the first column, under hydrogen: those atoms lose one outer electron. The second column is the next family, and its atoms lose a pair.',
+    example: 'a second-column element put with the alkali metals ✗ → the second column is its own family',
   },
   pt_alkali_called_alkaline: {
     id: 'pt_alkali_called_alkaline',
     title: 'The first column is not the second column’s family',
-    lesson: 'The second column is its own family. The first column, other than hydrogen, loses one outer electron. That is a different family from the column beside it.',
-    example: 'Fr called a second-column element ✗ → the first column under hydrogen is its own family',
+    lesson: 'The alkaline earth metals are the second column: those atoms lose a pair of outer electrons. The first column, other than hydrogen, loses one. That is a different family from the column beside it.',
+    example: 'a first-column element put with the alkaline earth metals ✗ → the first column under hydrogen is its own family',
   },
   pt_metalloid_called_metal: {
     id: 'pt_metalloid_called_metal',
     title: 'The staircase elements are the in-between group',
-    lesson: 'Elements that touch the staircase are not the losers on the left and not the gainers on the right. They are the in-between group. Calling one a loser puts it on the wrong side.',
-    example: 'A staircase element called a loser ✗ → the staircase elements are the in-between group',
+    lesson: 'Six elements sit along the staircase, between the metals on the left and the nonmetals on the right: boron, silicon, germanium, arsenic, antimony, and tellurium. They have some properties of each side, so they have a class of their own.',
+    example: 'one of the six staircase elements put with the metals ✗ → the six have a class of their own',
   },
   pt_metal_called_metalloid: {
     id: 'pt_metal_called_metalloid',
-    title: 'Left of the staircase is not the in-between group',
-    lesson: 'An element well to the left of the staircase loses electrons. The in-between group is only the elements that touch the staircase itself. The losers are not in that group.',
-    example: 'Ra called an in-between element ✗ → it sits with the losers on the left',
+    title: 'Only six elements are metalloids',
+    lesson: 'The metalloids are only six elements along the staircase: boron, silicon, germanium, arsenic, antimony, and tellurium. Aluminum touches the staircase too, but it is not one of them: it is shiny, it bends, and it gives up electrons.',
+    example: 'aluminum counted with the metalloids ✗ → only the six named here are metalloids',
   },
   pt_why_shells_across_period: {
     id: 'pt_why_shells_across_period',
@@ -1853,7 +1853,7 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
     id: 'pt_why_protons_down_group',
     title: 'Down a column, the shared-shell pull is not the reason',
     lesson: 'Going down a column adds a shell, and the inner electrons stand between the nucleus and the outer electron. The across-the-row reason, a harder pull on one shared shell, is not what changes here.',
-    example: 'Cs and Fr explained by a harder pull on one shell ✗ → a new shell and the electrons inside it are what change',
+    example: 'two elements in one column explained by a harder pull on one shell ✗ → a new shell and the electrons inside it are what change',
   },
   // --- honors geometry Unit 3. Examples use 4, 17, 1/4, −4, 24, 165, 90/11, and 180/11.
   // No template generates those as an answer. Button names (Corresponding, Yes, Parallel, …) stay out of these lines.
@@ -3094,7 +3094,7 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
   geo_distances_combined: {
     id: 'geo_distances_combined',
     title: 'The two distances combine the other way',
-    lesson: 'When both observations are on the same side of the tower, the farther distance is the closer one plus the space between the two points, so the tangents are subtracted. When the observers stand on opposite sides, the two distances add up to the space between them, so the tangents are added. Adding where the picture subtracts, or subtracting where it adds, builds the other kind of picture.',
+    lesson: 'When both observations are on the same side of the tower, the farther distance minus the closer one is the space between the two points. When the observers stand on opposite sides, the two distances add up to the space between them. Each distance is the height divided by the tangent of its angle, and it is those distances that are added or subtracted, never the tangents. Adding where the picture subtracts, or subtracting where it adds, builds the other kind of picture.',
     example: 'the two distances added ✗ → the farther one is the closer one plus the space between',
   },
   // --- honors geometry Unit 8 (circles). Examples use letters only, no digit, so none can show a generated answer.
@@ -3114,7 +3114,7 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
     id: 'geo_half_sum_difference_swapped',
     title: 'Sum and difference are different places',
     lesson: 'Two chords crossing inside the circle make an angle of half the sum of the intercepted arcs. Two secants, a secant and a tangent, or two tangents from a point outside make an angle of half the difference. Using the sum outside, or the difference inside, measures the angle for the other place.',
-    example: 'arcs j and k, outside the circle: half of j + k ✗ → half of the difference',
+    example: 'arcs j and k, angle outside the circle: ½(j + k) ✗ → ½(j − k)',
   },
   geo_major_minor_swapped: {
     id: 'geo_major_minor_swapped',
@@ -3156,7 +3156,7 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
     id: 'geo_tangent_not_squared',
     title: 'The tangent is squared',
     lesson: 'When a tangent and a secant are drawn from the same outside point, the square of the tangent equals the outside part of the secant times the whole secant. Multiplying the tangent by the outside part, or stopping before the square root, leaves that square undone.',
-    example: 'tangent times the outside part equals the whole secant ✗ → the tangent squared equals the outside part times the whole secant',
+    example: 'tangent t, outside part p, whole secant w: t · p = w ✗ → t² = p · w',
   },
   geo_secant_part_not_whole: {
     id: 'geo_secant_part_not_whole',
@@ -3168,7 +3168,7 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
     id: 'geo_chord_parts_crossed',
     title: 'Each chord multiplies its own parts',
     lesson: 'When two chords cross inside a circle, the product of the parts of one chord equals the product of the parts of the other. Multiplying a part of one chord by a part of the other crosses the chords instead of pairing each chord with itself.',
-    example: 'parts j and k of one chord and part m of the other: the missing part is j times m over k ✗ → j times k over m',
+    example: 'parts j and k of one chord and part m of the other: the missing part is jm/k ✗ → jk/m',
   },
   geo_diameter_for_radius: {
     id: 'geo_diameter_for_radius',
@@ -3310,19 +3310,19 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
     id: 'geo_area_ratio_squared',
     title: 'Same height: the areas keep the ratio of the bases',
     lesson: 'Two triangles with the same height have areas in the same ratio as their bases, because each area is half the base times that one height. Squaring the ratio belongs to similar figures, and these triangles are not similar.',
-    example: 'bases j and k, the same height: areas j squared to k squared ✗ → areas j to k',
+    example: 'bases j and k, the same height: areas j² to k² ✗ → areas j to k',
   },
   geo_area_ratio_not_squared: {
     id: 'geo_area_ratio_not_squared',
     title: 'Square the scale factor for the areas',
-    lesson: 'When two figures are similar with scale factor j to k, every length grows by that factor, and an area grows by it twice, once across and once up. So the areas are in the ratio of the squares, j squared to k squared, not j to k.',
-    example: 'scale factor j to k: areas j to k ✗ → areas j squared to k squared',
+    lesson: 'When two figures are similar with scale factor j to k, every length grows by that factor, and an area grows by it twice, once across and once up. So the areas are in the ratio of the squares, j² to k², not j to k.',
+    example: 'scale factor j to k: areas j to k ✗ → areas j² to k²',
   },
   geo_scale_from_areas_not_rooted: {
     id: 'geo_scale_from_areas_not_rooted',
     title: 'Take the square root of the ratio of the areas',
     lesson: 'The areas of similar figures are in the ratio of the squares of their sides. Going back from the areas to the scale factor undoes that square, so take the square root of each area in the ratio.',
-    example: 'areas j squared and k squared: scale factor j squared to k squared ✗ → j to k',
+    example: 'areas j² and k²: scale factor j² to k² ✗ → j to k',
   },
   geo_area_ratio_reversed: {
     id: 'geo_area_ratio_reversed',
@@ -3490,7 +3490,7 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
     id: 'geo_partition_part_ratio',
     title: 'Divide by the sum of both parts',
     lesson: 'A ratio m to n splits a segment into m plus n equal shares in all, so point P sits m over (m plus n) of the way from A to B. Using m over n takes a fraction of the other piece instead of a fraction of the whole segment.',
-    example: 'ratio m to n along AB: m over n of the way ✗ → m over (m plus n) of the way',
+    example: 'ratio m to n along AB: m/n of the way ✗ → m/(m + n) of the way',
   },
   geo_partition_wrong_end: {
     id: 'geo_partition_wrong_end',
@@ -3514,19 +3514,19 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
     id: 'geo_magnitude_no_root',
     title: 'Take the square root for the magnitude',
     lesson: 'The magnitude of a vector ⟨a, b⟩ is the square root of the sum of the squared components. Leaving off the square root gives the square of the magnitude instead of the length itself.',
-    example: 'vector ⟨a, b⟩: a squared plus b squared ✗ → square root of (a squared plus b squared)',
+    example: 'vector ⟨a, b⟩: a² + b² ✗ → √(a² + b²)',
   },
   geo_magnitude_added: {
     id: 'geo_magnitude_added',
     title: 'Square the components before adding',
     lesson: 'A vector’s magnitude is the straight-line length of its hypotenuse, found by squaring both components, adding the squares, and taking the square root. Adding the components directly measures a grid walk, not the vector’s length.',
-    example: 'vector ⟨a, b⟩: a plus b ✗ → square root of (a squared plus b squared)',
+    example: 'vector ⟨a, b⟩: a + b ✗ → √(a² + b²)',
   },
   geo_vector_perp_sign: {
     id: 'geo_vector_perp_sign',
     title: 'A right angle needs the negative reciprocal',
     lesson: 'Two nonzero vectors meet at a right angle when their slopes are negative reciprocals, so their dot product equals zero. Flipping a slope without changing its sign makes a positive reciprocal, not a right angle.',
-    example: 'slope j over k: k over j ✗ → negative k over j',
+    example: 'slope j/k: k/j ✗ → −k/j',
   },
   geo_coord_quad_less_specific: {
     id: 'geo_coord_quad_less_specific',

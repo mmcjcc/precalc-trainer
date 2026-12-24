@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { APP_NAME } from '@/appInfo'
 import { focusPageHeading } from '@/components/PageAnnouncer'
 import { COURSES, unitsWithModules, type CourseDef } from '@/content'
+import { satOpen } from '@/content/sat/gate'
 import { STORE } from '@/edition'
 import { classTypes } from '@/session/buildSet'
 import { CALC_LABEL, type CalcId } from '@/shared/types'
@@ -9,7 +10,8 @@ import { useSettings, useStore } from '@/store'
 
 /** The classes with problems, in Home's order. */
 function readyCourses(): CourseDef[] {
-  return COURSES.filter((course) => classTypes(course).length > 0)
+  // One SAT class has both sections (pages/Home.tsx).
+  return COURSES.filter((course) => classTypes(course).length > 0 && !(course.id === 'satrw' && satOpen()))
 }
 
 /** SAT practice: there is no class to keep up with, so the picker does not ask which unit it is on. */

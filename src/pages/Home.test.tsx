@@ -2,7 +2,9 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { getCourse, modulesInUnit } from '@/content'
+import { getCourse, modulesInUnit, type CourseDef, type UnitDef } from '@/content'
+import { setSatGateForTests } from '@/content/sat/gate'
+import { defaultUnit } from '@/session/firstRun'
 import { returningStudent } from '@/session/firstRunTesting'
 import { resetStoreForTests, STORAGE_KEYS, useStore, type Ev } from '@/store'
 import { Home } from './Home'
@@ -47,6 +49,25 @@ function signposts(): string[] {
 }
 
 const precalc = getCourse('precalc')!
+const chemistry = getCourse('chemistry')!
+const geometry = getCourse('geometry')!
+
+/** Where a returning student with no unit chosen lands in a class (session/firstRun.ts, which has its own tests). */
+function landing(course: CourseDef): UnitDef {
+  return defaultUnit(course, false)
+}
+
+function titlesOf(unit: UnitDef): string[] {
+  return modulesInUnit(unit).map((module) => module.title)
+}
+
+/** The landing unit's button is the pressed one. */
+function expectLanding(course: CourseDef) {
+  const unit = landing(course)
+  expect(screen.getByRole('button', { name: (name) => name === `${unit.label} · ${unit.title}`, pressed: true })).toBeTruthy()
+  expect(moduleTitles()).toEqual(titlesOf(unit))
+}
+
 const unit1Titles = modulesInUnit(precalc.units[0]!).map((module) => module.title)
 const unit2Titles = modulesInUnit(precalc.units[1]!).map((module) => module.title)
 const ch7Titles = ['Ions and ionic compounds', 'Molecular compounds, acids, and hydrates']
@@ -92,6 +113,8 @@ function done(at: number, moduleId: string, skill: string): Ev {
 }
 
 beforeEach(() => {
+  // The old SAT sets, as they are until the new practice is live (pages/sat/Sat.test.tsx has what comes after).
+  setSatGateForTests(false)
   resetStoreForTests()
   returningStudent()
   localStorage.removeItem('pct.review.unit1')
@@ -171,8 +194,7 @@ describe('Home: classes and units', () => {
   it('shows Honors Geometry Units 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, and 12', () => {
     renderHome('/c/geometry')
     expect(screen.getByRole('button', { name: 'Honors Geometry', pressed: true })).toBeTruthy()
-    // A returning student with no unit chosen lands on the last one that has modules: Unit 12.
-    expect(moduleTitles()).toEqual(unit12Titles)
+    expectLanding(geometry)
     const unit1 = screen.getByRole('button', { name: /Unit 1\b/ })
     const unit2 = screen.getByRole('button', { name: /Unit 2/ })
     const unit3 = screen.getByRole('button', { name: /Unit 3/ })
@@ -197,7 +219,6 @@ describe('Home: classes and units', () => {
     expect(unit10.textContent).not.toMatch(/Coming soon/)
     expect(unit11.textContent).not.toMatch(/Coming soon/)
     expect(unit12.textContent).not.toMatch(/Coming soon/)
-    expect(unit12.getAttribute('aria-pressed')).toBe('true')
     expect(unit10.getAttribute('aria-pressed')).toBe('false')
     expect(unit11.getAttribute('aria-pressed')).toBe('false')
     expect(unit9.getAttribute('aria-pressed')).toBe('false')
@@ -242,9 +263,10 @@ describe('Home: classes and units', () => {
 
   it('shows only the selected unit, with the review card on precalc Unit 1 only', () => {
     renderHome()
-    // A returning student with no unit chosen lands on the last one that has modules (Unit 7). Unit 1 is one press away.
+    // A returning student with no unit chosen lands on the last one she knew (Unit 7). Unit 1 is one press away.
+    expectLanding(precalc)
     expect(moduleTitles()).toEqual(precalcUnit7Titles)
-    expect(moduleTitles()).toEqual(['Laws of sines and cosines'])
+    expect(moduleTitles()[0]).toBe('Laws of sines and cosines')
     expect(screen.getByRole('button', { name: /Unit 7/, pressed: true }).textContent).toMatch(/Applications of trigonometry/)
     fireEvent.click(screen.getByRole('button', { name: /Unit 6/ }))
     expect(moduleTitles()).toEqual(precalcUnit6Titles)
@@ -278,6 +300,8 @@ describe('Home: classes and units', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Chemistry' }))
     expect(screen.queryByRole('heading', { name: 'Unit 1 review' })).toBeNull()
     expect(screen.queryByRole('heading', { name: 'Difference quotient' })).toBeNull()
+    expectLanding(chemistry)
+    fireEvent.click(screen.getByRole('button', { name: /Chapter 11/ }))
     expect(moduleTitles()).toEqual(ch11Titles)
     expect(signposts()).toEqual(ch11Titles)
     expect(moduleLinks()).toEqual(['/m/reactions'])
@@ -380,8 +404,7 @@ describe('Home: classes and units', () => {
     })
     renderHome()
     expect(screen.getByRole('button', { name: 'Chemistry', pressed: true })).toBeTruthy()
-    expect(screen.getByRole('button', { name: /Chapter 11/, pressed: true })).toBeTruthy()
-    expect(moduleTitles()).toEqual(ch11Titles)
+    expectLanding(chemistry)
     // The computed default is not written until she picks a class or opens a real deep link.
     expect(useStore.getState().settings.courseId).toBeUndefined()
   })
@@ -417,8 +440,8 @@ describe('Home: classes and units', () => {
     returningStudent()
     renderHome('/c/chemistry/missing')
     expect(screen.getByRole('button', { name: 'Chemistry', pressed: true })).toBeTruthy()
-    expect(screen.getByRole('button', { name: /Chapter 11/, pressed: true })).toBeTruthy()
-    expect(useStore.getState().settings.unitByCourse?.chemistry).toBe('ch11')
+    expectLanding(chemistry)
+    expect(useStore.getState().settings.unitByCourse?.chemistry).toBe(landing(chemistry).id)
   })
 
   it('keeps Continue above the tabs, weak spots under them, and draws weak spots only from the selected class', () => {
@@ -472,13 +495,7 @@ describe('Home: classes and units', () => {
     }
   })
 
-  it('renders SAT Math Prep header, coverage, SAT practice set above the four domain cards, and skill statuses from event logs', () => {
-    useStore.setState({
-      events: [
-        done(10, 'inequalities', 'ineq.linear'),
-        done(20, 'rightTriangle', 'rt.side'),
-      ],
-    })
+  it('renders the SAT Math Prep header, the practice set above the four domain cards, their skills, and the notice', () => {
     renderHome('/c/sat')
     expect(screen.getByRole('button', { name: 'SAT Math Prep', pressed: true })).toBeTruthy()
 
@@ -487,7 +504,6 @@ describe('Home: classes and units', () => {
     expect(header.textContent).toMatch(/Advanced Math \(about 35%\)/)
     expect(header.textContent).toMatch(/Problem-Solving and Data Analysis \(about 15%\)/)
     expect(header.textContent).toMatch(/Geometry and Trigonometry \(about 15%\)/)
-    expect(header.textContent).toMatch(/10 of 19 skills so far; more are coming/)
     expect(header.textContent).not.toMatch(/predicted score|score prediction|200.*800/i)
 
     const practiceSetHeading = screen.getByRole('heading', { name: 'SAT practice set' })
@@ -521,24 +537,31 @@ describe('Home: classes and units', () => {
     expect(geoCard.textContent).toMatch(/About 15% of the test/)
     expect(within(geoCard).getByRole('button', { name: 'Practice Geometry and Trigonometry' })).toBeTruthy()
 
-    // In Algebra:
-    // - "Linear inequalities in one or two variables" has a problem_done event on ineq.linear -> "Practiced"
-    // - "Linear functions" has mapped types with no events -> "Not yet"
-    // - "Linear equations in one variable" has no mapped types -> "Coming"
-    const ineqItem = within(algebraCard).getByText('Linear inequalities in one or two variables').closest('li')!
-    expect(ineqItem.textContent).toMatch(/Practiced/)
-    const linearFnItem = within(algebraCard).getByText('Linear functions').closest('li')!
-    expect(linearFnItem.textContent).toMatch(/Not yet/)
-    const linearEq1Item = within(algebraCard).getByText('Linear equations in one variable').closest('li')!
-    expect(linearEq1Item.textContent).toMatch(/Coming/)
+    // A skill no class teaches is not in these sets, and says so; nothing promises that it is coming.
+    const row = (card: HTMLElement, title: string) => within(card).getByText(title).closest('li')!.textContent
+    expect(row(algebraCard, 'Linear functions')).toBe('Linear functions')
+    expect(row(algebraCard, 'Linear equations in one variable')).toBe('Linear equations in one variableNot in these sets')
+    expect(row(geoCard, 'Area and volume')).toBe('Area and volume')
+    expect(document.querySelector('[data-sat-home]')!.textContent).not.toMatch(/coming/i)
 
-    // In Geometry and Trigonometry:
-    // - "Right triangles and trigonometry" has a problem_done event on rt.side -> "Practiced"
-    // - "Area and volume" has no mapped types -> "Coming"
-    const rightTrigItem = within(geoCard).getByText('Right triangles and trigonometry').closest('li')!
-    expect(rightTrigItem.textContent).toMatch(/Practiced/)
-    const areaVolumeItem = within(geoCard).getByText('Area and volume').closest('li')!
-    expect(areaVolumeItem.textContent).toMatch(/Coming/)
+    expect(screen.getByText(/SAT is a trademark registered by the College Board, which is not affiliated with/)).toBeTruthy()
+  })
+
+  it('shows the SAT notice on both SAT classes and nowhere else', () => {
+    const notice = () => screen.queryByText(/SAT is a trademark/)
+    renderHome('/c/satrw')
+    expect(notice()).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Chemistry' }))
+    expect(notice()).toBeNull()
+  })
+
+  it('a timed SAT set leaves the Test mode setting alone', () => {
+    renderHome('/c/sat')
+    fireEvent.click(screen.getByRole('switch', { name: 'Optional timer' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Start SAT practice set' }))
+    expect(JSON.parse(localStorage.getItem('pct.review.sat')!).timed).toBe(true)
+    expect(useStore.getState().settings.testMode).toBe(false)
+    localStorage.removeItem('pct.review.sat')
   })
 
   it('remembers SAT Math Prep and its selected domain unit across visits, without showing Coming soon on domain tabs', () => {

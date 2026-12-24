@@ -9,6 +9,7 @@ import { isIosSafari, isStandalone, useLayout } from '@/components/useBreakpoint
 import { useCoarsePointer } from '@/components/useMathKeypad'
 import { STORE } from '@/edition'
 import { clearActiveSet } from '@/session/activeSet'
+import { clearRun } from '@/session/sat/run'
 import { CALC_LABEL, type CalcId } from '@/shared/types'
 import {
   DAILY_GOALS,
@@ -159,9 +160,15 @@ export function SettingsPage() {
   const goal = dailyGoalOf(settings)
 
   function confirmReset() {
+    if (useStore.getState().outdated) {
+      setConfirmOpen(false)
+      toast('Nothing was reset.', { tone: 'bad', detail: 'A newer version of the app saved your progress. Reload this page first, then reset.' })
+      return
+    }
     resetProgress()
     // A set in progress names attempts that are gone now: a fresh start has no set to resume.
     clearActiveSet()
+    clearRun()
     setConfirmOpen(false)
     toast('Progress reset.', { tone: 'info', detail: 'Fresh start — every mastery bar is back to “not started”.' })
   }
@@ -361,7 +368,7 @@ export function SettingsPage() {
             <h2 id="settings-tutor" className="font-semibold text-navy">
               Tutor
             </h2>
-            <p className="mt-0.5 text-sm text-navy/80">Questions she asked, and any answers she flagged for you to look over.</p>
+            <p className="mt-0.5 text-sm text-navy/80">The questions students asked, and any answers they flagged for you to look over.</p>
             <Link to="/tutor-log" className="mt-3 inline-flex min-h-11 items-center font-semibold text-navy underline">
               Tutor log
             </Link>

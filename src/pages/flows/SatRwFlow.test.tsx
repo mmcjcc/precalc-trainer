@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { generateProblem } from '@/content'
+import { setSatGateForTests } from '@/content/sat/gate'
 import type { SatRwAnswer } from '@/content/types'
 import { ProblemPage } from '@/pages/Problem'
 import { Welcome } from '@/pages/Welcome'
@@ -22,6 +23,8 @@ function renderAt(url: string) {
 
 describe('SatRwFlow', () => {
   beforeEach(() => {
+    // This class has a tab of its own only until the new SAT practice is live.
+    setSatGateForTests(false)
     resetStoreForTests()
   })
 

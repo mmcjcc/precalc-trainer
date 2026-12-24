@@ -4,6 +4,7 @@ import { act, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { SPECIES } from '@/components/monsters/species'
+import { mistakeIsLive } from '@/content/sat/gate'
 import { resetStoreForTests, useStore } from '@/store'
 import { MonstersPage } from './Monsters'
 
@@ -32,14 +33,14 @@ describe('the store app’s Monsters tab', () => {
     expect(document.querySelector('[data-monster-tally]')!.textContent).toBe('0 squashed · 0 on the loose')
     const sign = screen.getByRole('region', { name: /^The Sign Flipper/ })
     expect(within(sign).getByText('None caught yet')).toBeTruthy()
-    // Opened, a species shows every one of its monsters, each not seen yet.
+    // Opened, a species shows every one of its monsters she can meet, each not seen yet.
     const details = sign.querySelector('details')!
     act(() => {
       details.open = true
       details.dispatchEvent(new Event('toggle'))
     })
     const tiles = sign.querySelectorAll('[data-monster-tile]')
-    expect(tiles).toHaveLength(SPECIES[0]!.variants.length)
+    expect(tiles).toHaveLength(SPECIES[0]!.variants.filter(mistakeIsLive).length)
     expect([...tiles].every((t) => t.getAttribute('data-status') === 'unseen')).toBe(true)
   })
 })

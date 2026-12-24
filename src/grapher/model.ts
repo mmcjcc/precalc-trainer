@@ -54,6 +54,8 @@ export interface GraphModel {
   setMode(mode: AngleMode): void
   /** The value a constant row gives its letter now (NaN where it cannot be worked out). */
   constantValue(letter: string): number
+  /** What a row of plain numbers comes to (12*3.5, f(2)); null for any other row, and where it has no value. */
+  value(i: number): number | null
   /** Row i as it draws now (null: empty, hidden, an error, a constant). Errors found here are written to rows[i]. */
   draw(i: number): DrawItem | null
   /** Row i as a function of x, when it is one (a curve, her function, a region's edge). */
@@ -176,7 +178,7 @@ export function buildModel(input: readonly GraphRowInput[], mode: AngleMode = 'r
 
   // ---- compile every row once ----
   type Built =
-    | { kind: 'fn'; run: Closure; crit: Closure[]; restrict: ReturnType<typeof compileRestriction>; region?: { op: Ineq } }
+    | { kind: 'fn'; run: Closure; crit: Closure[]; restrict: ReturnType<typeof compileRestriction>; region?: { op: Ineq }; usesX?: boolean }
     | { kind: 'implicit'; F: Compiled; op: '=' | Ineq; restrict: ReturnType<typeof compileRestriction> }
     | { kind: 'value'; run: Closure }
     | { kind: 'xregion'; run: Closure; op: Ineq }
@@ -190,7 +192,7 @@ export function buildModel(input: readonly GraphRowInput[], mode: AngleMode = 'r
         case 'curve':
         case 'define': {
           const c = compileExpression(shape.expr, scope)
-          return { kind: 'fn', run: c.run, crit: c.crit, restrict: compileRestriction(shape.restrict, scope, env) }
+          return { kind: 'fn', run: c.run, crit: c.crit, restrict: compileRestriction(shape.restrict, scope, env), usesX: c.usesX }
         }
         case 'region': {
           const c = compileExpression(shape.expr, scope)
@@ -270,6 +272,15 @@ export function buildModel(input: readonly GraphRowInput[], mode: AngleMode = 'r
     return null
   }
 
+  function value(i: number): number | null {
+    const { parse } = rows[i]!
+    const b = built[i]
+    // Typed as an expression ("y = 42" is a line she wants drawn), with no x and no letter of its own.
+    if (b?.kind !== 'fn' || b.usesX !== false || parse.shape.kind !== 'curve' || parse.shape.restrict || parse.tex.kind !== 'expr' || parse.letters.length > 0) return null
+    const v = b.run(env)
+    return Number.isFinite(v) ? v : null
+  }
+
   function draw(i: number): DrawItem | null {
     const row = rows[i]!
     if (row.hidden) return null
@@ -325,6 +336,7 @@ export function buildModel(input: readonly GraphRowInput[], mode: AngleMode = 'r
       env.deg = m === 'deg'
     },
     constantValue: (l) => constants.get(l) ?? Number.NaN,
+    value,
     draw,
     curve,
   }

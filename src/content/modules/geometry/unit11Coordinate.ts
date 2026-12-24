@@ -69,7 +69,7 @@ import {
 } from './unit12Transform'
 import { COORDINATE_RULES, COORDINATE_RULE_IDS } from './unit11CoordinateRules'
 
-const INSTRUCTIONS = 'Give each answer exactly: a point (x, y), an integer or fraction, a simplest radical, a sum of unlike terms, or one choice. The coordinate figure is shown before you answer.'
+const INSTRUCTIONS = 'Give each answer exactly: a point (x, y), an integer or fraction, a simplest radical, a sum of unlike terms, or one choice.'
 
 export const EXACT_HINT11 = 'A whole number or a simplest radical, like 43 or 3√11.'
 export const PERIM_HINT11 = 'An exact length or sum of unlike terms, like 43, 3√11, or 43 + 3√11.'
@@ -150,9 +150,18 @@ function buildCoordPolyFigure(opts: {
 
 // --- gate and leak checking ---------------------------------------------------------------------------------------
 
-function showsChoice(blob: string, word: string): boolean {
-  return blob.toLowerCase().includes(word.toLowerCase())
+/**
+ * "Square each change", "the square root", "the squared changes": arithmetic, not the name of the figure. "A square
+ * of side 4" is the figure, so "square of" is not on the list.
+ */
+const SQUARING = /\bsquare roots?\b|\bsquar(?:ed|ing)\b|\bsquare each\b/g
+
+export function showsChoice(blob: string, word: string): boolean {
+  return blob.toLowerCase().replace(SQUARING, '').includes(word.toLowerCase())
 }
+
+/** A number inside a sum or under an exponent: a negative one in parentheses, a positive one as it is. */
+const parSay = (n: number) => (n < 0 ? `(${numSay(n)})` : numSay(n))
 
 function retries11(stage: Stage7): string[] {
   if (stage.kind === 'choice') return ['', 'not-a-choice']
@@ -684,7 +693,7 @@ function vectorFromPointsStages(ax: number, ay: number, bx: number, by: number, 
     answer: mag,
     nudge: 'Square both components of the vector, add the squares, and take the square root.',
     card: COORDINATE_RULE_IDS.vectorMag,
-    reveal: [`The magnitude is √((${numSay(dx)})² + (${numSay(dy)})²) = √${sqSum}${qSay(mag) === `√${sqSum}` ? '' : ` = ${qSay(mag)}`}.`],
+    reveal: [`The magnitude is √(${parSay(dx)}² + ${parSay(dy)}²) = √${sqSum}${qSay(mag) === `√${sqSum}` ? '' : ` = ${qSay(mag)}`}.`],
     traps: magTraps(dx, dy),
     givenNums,
   })
@@ -1002,7 +1011,7 @@ function vectorRelationStage(a1: number, b1: number, a2: number, b2: number, see
   ]
   const reveal =
     rel === 'par'
-      ? `The ratios of matching components are equal (${numSay(a1)}·${numSay(b2)} − ${numSay(b1)}·${numSay(a2)} = 0), so u and v are scalar multiples and are parallel.`
+      ? `The ratios of matching components are equal (${parSay(a1)}·${parSay(b2)} − ${parSay(b1)}·${parSay(a2)} = 0), so u and v are scalar multiples and are parallel.`
       : rel === 'perp'
         ? `The dot product is (${numSay(a1)})(${numSay(a2)}) + (${numSay(b1)})(${numSay(b2)}) = 0, so the slopes are negative reciprocals and u and v are perpendicular.`
         : `The components are not proportional and the dot product is (${numSay(a1)})(${numSay(a2)}) + (${numSay(b1)})(${numSay(b2)}) = ${numSay(dot)}, which is not zero, so u and v are neither.`
@@ -1808,7 +1817,7 @@ function slopeStage(
       answerText: '0',
       nudge: 'Compute rise over run: change in y divided by change in x.',
       ruleCard: COORDINATE_RULE_IDS.quadClassify,
-      reveal: [`The slope of ${sideName} is (${numSay(q.y)} − (${numSay(p.y)})) / (${numSay(q.x)} − (${numSay(p.x)})) = 0.`],
+      reveal: [`The slope of ${sideName} is (${numSay(q.y)} − ${parSay(p.y)}) / (${numSay(q.x)} − ${parSay(p.x)}) = 0.`],
       traps: [
         {
           id: 'geo_vertical_as_zero',
@@ -1826,7 +1835,7 @@ function slopeStage(
     answer: m,
     nudge: 'Compute rise over run: change in y divided by change in x, reduced to lowest terms.',
     card: COORDINATE_RULE_IDS.quadClassify,
-    reveal: [`The slope of ${sideName} is (${numSay(q.y)} − (${numSay(p.y)})) / (${numSay(q.x)} − (${numSay(p.x)})) = ${qSay(m)}.`],
+    reveal: [`The slope of ${sideName} is (${numSay(q.y)} − ${parSay(p.y)}) / (${numSay(q.x)} − ${parSay(p.x)}) = ${qSay(m)}.`],
     traps: [
       {
         id: 'geo_slope_inverted',
@@ -1848,19 +1857,21 @@ function sideLengthStage(id: GeometryStageId, sideName: string, p: P2, q: P2, gi
     label: `Length of ${sideName}`,
     hint: EXACT_HINT11,
     answer: len,
-    nudge: 'Use the distance relation: raise each coordinate change to the second power, add them, and take the radical.',
+    nudge: 'Use the distance formula: square each change (in x and in y), add the two results, and take the square root.',
     card: COORDINATE_RULE_IDS.quadClassify,
-    reveal: [`The length of ${sideName} is √((${numSay(dx)})² + (${numSay(dy)})²) = √${sqSum}${qSay(len) === `√${sqSum}` ? '' : ` = ${qSay(len)}`}.`],
+    reveal: [`The length of ${sideName} is √(${parSay(dx)}² + ${parSay(dy)}²) = √${sqSum}${qSay(len) === `√${sqSum}` ? '' : ` = ${qSay(len)}`}.`],
     traps: [
       {
         id: 'geo_distance_no_root',
         value: fr(sqSum),
-        witness: 'That leaves off the radical. Take the root of the sum of the second powers of the coordinate changes.',
+        witness: 'That is the sum of the squared changes. The length is the square root of that sum.',
       },
       {
         id: 'geo_distance_not_squared',
         value: fr(Math.abs(dx) + Math.abs(dy)),
-        witness: 'That adds the horizontal and vertical changes directly instead of adding their second powers and taking the radical.',
+        // A capital "Square" here is the choice's own text: the shared check would refuse the draw, and a saved seed
+        // would open as another problem.
+        witness: 'That adds the horizontal and vertical changes as they are. First square each change, then add, then take the square root.',
       },
     ],
     givenNums,

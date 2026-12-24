@@ -1,0 +1,1000 @@
+[
+  {
+    "id": "rw-inf-0001",
+    "v": 4,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.inf",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "history",
+    "topicKey": "palimpsests",
+    "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "Parchment was costly, so medieval scribes sometimes scraped the ink off an old page and wrote a new text over it. Traces of the first ink often stayed in the skin, and photographs taken under different wavelengths of light can now bring them back into view. Suppose that a monastery owned a book about farming in 1150 and that the book is missing from its list of 1250. It could have been lost in many ways. But suppose also that such photographs show lines about farming beneath the prayers in a book that the monastery made in 1200, doing all the work itself, from the pages to the binding. Then the farming book had most likely been ______"
+    },
+    "question": "Which ending follows from what the text says?",
+    "choices": [
+      {
+        "text": "scraped by the monastery's own scribes.",
+        "right": true
+      },
+      {
+        "text": "scraped by the scribes of another monastery.",
+        "slip": "rw_opposite",
+        "why": "The prayer book was made in the monastery itself, \"from the pages to the binding\", so its pages were most likely scraped there too."
+      },
+      {
+        "text": "copied by the monastery's own scribes.",
+        "slip": "rw_not_stated",
+        "why": "The text never says who wrote the farming book out, and the lines beneath the prayers are what is left of that old text and not a new copy."
+      },
+      {
+        "text": "copied by the scribes of another monastery.",
+        "slip": "rw_not_stated",
+        "why": "Nothing in the text shows a copy or another monastery: the lines lie under the prayers in a book made at home."
+      }
+    ],
+    "solution": [
+      "Lines beneath a newer text are traces of a first ink that someone scraped off to use the page again.",
+      "The page belongs to a book that the monastery made in 1200 without help from anyone else.",
+      "So the farming book was most likely scraped at home, which also explains why it is missing from the later list."
+    ],
+    "facts": [
+      {
+        "claim": "Parchment was expensive, was scraped or washed and reused, and often kept traces of the first ink that multispectral imaging has recovered.",
+        "source": "British Library, Palimpsests: the art of medieval recycling; RIT, Finding hidden text in historical documents",
+        "status": "checked by web search 2026-12-23"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 4,
+      "blind": [
+        {
+          "reader": "round 2, reader 1",
+          "answer": "scraped by the monastery's own scribes.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 2, reader 2",
+          "answer": "scraped by the monastery's own scribes.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "the two general sentences are those the fact checker confirmed; the farming book is a supposition",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24",
+      "corrected": "after the last read, in the explanations only: one reason for a wrong choice"
+    }
+  },
+  {
+    "id": "rw-inf-0002",
+    "v": 2,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.inf",
+    "difficulty": 1,
+    "format": "mc",
+    "pool": "test",
+    "topic": "literature",
+    "topicKey": "harbor-signs",
+    "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from a short story written for this app.",
+      "text": "Petra had lived on the island for a year, and the ferryman had taught her to read the harbor. When the gulls all sat facing the same way, wind was coming. When the fishermen pulled their boats up above the stone steps, the sea would rise in the night. This evening every gull on the harbor wall was facing west, but the boats were still tied at the lowest step. Petra looked at them and decided that ______"
+    },
+    "question": "Which ending follows from what the text says?",
+    "choices": [
+      {
+        "text": "the wind would come, but the sea would not rise.",
+        "right": true
+      },
+      {
+        "text": "the sea would rise, but the wind would not come.",
+        "slip": "rw_opposite",
+        "why": "The two signs are turned around: it is the gulls that tell of wind, and the boats are not pulled up."
+      },
+      {
+        "text": "the wind would come, and the sea would rise.",
+        "slip": "rw_overreach",
+        "why": "The gulls do point to wind, but the boats are still at the lowest step, so there is no sign that the sea will rise."
+      },
+      {
+        "text": "the wind would not come, and the sea would not rise.",
+        "slip": "rw_opposite",
+        "why": "The boats do point to a quiet sea, but the gulls all face the same way, which means that wind is coming."
+      }
+    ],
+    "solution": [
+      "Take the signs one at a time. The gulls all face west, and gulls that face the same way mean that wind is coming.",
+      "The boats are pulled up when the sea is going to rise, and this evening they are still at the lowest step.",
+      "So she can expect wind, but she has no reason to expect a high sea."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 2,
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "the wind would come, but the sea would not rise.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "the wind would come, but the sea would not rise.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the settler looked over the changed text and found nothing false taught",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-inf-0015",
+    "v": 1,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.inf",
+    "difficulty": 1,
+    "format": "mc",
+    "pool": "test",
+    "topic": "history",
+    "topicKey": "three-square-photographs",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "A town museum has three old photographs of the same square, and nobody wrote a date on any of them. In one, the tree beside the well is no taller than the child who stands next to it. In another, the tree reaches the roof of the town hall, and the well is still there. In the third, the tree is just as tall, but a fountain stands where the well used to be. From the photographs it is clear that ______"
+    },
+    "question": "Which ending follows from what the text says?",
+    "choices": [
+      {
+        "text": "the tree had grown tall before the fountain was built.",
+        "right": true
+      },
+      {
+        "text": "the fountain was built while the tree was still small.",
+        "slip": "rw_opposite",
+        "why": "The small tree stands beside the well, and the fountain appears only in a picture with the tall tree."
+      },
+      {
+        "text": "the well had been dug before the tree was planted.",
+        "slip": "rw_not_stated",
+        "why": "The oldest picture already shows both of them, so the photographs cannot tell which came first."
+      },
+      {
+        "text": "the tree had been planted before the well was dug.",
+        "slip": "rw_not_stated",
+        "why": "The oldest picture already shows both of them, so the photographs cannot tell which came first."
+      }
+    ],
+    "solution": [
+      "Put the photographs in order: a tree grows, so the picture with the small tree is the oldest.",
+      "The tall tree is seen once with the well and once with the fountain, which stands where the well \"used to be\".",
+      "So the tree was already tall when the fountain took the place of the well."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "the tree had grown tall before the fountain was built.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "the tree had grown tall before the fountain was built.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the settler looked over the changed text and found nothing false taught",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-inf-0004",
+    "v": 3,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.inf",
+    "difficulty": 1,
+    "format": "mc",
+    "pool": "test",
+    "topic": "science",
+    "topicKey": "ice-in-a-blanket",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "On a sunny day with no wind, students set two blocks of ice of the same size on a table. Above one block they hung a wool blanket like a roof, high enough not to touch the ice. The other block had nothing above it. Two hours later the block under the blanket was much larger than the other one. The students then did the test again with both blocks in the shade of a building. This time the two blocks melted equally fast. In the first test, therefore, the blanket had slowed the melting ______"
+    },
+    "question": "Which ending follows from what the text says?",
+    "choices": [
+      {
+        "text": "by keeping the sunlight away from the ice.",
+        "right": true
+      },
+      {
+        "text": "by keeping the warm air away from the ice.",
+        "slip": "rw_opposite",
+        "why": "If the blanket held back the warm air, it would have helped in the shade too, but there the blocks melted equally fast."
+      },
+      {
+        "text": "by keeping the wind away from the ice.",
+        "slip": "rw_not_stated",
+        "why": "There was no wind that day, so there was nothing for the blanket to stop."
+      },
+      {
+        "text": "by cooling the air that was around the ice.",
+        "slip": "rw_opposite",
+        "why": "A blanket that cooled the air would have done so in the shade as well, and there it made no difference."
+      }
+    ],
+    "solution": [
+      "Compare the two tests: in the sun the blanket helped, and in the shade it made no difference.",
+      "What the first test had and the second did not was sunlight on the bare block.",
+      "So the blanket helped by giving shade. Anything else that it did would have shown in the second test too."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 3,
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "by keeping the sunlight away from the ice.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "by keeping the sunlight away from the ice.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the settler looked over the changed text and found nothing false taught",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-inf-0005",
+    "v": 4,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.inf",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "test",
+    "topic": "literature",
+    "topicKey": "retired-baker",
+    "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from a short story written for this app.",
+      "text": "Mrs. Varga had run the bakery for thirty years before she handed it to her niece, and she found, to her surprise, that she did not miss it at all. When the niece offered her a part in the first big wedding order, she laughed and said no. Yet on the morning of the wedding she woke at four, walked down the dark street, and stood across from the bakery window. She counted the cakes on the table until she reached twelve, the number that had been ordered, and then she went home. At lunch the niece asked how she had spent her morning. \"I slept until nine,\" said Mrs. Varga. She did not want her niece to know that ______"
+    },
+    "question": "Which ending follows from what the text says?",
+    "choices": [
+      {
+        "text": "she had doubted that the order would be ready.",
+        "right": true
+      },
+      {
+        "text": "she still missed her work at the bakery.",
+        "slip": "rw_opposite",
+        "why": "It would be a natural reason to stand there, but the text says that she \"did not miss it at all\"."
+      },
+      {
+        "text": "she had seen something wrong with the order.",
+        "slip": "rw_opposite",
+        "why": "She counted twelve cakes, which was the number that had been ordered, and then she went home."
+      },
+      {
+        "text": "she had hoped to be asked to help with the order.",
+        "slip": "rw_opposite",
+        "why": "Her niece did offer her a part in the order, and she laughed and said no."
+      }
+    ],
+    "solution": [
+      "See what she did at the window: she counted the cakes, and she left when the number was right.",
+      "Rule out other reasons: she does not miss the bakery, and she had turned down a part in the order.",
+      "Someone who gets up at four to count the cakes was not sure that all of them would be there, and \"I slept until nine\" hides that."
+    ],
+    "facts": [],
+    "review": {
+      "status": "retired",
+      "v": 4,
+      "blind": [
+        {
+          "reader": "round 2, reader 1",
+          "answer": "she had doubted that the order would be ready.",
+          "alsoDefensible": [
+            "she still missed her work at the bakery."
+          ]
+        },
+        {
+          "reader": "round 2, reader 2",
+          "answer": "she had doubted that the order would be ready.",
+          "alsoDefensible": [
+            "she still missed her work at the bakery."
+          ]
+        }
+      ],
+      "facts": "nothing to look up: invented; the settler looked over the changed text and found nothing false taught",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24",
+      "why": "two blind readers of version 4 could defend a second choice: that she \"did not miss it at all\" is only what she believes of herself, and \"Yet\", the waking at four and the lie read as if she did. Closing that choice takes a new text, a new version and new readers."
+    }
+  },
+  {
+    "id": "rw-inf-0006",
+    "v": 1,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.inf",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "test",
+    "topic": "humanities",
+    "topicKey": "prussian-blue-dating",
+    "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "The deep blue pigment called Prussian blue was first made in Berlin in the early 1700s. Now suppose that a landscape is said to have been painted in 1650. If tests find Prussian blue somewhere on its surface, that alone does not settle the matter, for someone may have repaired the picture with newer paint. But if the pigment is found in the lowest layer, underneath everything else that the painter put down, then ______"
+    },
+    "question": "Which ending follows from what the text says?",
+    "choices": [
+      {
+        "text": "the picture must have been painted later than people say.",
+        "right": true
+      },
+      {
+        "text": "the picture must have been repaired a short time after 1650.",
+        "slip": "rw_opposite",
+        "why": "A repair adds paint on top, and this pigment is underneath everything else."
+      },
+      {
+        "text": "the picture must be by a painter who lived in Berlin.",
+        "slip": "rw_overreach",
+        "why": "The pigment was first made in Berlin, but that does not tell us where the people who used it lived."
+      },
+      {
+        "text": "the pigment must have been sold in some places by 1650.",
+        "slip": "rw_opposite",
+        "why": "The text says that the pigment was first made in the early 1700s, so nobody could have sold it in 1650."
+      }
+    ],
+    "solution": [
+      "The pigment did not exist until the early 1700s.",
+      "Newer paint on the surface could come from a repair, but the lowest layer was put down first, by the painter.",
+      "So the painter was working after the early 1700s, and the date of 1650 cannot be right."
+    ],
+    "facts": [
+      {
+        "claim": "Prussian blue was first made in Berlin, in about 1704 by one account and 1706 by others.",
+        "source": "webexhibits.org/pigments/indiv/history/prussblue.html",
+        "status": "page opened by the writer 2026-12-24; checked by the settler (see review)"
+      },
+      {
+        "claim": "Its presence in a painting said to be older than that is used as a sign that the date is wrong.",
+        "source": "cabinetmagazine.org/issues/31/pendle.php",
+        "status": "seen in search results 2026-12-24, page not opened; checked by the settler (see review)"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "blind reader 2",
+          "answer": "the picture must have been painted later than people say.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-inf-0007",
+    "v": 2,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.inf",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "test",
+    "topic": "science",
+    "topicKey": "godwit-flight",
+    "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "Each autumn, some bar-tailed godwits fly from Alaska to New Zealand, about 11,000 kilometers, without a stop. The godwit is a shorebird that finds its food in mud. In the weeks before it leaves, it eats until it is very fat, and it lives on this fat as it flies. Its gizzard and intestines, which break down its food, shrink before it sets out. Suppose, however, that a storm forced a godwit down in the middle of its flight, on a muddy shore like the ones where it feeds in Alaska. Just after it landed, the bird would probably ______"
+    },
+    "question": "Which ending follows from what the text says?",
+    "choices": [
+      {
+        "text": "have plenty to eat but be slow to digest it.",
+        "right": true
+      },
+      {
+        "text": "have plenty to eat and be quick to digest it.",
+        "slip": "rw_overreach",
+        "why": "The muddy shore does offer food, but the organs that break food down have shrunk."
+      },
+      {
+        "text": "have little to eat but be quick to digest it.",
+        "slip": "rw_opposite",
+        "why": "Both halves are turned around: a godwit feeds in mud, and its gizzard and intestines have shrunk."
+      },
+      {
+        "text": "have little to eat and be slow to digest it.",
+        "slip": "rw_not_stated",
+        "why": "Its shrunken organs would be slow, but nothing suggests that a muddy shore like those in Alaska is short of food."
+      }
+    ],
+    "solution": [
+      "Ask what the shore offers: it is muddy, and the godwit \"finds its food in mud\".",
+      "Ask what state the bird is in: the organs that break down its food shrink before it sets out.",
+      "So there would be food, but the bird would not be ready to make quick use of it."
+    ],
+    "facts": [
+      {
+        "claim": "Bar-tailed godwits fly nonstop from Alaska to New Zealand; they fatten on worms and clams from the mud; their gizzards and intestines shrink before the flight; they cannot feed on the water.",
+        "source": "gi.alaska.edu/alaska-science-forum/bar-tailed-godwit-goes-distance",
+        "status": "page opened by the writer 2026-12-24; checked by the settler (see review)"
+      },
+      {
+        "claim": "The nonstop flight from Alaska to New Zealand is about 11,000 km long.",
+        "source": "usgs.gov/publications/crossing-ultimate-ecological-barrier-evidence-11000-km-long-non-stop-flight-alaska-new",
+        "status": "seen in search results 2026-12-24, page not opened; checked by the settler (see review)"
+      },
+      {
+        "claim": "Alaskan godwits taken just after departure had very small gizzards, livers, kidneys, and guts and were very fat; the authors suggest that such migrants rebuild these organs when they arrive.",
+        "source": "usgs.gov/publications/guts-dont-fly-small-digestive-organs-obese-bar-tailed-godwits",
+        "status": "page opened by the editor 2026-12-24; checked by the settler (see review)"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 2,
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "have plenty to eat but be slow to digest it.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "have plenty to eat but be slow to digest it.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "checked by the settler: the gi.alaska.edu and USGS pages opened again; 11,000 km in the USGS search summary",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-inf-0008",
+    "v": 4,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.inf",
+    "difficulty": 3,
+    "format": "mc",
+    "pool": "test",
+    "topic": "science",
+    "topicKey": "cascadia-cedar-roots",
+    "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "Around the start of the year 1700, a great earthquake lowered a stretch of coast in what is now Washington State. Salt water ran in over the forest floor, and by spring it had killed the cedars there, root and trunk together. Many of the dead trunks stood for three centuries afterward in the wind and rain. The roots lay all that time in wet mud, where wood decays slowly. In the 1990s researchers dug up some of the roots and found that the last ring they had grown was the ring of 1699. Suppose that the last ring to be found in the trunk of one of these trees is the ring of 1690. The most likely explanation is that ______"
+    },
+    "question": "Which ending follows from what the text says?",
+    "choices": [
+      {
+        "text": "the trunk has lost some of its outer wood since the tree died.",
+        "right": true
+      },
+      {
+        "text": "the root has lost some of its outer wood since the tree died.",
+        "slip": "rw_opposite",
+        "why": "The root still has the ring of 1699, and it is the trunk whose later rings are missing."
+      },
+      {
+        "text": "the trunk had already died some years before the root did.",
+        "slip": "rw_opposite",
+        "why": "This would explain the two dates, but the text says that the water killed the trees \"root and trunk together\"."
+      },
+      {
+        "text": "the root had already died some years before the trunk did.",
+        "slip": "rw_opposite",
+        "why": "The later ring is in the root and not in the trunk, and the text says that both were killed together."
+      }
+    ],
+    "solution": [
+      "Root and trunk died together, so both must once have had a last ring from 1699.",
+      "In the supposed tree, the trunk ends at 1690, so its last nine rings are gone.",
+      "The text shows how that could happen: the trunk stood in wind and rain, while the root lay in mud, \"where wood decays slowly\"."
+    ],
+    "facts": [
+      {
+        "claim": "The coast dropped suddenly in the 1700 Cascadia earthquake, and trees died when the land subsided and salt water came in.",
+        "source": "noaa.gov/jetstream/tsunamis/tsunami-locations/jetstream-max-cascadia-subduction-zone",
+        "status": "page opened by the writer 2026-12-24; checked by the settler (see review)"
+      },
+      {
+        "claim": "Researchers dug up the roots of dead cedars on the Washington coast; the last ring was that of the 1699 growing season, and the trees were dead by the spring of 1700.",
+        "source": "washington.edu/news/1997/10/29/tree-ring-study-enables-researchers-to-link-massive-american-earthquake-to-japanese-tsunami-in-january-1700",
+        "status": "page opened by the editor 2026-12-24; checked by the settler (see review)"
+      },
+      {
+        "claim": "Erosion of the trunks had destroyed their last rings; in 1996 the researchers dug up stumps whose roots had not decayed; the rings showed deaths between August 1699 and May 1700 in all cases but one.",
+        "source": "kqed.org/quest/25809/tales-from-the-ghost-forests",
+        "status": "page opened by the editor 2026-12-24; checked by the settler (see review)"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 4,
+      "blind": [
+        {
+          "reader": "round 2, reader 1",
+          "answer": "the trunk has lost some of its outer wood since the tree died.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 2, reader 2",
+          "answer": "the trunk has lost some of its outer wood since the tree died.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "checked by the settler: the washington.edu and kqed.org pages opened again; the lowered coast and the salt water in search summaries (Copalis); the tree with a last ring from 1690 is a supposition",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-inf-0009",
+    "v": 3,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.inf",
+    "difficulty": 3,
+    "format": "mc",
+    "pool": "test",
+    "topic": "humanities",
+    "topicKey": "silent-films-surviving",
+    "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "Of the feature films made in the United States between 1912 and 1929, only about 14 percent survive complete in their original form. The survivors were not chosen by any jury. Some lasted because a star gave her own copies to a library, some because a producer happened to keep a print, and others because a copy turned up abroad. A historian may therefore describe with confidence the films that we still have. To judge from them what the audiences of the time enjoyed is another matter, because ______"
+    },
+    "question": "Which ending follows from what the text says?",
+    "choices": [
+      {
+        "text": "the films that have lasted were saved for reasons that had little to do with what audiences liked.",
+        "right": true
+      },
+      {
+        "text": "the films that have lasted were for the most part ones that critics of the time had praised.",
+        "slip": "rw_opposite",
+        "why": "The text says that no jury chose the films and that some were kept by chance, so praise did not decide what lasted."
+      },
+      {
+        "text": "the films that have lasted may have been changed since the audiences of the time saw them.",
+        "slip": "rw_opposite",
+        "why": "The text says that these films survive complete in their original form and can be described with confidence."
+      },
+      {
+        "text": "the films that have lasted seldom come with a record of how many people went to see them.",
+        "slip": "rw_not_stated",
+        "why": "This may be a fair point, but the text is about how the films were saved and never mentions such records."
+      }
+    ],
+    "solution": [
+      "Ask how the films survived: by gifts, by chance, and by copies found abroad.",
+      "None of these reasons depends on what audiences thought of a film.",
+      "So the films that we have are not a fair sample of the films that people enjoyed."
+    ],
+    "facts": [
+      {
+        "claim": "About 14% of U.S. feature films of 1912-1929 survive complete in the original format; Mary Pickford gave copies of her films to the Library of Congress in 1946; others survive because a producer kept a negative or print, or because copies were found in foreign archives.",
+        "source": "clir.org/wp-content/uploads/sites/6/pub158.pdf (David Pierce, The Survival of American Silent Feature Films: 1912-1929), summary and introduction",
+        "status": "page opened by the writer 2026-12-24; confirmed by the fact checker"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 3,
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "the films that have lasted were saved for reasons that had little to do with what audiences liked.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "the films that have lasted were saved for reasons that had little to do with what audiences liked.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker in an earlier version; the text has not changed since, only the choices",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-inf-0010",
+    "v": 3,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.inf",
+    "difficulty": 3,
+    "format": "mc",
+    "pool": "test",
+    "topic": "history",
+    "topicKey": "elizabethan-dress-laws",
+    "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "During her reign, from 1558 to 1603, Elizabeth I of England issued about a dozen orders that laid down who might wear which costly things. They are poor evidence of what people really wore, since records of anyone being punished are rare. They tell us more about how the government judged a man's standing. The order of 1574 kept the fur of sables for earls and those above them, and it named no income that would do instead. A doublet, or close-fitting jacket, made of certain kinds of silk was another matter. It was allowed to the sons of knights and those above them, and also to men with an income of 40 pounds a year. In the case of such a doublet, then, the government ______"
+    },
+    "question": "Which ending follows from what the text says?",
+    "choices": [
+      {
+        "text": "accepted either good birth or a good income.",
+        "right": true
+      },
+      {
+        "text": "asked for both good birth and a good income.",
+        "slip": "rw_overreach",
+        "why": "The two groups are joined by \"and also\", so a man had to belong to only one of them."
+      },
+      {
+        "text": "looked at a man's birth and not at his income.",
+        "slip": "rw_opposite",
+        "why": "That is how the order dealt with sables, but the doublet was \"another matter\", and an income of 40 pounds was enough for it."
+      },
+      {
+        "text": "looked at a man's income and not at his birth.",
+        "slip": "rw_opposite",
+        "why": "The son of a knight might wear the doublet, and the text names no income that he had to have."
+      }
+    ],
+    "solution": [
+      "The text gives two cases. For sables, only rank counts, and \"no income\" will do instead.",
+      "The silk doublet is \"another matter\": it is for the sons of knights \"and also\" for men with 40 pounds a year.",
+      "So for the doublet a man could qualify in either of two ways, by his family or by his income."
+    ],
+    "facts": [
+      {
+        "claim": "Elizabeth issued twelve edicts on dress, and enforcement was lax.",
+        "source": "folger.edu/blogs/shakespeare-and-beyond/sumptuary-laws-rules-dressing-shakespeare-england",
+        "status": "page opened by the writer 2026-12-24; checked by the settler (see review)"
+      },
+      {
+        "claim": "Records of ordinary people being punished under these laws are few.",
+        "source": "shakespearesglobe.com/discover/blogs-and-features/2019/04/16/elizabethan-sumptuary-laws-fashion-policing-in-shakespeares-england",
+        "status": "page opened by the writer 2026-12-24; checked by the settler (see review)"
+      },
+      {
+        "claim": "Order of 15 June 1574, men: the fur of sables is kept for the royal family, dukes, marquises, and earls, with no exception by income; silk \"other than satin, damask, taffeta, camlet\" in doublets is allowed to the higher degrees, to the son of a knight, to the heir of a man with 300 marks of land a year, and to men who may spend 40 pounds a year.",
+        "source": "elizabethan.org/sumptuary/who-wears-what.html",
+        "status": "page opened by the editor 2026-12-24; checked by the settler (see review)"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 3,
+      "blind": [
+        {
+          "reader": "round 2, reader 1",
+          "answer": "accepted either good birth or a good income.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 2, reader 2",
+          "answer": "accepted either good birth or a good income.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "checked by the settler: the order of 1574 opened again (sables without an income, doublets for a knight's son or 40 pounds a year), the Folger page for the twelve edicts; few punishments in search summaries",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-inf-0011",
+    "v": 1,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.inf",
+    "difficulty": 1,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "science",
+    "topicKey": "barn-owl-hearing",
+    "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "Barn owls hunt at night. To find out how they do it, a researcher let a barn owl fly in a room with no light at all. When a mouse moved across the floor, the owl was able to catch it. In another test, a mouse walked quietly on soft foam and pulled a rustling piece of paper behind it. This time the owl struck the paper and not the mouse. These tests suggest that, in the dark, a barn owl finds its target ______"
+    },
+    "question": "Which ending follows from what the text says?",
+    "choices": [
+      {
+        "text": "by listening for the sounds that it makes.",
+        "right": true
+      },
+      {
+        "text": "by using the little light that there is.",
+        "slip": "rw_opposite",
+        "why": "The room had no light at all, and the owl still caught the mouse."
+      },
+      {
+        "text": "by following the smell of a live animal.",
+        "slip": "rw_not_stated",
+        "why": "The owl struck a piece of paper, so the smell of an animal cannot have been its guide."
+      },
+      {
+        "text": "by feeling the warmth of its body.",
+        "slip": "rw_not_stated",
+        "why": "The owl struck the paper and missed the mouse, although the mouse was the warm one."
+      }
+    ],
+    "solution": [
+      "In the first test there was no light, so the owl was not using its eyes.",
+      "In the second test the mouse was quiet and the paper rustled, and the owl went for the paper.",
+      "What the paper had and the mouse did not was sound."
+    ],
+    "facts": [
+      {
+        "claim": "Experiments in totally dark rooms showed that barn owls can locate and capture prey by sound alone.",
+        "source": "web.stanford.edu/group/stanfordbirds/text/essays/How_Owls_Hunt.html",
+        "status": "page opened by the writer 2026-12-24; checked by the settler (see review)"
+      },
+      {
+        "claim": "In a test by Roger Payne, a mouse walked quietly on foam rubber while it towed a rustling piece of paper, and the owl struck at the paper.",
+        "source": "C. Floyd, How the Common Barn-Owl Tyto alba..., Bird Observer 12.6 (sora.unm.edu); thereader.mitpress.mit.edu, The Genius of the Barn Owl's Feathers",
+        "status": "seen in search results 2026-12-24, page not opened; checked by the settler (see review)"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "blind reader 2",
+          "answer": "by listening for the sounds that it makes.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-inf-0012",
+    "v": 3,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.inf",
+    "difficulty": 1,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "humanities",
+    "topicKey": "vulture-bone-flute",
+    "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "In a cave in southern Germany, archaeologists found a flute made from the wing bone of a vulture. It is more than 35,000 years old. It has five finger holes, and a player changes the sound of such a flute by covering and opening the holes. No one can say which tunes were played on it. The oldest writing that has been found anywhere is less than 6,000 years old. Long before anyone wrote words down, therefore, ______"
+    },
+    "question": "Which ending follows from what the text says?",
+    "choices": [
+      {
+        "text": "people were making flutes that could play more than one note.",
+        "right": true
+      },
+      {
+        "text": "people were making flutes that sounded like the birds around them.",
+        "slip": "rw_overreach",
+        "why": "The bone came from a bird, but nothing in the text says that the flute sounded like one."
+      },
+      {
+        "text": "people were making flutes that were played in pairs.",
+        "slip": "rw_not_stated",
+        "why": "The text tells of one flute, and nothing suggests that another was played with it."
+      },
+      {
+        "text": "people were making flutes that could be heard far from their caves.",
+        "slip": "rw_not_stated",
+        "why": "The flute was found in a cave, but the text never says how loud it was."
+      }
+    ],
+    "solution": [
+      "Compare the two ages: the flute is more than 35,000 years old, and writing is less than 6,000 years old.",
+      "Look at what the flute itself shows: it has five holes, and covering or opening them changes the sound.",
+      "So people were making flutes with more than one note long before there was writing."
+    ],
+    "facts": [
+      {
+        "claim": "A flute with five finger holes, made from the wing bone of a griffon vulture, was found at Hohle Fels, a cave in southern Germany.",
+        "source": "nationalgeographic.com/culture/article/bone-flute-is-oldest-instrument--study-says",
+        "status": "page opened by the writer 2026-12-24; checked by the settler (see review)"
+      },
+      {
+        "claim": "The excavator, Nicholas Conard, puts the flute at 35,000 years or more; other estimates are higher.",
+        "source": "cbsnews.com/news/35000-year-old-flute-found-in-germany; nature.com/articles/7256666b",
+        "status": "seen in search results 2026-12-24, page not opened; checked by the settler (see review)"
+      },
+      {
+        "claim": "The oldest known writing dates from about 3500 to 3000 BCE.",
+        "source": "smarthistory.org/cuneiform; worldhistory.org/cuneiform",
+        "status": "seen in search results 2026-12-24, page not opened; checked by the settler (see review)"
+      },
+      {
+        "claim": "On a flute with finger holes, the player changes the note by covering and opening the holes.",
+        "source": "ebsco.com/research-starters/music/flute; newt.phys.unsw.edu.au/jw/fluteacoustics.html",
+        "status": "seen in search results 2026-12-24, page not opened; checked by the settler (see review)"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 3,
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "people were making flutes that could play more than one note.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "people were making flutes that could play more than one note.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "checked by the settler: the National Geographic page opened again (cave, five holes, about 40,000 years); the oldest writing, about 3300 BCE, in search summaries",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-inf-0013",
+    "v": 2,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.inf",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "literature",
+    "topicKey": "creaking-stair",
+    "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from a short story written for this app.",
+      "text": "In Tariq's house the third stair creaked, and his family had stepped over it for so many years that they no longer noticed doing it. His cousin, who had come to stay that afternoon, had stepped on it every time and laughed at the noise. That night Tariq lay awake and heard someone come up the dark stairs: one step, two steps, a longer pause, and then the fourth. The stair did not creak. The person on the stairs, he thought, was probably ______"
+    },
+    "question": "Which ending follows from what the text says?",
+    "choices": [
+      {
+        "text": "someone who had lived in the house for years.",
+        "right": true
+      },
+      {
+        "text": "someone who had laughed at the noise of the stair.",
+        "slip": "rw_opposite",
+        "why": "That is the cousin, who had stepped on the stair every time and made it creak."
+      },
+      {
+        "text": "someone who was carrying a heavy load.",
+        "slip": "rw_not_stated",
+        "why": "A load could explain a slow step, but not why the third stair did not creak."
+      },
+      {
+        "text": "someone who had stopped to listen on the third stair.",
+        "slip": "rw_opposite",
+        "why": "The third stair creaks when someone stands on it, and that night it did not creak."
+      }
+    ],
+    "solution": [
+      "The steps skip the third stair, even in the dark: there is a longer pause, and no creak.",
+      "The text says who steps over it without thinking: the family, after many years.",
+      "So the person must be someone who has long known the house."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 2,
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "someone who had lived in the house for years.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "someone who had lived in the house for years.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker in an earlier version; the text has not changed since, only the choices",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-inf-0014",
+    "v": 4,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.inf",
+    "difficulty": 3,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "history",
+    "topicKey": "market-fines-ledger",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "Two centuries ago, the clerk of one market town kept a ledger of the fines that merchants owed for using false weights. In some years the fines fill twenty pages of the ledger; in others they barely fill two. It is natural to take the thin years for the honest ones. The market, after all, met every week, and an inspector tested the weights at every stall in spring and again in fall. But the clerk wrote a fine down on the day the money came in and not on the day the fine was set, and in letters from several of the thin years the town council complains of merchants who will not hand over what they owe. A thin year in the ledger may therefore mean only that ______"
+    },
+    "question": "Which ending follows from what the text says?",
+    "choices": [
+      {
+        "text": "few fines were paid that year.",
+        "right": true
+      },
+      {
+        "text": "few weights were tested that year.",
+        "slip": "rw_opposite",
+        "why": "An inspector tested the weights at every stall twice a year, so the thin years cannot be explained in this way."
+      },
+      {
+        "text": "few merchants cheated that year.",
+        "slip": "rw_opposite",
+        "why": "This is the natural reading that the text goes on to question with \"But\"."
+      },
+      {
+        "text": "few markets were held that year.",
+        "slip": "rw_opposite",
+        "why": "The text says that the market met every week."
+      }
+    ],
+    "solution": [
+      "The word \"But\" turns against the natural reading that thin years were honest years.",
+      "The clerk wrote a fine down only when the money came in, and in thin years merchants would not pay.",
+      "So a thin year may show few payments, while the number of fines that were set could have been as high as ever."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 4,
+      "blind": [
+        {
+          "reader": "round 2, reader 1",
+          "answer": "few fines were paid that year.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 2, reader 2",
+          "answer": "few fines were paid that year.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the settler looked over the changed text and found nothing false taught",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  }
+]

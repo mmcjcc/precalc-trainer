@@ -52,6 +52,11 @@ function group(s: string): string {
   return /^[−-]?[\dπθa-z.°²³]+$|^[−-]?\d*√\d+$/i.test(s) ? s : `(${s})`
 }
 
+/** A denominator needs parentheses for a sign or a factor in front of a root too: 5/(−2√14), not 5/−2√14. */
+function groupBottom(s: string): string {
+  return /^[−-]|\d√/.test(s) ? `(${s})` : group(s)
+}
+
 /** The TeX this unit writes, as words: \frac{5\pi}{6} → 5π/6, 150^{\circ} → 150°, \sin\left(x\right) → sin(x). */
 export function texPlain(tex: string): string {
   let s = tex
@@ -73,7 +78,7 @@ export function texPlain(tex: string): string {
   }
   s = s.replace(/\^\{([^{}]*)\}/g, '^$1')
   for (let i = 0; i < 6 && /\\[dt]?frac\{/.test(s); i++) {
-    s = s.replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, (_m, a: string, b: string) => `${group(a.trim())}/${group(b.trim())}`)
+    s = s.replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, (_m, a: string, b: string) => `${group(a.trim())}/${groupBottom(b.trim())}`)
   }
   s = s.replace(/[{}]/g, '').replace(/-/g, '−').replace(/\s+/g, ' ')
   return s.trim()

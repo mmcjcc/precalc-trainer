@@ -28,7 +28,7 @@ import { EXACT_HINT9, askSq } from './unit9Polygons'
 import { RATIO_RULES, RATIO_RULE_IDS } from './unit9RatioRules'
 import { exactStage7, finish7, gcdN, int, placeAll, placeLabels7, pointOf, qSay, rad, radPi, setDebug7, smallestAngle, type P2, type Stage7, type TrapDraft7 } from './unit7Build'
 
-const INSTRUCTIONS = 'Give each answer exactly: a ratio, a fraction, or a number, in terms of π where it has π. The box takes the number only. The figure is there before you answer.'
+const INSTRUCTIONS = 'Give each answer exactly: a ratio, a fraction, or a number, in terms of π where it has π. The box takes the number only.'
 
 export const OPENERS = ['', 'Use the figure. ', 'Study the figure. ', 'Look at the figure. '] as const
 

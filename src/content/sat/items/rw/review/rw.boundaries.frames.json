@@ -1,0 +1,2094 @@
+{
+  "bnd-hall-echo": {
+    "status": "passed",
+    "v": 1,
+    "topic": "humanities",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-telescope-mirror": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "A telescope mirror that is warmer than the air around it blurs the image; the event itself is invented.",
+        "source": "arxiv.org/abs/2002.04649; arxiv.org/abs/1807.07157; skyatnightmagazine.com",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-sea-vents": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "In 1977 scientists found hot springs with clams and tube worms on the Pacific floor near the Galapagos.",
+        "source": "whoi.edu; npr.org",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-faded-ink": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-library-walk": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-jack-pine": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Jack pine cones are sealed with resin and open in the heat of a fire; the event itself is invented.",
+        "source": "research.fs.usda.gov/treesearch/10170; US Forest Service FEIS, Pinus banksiana; dnr.state.mn.us",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-bronze-tin": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Bronze is copper with a smaller amount of tin; tin was scarce and traded over long distances. The harbor is invented.",
+        "source": "en.wikipedia.org/wiki/Bronze; Wikipedia, Tin sources and trade in ancient times; weforum.org",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-turning-stage": {
+    "status": "passed",
+    "v": 1,
+    "topic": "humanities",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-winter-rye": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Winter rye as a cover crop reduces runoff and erosion.",
+        "source": "mda.state.mn.us winter rye; cropsandsoils.extension.wisc.edu",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-painted-chest": {
+    "status": "passed",
+    "v": 1,
+    "topic": "humanities",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-tern-trackers": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Arctic terns carried 1.4-gram light loggers that mapped flights from Greenland to the seas around Antarctica.",
+        "source": "ncbi.nlm.nih.gov/pmc/articles/PMC2836663",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-lakebed-clay": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Feldspar melts in a kiln and helps to bind a clay body. The lake bed is invented.",
+        "source": "ceramicartsnetwork.org; digitalfire.com",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-beaver-meadow": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Beaver ponds store water and help streams to keep flowing late in summer. The creek is invented.",
+        "source": "usgs.gov (relocated beaver); nwf.org 2020; today.uconn.edu 2025/10",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-italic-type": {
+    "status": "passed",
+    "v": 2,
+    "topic": "history",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "In 1501 Aldus Manutius of Venice began to print small books, in octavo, that a reader could carry.",
+        "source": "historyofinformation.com id 4312; cabinet.ox.ac.uk/node/7036",
+        "status": "confirmed by the fact checker 2026-12-24"
+      },
+      {
+        "claim": "The series gave noted authors, poets such as Virgil and Juvenal among them, without the commentaries that traditionally surrounded their texts.",
+        "source": "en.wikipedia.org/wiki/Aldus_Manutius; historyofinformation.com id 4312; exhibitions.lib.cam.ac.uk/manutius",
+        "status": "web search 2026-12-24 by the editor: the search summary was read, the page was not opened; the join \", so\" (no notes, so a smaller book) is to be read by the fact checker"
+      },
+      {
+        "claim": "The small books became popular with scholars and other readers.",
+        "source": "ebsco.com/research-starters, Aldus Manutius; nls.uk",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 4",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker; the open or changed points by the settler in search summaries",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-solar-film": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Glass reflects part of the light that strikes it at a low angle, and a film can cut the reflection. The school is invented.",
+        "source": "sandia.gov, angle of incidence response of photovoltaic modules; pv-tech.org, retrofit anti-reflective coating",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-two-languages": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-orchard-clover": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-covered-bridge": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-leaf-edges": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Trees of warm climates more often have smooth-edged leaves, and scientists read past climates from this. The quarry is invented.",
+        "source": "smithsonianmag.com 2024/04/02; digitalatlasofancientlife.org",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-streetcar-lines": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-glowing-protein": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Natural GFP from a jellyfish folds poorly at 37 degrees C, and changed forms fold and shine better.",
+        "source": "patents 6172188 and 6194548; ncbi.nlm.nih.gov/pmc/articles/PMC161811",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-chapel-window": {
+    "status": "passed",
+    "v": 1,
+    "topic": "humanities",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-volcano-cable": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Unused fiber cables have been used as lines of sensors at volcanoes. This crater is invented.",
+        "source": "scientificamerican.com; Nature Communications s41467-022-29184-w; seismolab.caltech.edu",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-mitchell": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "On 1 October 1847 Maria Mitchell saw a comet nobody had reported, with a small telescope on a roof in Nantucket.",
+        "source": "aps.org/apsnews/2006/10/maria-mitchell-discovers-comet; themarginalian.org 2013/10/01",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      },
+      {
+        "claim": "She was the first woman to work as a professional astronomer in the United States and received a gold medal from the king of Denmark.",
+        "source": "nps.gov/people/maria-mitchell.htm; en.wikipedia.org/wiki/Maria_Mitchell; blogs.loc.gov/headlinesandheroes/2020/08",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-bascom": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Florence Bascom was the first woman hired by the US Geological Survey and studied the Wissahickon schist near Philadelphia.",
+        "source": "usgs.gov 125 years article; en.wikipedia.org/wiki/Florence_Bascom; ngmdb.usgs.gov",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-morgan": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Julia Morgan was the first woman licensed as an architect in California, in 1904.",
+        "source": "ue.berkeley.edu/node/821; exhibits.sos.ca.gov Julia Morgan; pcad.lib.washington.edu/person/128 (gives a 1903 certificate, \"probably the first\")",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      },
+      {
+        "claim": "Her bell tower in Oakland, El Campanil, of reinforced concrete, was finished in 1904 and survived the 1906 earthquake.",
+        "source": "sah-archipedia.org CA-01-001-0021; pcad.lib.washington.edu/building/11988; news.northeastern.edu",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-lehmann": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Inge Lehmann argued in 1936, from seismograms, that Earth has an inner core.",
+        "source": "aps.org/apsnews/2023/08; amnh.org",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-curie": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Marie Curie was the first person to win two Nobel Prizes and separated radium salts from tons of ore in a poor shed in Paris.",
+        "source": "nobelprize.org/stories/women-who-changed-science/marie-curie",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      },
+      {
+        "claim": "Radium is far more radioactive than uranium.",
+        "source": "nobelprize.org/prizes/physics/1903/marie-curie",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-roebling": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Emily Warren Roebling was the first to cross the finished bridge by carriage and carried a rooster as a sign of victory; the bridge opened in May 1883 after 13 to 14 years.",
+        "source": "lindahall.org/emily-warren-roebling; wams.nyhistory.org; en.wikipedia.org/wiki/Emily_Warren_Roebling",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      },
+      {
+        "claim": "She helped to run the work for years while her husband was ill.",
+        "source": "savingplaces.org; encyclopedia.com; en.wikipedia.org/wiki/Emily_Warren_Roebling",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-mendel": {
+    "status": "passed",
+    "v": 2,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Gregor Mendel raised thousands of pea plants, which can pollinate themselves, at the monastery in Brno and counted traits such as height.",
+        "source": "en.wikipedia.org/wiki/Gregor_Mendel; embryo.asu.edu; jic.ac.uk",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 4",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-graham": {
+    "status": "passed",
+    "v": 1,
+    "topic": "humanities",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Martha Graham was the first dancer to perform at the White House, in 1937; her technique rests on contraction and release, drawn from breathing.",
+        "source": "en.wikipedia.org/wiki/Martha_Graham; marthagraham.org",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      },
+      {
+        "claim": "The president was in the audience in 1937.",
+        "source": "journals.openedition.org/ejas/11972",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-anning": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Mary Anning found the first nearly complete plesiosaur skeleton near Lyme Regis on 10 December 1823.",
+        "source": "nhm.ac.uk/discover/mary-anning-unsung-hero.html; geolsoc.org.uk, Plesiosaurus dolichodeirus",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      },
+      {
+        "claim": "News of the find spread quickly.",
+        "source": "geolsoc.org.uk, Mary Anning and the Geological Society; oumnh.ox.ac.uk",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-mexia": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Ynes Mexia began her studies past fifty and gathered about 145,000 specimens in the Americas.",
+        "source": "blogs.loc.gov/inside_adams/2024/10; nps.gov/people/ynes-mexia.htm; nybg.org",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      },
+      {
+        "claim": "About 500 of her plants were new to science, and about 50 were named after her.",
+        "source": "en.wikipedia.org/wiki/Ynes_Mexia; pbs.org, American Masters",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-savage": {
+    "status": "passed",
+    "v": 2,
+    "topic": "humanities",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Augusta Savage made Gamin, a bust of a boy in a cloth cap, in 1929, and it won her a fellowship to study in Paris.",
+        "source": "americanart.si.edu; theartstory.org; en.wikipedia.org/wiki/Augusta_Savage (Bowdoin dates one cast to about 1930)",
+        "status": "confirmed by the fact checker 2026-12-24"
+      },
+      {
+        "claim": "In the early 1930s she ran the Savage Studio of Arts and Crafts in a basement on West 143rd Street in Harlem, with free classes (one source says free or pay-as-you-go).",
+        "source": "en.wikipedia.org/wiki/Augusta_Savage (basement); pbs.org/wnet/americanmasters (free classes); sdcc.dallasculture.org (free or pay-as-you-go)",
+        "status": "web search 2026-12-24 by the editor: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 4",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker; the changed wording by blind reader 4 in pages or search summaries",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-carson": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Rachel Carson describes periwinkles of the rocky Maine shore in The Edge of the Sea.",
+        "source": "kirkusreviews.com; fadedpage.com 20161022",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-levi-montalcini": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Rita Levi-Montalcini found the effect of nerve growth factor in St. Louis in the early 1950s, working with chick embryos.",
+        "source": "nobelprize.org; neuroscience.wustl.edu; ncbi.nlm.nih.gov/pmc/articles/PMC3612650",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      },
+      {
+        "claim": "She shared the Nobel Prize in 1986.",
+        "source": "nobelprize.org/prizes/medicine/1986/levi-montalcini",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-carver": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "George Washington Carver wrote bulletins that recommended cowpeas, which add nitrogen to soil worn out by cotton.",
+        "source": "nal.usda.gov",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-franklin": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Rosalind Franklin photographed the B form of DNA with X-rays at King's College London in 1952; fibers take that form in damp air.",
+        "source": "profiles.nlm.nih.gov; kcl.ac.uk; embryo.asu.edu",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      },
+      {
+        "claim": "One of the pictures of the B form, Photo 51, became famous.",
+        "source": "kcl.ac.uk/the-story-behind-photograph-51; embryo.asu.edu; en.wikipedia.org/wiki/Photo_51 (taken by Raymond Gosling under her supervision)",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-leavitt": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Henrietta Swan Leavitt studied Cepheid stars on Harvard photographic plates.",
+        "source": "en.wikipedia.org/wiki/Henrietta_Swan_Leavitt; pbs.org, A Science Odyssey",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      },
+      {
+        "claim": "Brighter Cepheids have longer periods.",
+        "source": "en.wikipedia.org/wiki/Henrietta_Swan_Leavitt; pbs.org, A Science Odyssey",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-gutenberg": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Gutenberg cast letters in Mainz in the 1450s; type metal is mostly lead, with tin and antimony.",
+        "source": "en.wikipedia.org/wiki/Type_metal",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-newton": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "In the 1660s Isaac Newton used a prism to show that white light is a mixture of colors.",
+        "source": "trin.cam.ac.uk; lindahall.org; livescience.com",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      },
+      {
+        "claim": "With a second prism he brought the colors together into white light.",
+        "source": "micro.magnet.fsu.edu, Newton; instructional-resources.physics.uiowa.edu/node/8291 (two prisms alone leave colored edges)",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-stevens": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "In 1905 Nettie Stevens saw a small chromosome, now called the Y, in the cells of male mealworms (beetle larvae).",
+        "source": "ncbi.nlm.nih.gov/pmc/articles/PMC8941642; embryo.asu.edu; nature.com/scitable",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      },
+      {
+        "claim": "The females had a large chromosome where the males had the small one.",
+        "source": "nature.com/scitable, sex of offspring; embryo.asu.edu",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-tharp": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Marie Tharp drew the Mid-Atlantic Ridge, with a valley along its crest, from ships' depth readings.",
+        "source": "marietharp.ldeo.columbia.edu; whoi.edu; aip.org",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-choir-song": {
+    "status": "passed",
+    "v": 1,
+    "topic": "humanities",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-married-name": {
+    "status": "passed",
+    "v": 1,
+    "topic": "literature",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-nushu": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Women of Jiangyong, Hunan, who were rarely taught official characters, wrote letters and songs in a script of their own, Nushu.",
+        "source": "en.wikipedia.org/wiki/N%C3%BCshu; Unicode document N3598; languagelog.ldc.upenn.edu",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "settler",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-camel-hump": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "A camel's hump stores fat, not water, and feeds the animal when there is no food.",
+        "source": "loc.gov/everyday-mysteries; nhm.ac.uk",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      },
+      {
+        "claim": "A hump whose fat is used up tips to one side.",
+        "source": "loc.gov/everyday-mysteries; livescience.com; discoverwildlife.com",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-winter-ferry": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-lake-pollen": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "A change from tree pollen to grass and weed pollen in lake mud can mark the clearing of land by farmers.",
+        "source": "books.ub.uni-heidelberg.de propylaeum 238; Cambridge, Quaternary Research (Sligo)",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "settler",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-corner-baker": {
+    "status": "passed",
+    "v": 1,
+    "topic": "humanities",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-sahara-dust": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Saharan dust carries phosphorus to the Amazon, in about the amount that rain washes away.",
+        "source": "nasa.gov, Saharan dust feeds Amazon plants",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-al-idrisi": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Al-Idrisi worked for some fifteen years for Roger II in Palermo, questioning travelers and keeping what they agreed on.",
+        "source": "blogs.loc.gov/maps/2022/01; en.wikipedia.org/wiki/Tabula_Rogeriana",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "settler",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-market-wind": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-green-belt": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Wangari Maathai founded the Green Belt Movement in 1977; it paid rural women in Kenya a small sum to plant seedlings.",
+        "source": "en.wikipedia.org/wiki/Green_Belt_Movement; artsandculture.google.com",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      },
+      {
+        "claim": "The movement has planted more than 51 million trees and trained about 30,000 women.",
+        "source": "en.wikipedia.org/wiki/Green_Belt_Movement",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": [],
+        "note": "printed with its answer in sat-rw.md 3.2 to 3.6; the reader did not say whether that had been read"
+      },
+      {
+        "reader": "blind teacher reader",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-octopus-arms": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Most of an octopus's nerve cells are in its arms, its suckers taste what they touch, and the arms act partly on their own.",
+        "source": "sciencenews.org; oist.jp",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "settler",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-star-path": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Navigators of the Caroline Islands steered by rising and setting stars, swells and birds.",
+        "source": "en.wikipedia.org/wiki/Micronesian_navigation; pbs.org/wayfinders",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-mural-fire": {
+    "status": "passed",
+    "v": 1,
+    "topic": "humanities",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "settler",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-kaolin": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "European potters mixed ground glass with clay to copy Chinese porcelain and lacked kaolin.",
+        "source": "americanscientist.org/node/948; Wikipedia, Meissen porcelain and Kaolinite",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "settler",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-quilting-group": {
+    "status": "passed",
+    "v": 1,
+    "topic": "humanities",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": [],
+        "note": "printed with its answer in sat-rw.md 3.2 to 3.6; the reader did not say whether that had been read"
+      },
+      {
+        "reader": "blind teacher reader",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-boat-kit": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-cherry-pit": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "settler",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-elephant-seeds": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Seeds of the African tree Balanites wilsoniana sprout far more often after passing through an elephant (about 55% against 3%).",
+        "source": "Cambridge, Journal of Tropical Ecology",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      },
+      {
+        "claim": "In the forests compared, young trees away from their parents were found only where there were elephants.",
+        "source": "cambridge.org, Journal of Tropical Ecology, The need to be eaten (Babweteera and others)",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-farm-words": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "settler",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-foundry-books": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "settler",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-city-owls": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": [],
+        "note": "printed with its answer in sat-rw.md 3.2 to 3.6; the reader did not say whether that had been read"
+      },
+      {
+        "reader": "blind teacher reader",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-beach-signs": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Empty shells are homes for hermit crabs, and shells help to hold a beach in place (the second point is less certain). The bay and its signs are invented.",
+        "source": "floridamuseum.ufl.edu, seashell loss due to tourism; scientificamerican.com",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-later-stories": {
+    "status": "passed",
+    "v": 1,
+    "topic": "literature",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "settler",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-okapi": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "The okapi, a relative of the giraffe with striped legs, was long known to people of the Ituri forest and got its scientific name in 1901.",
+        "source": "en.wikipedia.org/wiki/Okapi; muse.jhu.edu/book/135409; tetzoo.com",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      },
+      {
+        "claim": "It was first taken for a kind of zebra and named Equus johnstoni.",
+        "source": "tetzoo.com 2023/4/11; africamuseum.be",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-cairn": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "settler",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-tired-scribe": {
+    "status": "passed",
+    "v": 1,
+    "topic": "literature",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "settler",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-kora": {
+    "status": "passed",
+    "v": 1,
+    "topic": "humanities",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "The kora has 21 strings and a body of half a large gourd, and is plucked with thumbs and forefingers.",
+        "source": "metmuseum.org/art/collection/search/501115; en.wikipedia.org/wiki/Kora_(instrument)",
+        "status": "web search 2026-12-23 (from the sample item of sat-rw.md)"
+      },
+      {
+        "claim": "It is played at weddings and naming ceremonies.",
+        "source": "transitionsabroad.com",
+        "status": "web search 2026-12-23 (from the sample item of sat-rw.md); a stronger source is wanted"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "settler",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-heddle": {
+    "status": "passed",
+    "v": 1,
+    "topic": "humanities",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "A heddle holds a raised thread on a loom, and early ones were loops of string.",
+        "source": "en.wikipedia.org/wiki/Heddle; nps.gov weaving glossary",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      },
+      {
+        "claim": "Heddles of string are common on tapestry looms.",
+        "source": "en.wikipedia.org/wiki/Heddle",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-planting-rule": {
+    "status": "passed",
+    "v": 2,
+    "topic": "science",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 4",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "settler",
+        "answer": "as the key",
+        "alsoDefensible": [],
+        "note": "not blind: the key, or a remark about the choices, had been seen in the reports"
+      },
+      {
+        "reader": "blind teacher reader",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "the garden rule was corrected after the fact check and confirmed by blind reader 4",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-murano": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Venice forbade its Murano glassmakers to leave, and some left and worked in other cities.",
+        "source": "en.wikipedia.org/wiki/Murano_glass; courtauld.ac.uk; atlasobscura.com",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      },
+      {
+        "claim": "Glassmakers who left without leave faced fines and worse, and many were drawn abroad by good offers.",
+        "source": "hyperallergic.com, secrets of Venetian glass; en.wikipedia.org/wiki/Venetian_glass",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-jar-letters": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "settler",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-word-order": {
+    "status": "passed",
+    "v": 1,
+    "topic": "literature",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "settler",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-valley-maps": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": [],
+        "note": "printed with its answer in sat-rw.md 3.2 to 3.6; the reader did not say whether that had been read"
+      },
+      {
+        "reader": "blind teacher reader",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-quiet-play": {
+    "status": "passed",
+    "v": 1,
+    "topic": "literature",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-frost-crops": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Parsnips turn sweeter after frost, as starch changes into sugar.",
+        "source": "agr.wa.gov; extension.illinois.edu; plantvillage.psu.edu",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "settler",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-career-day": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-flood-plate": {
+    "status": "passed",
+    "v": 2,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 4",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the words changed after the fact check were read by blind reader 4 only",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-three-crops": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "The potato comes from the Andes and became a staple in Ireland; maize comes from Mexico.",
+        "source": "en.wikipedia.org/wiki/History_of_the_potato; courses.ems.psu.edu geog3",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      },
+      {
+        "claim": "Sugarcane comes from New Guinea, and the Portuguese brought it to Brazil.",
+        "source": "cirad.fr, origin of sugarcane revealed, 2025; en.wikipedia.org/wiki/Sugarcane",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      },
+      {
+        "claim": "Maize reached Africa by its coasts and spread inland.",
+        "source": "cambridge.org, Journal of African History, Introduction and Spread of Maize in Africa",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "settler",
+        "answer": "as the key",
+        "alsoDefensible": [],
+        "note": "not blind: the key, or a remark about the choices, had been seen in the reports"
+      },
+      {
+        "reader": "blind teacher reader",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-map-club": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Lima, Hanoi and Rabat are the capitals of Peru, Vietnam and Morocco.",
+        "source": "simple.wikipedia.org, List of national capitals",
+        "status": "web search 2026-12-24: the search summary was read, the page was not opened"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-canoe-trip": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-dam-credits": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "settler",
+        "answer": "as the key",
+        "alsoDefensible": [],
+        "note": "not blind: the key, or a remark about the choices, had been seen in the reports"
+      },
+      {
+        "reader": "blind teacher reader",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-new-trams": {
+    "status": "passed",
+    "v": 2,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 4",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-guest-or-ghost": {
+    "status": "passed",
+    "v": 1,
+    "topic": "literature",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "settler",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-hidden-letter": {
+    "status": "passed",
+    "v": 2,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 4",
+        "answer": "as the key",
+        "alsoDefensible": [],
+        "note": "printed with its answer in sat-rw.md 3.2 to 3.6; the reader did not say whether that had been read"
+      },
+      {
+        "reader": "blind teacher reader",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "bnd-full-wells": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "blind reader 3",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "settler",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  }
+}

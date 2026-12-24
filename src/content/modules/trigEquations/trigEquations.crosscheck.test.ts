@@ -91,13 +91,10 @@ function isolated(row: { A: number; B: ConstTerm; C: ConstTerm }): number {
 }
 
 function parseFactor(statement: string): { fn: string; a: number; b: number; c: number } {
-  const satisfies = statement.match(/satisfies (.+)\.$/)
-  const makes = statement.match(/that makes (.+) equal to zero\.$/)
-  const solveZero = statement.match(/^Solve (.+?), set equal to zero/)
-  const solve = statement.match(/^Solve (.+?) for x in/)
-  let expr = satisfies?.[1] ?? makes?.[1] ?? solveZero?.[1] ?? solve?.[1] ?? ''
-  if (!expr) throw new Error(statement)
-  expr = expr.replace(/ = 0$/, '')
+  // One plain sentence for every problem, whether or not the angle 0 is a solution.
+  const said = /^(?:Solve|Find every solution of) (.+) = 0 (?:for|with) 0 ≤ x < 2π\.$/.exec(statement)
+  if (!said) throw new Error(statement)
+  const expr = said[1]!
   const fn = expr.includes('sin') ? 'sin' : expr.includes('cos') ? 'cos' : 'tan'
   const replaced = expr.replaceAll(`${fn}² x`, ' U2 ').replaceAll(`${fn} x`, ' U ')
   const pieces = replaced
@@ -182,6 +179,7 @@ describe('trigEquations cross-check', () => {
       const a = p.answer as TrigEquationsAnswer
       const poly = parseFactor(p.statementText)
       const all = a.stages.find((s) => s.id === 'all')!
+      expect([p.instructions, ...a.stages.map((s) => s.ask)].join('\n'), p.id).not.toMatch(/positive x-axis|not including a full turn/)
       const got = listDegs(all.answerText)
       expect(got.length).toBeGreaterThan(0)
       for (const deg of got) {

@@ -35,7 +35,7 @@ function generate(seed: number, knobs: DifficultyKnobs = {}): ProblemInstance {
 export const vertexTemplate: TemplateDef = {
   id: 'cs.vertex',
   title: 'Vertex and axis of symmetry',
-  description: 'A quadratic in standard form: its vertex, axis of symmetry, direction, and minimum or maximum value. The graph with the vertex marked appears once she has finished.',
+  description: 'A quadratic in standard form: its vertex, axis of symmetry, direction, and minimum or maximum value. The graph with the vertex marked appears once you have finished.',
   version: VERSION,
   knobs: [{ key: 'fractions', label: 'Fractional h (odd b/a)', default: false }],
   generate,

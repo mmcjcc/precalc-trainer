@@ -1,11 +1,16 @@
 /**
  * Rule cards for honors geometry Unit 2. Examples use a square, JK and LM, x = 4, and angle 8
  * measuring 17: none of those is an answer a Unit 2 template generates. The wording never uses a
- * reason's button label or a choice a template can mark correct ("the converse", "It is true.",
- * "Given", "There is no valid conclusion.", and the rest of that list).
+ * reason's button label or a choice a template can mark correct ("It is true.", "Given", "There is
+ * no valid conclusion.", and the rest of that list). The exception is the three names to learn,
+ * converse, inverse and contrapositive: the card a student can open while naming a sentence uses all
+ * three or none, in its title, its body and its example alike (RELATED_FORMS, checked by
+ * `ruleCardLeaks`), so it teaches the words without picking one. The contrapositive's own card is for
+ * the part that already asks for the contrapositive by name.
  */
-import type { RuleCard } from '@/content/types'
-import type { GeoMistakeId } from './grade'
+import type { GeometryAnswer, RuleCard } from '@/content/types'
+import { singlesOut } from '@/content/vocabulary'
+import { containsAnswer, type GeoMistakeId } from './grade'
 
 export const UNIT2_RULE_IDS = {
   related: 'geo2-related',
@@ -25,8 +30,9 @@ export const UNIT2_RULE_IDS = {
 export const UNIT2_RULE_FOR: Partial<Record<GeoMistakeId, string>> = {
   geo_converse_inverse_swapped: UNIT2_RULE_IDS.related,
   geo_false_converse: UNIT2_RULE_IDS.related,
-  geo_contrapositive_half: UNIT2_RULE_IDS.contra,
-  geo_contrapositive_unswitched: UNIT2_RULE_IDS.contra,
+  // Also made while naming a sentence, where the contrapositive's own card would name the answer.
+  geo_contrapositive_half: UNIT2_RULE_IDS.related,
+  geo_contrapositive_unswitched: UNIT2_RULE_IDS.related,
   geo_counterexample_hypothesis: UNIT2_RULE_IDS.counterexample,
   geo_affirm_conclusion: UNIT2_RULE_IDS.fallacy,
   geo_deny_hypothesis: UNIT2_RULE_IDS.fallacy,
@@ -42,18 +48,41 @@ export const UNIT2_RULE_FOR: Partial<Record<GeoMistakeId, string>> = {
   geo_linear_for_vertical: UNIT2_RULE_IDS.theorems,
 }
 
+/** The names of the three related conditionals, as the choices write them. */
+export const RELATED_FORMS = ['the converse', 'the inverse', 'the contrapositive'] as const
+
+export const isRelatedForm = (display: string): boolean => (RELATED_FORMS as readonly string[]).includes(display)
+
+/**
+ * Does a Unit 2 rule card give this answer away? A related conditional's name is vocabulary the card teaches, so the
+ * card may use it beside the other two but may not single it out: not in its title, not in its body, not in its
+ * example, whatever the rest of the card says. Any other answer may not be on the card at all.
+ */
+export function ruleCardLeaks(card: Omit<RuleCard, 'id'>, display: string): boolean {
+  const parts = [card.title, card.body, card.example ?? '']
+  if (!isRelatedForm(display)) return containsAnswer(parts.join('\n'), display)
+  const name = (form: string) => form.replace(/^the /, '')
+  return parts.some((part) => singlesOut(part, name(display), RELATED_FORMS.map(name)))
+}
+
+/** The cards the hint can show while this part is open: its own, the problem's others, and the card of each slip. */
+export function cardsBefore(answer: GeometryAnswer, stage: GeometryAnswer['stages'][number], cards: readonly RuleCard[]): RuleCard[] {
+  const ids = new Set([stage.ruleCard, ...answer.ruleCards, ...stage.traps.map((trap) => UNIT2_RULE_FOR[trap.id as GeoMistakeId])])
+  return cards.filter((card) => ids.has(card.id))
+}
+
 export const LOGIC_RULES: RuleCard[] = [
   {
     id: UNIT2_RULE_IDS.related,
-    title: 'Swapping parts and negating parts',
-    body: 'An if-then has two related sentences that are easy to mix up. One swaps the two parts and leaves both parts positive. The other keeps the order and negates both parts. They are true or false together, and both can fail while the original if-then holds. A non-square rectangle shows that swapping "if it is a square, then it is a rectangle" does not hold.',
-    example: 'If a figure is a square, then it is a rectangle. Swapping the parts fails for a non-square rectangle.',
+    title: 'Converse, inverse, contrapositive',
+    body: 'An if-then (a conditional) has three related sentences. The converse swaps the two parts and negates neither. The inverse keeps the order and negates both. The contrapositive does both: it swaps the parts and negates them. The converse and the inverse are true or false together, and both can fail while the conditional holds.',
+    example: 'If a figure is a square, then it is a rectangle. Converse: if it is a rectangle, then it is a square ✗ (a non-square rectangle). Inverse: if it is not a square, then it is not a rectangle ✗ (the same figure). Contrapositive: if it is not a rectangle, then it is not a square, which holds.',
   },
   {
     id: UNIT2_RULE_IDS.contra,
-    title: 'Negate both parts, then swap',
-    body: 'The related sentence that keeps the original truth value negates both parts and also swaps their order. Negating only one part, or negating both and leaving the order alone, builds a different sentence.',
-    example: 'If a figure is a square, then it is a rectangle. Negate both and swap: if a figure is not a rectangle, then it is not a square.',
+    title: 'Contrapositive: negate both parts and swap them',
+    body: 'The contrapositive negates both parts and also swaps their order. It is true exactly when the conditional is true. Swapping without negating gives the converse, negating without swapping gives the inverse, and negating only one part gives neither of them.',
+    example: 'If a figure is a square, then it is a rectangle. Contrapositive: if a figure is not a rectangle, then it is not a square.',
   },
   {
     id: UNIT2_RULE_IDS.biconditional,
@@ -75,13 +104,13 @@ export const LOGIC_RULES: RuleCard[] = [
   },
   {
     id: UNIT2_RULE_IDS.syllogism,
-    title: 'Chain through the middle',
+    title: 'Law of Syllogism: chain through the middle',
     body: 'If the first sentence ends where the second begins, the opening of the first leads to the ending of the second. Reversing that chain, or joining two sentences that only share an ending, does not give a conclusion.',
     example: 'Square leads to rectangle, and rectangle leads to four sides. So four sides lead to a square ✗ → a square leads to four sides',
   },
   {
     id: UNIT2_RULE_IDS.detachment,
-    title: 'The opening was handed to you',
+    title: 'Law of Detachment: the opening was handed to you',
     body: 'When an if-then is on the table and you are also told that its opening happened, the ending follows. Saying that nothing follows leaves out a conclusion you were allowed to draw.',
     example: 'If it is a square, then it has four sides. It is a square. Nothing follows ✗ → it has four sides',
   },

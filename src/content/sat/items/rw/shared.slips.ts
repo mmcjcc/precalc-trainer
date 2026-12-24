@@ -1,0 +1,280 @@
+/**
+ * The mistakes of the reading and language items (sat-rw.md 3.7), all of them variants of The Clause Splicer. Thirteen more
+ * are in the class lessons already (content/modules/satrw/mistakes.ts: rw_comma_splice, rw_run_on, rw_half_pair,
+ * rw_restrictive_commas, rw_subject_verb_comma, rw_nearest_noun, rw_pronoun_number, rw_pronoun_ambiguous and
+ * rw_transition_contrast, _cause, _example, _addition, _sequence): use those ids too.
+ */
+import { defineSatSlips } from '../../define'
+
+export default defineSatSlips({
+  wave: 1,
+  slips: [
+    // --- main ideas, details, inferences
+    {
+      id: 'rw_too_narrow',
+      species: 'clause',
+      title: 'One detail is not the main idea',
+      lesson: 'A true detail can still be too small. The main idea has to cover the whole text, the turn in the middle included.',
+      example: 'The text follows a painter through her life. Main idea: “She taught in Washington” ✗ → “She found recognition after a life of teaching”',
+    },
+    {
+      id: 'rw_too_broad',
+      species: 'clause',
+      title: 'Wider than the text',
+      lesson: 'The choice claims more ground than the text covers. Match its size: one city, one study, one artist.',
+      example: 'A text about one river town: “how rivers shape all cities” ✗ → “how the river shaped this town”',
+    },
+    {
+      id: 'rw_not_stated',
+      species: 'clause',
+      title: 'The text never says that',
+      lesson: 'It may sound likely, but you must be able to put your finger on the words that say it.',
+      example: '“The old parts annoy her” ✗ → the text only says that the drawers are full of old parts',
+    },
+    {
+      id: 'rw_opposite',
+      species: 'clause',
+      title: 'The text says the reverse',
+      lesson: 'The right words are there, but turned around. Check who does what, and look for not, but and instead.',
+      example: 'Reused because new pages were costly: “reused pages cost more” ✗ → “reused pages cost less”',
+    },
+    {
+      id: 'rw_overreach',
+      species: 'clause',
+      title: 'Further than the text goes',
+      lesson: 'A conclusion may go exactly as far as the facts. Watch for all, never, proves and must.',
+      example: 'Some bees preferred blue in one garden: “all bees prefer blue” ✗ → “these bees may prefer blue”',
+    },
+    // --- evidence
+    {
+      id: 'rw_off_claim',
+      species: 'clause',
+      title: 'True, but about something else',
+      lesson: 'Say the claim in one sentence first. Evidence has to be about that sentence, not only about the same subject.',
+      example: 'Claim: bees choose by color. Evidence: “bees fly more in the morning” ✗ → “bees chose blue paper over white”',
+    },
+    {
+      id: 'rw_weakens',
+      species: 'clause',
+      title: 'That counts against the claim',
+      lesson: 'Ask whether the finding makes the claim more likely or less likely. A second explanation makes it less likely.',
+      example: 'Claim: color matters, not nectar. Support: “blue flowers hold more nectar” ✗ → “both kinds hold the same nectar”',
+    },
+    {
+      id: 'rw_true_not_relevant',
+      species: 'clause',
+      title: 'True in the table, but it proves something else',
+      lesson: 'Every number can be right and the choice still wrong. It has to show the point the text is making.',
+      example: 'Point: the effect depends on the soil. “Compost did best” ✗ → “less water changed little in compost and much in clay”',
+    },
+    {
+      id: 'rw_misread_data',
+      species: 'clause',
+      title: 'The wrong row or column',
+      lesson: 'Put one finger on the row and one on the column, and read the label and the unit before the number.',
+      example: 'Clay 28, compost 31: “31 in clay” ✗ → “28 in clay”',
+    },
+    // --- words in context
+    {
+      id: 'rw_word_opposite',
+      species: 'clause',
+      title: 'The word means the reverse',
+      lesson: 'Find the clue in the text and say your own word first. Then check for words that flip the meaning, such as hardly or anything but.',
+      example: '“The placement is anything but careful,” for knots placed with great care ✗ → “anything but random”',
+    },
+    {
+      id: 'rw_word_off_topic',
+      species: 'clause',
+      title: 'A good word for another sentence',
+      lesson: 'The word fits the subject but not the clue. Point to the words in the text that explain the blank.',
+      example: 'The clue is about meaning: “the knots are not visible” ✗ → “the knots are not random”',
+    },
+    {
+      id: 'rw_word_too_strong',
+      species: 'clause',
+      title: 'Right direction, too strong',
+      lesson: 'The word points the right way but says more than the text does. Match its strength as well as its meaning.',
+      example: 'She was a little surprised: “she was horrified” ✗ → “she was startled”',
+    },
+    {
+      id: 'rw_wrong_sense',
+      species: 'clause',
+      title: 'Another meaning of the same word',
+      lesson: 'Many words have several meanings. Put the choice into the sentence and see whether it still says the same thing.',
+      example: '“Sparing with praise”: merciful ✗ → restrained',
+    },
+    // --- structure and paired texts
+    {
+      id: 'rw_wrong_action',
+      species: 'clause',
+      title: 'The text does not do that',
+      lesson: 'Look at the verb of the choice. Describing, comparing and arguing against are different things to do.',
+      example: 'Events told in order: “it compares two artists” ✗ → “it follows one artist’s career”',
+    },
+    {
+      id: 'rw_part_for_whole',
+      species: 'clause',
+      title: 'What one part does',
+      lesson: 'One sentence of the text does this, but the question is about the whole text, or about another sentence.',
+      example: 'The last sentence gives a date: “the text dates an event” ✗ → “the text explains how the event came about”',
+    },
+    {
+      id: 'rw_wrong_author',
+      species: 'clause',
+      title: 'That is the other author’s view',
+      lesson: 'Write one short line for each text before you compare them, and keep the names straight.',
+      example: 'Text 1 wants short labels. “Text 2 wants short labels” ✗ → “Text 2 wants labels that answer visitors’ questions”',
+    },
+    {
+      id: 'rw_false_agreement',
+      species: 'clause',
+      title: 'They do not agree on that',
+      lesson: 'Two texts on one subject can still differ. Look for the sentence in the second text that answers the first.',
+      example: '“Both authors want fewer words” ✗ → “the second reports longer labels that worked”',
+    },
+    {
+      id: 'rw_false_conflict',
+      species: 'clause',
+      title: 'They do not disagree that much',
+      lesson: 'One text can add to the other, or limit it, without calling it wrong. Match how strong the difference really is.',
+      example: 'Text 2 adds a second cause: “it rejects Text 1” ✗ → “it adds to Text 1”',
+    },
+    // --- rhetorical synthesis
+    {
+      id: 'rw_misses_goal',
+      species: 'clause',
+      title: 'True, but not what the student wants to do',
+      lesson: 'Every choice comes from the notes, so facts do not decide. Underline the goal and test each sentence against it.',
+      example: 'Goal: stress a similarity. “One has strings and the other has tines” ✗ → “Both are plucked by hand”',
+    },
+    {
+      id: 'rw_wrong_audience',
+      species: 'clause',
+      title: 'Written for other readers',
+      lesson: 'New readers need to be told who or what a name is. Readers who know the subject do not.',
+      example: 'For readers new to her: “Ross joined Skunk Works” ✗ → “Ross, an engineer, joined Skunk Works, a design group”',
+    },
+    {
+      id: 'rw_notes_distorted',
+      species: 'clause',
+      title: 'The notes do not say that',
+      lesson: 'Compare the sentence with the notes word by word. Two true notes can be joined into something false.',
+      example: 'Hired in 1942, group formed later: “hired by the group in 1942” ✗ → “hired in 1942, she later joined the group”',
+    },
+    // --- boundaries
+    {
+      id: 'rw_fragment',
+      species: 'clause',
+      title: 'Half a sentence left alone',
+      lesson: 'A period or a semicolon needs a complete sentence on each side. Words that open with because, although or an -ing verb cannot stand alone.',
+      example: 'Because the bridge was closed. We walked. ✗ → Because the bridge was closed, we walked.',
+    },
+    {
+      id: 'rw_mixed_pair',
+      species: 'clause',
+      title: 'Opened with one mark, closed with another',
+      lesson: 'Extra information in the middle of a sentence closes with the mark that opened it: two commas, two dashes or two parentheses.',
+      example: 'The kite—a gift from my aunt, broke. ✗ → The kite—a gift from my aunt—broke.',
+    },
+    {
+      id: 'rw_semicolon_list',
+      species: 'clause',
+      title: 'A list whose items hold commas',
+      lesson: 'When the items of a list have commas inside them, semicolons go between the items, and between all of them.',
+      example: 'Lima, Peru, Quito, Ecuador, and Rome, Italy ✗ → Lima, Peru; Quito, Ecuador; and Rome, Italy',
+    },
+    {
+      id: 'rw_extra_mark',
+      species: 'clause',
+      title: 'No mark belongs here',
+      lesson: 'Nothing goes between a verb and its object, or between a small word like of and what follows it. Read it without the mark.',
+      example: 'The recipe calls for: two eggs. ✗ → The recipe calls for two eggs.',
+    },
+    {
+      id: 'rw_missing_mark',
+      species: 'clause',
+      title: 'A mark is missing',
+      lesson: 'A complete sentence that announces a list or an explanation needs a mark before it, usually a colon.',
+      example: 'We packed three things a tent, a map, and a lamp. ✗ → We packed three things: a tent, a map, and a lamp.',
+    },
+    {
+      id: 'rw_end_mark',
+      species: 'clause',
+      title: 'A reported question is a statement',
+      lesson: 'Only a question asked directly takes a question mark. “She wondered whether...” tells, so it ends with a period.',
+      example: 'He asked where the map was? ✗ → He asked where the map was.',
+    },
+    {
+      id: 'rw_link_word_side',
+      species: 'clause',
+      title: '“However” is tied to the wrong sentence',
+      lesson: 'Decide which statement brings the turn. The linking word belongs to that one, and the strong mark goes on its other side.',
+      example: 'It rained, however; we stayed dry. ✗ → It rained; however, we stayed dry.',
+    },
+    // --- form, structure and sense
+    {
+      id: 'rw_dangling',
+      species: 'clause',
+      title: 'The opening phrase describes the wrong noun',
+      lesson: 'An opening description belongs to the noun right after the comma. Ask who or what it is about, and put that noun there.',
+      example: 'Walking home, the rain soaked me. ✗ → Walking home, I got soaked by the rain.',
+    },
+    {
+      id: 'rw_tense',
+      species: 'clause',
+      title: 'The verb is in the wrong time',
+      lesson: 'Look for the date or the other verbs in the text. They fix the time, and this verb has to match them.',
+      example: 'In 1610 he turns to the sky and described it. ✗ → In 1610 he turned to the sky and described it.',
+    },
+    {
+      id: 'rw_nonfinite',
+      species: 'clause',
+      title: 'The sentence has no main verb',
+      lesson: 'Take out what stands between commas. What is left needs a verb that can carry a sentence, not an -ing or a to form.',
+      example: 'The tern, a small bird, crossing two oceans. ✗ → The tern, a small bird, crosses two oceans.',
+    },
+    {
+      id: 'rw_possessive_form',
+      species: 'clause',
+      title: 'Plural or owner?',
+      lesson: 'An apostrophe shows that something belongs to the noun. More than one takes a plain s; what more than one own takes s’.',
+      example: 'The farmer’s rebuilt their barns. ✗ → The farmers rebuilt their barns.',
+    },
+    {
+      id: 'rw_contraction',
+      species: 'clause',
+      title: 'It’s means it is',
+      lesson: 'It’s, they’re and who’s are two words run together. The words for belonging have no apostrophe: its, their, whose.',
+      example: 'The museum moved it’s maps. ✗ → The museum moved its maps.',
+    },
+    {
+      id: 'rw_not_parallel',
+      species: 'clause',
+      title: 'The list changes its form',
+      lesson: 'Items joined by and or or take the same form: three nouns, three -ing words or three to verbs.',
+      example: 'to mix, to stretch, and painting ✗ → to mix, to stretch, and to paint',
+    },
+    // --- transitions
+    {
+      id: 'rw_transition_similar',
+      species: 'clause',
+      title: 'These two are not alike',
+      lesson: 'Similarly and likewise need a second case that works like the first. Say what the two have in common before you choose them.',
+      example: 'It rained. Similarly, the game was called off. ✗ → It rained. As a result, the game was called off.',
+    },
+    {
+      id: 'rw_transition_restate',
+      species: 'clause',
+      title: 'It does not say the same thing again',
+      lesson: 'In other words and that is need a sentence that repeats the point in new words. If it adds a fact, choose another link.',
+      example: 'The bridge closed. In other words, a ferry began. ✗ → The bridge closed. Meanwhile, a ferry began.',
+    },
+    {
+      id: 'rw_transition_concession',
+      species: 'clause',
+      title: 'Nothing is being admitted here',
+      lesson: 'Still, even so and that said keep a point standing against something that speaks against it. Look for that something first.',
+      example: 'The soil is rich. Even so, crops grow well. ✗ → The soil is rich. Consequently, crops grow well.',
+    },
+  ],
+})

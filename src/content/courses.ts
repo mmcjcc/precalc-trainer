@@ -6,13 +6,18 @@
  * A course with no registered module in any unit is not shown anywhere.
  * A unit with no modules is still listed in the unit switcher, marked "coming soon",
  * until its `moduleIds` are filled in. Every module id here is one registered in
- * `src/content/modules`, and each module belongs to exactly one unit.
+ * `src/content/modules`, or a parts-kit lesson of shared/lessons.ts that may still be on its way:
+ * a lesson that is not registered is not shown, and a unit with nothing else is hidden (`shownUnits`),
+ * never "coming soon". Each module belongs to exactly one unit.
  *
  * Home shows a unit's modules in `ModuleDef.order`, not in the order written below.
  */
 import { STORE } from '@/edition'
+import { isLessonId } from '@/shared/lessons'
 import type { ModuleDef } from './types'
-import { getModule, hasModule, MODULES } from './registry'
+import { getModule, hasModule, MODULES, retiredTemplate } from './registry'
+import { satOpen } from './sat/gate'
+import { getSatSkill, SAT_DOMAINS, SAT_RW_DOMAINS } from './sat/skills'
 
 export interface UnitDef {
   id: string
@@ -99,7 +104,7 @@ export const COURSES: readonly CourseDef[] = [
         id: 'unit7',
         label: 'Unit 7',
         title: 'Applications of trigonometry',
-        moduleIds: ['obliqueTriangles'],
+        moduleIds: ['obliqueTriangles', 'vectors'],
       },
     ],
   },
@@ -245,7 +250,10 @@ export const COURSES: readonly CourseDef[] = [
   },
   {
     id: 'sat',
-    title: 'SAT Math Prep',
+    // With the new SAT practice this class has both sections, except in the store app, which is math only.
+    get title() {
+      return satOpen() && !STORE ? 'SAT Prep' : 'SAT Math Prep'
+    },
     short: 'SAT',
     units: [
       {
@@ -327,9 +335,22 @@ export function courseOfModule(moduleId: string): { course: CourseDef; unit: Uni
 
 /**
  * The class and unit that own this problem-type id (a template id). A skill that is
- * not a registered template — a drill family, a retired id — returns null.
+ * not a registered template — a drill family, an id no longer known — returns null. A retired
+ * type (`retireTemplate`) keeps its class, so its history stays where it was. A SAT question's skill
+ * (`sat:<skill id>`) belongs to its domain's unit in one of the two SAT classes.
  */
 export function courseOfSkill(skill: string): { course: CourseDef; unit: UnitDef } | null {
+  if (skill.startsWith('sat:')) {
+    const def = getSatSkill(skill.slice(4))
+    const domain = def && [...SAT_DOMAINS, ...SAT_RW_DOMAINS].find((d) => d.id === def.domainId)
+    for (const course of COURSES) {
+      const unit = course.units.find((u) => u.id === domain?.unitId)
+      if (unit) return { course, unit }
+    }
+    return null
+  }
+  const old = retiredTemplate(skill)
+  if (old) return courseOfModule(old.moduleId)
   for (const mod of MODULES) {
     if (mod.templates.some((template) => template.id === skill)) return courseOfModule(mod.id)
   }
@@ -339,6 +360,14 @@ export function courseOfSkill(skill: string): { course: CourseDef; unit: UnitDef
 /** Units that currently have at least one registered module, in registry order. */
 export function unitsWithModules(course: CourseDef): UnitDef[] {
   return course.units.filter((unit) => unit.moduleIds.some((id) => hasModule(id)))
+}
+
+/**
+ * The units the switcher lists: all of them, but not one whose every module is a lesson still being written. Its place in
+ * the course is planned here before the lesson arrives, and a student should not see a promise.
+ */
+export function shownUnits(course: CourseDef): UnitDef[] {
+  return course.units.filter((unit) => unit.moduleIds.length === 0 || unit.moduleIds.some((id) => hasModule(id) || !isLessonId(id)))
 }
 
 /** Registered modules in a unit, sorted by `ModuleDef.order` (Home's order). */

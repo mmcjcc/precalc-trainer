@@ -189,7 +189,7 @@ function nameCorrect(c: Compound, label: string, key: string): string {
   if (sys && key === nameKey(sys)) return `Correct: ${label} is ${sys}, better known as ${name}.`
   const cat = c.kind === 'ionic' ? c.cation : c.kind === 'hydrate' ? c.salt.cation : null
   if (cat?.numeralOptional && !key.includes(`${cat.metalName}(`))
-    return `Correct: ${label} is ${name.replace(cat.name, cat.metalName!)}. The textbook writes ${name}: nickel forms only Ni²⁺ at this level, so both are right.`
+    return `Correct: ${label} is ${name.replace(cat.name, cat.metalName!)}. It is usually written ${name}, but nickel forms only Ni²⁺ in this course, so both are right.`
   return `Correct: ${label} is ${name}.`
 }
 

@@ -303,7 +303,7 @@ function coordsCase(rng: Rng, seed: number, mode: CoordMode): GeoBuilt | null {
     lengths: [],
     angles: [],
     title: 'Parallelograms on the coordinate plane',
-    instructions: 'Work out each value, then say what they show. The figure is there before you answer.',
+    instructions: 'Work out each value, then say what they show.',
     params: { case: mode, vertices: pts.map((p) => `${p.x},${p.y}`).join(' ') },
     cards: PARALLELOGRAM_RULES,
     ruleFor: UNIT5_RULE_FOR,

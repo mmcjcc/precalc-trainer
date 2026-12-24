@@ -254,7 +254,8 @@ function nameRelated(entry: BankEntry, kind: RelatedKind, first: 0 | 1): GeoBuil
     label: 'Which description',
     hint: RELATED_HINT,
     nudge: RELATED_NUDGE,
-    ruleCard: classified === 'contra' || classified === 'half' ? UNIT2_RULE_IDS.contra : UNIT2_RULE_IDS.related,
+    // One card for every answer: the contrapositive's own card has the name of that choice in its title.
+    ruleCard: UNIT2_RULE_IDS.related,
     note: `New sentence: ${shown}`,
     choices: withTrap,
     answerId,
@@ -510,7 +511,7 @@ function pack(
     const texts = new Set(choices.map((choice) => choice.text))
     if (texts.size !== choices.length) throw new Error(`${title}: repeated choice`)
     const traps = choices
-      .filter((choice): choice is Choice & { trap: ErrorPatternId } => Boolean(choice.trap))
+      .filter((choice): choice is Choice & { trap: string } => Boolean(choice.trap))
       .map((choice) => ({ id: choice.trap, text: choice.id, witness: choice.witness ?? 'That choice is a different move.' }))
     return {
       id: stageIdAt(index),

@@ -3,6 +3,7 @@ import type { Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { fileURLToPath, URL } from 'node:url'
+import { satBankPlugin } from './src/content/sat/bankShip.ts'
 
 /**
  * Vitest keeps transformed files between runs on the dev box (test.experimental below). A file with `import.meta.glob`
@@ -17,7 +18,7 @@ const neverCacheGlobs: Plugin = {
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), neverCacheGlobs],
+  plugins: [react(), tailwindcss(), satBankPlugin(), neverCacheGlobs],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },

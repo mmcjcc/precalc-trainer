@@ -1,13 +1,14 @@
 import { Fragment, useId, useMemo, useRef, useState, type ChangeEvent } from 'react'
 import { CardColumns } from '@/components/CardColumns'
 import { Link } from 'react-router-dom'
-import { allTemplates, COURSES, courseOfModule, courseOfSkill, modulesInUnit, unitsWithModules } from '@/content'
+import { allTemplates, COURSES, courseOfModule, courseOfSkill, modulesInUnit, retiredTemplate, unitsWithModules } from '@/content'
 import { STORE } from '@/edition'
 import { ERROR_PATTERNS } from '@/engine'
 import type { ErrorPatternId } from '@/shared/types'
 import { MistakeCardList } from '@/components/rewards/MistakeCards'
 import { SkillRing } from '@/components/rewards/Rings'
 import { RING_WORD } from '@/components/rewards/words'
+import { SaveNotice } from '@/components/SaveNotice'
 import { useBreakpoint } from '@/components/useBreakpoint'
 import {
   dayKey,
@@ -177,8 +178,13 @@ function SkillTables() {
       mod.rows.push(rowFor(template.id, template.title))
     }
     for (const skill of knownSkills(events, weekly)) {
-      if (templateIds.has(skill)) continue
-      ensure('other', 'Other').extra.push(rowFor(skill, skill))
+      // SAT questions are not problem types: their numbers are in the SAT class.
+      if (templateIds.has(skill) || skill.startsWith('sat:')) continue
+      // A retired type keeps its row, under its class and by its name.
+      const old = retiredTemplate(skill)
+      const home = old ? courseOfModule(old.moduleId) : null
+      const group = home ? ensure(home.course.id, home.course.title) : ensure('other', 'Other')
+      group.extra.push(rowFor(skill, old?.template.title ?? skill))
     }
     const ordered: ClassSkillGroup[] = []
     for (const course of COURSES) {
@@ -568,6 +574,14 @@ function BackupSection() {
       setResult({ ok: false, message: `That backup couldn't be imported: ${r.error}` })
       return
     }
+    if (r.unsaved) {
+      setResult({
+        ok: false,
+        message:
+          'The backup is open on this page, but it is not saved on this device yet: there is not enough room, or storage is blocked. Keep the backup, make room, and keep this page open until the "Not saving" notice is gone.',
+      })
+      return
+    }
     const events = `${r.added} ${r.added === 1 ? 'event' : 'events'}`
     setResult({
       ok: true,
@@ -763,6 +777,8 @@ export function ProgressPage() {
           are fading.
         </p>
       </header>
+
+      <SaveNotice />
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat label="Day streak" value={String(streak.days)} note={streak.note} />

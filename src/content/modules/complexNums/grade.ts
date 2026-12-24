@@ -22,6 +22,7 @@ import {
   sameCxList,
   show,
   showCx,
+  showPair,
   type Cx,
 } from './arith'
 import { parseCxAnswer } from './parse'
@@ -258,7 +259,7 @@ export function gradeModel(p: CxModel, text: string): CxGrade {
   const right = p.values
   if (sameCxList(parsed.values, right)) {
     if (!parsed.simplified) return invalid(NOT_SIMPLIFIED)
-    return correct(`Correct: ${show(formatPair(right))}.`)
+    return correct(`Correct: ${showPair(right)}.`)
   }
   const pool = trapsFor(p)
   for (const trap of pool) {
@@ -274,7 +275,7 @@ export function gradeModel(p: CxModel, text: string): CxGrade {
 
 function witnessFor(p: CxModel, trap: CxTrap): string {
   const right = rightLine(p)
-  const hers = show(trap.text)
+  const hers = show(trap.text.replace('+-', '±'))
   switch (trap.id) {
     case 'cx_i_squared_positive': {
       const z1 = p.z1!

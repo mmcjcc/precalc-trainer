@@ -5,6 +5,7 @@ import { hasOwnProblems, ownCanonicalFlags, ownConstructor, ownOptionsFromFlags,
 import { ownBuilderPath, ownProblemPath } from '@/problem/ownUrl'
 import type { OwnBuilderState } from './OwnBuilder'
 import { ProblemBody } from './Problem'
+import { ProblemBoundary } from './flows/ProblemGuard'
 
 /**
  * Her own problem (route `/own/:moduleId/:templateId/:statement`, `?d=` what she asked of the answer: 'r3' rounded to
@@ -32,7 +33,11 @@ export function OwnProblemPage() {
   if (instance.templateId !== templateId || flags !== given) {
     return <Navigate to={ownProblemPath(moduleId, instance.templateId, instance.own ?? '', flags)} replace />
   }
-  return <ProblemBody key={instance.id} instance={instance} flags={flags} templateTitle={getTemplate(instance.moduleId, instance.templateId).title} />
+  return (
+    <ProblemBoundary key={instance.id} instance={instance} flags={flags}>
+      <ProblemBody instance={instance} flags={flags} templateTitle={getTemplate(instance.moduleId, instance.templateId).title} />
+    </ProblemBoundary>
+  )
 }
 
 export default OwnProblemPage

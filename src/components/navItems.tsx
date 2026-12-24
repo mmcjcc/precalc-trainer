@@ -36,7 +36,7 @@ export function navItems(askOn: boolean): NavItem[] {
 }
 
 /** Pages Home leads to without a tab of their own: the tab bar marks Home on them. */
-const UNDER_HOME = ['/drill', '/ask', '/sandbox']
+const UNDER_HOME = ['/drill', '/ask', '/sandbox', '/sat']
 
 /** Top navigation: Home stays current on `/` and on a class deep link (`/c/...`). Other items match their path. */
 export function isNavActive(pathname: string, to: string, end?: boolean): boolean {

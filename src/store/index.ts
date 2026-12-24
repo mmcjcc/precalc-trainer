@@ -1,8 +1,11 @@
 /**
  * App store: Zustand + persist, fanned out into `pct.*` localStorage keys (see ./storage.ts).
  *
- * Persisted: meta, settings, auth, attempt (current), events (append-only), weekly, streak, rewards, studySets.
- * Transient: toasts, hydrated, storageOk.
+ * Persisted: meta, settings, auth, attempt (current), events (append-only), weekly, streak, rewards, studySets, satResults.
+ * Transient: toasts, hydrated, storageOk, outdated, closedElsewhere, otherAttemptId.
+ *
+ * Several tabs may be open. Every action first takes in what the other tabs saved, then changes it, then saves it (see
+ * `transacted` below and ./storage.ts), so an action can be written as if its tab were the only one.
  *
  * Selectors are pure functions in ./selectors.ts and ./rewards.ts; the hooks at the bottom memoize them.
  */
@@ -11,13 +14,15 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { useShallow } from 'zustand/react/shallow'
 import type { ChipId } from '@/shared/types'
+import { ledgerOf, openKeys, withLedger } from './ledger'
+import { bookOf, tidied } from './merge'
 import { buildBackup, importBackup, normalizeSettings, settingsAfterImport, type ImportMode } from './backup'
 import { chestOpenings, drawChestReward, ownedThemes } from './chest'
-import { compact } from './compaction'
+import { compact, normalizeWeekly } from './compaction'
 import { dashTokens } from './dash'
 import { mergeCatches } from './catches'
 import { mergeMilestones } from './milestones'
-import { addDays, chestRestEligible, computeRewards, dailyGoalOf, foldRewards, normalizeRewards, rewardsOn, settleDays, type RewardsView } from './rewards'
+import { addDays, chestRestEligible, computeRewards, dailyGoalOf, foldRewards, makeRoomAt, normalizeRewards, rewardsOn, settleDays, type RewardsView } from './rewards'
 import {
   bumpStreak,
   currentStreak,
@@ -27,10 +32,14 @@ import {
   hintRate,
   mastery,
   moduleMastery,
+  normalizeStreak,
   patternCounts,
   propertyAccuracy,
 } from './selectors'
-import { createFanOutStorage, PERSIST_NAME } from './storage'
+import { migrateState } from './migrations'
+import { rescueText } from './rescue'
+import { addSatResultIn, normalizeSatResults, type SatResult } from './satResults'
+import { createFanOutStorage, PERSIST_NAME, STORAGE_KEYS, SYNC_KEY, type ClosedElsewhere } from './storage'
 import {
   createStudySetIn,
   normalizeStudySets,
@@ -61,7 +70,6 @@ import {
   type PropertyOutcome,
   type RewardsState,
   type Settings,
-  type Streak,
   type Weekly,
 } from './types'
 
@@ -73,8 +81,9 @@ export * from './catches'
 export * from './chest'
 export * from './dash'
 export * from './themes'
+export type { SatResult, SatResultModule, SatResultRow, SatRunKind } from './satResults'
 export { compact, keptForGood } from './compaction'
-export { STORAGE_KEYS, saveReturnTo, takeReturnTo } from './storage'
+export { STORAGE_KEYS, saveReturnTo, takeReturnTo, type ClosedElsewhere } from './storage'
 export { relativeDays, daysAgo, dayKey, isoWeekKey, startOfIsoWeek } from './time'
 export { attemptTouched } from './touched'
 export type { ImportMode } from './backup'
@@ -126,6 +135,19 @@ export interface FinishAttemptInput {
   now?: number
 }
 
+/** One answered SAT question, as the log takes it (session/sat/run.ts makes them). */
+export interface SatAnswerRow {
+  /** `<run id>.<module>.<slot>`: the same question of the same run is logged once, however often it is handed in. */
+  attemptId: string
+  /** `sat:<skill id>`. */
+  skill: string
+  ok: boolean
+  /** The named mistake behind a wrong answer. */
+  pattern?: string
+  secs: number
+  mode: AttemptMode
+}
+
 export interface ProblemSummary {
   skill: string
   steps: number
@@ -144,7 +166,17 @@ export interface ProblemSummary {
 
 interface Transient {
   hydrated: boolean
+  /** Everything in the state is saved on this device. False while storage is full or blocked. */
   storageOk: boolean
+  /**
+   * This device's progress was saved by a newer build of the app (or could not be read): this page neither changes it
+   * nor saves anything.
+   */
+  outdated: boolean
+  /** The problem open here was finished (or cleared by a reset) in another tab: its page says so. */
+  closedElsewhere: ClosedElsewhere | null
+  /** Another tab last saved this other open problem over the one here (there is one place for the open problem). */
+  otherAttemptId: string | null
   toasts: ToastItem[]
 }
 
@@ -210,6 +242,15 @@ interface Actions {
    * tokens (src/dash/tokens.ts) — and keeps the best score. False when no token is left today.
    */
   noteDashRun: (input: { runner: string; score: number; now?: number }) => boolean
+  // SAT practice (docs/progress/sat-engine.md)
+  /**
+   * SAT questions she answered: one checked question in practice, every answered one when a test ends. Each is one
+   * `final_answer` and one `problem_done`; ids already in the log are left out, so handing the same rows in again adds
+   * nothing. The day counts for the streak in both modes.
+   */
+  recordSatAnswers: (rows: readonly SatAnswerRow[], now?: number) => void
+  /** A finished run's result (store/satResults.ts), beside those another window saved. The same run again changes nothing. */
+  addSatResult: (result: SatResult) => void
   // study sets (src/store/studySets.ts)
   createStudySet: (input: { title: string; cards?: readonly StudyDraftCard[]; source?: StudySet['source']; now?: number }) => StudyWriteResult
   renameStudySet: (id: string, title: string, now?: number) => StudyWriteResult
@@ -222,14 +263,21 @@ interface Actions {
   // maintenance
   resetProgress: () => void
   exportJson: () => string
-  importJson: (text: string, mode: ImportMode) => { ok: true; added: number } | { ok: false; error: string }
-  /** Settle the rewards' days (store/rewards.ts `settleDays`), then fold and delete events older than 60 days. */
-  compactNow: (now?: number) => number
+  /** `unsaved`: the import is in this tab, but this device had no room to save it. */
+  importJson: (text: string, mode: ImportMode) => { ok: true; added: number; unsaved?: true } | { ok: false; error: string }
+  /**
+   * Settle the rewards' days (store/rewards.ts `settleDays`), then fold and delete events older than 60 days (`fold`
+   * false: only settle).
+   */
+  compactNow: (now?: number, fold?: boolean) => number
   // transient
   toast: (message: string, opts?: { tone?: ToastTone; detail?: string }) => number
   dismissToast: (id: number) => void
   markHydrated: () => void
-  onStorageError: (keys: string[]) => void
+  /** After a round of writes: the keys that could not be saved (none: all is saved). */
+  noteStorage: (failedKeys: string[]) => void
+  noteUnreadable: (slice: string, rescued: boolean) => void
+  noteOutdated: () => void
 }
 
 export type StoreState = PersistedState & Transient & Actions
@@ -239,6 +287,14 @@ export type StoreState = PersistedState & Transient & Actions
 // ---------------------------------------------------------------------------
 
 const DRAFT_DEBOUNCE_MS = 500
+const OUTDATED = 'a newer version of the app saved the progress on this device. Reload this page first, then import.'
+/** Her words for a slice that could not be read. */
+const UNREADABLE: Record<string, string> = {
+  settings: 'your settings',
+  attempt: 'the problem you had open',
+  studySets: 'your study sets',
+  satResults: 'your SAT results',
+}
 let draftTimer: ReturnType<typeof setTimeout> | null = null
 let pendingDraft: string | null = null
 let toastSeq = 1
@@ -251,8 +307,8 @@ function isPlainObject(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v)
 }
 
-/** Fill every slice with defaults so a partially-corrupt storage never crashes the app. */
-function mergePersisted(persisted: unknown, current: StoreState): StoreState {
+/** Every slice checked, a missing or unreadable one filled with its default, so a corrupt storage never crashes the app. */
+function normalizeSlices(persisted: unknown): PersistedState {
   const p = isPlainObject(persisted) ? (persisted as Partial<PersistedState>) : {}
   const base = defaultPersisted()
   const meta: Partial<Meta> = isPlainObject(p.meta) ? p.meta : {}
@@ -260,26 +316,86 @@ function mergePersisted(persisted: unknown, current: StoreState): StoreState {
   const createdAt = typeof meta.createdAt === 'string' ? meta.createdAt : isPlainObject(persisted) ? iso(0) : base.meta.createdAt
   const settings = normalizeSettings(p.settings)
   const events = Array.isArray(p.events) ? (p.events as unknown[]).filter((e): e is Ev => isPlainObject(e) && typeof e.t === 'string' && typeof e.at === 'number') : []
-  const weekly: Weekly = isPlainObject(p.weekly) ? (p.weekly as Weekly) : {}
-  const streak: Streak = isPlainObject(p.streak) && typeof p.streak.count === 'number' ? (p.streak as Streak) : { ...EMPTY_STREAK }
+  const weekly = normalizeWeekly(p.weekly)
+  const streak = normalizeStreak(p.streak)
   const attempt = isPlainObject(p.attempt) && typeof p.attempt.id === 'string' && Array.isArray(p.attempt.steps) ? (p.attempt as Attempt) : null
   return {
-    ...current,
-    meta: { ...meta, createdAt, schemaVersion: SCHEMA_VERSION },
+    meta: { ...base.meta, ...meta, createdAt, schemaVersion: SCHEMA_VERSION },
     settings,
     auth: { ok: isPlainObject(p.auth) && p.auth.ok === true },
-    attempt,
+    // Finished already (another tab saved its copy of the open problem afterwards): not offered again.
+    attempt: attempt && events.some((e) => e.t === 'problem_done' && e.attemptId === attempt.id) ? null : attempt,
     events,
     weekly,
     streak,
     rewards: normalizeRewards(p.rewards),
     studySets: normalizeStudySets(p.studySets),
+    satResults: normalizeSatResults(p.satResults),
   }
+}
+
+/**
+ * The log with new events at its end. Where the clock was ahead before and is right again, the rewards' marks lie in
+ * the future: they move back first, or the new events would earn nothing (store/rewards.ts `makeRoomAt`). With a clock
+ * that is behind, the counters note that they do not hold these events yet (./ledger.ts).
+ */
+function logged(s: Pick<PersistedState, 'events' | 'rewards' | 'weekly'>, ...added: Ev[]): Pick<PersistedState, 'events' | 'rewards' | 'weekly'> {
+  const { events, rewards } = makeRoomAt(s, Math.min(...added.map((e) => e.at)))
+  const ledger = ledgerOf(s.weekly)
+  const late = ledger ? openKeys(added, ledger.through) : []
+  const weekly = ledger && late.length > 0 ? withLedger(s.weekly, ledger.through, [...ledger.open, ...late]) : s.weekly
+  return { events: [...events, ...added], rewards, weekly }
+}
+
+/** The mark of a log that was started anew (a reset, a replace import). */
+function nextEpoch(meta: PersistedState['meta']): PersistedState['meta'] {
+  const now = Date.now()
+  // With the old mark lost, a number that no count of resets reaches.
+  return { ...meta, epoch: meta.epochUnknown ? now : (meta.epoch ?? 0) + 1, epochAt: now, epochUnknown: undefined }
+}
+
+/** The slices just read held a log and counters of two writers (./merge.ts `tidied`): what was made whole is not saved yet. */
+let untidy = false
+
+/** Actions that only touch this tab: they need nothing from the others first. */
+const THIS_TAB_ONLY = new Set(['toast', 'dismissToast', 'markHydrated', 'noteStorage', 'noteUnreadable', 'noteOutdated', 'setDraft'])
+
+/** Actions running now: one action calling another is one change. */
+let running = 0
+
+/** Every action takes in what the other tabs saved before it reads the state. */
+function transacted<T extends object>(state: T): T {
+  const out: Record<string, unknown> = Object.fromEntries(Object.entries(state))
+  for (const [name, value] of Object.entries(state)) {
+    if (typeof value !== 'function' || THIS_TAB_ONLY.has(name)) continue
+    out[name] = (...args: unknown[]): unknown => {
+      if (running === 0) syncTabs()
+      running += 1
+      try {
+        return (value as (...a: unknown[]) => unknown)(...args)
+      } finally {
+        running -= 1
+      }
+    }
+  }
+  return out as T
 }
 
 /** The rewards slice with the days settled under the goal in `settings` (a new object only when something changed). */
 function settled(s: Pick<PersistedState, 'rewards' | 'events' | 'settings'>, now: number): RewardsState {
   return settleDays(s.rewards, s.events, dailyGoalOf(s.settings), now)
+}
+
+/** Ask the browser not to clear this site's data on its own. False where it cannot be asked. */
+function askToKeepStorage(): boolean {
+  try {
+    const storage = typeof navigator === 'undefined' ? undefined : navigator.storage
+    if (typeof storage?.persist !== 'function') return false
+    storage.persist().catch(() => {})
+    return true
+  } catch {
+    return false
+  }
 }
 
 function touch(attempt: Attempt, now: number): Attempt {
@@ -295,17 +411,24 @@ function ownMark(attempt: Pick<Attempt, 'own'>): { own?: true } {
 // Store
 // ---------------------------------------------------------------------------
 
-const fanOut = createFanOutStorage((keys) => {
-  // Deferred: the store may not exist yet on the very first write.
-  queueMicrotask(() => useStore.getState().onStorageError(keys))
+// Deferred: the store may not exist yet on the very first read and write.
+const fanOut = createFanOutStorage({
+  normalize: normalizeSlices,
+  onResult: (failed) => queueMicrotask(() => useStore.getState().noteStorage(failed)),
+  onUnreadable: (slice, rescued) => queueMicrotask(() => useStore.getState().noteUnreadable(slice, rescued)),
+  onNewerSchema: () => queueMicrotask(() => useStore.getState().noteOutdated()),
+  onConflict: () => queueMicrotask(() => syncTabs()),
 })
 
 export const useStore = create<StoreState>()(
   persist(
-    (set, get) => ({
+    (set, get) => transacted<StoreState>({
       ...defaultPersisted(),
       hydrated: false,
       storageOk: true,
+      outdated: false,
+      closedElsewhere: null,
+      otherAttemptId: null,
       toasts: [],
 
       // --- settings / auth --------------------------------------------------
@@ -323,12 +446,13 @@ export const useStore = create<StoreState>()(
       // --- attempt ----------------------------------------------------------
       startAttempt: (input) => {
         const now = input.now ?? Date.now()
-        const prev = get().attempt
-        const events = get().events.slice()
+        const s = get()
+        const prev = s.attempt
         // A problem she only opened is not an attempt: leaving it is not "unfinished".
-        if (prev && (prev.problemId !== input.problemId || prev.difficulty !== input.difficulty) && attemptTouched(prev, events)) {
-          events.push({ t: 'problem_abandoned', at: now, attemptId: prev.id, skill: prev.skill, ...ownMark(prev) })
-        }
+        const left =
+          prev && (prev.problemId !== input.problemId || prev.difficulty !== input.difficulty) && attemptTouched(prev, s.events)
+            ? logged(s, { t: 'problem_abandoned', at: now, attemptId: prev.id, skill: prev.skill, ...ownMark(prev) })
+            : {}
         const attempt: Attempt = {
           id: `${input.problemId}#${now.toString(36)}`,
           problemId: input.problemId,
@@ -353,7 +477,7 @@ export const useStore = create<StoreState>()(
         }
         pendingDraft = null
         if (draftTimer) clearTimeout(draftTimer)
-        set({ attempt, events })
+        set({ attempt, ...left, closedElsewhere: null })
         return attempt
       },
 
@@ -396,7 +520,7 @@ export const useStore = create<StoreState>()(
         }
         set({
           attempt: touch({ ...a, steps: [...a.steps, step], draft: '', currentRejections: 0 }, now),
-          events: [...s.events, ev],
+          ...logged(s, ev),
         })
         return step
       },
@@ -425,7 +549,7 @@ export const useStore = create<StoreState>()(
         const ev: Ev = { t: 'step_rejected', at: now, attemptId: a.id, skill: a.skill, stepIdx: a.steps.length, pattern, ...ownMark(a) }
         const k = String(key ?? a.steps.length)
         const rejectionsByIdx = { ...a.rejectionsByIdx, [k]: (a.rejectionsByIdx?.[k] ?? 0) + 1 }
-        set({ attempt: touch({ ...a, currentRejections: a.currentRejections + 1, rejectionsByIdx }, now), events: [...s.events, ev] })
+        set({ attempt: touch({ ...a, currentRejections: a.currentRejections + 1, rejectionsByIdx }, now), ...logged(s, ev) })
       },
 
       showCards: (key) => {
@@ -445,7 +569,7 @@ export const useStore = create<StoreState>()(
         const rejectionsByIdx = { ...a.rejectionsByIdx, [k]: (a.rejectionsByIdx?.[k] ?? 0) + 1 }
         const line: LinePicks = a.picks?.[k] ?? { wrong: [] }
         const picks = { ...a.picks, [k]: { ...line, wrong: line.wrong.includes(text) ? line.wrong : [...line.wrong, text] } }
-        set({ attempt: touch({ ...a, currentRejections: a.currentRejections + 1, rejectionsByIdx, picks }, now), events: [...s.events, ev] })
+        set({ attempt: touch({ ...a, currentRejections: a.currentRejections + 1, rejectionsByIdx, picks }, now), ...logged(s, ev) })
       },
 
       typeCardLine: (typing, key) => {
@@ -467,7 +591,7 @@ export const useStore = create<StoreState>()(
         const ev: Ev = { t: 'step_undone', at: now, attemptId: a.id, skill: a.skill, stepIdx: last.idx, ...ownMark(a) }
         set({
           attempt: touch({ ...a, steps: a.steps.slice(0, -1), draft: last.text, currentRejections: 0 }, now),
-          events: [...s.events, ev],
+          ...logged(s, ev),
         })
         return last
       },
@@ -479,7 +603,7 @@ export const useStore = create<StoreState>()(
         const prev = a.hintsUsed[String(stepIdx)] ?? 0
         const hintsUsed = { ...a.hintsUsed, [String(stepIdx)]: Math.max(prev, rung) as HintRung }
         const ev: Ev = { t: 'hint', at: now, attemptId: a.id, skill: a.skill, stepIdx, rung, ...ownMark(a) }
-        set({ attempt: touch({ ...a, hintsUsed }, now), events: [...s.events, ev] })
+        set({ attempt: touch({ ...a, hintsUsed }, now), ...logged(s, ev) })
       },
 
       setDraft: (text) => {
@@ -521,7 +645,7 @@ export const useStore = create<StoreState>()(
           everWrong: Boolean(a.final?.everWrong) || !correct,
           firstCorrect: a.final?.firstCorrect ?? correct,
         }
-        set({ attempt: touch({ ...a, final }, now), events: [...s.events, ev] })
+        set({ attempt: touch({ ...a, final }, now), ...logged(s, ev) })
       },
 
       setNudged: () => {
@@ -573,7 +697,9 @@ export const useStore = create<StoreState>()(
           ...ownMark(a),
         }
         const streak = a.mode === 'normal' ? bumpStreak(s.streak, dayKey(now)) : s.streak
-        set({ attempt: null, events: [...s.events, ev], streak })
+        // Asked once, now that there is something to lose: the browser then clears this site last, not first.
+        const asked = !s.meta.askedPersist && askToKeepStorage()
+        set({ attempt: null, ...logged(s, ev), streak, ...(asked ? { meta: { ...s.meta, askedPersist: true as const } } : {}) })
         return {
           skill: a.skill,
           steps,
@@ -596,7 +722,7 @@ export const useStore = create<StoreState>()(
         if (draftTimer) clearTimeout(draftTimer)
         pendingDraft = null
         const ev: Ev = { t: 'problem_abandoned', at: now, attemptId: a.id, skill: a.skill, ...ownMark(a) }
-        set({ attempt: null, events: [...s.events, ev] })
+        set({ attempt: null, ...logged(s, ev) })
       },
 
       leaveAttempt: (now = Date.now()) => {
@@ -615,7 +741,7 @@ export const useStore = create<StoreState>()(
       // --- drill ------------------------------------------------------------
       recordDrillAnswer: (skill, correct, kind, now = Date.now()) => {
         const ev: Ev = { t: 'drill_answer', at: now, skill, correct, kind }
-        set((s) => ({ events: [...s.events, ev] }))
+        set((s) => logged(s, ev))
       },
 
       // --- celebrations -----------------------------------------------------
@@ -639,7 +765,7 @@ export const useStore = create<StoreState>()(
         set((s) => {
           if (s.events.some((e) => e.t === 'set_done' && e.setId === setId)) return {}
           const ev: Ev = { t: 'set_done', at: now, setId, done: [...done], skipped }
-          return { events: [...s.events, ev] }
+          return logged(s, ev)
         }),
       openChest: (day, now = Date.now()) => {
         const s = get()
@@ -650,7 +776,7 @@ export const useStore = create<StoreState>()(
         const view = rewardsViewOf(s, now)
         const reward = drawChestReward(day, { owned: ownedThemes(s.events), restEligible: chestRestEligible(view, s.events, now) })
         const ev: Ev = { t: 'chest_opened', at: now, day, reward }
-        set({ events: [...s.events, ev] })
+        set(logged(s, ev))
         return reward
       },
       noteDashRun: ({ runner, score, now = Date.now() }) => {
@@ -660,11 +786,46 @@ export const useStore = create<StoreState>()(
           accepted = true
           const ev: Ev = { t: 'dash_run', at: now, runner, score }
           const best = s.rewards.dashBest ?? 0
-          const rewards = score > best ? { ...s.rewards, dashBest: score } : s.rewards
-          return { events: [...s.events, ev], rewards }
+          const next = logged(s, ev)
+          return score > best ? { ...next, rewards: { ...next.rewards, dashBest: score } } : next
         })
         return accepted
       },
+
+      // --- SAT practice -----------------------------------------------------
+      recordSatAnswers: (rows, now = Date.now()) =>
+        set((s) => {
+          const inLog = new Set(s.events.flatMap((e) => (e.t === 'problem_done' && e.moduleId === 'sat' ? [e.attemptId] : [])))
+          const fresh = rows.filter((r) => !inLog.has(r.attemptId))
+          if (fresh.length === 0) return {}
+          const evs = fresh.flatMap((r): Ev[] => [
+            { t: 'final_answer', at: now, attemptId: r.attemptId, skill: r.skill, correct: r.ok, ...(r.pattern && !r.ok ? { pattern: r.pattern } : {}) },
+            {
+              t: 'problem_done',
+              at: now,
+              attemptId: r.attemptId,
+              skill: r.skill,
+              moduleId: 'sat',
+              steps: 0,
+              firstTryRate: r.ok ? 1 : 0,
+              hints: 0,
+              revealed: 0,
+              finalCorrect: r.ok,
+              mode: r.mode,
+              secs: Math.round(r.secs),
+            },
+          ])
+          // A run from an earlier day that is put away only now: the streak has gone on since. (A last day that is still to
+          // come is a clock that ran ahead once: that one starts over.)
+          const day = dayKey(now)
+          const past = day < s.streak.lastDay && s.streak.lastDay <= dayKey(Date.now())
+          return { ...logged(s, ...evs), streak: past ? s.streak : bumpStreak(s.streak, day) }
+        }),
+      addSatResult: (result) =>
+        set((s) => {
+          const satResults = addSatResultIn(s.satResults, result)
+          return satResults === s.satResults ? {} : { satResults }
+        }),
 
       // --- study sets -------------------------------------------------------
       createStudySet: (input) => {
@@ -700,18 +861,30 @@ export const useStore = create<StoreState>()(
           const studySets = recordMatchIn(s.studySets, id, ms, now)
           return studySets === s.studySets ? {} : { studySets: [...studySets] }
         }),
-      noteStudyLearned: (setId, cardId, now = Date.now()) => set((s) => ({ events: [...s.events, { t: 'study_learned', setId, cardId, at: now }] })),
-      noteStudyRound: (setId, mode, now = Date.now()) => set((s) => ({ events: [...s.events, { t: 'study_round', setId, mode, at: now }] })),
+      noteStudyLearned: (setId, cardId, now = Date.now()) => set((s) => logged(s, { t: 'study_learned', setId, cardId, at: now })),
+      noteStudyRound: (setId, mode, now = Date.now()) => set((s) => logged(s, { t: 'study_round', setId, mode, at: now })),
 
       // --- maintenance ------------------------------------------------------
       resetProgress: () => {
         if (draftTimer) clearTimeout(draftTimer)
         pendingDraft = null
-        set({ attempt: null, events: [], weekly: {}, streak: { ...EMPTY_STREAK }, rewards: emptyRewards() })
+        const { meta } = get()
+        fanOut.clearStoredAttempt()
+        set({
+          meta: nextEpoch(meta),
+          attempt: null,
+          events: [],
+          weekly: {},
+          streak: { ...EMPTY_STREAK },
+          rewards: emptyRewards(),
+          satResults: [],
+        })
       },
 
       exportJson: () => {
         const s = get()
+        // The saved slices are newer than this build can read: they go out exactly as they are.
+        if (s.outdated) return rescueText()
         const now = Date.now()
         const json = JSON.stringify(buildBackup(s, now), null, 2)
         set({ meta: { ...s.meta, lastBackupAt: iso(now) } })
@@ -720,22 +893,41 @@ export const useStore = create<StoreState>()(
 
       importJson: (text, mode) => {
         const s = get()
+        if (s.outdated) return { ok: false, error: OUTDATED }
         const r = importBackup(s, text, mode)
         if (!r.ok) return { ok: false, error: r.error }
         const settings = settingsAfterImport(s.settings, r.settings, mode)
         // The imported log is read again from where the slice stopped settling (a merge goes back to the earlier one).
         const rewards = settled({ rewards: r.rewards, events: r.events, settings }, Date.now())
-        set({ events: r.events, weekly: r.weekly, streak: r.streak, settings, rewards, studySets: r.studySets })
-        return { ok: true, added: r.added }
+        // A replace throws this device's log away: other tabs must not bring it back.
+        const meta = mode === 'replace' ? nextEpoch(s.meta) : s.meta
+        set({
+          meta,
+          events: r.events,
+          weekly: r.weekly,
+          streak: r.streak,
+          settings,
+          rewards,
+          studySets: r.studySets,
+          satResults: r.satResults,
+        })
+        return { ok: true, added: r.added, ...(fanOut.isSaved(get()) ? {} : { unsaved: true as const }) }
       },
 
-      compactNow: (now = Date.now()) => {
+      compactNow: (now = Date.now(), fold = true) => {
         const s = get()
+        if (s.outdated) return 0
+        // A start with the clock ahead settled days that have not come yet: they are open again.
+        const yesterday = addDays(dayKey(now), -1)
+        const from = s.rewards.settledThrough > yesterday ? { ...s, rewards: { ...s.rewards, settledThrough: yesterday } } : s
         // The days are settled before any event goes (and on every start, so a past day keeps how it went).
-        let rewards = settled(s, now)
-        const r = compact(s.events, s.weekly, now)
+        let rewards = settled(from, now)
+        // Counters an older build folded do not say what is in them: from now on they do.
+        const book = bookOf(s, now)
+        const weekly = book.sure ? s.weekly : withLedger(s.weekly, book.through, book.open)
+        const r = fold ? compact(s.events, weekly, now) : { events: s.events, weekly, folded: 0 }
         if (r.folded > 0) rewards = foldRewards(rewards, s.events, now - SIXTY_DAYS_MS)
-        if (r.folded > 0) set({ events: r.events, weekly: r.weekly, rewards })
+        if (r.folded > 0 || weekly !== s.weekly) set({ events: r.events, weekly: r.weekly, rewards })
         else if (rewards !== s.rewards) set({ rewards })
         return r.folded
       },
@@ -748,14 +940,30 @@ export const useStore = create<StoreState>()(
       },
       dismissToast: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
       markHydrated: () => set({ hydrated: true }),
-      onStorageError: (keys) => {
+      noteStorage: (failedKeys) => {
         const s = get()
-        if (!s.storageOk) return
-        set({ storageOk: false })
+        const ok = failedKeys.length === 0
+        if (ok === s.storageOk) return
+        set({ storageOk: ok })
+        if (ok) {
+          s.toast('Saving works again.', { tone: 'ok', detail: 'Everything you did on this page is saved on this device now.' })
+          return
+        }
         s.toast('Progress could not be saved on this device.', {
           tone: 'bad',
-          detail: `Storage is blocked or full (${keys.join(', ')}). The app keeps working — export a backup from Progress before you close it.`,
+          detail: `Storage is blocked or full (${failedKeys.join(', ')}). The app keeps working. Export a backup from Progress before you close it.`,
         })
+      },
+      noteUnreadable: (slice, rescued) => {
+        const what = UNREADABLE[slice] ?? 'your progress'
+        get().toast(rescued ? `Part of ${what} could not be read.` : `The saved copy of ${what} could not be read.`, {
+          tone: 'bad',
+          detail: `${rescued ? 'The rest of it is here.' : 'The app started that part again.'} The unreadable copy is kept on this device, so do not clear this site's data. If you have a backup, import it on the Progress page and choose Merge.`,
+        })
+      },
+      noteOutdated: () => {
+        if (get().outdated) return
+        set({ outdated: true })
       },
     }),
     {
@@ -772,21 +980,124 @@ export const useStore = create<StoreState>()(
         streak: s.streak,
         rewards: s.rewards,
         studySets: s.studySets,
+        satResults: s.satResults,
       }),
-      merge: (persisted, current) => mergePersisted(persisted, current),
-      migrate: (persisted) => persisted as PersistedState, // v1 is the first schema; add steps here.
-      onRehydrateStorage: () => (state) => {
-        state?.markHydrated()
+      merge: (persisted, current) => {
+        const read = normalizeSlices(persisted)
+        const whole = tidied(read, dailyGoalOf(read.settings))
+        untidy = whole !== read
+        return { ...current, ...whole }
+      },
+      // Steps live in ./migrations.ts. A newer schema than this build's is read as well as it can be and never written.
+      migrate: (persisted, from) => migrateState(persisted as Record<string, unknown>, from) as unknown as PersistedState,
+      onRehydrateStorage: () => (state, error) => {
+        if (!state) {
+          // The state holds the defaults now: written out, they would replace everything she has.
+          console.error('The saved progress could not be read.', error)
+          fanOut.leaveAlone()
+          queueMicrotask(() => useStore.getState().noteOutdated())
+          return
+        }
+        fanOut.noteLoaded(state, untidy ? ['events', 'rewards'] : [])
+        state.markHydrated()
       },
     },
   ),
 )
 
-/** Run once at app start: compaction + hydration flag (safe to call again). */
+// A direct setState (tests, problem/workedExample.ts) takes in the other tabs' work first, as an action does.
+const setHere = useStore.setState
+useStore.setState = ((...args: Parameters<typeof setHere>) => {
+  if (running === 0) syncTabs()
+  setHere(...args)
+}) as typeof setHere
+
+/**
+ * Take in what other tabs of the app saved since this one last looked. Nothing is written unless this tab has something
+ * the stored slices lack.
+ */
+export function syncTabs(): void {
+  const got = fanOut.pull(useStore.getState())
+  if (!got) return
+  const { patch, closed, otherAttemptId } = got
+  setHere({ ...patch, ...(closed ? { closedElsewhere: closed } : {}), ...(otherAttemptId ? { otherAttemptId } : {}) })
+}
+
+const SLICE_KEYS = new Set<string>(Object.values(STORAGE_KEYS))
+/** A slice changed and no record followed: it was written by a tab that keeps none. */
+const NO_RECORD_MS = 400
+
+let stopListening: (() => void) | null = null
+
+/** Follow the other tabs while this one is open. */
+function listenToTabs(): void {
+  if (stopListening || typeof window === 'undefined' || typeof window.addEventListener !== 'function') return
+  let timer: ReturnType<typeof setTimeout> | null = null
+  const cancel = () => {
+    if (timer) clearTimeout(timer)
+    timer = null
+  }
+  const onStorage = (e: StorageEvent) => {
+    // The record is written last, so everything it describes is there.
+    if (e.key === SYNC_KEY) {
+      cancel()
+      syncTabs()
+    } else if (e.key === null || SLICE_KEYS.has(e.key)) {
+      cancel()
+      timer = setTimeout(() => syncTabs(), NO_RECORD_MS)
+    }
+  }
+  // A tab that was asleep may have missed the events.
+  const onShow = () => {
+    if (document.visibilityState !== 'hidden') syncTabs()
+  }
+  window.addEventListener('storage', onStorage)
+  window.addEventListener('pageshow', onShow)
+  document.addEventListener('visibilitychange', onShow)
+  stopListening = () => {
+    cancel()
+    window.removeEventListener('storage', onStorage)
+    window.removeEventListener('pageshow', onShow)
+    document.removeEventListener('visibilitychange', onShow)
+  }
+}
+
+/**
+ * Has she worked on a day before today, less than 60 days ago? If not, "60 days ago" may come from a wrong clock: the
+ * log could be last week's.
+ */
+function workedLately(events: readonly Ev[], now: number): boolean {
+  const today = dayKey(now)
+  return events.some((e) => e.at >= now - SIXTY_DAYS_MS && dayKey(e.at) < today)
+}
+
+/**
+ * Run once at app start (safe to call again): follow the other tabs, settle the days, fold the old events.
+ *
+ * With no work in the last 60 days before today, this start does not fold: it notes the day, and a start on a later day
+ * does. A long break costs a day, and a clock that is wrong for one day costs nothing.
+ */
 export function bootStore(now = Date.now()): void {
   const s = useStore.getState()
   if (!s.hydrated) s.markHydrated()
-  s.compactNow(now)
+  listenToTabs()
+  syncTabs()
+  const { events, meta, outdated } = useStore.getState()
+  if (outdated || fanOut.isReadOnly()) return
+  if (untidy) {
+    untidy = false
+    setHere({})
+  }
+  const today = dayKey(now)
+  const waited = meta.foldAfter !== undefined && meta.foldAfter < today
+  if (events.length === 0 || waited || workedLately(events, now)) {
+    s.compactNow(now)
+    // The note has done its work: the next gap waits its own day.
+    if (meta.foldAfter !== undefined) setHere((st) => ({ meta: { ...st.meta, foldAfter: undefined } }))
+    return
+  }
+  s.compactNow(now, false)
+  if (meta.foldAfter !== today && compact(events, {}, now).folded > 0) setHere((st) => ({ meta: { ...st.meta, foldAfter: today } }))
 }
 
 /** Tests: wipe memory + storage back to defaults. */
@@ -794,9 +1105,11 @@ export function resetStoreForTests(): void {
   if (draftTimer) clearTimeout(draftTimer)
   draftTimer = null
   pendingDraft = null
+  stopListening?.()
+  stopListening = null
   useStore.persist.clearStorage()
   fanOut.reset()
-  useStore.setState({ ...defaultPersisted(), hydrated: true, storageOk: true, toasts: [] })
+  setHere({ ...defaultPersisted(), hydrated: true, storageOk: true, outdated: false, closedElsewhere: null, otherAttemptId: null, toasts: [] })
 }
 
 // ---------------------------------------------------------------------------

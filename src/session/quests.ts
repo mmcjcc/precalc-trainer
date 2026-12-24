@@ -38,8 +38,9 @@
  * A study set counts for none of these: its XP is not the XP quest, and its events are not finished problems.
  * Nothing here ever asks for a mistake, a timed problem or anything paid.
  */
-import { COURSES, allTemplates, mulberry32, unitsWithModules, type CourseDef } from '@/content'
+import { COURSES, allTemplates, mulberry32, retiredTemplate, unitsWithModules, type CourseDef } from '@/content'
 import { OWN_MODULES } from '@/content/own'
+import { satOpen } from '@/content/sat/gate'
 import { includesSubject } from '@/edition'
 import { isFirstTryRight, slotEvents } from '@/pages/review/session'
 import { chestOpenings, hashString } from '@/store/chest'
@@ -172,7 +173,9 @@ export function questCourse(before: readonly Ev[], courseId?: string): CourseDef
   const courses = questCourses()
   // A class whose units have no modules of their own (SAT Math Prep) shares problem types with other math classes:
   // when she has it selected on Home, keep that selection rather than attributing shared types back to Precalculus/Geometry.
-  const selected = courseId ? courses.find((c) => c.id === courseId) : undefined
+  // With the new SAT practice the two SAT classes are one on Home.
+  const chosen = courseId === 'satrw' && satOpen() ? 'sat' : courseId
+  const selected = chosen ? courses.find((c) => c.id === chosen) : undefined
   if (selected && unitsWithModules(selected).length === 0) return selected
 
   const ofSkill = new Map<string, string>()
@@ -242,7 +245,9 @@ function eligibleKinds(day: string, before: readonly Ev[], input: QuestInput): {
       kinds.add('noHintSet')
       if (input.goal >= 60) kinds.add('perfectSet')
     }
-    if (types.some((t) => !mastered.has(t.templateId))) kinds.add('unmastered')
+    // The SAT class starts no problem of a type once it has questions of its own.
+    const satClass = course.id === 'sat' && satOpen()
+    if (!satClass && types.some((t) => !mastered.has(t.templateId))) kinds.add('unmastered')
     // The path's "You are here" when the day began: only offered when the class has a unit path of its own.
     if (unitsWithModules(course).length > 0) {
       const first = pickSetTypes({ types, events: before, rewards: input.rewards, now: start, startUnit: homeUnit(course, input) }).types[0]
@@ -336,7 +341,8 @@ export function questCount(spec: QuestSpec, day: string, input: Pick<QuestInput,
     case 'firstTry':
       return dayAwards().filter((a) => FIRST_TRY_KINDS.has(a.kind)).length
     case 'problems':
-      return finished().length
+      // A SAT question counts when it is right: it is one tap, and forty wrong ones are no work.
+      return finished().filter((e) => e.moduleId !== 'sat' || e.finalCorrect).length
     case 'noHintSet':
       return sets().filter((s) => !input.events.some((e) => e.t === 'hint' && s.done.includes(e.attemptId))).length
     case 'perfectSet':
@@ -344,7 +350,7 @@ export function questCount(spec: QuestSpec, day: string, input: Pick<QuestInput,
     case 'squash':
       return dayAwards().filter((a) => a.kind === 'squash').length
     case 'unmastered':
-      return finished().filter((e) => !isOwn(e) && !mastered.has(e.skill)).length
+      return finished().filter((e) => !isOwn(e) && e.moduleId !== 'sat' && !mastered.has(e.skill)).length
     case 'pathStop':
       return finished().filter((e) => !isOwn(e) && e.skill === spec.skill).length
     case 'own':
@@ -427,7 +433,7 @@ export function openableChests(input: QuestInput, now: number): ChestSpot[] {
 
 /** The problem type's title, for the path quest. */
 export function typeTitle(skill: string): string {
-  return allTemplates().find((x) => x.template.id === skill)?.template.title ?? skill
+  return (allTemplates().find((x) => x.template.id === skill) ?? retiredTemplate(skill))?.template.title ?? skill
 }
 
 /** What a quest asks, in her words ("Finish 3 problems"). */

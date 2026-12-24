@@ -18,7 +18,8 @@ export function A2HSCard({ force = false, quiet = false }: { force?: boolean; qu
       </h2>
       <p className="mt-1 text-sm text-navy/80">
         Safari clears saved data for websites you have not opened in 7 days. An app on the Home Screen is exempt, so
-        your mastery bars and streak survive a week off.
+        your mastery bars and streak survive a week off. Progress in Safari does not move by itself: export it on the
+        Progress page first, then import it in the app.
       </p>
       <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-navy">
         <li>

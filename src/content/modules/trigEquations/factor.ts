@@ -10,10 +10,9 @@
  *    (te_no_solution); the other factor still has angles. Tangent of ±2 is a real angle, so
  *    tangent is never a "no solution" item.
  *  - the swapped factor order is not a wrong choice. It is the same factorization.
- *  - when the solution list contains the angle 0 (sin x = 0, tan x = 0, cos x = 1), the prompt,
- *    the instructions and the rule card do not write a bare 0. The range [0, 2π) would show that
- *    answer, which is why uc.solve leaves those values out. These items still ask for one full
- *    turn from the positive x-axis; they say "zero" instead of the digit.
+ *  - the solution list can contain the angle 0 (sin x = 0, tan x = 0, cos x = 1). The interval
+ *    0 ≤ x < 2π and the "= 0" of the equation are givens, not that answer: `withoutGivens` takes
+ *    them out before the leak check. No other bare 0 may be on screen.
  *  - a sign-flipped equation pair that is the same set of roots (±1/2) is not offered. The wrong
  *    pair is then "fn x = 2 or fn x = −2", which is never the real pair.
  *  - tangent is not given a root of ±1/2. That value is a real angle, but it is not on the
@@ -26,6 +25,7 @@ import { listText, q, qText, readExact, solveAnswer, type Q, type TrigFn } from 
 import { m, plain } from '../trig/text'
 import { LIST_RAD_HINT } from '../unitCircle/hints'
 import { fracText } from '../trigFormulas/double'
+import type { TrigSide } from './calc'
 import { close, gradeChoice, gradeRadianList, mistake, radianListDegrees, sameDegrees } from '../trigFormulas/grade'
 
 type Fn = 'sin' | 'cos' | 'tan'
@@ -80,10 +80,10 @@ export interface FactorItem {
   id: number
   kind: Kind
   fn: Fn
-  /** True when the angle 0 is a solution, so visible text must not contain a bare 0. */
-  hideZero: boolean
   prompt: string
   plainEq: string
+  /** a·fn²x + b·fn x + c, the side that equals zero. */
+  left: TrigSide
 }
 
 interface Solved {
@@ -219,22 +219,18 @@ function assertCovers(fn: Fn, a: number, b: number, c: number, degs: readonly Q[
   }
 }
 
-function rangeWords(hideZero: boolean): string {
-  return hideZero
-    ? 'one full turn from the positive x-axis up to but not including a full turn'
-    : '[0, 2π)'
+/** The interval as every factor item writes it. */
+export const FACTOR_SPAN = '0 ≤ x < 2π'
+const SPAN_TEX = '$0 \\le x < 2\\pi$'
+
+function promptFor(eqTex: string, wording: 0 | 1): string {
+  const eq = m(eqTex)
+  return wording === 0 ? `Solve ${eq} for ${SPAN_TEX}.` : `Find every solution of ${eq} with ${SPAN_TEX}.`
 }
 
-function promptFor(eqTex: string, wording: 0 | 1, hideZero: boolean): string {
-  const eq = m(eqTex)
-  if (hideZero) {
-    return wording === 0
-      ? `Solve ${eq}, set equal to zero, for $x$ in one full turn from the positive x-axis up to but not including a full turn.`
-      : `Find every $x$ in one full turn from the positive x-axis up to but not including a full turn that makes ${eq} equal to zero.`
-  }
-  return wording === 0
-    ? `Solve ${eq} for $x$ in $[0, 2\\pi)$.`
-    : `Find every $x$ in $[0, 2\\pi)$ that satisfies ${eq}.`
+/** A shown text without the interval and the "= 0" of the equation: neither tells whether the angle 0 is a solution. */
+export function withoutGivens(text: string): string {
+  return plain(text).replaceAll(FACTOR_SPAN, '').replaceAll('[0, 2π)', '').replace(/= 0(?![\d./A-Za-zπ√])/g, '=')
 }
 
 const BOGUS = [30, 45, 60, 150, 210] as const
@@ -311,8 +307,6 @@ export function factorStages(shape: Shape, fn: Fn): TrigPart[] {
   const all = merged(good.map((s) => s.degs))
   if (all.length === 0) throw new Error('no solution at all')
   assertCovers(fn, a, b, c, all)
-  const hideZero = degNums(all).some((d) => Math.abs(d) < 1e-6)
-  const span = rangeWords(hideZero)
 
   const correct = productPhrase(fn, shape.p, shape.q, shape.r, shape.s)
   const wrongs: { label: string; value: string }[] = []
@@ -349,7 +343,7 @@ export function factorStages(shape: Shape, fn: Fn): TrigPart[] {
   const extra = shape.kind === 'nosol' ? merged([all, [bogusAngle(all)]]) : []
   const extraText = extra.length ? listOf(extra) : ''
 
-  const askList = `List every solution on ${span}. Separate the angles with commas.`
+  const askList = `List every solution with ${FACTOR_SPAN}. Separate the angles with commas.`
 
   const first = left.impossible
     ? nonePart('first', 'First factor', fn, right.degs)
@@ -414,8 +408,6 @@ function buildCatalog(): FactorItem[] {
   for (const { shape, fn } of catalogPairs()) {
       const { a, b, c } = polyOf(shape.p, shape.q, shape.r, shape.s)
       const stagesProbe = factorStages(shape, fn)
-      const all = stagesProbe.find((s) => s.id === 'all')!
-      const hideZero = all.answerText.split(', ').includes('0') || all.forms.some((f) => f.split(', ').includes('0'))
       if (shape.kind === 'lost' && !stagesProbe[0]!.traps.some((t) => t.id === 'te_lost_solution')) {
         throw new Error('a lost item has no divide choice')
       }
@@ -423,18 +415,16 @@ function buildCatalog(): FactorItem[] {
       if (stagesProbe[0]!.choices?.some((c) => c.value === 'ok' && c.label.startsWith('Divide'))) {
         throw new Error('the correct choice divides')
       }
-      const eq = hideZero ? polyTex(a, b, c, fn) : `${polyTex(a, b, c, fn)} = 0`
-      if (hideZero && /0/.test(plain(m(eq)))) throw new Error(`hidden-zero equation still shows a digit 0: ${eq}`)
+      const eq = `${polyTex(a, b, c, fn)} = 0`
       for (const wording of WORDINGS) {
         const key = `${fn}|${a}|${b}|${c}|${wording}`
         if (keys.has(key)) throw new Error(`duplicate factor key ${key}`)
         keys.add(key)
-        const prompt = promptFor(eq, wording, hideZero)
+        const prompt = promptFor(eq, wording)
         const statement = plain(prompt)
         if (seen.has(statement)) throw new Error(`duplicate factor statement ${statement}`)
-        if (hideZero && /0/.test(statement)) throw new Error(`hidden-zero prompt shows a digit 0: ${statement}`)
         seen.add(statement)
-        out.push({ id: id++, kind: shape.kind, fn, hideZero, prompt, plainEq: plain(m(eq)) })
+        out.push({ id: id++, kind: shape.kind, fn, prompt, plainEq: plain(m(eq)), left: { a, b, c } })
       }
   }
   if (out.length < 60) throw new Error(`factor catalog has only ${out.length}`)

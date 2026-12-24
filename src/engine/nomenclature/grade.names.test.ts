@@ -40,7 +40,7 @@ describe('gradeNameFromFormula: right answers', () => {
 
   it('says why an accepted alternative is right', () => {
     const g = gradeNameFromFormula('NiCl2', 'nickel chloride')
-    expect(g.verdict === 'correct' && g.message).toMatch(/textbook writes nickel\(II\) chloride/)
+    expect(g.verdict === 'correct' && g.message).toMatch(/usually written nickel\(II\) chloride/)
     const h = gradeNameFromFormula('HCl', 'hydrochloric acid')
     expect(h.verdict === 'correct' && h.message).toMatch(/dissolved in water.*hydrogen chloride/)
     const w = gradeNameFromFormula('H2O', 'dihydrogen monoxide')

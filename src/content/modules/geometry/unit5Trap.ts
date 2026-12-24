@@ -21,7 +21,7 @@ const coeffs = (rng: Rng, n: number) => rng.shuffle([...COEFFS]).slice(0, n)
 const f = (e: Lin) => formatLin(e)
 const mid = (a: XY, b: XY): XY => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 })
 const ANSWERED_X_W = (asked: string) => `That is the value of x, not ${asked}. Use x to find the measure itself.`
-const NUMBER_INSTRUCTIONS = 'Find x, then the part the question asks for. The figure is there before you answer.'
+const NUMBER_INSTRUCTIONS = 'Find x, then the part the question asks for.'
 
 function trapFinish(
   question: GeometryAnswer['question'],

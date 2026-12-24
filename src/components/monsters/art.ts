@@ -160,14 +160,15 @@ function traitKey(t: Traits): string {
   return `${t.pattern}|${t.accessory}|${t.eyes}`
 }
 
-const traitCache = new WeakMap<Species, Map<string, Traits>>()
+/** Keyed by the variants list itself: species.ts gives a species a new list when a lesson adds its mistakes. */
+const traitCache = new WeakMap<readonly string[], Map<string, Traits>>()
 
 /**
  * The traits of every variant of a species, from each id: a variant's pattern, accessory and eye count are never the
  * same as an earlier sibling's (a clash draws again from the id with a counter), so no two variants look alike.
  */
 export function speciesTraits(species: Species): Map<string, Traits> {
-  const hit = traitCache.get(species)
+  const hit = traitCache.get(species.variants)
   if (hit) return hit
   const out = new Map<string, Traits>()
   const used = new Set<string>()
@@ -179,7 +180,7 @@ export function speciesTraits(species: Species): Map<string, Traits> {
     used.add(traitKey(traits))
     out.set(id, traits)
   }
-  traitCache.set(species, out)
+  traitCache.set(species.variants, out)
   return out
 }
 

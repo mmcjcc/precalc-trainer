@@ -1,0 +1,1169 @@
+[
+  {
+    "id": "rw-cid-0001",
+    "v": 3,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.cid",
+    "difficulty": 1,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "literature",
+    "topicKey": "watch-repair-shop",
+    "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from a short story written for this app. Ines has inherited her grandfather's watch-repair shop.",
+      "text": "On the first morning, Ines opened every drawer in the shop and found each one labeled in her grandfather's narrow handwriting: mainsprings, crystals, hands for watches no one made anymore. She had planned to clear the place out by Friday. Instead she sat down on his stool and began to copy the labels into a notebook, and when a customer knocked at noon she called through the glass, without quite meaning to, that the shop would open again on Monday."
+    },
+    "question": "Which sentence sums up the text best?",
+    "choices": [
+      {
+        "text": "Ines plans to close her grandfather's shop for good, but a morning among his things changes her mind.",
+        "right": true
+      },
+      {
+        "text": "Ines plans to close her grandfather's shop for good, but a remark by a customer changes her mind.",
+        "slip": "rw_not_stated",
+        "why": "The customer only knocks, and by then Ines is already copying the labels instead of clearing the place out."
+      },
+      {
+        "text": "Ines plans to reopen her grandfather's shop, but a morning among his things changes her mind.",
+        "slip": "rw_opposite",
+        "why": "The two plans are turned around: she had planned to clear the place out, and at noon she says that it will open."
+      },
+      {
+        "text": "Ines plans to reopen her grandfather's shop, but a remark by a customer changes her mind.",
+        "slip": "rw_opposite",
+        "why": "She had planned to clear the shop out, not to open it, and the customer does no more than knock."
+      }
+    ],
+    "solution": [
+      "Find the first plan: Ines \"had planned to clear the place out by Friday\".",
+      "Find the turn: \"Instead\" she sits down and copies the labels, and that is before anyone knocks.",
+      "Then she calls out that the shop will open again, so a morning among her grandfather's things has changed her plan."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 3,
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "Ines plans to close her grandfather's shop for good, but a morning among his things changes her mind.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "Ines plans to close her grandfather's shop for good, but a morning among his things changes her mind.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker in an earlier version; the text has not changed since, only the choices",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-cid-0002",
+    "v": 3,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.cid",
+    "difficulty": 1,
+    "format": "mc",
+    "pool": "test",
+    "topic": "literature",
+    "topicKey": "laundry-room-violin",
+    "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from a short story written for this app.",
+      "text": "The walls of the apartment were thin, so Hana practiced her violin in the laundry room, beside the rumbling dryers. She played softly and stopped whenever someone came in with a basket. One Tuesday she found a note taped to the door. She was sure it was a complaint, and she put her violin back in its case before she read it. \"To the violinist,\" it said. \"Please play the slow one again. I save my laundry for Tuesdays.\""
+    },
+    "question": "Which sentence sums up the text best?",
+    "choices": [
+      {
+        "text": "Hana expects a complaint about her playing, but the note asks her to play one piece again.",
+        "right": true
+      },
+      {
+        "text": "Hana expects a complaint about her playing, but the note offers her a better place to practice.",
+        "slip": "rw_not_stated",
+        "why": "The note asks for \"the slow one again\" and never mentions another place."
+      },
+      {
+        "text": "Hana expects a complaint about her playing, but the note is from someone who wants lessons.",
+        "slip": "rw_not_stated",
+        "why": "The writer wants to listen while the laundry is done and does not ask to be taught."
+      },
+      {
+        "text": "Hana expects a complaint about her playing, but the note is meant for somebody else.",
+        "slip": "rw_opposite",
+        "why": "The note begins \"To the violinist,\" so it is meant for Hana."
+      }
+    ],
+    "solution": [
+      "Ask what changes: Hana is sure that the note is a complaint, and then she reads it.",
+      "The note is addressed \"To the violinist\" and says \"Please play the slow one again\".",
+      "So the writer wants to hear more of her music."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 3,
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "Hana expects a complaint about her playing, but the note asks her to play one piece again.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "Hana expects a complaint about her playing, but the note asks her to play one piece again.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker in an earlier version; the text has not changed since, only the choices",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-cid-0003",
+    "v": 4,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.cid",
+    "difficulty": 1,
+    "format": "mc",
+    "pool": "test",
+    "topic": "history",
+    "topicKey": "chinampas",
+    "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "Long ago, farmers in the Valley of Mexico found a way to grow food in a shallow lake. They drove stakes into the lake bed, wove reeds between the stakes to make a fence, and filled the space inside with mud and dead plants until it rose above the water. Trees along the edges held the soil in place. A garden made in this way is called a chinampa. Canals run between the gardens. Their water rises through the soil and keeps it moist, so the crops need less watering. Some families in the south of Mexico City still farm chinampas today."
+    },
+    "question": "What does the text say about the canals between the gardens?",
+    "choices": [
+      {
+        "text": "Water from them keeps the soil moist.",
+        "right": true
+      },
+      {
+        "text": "Boats on them carry the harvest to market.",
+        "slip": "rw_not_stated",
+        "why": "Boats do travel on these canals, but the text never mentions them; it tells what the water does for the soil."
+      },
+      {
+        "text": "Mist from them keeps frost off the plants.",
+        "slip": "rw_not_stated",
+        "why": "The text says that the water rises through the soil, and it never speaks of mist or frost."
+      },
+      {
+        "text": "Fish from them are eaten by the farmers.",
+        "slip": "rw_not_stated",
+        "why": "The text tells how the farmers grow their food in the gardens and never mentions fish."
+      }
+    ],
+    "solution": [
+      "Find the sentences about the canals, near the end of the text.",
+      "They say that the water of the canals \"rises through the soil and keeps it moist\".",
+      "The other choices may sound likely, but the text says none of them."
+    ],
+    "facts": [
+      {
+        "claim": "Chinampas are built in shallow parts of a lake with stakes joined by reeds, filled with lake mud until the plot stands above the water; trees at the edges hold the soil.",
+        "source": "hilo.hawaii.edu/nihopeku/2018/02/02/chinampa-an-ancient-agricultural-system",
+        "status": "page opened by the writer 2026-12-24; checked by the settler (see review)"
+      },
+      {
+        "claim": "The fill includes sediment, branches, and decaying vegetation; channels surround the plots and are part of the irrigation system; canoes and larger boats carry goods on them (behind a wrong choice and its why).",
+        "source": "fao.org/giahs, Chinampas Agricultural System in Mexico City",
+        "status": "page opened by the editor 2026-12-24; checked by the settler (see review)"
+      },
+      {
+        "claim": "Canal water rises through the soil of the plots by capillary action and reduces the need for other irrigation.",
+        "source": "journals.ashs.org/view/journals/horttech/30/1/article-p13.xml; worldhistory.org/Chinampa",
+        "status": "seen in search results 2026-12-24, pages not opened; checked by the settler (see review)"
+      },
+      {
+        "claim": "Some families still farm chinampas in Xochimilco, in the south of Mexico City.",
+        "source": "nationalgeographic.com/magazine/article/in-mexico-city-the-pandemic-revived-aztec-era-island-farms",
+        "status": "page opened by the writer 2026-12-24; checked by the settler (see review)"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 4,
+      "blind": [
+        {
+          "reader": "round 2, reader 1",
+          "answer": "Water from them keeps the soil moist.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 2, reader 2",
+          "answer": "Water from them keeps the soil moist.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "the water claim checked by the settler in search summaries (HortTechnology 30:1 and World History Encyclopedia say it; a study of 2004 by Crossley thinks that it mattered less in practice); the rest on Wikipedia, page opened",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-cid-0004",
+    "v": 3,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.cid",
+    "difficulty": 1,
+    "format": "mc",
+    "pool": "test",
+    "topic": "science",
+    "topicKey": "wood-frog-freezing",
+    "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "Many frogs in cold places spend the winter underwater. The wood frog of Alaska does something different. It settles into the dead leaves on the forest floor, and when the cold comes, it freezes. Its heart stops, and it does not breathe. The frog can live through this because its liver makes a large amount of sugar, which flows into its cells and protects them. In spring the frog thaws from the inside out. Its heart starts first, and only later does it move its legs."
+    },
+    "question": "What does the text say about how the wood frog thaws in spring?",
+    "choices": [
+      {
+        "text": "The thaw starts deep inside its body and moves outward.",
+        "right": true
+      },
+      {
+        "text": "The thaw starts at its skin and moves inward.",
+        "slip": "rw_opposite",
+        "why": "It would be natural for the warm air to reach the skin first, but the text says that the frog thaws \"from the inside out\"."
+      },
+      {
+        "text": "The thaw starts at its head and moves toward its legs.",
+        "slip": "rw_not_stated",
+        "why": "The legs do move late, but the text never says that the head is first."
+      },
+      {
+        "text": "The thaw starts at its legs and moves toward its head.",
+        "slip": "rw_opposite",
+        "why": "The text says that the heart starts first and that only later does the frog move its legs."
+      }
+    ],
+    "solution": [
+      "Find the sentences about spring, at the end of the text.",
+      "They say that the frog thaws \"from the inside out\".",
+      "The next sentence fits: the heart, deep inside, starts first, and the legs move later."
+    ],
+    "facts": [
+      {
+        "claim": "Wood frogs in Alaska winter in leaf litter and freeze; the heartbeat and breathing stop; the liver makes large amounts of glucose that reaches the cells and protects them; the frog thaws from the inside outward, the heart first and the legs last; most other frogs there winter underwater.",
+        "source": "nps.gov/gaar/learn/nature/wood-frog-page-2.htm",
+        "status": "page opened by the writer 2026-12-24; confirmed by the fact checker"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 3,
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "The thaw starts deep inside its body and moves outward.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "The thaw starts deep inside its body and moves outward.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker in an earlier version; the text has not changed since, only the choices",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-cid-0005",
+    "v": 3,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.cid",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "test",
+    "topic": "literature",
+    "topicKey": "apple-stand-sisters",
+    "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from a short story written for this app.",
+      "text": "Every October for nine years, Ilse and Marta had sold apples from a table at the end of their lane. Ilse got up before five to pick, because Marta loved the stand. Marta painted the signs and stood for hours in the wind, because Ilse loved it. This year frost took half the crop, and neither sister said what she thought about that. On Saturday they carried the table out together, set it down, and looked at it. \"You know,\" said Marta slowly, \"I have never really liked selling apples.\" Ilse stared at her, and then began to laugh, and could not stop."
+    },
+    "question": "Which sentence sums up the text best?",
+    "choices": [
+      {
+        "text": "Two sisters discover that each has kept their apple stand going for the sake of the other.",
+        "right": true
+      },
+      {
+        "text": "Two sisters discover that each has been doing part of the other's work in secret.",
+        "slip": "rw_not_stated",
+        "why": "Ilse picked and Marta painted signs and sold, and the text never says that one did the work of the other."
+      },
+      {
+        "text": "Two sisters discover that each has come to love the apple stand that she once disliked.",
+        "slip": "rw_opposite",
+        "why": "Marta says that she has never really liked selling apples, so her feeling has not changed to love."
+      },
+      {
+        "text": "Two sisters discover that each has been hiding from the other how worried she is about the frost.",
+        "slip": "rw_not_stated",
+        "why": "Neither says what she thinks about the frost, and what comes out in the end is about selling apples, not about worry."
+      }
+    ],
+    "solution": [
+      "Notice the pair of reasons: Ilse worked \"because Marta loved the stand\", and Marta worked \"because Ilse loved it\".",
+      "Then Marta says that she never liked selling apples, and Ilse laughs because she sees that they were both mistaken.",
+      "So the text is about two people who each did something only for the other."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 3,
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "Two sisters discover that each has kept their apple stand going for the sake of the other.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "Two sisters discover that each has kept their apple stand going for the sake of the other.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker in an earlier version; the text has not changed since, only the choices",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-cid-0006",
+    "v": 4,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.cid",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "test",
+    "topic": "history",
+    "topicKey": "rosenwald-schools",
+    "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "In the 1920s, many towns in the American South built schools for Black children with help from a fund that was set up by the businessman Julius Rosenwald. The fund paid a part of the cost, and it also supplied plans for the buildings. Many country schools had no electricity, so pupils had to read by the light from the windows. Too few windows made a room dim, but light from all sides made a glare. The plans therefore grouped the large windows of the classrooms on the east and west. Since the land that a town had to offer might face any way, the plans were drawn in two forms, one for schools that faced north or south and one for schools that faced east or west."
+    },
+    "question": "What does the text say about why the plans were drawn in two forms?",
+    "choices": [
+      {
+        "text": "So that the windows could look east and west wherever the school was built",
+        "right": true
+      },
+      {
+        "text": "So that the windows could look north and south where the light was strong",
+        "slip": "rw_opposite",
+        "why": "Glare is a problem in the text, but its answer is to group the large windows on the east and west and not to turn them north and south."
+      },
+      {
+        "text": "So that the rooms could be made smaller where the town had little money",
+        "slip": "rw_not_stated",
+        "why": "The text says that the fund paid a part of the cost, but it never says that the two forms differed in size or price."
+      },
+      {
+        "text": "So that the rooms could have fewer windows where the town had electricity",
+        "slip": "rw_not_stated",
+        "why": "The lack of electricity explains the many windows, but the text says nothing of a plan for towns that had it."
+      }
+    ],
+    "solution": [
+      "Find the two forms: one is for schools that faced north or south, and the other for schools that faced east or west.",
+      "Ask what stayed the same: the large windows were to be \"on the east and west\", because light from all sides made a glare.",
+      "A school might have to face any way, so a second form was needed to keep the windows on the east and west."
+    ],
+    "facts": [
+      {
+        "claim": "The Rosenwald Fund gave grants that covered about a third of the cost of a building; the standard plans of the 1920s put large groups of windows on the east and west walls; many rural schools had no electricity; light from many directions caused glare; there was a plan for schools facing north or south, with windows on the east and west, and one for schools facing east or west.",
+        "source": "mshistorynow.mdah.ms.gov/issue/rosenwald-schools-in-mississippi",
+        "status": "page opened by the editor 2026-12-24; checked by the settler (see review)"
+      },
+      {
+        "claim": "Second source for the two forms: S. L. Smith made separate designs for buildings that faced east or west and for buildings that faced north or south.",
+        "source": "historysouth.org/?p=610 (Rosenwald School Plans)",
+        "status": "page opened by the editor 2026-12-24; checked by the settler (see review)"
+      },
+      {
+        "claim": "The plans ask that every classroom receive east or west light.",
+        "source": "ACSA Annual Meeting Proceedings 110, paper 62 (acsa-arch.org)",
+        "status": "seen in search results 2026-12-24, page not opened; checked by the settler (see review)"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 4,
+      "blind": [
+        {
+          "reader": "round 2, reader 1",
+          "answer": "So that the windows could look east and west wherever the school was built",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 2, reader 2",
+          "answer": "So that the windows could look east and west wherever the school was built",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "checked by the settler: mshistorynow.mdah.ms.gov opened again, every claim is there",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24",
+      "choicesOnly": "two guessers who saw no text both found the answer, one of them sure: a later rewrite",
+      "corrected": "after the last read, in the explanations only: one reason for a wrong choice"
+    }
+  },
+  {
+    "id": "rw-cid-0007",
+    "v": 3,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.cid",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "test",
+    "topic": "humanities",
+    "topicKey": "frankfurt-kitchen",
+    "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "In 1926 the architect Margarete Schütte-Lihotzky planned a kitchen for new apartments in Frankfurt, Germany. She timed people as they worked, traced the paths that they walked, and then cut out every step that she could. In her small room, one person could reach everything with little walking, and about ten thousand of the kitchens were built. The design had a cost, however. With everything placed for a single worker, there was hardly space for a second, and it was not easy for anyone else to lend a hand."
+    },
+    "question": "Which sentence sums up the text best?",
+    "choices": [
+      {
+        "text": "A kitchen planned to save one worker's steps left hardly any room for a second person to help.",
+        "right": true
+      },
+      {
+        "text": "A kitchen planned to save one worker's steps was too small to hold a family's food and dishes.",
+        "slip": "rw_not_stated",
+        "why": "The text says that there was little space for a second worker, and it never says that things did not fit."
+      },
+      {
+        "text": "A kitchen planned to save one worker's steps cost so much to build that few of them were made.",
+        "slip": "rw_opposite",
+        "why": "About ten thousand of the kitchens were built, and the \"cost\" in the text is not a matter of money."
+      },
+      {
+        "text": "A kitchen planned to save one worker's steps shut the cook away from the family in the next room.",
+        "slip": "rw_not_stated",
+        "why": "The text speaks of a second person who might help in the kitchen and never of a family in another room."
+      }
+    ],
+    "solution": [
+      "The word \"however\" marks the turn, from what the kitchen did well to what it cost.",
+      "Before the turn, it saves steps for one person; after it, there is hardly space for a second.",
+      "The main idea has to hold both, the effort saved and the help shut out."
+    ],
+    "facts": [
+      {
+        "claim": "Margarete Schütte-Lihotzky planned the Frankfurt Kitchen in 1926 after time and motion studies; it was planned for one adult and was too small for two to work in.",
+        "source": "core77.com/posts/19779, A Brief History of Kitchen Design, part 4",
+        "status": "page opened by the writer 2026-12-24; confirmed by the fact checker"
+      },
+      {
+        "claim": "The studies covered the work done and the paths traveled in a kitchen; one person was to have everything within reach.",
+        "source": "engines.egr.uh.edu/episode/2577",
+        "status": "page opened by the writer 2026-12-24; confirmed by the fact checker"
+      },
+      {
+        "claim": "About ten thousand of the kitchens were built.",
+        "source": "moma.org/collection/works/126451; dhm.de/blog, Time-saving and efficient",
+        "status": "seen in search results 2026-12-24, page not opened; confirmed by the fact checker"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 3,
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "A kitchen planned to save one worker's steps left hardly any room for a second person to help.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "A kitchen planned to save one worker's steps left hardly any room for a second person to help.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker in an earlier version; the text has not changed since, only the choices",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-cid-0008",
+    "v": 2,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.cid",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "test",
+    "topic": "science",
+    "topicKey": "honeyguide-call",
+    "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "In the Niassa reserve in Mozambique, a small wild bird called the honeyguide leads people to bees' nests. Both sides gain: the people take the honey, and the bird eats the wax that is left behind. Yao honey hunters ask for the bird's help with a special call, a loud trill followed by a grunt. To test the call, researchers walked through the reserve while they played recordings. When the recording was of ordinary words or of another bird, a honeyguide led them about a third of the time. When it was the Yao call, that figure rose to about two-thirds."
+    },
+    "question": "What does the text say about the call that Yao honey hunters use?",
+    "choices": [
+      {
+        "text": "It got a honeyguide to lead people about twice as often as ordinary spoken words did.",
+        "right": true
+      },
+      {
+        "text": "It got a honeyguide to lead people about twice as often as the calls of other honey hunters did.",
+        "slip": "rw_not_stated",
+        "why": "The call was compared with ordinary words and with another bird, and the text never mentions the calls of other hunters."
+      },
+      {
+        "text": "It got a honeyguide to lead people about twice as often in a real voice as in a recording.",
+        "slip": "rw_not_stated",
+        "why": "Every result in the text comes from recordings, so there is no real voice to compare them with."
+      },
+      {
+        "text": "It got a honeyguide to lead people about as often as the voice of another bird did.",
+        "slip": "rw_opposite",
+        "why": "The other bird's voice worked about a third of the time, and the Yao call worked about two-thirds of the time."
+      }
+    ],
+    "solution": [
+      "Find what the call was compared with: recordings \"of ordinary words or of another bird\".",
+      "Find the two results: about a third of the time with those sounds, and about two-thirds with the Yao call.",
+      "Two-thirds is twice one-third, so the call worked about twice as often as ordinary words."
+    ],
+    "facts": [
+      {
+        "claim": "In the Niassa National Reserve, Mozambique, honeyguides lead Yao honey hunters to nests and eat the wax; recordings of the trill-and-grunt call raised the chance of being guided from 33% to 66% compared with spoken words and another bird's call.",
+        "source": "cam.ac.uk/research/news/how-humans-and-wild-birds-collaborate-to-get-precious-resources-of-honey-and-wax",
+        "status": "page opened by the writer 2026-12-24; confirmed by the fact checker"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 2,
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "It got a honeyguide to lead people about twice as often as ordinary spoken words did.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "It got a honeyguide to lead people about twice as often as ordinary spoken words did.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker in an earlier version; the text has not changed since, only the choices",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-cid-0009",
+    "v": 2,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.cid",
+    "difficulty": 3,
+    "format": "mc",
+    "pool": "test",
+    "topic": "literature",
+    "topicKey": "anxious-host",
+    "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from a short story written for this app.",
+      "text": "It was not that Mr. Penhale disliked company. He disliked the hour before it, and since he could never be sure that an hour would be enough, he began the day before. Chairs were moved and moved back. A dish of pears was judged too proud for the table and then, on the sideboard, too humble. By the time his guests arrived, he had answered so many imagined complaints that he had no conversation left for the real people, who found him pale, silent, and glancing at the pears. They went home early, agreeing kindly that he must prefer to be alone. He stood at the window until their lamps were out of sight, planning how to do better next time."
+    },
+    "question": "Which sentence sums up the text best?",
+    "choices": [
+      {
+        "text": "A man who worries too long over his guests has nothing left to say to them, and they suppose that he likes to be alone.",
+        "right": true
+      },
+      {
+        "text": "A man who likes to be alone takes so much trouble over his guests that they look forward to being asked again.",
+        "slip": "rw_opposite",
+        "why": "The text opens by saying that he did not dislike company, and it is the guests who think that he prefers to be alone."
+      },
+      {
+        "text": "A man who is afraid of complaints takes so long over his rooms that he gives his guests something to complain about.",
+        "slip": "rw_not_stated",
+        "why": "The complaints are \"imagined\", and the real guests go home early but speak of him kindly."
+      },
+      {
+        "text": "A man who wants company makes himself so ill with worry that he is glad in the end to see his guests go home.",
+        "slip": "rw_not_stated",
+        "why": "He is pale and silent, but at the window he is planning \"how to do better next time\", and nothing says that he is glad."
+      }
+    ],
+    "solution": [
+      "The first two sentences settle what he feels: he does not dislike company, only the hour before it.",
+      "His worry uses him up, so that he has \"no conversation left for the real people\".",
+      "The guests decide that he \"must prefer to be alone\", but he is already planning for next time, so they are wrong about him."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 2,
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "A man who worries too long over his guests has nothing left to say to them, and they suppose that he likes to be alone.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "A man who worries too long over his guests has nothing left to say to them, and they suppose that he likes to be alone.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker in an earlier version; the text has not changed since, only the choices",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-cid-0010",
+    "v": 3,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.cid",
+    "difficulty": 3,
+    "format": "mc",
+    "pool": "test",
+    "topic": "history",
+    "topicKey": "bergen-rune-sticks",
+    "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "The best-known runes are carved in stone, and from these it was easy to conclude that runes were kept for names, memorials, and solemn phrases. Then, in 1955, a fire destroyed part of the old harbor district of Bergen, in Norway. In the wet ground beneath it, archaeologists found hundreds of runic writings, most of them cut into small pieces of wood: labels that named an owner, business letters, short messages from one person to another. Wood seldom lasts so long, and stone usually does. What had looked like a fact about the people who wrote in runes was partly a fact about the materials on which they wrote."
+    },
+    "question": "Which sentence sums up the text best?",
+    "choices": [
+      {
+        "text": "Runes seemed to be kept for solemn uses partly because wood seldom lasts as long as stone.",
+        "right": true
+      },
+      {
+        "text": "Runes seemed to be kept for solemn uses partly because scholars had misread some stones.",
+        "slip": "rw_not_stated",
+        "why": "The text never says that a stone was misread, and its reason is that everyday writing was on wood, which seldom lasts."
+      },
+      {
+        "text": "Runes seemed to have gone out of use early partly because wood seldom lasts as long as stone.",
+        "slip": "rw_not_stated",
+        "why": "The reason is the right one, but the old conclusion was about what runes were used for, not about when people stopped using them."
+      },
+      {
+        "text": "Runes seemed to have gone out of use early partly because scholars had misread some stones.",
+        "slip": "rw_overreach",
+        "why": "The text never says that runes seemed to go out of use early, and it never says that a stone was misread."
+      }
+    ],
+    "solution": [
+      "The text begins with an old conclusion, that runes were \"kept for names, memorials, and solemn phrases\".",
+      "The writings from Bergen do not fit it, and the text explains why such writings had been missing: \"Wood seldom lasts so long, and stone usually does.\"",
+      "The last sentence draws the point: the old idea was \"partly a fact about the materials\"."
+    ],
+    "facts": [
+      {
+        "claim": "Some 670 medieval runic inscriptions, mostly on pine wood, have been found since 1955 at Bryggen in Bergen; they include owners' marks, short personal messages, and business letters; before, it was doubted that runes were used for more than names and solemn phrases.",
+        "source": "en.wikipedia.org/wiki/Bryggen_inscriptions",
+        "status": "page opened by the writer 2026-12-24; confirmed by the fact checker"
+      },
+      {
+        "claim": "The finds followed the fire of 1955; the ground was waterlogged and without oxygen, which preserved the wood; rune sticks have a poor survival rate in general.",
+        "source": "boap.uib.no (The Bryggen Papers); thehistoryblog.com/archives/36317",
+        "status": "seen in search results 2026-12-24, page not opened; confirmed by the fact checker"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 3,
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "Runes seemed to be kept for solemn uses partly because wood seldom lasts as long as stone.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "Runes seemed to be kept for solemn uses partly because wood seldom lasts as long as stone.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker in an earlier version; the text has not changed since, only the choices",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24",
+      "corrected": "after the last read, in the explanations only: one reason for a wrong choice"
+    }
+  },
+  {
+    "id": "rw-cid-0017",
+    "v": 1,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.cid",
+    "difficulty": 3,
+    "format": "mc",
+    "pool": "test",
+    "topic": "humanities",
+    "topicKey": "basket-odd-strand",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "Visitors to the craft museum like to look for the odd strand. In each of the old baskets from the valley, one strand near the rim lies out of line with the rest, and the guides explain that the maker left a flaw there on purpose, as a reminder that no work is perfect. It is a pleasing story, but it does not survive a talk with the woman who repairs the baskets. A strand, she says, is only so long; where one gives out, another must be laid in beside it, and the odd strand is nothing more than that. What did call for judgment was whether to hide the place. Beginners hid it. Makers who knew how baskets age did not, since that is where a basket gives way first, and the person who mends it has to find it."
+    },
+    "question": "Which sentence sums up the text best?",
+    "choices": [
+      {
+        "text": "The odd strand is a join, which skilled makers left in view to help whoever would mend the basket.",
+        "right": true
+      },
+      {
+        "text": "The odd strand is a join, which skilled makers learned to hide so that the whole rim would look alike.",
+        "slip": "rw_opposite",
+        "why": "The text says that it was beginners who hid the place and that makers who knew how baskets age did not."
+      },
+      {
+        "text": "The odd strand is a flaw, which skilled makers left in on purpose as a sign that no work is perfect.",
+        "slip": "rw_opposite",
+        "why": "This is the story that the guides tell, and the text sets against it the account of the woman who repairs the baskets."
+      },
+      {
+        "text": "The odd strand is a flaw, which skilled makers noticed too late to mend without undoing the whole rim.",
+        "slip": "rw_not_stated",
+        "why": "The text never says that a maker noticed something too late; it explains the strand as a place where a new one was laid in."
+      }
+    ],
+    "solution": [
+      "The word \"but\" turns away from the guides' story of a flaw left on purpose.",
+      "The repairer gives another account: where one strand ends, another \"must be laid in beside it\".",
+      "Then comes the point about skill: makers who knew how baskets age did not hide the place, because \"the person who mends it has to find it\"."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "round 2, reader 1",
+          "answer": "The odd strand is a join, which skilled makers left in view to help whoever would mend the basket.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 2, reader 2",
+          "answer": "The odd strand is a join, which skilled makers left in view to help whoever would mend the basket.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the settler looked over the changed text and found nothing false taught",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-cid-0012",
+    "v": 3,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.cid",
+    "difficulty": 3,
+    "format": "mc",
+    "pool": "test",
+    "topic": "science",
+    "topicKey": "dodo-brain",
+    "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "The word \"dodo\" has come to mean a fool, and history seems to explain why: when sailors reached Mauritius in the late 1500s, the dodos there showed no fear of them and were easily caught. But an animal that has not learned to expect harm from people has no reason to run, and a lack of fear is not a lack of wits. In 2016 researchers who had scanned a dodo skull reported that the bird's brain was neither large nor small for its body. In that respect it matched the brains of pigeons, its closest living relatives, which can be trained. Brain size is only a rough guide to intelligence, as the researchers themselves said. Still, it offers the old insult no support."
+    },
+    "question": "Which sentence sums up the text best?",
+    "choices": [
+      {
+        "text": "The dodo had good reason to be unafraid and a brain of ordinary size, so its reputation as a fool lacks support.",
+        "right": true
+      },
+      {
+        "text": "The dodo had good reason to be unafraid but a rather small brain, so its reputation as a fool has some support.",
+        "slip": "rw_opposite",
+        "why": "The text says that the brain was \"neither large nor small\" for the body and that it matched the brains of pigeons."
+      },
+      {
+        "text": "The dodo had a brain of ordinary size but was slow to learn fear, so its reputation as a fool has some support.",
+        "slip": "rw_not_stated",
+        "why": "The text says that the birds had not learned to expect harm from people, and it never says that they were slow to learn it."
+      },
+      {
+        "text": "The dodo was slow to learn fear and had a rather small brain, so its reputation as a fool has strong support.",
+        "slip": "rw_opposite",
+        "why": "The text ends by saying that the evidence \"offers the old insult no support\"."
+      }
+    ],
+    "solution": [
+      "The text starts from a reputation: the dodo as a fool.",
+      "It answers with two points: an animal that has not met harm \"has no reason to run\", and the brain was \"neither large nor small for its body\".",
+      "It ends carefully, saying that the evidence \"offers the old insult no support\", which is less than saying that the bird was clever."
+    ],
+    "facts": [
+      {
+        "claim": "On Mauritius in the late 1500s dodos had no fear of people and were easily taken; a 2016 study by Eugenia Gold and colleagues scanned a skull and found a brain of the size expected for the body, in line with pigeons, the closest living relatives, which can be trained; the authors say that there is more to intelligence than brain size.",
+        "source": "phys.org/news/2016-02-dodos-intelligent (American Museum of Natural History release, read in full); sciencedaily.com/releases/2016/02/160223143148.htm",
+        "status": "page opened by the writer 2026-12-24; confirmed by the fact checker"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 3,
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "The dodo had good reason to be unafraid and a brain of ordinary size, so its reputation as a fool lacks support.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "The dodo had good reason to be unafraid and a brain of ordinary size, so its reputation as a fool lacks support.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker in an earlier version; the text has not changed since, only the choices",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-cid-0013",
+    "v": 3,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.cid",
+    "difficulty": 1,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "humanities",
+    "topicKey": "steelpan",
+    "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "In Trinidad in the 1930s and 1940s, young musicians made instruments out of metal containers that had been thrown away, such as biscuit tins and dustbins. They found that different dents in the metal gave different notes. In time they learned to hammer the end of an oil drum into the shape of a bowl, with many small raised areas, each tuned to its own note. The steelpan, as it is called, could play a melody and not only a beat. In 1992 it was declared the national instrument of Trinidad and Tobago."
+    },
+    "question": "What does the text say about the notes that the thrown-away containers gave?",
+    "choices": [
+      {
+        "text": "They changed with the dents in the metal.",
+        "right": true
+      },
+      {
+        "text": "They changed with the size of the container.",
+        "slip": "rw_overreach",
+        "why": "The text names both biscuit tins and dustbins, but it never compares the notes of small and large ones."
+      },
+      {
+        "text": "They changed with the thickness of the metal.",
+        "slip": "rw_not_stated",
+        "why": "This may sound likely, but the text never says whether the metal was thick or thin."
+      },
+      {
+        "text": "They changed with the heat of the metal.",
+        "slip": "rw_not_stated",
+        "why": "The text tells of hammering the metal and never of heating it."
+      }
+    ],
+    "solution": [
+      "Look for the word \"notes\" in the first half of the text, where the containers are still tins and dustbins.",
+      "The musicians \"found that different dents in the metal gave different notes\".",
+      "Other causes may sound likely, but the text does not name them."
+    ],
+    "facts": [
+      {
+        "claim": "The steelpan is made from an oil drum whose end is hammered into a bowl with separate tuned areas; early bands used biscuit tins and dustbins.",
+        "source": "blog.oup.com/2015/08/ten-facts-steel-drum",
+        "status": "page opened by the writer 2026-12-24; confirmed by the fact checker"
+      },
+      {
+        "claim": "It was declared the national instrument of Trinidad and Tobago in 1992 (by the prime minister, in August; the law followed in 2024).",
+        "source": "foreign.gov.tt/about/trinidad-tobago/national-symbols/national-instrument; ttparliament.org, National Musical Instrument Act",
+        "status": "found by the fact checker 2026-12-24; \"Since 1992 it has been\" was changed to \"In 1992 it was declared\" (version 2)"
+      },
+      {
+        "claim": "It developed in Trinidad in the 1930s and 1940s, has raised areas tuned to separate pitches, and can play melodies.",
+        "source": "foreign.gov.tt/about/trinidad-tobago/national-symbols/national-instrument",
+        "status": "page opened by the writer 2026-12-24; confirmed by the fact checker"
+      },
+      {
+        "claim": "Young people found that dents in discarded drums gave notes.",
+        "source": "npr.org/2015/05/23/408797176",
+        "status": "seen in search results 2026-12-24, page not opened; confirmed by the fact checker"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 3,
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "They changed with the dents in the metal.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "They changed with the dents in the metal.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker in an earlier version; the text has not changed since, only the choices",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-cid-0014",
+    "v": 3,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.cid",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "history",
+    "topicKey": "mumbai-dabbawalas",
+    "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "Each working day in Mumbai, carriers called dabbawalas take home-cooked lunches to people in their offices. Usually no one carries a lunch box the whole way. One man picks it up on his bicycle, others sort the boxes and load them onto trains, and another delivers it at the far end. What keeps the boxes from going astray is a short code of colors, letters, and numbers on each lid. It shows where the box came from, which station it is going to, and which building it belongs in. At any one stage, only a part of the code has to be read."
+    },
+    "question": "What does the text say about the code on a lunch box?",
+    "choices": [
+      {
+        "text": "Each carrier can work from a part of it.",
+        "right": true
+      },
+      {
+        "text": "Each carrier adds a mark of his own to it.",
+        "slip": "rw_overreach",
+        "why": "The code does cover several stages of the trip, but nothing says that marks are added along the way."
+      },
+      {
+        "text": "Each carrier checks it against a list.",
+        "slip": "rw_not_stated",
+        "why": "The text says what the code on the lid shows and never mentions a list."
+      },
+      {
+        "text": "Each carrier finds a worker's name in it.",
+        "slip": "rw_not_stated",
+        "why": "The code shows where the box came from, the station, and the building, and the text mentions no name."
+      }
+    ],
+    "solution": [
+      "Find the sentences about the code: it has colors, letters, and numbers that show three places.",
+      "Then read the last sentence closely: \"At any one stage, only a part of the code has to be read.\"",
+      "If one part is enough at each stage, a carrier can do his share of the work from that part."
+    ],
+    "facts": [
+      {
+        "claim": "Boxes are collected mostly by bicycle, sorted, sent by train, and delivered by others; marks show the collection point, the stations, and the building and floor.",
+        "source": "en.wikipedia.org/wiki/Dabbawala",
+        "status": "page opened by the writer 2026-12-24; confirmed by the fact checker; the number of carriers was cut because it has fallen since 2020 (version 2)"
+      },
+      {
+        "claim": "Three to twelve carriers handle one box, and only one part of the code has to be read at each stage.",
+        "source": "human.libretexts.org, The Discipline of Organizing, 12.16 The Dabbawalas of Mumbai",
+        "status": "page opened by the writer 2026-12-24; confirmed by the fact checker"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 3,
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "Each carrier can work from a part of it.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "Each carrier can work from a part of it.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker in an earlier version; the text has not changed since, only the choices",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-cid-0015",
+    "v": 4,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.cid",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "science",
+    "topicKey": "saharan-dust-amazon",
+    "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "Every year the wind carries dust from the Sahara across the Atlantic Ocean, and some of it feeds the soil of the Amazon rain forest. The amount is far from steady. Researchers used a satellite to measure the dust from 2007 to 2013, and they found large differences from one year to another. They compared these differences with several records of the weather, and only one of them seemed to matter: the rainfall in the Sahel, a dry belt of land south of the Sahara. When more rain fell there, less dust crossed the ocean, but the drop came a year late. The researchers were not sure of the reason, and they warned that a few years of data are too short a record to show a long-term trend."
+    },
+    "question": "What does the text say about the years in which less dust crossed the ocean?",
+    "choices": [
+      {
+        "text": "They tended to follow years with more rain in the Sahel.",
+        "right": true
+      },
+      {
+        "text": "They tended to be years with more rain in the Sahel.",
+        "slip": "rw_opposite",
+        "why": "The place is right, but the text says that the drop in dust \"came a year late\"."
+      },
+      {
+        "text": "They tended to follow years with more rain in the Amazon.",
+        "slip": "rw_opposite",
+        "why": "The delay is right, but only one record seemed to matter, and it was the rainfall in the Sahel."
+      },
+      {
+        "text": "They tended to be years with more rain in the Amazon.",
+        "slip": "rw_opposite",
+        "why": "The rain that seemed to matter fell in the Sahel, and the drop in dust came a year later."
+      }
+    ],
+    "solution": [
+      "Find where the rain fell: only the rainfall \"in the Sahel\" seemed to matter.",
+      "Find when the dust dropped: \"the drop came a year late\", so not in the wet year itself.",
+      "Put the two together: a year with little dust tended to come after a wet year in the Sahel."
+    ],
+    "facts": [
+      {
+        "claim": "Saharan dust brings nutrients to the soil of the Amazon; satellite data for 2007-2013 show large differences between years; of several climate factors only the previous year's rainfall in the Sahel was linked to the dust: when it rose, the next year's dust transport was lower; the reason is not known; the record is too short for long-term trends.",
+        "source": "nasa.gov/missions/calipso/nasa-satellite-reveals-how-much-saharan-dust-feeds-amazons-plants",
+        "status": "page opened by the editor 2026-12-24; checked by the settler (see review)"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 4,
+      "blind": [
+        {
+          "reader": "round 2, reader 1",
+          "answer": "They tended to follow years with more rain in the Sahel.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 2, reader 2",
+          "answer": "They tended to follow years with more rain in the Sahel.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "checked by the settler: the NASA page opened again, every claim is there",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-cid-0016",
+    "v": 4,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.cid",
+    "difficulty": 3,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "humanities",
+    "topicKey": "cameron-soft-focus",
+    "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "Julia Margaret Cameron, who took up photography in the 1860s, is known for portraits that are slightly out of focus. Some reviewers of her day treated this as a mistake. It would be as easy now to go to the other extreme and suppose that she had the effect in mind from the start. The account that she wrote in 1874 supports neither view. Her first successes of this kind, she admits there, were a fluke. But she also tells how they came about. As she turned the lens, what she saw looked beautiful to her before it was sharp, and at that point she stopped, although other photographers insisted on going further. Chance brought her to the effect; it did not make her stay."
+    },
+    "question": "What does the text say about other photographers of Cameron's time?",
+    "choices": [
+      {
+        "text": "They turned the lens further than she did.",
+        "right": true
+      },
+      {
+        "text": "They treated her soft pictures as a mistake.",
+        "slip": "rw_not_stated",
+        "why": "The text says this of some reviewers; of other photographers it says only that they insisted on turning the lens further."
+      },
+      {
+        "text": "They came upon the same effect by chance.",
+        "slip": "rw_not_stated",
+        "why": "It was Cameron herself who came upon the effect by chance, and the text never says that others did."
+      },
+      {
+        "text": "They believed that she had planned the effect.",
+        "slip": "rw_not_stated",
+        "why": "The text speaks of this as a view that would be easy to take now, not as the view of photographers of her time."
+      }
+    ],
+    "solution": [
+      "Look for the word \"photographers\". It comes near the end, where Cameron turns the lens.",
+      "She stopped before the picture was sharp, \"although other photographers insisted on going further\".",
+      "The other views in the text belong to other people: to some reviewers, to people now, or to Cameron herself."
+    ],
+    "facts": [
+      {
+        "claim": "Cameron wrote in 1874 that her first successes in out-of-focus pictures were a fluke: while focusing she came to something that looked beautiful to her and stopped there, instead of going on to the more definite focus on which other photographers insisted.",
+        "source": "kimberlyevemusings.blogspot.com/2013/09/annals-of-my-glass-house-by-julia.html (text of Annals of My Glass House); metmuseum.org/art/collection/search/286404",
+        "status": "first page opened by the editor 2026-12-24, the Met page seen in search results; checked by the settler (see review)"
+      },
+      {
+        "claim": "The account (Annals of My Glass House) was written in 1874 and describes her first ten years as a photographer.",
+        "source": "vam.ac.uk/articles/annals-of-my-glass-house-by-julia-margaret-cameron",
+        "status": "page opened by the editor 2026-12-24; checked by the settler (see review)"
+      },
+      {
+        "claim": "Reviewers of her day used words such as mistake, accident, and fluke for her soft focus; others praised it. The same page argues that her process was deliberate, which fits the text: chance at first, then a choice.",
+        "source": "mackbooks.co.uk/blogs/news/her-mistakes-were-her-successes",
+        "status": "page opened by the editor 2026-12-24; checked by the settler (see review)"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 4,
+      "blind": [
+        {
+          "reader": "round 2, reader 1",
+          "answer": "They turned the lens further than she did.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 2, reader 2",
+          "answer": "They turned the lens further than she did.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "checked by the settler: the text of the Annals opened again (a fluke; others insist on more focus), V&A for 1874, reviewers in search summaries",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  }
+]

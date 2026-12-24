@@ -3,6 +3,7 @@
  * for THIS problem, compared exactly. A candidate equal to the right answer is never used.
  */
 import type { PeriodicAnswer, PtCheck, PtDirection, PtStageId } from '@/content/types'
+import { pairsWith, singlesOut } from '@/content/vocabulary'
 import type { ErrorPatternId } from '@/shared/types'
 import { elementBySymbol, elementByZ, ELEMENTS, type ElementInfo } from '@/engine/chem/elements'
 import {
@@ -399,20 +400,22 @@ export function trapsFor(check: PtCheck): PtTrap[] {
     case 'class': {
       const el = elementOf(check.z)
       if (el.symbol === 'H') {
-        addTrap(out, answerText, 'pt_hydrogen_metal', 'metal', 'You grouped hydrogen with the losers under it. It belongs with the right side of the staircase.')
+        addTrap(out, answerText, 'pt_hydrogen_metal', 'metal', 'You grouped hydrogen with the metals under it. It sits in their column, but it behaves like the elements on the right side of the staircase.')
       } else if (classOf(el) === 'metalloid') {
-        addTrap(out, answerText, 'pt_metalloid_called_metal', 'metal', 'You called this staircase element a loser. The staircase elements are the in-between group.')
+        addTrap(out, answerText, 'pt_metalloid_called_metal', 'metal', 'You called this element a metal. It sits on the staircase, and it is one of the six in-between elements there.')
       } else if (classOf(el) === 'metal') {
-        addTrap(out, answerText, 'pt_metal_called_metalloid', 'metalloid', 'You called this a staircase element. It sits with the losers, not on the staircase.')
+        addTrap(out, answerText, 'pt_metal_called_metalloid', 'metalloid', el.symbol === 'Al'
+          ? 'You called aluminum a metalloid. It touches the staircase, but it is not one of the six: it is shiny, bends, and conducts well.'
+          : 'You called this element a metalloid. It is not one of the six along the staircase.')
       }
       break
     }
     case 'family': {
       const el = elementOf(check.z)
       if (familyOf(el) === 'alkali metals') {
-        addTrap(out, answerText, 'pt_alkali_called_alkaline', 'alkaline earth metals', 'You used the second column family. This element is in the first column, under hydrogen.')
+        addTrap(out, answerText, 'pt_alkali_called_alkaline', 'alkaline earth metals', 'The alkaline earth metals are the second column. This element is in the first column, under hydrogen.')
       } else if (familyOf(el) === 'alkaline earth metals') {
-        addTrap(out, answerText, 'pt_alkaline_called_alkali', 'alkali metals', 'You used the first column family. This element is in the second column.')
+        addTrap(out, answerText, 'pt_alkaline_called_alkali', 'alkali metals', 'The alkali metals are the first column, under hydrogen. This element is in the second column.')
       }
       break
     }
@@ -513,6 +516,55 @@ function leak(where: string, surface: string, text: string, answer: string) {
   if (answer && answerLeaks(text, answer)) throw new Error(`${where}: ${surface} contains the answer ${answer}`)
 }
 
+const CLASS_WORDS = ['metal', 'nonmetal', 'metalloid'] as const
+const FAMILY_WORDS = ['alkali metals', 'alkaline earth metals', 'transition metals', 'halogens', 'noble gases'] as const
+const BLOCK_LETTERS = ['s', 'p', 'd', 'f'] as const
+
+/**
+ * Facts with no rule behind them: the only way to know them is to be told, so the card may name these elements beside
+ * their class or block. Every other element has to be placed by the student.
+ */
+export const TAUGHT_BY_NAME: Record<'class' | 'block', readonly string[]> = {
+  class: ['H', 'B', 'Al', 'Si', 'Ge', 'As', 'Sb', 'Te'],
+  block: ['He'],
+}
+
+/**
+ * Does a rule card give this part's answer away? A number, a ranking or a reason may not be on the card at all. A
+ * class, a family or a block letter is vocabulary the card has to teach (`content/vocabulary.ts`): the card may use
+ * the words, but it may not single the answer out, and it may not name the element asked about, or the configuration
+ * on screen, beside its answer.
+ */
+export function cardLeaks(text: string, check: PtCheck, answer: string): boolean {
+  let words: readonly string[]
+  let taught: readonly string[] = []
+  let read = text
+  if (check.kind === 'class') {
+    words = CLASS_WORDS
+    taught = TAUGHT_BY_NAME.class
+    // "alkali metals" on the family card is a family, not the class "metal".
+    for (const family of FAMILY_WORDS) read = read.replace(new RegExp(family, 'gi'), 'family')
+  } else if (check.kind === 'family') {
+    words = FAMILY_WORDS
+  } else if (check.kind === 'block' || check.kind === 'config-block') {
+    words = BLOCK_LETTERS
+    taught = TAUGHT_BY_NAME.block
+  } else {
+    return answerLeaks(text, answer)
+  }
+  if (singlesOut(read, answer, words)) return true
+  const el = check.kind === 'config-block' ? elementForConfig(check.config) : elementOf(check.z)
+  if (el && taught.includes(el.symbol)) return false
+  const names = el ? [el.name] : []
+  if (check.kind === 'config-block') {
+    // "3p4", also as "3p⁴" and "3p": the ending the student is reading.
+    const ending = check.config.trim().split(/\s+/).pop()!
+    names.push(ending, ending.slice(0, 2))
+    read = read.replace(/[⁰¹²³⁴-⁹]/g, (c) => String('⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)))
+  }
+  return pairsWith(read, { names, symbol: el?.symbol }, answer)
+}
+
 /** The generator calls this for every seed. A bad problem throws instead of shipping. */
 export function assertPeriodic(where: string, answer: PeriodicAnswer): void {
   if (answer.stages.length === 0) throw new Error(`${where}: no parts`)
@@ -551,8 +603,9 @@ export function assertPeriodic(where: string, answer: PeriodicAnswer): void {
     }
     for (const ruleId of new Set([stage.ruleCard, ...answer.ruleCards])) {
       const blob = cardBlob(ruleId)
-      leak(where, ruleId, blob, stage.answerText)
-      for (const alt of stage.accept ?? []) leak(where, ruleId, blob, alt)
+      for (const text of [stage.answerText, ...(stage.accept ?? [])]) {
+        if (cardLeaks(blob, stage.check, text)) throw new Error(`${where}: ${ruleId} gives away the answer ${text}`)
+      }
     }
     if (stage.check.kind === 'rank') {
       const elements = stage.check.zs.map((z) => elementOf(z))

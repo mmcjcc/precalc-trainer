@@ -217,6 +217,8 @@ export function hintView(
 export interface ProgressLine {
   stage: number
   total: number
+  /** The total is not told yet, because it would be a hint: "stage 1", not "stage 1 of 3". */
+  open?: boolean
   label: string
   /** The current line is in finished form (ModuleDef.solved) — never inferred from the anchor. */
   solved: boolean

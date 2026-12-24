@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { buildBackup, importBackup, normalizeSettings, settingsAfterImport } from './backup'
 import { chestOpenings, drawChestReward, ownedThemes } from './chest'
 import { compact } from './compaction'
+import { withoutLedger } from './ledger'
 import { resetStoreForTests, rewardsViewOf, useStore } from './index'
 import { MAX_REST_DAYS, chestRestEligible, computeRewards, settleDays, xpAwards } from './rewards'
 import { SIXTY_DAYS_MS, dayKey } from './time'
@@ -164,7 +165,7 @@ describe('kept by backups, the compaction and the settings', () => {
     const r = compact(events, {}, now, SIXTY_DAYS_MS)
     expect(r.events.map((e) => e.t)).toEqual(['chest_opened'])
     expect(r.folded).toBe(2)
-    for (const skills of Object.values(r.weekly)) expect(Object.keys(skills)).toEqual([S])
+    for (const skills of Object.values(withoutLedger(r.weekly))) expect(Object.keys(skills)).toEqual([S])
     // Nothing old but a chest: nothing to do.
     expect(compact(r.events, r.weekly, now + 86_400_000).folded).toBe(0)
     expect(dayKey(now)).not.toBe('2026-09-07')

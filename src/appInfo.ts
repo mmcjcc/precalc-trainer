@@ -19,7 +19,7 @@ export const STORE_CONTACT: string = ''
  */
 export const FONT_FROM_GOOGLE: boolean = true
 
-/** The same words wherever the app talks about the SAT. Nothing here about where the questions come from: not all are ours. */
+/** The same words wherever the app talks about the SAT. The SAT pages add whose questions theirs are (components/sat/SatNotice). */
 export const SAT_NOTICE =
   'SAT is a trademark registered by the College Board, which is not affiliated with, and does not endorse, this app.'
 

@@ -4,6 +4,7 @@
  * across every type she made it in: on the loose while any of its cards is open, squashed once every card is, not
  * seen while it has none. Pure: no XP here (rewards off, the collection is the same).
  */
+import { mistakeIsLive } from '@/content/sat/gate'
 import { ERROR_PATTERNS } from '@/engine'
 import type { ErrorPatternId } from '@/shared/types'
 import { SQUASH_AFTER, type MistakeCard } from '@/store'
@@ -75,7 +76,8 @@ const STATUS_ORDER: Record<MonsterStatus, number> = { caught: 0, squashed: 1, un
 /**
  * The collection for these species (the edition's), from her mistake cards. In each species the monsters she has met
  * come first, the latest first (found on a phone: her one catch sat after 24 silhouettes, below the fold), then the
- * ones not seen yet, in catalog order.
+ * ones not seen yet, in catalog order. A mistake nothing in the app can name yet (content/sat/gate.ts) is left out until
+ * something can.
  */
 export function monsterCollection(cards: readonly MistakeCard[], species: readonly Species[]): Collection {
   let squashed = 0
@@ -83,6 +85,7 @@ export function monsterCollection(cards: readonly MistakeCard[], species: readon
   const out: SpeciesEntry[] = species.map((s) => {
     const monsters = s.variants
       .map((id, i) => ({ m: monsterEntry(id, cards), i }))
+      .filter(({ m }) => m.status !== 'unseen' || mistakeIsLive(m.id))
       .sort((a, b) => STATUS_ORDER[a.m.status] - STATUS_ORDER[b.m.status] || (b.m.lastAt ?? 0) - (a.m.lastAt ?? 0) || a.i - b.i)
       .map((x) => x.m)
     const sq = monsters.filter((m) => m.status === 'squashed').length

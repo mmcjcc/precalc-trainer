@@ -39,7 +39,7 @@ import { modeOf } from './unit8Build'
 import { EXACT_HINT9, askSq, askUnit } from './unit9Polygons'
 import { exactStage7, finish7, gcdN, int, placeAll, placeLabels7, pointOf, qSay, rad, radPi, setDebug7, sqrtQ, type P2, type Stage7, type TrapDraft7 } from './unit7Build'
 
-const INSTRUCTIONS = 'Give each answer exactly, in terms of π where it has π. The box takes the number only. The figure is there before you answer.'
+const INSTRUCTIONS = 'Give each answer exactly, in terms of π where it has π. The box takes the number only.'
 
 export const OPENERS = [
   '',

@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useMotionAllowed } from '@/components/juice/motion'
 import { Ring } from '@/components/rewards/Rings'
 import { StepBadge } from '@/components/StepBadge'
-import { getReview, randomSeed, type CourseDef, type UnitDef } from '@/content'
+import { getReview, randomSeed, unitReviewId, type CourseDef, type UnitDef } from '@/content'
 import { problemPath } from '@/problem/url'
 import { skillRings, useEvents, useStore, type RingLevel } from '@/store'
 import { levelUps, readPathMemory, rememberPath, type SeenRing } from './pathMemory'
@@ -282,7 +282,8 @@ export function UnitPath({ course, unit, phone, onShowUnit }: { course: CourseDe
     if (!start || !elsewhere) return null
     return unitPath(course, elsewhere, rings).flatMap((m) => m.stops).find((s) => s.templateId === start.templateId)?.title ?? null
   }, [course, elsewhere, rings, start])
-  const review = unit.reviewId ? getReview(unit.reviewId) : undefined
+  const reviewId = unitReviewId(unit)
+  const review = reviewId ? getReview(reviewId) : undefined
   const laneStep = phone ? LANE_PHONE : LANE_WIDE
 
   // The log as stored (always, once the app has booted): the memory is never compared with an empty log.

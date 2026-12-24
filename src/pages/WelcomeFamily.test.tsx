@@ -41,9 +41,9 @@ describe('a new student on the live site', () => {
   it('chooses a class and "the beginning", and Home opens on the first unit', SLOW, () => {
     renderHome()
     expect(screen.getByRole('heading', WELCOME)).toBeTruthy()
-    // Every class, chemistry and the reading half of the SAT included.
+    // Every class, chemistry included. The SAT is one class with both sections.
     expect(screen.getByRole('button', { name: /^Chemistry/ })).toBeTruthy()
-    expect(screen.getByRole('button', { name: /^SAT Reading & Writing/ })).toBeTruthy()
+    expect(screen.getAllByRole('button', { name: /^SAT/ }).map((b) => b.textContent)).toEqual([expect.stringMatching(/^SAT Prep/)])
     expect((screen.getByRole('radio', { name: /TI-84/ }) as HTMLInputElement).checked).toBe(true)
     fireEvent.click(screen.getByRole('button', { name: /^Chemistry/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Not sure? Start at the beginning' }))
@@ -53,11 +53,12 @@ describe('a new student on the live site', () => {
     expect(unitShown('geometry')).toMatch(/^Unit 1 /)
   })
 
-  it('SAT Reading & Writing asks for no unit', SLOW, () => {
+  it('SAT Prep asks for no unit and opens its practice', SLOW, async () => {
     renderHome()
-    fireEvent.click(screen.getByRole('button', { name: /^SAT Reading & Writing/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^SAT Prep/ }))
     expect(screen.queryByRole('heading', { name: 'Which unit is your class on?' })).toBeNull()
-    expect(useStore.getState().settings.unitByCourse?.satrw).toBe(unitsWithModules(getCourse('satrw')!)[0]!.id)
+    expect(useStore.getState().settings.courseId).toBe('sat')
+    expect(await screen.findByRole('heading', { name: 'Quick 10' }, { timeout: 60_000 })).toBeTruthy()
   })
 })
 

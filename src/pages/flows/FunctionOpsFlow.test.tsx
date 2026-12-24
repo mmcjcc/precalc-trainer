@@ -2,6 +2,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { raisePowers } from '@/components/powers'
 import { generateProblem } from '@/content'
 import { ERROR_PATTERNS } from '@/engine'
 import { problemPath } from '@/problem/url'
@@ -48,7 +49,7 @@ describe('FunctionOpsFlow table', () => {
     expect(screen.getByRole('columnheader', { name: 'x' })).toBeTruthy()
     expect(screen.getByRole('rowheader', { name: 'f(x)' })).toBeTruthy()
     expect(screen.getByRole('rowheader', { name: 'g(x)' })).toBeTruthy()
-    expect(screen.queryByText(a.reveal[0]!)).toBeNull()
+    expect(screen.queryByText(raisePowers(a.reveal[0]!))).toBeNull()
     expect(screen.queryByRole('heading', { name: 'Calculator' })).toBeNull()
 
     typeField('Value', a.trapAnswer)
@@ -71,7 +72,7 @@ describe('FunctionOpsFlow table', () => {
     typeField('Value', a.answerText)
     fireEvent.click(screen.getByRole('button', { name: 'Check' }))
     expect(screen.getByRole('heading', { name: /Problem finished/ })).toBeTruthy()
-    expect(screen.getByText(a.reveal[0]!)).toBeTruthy()
+    expect(screen.getByText(raisePowers(a.reveal[0]!))).toBeTruthy()
     expect((screen.getByLabelText('Value') as HTMLInputElement).disabled).toBe(true)
     expect(finals()).toMatchObject([{ correct: false, pattern: a.trap }, { correct: true }])
     const done = useStore.getState().events.find((e) => e.t === 'problem_done')
@@ -93,11 +94,11 @@ describe('FunctionOpsFlow table', () => {
     const a = p.answer.type === 'functionOps' ? p.answer : null
     if (!a) throw new Error('type')
     renderAt(problemPath('functionOps', 'ops.table', p.seed))
-    expect(screen.queryByText(a.reveal[0]!)).toBeNull()
+    expect(screen.queryByText(raisePowers(a.reveal[0]!))).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Nudge me' }))
     fireEvent.click(screen.getByRole('button', { name: 'Show the rule' }))
     fireEvent.click(screen.getByRole('button', { name: /Explain the answer/ }))
-    expect(screen.getByText(a.reveal[0]!)).toBeTruthy()
+    expect(screen.getByText(raisePowers(a.reveal[0]!))).toBeTruthy()
     expect(useStore.getState().attempt?.final?.revealed).toBe(true)
   }, FLOW)
 })
@@ -113,7 +114,7 @@ describe('FunctionOpsFlow graphs', () => {
     expect(graphs[0]!.textContent).toContain('f')
     expect(graphs[0]!.textContent).toContain('g')
     expect(screen.queryByRole('button', { name: 'Show the graph' })).toBeNull()
-    expect(screen.queryByText(a.reveal[0]!)).toBeNull()
+    expect(screen.queryByText(raisePowers(a.reveal[0]!))).toBeNull()
 
     typeField('Value', a.trapAnswer)
     fireEvent.click(screen.getByRole('button', { name: 'Check' }))
@@ -148,7 +149,7 @@ describe('FunctionOpsFlow formulas', () => {
     if (!a) throw new Error('type')
     const view = renderAt(problemPath('functionOps', 'ops.formula', p.seed))
     expect(screen.getByText(a.prompt)).toBeTruthy()
-    expect(screen.queryByText(a.reveal[0]!)).toBeNull()
+    expect(screen.queryByText(raisePowers(a.reveal[0]!))).toBeNull()
     expect(a.f!.includes(a.answerText)).toBe(false)
     expect(a.g!.includes(a.answerText)).toBe(false)
     expect(screen.queryByRole('button', { name: 'Show the graph' })).toBeNull()
@@ -166,7 +167,7 @@ describe('FunctionOpsFlow formulas', () => {
     typeField('Formula', a.answerText)
     fireEvent.click(screen.getByRole('button', { name: 'Check' }))
     expect(screen.getByRole('heading', { name: /Problem finished/ })).toBeTruthy()
-    expect(screen.getByText(a.reveal[0]!)).toBeTruthy()
+    expect(screen.getByText(raisePowers(a.reveal[0]!))).toBeTruthy()
     expect(finals()).toMatchObject([{ correct: false, pattern: a.trap }, { correct: true }])
   }, FLOW)
 

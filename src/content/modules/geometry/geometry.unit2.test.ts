@@ -9,7 +9,7 @@ import type { ModuleId } from '@/shared/types'
 import { GEO_UNIT2_MISTAKE_IDS, containsAnswer, exampleShowsAnswer, gradeGeoStage, stageDisplay } from './grade'
 import { auditBank } from './bank'
 import { handLaws, handRelated, handTruth } from './logicMake'
-import { LOGIC_RULES, PROOF_RULES } from './unit2Rules'
+import { cardsBefore, isRelatedForm, LOGIC_RULES, PROOF_RULES, RELATED_FORMS, ruleCardLeaks, UNIT2_RULE_IDS } from './unit2Rules'
 import type { GeometryAnswer } from './build'
 
 const SEEDS = Array.from({ length: 300 }, (_, i) => i + 1)
@@ -143,13 +143,44 @@ describe('geometry unit 2 trap coverage', () => {
               clashes.push(`${template}/${seed} ${display}: ${trap.id}`)
             }
           }
-          for (const card of rules) {
-            const blob = `${card.title}\n${card.body}\n${card.example ?? ''}`
-            if (containsAnswer(blob, display)) clashes.push(`${template}/${seed} ${display}: rule ${card.id}`)
+          for (const card of isRelatedForm(display) ? cardsBefore(a, stage, rules) : rules) {
+            if (ruleCardLeaks(card, display)) clashes.push(`${template}/${seed} ${display}: rule ${card.id}`)
           }
         }
       }
     }
     expect(clashes.slice(0, 8)).toEqual([])
   }, HEAVY)
+
+  it('the cards for related conditionals teach the three names, and a card that picks one is still a leak', () => {
+    for (const id of [UNIT2_RULE_IDS.related, UNIT2_RULE_IDS.contra]) {
+      const card = LOGIC_RULES.find((rule) => rule.id === id)!
+      for (const word of ['converse', 'inverse', 'contrapositive']) expect(card.body.toLowerCase(), `${id} ${word}`).toContain(word)
+    }
+    const related = LOGIC_RULES.find((rule) => rule.id === UNIT2_RULE_IDS.related)!
+    for (const form of RELATED_FORMS) expect(ruleCardLeaks(related, form), form).toBe(false)
+    // Planted leaks: one name alone, and an answer that is a whole sentence.
+    const body = (text: string) => ({ title: '', body: text })
+    expect(ruleCardLeaks(body('This one is the inverse: it negates both parts.'), 'the inverse')).toBe(true)
+    expect(ruleCardLeaks(body('The converse and the inverse, but not the third.'), 'the converse')).toBe(true)
+    // A body with all three names does not excuse a title or an example with one.
+    expect(ruleCardLeaks({ ...related, title: 'Contrapositive: negate both parts and swap them' }, 'the contrapositive')).toBe(true)
+    expect(ruleCardLeaks({ ...related, example: 'Contrapositive: if it is not a rectangle, then it is not a square.' }, 'the contrapositive')).toBe(true)
+    expect(ruleCardLeaks(LOGIC_RULES.find((rule) => rule.id === UNIT2_RULE_IDS.contra)!, 'the contrapositive')).toBe(true)
+    const sentence = answerOf('geoLogic', 'gl.related', 1).stages[0]!
+    const shown = stageDisplay(sentence)
+    expect(ruleCardLeaks(body(`The converse, the inverse, the contrapositive. ${shown}`), shown)).toBe(true)
+  })
+
+  it('naming the sentence: the hint shows the same card whatever the answer is, before and after a slip', () => {
+    const answers = new Set<string>()
+    for (const seed of SEEDS) {
+      const a = answerOf('geoLogic', 'gl.related', seed)
+      if (!a.prompt.includes('Which description fits')) continue
+      const stage = a.stages[0]!
+      answers.add(stage.answerText)
+      expect(cardsBefore(a, stage, LOGIC_RULES).map((card) => card.id), `seed ${seed}: ${stage.answerText}`).toEqual([UNIT2_RULE_IDS.related])
+    }
+    expect([...answers].sort()).toEqual(['contra', 'converse', 'inverse', 'neither'])
+  })
 })

@@ -48,9 +48,10 @@ const MAX_DOTS = 10
  * differ, not only color. Screen readers hear the same words as the wide layout's progress line.
  */
 export function ProgressDots({ progress }: { progress: ProgressLine }) {
-  const total = Math.max(0, progress.total)
+  // With the total untold, only what is done and the part she is on have a dot.
+  const total = progress.open ? progress.stage + 1 : Math.max(0, progress.total)
   const done = Math.min(Math.max(0, progress.stage), total)
-  const spoken = `stage ${progress.stage} of ${progress.total} · ${progress.label}`
+  const spoken = `${progress.open ? `part ${progress.stage + 1}` : `stage ${progress.stage} of ${progress.total}`} · ${progress.label}`
   return (
     <div className="flex shrink-0 items-center gap-1" aria-live="polite">
       <span className="sr-only">{spoken}</span>

@@ -286,7 +286,8 @@ describe('geometry unit 10 prisms and pyramids: registration', () => {
     expect([...GEO_UNIT10_MISTAKE_IDS]).toEqual([...SOLID_MISTAKE_IDS])
     const cardIds = new Set(SOLID_RULES.map((c) => c.id))
     const mismeasure = SPECIES.find((s) => s.id === 'mismeasure')!
-    expect(mismeasure.variants.slice(-17, -9)).toEqual([...SOLID_MISTAKE_IDS])
+    const at = mismeasure.variants.indexOf(SOLID_MISTAKE_IDS[0]!)
+    expect(mismeasure.variants.slice(at, at + SOLID_MISTAKE_IDS.length)).toEqual([...SOLID_MISTAKE_IDS])
     expect(mismeasure.family.toLowerCase()).toContain('prism')
     expect(mismeasure.family.toLowerCase()).toContain('pyramid')
     for (const id of SOLID_MISTAKE_IDS) {

@@ -13,6 +13,8 @@ describe('math strings: KaTeX between dollar signs, read back as words', () => {
     expect(texPlain('A = \\frac{1}{2} r^{2} \\theta')).toBe('A = 1/2 r² θ')
     expect(texPlain('\\frac{\\pi}{180^{\\circ}}')).toBe('π/180°')
     expect(texPlain('\\frac{5 \\cdot 180^{\\circ}}{6}')).toBe('(5 · 180°)/6')
+    expect(texPlain('\\frac{5}{-2\\sqrt{14}}')).toBe('5/(−2√14)')
+    expect(texPlain('\\frac{2}{\\sqrt{5}}')).toBe('2/√5')
     expect(texPlain('\\text{undefined}')).toBe('undefined')
     expect(texPlain('\\frac{\\pi^{2}}{216}')).toBe('π²/216')
   })
