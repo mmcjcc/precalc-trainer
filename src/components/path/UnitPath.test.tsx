@@ -350,13 +350,13 @@ describe('the end of the path', () => {
   })
 
   it('a unit with no review ends with a finish flag that counts the solid types', { timeout: PAGE_TIMEOUT }, () => {
-    seedUnit3()
-    renderHome('/c/precalc/unit3')
+    // One module: too little for a mixed review.
+    renderHome('/c/precalc/unit7')
     const items = within(pathList()).getAllByRole('listitem')
     const flag = items.at(-1)!
     expect(flag.querySelector('[data-path-flag]')).toBeTruthy()
     expect(flag.textContent).toContain('Finish line')
-    expect(flag.textContent).toContain(`2 of ${stops().length} types solid`)
+    expect(flag.textContent).toContain(`0 of ${stops().length} types solid`)
     expect(within(pathList()).queryByRole('link')).toBeNull()
   })
 })

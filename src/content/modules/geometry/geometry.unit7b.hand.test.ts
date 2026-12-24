@@ -4,6 +4,9 @@
  * answer and does not name the answer.
  */
 import { describe, expect, it } from 'vitest'
+import { generateProblem } from '@/content'
+import { ERROR_PATTERNS } from '@/engine'
+import { ELEVATION_RULES, UNIT7B_RULE_IDS } from './unit7bRules'
 import { gradeGeoStage, type GeoGrade } from './grade'
 import { int, sqrtQ } from './unit7Build'
 import { angleProblem, ratioProblem, sideProblem, tanDegrees, type AngleFixed, type RatioFixed, type SideFixed } from './unit7bRatios'
@@ -221,6 +224,37 @@ describe('hand-worked elevation and depression', () => {
     const swapped = b.stages[0]!.traps.find((t) => t.id === 'geo_distances_combined')
     expect(Number(swapped!.text)).toBeCloseTo(h, 1)
     expect(grade(b, swapped!.text)).toMatchObject({ verdict: 'mistake', mistake: 'geo_distances_combined' })
+  })
+
+  it('two angles of elevation: what is subtracted is the distances h/tan, never the tangents, and the worked lines give the answer', { timeout: HEAVY }, () => {
+    // 43 m between points that see 67° and 50°: 103.7 m tall. "Subtract the tangents", taken at its word, gives 50 m.
+    const height = 43 / (1 / Math.tan(50 * RAD) - 1 / Math.tan(67 * RAD))
+    expect(height).toBeCloseTo(103.71, 2)
+    expect(43 * (Math.tan(67 * RAD) - Math.tan(50 * RAD))).toBeCloseTo(50.06, 2)
+
+    const claim = /tangents?(?: are| get)? (?:subtracted|added)/i
+    const card = ELEVATION_RULES.find((c) => c.id === UNIT7B_RULE_IDS.two)!
+    const slip = ERROR_PATTERNS.geo_distances_combined
+    for (const text of [card.body, card.example ?? '', slip.lesson, slip.example]) expect(text).not.toMatch(claim)
+
+    for (let seed = 1; seed <= 300; seed++) {
+      const p = generateProblem('geoElevDepress', 'el.two', seed)
+      if (p.answer.type !== 'geometry') throw new Error('not geometry')
+      const stage = p.answer.stages[0]!
+      for (const text of [stage.nudge, ...stage.reveal, ...stage.traps.map((t) => t.witness)]) expect(text, `seed ${seed}`).not.toMatch(claim)
+      const lines = stage.reveal.join(' ')
+      // Work the printed line out: h = gap ÷ (1 ÷ tan far − or + 1 ÷ tan near) ≈ …
+      const m = /so h = (\d+) ÷ \(1 ÷ tan (\d+)° ([−+]) 1 ÷ tan (\d+)°\) ≈ ([\d.]+)\./.exec(lines)
+      expect(m, `seed ${seed}: ${lines}`).toBeTruthy()
+      const [gap, far, near] = [Number(m![1]), Number(m![2]), Number(m![4])]
+      const sign = m![3] === '+' ? 1 : -1
+      const h = gap / (1 / Math.tan(far * RAD) + sign / Math.tan(near * RAD))
+      expect(Number(m![5]), `seed ${seed}`).toBeCloseTo(h, 3)
+      const asked = p.params.asked
+      const value = asked === 'height' ? h : h / Math.tan((asked === 'near' ? near : far) * RAD)
+      expect(stage.answerText, `seed ${seed}`).toBe(roundAway(value, Number(p.params.places)))
+      expect(lines, `seed ${seed}`).toContain(`x = ${stage.answerText} meters`)
+    }
   })
 })
 

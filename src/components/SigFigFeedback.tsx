@@ -1,5 +1,6 @@
 import type { PatternHit } from '@/shared/types'
 import { CaughtBanner, MistakeAvatar } from './monsters/MonsterTag'
+import { raisePowers } from './powers'
 import { StuckChip } from './Stuck'
 
 /** Split a catalog example ("0.00450 → 6 figures ✗ → 3 figures") into arrow-joined plain segments. */
@@ -101,7 +102,7 @@ export function SigFigCorrect({ message, note }: { message: string; note?: strin
   )
 }
 
-/** The engine's worked explanation, one sentence per line. */
+/** The engine's worked explanation, one sentence per line, with its powers raised. */
 export function SigFigExplanation({ steps, title = 'How it works out' }: { steps: readonly string[]; title?: string }) {
   if (steps.length === 0) return null
   return (
@@ -109,7 +110,7 @@ export function SigFigExplanation({ steps, title = 'How it works out' }: { steps
       <p className="text-xs font-semibold uppercase tracking-wide text-navy/60">{title}</p>
       <ol className="mt-1 list-decimal space-y-1 pl-5 text-sm">
         {steps.map((s, i) => (
-          <li key={i}>{s}</li>
+          <li key={i}>{raisePowers(s)}</li>
         ))}
       </ol>
     </section>

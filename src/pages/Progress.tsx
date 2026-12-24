@@ -1,7 +1,7 @@
 import { Fragment, useId, useMemo, useRef, useState, type ChangeEvent } from 'react'
 import { CardColumns } from '@/components/CardColumns'
 import { Link } from 'react-router-dom'
-import { allTemplates, COURSES, courseOfModule, courseOfSkill, modulesInUnit, unitsWithModules } from '@/content'
+import { allTemplates, COURSES, courseOfModule, courseOfSkill, modulesInUnit, retiredTemplate, unitsWithModules } from '@/content'
 import { ERROR_PATTERNS } from '@/engine'
 import type { ErrorPatternId } from '@/shared/types'
 import { MistakeCardList } from '@/components/rewards/MistakeCards'
@@ -177,7 +177,11 @@ function SkillTables() {
     }
     for (const skill of knownSkills(events, weekly)) {
       if (templateIds.has(skill)) continue
-      ensure('other', 'Other').extra.push(rowFor(skill, skill))
+      // A retired type keeps its row, under its class and by its name.
+      const old = retiredTemplate(skill)
+      const home = old ? courseOfModule(old.moduleId) : null
+      const group = home ? ensure(home.course.id, home.course.title) : ensure('other', 'Other')
+      group.extra.push(rowFor(skill, old?.template.title ?? skill))
     }
     const ordered: ClassSkillGroup[] = []
     for (const course of COURSES) {

@@ -2,6 +2,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { raisePowers } from '@/components/powers'
 import { generateProblem } from '@/content'
 import { FA_RULES, FA_RULE_IDS, gradeFactoringStage, type FactoringAnswer } from '@/content/modules/factoring'
 import type { ProblemInstance } from '@/content/types'
@@ -145,7 +146,7 @@ describe('FactoringFlow: sum or difference of cubes (fa.cubes)', () => {
       expect(doneEvent()).toMatchObject({ finalCorrect: false, firstTryRate: 0, revealed: 0 })
       expect(screen.getByRole('heading', { name: /Problem finished/ })).toBeTruthy()
       expect(screen.getByRole('heading', { name: 'The answer, worked out' })).toBeTruthy()
-      for (const line of a.reveal) expect(screen.getByText(line)).toBeTruthy()
+      for (const line of a.reveal) expect(screen.getByText(raisePowers(line))).toBeTruthy()
       expect(field(PRODUCT).disabled).toBe(true)
     },
     FLOW_TIMEOUT,
@@ -223,7 +224,7 @@ describe('FactoringFlow: squares (fa.squares)', () => {
       expect(finals()[1]).toMatchObject({ correct: true })
       expect(doneEvent()).toMatchObject({ finalCorrect: false })
       expect(screen.getAllByText(`Correct: ${a.f.replace(/-/g, '−')} is a sum of two squares, so it does not factor over the integers.`).length).toBeGreaterThan(0)
-      for (const line of a.reveal) expect(screen.getByText(line)).toBeTruthy()
+      for (const line of a.reveal) expect(screen.getByText(raisePowers(line))).toBeTruthy()
     },
     FLOW_TIMEOUT,
   )

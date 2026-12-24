@@ -14,7 +14,9 @@ import { displayOf as moleDisplayOf } from '@/content/modules/moles/build'
 
 import { detectInverseCompletion } from '@/problem/inverse'
 import { buildStepContext, classifyStep } from '@/problem/stepEngine'
+import type { GraphSpec } from '@/shared/types'
 import { useStore } from '@/store'
+import { show, unit1Parts, vertexFormSteps } from './workedExampleUnit1'
 
 /**
  * Line-by-line problem templates where walking `mod.nextStep` from the starting line reaches completion
@@ -41,6 +43,7 @@ export const COVERED_STEP_TEMPLATES = [
   'ee.quadratic',
   'ti.simplify',
   'ti.verify',
+  'cs.form',
 ] as const
 
 /**
@@ -48,6 +51,30 @@ export const COVERED_STEP_TEMPLATES = [
  * cleanly with its answer and the module's own hint/rule wording as the reason.
  */
 export const COVERED_PARTS_TEMPLATES = [
+  // Precalc Unit 1 (workedExampleUnit1.ts).
+  'nl.read',
+  'gf.features',
+  'comp.expr',
+  'comp.value',
+  'comp.domain',
+  'comp.decompose',
+  'ops.table',
+  'ops.graph',
+  'ops.formula',
+  'tr.describe',
+  'tr.formula',
+  'tr.point',
+  'tr.equation',
+  'tr.steps',
+  'pw.evaluate',
+  'pw.graph',
+  'pw.domain',
+  'pw.continuous',
+  'pw.write',
+  'arc.rate',
+  'evenOdd.poly',
+  'evenOdd.special',
+  'inv.quadratic-not',
   'cs.vertex',
   'opt.wall',
   'opt.pens',
@@ -56,6 +83,7 @@ export const COVERED_PARTS_TEMPLATES = [
   'sd.table',
   'sd.value',
   'sd.factor',
+  'ld.long',
   'pz.zeros',
   'pz.end',
   'pz.build',
@@ -316,6 +344,10 @@ export interface WorkedPartsExample {
   kind: 'parts'
   sibling: ProblemInstance
   prompt?: string
+  /** Shown in place of the sibling's statement, when the statement alone does not say the problem (a picture). */
+  statement?: string
+  /** The picture the problem is read from. */
+  graph?: GraphSpec
   /**
    * Algebra lines printed above the parts. The lines are given; the reasons are the answers.
    * Shown only when the sibling's answer carries a non-empty `lines` list.
@@ -428,6 +460,7 @@ function candidateSeed(baseSeed: number, step: number): number {
  * own step checker. Returns null if the walk fails to reach completion or any line fails the checker.
  */
 function buildStepsExample(sibling: ProblemInstance): WorkedStepsExample | null {
+  if (sibling.answer.type === 'quadratics') return vertexFormSteps(sibling)
   const mod = getModule(sibling.moduleId)
   const cards = mod.ruleCards
 
@@ -849,7 +882,7 @@ function buildPartsForAnswer(sibling: ProblemInstance, ans: AnswerSpec, cards: r
               break
             case 'candidates':
               label = 'Possible rational zeros (±p/q)'
-              answer = entries[PZ_KEYS.candidates] ?? ans.candidatesText ?? ''
+              answer = show(entries[PZ_KEYS.candidates] ?? ans.candidatesText ?? '')
               break
             case 'rational':
               label = 'Actual rational zeros'
@@ -999,7 +1032,7 @@ function buildPartsForAnswer(sibling: ProblemInstance, ans: AnswerSpec, cards: r
           return {
             id: stage.id,
             label: labelByQuestion[ans.question],
-            answer: ans.expectedDisplay,
+            answer: show(ans.expectedDisplay),
             why: stage.nudge,
             ...(rule ? { ruleTitle: rule.title, ruleBody: rule.body } : {}),
             details: stage.reveal,
@@ -1417,10 +1450,20 @@ function buildPartsForAnswer(sibling: ProblemInstance, ans: AnswerSpec, cards: r
 
 function buildPartsExample(sibling: ProblemInstance): WorkedPartsExample | null {
   const mod = getModule(sibling.moduleId)
-  const out = buildPartsForAnswer(sibling, sibling.answer, mod.ruleCards)
+  const out = unit1Parts(sibling, mod.ruleCards) ?? buildPartsForAnswer(sibling, sibling.answer, mod.ruleCards)
   if (!out || out.parts.length === 0) return null
   if (out.parts.some((p) => !p.label.trim() || !p.answer.trim() || !p.why.trim())) return null
   return out
+}
+
+/**
+ * What makes two problems the same to a student. Usually the statement; a problem read from a picture, or from the
+ * pieces printed under it, has the same sentence on every seed, so its data is what counts.
+ */
+export function problemKey(p: ProblemInstance): string {
+  if (p.answer.type === 'graphFeatures') return JSON.stringify([p.answer.turns, p.answer.leftEnd, p.answer.rightEnd])
+  if (p.answer.type === 'piecewiseRate' && p.answer.pieces) return JSON.stringify([p.statementText, p.answer.pieces])
+  return p.statementText.trim()
 }
 
 /**
@@ -1432,7 +1475,7 @@ export function buildWorkedExample(instance: ProblemInstance, offset = 1): Worke
   if (!offersExample(instance)) return null
   const isStep = STEP_SET.has(instance.templateId)
   const startStep = Math.max(1, offset)
-  const herStatement = instance.statementText.trim()
+  const hers = problemKey(instance)
 
   for (let tries = 0; tries < 48; tries++) {
     const seed = candidateSeed(instance.seed, startStep + tries)
@@ -1445,7 +1488,7 @@ export function buildWorkedExample(instance: ProblemInstance, offset = 1): Worke
     }
     if ((sibling.seed >>> 0) === (instance.seed >>> 0)) continue
     if (sibling.id === instance.id) continue
-    if (sibling.statementText.trim() === herStatement) continue
+    if (problemKey(sibling) === hers) continue
     if (sameFigure(instance.answer, sibling.answer)) continue
 
     const example = isStep ? buildStepsExample(sibling) : buildPartsExample(sibling)

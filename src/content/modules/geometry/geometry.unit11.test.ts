@@ -42,8 +42,12 @@ function showsNum(blob: string, display: string): boolean {
   return spellings(display).some((d) => exposedExact(blob, d))
 }
 
+/** The arithmetic ("Square each change", "the square root", "squared") is not the name of the figure; anything else is. */
 function showsChoice(blob: string, display: string): boolean {
-  return blob.toLowerCase().includes(display.toLowerCase())
+  return blob
+    .replace(/square root|square each|squared/gi, '')
+    .toLowerCase()
+    .includes(display.toLowerCase())
 }
 
 function sentences(text: string): string[] {

@@ -506,7 +506,7 @@ export const shorthandTemplate = makeTemplate('ec.shorthand', 'Noble-gas shortha
 
 export const ionTemplate = makeTemplate('ec.ion', 'Ion configuration', 'The configuration of an ion. Transition-metal cations are asked in shorthand (4s leaves first); main-group ions in either form.', drawIon)
 
-export const identifyTemplate = makeTemplate('ec.identify', 'Which element is it?', 'A configuration is shown. She names the element or, when the charge is stated, the element the ion came from.', drawIdentify)
+export const identifyTemplate = makeTemplate('ec.identify', 'Which element is it?', 'A configuration is shown. Name the element or, when the charge is stated, the element the ion came from.', drawIdentify)
 
 export const valenceTemplate = makeTemplate('ec.valence', 'Valence electrons', 'How many valence electrons a main-group atom has. Gallium through krypton come up often, for the filled-3d trap.', drawValence)
 

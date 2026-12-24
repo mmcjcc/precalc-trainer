@@ -579,7 +579,9 @@ function finishEndpoint(seed: number): GeoBuilt {
     witness: `Averaging A ${showPt(ax, ay)} and M ${showPt(mx, my)} gives ${avg}, the midpoint of AM. B is 2M − A.`,
   }, right)
   if (traps.length !== 1) throw new Error('endpoint trap missing')
-  const reveal = [`B = 2M − A = (${2}·${mx} − ${ax}, ${2}·${my} − ${ay}) = ${right}.`]
+  // A negative number in parentheses: "2·2 − (−2)", never "2·2 − -2".
+  const par = (n: number) => (n < 0 ? `(−${-n})` : `${n}`)
+  const reveal = [`B = 2M − A = (2·${par(mx)} − ${par(ax)}, 2·${par(my)} − ${par(ay)}) = ${right}.`]
   return pack(
     'coord',
     `M is the midpoint of AB. Find the coordinates of B.`,

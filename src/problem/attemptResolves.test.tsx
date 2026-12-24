@@ -7,6 +7,7 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { practicePath, skillTitle } from '@/components/rewards/words'
 import { generateProblem } from '@/content'
 import { Home } from '@/pages/Home'
 import ProblemPage from '@/pages/Problem'
@@ -43,6 +44,12 @@ describe('attemptResolves', () => {
     expect(attemptResolves({ ...base, id: 'b', moduleId: 'retiredLogs' })).toBe(false)
     expect(attemptResolves({ ...base, id: 'c', templateId: 'ineq.gone' })).toBe(false)
     expect(attemptResolves({ ...base, id: 'd', seed: '!!' })).toBe(false)
+  })
+
+  it('a type taken out of the lists still opens, keeps its name, and practices the type that replaced it', () => {
+    expect(attemptResolves({ id: 'e', moduleId: 'polyDivision', templateId: 'ld.worksheet', seed: '2', difficulty: '' })).toBe(true)
+    expect(skillTitle('ld.worksheet')).toBe('Long division, four set problems')
+    expect(practicePath('ld.worksheet')).toMatch(/ld\.long/)
   })
 })
 

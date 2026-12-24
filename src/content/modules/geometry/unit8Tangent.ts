@@ -35,9 +35,9 @@ import {
 } from './unit8Build'
 import { TANGENT_RULES, UNIT8_RULE_IDS } from './unit8Rules'
 
-const LEN_INST = 'Give the exact length, in simplest radical form when it is not a whole number. The figure is there before you answer.'
-const DEG_INST = 'Give a whole number of degrees. The figure is there before you answer.'
-const PICK_INST = 'Pick one. The figure is there before you answer.'
+const LEN_INST = 'Give the exact length, in simplest radical form when it is not a whole number.'
+const DEG_INST = 'Give a whole number of degrees.'
+const PICK_INST = 'Pick one.'
 
 const ADDED = 'That adds the squares. One of those sides is the hypotenuse, so the squares are subtracted.'
 const SUBBED = 'That subtracts the squares. Both of those sides are legs, so the squares are added.'

@@ -13,6 +13,7 @@ import {
   DEFAULT_SAT_REVIEW_COUNT,
   getModule,
   getReview,
+  unitReviewId,
   getSatDomainByUnit,
   getTemplate,
   hasModule,
@@ -666,7 +667,7 @@ function HomeScreen() {
   const courses = visibleCourses()
   const modules = modulesInUnit(unit)
   const isSat = course.id === 'sat'
-  const reviewId = !isSat && unit.reviewId && getReview(unit.reviewId) ? unit.reviewId : undefined
+  const reviewId = isSat ? undefined : unitReviewId(unit)
 
   function selectCourse(id: string) {
     const next = courses.find((c) => c.id === id)

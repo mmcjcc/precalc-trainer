@@ -72,7 +72,10 @@ import {
 import { RATIO_RULES, UNIT6_RULE_IDS } from './unit6Rules'
 
 const PROPORTION_INSTRUCTIONS = 'Solve it, and check that your answer makes the two ratios equal.'
-const POLYGON_INSTRUCTIONS = 'Find each part in order. The figure is there before you answer.'
+const POLYGON_INSTRUCTIONS = 'Find each part in order.'
+
+/** A fraction after ÷ in parentheses: 8 ÷ (2/5) is 20, and 8 ÷ 2/5 is not. */
+const divisorText = (q: Rational): string => (qText(q).includes('/') ? `(${qText(q)})` : qText(q))
 
 export function weighted<T>(rng: Rng, items: readonly (readonly [T, number])[]): T {
   const total = items.reduce((s, [, w]) => s + w, 0)
@@ -800,7 +803,7 @@ function sideCase(rng: Rng, pair: PolyPair, kind: 'sides' | 'perimeter', knownSi
       answerText: String(x),
       nudge: `Read the statement to find the side of ${polyName(first)} that corresponds to ${xName}. Then use the scale factor.`,
       ruleCard: UNIT6_RULE_IDS.polygons,
-      reveal: [`${xName} corresponds to ${xName1}, so ${xName} = ${len1[xSide]} ÷ ${qText(k)} = ${value}. Then ${solveSteps(expr, konst(value))}.`],
+      reveal: [`${xName} corresponds to ${xName1}, so ${xName} = ${len1[xSide]} ÷ ${divisorText(k)} = ${value}. Then ${solveSteps(expr, konst(value))}.`],
       traps: xTraps,
     }),
   ]
@@ -851,7 +854,7 @@ function sideCase(rng: Rng, pair: PolyPair, kind: 'sides' | 'perimeter', knownSi
         answerText: String(per2),
         nudge: `Add the sides of ${polyName(first)}. The perimeters of similar figures have the same ratio as their sides.`,
         ruleCard: UNIT6_RULE_IDS.perimeter,
-        reveal: [`The perimeter of ${polyName(first)} is ${len1.join(' + ')} = ${per1}. The perimeters have the same ratio as the sides, so the perimeter of ${polyName(second)} is ${per1} ÷ ${qText(k)} = ${per2}.`],
+        reveal: [`The perimeter of ${polyName(first)} is ${len1.join(' + ')} = ${per1}. The perimeters have the same ratio as the sides, so the perimeter of ${polyName(second)} is ${per1} ÷ ${divisorText(k)} = ${per2}.`],
         traps: [
           {
             id: 'geo_perimeter_ratio_squared',

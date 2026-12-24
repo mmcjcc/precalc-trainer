@@ -86,7 +86,7 @@ import {
 } from './unit7Build'
 
 const INSTRUCTIONS =
-  'Give each answer exactly: a whole number, a fraction, or a simplest radical. Two unlike terms are written with a plus. The box takes the number only. The figure is there before you answer.'
+  'Give each answer exactly: a whole number, a fraction, or a simplest radical. Two unlike terms are written with a plus. The box takes the number only.'
 
 export const OPENERS = ['', 'Use the figure. ', 'Study the figure. ', 'Look at the figure. '] as const
 
@@ -351,23 +351,29 @@ function pyrNums(base: PyrBase, s: number, h: GeoQty, ell: GeoQty, e: GeoQty): P
 // --- witnesses (no digits) ------------------------------------------------------------------------------------------
 
 const W = {
-  thirdOff: 'The student multiplied the base area by the height and left off the third a pyramid takes.',
-  thirdOn: 'The student took a third of the base area times the height. A prism fills the whole product.',
-  slantForHeight: 'The student used the slant height as the height in the volume.',
-  heightForSlant: 'The student used the height of the pyramid as the slant height.',
-  noBases: 'The student gave the lateral area and left the bases off the total area.',
-  oneBase: 'The student added only one base. A prism has two.',
-  twoBases: 'The student added two bases. A pyramid has one.',
-  edgeForSlant: 'The student used a lateral edge as the slant height.',
-  noHalf: 'The student left the half off. The lateral area of a pyramid takes half.',
-  halfOn: 'The student took half of the perimeter times the height. A right prism does not.',
-  perim: 'The student used the perimeter where the area of the base belongs.',
-  radius: 'The student used the radius of the base where the apothem belongs.',
-  added: 'The student added the squares. That side is a leg, so the squares are subtracted.',
-  subtracted: 'The student subtracted the squares. That side is the hypotenuse, so the squares are added.',
-  notRoot: 'The student stopped at the square of the length and did not take the square root.',
-  faceForEdge: 'The student gave the area of one face and did not take the square root.',
-  doubledBase: 'The student left the half off the area of the triangular base.',
+  thirdOff: 'You multiplied the base area by the height. A pyramid takes a third of that product.',
+  thirdOn: 'You took a third of the base area times the height. A prism fills the whole product.',
+  slantForHeight: 'You used the slant height in the volume. The volume takes the height, straight up from the base.',
+  heightForSlant: 'You used the height of the pyramid as the slant height. The slant height runs down the middle of a face.',
+  thirdLost: 'You divided the volume by the area of the base. The volume is only a third of the base times the height, so take three times the volume first.',
+  slantIsHeight: 'That is the slant height. The height goes straight up from the base to the top.',
+  noBases: 'That is the lateral area. The total area also counts the two bases.',
+  noBase: 'That is the lateral area. The total area also counts the base.',
+  fourFaces: 'That counts only the four side faces. The total area of a cube counts the two bases as well.',
+  oneBase: 'You counted only one base. A prism has two.',
+  twoBases: 'You added two bases. A pyramid has one.',
+  edgeForSlant: 'You used a lateral edge as the slant height. The slant height meets the side of the base at a right angle, at its middle.',
+  noHalf: 'You left the half off. The lateral area of a regular pyramid is half the perimeter times the slant height.',
+  halfOn: 'You took half of the perimeter times the height. A right prism takes all of it: each face is a rectangle.',
+  halfVolume: 'You took half of the base area times the height. A prism takes all of it.',
+  heightTwice: 'That is twice the height. The volume of a prism is the whole base area times the height, so divide the volume by the base area once.',
+  perim: 'You used the perimeter where the area of the base belongs.',
+  radius: 'You used the radius of the base where the apothem belongs. The apothem goes to the middle of a side.',
+  added: 'You added the squares. That side is a leg, so the squares are subtracted.',
+  subtracted: 'You subtracted the squares. That side is the hypotenuse, so the squares are added.',
+  notRoot: 'You stopped at the square of the length. Take the square root.',
+  faceForEdge: 'That is the area of one face. The edge is its square root.',
+  doubledBase: 'You left the half off the area of the triangular base.',
 } as const
 
 // --- parts ----------------------------------------------------------------------------------------------------------
@@ -1080,7 +1086,7 @@ function buildPrism(spec: PrismSpec, pose: Pose, rng: Rng): GeoBuilt | null {
         ],
         traps: [
           { id: 'geo_prism_volume_third', value: int(spec.h * 3), witness: W.thirdOn },
-          { id: 'geo_half_applied', value: int(spec.h * 2), witness: W.halfOn },
+          { id: 'geo_half_applied', value: int(spec.h * 2), witness: W.heightTwice },
           { id: 'geo_perimeter_for_area', value: over(nums.V, nums.p), witness: W.perim },
           // A triangular base whose half was left off is twice as big, so the height comes out half as tall.
           ...(spec.base === 'right' || spec.base === 'equilateral'
@@ -1107,7 +1113,7 @@ function buildPrism(spec: PrismSpec, pose: Pose, rng: Rng): GeoBuilt | null {
         reveal: [`T = 6s² gives ${qSay(Tq)} = 6s², so s² = ${qSay(face)} and s = ${qSay(s)}.`],
         traps: [
           { id: 'trig_side_not_rooted', value: over(Tq, 6), witness: W.faceForEdge },
-          { id: 'geo_bases_left_off', value: fourFaces, witness: W.noBases },
+          { id: 'geo_bases_left_off', value: fourFaces, witness: W.fourFaces },
           { id: 'geo_prism_one_base', value: fiveFaces, witness: W.oneBase },
           { id: 'geo_perimeter_for_area', value: over(Tq, 12), witness: W.perim },
         ],
@@ -1162,7 +1168,7 @@ function buildPrism(spec: PrismSpec, pose: Pose, rng: Rng): GeoBuilt | null {
       if (spec.base === 'right' || spec.base === 'equilateral') {
         traps.push({ id: 'geo_area_not_halved', value: times(nums.V, 2), witness: W.doubledBase })
       } else {
-        traps.push({ id: 'geo_half_applied', value: over(nums.V, 2), witness: W.halfOn })
+        traps.push({ id: 'geo_half_applied', value: over(nums.V, 2), witness: W.halfVolume })
       }
       drafts.push({
         id,
@@ -1334,7 +1340,7 @@ function buildPyramid(spec: PyrSpec, pose: PyrPose, rng: Rng): GeoBuilt | null {
       let reveal: string[]
       if (spec.given === 'volume') {
         // h = 3V / B, so no square root is taken: the slips are the third and the perimeter in place of the base.
-        traps.push({ id: 'geo_pyramid_volume_not_third', value: over(spec.h, 3), witness: W.thirdOff })
+        traps.push({ id: 'geo_pyramid_volume_not_third', value: over(spec.h, 3), witness: W.thirdLost })
         traps.push({ id: 'geo_perimeter_for_area', value: over(times(nums.V, 3), nums.p), witness: W.perim })
         const threeV = times(nums.V, 3)
         baseShown = true
@@ -1346,7 +1352,7 @@ function buildPyramid(spec: PyrSpec, pose: PyrPose, rng: Rng): GeoBuilt | null {
         traps.push({ id: 'trig_side_not_rooted', value: squared(spec.h), witness: W.notRoot })
         const added = heightAdded(spec.base, spec.s, spec.ell)
         if (added) traps.push({ id: 'trig_pythag_added', value: added, witness: W.added })
-        if (spec.given !== 'edge') traps.push({ id: 'geo_slant_for_height', value: spec.ell, witness: W.slantForHeight })
+        if (spec.given !== 'edge') traps.push({ id: 'geo_slant_for_height', value: spec.ell, witness: W.slantIsHeight })
         const a = apothemOf(spec.base, spec.s)
         const h2 = squared(spec.h)
         const mid = laterHas(i, h2) ? '' : ` = ${qSay(h2)}`
@@ -1402,7 +1408,7 @@ function buildPyramid(spec: PyrSpec, pose: PyrPose, rng: Rng): GeoBuilt | null {
         nudge: 'Add the one base to the lateral area.',
         reveal: [...bLine, totalLine],
         traps: [
-          { id: 'geo_bases_left_off', value: nums.L, witness: W.noBases },
+          { id: 'geo_bases_left_off', value: nums.L, witness: W.noBase },
           { id: 'geo_pyramid_two_bases', value: nums.twoBase, witness: W.twoBases },
           { id: 'geo_area_not_halved', value: termOf(geoSum([times(nums.L, 2), nums.B])), witness: W.noHalf },
         ],

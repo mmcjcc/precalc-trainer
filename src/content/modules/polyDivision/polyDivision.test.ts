@@ -78,7 +78,7 @@ describe('polyDivision module', () => {
     const mod = getModule('polyDivision')
     expect(mod.title).toBe('Polynomial division')
     expect(mod.subject).toBeUndefined()
-    expect(mod.templates.map((t) => t.id)).toEqual(['sd.table', 'sd.value', 'sd.factor', 'ld.long', 'ld.worksheet'])
+    expect(mod.templates.map((t) => t.id)).toEqual(['sd.table', 'sd.value', 'sd.factor', 'ld.long'])
     expect(mod.order).toBeGreaterThan(getModule('quadratics').order)
     expect(mod.order).toBeLessThan(getModule('sigFigs').order)
     expect(mod.ruleCards).toBe(SD_RULES)

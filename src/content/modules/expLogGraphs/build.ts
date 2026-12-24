@@ -7,6 +7,7 @@ import { problemId } from '@/content/registry'
 import type { Rng } from '@/content/rng'
 import type { AnswerSpec, DifficultyKnobs, ExpLogPart, ExpLogPartTrap, ProblemInstance, TemplateDef } from '@/content/types'
 import type { CalcPanels, ErrorPatternId, GraphSpec } from '@/shared/types'
+import { curveFeaturesCalc, inverseCurveCalc } from '../explog/calc'
 import { at, gradeExpLogPart, leaks, say, type InverseCheck, type PartGrade } from '../explog/parts'
 import { LogSkip, frac, searchSeed } from '../explog/text'
 import {
@@ -488,6 +489,17 @@ interface Drawn {
   forms: Map<string, string[]>
 }
 
+/** Matching a graph by eye is the point of eg.match, so it has no steps. */
+function calcFor(a: ExpLogGraphsAnswer): CalcPanels {
+  const c = curveOf(a)
+  if (a.question === 'features') {
+    const point = interceptPoint(c)
+    return curveFeaturesCalc({ family: a.family, f: a.f, half: windowFor(c, point), interceptX: point.x })
+  }
+  if (a.question === 'inverse') return inverseCurveCalc(a.f, a.stages[0]!.answerText)
+  return NO_CALC
+}
+
 function assemble(templateId: string, seed: number, knobs: DifficultyKnobs, drawn: Drawn, title: string): ProblemInstance {
   const a = drawn.answer
   return {
@@ -507,7 +519,7 @@ function assemble(templateId: string, seed: number, knobs: DifficultyKnobs, draw
     canonical: [],
     answer: a,
     graph: NO_GRAPH,
-    calc: NO_CALC,
+    calc: calcFor(a),
     params: { question: a.question, family: a.family, a: a.a, base: a.base, h: a.h, k: a.k, trap: a.trap, trapStage: a.trapStage, ...(a.matchMode ? { matchMode: a.matchMode } : {}) },
   }
 }

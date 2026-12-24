@@ -2,6 +2,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { raisePowers } from '@/components/powers'
 import { generateProblem } from '@/content'
 import { anyShows, numberForms } from '@/content/modules/explog/text'
 import { LF_KEYS, type LogFormsAnswer } from '@/content/modules/logForms'
@@ -77,7 +78,7 @@ function walk(a: LogFormsAnswer) {
   expect(doneEvent()).toMatchObject({ finalCorrect: false, revealed: 0 })
   expect(screen.getByRole('heading', { name: /Problem finished/ })).toBeTruthy()
   expect(screen.getByRole('heading', { name: 'The answer, worked out' })).toBeTruthy()
-  for (const line of a.reveal) expect(screen.getAllByText(line).length).toBeGreaterThan(0)
+  for (const line of a.reveal) expect(screen.getAllByText(raisePowers(line)).length).toBeGreaterThan(0)
 }
 
 describe.each([
@@ -148,7 +149,7 @@ describe('LogFormsFlow hints', () => {
       click(/Explain the answer/)
       expect(useStore.getState().attempt?.final).toMatchObject({ revealed: true, firstCorrect: false })
       expect(screen.getByRole('region', { name: 'Worked explanation' })).toBeTruthy()
-      for (const line of a.reveal) expect(screen.getAllByText(line).length).toBeGreaterThan(0)
+      for (const line of a.reveal) expect(screen.getAllByText(raisePowers(line)).length).toBeGreaterThan(0)
       expect(finals()).toEqual([])
     },
     FLOW_TIMEOUT,

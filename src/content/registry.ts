@@ -28,8 +28,29 @@ export function hasModule(id: string): id is ModuleId {
   return registry.has(id as ModuleId)
 }
 
+/**
+ * A problem type that is no longer offered. It is in no list (the module page, sets, reviews, Progress rings), but its
+ * id still builds: a saved problem, a link and the history keep working. `successor` is the type to practice instead.
+ */
+export interface RetiredTemplate {
+  moduleId: ModuleId
+  template: TemplateDef
+  successor: string
+}
+
+const retired = new Map<string, RetiredTemplate>()
+
+export function retireTemplate(def: RetiredTemplate): void {
+  retired.set(def.template.id, def)
+}
+
+export function retiredTemplate(templateId: string): RetiredTemplate | undefined {
+  return retired.get(templateId)
+}
+
 export function getTemplate(moduleId: ModuleId, templateId: string): TemplateDef {
-  const t = getModule(moduleId).templates.find((x) => x.id === templateId)
+  const old = retired.get(templateId)
+  const t = getModule(moduleId).templates.find((x) => x.id === templateId) ?? (old?.moduleId === moduleId ? old.template : undefined)
   if (!t) throw new Error(`Unknown template: ${moduleId}/${templateId}`)
   return t
 }

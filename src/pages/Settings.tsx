@@ -177,7 +177,7 @@ export function SettingsPage() {
           <h2 id="settings-calc" className="font-semibold text-navy">
             Calculator
           </h2>
-          <p className="mt-0.5 text-sm text-navy/80">Calculator steps on every problem use the keys of this model.</p>
+          <p className="mt-0.5 text-sm text-navy/80">Where a problem has calculator steps, they use the keys of this model.</p>
           <fieldset className="mt-3">
             <legend className="sr-only">Calculator model</legend>
             <div className="inline-flex flex-wrap rounded-xl border border-navy-100 bg-white p-0.5">
@@ -349,7 +349,7 @@ export function SettingsPage() {
             <h2 id="settings-tutor" className="font-semibold text-navy">
               Tutor
             </h2>
-            <p className="mt-0.5 text-sm text-navy/80">Questions she asked, and any answers she flagged for you to look over.</p>
+            <p className="mt-0.5 text-sm text-navy/80">The questions students asked, and any answers they flagged for you to look over.</p>
             <Link to="/tutor-log" className="mt-3 inline-flex min-h-11 items-center font-semibold text-navy underline">
               Tutor log
             </Link>

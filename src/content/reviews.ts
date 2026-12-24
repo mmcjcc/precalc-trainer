@@ -1,10 +1,12 @@
 /**
  * Mixed review sets. A review names topics; templates are read from the module registry
- * when a set is built, so the definition never copies problem text. A later unit is another
- * entry in REVIEWS — the page and the builder are shared.
+ * when a set is built, so the definition never copies problem text. The unit reviews are made
+ * from `courses.ts` (`unitReviews`) — the page and the builder are shared.
  */
 import type { ModuleId } from '@/shared/types'
-import { getModule } from './registry'
+import { COURSES, modulesInUnit, type UnitDef } from './courses'
+import { getModule, MODULES } from './registry'
+import type { ModuleDef } from './types'
 import { domainTypeRefs, SAT_DOMAINS, type SatDomainId } from './sat/skills'
 
 export const REVIEW_COUNTS = [8, 12, 20] as const
@@ -44,25 +46,51 @@ export interface ReviewDef {
   domainId?: SatDomainId
 }
 
-export const REVIEWS: readonly ReviewDef[] = [
-  {
-    id: 'unit1',
-    title: 'Unit 1 review',
-    topics: [
-      { id: 'numberLine', moduleId: 'numberLine' },
-      { id: 'inequalities', moduleId: 'inequalities' },
-      { id: 'evenOdd', moduleId: 'evenOdd' },
-      { id: 'inverses', moduleId: 'inverses' },
-      { id: 'diffQuotient', moduleId: 'diffQuotient' },
-      { id: 'graphFeatures', moduleId: 'graphFeatures' },
-      { id: 'domainRange', moduleId: 'domainRange' },
-      { id: 'composition', moduleId: 'composition' },
-      { id: 'functionOps', moduleId: 'functionOps' },
-      { id: 'transformations', moduleId: 'transformations' },
-      { id: 'piecewiseRate', moduleId: 'piecewiseRate' },
-    ],
-  },
-]
+/** A unit needs this many modules with problem types before a mixed review makes sense. */
+const MIN_REVIEW_MODULES = 2
+
+/** The unit's registered modules that have problem types, in Home's order (a drill has none). */
+function reviewModules(unit: UnitDef): ModuleDef[] {
+  return modulesInUnit(unit).filter((m) => m.templates.length > 0)
+}
+
+/**
+ * The review a unit offers: the one it names (`reviewId`), else its own, under the unit's id, as soon as it has two
+ * modules with problems. Undefined when it has none.
+ */
+export function unitReviewId(unit: UnitDef): string | undefined {
+  if (unit.reviewId) return unit.reviewId
+  return reviewModules(unit).length >= MIN_REVIEW_MODULES ? unit.id : undefined
+}
+
+let unitCache: { modules: string; reviews: ReviewDef[] } | null = null
+
+/**
+ * One mixed review for every unit in `courses.ts` with at least two modules, one topic per module, so a new lesson
+ * joins its unit's review by being listed there. Unit 1 of Precalculus is the oldest one: its id, its topic ids and
+ * its way of drawing (no weights) stay, so saved sets keep working (the topics now come in Home's order). The later
+ * ones are weighted by their number of types, which makes `buildReviewSet` give every type a turn before any comes
+ * again: some units have only a few.
+ */
+export function unitReviews(): readonly ReviewDef[] {
+  const modules = MODULES.map((m) => `${m.id}:${m.templates.length}`).join()
+  if (unitCache?.modules === modules) return unitCache.reviews
+  const reviews: ReviewDef[] = []
+  for (const course of COURSES) {
+    for (const unit of course.units) {
+      const mods = reviewModules(unit)
+      if (mods.length < MIN_REVIEW_MODULES || unitReviewId(unit) !== unit.id) continue
+      reviews.push({
+        id: unit.id,
+        // Every class has a Unit 1, so the other classes say which class.
+        title: `${course.id === 'precalc' ? '' : `${course.short} `}${unit.label} review`,
+        topics: mods.map((m) => ({ id: m.id, moduleId: m.id, ...(unit.id === 'unit1' ? {} : { weight: m.templates.length }) })),
+      })
+    }
+  }
+  unitCache = { modules, reviews }
+  return reviews
+}
 
 /**
  * Generate the SAT practice review and the four per-domain SAT reviews directly
@@ -118,7 +146,7 @@ export function satReviews(): ReviewDef[] {
 }
 
 export function getReview(id: string): ReviewDef | undefined {
-  const direct = REVIEWS.find((r) => r.id === id)
+  const direct = unitReviews().find((r) => r.id === id)
   if (direct) return direct
   const normalized = id === 'sat-practice' ? SAT_PRACTICE_REVIEW_ID : id
   return satReviews().find((r) => r.id === normalized)

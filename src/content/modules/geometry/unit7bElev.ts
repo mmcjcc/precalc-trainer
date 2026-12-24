@@ -16,7 +16,7 @@ import { ELEVATION_RULES, UNIT7B_RULE_IDS } from './unit7bRules'
 
 const SIDE_NUDGE = 'An angle of elevation and an angle of depression are both measured from the horizontal, and they are equal alternate interior angles. Put the calculator in DEGREE mode. Multiply when the unknown side is on top of the ratio, and divide when it is on the bottom.'
 const ANGLE_NUDGE = 'An angle of elevation and an angle of depression are both measured from the horizontal. Put the calculator in DEGREE mode. The angle is the inverse of the ratio of the two sides, 2nd SIN, 2nd COS, or 2nd TAN.'
-const TWO_NUDGE = 'On the same side of the tower, the farther distance is the closer one plus the space between the points, so the tangents are subtracted. On opposite sides, the two distances add, so the tangents are added. Put the calculator in DEGREE mode.'
+const TWO_NUDGE = 'Call the height h. From each point, the distance to the tower is h divided by the tangent of its angle. On the same side of the tower, the farther distance minus the closer one is the space between the points. On opposite sides, the two distances add up to that space. Write that equation and solve it for h. Put the calculator in DEGREE mode.'
 
 const RAD = Math.PI / 180
 const tanD = (d: number) => Math.tan(d * RAD)
@@ -251,11 +251,15 @@ function makeStory(rng: Rng, fixed: StoryFixed | null): GeoBuilt | null {
     givens: [...scene.show.map((r) => scene[r]), ...(scene.asked === 'angle' ? [] : [scene.deg])],
   })
   if (!stage) return null
-  // The worked line names her answer. Build it from the rounded text the box expects.
+  const top: RtRole = fn === 'cos' ? 'adj' : 'opp'
+  const bottom: RtRole = fn === 'tan' ? 'adj' : 'hyp'
+  // The worked line names the answer. Build it from the rounded text the box expects.
   stage.reveal = [
     scene.asked === 'angle'
-      ? `The angle is the inverse ${RATIO_WORD[fn]} of the two sides, which comes to ${stage.answerText}°.`
-      : `Use the ${RATIO_WORD[fn]} of ${scene.deg}° on the side you were given. The result, rounded to the nearest ${place}, is ${stage.answerText} meters.`,
+      ? `The ${RATIO_WORD[fn]} of the angle is ${scene[top]} ÷ ${scene[bottom]}, so the angle is the inverse ${RATIO_WORD[fn]} of that. Rounded to the nearest ${place}, it is ${stage.answerText}°.`
+      : scene.asked === top
+        ? `The unknown side is on top: ${fn} ${scene.deg}° = x ÷ ${scene[bottom]}, so x = ${scene[bottom]} · ${fn} ${scene.deg}°. Rounded to the nearest ${place}, x = ${stage.answerText} meters.`
+        : `The unknown side is on the bottom: ${fn} ${scene.deg}° = ${scene[top]} ÷ x, so x = ${scene[top]} ÷ ${fn} ${scene.deg}°. Rounded to the nearest ${place}, x = ${stage.answerText} meters.`,
   ]
   return finish7({
     question: 'elevationStory',
@@ -264,7 +268,7 @@ function makeStory(rng: Rng, fixed: StoryFixed | null): GeoBuilt | null {
     stages: [stage],
     lengths: scene.show.map((r) => scene[r]).filter((n) => Number.isInteger(n)),
     title: 'An angle of elevation or depression',
-    instructions: 'Round only at the end, as the problem asks. Put the calculator in DEGREE mode. The figure is there before you answer.',
+    instructions: 'Round only at the end, as the problem asks. Put the calculator in DEGREE mode.',
     params: { kind: scene.kind, elev: depressionOf(scene.kind) ? 'depression' : 'elevation', asked: scene.asked, places: scene.places },
     cards: ELEVATION_RULES,
     promise: depressionOf(scene.kind)
@@ -453,6 +457,27 @@ function twoFigure(rng: Rng, spec: TwoFixed, h: number, nearDist: number, farDis
   )
 }
 
+/**
+ * The worked lines with this problem's numbers. What is added or subtracted is the two distances h/tan, never the
+ * tangents themselves: 43 · (tan 67° − tan 50°) is not a height.
+ */
+function twoReveal(spec: TwoFixed, h: number, value: number, rounded: string): string[] {
+  const near = `h ÷ tan ${spec.nearDeg}°`
+  const far = `h ÷ tan ${spec.farDeg}°`
+  const same = spec.layout !== 'opposite'
+  const sign = same ? '−' : '+'
+  const inverses = `(1 ÷ tan ${spec.farDeg}° ${sign} 1 ÷ tan ${spec.nearDeg}°)`
+  const lines = [
+    same
+      ? `Call the height h. The closer distance is ${near}, and the farther distance is ${far}.`
+      : `Call the height h. One observer is ${near} from the tower, and the other is ${far} from it.`,
+    `${same ? 'The farther distance minus the closer one is the space between the points' : 'The two distances add up to the space between the observers'}: ${far} ${sign} ${near} = ${spec.gap}.`,
+    `Factor out h: h · ${inverses} = ${spec.gap}, so h = ${spec.gap} ÷ ${inverses} ≈ ${h.toFixed(4)}.`,
+  ]
+  if (spec.asked === 'height') return [...lines, rounded]
+  return [...lines, `The distance asked for is ${spec.asked === 'near' ? near : far} ≈ ${value.toFixed(4)}. ${rounded}`]
+}
+
 function makeTwo(rng: Rng, fixed: TwoFixed | null): GeoBuilt | null {
   const spec = fixed ?? randomTwo(rng)
   if (!spec) return null
@@ -476,8 +501,8 @@ function makeTwo(rng: Rng, fixed: TwoFixed | null): GeoBuilt | null {
     'geo_distances_combined',
     heightOf(spec.gap, spec.farDeg, spec.nearDeg, wrongHow, tanD),
     spec.layout === 'opposite'
-      ? 'The two observers stand on opposite sides, so the two distances add up to the space between them and the tangents are added. Subtracting them builds the picture of both observers on the same side.'
-      : 'On the same side of the tower the farther distance is the closer one plus the space between the points, so the tangents are subtracted. Adding them builds the picture of two observers on opposite sides.',
+      ? 'The two observers stand on opposite sides, so their two distances from the tower add up to the space between them. Subtracting the distances builds the picture of both observers on the same side.'
+      : 'Both points are on the same side of the tower, so the farther distance minus the closer one is the space between the points. Adding the distances builds the picture of two observers on opposite sides.',
   )
   push('trig_radian_mode', heightOf(spec.gap, spec.farDeg, spec.nearDeg, how, tanR), 'That is what the calculator gives in RADIAN mode. Press MODE, choose DEGREE, and work it out again.')
   push(
@@ -500,7 +525,7 @@ function makeTwo(rng: Rng, fixed: TwoFixed | null): GeoBuilt | null {
   })
   if (!stage) return null
   const place = spec.places === 0 ? 'meter' : spec.places === 1 ? 'tenth of a meter' : 'hundredth of a meter'
-  stage.reveal = [`The two angles and the space between the points fix the height. Rounded to the nearest ${place}, the result is ${stage.answerText} meters.`]
+  stage.reveal = twoReveal(spec, h, value, `Rounded to the nearest ${place}, x = ${stage.answerText} meters.`)
   return finish7({
     question: 'elevationTwo',
     prompt: twoPrompt(spec),
@@ -508,7 +533,7 @@ function makeTwo(rng: Rng, fixed: TwoFixed | null): GeoBuilt | null {
     stages: [stage],
     lengths: [spec.gap],
     title: 'Two angles of elevation',
-    instructions: 'Round only at the end, as the problem asks. Put the calculator in DEGREE mode. The figure is there before you answer.',
+    instructions: 'Round only at the end, as the problem asks. Put the calculator in DEGREE mode.',
     params: { layout: spec.layout, asked: spec.asked, places: spec.places },
     cards: ELEVATION_RULES,
     promise: ['geo_distances_combined', 'trig_radian_mode', 'trig_opposite_adjacent_swapped'],

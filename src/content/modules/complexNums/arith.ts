@@ -308,12 +308,22 @@ export function formatPair(values: readonly Cx[]): string {
   return formatCxList(values)
 }
 
+/** Typed text as read on screen: "2i sqrt(2)" is "2i√2", "sqrt(-4) * sqrt(-9)" is "√(−4) · √(−9)". */
 export function show(text: string): string {
   return pretty(text)
+    .replace(/ \* /g, ' · ')
+    .replace(/(?<=(?<![\d/])(?:\d+i?|i)) sqrt\(/g, 'sqrt(')
+    .replace(/sqrt\((\d+)\)/g, '√$1')
+    .replace(/sqrt\(/g, '√(')
+}
+
+/** The values as read on screen: "3 ± 2i" for a conjugate pair, else a list. */
+export function showPair(values: readonly Cx[]): string {
+  return show(formatPair(values).replace('+-', '±'))
 }
 
 export function showCx(z: Cx): string {
-  return pretty(formatCx(z))
+  return show(formatCx(z))
 }
 
 function ratLatex(r: Rational): string {

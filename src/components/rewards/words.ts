@@ -1,5 +1,5 @@
 /** Words for the rewards: catalog titles, problem-type titles, and the lines of a finished problem's XP. */
-import { MODULES, allTemplates, randomSeed, type ModuleDef, type TemplateDef } from '@/content'
+import { MODULES, allTemplates, randomSeed, retiredTemplate, type ModuleDef, type TemplateDef } from '@/content'
 import { ERROR_PATTERNS } from '@/engine'
 import { defaultKnobs, flagsFromKnobs, problemPath } from '@/problem/url'
 import type { ErrorPatternId } from '@/shared/types'
@@ -23,12 +23,15 @@ export function templateOfSkill(skill: string): { module: ModuleDef; template: T
 }
 
 export function skillTitle(skill: string): string {
-  return templateOfSkill(skill)?.template.title ?? skill
+  return (templateOfSkill(skill)?.template ?? retiredTemplate(skill)?.template)?.title ?? skill
 }
 
-/** A fresh problem of this type at its default difficulty, or null when the type is not a registered template. */
+/**
+ * A fresh problem of this type at its default difficulty, or null when the type is not a registered template. A
+ * retired type opens the type that took its place.
+ */
 export function practicePath(skill: string): string | null {
-  const found = templateOfSkill(skill)
+  const found = templateOfSkill(retiredTemplate(skill)?.successor ?? skill)
   if (!found) return null
   return problemPath(found.module.id, found.template.id, randomSeed(), flagsFromKnobs(defaultKnobs(found.template.knobs)))
 }

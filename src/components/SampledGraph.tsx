@@ -1,4 +1,5 @@
 import { PALETTE, type GraphDot, type GraphMarker, type GraphSample, type GraphSpec } from '@/shared/types'
+import { describeRuns, describeTwo } from './graphWords'
 
 const W = 440
 const H = 360
@@ -38,7 +39,7 @@ export function SampledGraph({ spec }: { spec: GraphSpec }) {
   const fName = spec.endLabel ?? 'f'
   const gName = spec.gEndLabel ?? 'g'
   const aria = two
-    ? `Graphs of ${fName} and ${gName}. The navy curve is ${fName}, labelled at its end. The coral curve is ${gName}, labelled at its end.`
+    ? describeTwo(samples, gSamples, fName, gName)
     : `Graph of the function. Turning points: ${listed}. ${ends}`
   const fTag = two ? letterBox(samples[samples.length - 1]!, fName, 'up', sx, sy) : null
   const gTag = two ? letterBox(gSamples[gSamples.length - 1]!, gName, 'down', sx, sy) : null
@@ -124,7 +125,7 @@ function RunsGraph({ spec }: { spec: GraphSpec }) {
   const drawn = runs.map((run) => clipPieces(run, yLo, yHi))
   return (
     <figure className="space-y-1">
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full max-w-[440px] rounded-xl bg-white" role="img" aria-label="Graph of f. Closed dots are filled and open dots are hollow.">
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full max-w-[440px] rounded-xl bg-white" role="img" aria-label={spec.ariaLabel ?? describeRuns(runs, dots, yLo, yHi)}>
         {grid.map((g, i) => (
           <line key={i} x1={g.x1} y1={g.y1} x2={g.x2} y2={g.y2} stroke={PALETTE.gray} strokeOpacity={0.25} strokeWidth={1} />
         ))}

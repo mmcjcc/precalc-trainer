@@ -3,9 +3,11 @@ import type { AnswerSpec, ProblemInstance } from '@/content/types'
 import { toLatex } from '@/notation'
 import { buildWorkedExample, type WorkedExample as WorkedExampleData } from '@/problem/workedExample'
 import { GeoFigure } from './GeoFigure'
+import { GraphPanel } from './GraphPanel'
 import { Katex } from './Katex'
 import { OptFigure } from './OptFigure'
 import { OrbitalFigure } from './OrbitalFigure'
+import { raisePowers } from './powers'
 import { TrigFigure } from './TrigFigure'
 
 /** The sibling's figure as the problem first shows it: nothing revealed. */
@@ -68,8 +70,10 @@ export function WorkedExample({ instance }: Props) {
   if (!example) return null
 
   const { sibling } = example
-  const prose = isProseStatement(sibling.statementText)
-  const statementTex = prose ? '' : safeTex(sibling.statementText)
+  // A problem read from a picture says what to read; its bare statement would only repeat the answer.
+  const statement = (example.kind === 'parts' ? example.statement : undefined) ?? sibling.statementText
+  const prose = statement !== sibling.statementText || isProseStatement(statement)
+  const statementTex = prose ? '' : safeTex(statement)
 
   const revealNextLine = () => {
     if (example.kind !== 'steps') return
@@ -83,7 +87,8 @@ export function WorkedExample({ instance }: Props) {
     setOffset((n) => n + 1)
   }
 
-  const figure = exampleFigure(sibling.answer)
+  const graph = example.kind === 'parts' ? example.graph : undefined
+  const figure = graph ? <GraphPanel spec={graph} /> : exampleFigure(sibling.answer)
 
   return (
     <div data-worked-example="" data-example-kind={example.kind} className="space-y-3 text-navy">
@@ -110,17 +115,17 @@ export function WorkedExample({ instance }: Props) {
           <div className="mt-1">
             <Katex tex={statementTex} display />
             <span className="sr-only" data-example-statement-text="">
-              {sibling.statementText}
+              {statement}
             </span>
           </div>
         ) : (
           <p className="mt-1 text-sm font-medium text-navy" data-example-statement-text="">
-            {sibling.statementText}
+            {statement}
           </p>
         )}
         {example.kind === 'parts' &&
           example.prompt &&
-          example.prompt.trim() !== sibling.statementText.trim() && (
+          example.prompt.trim() !== statement.trim() && (
             <p className="mt-1 text-xs text-navy/80">{example.prompt}</p>
           )}
         {figure && (
@@ -245,7 +250,7 @@ export function WorkedExample({ instance }: Props) {
                   data-example-part-answer=""
                   className="rounded-lg bg-ok-100 px-2 py-0.5 text-sm font-semibold text-navy"
                 >
-                  {part.answer}
+                  {raisePowers(part.answer)}
                 </span>
               </div>
               {part.ask && <p className="text-xs text-navy/80">{part.ask}</p>}
@@ -256,6 +261,13 @@ export function WorkedExample({ instance }: Props) {
                 {part.ruleTitle && <span className="font-semibold text-navy">{part.ruleTitle}: </span>}
                 <span>{part.why}</span>
               </div>
+              {part.details && part.details.length > 0 && (
+                <ol data-example-part-work="" aria-label={`${part.label}, worked out`} className="list-decimal space-y-0.5 pl-5 text-sm text-navy">
+                  {part.details.map((line, index) => (
+                    <li key={index}>{raisePowers(line)}</li>
+                  ))}
+                </ol>
+              )}
             </li>
           ))}
         </ol>

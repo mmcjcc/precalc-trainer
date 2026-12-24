@@ -12,7 +12,7 @@
  */
 import { STORE } from '@/edition'
 import type { ModuleDef } from './types'
-import { getModule, hasModule, MODULES } from './registry'
+import { getModule, hasModule, MODULES, retiredTemplate } from './registry'
 
 export interface UnitDef {
   id: string
@@ -327,9 +327,12 @@ export function courseOfModule(moduleId: string): { course: CourseDef; unit: Uni
 
 /**
  * The class and unit that own this problem-type id (a template id). A skill that is
- * not a registered template — a drill family, a retired id — returns null.
+ * not a registered template — a drill family, an id no longer known — returns null. A retired
+ * type (`retireTemplate`) keeps its class, so its history stays where it was.
  */
 export function courseOfSkill(skill: string): { course: CourseDef; unit: UnitDef } | null {
+  const old = retiredTemplate(skill)
+  if (old) return courseOfModule(old.moduleId)
   for (const mod of MODULES) {
     if (mod.templates.some((template) => template.id === skill)) return courseOfModule(mod.id)
   }

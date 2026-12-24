@@ -54,8 +54,8 @@ import {
 import { weighted } from './unit6Ratios'
 import { SIMILAR_RULES, UNIT6_RULE_IDS } from './unit6Rules'
 
-const PROVE_INSTRUCTIONS = 'Only the marks, numbers, and words given count. The figure is there before you answer.'
-const SOLVE_INSTRUCTIONS = 'Choose the statement, then find x. The figure is there before you answer.'
+const PROVE_INSTRUCTIONS = 'Only the marks, numbers, and words given count.'
+const SOLVE_INSTRUCTIONS = 'Choose the statement, then find x.'
 
 /** The buttons, in a textbook's order. */
 export const METHOD_TEXT = {
