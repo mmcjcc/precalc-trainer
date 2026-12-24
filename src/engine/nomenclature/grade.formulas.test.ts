@@ -191,6 +191,12 @@ describe('gradeIonicFormula (from two ions)', () => {
     ])
     expect(ionicFormulaMistakes('Fe3+', 'Xx-')).toBeNull()
   })
+
+  it('one ion makes a charge, and several make it', () => {
+    const note = (cation: string, anion: string) => ionicFormulaMistakes(cation, anion)!.find((c) => c.id === 'nm_crisscross_reversed')!.witness
+    expect(note('Na+', 'PO4 3-')).toContain('one Na⁺ makes 1+ and three PO₄³⁻ make 9−')
+    expect(note('Mg2+', 'Br-')).toContain('two Mg²⁺ make 4+ and one Br⁻ makes 1−')
+  })
 })
 
 describe('single ions', () => {

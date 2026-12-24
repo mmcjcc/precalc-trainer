@@ -167,7 +167,7 @@ function ionicSlips(list: FormulaSlipList, c: IonicCompound, label: string, from
     add(
       'nm_crisscross_reversed',
       ionicText(cat, cx, an, cy),
-      `Your formula gives each ion its own charge as its subscript: ${countWord(cx)} ${ionDisplay(cat)} make ${totalWords(cat.charge * cx)} and ${countWord(cy)} ${ionDisplay(an)} make ${totalWords(an.charge * cy)}, which do not cancel. In the criss-cross, each charge becomes the subscript of the OTHER ion.`,
+      `Your formula gives each ion its own charge as its subscript: ${countWord(cx)} ${ionDisplay(cat)} ${cx === 1 ? 'makes' : 'make'} ${totalWords(cat.charge * cx)} and ${countWord(cy)} ${ionDisplay(an)} ${cy === 1 ? 'makes' : 'make'} ${totalWords(an.charge * cy)}, which do not cancel. In the criss-cross, each charge becomes the subscript of the OTHER ion.`,
     )
 
   const [ux, uy] = gcd(cx, cy) > 1 ? [cy, cx] : [2 * x, 2 * y]
