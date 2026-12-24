@@ -5,7 +5,7 @@
  */
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { generateProblem } from '@/content'
 import type { Part } from '@/content/parts/types'
 import { ERROR_PATTERNS } from '@/engine'
@@ -363,6 +363,11 @@ describe('a problem in three parts', () => {
     expect(document.body.textContent).not.toContain(second.nudge)
   })
 
+  it('has a short Check button, whose name says which part it checks', () => {
+    open('fx.three')
+    expect(screen.getByRole('button', { name: 'Check Magnitude' }).textContent).toBe('Check')
+  })
+
   it('says a wrong answer that matches no slip is wrong, without the answer', () => {
     open('fx.three')
     enter(first, { a: '16' })
@@ -372,6 +377,27 @@ describe('a problem in three parts', () => {
     expect(alert.textContent).not.toContain('15')
     expect(finals()[0]).toMatchObject({ correct: false })
     expect(finals()[0]!.pattern).toBeUndefined()
+  })
+})
+
+describe('a check without the app’s keypad', () => {
+  const scrollIntoView = vi.fn()
+
+  beforeEach(() => {
+    scrollIntoView.mockClear()
+    Element.prototype.scrollIntoView = scrollIntoView as unknown as Element['scrollIntoView']
+  })
+  afterEach(() => {
+    delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView
+  })
+
+  it('brings the note under a tall part into view, and nothing before she checks', () => {
+    open('fx.exact')
+    enter(KINDS.exact!.part, KINDS.exact!.slip!)
+    expect(scrollIntoView).not.toHaveBeenCalled()
+    check('Answer')
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' })
+    expect((scrollIntoView.mock.contexts.at(-1) as Element).contains(screen.getByRole('alert'))).toBe(true)
   })
 })
 

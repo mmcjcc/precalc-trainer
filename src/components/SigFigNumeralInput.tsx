@@ -16,6 +16,8 @@ type Props = {
   unit: string
   disabled?: boolean
   submitLabel?: string
+  /** What a screen reader calls that button when the page holds several: it must begin with `submitLabel`. */
+  submitName?: string
   autoFocus?: boolean
   inputRef?: RefObject<HTMLInputElement | null>
   /** Parse error from the grader after a check; cleared by the caller once the text changes. */
@@ -63,7 +65,7 @@ export function locateError(position: number | undefined, coefficient: string): 
  * meaning) and keep exactly what she typed. Under them a live line says how the app reads the
  * entry — "reads as 1.20 × 10³ — 3 significant figures" — because that reading is the lesson.
  */
-export function SigFigNumeralInput({ coefficient, power, onChange, onSubmit, unit, disabled = false, submitLabel = 'Check answer', autoFocus = false, inputRef, error, signed = false, label = 'Your answer', describedBy, invalid = false }: Props) {
+export function SigFigNumeralInput({ coefficient, power, onChange, onSubmit, unit, disabled = false, submitLabel = 'Check answer', submitName, autoFocus = false, inputRef, error, signed = false, label = 'Your answer', describedBy, invalid = false }: Props) {
   const id = useId()
   const composed = composeSigFigText(coefficient, power)
   const preview = useMemo(() => {
@@ -179,7 +181,7 @@ export function SigFigNumeralInput({ coefficient, power, onChange, onSubmit, uni
           {errorText}
         </p>
       )}
-      <button type="submit" disabled={disabled} className="btn-chunky min-h-11 rounded-xl bg-navy px-4 font-semibold text-white hover:bg-navy-600 disabled:opacity-50">
+      <button type="submit" aria-label={submitName} disabled={disabled} className="btn-chunky min-h-11 rounded-xl bg-navy px-4 font-semibold text-white hover:bg-navy-600 disabled:opacity-50">
         {submitLabel}
       </button>
     </form>

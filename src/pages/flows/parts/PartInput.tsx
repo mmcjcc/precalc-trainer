@@ -47,8 +47,8 @@ export function PartInput({ part, onSubmit, checkLabel, ...common }: Common & { 
       }}
     >
       <KindInput part={part} {...common} />
-      <button type="submit" className="btn-chunky min-h-12 rounded-xl bg-navy px-4 font-semibold text-white hover:bg-navy-600">
-        {checkLabel}
+      <button type="submit" aria-label={checkLabel} className="btn-chunky min-h-12 rounded-xl bg-navy px-6 font-semibold text-white hover:bg-navy-600">
+        Check
       </button>
     </form>
   )
@@ -184,7 +184,8 @@ function MeasuredInput({ part, entries, onChange, onSubmit, checkLabel, invalid 
         }}
         onSubmit={onSubmit}
         unit={part.unit ?? ''}
-        submitLabel={checkLabel}
+        submitLabel="Check"
+        submitName={checkLabel}
         label={part.label}
         signed={part.signed === true}
         describedBy={`part-${part.id}-hint`}

@@ -242,10 +242,19 @@ function Body({ instance, attempt, flags, templateTitle, completion, finish, ans
 }
 
 function OpenPart({ part, entries, grade, onChange, onSubmit }: { part: Part; entries: PartEntries; grade: PartGrade | null; onChange: (patch: PartEntries) => void; onSubmit: () => void }) {
+  const note = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    // Under a tall part the note would open below the edge of the screen. An open keypad brings it into view itself.
+    if (grade && useKeypadStore.getState().target === null) note.current?.scrollIntoView?.({ block: 'nearest' })
+  }, [grade])
   return (
     <div className="space-y-4">
       <PartInput part={part} entries={entries} invalid={grade?.verdict === 'invalid'} badBox={grade?.verdict === 'invalid' ? grade.box : undefined} onChange={onChange} onSubmit={onSubmit} checkLabel={`Check ${part.label}`} />
-      {grade && <GradeNote grade={grade} />}
+      {grade && (
+        <div ref={note} className="scroll-mt-20 scroll-mb-24">
+          <GradeNote grade={grade} />
+        </div>
+      )}
     </div>
   )
 }
