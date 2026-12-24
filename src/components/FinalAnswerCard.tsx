@@ -41,8 +41,11 @@ function builderKeypad(variable: string): StripKey[] {
   ]
 }
 
+/** Whether a box has a line under it: only then may the box name it as its description. */
+const hasLine = (r: FieldResult | null | undefined): boolean => !!r && r.status !== 'empty' && !!r.message
+
 function StatusLine({ r, id }: { r: FieldResult; id: string }) {
-  if (r.status === 'empty' || !r.message) return null
+  if (!hasLine(r)) return null
   const bad = r.status !== 'ok'
   // A named mistake shows its monster (caught, the first time).
   const pattern = bad ? r.pattern?.id : undefined
@@ -145,7 +148,7 @@ export function FinalAnswerCard({ target, initial, onGrade, done = false, variab
             spellCheck={false}
             enterKeyHint="go"
             aria-invalid={intervalStatus ? intervalStatus.status !== 'ok' && intervalStatus.status !== 'empty' : undefined}
-            aria-describedby={`${id}-interval-status`}
+            aria-describedby={hasLine(intervalStatus) ? `${id}-interval-status` : undefined}
             className="min-h-12 w-full rounded-xl border-2 border-navy-100 bg-white px-3 py-2 font-mono text-[max(16px,1rem)] text-ink outline-none focus:border-navy disabled:bg-navy-50"
           />
           {!keypadOn && (
@@ -201,7 +204,7 @@ export function FinalAnswerCard({ target, initial, onGrade, done = false, variab
             spellCheck={false}
             enterKeyHint="go"
             aria-invalid={builderStatus ? builderStatus.status !== 'ok' && builderStatus.status !== 'empty' : undefined}
-            aria-describedby={`${id}-builder-status`}
+            aria-describedby={hasLine(builderStatus) ? `${id}-builder-status` : undefined}
             className="min-h-12 w-full rounded-xl border-2 border-navy-100 bg-white px-3 py-2 font-mono text-[max(16px,1rem)] text-ink outline-none focus:border-navy disabled:bg-navy-50"
           />
           {!keypadOn && (
