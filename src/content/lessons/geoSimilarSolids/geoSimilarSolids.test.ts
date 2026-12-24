@@ -88,6 +88,17 @@ describe('gss.composite, by hand', () => {
     }
     expect(stepwise).toBeGreaterThan(SEEDS / 100)
   })
+  it('no radius for which the wrong formula gives the right number', () => {
+    // Volume and lateral area of a cylinder agree for 2; volume and curved area of a ball, and of half a ball, for 3.
+    const cylinder = ['silo', 'capsule', 'drilled', 'ball']
+    const ball = ['scoop', 'capsule', 'ball']
+    for (let seed = 1; seed <= SEEDS; seed++) {
+      const { params: p = {}, prompt } = drawLesson(COMPOSITE, lessonOf(COMPOSITE.id)!, seed).drawn!.draft
+      if (p.ask === 'area') continue
+      if (cylinder.includes(String(p.variant))) expect(p.r, prompt).not.toBe(2)
+      if (ball.includes(String(p.variant))) expect(p.r, prompt).not.toBe(3)
+    }
+  })
   it('a ball that just fits', () =>
     expectDraft(
       ballDraft({ ...cm, thing: 'can', r: 6, balls: 1 }),

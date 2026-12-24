@@ -174,9 +174,11 @@ describe('the worked example of a parts problem', () => {
     ['matter', 'mt.classify'],
     ['matter', 'mt.change'],
     ['redox', 'ox.half'],
+    ['electrochem', 'vc.electrolysis'],
   ] as const)('%s, %s: there is always one, about other things than hers', (moduleId, templateId) => {
     const things = (a: PartsAnswer) => [
       ...a.prompt.split('\n').filter((l) => /^\d\. /.test(l)).map((l) => l.slice(3)),
+      ...a.prompt.split(/(?=Set-up \d: )/).flatMap((l) => /^Set-up \d: (.*)$/.exec(l.trim())?.[1] ?? []),
       ...(a.display ?? []).map((l) => l.replace(/^Change \d: /, '')),
       ...a.parts.flatMap((p) => (p.kind === 'custom' ? [p.answer] : [])),
     ]

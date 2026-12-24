@@ -179,12 +179,10 @@ function showBoxes(part: PartOf<'boxes'>, each: readonly string[]): string {
     const [rows, columns] = part.matrix
     return `[${Array.from({ length: rows }, (_, r) => shown.slice(r * columns, (r + 1) * columns).join(', ')).join('; ')}]`
   }
-  return part.boxes
-    .map((b, i) => {
-      const label = mathWords(b.label).trim()
-      return `${label}${[...label].length <= 3 ? ' = ' : ': '}${shown[i]}`
-    })
-    .join(', ')
+  const labels = part.boxes.map((b) => mathWords(b.label).trim())
+  // "x = 3, y = 4", but "Na⁺: 2, SO₄²⁻: 1": one sign for all the boxes of a part.
+  const sign = labels.every((label) => [...label].length <= 3) ? ' = ' : ': '
+  return labels.map((label, i) => `${label}${sign}${shown[i]}`).join(', ')
 }
 
 function showFraction(part: PartOf<'fraction'>, text: string): string {

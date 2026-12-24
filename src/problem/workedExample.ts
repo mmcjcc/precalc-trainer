@@ -1211,10 +1211,10 @@ function buildPartsExample(sibling: ProblemInstance): WorkedPartsExample | null 
   return out
 }
 
-/** The things a problem lists: "1. propane" on a line of the prompt, "Change 2: ..." among its formulas. */
-const LISTED = /^(?:\d+\.|change \d+:)\s+(.*)$/i
-/** Digits that only say which one is meant, the same on every seed: "2." in a list, "chain 1", "Change 2". */
-const POINTERS = /^\d+\.\s|\b(?:chain|change) \d+\b/gim
+/** The things a problem lists: "1. propane" on a line of the prompt, "Change 2: ..." among its formulas, "Set-up 1: ... Set-up 2: ..." */
+const LISTED = /^(?:\d+\.|(?:change|set-up) \d+:)\s+(.*)$/i
+/** Digits that only say which one is meant, the same on every seed: "2." in a list, "chain 1", "Change 2", "set-up 1". */
+const POINTERS = /^\d+\.\s|\b(?:chain|change|set-up) \d+\b/gim
 
 /** Every number a parts-kit problem prints, sorted: two problems with the same ones are the same problem to her. */
 function printedNumbers(a: PartsAnswer): string {
@@ -1232,7 +1232,7 @@ function kitFace(a: PartsAnswer): { words: string; numbers: string; figures: str
   }
 }
 
-const listed = (a: PartsAnswer): string[] => [...a.prompt.split('\n'), ...(a.display ?? [])].flatMap((line) => LISTED.exec(line.trim())?.[1] ?? [])
+const listed = (a: PartsAnswer): string[] => [...a.prompt.split(/\n|\s(?=Set-up \d+:)/), ...(a.display ?? [])].flatMap((line) => LISTED.exec(line.trim())?.[1] ?? [])
 
 /** The two problems list the same thing: the example would work out her propane. */
 function sharesListed(a: PartsAnswer, hers: PartsAnswer): boolean {

@@ -532,6 +532,13 @@ const THINGS: Record<Plan, readonly Thing[]> = {
   ],
 }
 
+/**
+ * A cylinder with radius 2 has the same number for its volume and its lateral area, a ball or half a ball with radius 3 for
+ * its volume and its curved area: whoever takes the wrong formula there would be told that it is right.
+ */
+const SAME_NUMBER: Record<keyof typeof THINGS, readonly number[]> = { silo: [2], scoop: [3], capsule: [2, 3], drilled: [2], ball: [2, 3] }
+const radii = (plan: keyof typeof THINGS, from: readonly number[]): number[] => from.filter((r) => !SAME_NUMBER[plan].includes(r))
+
 function draw(rng: Rng, seed: number): PartsDraft | null {
   const plan = planOf(seed, { silo: 20, scoop: 20, capsule: 20, drilled: 20, ball: 20 })
   // Balls in a can are things you can hold, and a block with a hole drilled by hand is not the size of a house.
@@ -543,7 +550,7 @@ function draw(rng: Rng, seed: number): PartsDraft | null {
     return fit.length === 0 ? null : make(fit.includes('ice cream cone') ? 'ice cream cone' : rng.pick(fit))
   }
   // A cone and a hemisphere take a third: with a radius that three divides, no fraction is left.
-  const r = rng.chance(0.7) ? rng.pick([3, 6, 9]) : rng.pick([2, 4, 5, 7, 8])
+  const r = rng.chance(0.7) ? rng.pick(radii(plan, [3, 6, 9, 12])) : rng.pick(radii(plan, [2, 4, 5, 7, 8]))
   if (plan === 'silo') {
     if (rng.chance(0.4)) {
       const [r0, up] = rng.pick(TRIPLES.filter(([a, b]) => a <= 9 && b <= 15 && b <= 3 * a))
@@ -564,14 +571,14 @@ function draw(rng: Rng, seed: number): PartsDraft | null {
   }
   if (plan === 'drilled') {
     // The hole is at most two thirds of the shorter side across.
-    const hole = rng.int(2, 6)
+    const hole = rng.int(3, 6)
     const w = rng.int(3 * hole, 20)
     const l = rng.int(w, Math.min(24, 2 * w))
     const t = rng.int(4, 15)
     return told(hole, t, (thing) => drilledDraft({ ...base, thing, r: hole, l, w, t }))
   }
   const balls = rng.pick([1, 1, 2, 3] as const)
-  const size = rng.chance(0.6) ? rng.pick([3, 6, 9]) : rng.pick([2, 4, 5, 7, 8, 10])
+  const size = rng.chance(0.6) ? rng.pick(radii(plan, [3, 6, 9, 12])) : rng.pick(radii(plan, [2, 4, 5, 7, 8, 10]))
   return told(size, 2 * size * balls, (thing) => ballDraft({ ...base, thing, r: size, balls }))
 }
 
