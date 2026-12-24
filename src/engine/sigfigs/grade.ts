@@ -208,7 +208,9 @@ function gradeValue(analysis: SigFigAnalysis, answer: string): SigFigGrade {
         if (k > 0 && rounded.place > 0 && !s.scientific && !s.hasDecimalPoint)
           return named(
             'sf_lost_placeholders',
-            `${s.display} is ${decToPlain({ int: 1n, exp: k })} times smaller than the number you started from. Rounding never changes the size of a number: fill the dropped places with placeholder zeros (or use scientific notation).`,
+            calc
+              ? `Your digits are right, but ${s.display} is ${decToPlain({ int: 1n, exp: k })} times smaller than the answer. If you dropped digits when you rounded, fill their places with zeros (or use scientific notation). If not, check where the decimal point belongs.`
+              : `${s.display} is ${decToPlain({ int: 1n, exp: k })} times smaller than the number you started from. Rounding never changes the size of a number: fill the dropped places with placeholder zeros (or use scientific notation).`,
             s,
           )
         return wrong('Your digits are right, but the number is the wrong size: it is off by a power of ten. Check where the decimal point belongs.', s)

@@ -109,13 +109,13 @@ export function BottomSheet({ open, onClose, title, children, id }: Props) {
       >
         {!dialog && <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-navy-100" aria-hidden />}
         <div className="mb-3 flex items-center justify-between gap-3">
-          <h2 id={titleId} className="text-lg font-semibold text-navy">
+          <h2 id={titleId} className="min-w-0 break-words text-lg font-semibold text-navy">
             {title}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="flex h-11 w-11 items-center justify-center rounded-xl text-navy hover:bg-navy-100"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-navy hover:bg-navy-100"
             aria-label="Close"
           >
             <span aria-hidden className="text-xl">
