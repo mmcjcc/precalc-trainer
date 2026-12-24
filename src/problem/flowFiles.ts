@@ -10,14 +10,18 @@ import { getModule, hasModule } from '@/content/registry'
 import type { ProblemKind } from '@/content/types'
 import type { FlowProps } from '@/pages/flows/types'
 
+// The store app has no chemistry and no reading and writing: its build leaves their screens out (content/packs.ts says how).
+const store = import.meta.env.VITE_EDITION === 'store'
+const leftOut = () => Promise.reject(new Error('This edition does not have it'))
+
 const FILES = {
-  AtomFlow: () => import('@/pages/flows/AtomFlow'),
+  AtomFlow: store ? leftOut : () => import('@/pages/flows/AtomFlow'),
   ComplexNumsFlow: () => import('@/pages/flows/ComplexNumsFlow'),
   CompositionFlow: () => import('@/pages/flows/CompositionFlow'),
-  CovalentBondingFlow: () => import('@/pages/flows/CovalentBondingFlow'),
+  CovalentBondingFlow: store ? leftOut : () => import('@/pages/flows/CovalentBondingFlow'),
   DiffQuotientFlow: () => import('@/pages/flows/DiffQuotientFlow'),
   DomainRangeFlow: () => import('@/pages/flows/DomainRangeFlow'),
-  ElectronFlow: () => import('@/pages/flows/ElectronFlow'),
+  ElectronFlow: store ? leftOut : () => import('@/pages/flows/ElectronFlow'),
   EvenOddFlow: () => import('@/pages/flows/EvenOddFlow'),
   ExpLogPartsFlow: () => import('@/pages/flows/ExpLogPartsFlow'),
   FactoringFlow: () => import('@/pages/flows/FactoringFlow'),
@@ -26,24 +30,24 @@ const FILES = {
   GraphFeaturesFlow: () => import('@/pages/flows/GraphFeaturesFlow'),
   InequalityFlow: () => import('@/pages/flows/InequalityFlow'),
   InverseFlow: () => import('@/pages/flows/InverseFlow'),
-  IonicBondingFlow: () => import('@/pages/flows/IonicBondingFlow'),
+  IonicBondingFlow: store ? leftOut : () => import('@/pages/flows/IonicBondingFlow'),
   LogFormsFlow: () => import('@/pages/flows/LogFormsFlow'),
   LogLineFlow: () => import('@/pages/flows/LogLineFlow'),
-  MoleFlow: () => import('@/pages/flows/MoleFlow'),
-  NomenclatureFlow: () => import('@/pages/flows/NomenclatureFlow'),
+  MoleFlow: store ? leftOut : () => import('@/pages/flows/MoleFlow'),
+  NomenclatureFlow: store ? leftOut : () => import('@/pages/flows/NomenclatureFlow'),
   NumberLineFlow: () => import('@/pages/flows/NumberLineFlow'),
   ObliqueFlow: () => import('@/pages/flows/ObliqueFlow'),
   OptimizationFlow: () => import('@/pages/flows/OptimizationFlow'),
   PartsFlow: () => import('@/pages/flows/PartsFlow'),
-  PeriodicFlow: () => import('@/pages/flows/PeriodicFlow'),
+  PeriodicFlow: store ? leftOut : () => import('@/pages/flows/PeriodicFlow'),
   PiecewiseRateFlow: () => import('@/pages/flows/PiecewiseRateFlow'),
   PolyDivisionFlow: () => import('@/pages/flows/PolyDivisionFlow'),
   PolyZerosFlow: () => import('@/pages/flows/PolyZerosFlow'),
   QuadraticsFlow: () => import('@/pages/flows/QuadraticsFlow'),
   RationalFnsFlow: () => import('@/pages/flows/RationalFnsFlow'),
-  ReactionsFlow: () => import('@/pages/flows/ReactionsFlow'),
-  SatRwFlow: () => import('@/pages/flows/SatRwFlow'),
-  SigFigFlow: () => import('@/pages/flows/SigFigFlow'),
+  ReactionsFlow: store ? leftOut : () => import('@/pages/flows/ReactionsFlow'),
+  SatRwFlow: store ? leftOut : () => import('@/pages/flows/SatRwFlow'),
+  SigFigFlow: store ? leftOut : () => import('@/pages/flows/SigFigFlow'),
   SignChartsFlow: () => import('@/pages/flows/SignChartsFlow'),
   TransformationFlow: () => import('@/pages/flows/TransformationFlow'),
   TrigFlow: () => import('@/pages/flows/TrigFlow'),

@@ -6,9 +6,13 @@
 import { addLessonTexts, type LessonPatternDef } from '@/engine/matchers/lessonPatterns'
 import { ERROR_PATTERNS } from '@/engine/matchers/catalog'
 import { LESSON_MISTAKES } from './catalog.generated'
-import { importPart } from './packs'
+import { hasLesson, importPart } from './packs'
 
-const TEXT_FILES = import.meta.glob('./lessons/*/mistakes.ts')
+// The store app's build leaves some folders out: packs.ts says how.
+const TEXT_FILES =
+  import.meta.env.VITE_EDITION === 'store'
+    ? import.meta.glob(['./lessons/*/mistakes.ts', '!./lessons/{acidStrength,acidsBases,aqueous,colligative,electrochem,enthalpy,equilibrium,freeEnergy,gasLaws,heatFlow,hydrocarbons,idealGas,limitingReactants,matter,netIonic,nuclear,phScale,phaseChanges,reactionRates,redox,solubilityProduct,solutions,statesOfMatter,stoichiometry,titration,unitConversion}/mistakes.ts'])
+    : import.meta.glob('./lessons/*/mistakes.ts')
 
 const missing = (lessonId: string): string[] => (LESSON_MISTAKES[lessonId] ?? []).map((m): string => m.id).filter((id) => !Object.hasOwn(ERROR_PATTERNS, id))
 
@@ -30,5 +34,5 @@ async function lessonTexts(lessonId: string): Promise<void> {
 }
 
 export async function loadMistakeTexts(): Promise<void> {
-  await Promise.all([import('./modules/satrw/mistakes'), import('./sat/slips'), ...Object.keys(LESSON_MISTAKES).map(lessonTexts)])
+  await Promise.all([import('./modules/satrw/mistakes'), import('./sat/slips'), ...Object.keys(LESSON_MISTAKES).filter(hasLesson).map(lessonTexts)])
 }
