@@ -11,6 +11,8 @@ import { readLine, sameLine } from './lines'
 import { GEO_UNIT3_MISTAKE_IDS, containsAnswer, exampleShowsAnswer, gradeGeoStage, stageDisplay } from './grade'
 import { PARALLEL_RULES, POLYGON_RULES } from './unit3Rules'
 import type { GeometryAnswer } from './build'
+import { lin } from './expr'
+import { handConverse, handConverseX, handEquation, handParallelSolve, handPolygon, handRelation, handSides, handSlope, handTransversalPairs } from './unit3Make'
 
 const SEEDS = Array.from({ length: 300 }, (_, i) => i + 1)
 const HEAVY = 120_000
@@ -62,6 +64,9 @@ function convexPolygon(fig: GeoFigureSpec): number {
   return vs.length
 }
 
+/** ∠3 = (2x + 10)° and ∠6 = (3x + 20)°, on one side between the lines. */
+const SOLVE_SSI = { a: 3, b: 6, left: lin(2, 10), right: lin(3, 20), x: 30, ask: 3 }
+
 describe('geometry unit 3 registration', () => {
   it('puts both modules after the Unit 2 modules', () => {
     const parallel = getModule('geoParallel')
@@ -81,14 +86,14 @@ describe('geometry unit 3 registration', () => {
     expect(polygons.nextStep(sample, null, false)).toBeNull()
   })
 
-  it('seed 1 of each template shows the trap named in the progress log', () => {
+  it('the first hand-worked problem of each template shows the trap named in the progress log', () => {
     const trap = (module: ModuleId, template: string) => answerOf(module, template, 1).trap
-    expect(trap('geoParallel', 'gl3.pairs')).toBe('geo_alt_int_corr_swapped')
-    expect(trap('geoParallel', 'gl3.solve')).toBe('geo_same_side_congruent')
-    expect(trap('geoParallel', 'gl3.converse')).toBe('geo_congruent_as_same_side')
-    expect(trap('geoParallel', 'gl3.slopes')).toBe('geo_perp_reciprocal_only')
+    expect(handTransversalPairs(4, 6).answer.trap).toBe('geo_alt_int_corr_swapped')
+    expect(handParallelSolve(SOLVE_SSI).answer.trap).toBe('geo_same_side_congruent')
+    expect(handConverse(4, 6, 70, 70).answer.trap).toBe('geo_congruent_as_same_side')
+    expect(handSlope({ m: [2, 1], k: 3 }, 'perp').answer.trap).toBe('geo_perp_reciprocal_only')
     expect(trap('geoPolygonAngles', 'gpa.triangle')).toBe('geo_exterior_adjacent')
-    expect(trap('geoPolygonAngles', 'gpa.polygon')).toBe('geo_interior_sum_n180')
+    expect(handPolygon(7, 'sum').answer.trap).toBe('geo_interior_sum_n180')
   })
 })
 
@@ -100,7 +105,8 @@ describe.each(TEMPLATES)('$module/$template over 300 seeds', ({ module, template
       const p = generateProblem(module, template, seed)
       expect(generateProblem(module, template, seed)).toEqual(p)
       expect(() => JSON.stringify(p)).not.toThrow()
-      expect(p.id).toBe(`${module}/${template}@1/${seed.toString(36)}`)
+      // The triangles are the one Unit 3 template whose numbers did not change.
+      expect(p.id).toBe(`${module}/${template}@${template === 'gpa.triangle' ? 1 : 2}/${seed.toString(36)}`)
       expect(p.kind).toBe('geometry')
       expect(p.answer.type).toBe('geometry')
       if (p.answer.type !== 'geometry') throw new Error('not geometry')
@@ -112,8 +118,10 @@ describe.each(TEMPLATES)('$module/$template over 300 seeds', ({ module, template
         expect(got > 0.5 && got < 179.5, `${p.id} drew ${got}`).toBe(true)
       }
       if (template === 'gpa.polygon') {
+        // "How many sides?" draws one corner: the whole polygon could be counted.
         const n = convexPolygon(a.figure)
-        expect(n >= 3 && n <= 20, `${p.id} has ${n} sides`).toBe(true)
+        if (a.prompt.includes('How many sides')) expect(n, `${p.id} draws a polygon she can count`).toBe(0)
+        else expect(n >= 4 && n <= 36, `${p.id} has ${n} sides`).toBe(true)
       }
       const before = [a.prompt, a.figure.ariaLabel]
       for (const stage of a.stages) before.push(stage.hint, stage.nudge, stage.note ?? '')
@@ -215,7 +223,7 @@ function trapText(a: GeometryAnswer, id: string): string {
 
 describe('hand-worked unit 3', () => {
   it('pairs: angles 4 and 6 are alternate interior, and corresponding is the trap', () => {
-    const a = answerOf('geoParallel', 'gl3.pairs', 1)
+    const a = handTransversalPairs(4, 6).answer
     expect(a.prompt).toContain('∠4')
     expect(a.prompt).toContain('∠6')
     expect(text(a, 'a')).toBe('alt-int')
@@ -226,21 +234,21 @@ describe('hand-worked unit 3', () => {
   })
 
   it('pairs: angles 1 and 7 are alternate exterior', () => {
-    const a = answerOf('geoParallel', 'gl3.pairs', 2)
+    const a = handTransversalPairs(1, 7).answer
     expect(text(a, 'a')).toBe('alt-ext')
     expect(trapText(a, 'geo_alt_ext_corr_swapped')).toBe('corr')
     expect(gradeGeoStage(a, 'a', 'corr')).toMatchObject({ verdict: 'mistake', mistake: 'geo_alt_ext_corr_swapped' })
   })
 
   it('pairs: angles 2 and 6 are corresponding, and alternate interior is the trap', () => {
-    const a = answerOf('geoParallel', 'gl3.pairs', 3)
+    const a = handTransversalPairs(2, 6).answer
     expect(text(a, 'a')).toBe('corr')
     expect(trapText(a, 'geo_alt_int_corr_swapped')).toBe('alt-int')
     expect(gradeGeoStage(a, 'a', 'alt-int')).toMatchObject({ verdict: 'mistake', mistake: 'geo_alt_int_corr_swapped' })
   })
 
   it('solve: same-side (2x + 10) and (3x + 20) give x = 30, not x = -10', () => {
-    const a = answerOf('geoParallel', 'gl3.solve', 1)
+    const a = handParallelSolve(SOLVE_SSI).answer
     // (2x + 10) + (3x + 20) = 180 → 5x + 30 = 180 → x = 30. m∠3 = 70. Setting them equal gives x = -10.
     expect(a.prompt).toContain('∠3 = (2x + 10)°')
     expect(a.prompt).toContain('∠6 = (3x + 20)°')
@@ -257,7 +265,7 @@ describe('hand-worked unit 3', () => {
   })
 
   it('solve: alternate interior (4x + 6) and (6x − 14) give x = 10, not 94/5', () => {
-    const a = answerOf('geoParallel', 'gl3.solve', 2)
+    const a = handParallelSolve({ a: 4, b: 6, left: lin(4, 6), right: lin(6, -14), x: 10, ask: 4 }).answer
     // 4x + 6 = 6x − 14 → x = 10. m∠4 = 46. Adding them to 180 gives 10x − 8 = 180 → x = 94/5.
     expect(a.prompt).toContain('∠4 = (4x + 6)°')
     expect(a.prompt).toContain('∠6 = (6x − 14)°')
@@ -268,7 +276,7 @@ describe('hand-worked unit 3', () => {
   })
 
   it('converse: angles 4 and 6 both 70, so the lines are parallel, and the pair is alternate interior', () => {
-    const a = answerOf('geoParallel', 'gl3.converse', 1)
+    const a = handConverse(4, 6, 70, 70).answer
     expect(a.prompt).toBe('∠4 = 70° and ∠6 = 70°. Are lines m and n parallel? Name the angle pair that decides it.')
     expect(a.stages.map((s) => s.label)).toEqual(['Parallel?', 'The angle pair'])
     expect(choiceTexts(a, 'a')).toEqual(['Can’t tell from these angles', 'No', 'Yes'])
@@ -286,7 +294,7 @@ describe('hand-worked unit 3', () => {
   })
 
   it('converse: vertical angles 1 and 3 both 70 cannot tell, so Yes and No are both the slip', () => {
-    const a = answerOf('geoParallel', 'gl3.converse', 2)
+    const a = handConverse(1, 3, 70, 70).answer
     expect(a.prompt).toBe('∠1 = 70° and ∠3 = 70°. Are lines m and n parallel? Name the angle pair that decides it.')
     expect(text(a, 'a')).toBe('cant')
     expect(text(a, 'b')).toBe('none')
@@ -313,7 +321,7 @@ describe('hand-worked unit 3', () => {
   })
 
   it('converse: alternate interior 64° and 79° do not fit, so the answer is No and the pair is still named', () => {
-    const a = answerOf('geoParallel', 'gl3.converse', 8)
+    const a = handConverse(4, 6, 64, 79).answer
     expect(a.prompt).toBe('∠4 = 64° and ∠6 = 79°. Are lines m and n parallel? Name the angle pair that decides it.')
     expect(text(a, 'a')).toBe('no')
     expect(text(a, 'b')).toBe('alt-int')
@@ -325,7 +333,7 @@ describe('hand-worked unit 3', () => {
   })
 
   it('converse: same-side interior 52° and 128° are parallel; treating them as a matching pair says No', () => {
-    const a = answerOf('geoParallel', 'gl3.converse', 4)
+    const a = handConverse(3, 6, 52, 128).answer
     expect(a.prompt).toBe('∠3 = 52° and ∠6 = 128°. Are lines m and n parallel? Name the angle pair that decides it.')
     expect(text(a, 'a')).toBe('yes')
     expect(text(a, 'b')).toBe('ssi')
@@ -334,7 +342,7 @@ describe('hand-worked unit 3', () => {
   })
 
   it('converse: same-side interior 64° and 64° are not parallel; treating them as a matching pair says Yes', () => {
-    const a = answerOf('geoParallel', 'gl3.converse', 68)
+    const a = handConverse(3, 6, 64, 64).answer
     expect(a.prompt).toBe('∠3 = 64° and ∠6 = 64°. Are lines m and n parallel? Name the angle pair that decides it.')
     expect(text(a, 'a')).toBe('no')
     expect(text(a, 'b')).toBe('ssi')
@@ -343,7 +351,7 @@ describe('hand-worked unit 3', () => {
   })
 
   it('converse: find x so angles 3 and 6 are same-side interior', () => {
-    const a = answerOf('geoParallel', 'gl3.converse', 3)
+    const a = handConverseX(SOLVE_SSI).answer
     // Same expressions as the solve: (2x + 10) + (3x + 20) = 180 → x = 30. Setting them equal gives x = -10.
     expect(a.prompt).toContain('Find x so that lines m and n are parallel')
     expect(text(a, 'x')).toBe('30')
@@ -355,7 +363,7 @@ describe('hand-worked unit 3', () => {
   })
 
   it('slopes: a line perpendicular to y = 2x + 3 has slope -1/2, not 1/2', () => {
-    const a = answerOf('geoParallel', 'gl3.slopes', 1)
+    const a = handSlope({ m: [2, 1], k: 3 }, 'perp').answer
     expect(a.prompt).toContain('perpendicular')
     expect(a.prompt).toContain('y = 2x + 3')
     expect(text(a, 'result')).toBe('-1/2')
@@ -366,7 +374,7 @@ describe('hand-worked unit 3', () => {
   })
 
   it('slopes: the parallel through (1, 4) is y = 2x + 2, not the original line', () => {
-    const a = answerOf('geoParallel', 'gl3.slopes', 2)
+    const a = handEquation({ m: [2, 1], k: 3 }, [1, 4], 'parallel').answer
     expect(a.prompt).toContain('through (1, 4)')
     expect(a.prompt).toContain('parallel')
     expect(text(a, 'result')).toBe('y = 2x + 2')
@@ -384,7 +392,7 @@ describe('hand-worked unit 3', () => {
   })
 
   it('slopes: perpendicular to y = 3x − 1 is -1/3, not -3', () => {
-    const a = answerOf('geoParallel', 'gl3.slopes', 3)
+    const a = handSlope({ m: [3, 1], k: -1 }, 'perp').answer
     expect(text(a, 'result')).toBe('-1/3')
     expect(trapText(a, 'geo_perp_sign_only')).toBe('-3')
     expect(gradeGeoStage(a, 'result', '-3')).toMatchObject({ verdict: 'mistake', mistake: 'geo_perp_sign_only' })
@@ -392,7 +400,7 @@ describe('hand-worked unit 3', () => {
   })
 
   it('slopes: y = 2x + 1 and y = 2x − 4 are parallel, not perpendicular', () => {
-    const a = answerOf('geoParallel', 'gl3.slopes', 4)
+    const a = handRelation({ m: [2, 1], k: 1 }, { m: [2, 1], k: -4 }).answer
     expect(text(a, 'a')).toBe('par')
     expect(a.trapAnswer).toBe('perp')
     expect(gradeGeoStage(a, 'a', 'perp')).toMatchObject({ verdict: 'mistake', mistake: 'geo_lines_relation_swapped' })
@@ -400,7 +408,7 @@ describe('hand-worked unit 3', () => {
   })
 
   it('slopes: a line parallel to x = 2 has undefined slope, not 0', () => {
-    const a = answerOf('geoParallel', 'gl3.slopes', 5)
+    const a = handSlope({ x: 2 }, 'parallel').answer
     expect(a.prompt).toContain('x = 2')
     expect(text(a, 'result')).toBe('undefined')
     expect(a.stages[0]!.allowUndefined).toBe(true)
@@ -441,7 +449,7 @@ describe('hand-worked unit 3', () => {
   })
 
   it('polygon: a convex heptagon sums to 900, not 1260', () => {
-    const a = answerOf('geoPolygonAngles', 'gpa.polygon', 1)
+    const a = handPolygon(7, 'sum').answer
     expect(a.prompt).toContain('convex 7-gon')
     expect(text(a, 'result')).toBe('900')
     expect(trapText(a, 'geo_interior_sum_n180')).toBe('1260')
@@ -450,7 +458,7 @@ describe('hand-worked unit 3', () => {
   })
 
   it('polygon: each interior angle of a regular octagon is 135, not 1080', () => {
-    const a = answerOf('geoPolygonAngles', 'gpa.polygon', 2)
+    const a = handPolygon(8, 'each-int').answer
     // (8 − 2) × 180 = 1080, and 1080 / 8 = 135.
     expect(a.prompt).toContain('regular 8-gon')
     expect(text(a, 'result')).toBe('135')
@@ -459,7 +467,7 @@ describe('hand-worked unit 3', () => {
   })
 
   it('polygon: each exterior angle of a regular hexagon is 60, not 30', () => {
-    const a = answerOf('geoPolygonAngles', 'gpa.polygon', 3)
+    const a = handPolygon(6, 'each-ext').answer
     // 360 / 6 = 60. A straight angle shared out is 180 / 6 = 30.
     expect(a.prompt).toContain('regular 6-gon')
     expect(text(a, 'result')).toBe('60')
@@ -468,7 +476,7 @@ describe('hand-worked unit 3', () => {
   })
 
   it('polygon: an interior angle of 120° means 6 sides, not 3', () => {
-    const a = answerOf('geoPolygonAngles', 'gpa.polygon', 4)
+    const a = handSides('int', 120).answer
     // Exterior angle 60°, and 360 / 60 = 6. 360 / 120 = 3.
     expect(a.prompt).toContain('120°')
     expect(text(a, 'result')).toBe('6')
@@ -476,11 +484,12 @@ describe('hand-worked unit 3', () => {
     expect(trapText(a, 'geo_sides_from_interior_360')).toBe('3')
     expect(gradeGeoStage(a, 'result', '3')).toMatchObject({ verdict: 'mistake', mistake: 'geo_sides_from_interior_360' })
     expect(gradeGeoStage(a, 'result', '6°').verdict).toBe('invalid')
-    expect(convexPolygon(a.figure)).toBe(6)
+    expect(convexPolygon(a.figure)).toBe(0)
+    expect(a.figure.ariaLabel).toMatch(/^One corner of a regular polygon\. .*120 degrees/)
   })
 
   it('polygon: the exterior angles of a convex decagon sum to 360, not 1440', () => {
-    const a = answerOf('geoPolygonAngles', 'gpa.polygon', 5)
+    const a = handPolygon(10, 'ext-sum').answer
     // (10 − 2) × 180 = 1440 is the interior sum. The exterior sum is 360.
     expect(a.prompt).toContain('convex 10-gon')
     expect(text(a, 'result')).toBe('360')
@@ -489,9 +498,15 @@ describe('hand-worked unit 3', () => {
   })
 })
 
-/** Upper crossing 1 upper-left, 2 upper-right, 3 lower-right, 4 lower-left; lower crossing 5-8 the same. */
-function pairOf(a: number, b: number): 'corr' | 'alt-int' | 'alt-ext' | 'ssi' | 'vert' | 'linear' | 'none' {
-  const at = (n: number) => ({ low: n > 4, up: (n - 1) % 4 <= 1, left: (n - 1) % 4 === 0 || (n - 1) % 4 === 3 })
+/** The pair two numbered angles make, from where the figure draws them: each line's rays are L (left) and R (right). */
+function pairOf(fig: GeoFigureSpec, a: number, b: number): 'corr' | 'alt-int' | 'alt-ext' | 'ssi' | 'vert' | 'linear' | 'none' {
+  const at = (n: number) => {
+    const ang = fig.angles!.find((item) => item.label === String(n))!
+    const ends = [ang.from, ang.to]
+    const low = ang.vertex === 'Q'
+    // Above its own line, an upper angle reaches U and a lower one reaches back up to P.
+    return { low, up: ends.includes(low ? 'P' : 'U'), left: ends.some((id) => id.startsWith('L')) }
+  }
   const A = at(a)
   const B = at(b)
   if (A.low === B.low) return A.up !== B.up && A.left !== B.left ? 'vert' : 'linear'
@@ -503,7 +518,7 @@ function pairOf(a: number, b: number): 'corr' | 'alt-int' | 'alt-ext' | 'ssi' | 
   return 'none'
 }
 
-const NUMERIC = /^∠(\d) = (\d+)° and ∠(\d) = (\d+)°\. Are lines m and n parallel\? Name the angle pair that decides it\.$/
+const NUMERIC = /^∠(\d) = (\d+)° and ∠(\d) = (\d+)°\. Are lines [a-z] and [a-z] parallel\? Name the angle pair that decides it\.$/
 
 describe('numeric converse: yes, no, or can’t tell', () => {
   it('over 2000 seeds, vertical angles, a linear pair, or an unrelated pair never answers Yes or No', () => {
@@ -512,12 +527,12 @@ describe('numeric converse: yes, no, or can’t tell', () => {
       const a = answerOf('geoParallel', 'gl3.converse', seed)
       const m = NUMERIC.exec(a.prompt)
       if (!m) {
-        expect(a.prompt, `gl3.converse/${seed}`).toMatch(/Find x so that lines m and n are parallel, and name the fact that decides it\.$/)
+        expect(a.prompt, `gl3.converse/${seed}`).toMatch(/Find x so that lines [a-z] and [a-z] are parallel, and name the fact that decides it\.$/)
         continue
       }
       const where = `gl3.converse/${seed}: ${a.prompt}`
       const [i, left, j, right] = [Number(m[1]), Number(m[2]), Number(m[3]), Number(m[4])]
-      const rel = pairOf(i, j)
+      const rel = pairOf(a.figure, i, j)
       const verdict = text(a, 'a')
       const pair = text(a, 'b')
       if (rel === 'vert' || rel === 'linear' || rel === 'none') {
@@ -535,11 +550,11 @@ describe('numeric converse: yes, no, or can’t tell', () => {
         }
         if (rel === 'none') seen.unrelated += 1
         else seen[rel] += 1
-        const drawn = (n: string) => {
-          const ang = a.figure.angles!.find((item) => item.label === n)!
-          return wedge(point(a.figure, ang.vertex), point(a.figure, ang.from), point(a.figure, ang.to))
-        }
-        if (Math.abs(drawn('3') - drawn('7')) < 0.8) seen.flatLook += 1
+        const fig = a.figure
+        // The lower-right angles of the two crossings correspond, whatever they are numbered.
+        const upper = wedge(point(fig, 'P'), point(fig, 'R1'), point(fig, 'Q'))
+        const lower = wedge(point(fig, 'Q'), point(fig, 'R2'), point(fig, 'D'))
+        if (Math.abs(upper - lower) < 0.8) seen.flatLook += 1
         else seen.tiltLook += 1
         continue
       }
@@ -562,7 +577,7 @@ describe('numeric converse: yes, no, or can’t tell', () => {
   }, HEAVY)
 
   it('the algebraic converse keeps its wording and its facts', () => {
-    const a = answerOf('geoParallel', 'gl3.converse', 3)
+    const a = handConverseX(SOLVE_SSI).answer
     expect(a.stages.map((s) => s.label)).toEqual(['x', 'The fact'])
     expect(choiceTexts(a, 'result')).toEqual([
       'Alternate exterior angles match',
@@ -606,8 +621,8 @@ describe('slopes: a fractional slope is always in parentheses', () => {
     expect(answers).toBeGreaterThan(50)
   }, HEAVY)
 
-  it('seed 8 reads the parenthesized answer back from any spelling', () => {
-    const a = answerOf('geoParallel', 'gl3.slopes', 8)
+  it('an equation reads the parenthesized answer back from any spelling', () => {
+    const a = handEquation({ m: [5, 1], k: 1 }, [3, 4], 'perp').answer
     expect(text(a, 'result')).toBe('y = -(1/5)x + 23/5')
     expect(gradeGeoStage(a, 'result', 'y = -1/5x + 23/5')).toMatchObject({ verdict: 'correct', message: 'Correct: y = -(1/5)x + 23/5.' })
     expect(trapText(a, 'geo_perp_reciprocal_only')).toBe('y = (1/5)x + 17/5')
@@ -616,14 +631,16 @@ describe('slopes: a fractional slope is always in parentheses', () => {
   })
 
   it('a prompt shows the slope as (2/5)x and −(5/2)x', () => {
-    const a = answerOf('geoParallel', 'gl3.slopes', 7)
+    const a = handRelation({ m: [2, 5], k: 8 }, { m: [-5, 2], k: 11 }).answer
     expect(a.prompt).toBe('The line y = (2/5)x + 8 and the line y = −(5/2)x + 11 are drawn. Are the lines parallel, perpendicular, or neither?')
     expect(a.figure.ariaLabel).toBe('A coordinate grid showing y = (2/5)x + 8 and y = −(5/2)x + 11.')
   })
 })
 
 describe('unit 3 figures, drawn the textbook way', () => {
-  it('the eight numbered angles have no arcs, and lines m, n, and t carry their names, over 300 seeds', () => {
+  it('the eight numbered angles have no arcs, and the two lines and t carry the names the prompt uses, over 300 seeds', () => {
+    const pairs = new Set<string>()
+    const orders = new Set<string>()
     for (const template of ['gl3.pairs', 'gl3.solve', 'gl3.converse']) {
       for (const seed of SEEDS) {
         const a = answerOf('geoParallel', template, seed)
@@ -631,11 +648,16 @@ describe('unit 3 figures, drawn the textbook way', () => {
         const angles = a.figure.angles ?? []
         expect(angles.map((ang) => ang.label), where).toEqual(['1', '2', '3', '4', '5', '6', '7', '8'])
         for (const ang of angles) expect(ang.arc, where).toBe(false)
-        expect((a.figure.lines ?? []).map((line) => line.label), where).toEqual(['m', 'n', 't'])
-        expect(a.prompt, where).toMatch(/lines m and n/i)
-        expect(a.figure.ariaLabel, where).toMatch(/^Line m \(the upper line\) and line n \(the lower line\) are .*transversal t\./)
+        const [upper, lower, transversal] = (a.figure.lines ?? []).map((line) => line.label)
+        pairs.add(`${upper}${lower}`)
+        orders.add(angles.map((ang) => `${ang.vertex}${ang.from}${ang.to}`).join())
+        expect(transversal, where).toBe('t')
+        expect(a.prompt, where).toMatch(new RegExp(`lines ${upper} and ${lower} `, 'i'))
+        expect(a.figure.ariaLabel, where).toMatch(new RegExp(`^Line ${upper} \\(the upper line\\) and line ${lower} \\(the lower line\\) are .*transversal t\\.`))
       }
     }
+    expect([...pairs].sort()).toEqual(['mn', 'pq', 'rs'])
+    expect(orders.size).toBe(4)
     // The slope figures name lines by their equations, and the triangle and polygon angles keep their arcs.
     for (const seed of SEEDS.slice(0, 60)) {
       for (const line of answerOf('geoParallel', 'gl3.slopes', seed).figure.lines ?? []) expect(line.label).toBeUndefined()

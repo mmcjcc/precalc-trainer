@@ -2,10 +2,10 @@
 import { describe, expect, it } from 'vitest'
 import { generateProblem } from '@/content'
 import type { GeometryAnswer } from '@/content/types'
-import { LAW_CHAINS, STATEMENT_BANK, biconditionalOf, ifThen, sceneFigure, statementOf } from './bank'
+import { LAW_CHAINS, STATEMENT_BANK, biconditionalOf, chainWith, ifThen, sceneFigure, statementOf } from './bank'
+import { handLaws, handRelated } from './logicMake'
 
 const entry = (id: string) => STATEMENT_BANK.find((item) => item.id === id)!
-const problem = (template: string, seed: number) => generateProblem('geoLogic' as never, template, seed).answer as GeometryAnswer
 
 describe('the statement bank, after review', () => {
   it('the bisector statement says "divides", so its converse is really true', () => {
@@ -30,7 +30,7 @@ describe('the statement bank, after review', () => {
   it('no sentence names its subject a second time', () => {
     for (const item of STATEMENT_BANK) {
       for (const form of ['conditional', 'converse', 'inverse', 'contrapositive'] as const) {
-        expect(statementOf(item, form), `${item.id} ${form}`).not.toMatch(/, then (the two|two|an) (angles?|lines|segments)\b/)
+        expect(statementOf(item, form), `${item.id} ${form}`).not.toMatch(/, then (the two|two|an?) (angles?|lines|segments|number|whole number|city|animal|card)\b/)
       }
     }
   })
@@ -58,26 +58,54 @@ describe('laws of logic, after review', () => {
       'bisector-chain': 'If ray BD bisects angle ABC, then angle ABD and angle DBC are both right angles.',
       'saturday-chain': 'If it is Saturday, then it is Sunday.',
       'rain-chain': 'If it is raining, then the sprinkler is on.',
+      'right-supplementary-chain': 'If two angles are right angles, then they form a linear pair.',
+      'complementary-chain': 'If two angles are complementary, then they each measure 30 degrees.',
+      'obtuse-chain': 'If an angle is obtuse, then it is a right angle.',
+      'perpendicular-chain': 'If two lines are perpendicular, then they cross at a 50 degree angle.',
+      'between-chain': 'If B is between A and C, then C is between A and B.',
+      'equal-lengths-chain': 'If AB and CD are each 6 units long, then AB and CD are each 9 units long.',
+      'ten-chain': 'If a number is divisible by 10, then it is 35.',
+      'six-chain': 'If a whole number is divisible by 6, then it is 15.',
+      'zero-chain': 'If a whole number ends in 0, then it ends in 6.',
+      'square-chain': 'If a number is 6, then it is −6.',
+      'negative-chain': 'If a number is less than −3, then it is −1.',
+      'whale-chain': 'If an animal is a whale, then it is a horse.',
+      'italy-chain': 'If a city is in Italy, then it is in Poland.',
+      'card-chain': 'If a card is a heart, then it is a diamond.',
+      'battery-chain': 'If the phone battery is empty, then you turned the phone off.',
+      'bus-chain': 'If the bus is late, then you oversleep.',
+      'practice-chain': 'If there is lightning, then the coach is sick.',
+      'library-chain': 'If your library book is late, then your library book is damaged.',
+      'power-chain': 'If the power is out, then everyone has gone to bed.',
+      'sold-out-chain': 'If the show is sold out, then the box office is closed.',
     }
     for (const chain of LAW_CHAINS) expect(ifThen(chain.p, chain.alt), chain.id).toBe(falseChains[chain.id])
-    for (let seed = 1; seed <= 60; seed++) {
-      const a = problem('gl.laws', seed)
+    let shared = 0
+    for (let seed = 1; seed <= 300; seed++) {
+      const p = generateProblem('geoLogic', 'gl.laws', seed)
+      const a = p.answer as GeometryAnswer
       if (!/share an ending/.test(a.stages[0]!.reveal.join(' '))) continue
+      shared += 1
       const trap = a.stages[0]!.choices!.find((choice) => choice.trap)!
-      expect(Object.values(falseChains), `gl.laws/${seed}`).toContain(trap.text)
+      // The problem names its own points, so the letters are taken out before the sentences are compared.
+      const plain = (text: string) => text.replace(/\b[A-Z]{1,3}\b/g, '#')
+      expect(plain(trap.text), `gl.laws/${seed}`).toBe(plain(falseChains[String(p.params.chain)]!))
       expect(a.stages[0]!.answerText, `gl.laws/${seed}`).toBe('none')
     }
+    expect(shared).toBeGreaterThan(20)
+    expect(LAW_CHAINS.length).toBeGreaterThanOrEqual(26)
+    expect(chainWith(LAW_CHAINS.find((chain) => chain.id === 'midpoint-chain')!, ['P', 'Q']).p).toBe('M is the midpoint of PQ')
   })
 
   it('a detachment premise states the fact about angle 1 and angle 2', () => {
-    const a = problem('gl.laws', 5)
+    const a = handLaws('vertical-chain', 4).answer
     expect(a.prompt).toContain('Premise 2: Angle 1 and angle 2 are vertical angles.')
   })
 })
 
 describe('related conditionals, after review', () => {
   it('the parts are named Converse, Inverse and Contrapositive', () => {
-    const a = problem('gl.related', 1)
+    const a = handRelated('vertical-congruent', 'identify').answer
     expect(a.stages.map((stage) => stage.label)).toEqual(['Converse', 'Inverse', 'Contrapositive'])
   })
 })

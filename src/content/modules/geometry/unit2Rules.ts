@@ -64,7 +64,7 @@ export const LOGIC_RULES: RuleCard[] = [
   {
     id: UNIT2_RULE_IDS.counterexample,
     title: 'A counterexample fits the opening',
-    body: 'A counterexample makes the opening true and the ending false. A situation that misses the opening does not test the sentence. For a swapped sentence, the opening is the original ending.',
+    body: 'A counterexample makes the opening true and the ending false. A situation that misses the opening does not test the sentence. For a swapped sentence, the opening is the original ending. A sentence with "if and only if" has no single opening: it fails when either part is true and the other is false.',
     example: 'If a figure is a square, then it is a rectangle. A triangle misses the opening. A non-square rectangle knocks down the swapped sentence.',
   },
   {

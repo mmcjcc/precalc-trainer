@@ -2,7 +2,7 @@
  * Honors geometry Unit 2, conditionals and logic. Every sentence comes from the statement bank.
  * A named mistake is exactly the choice she picked. Seed 1 of each template shows one.
  */
-import { makeRng, mixSeed } from '@/content/rng'
+import { makeRng, mixSeed, type Rng } from '@/content/rng'
 import type { ErrorPatternId, GeoFigureSpec } from '@/shared/types'
 import type { GeometryAnswer, GeometryStageId } from '@/content/types'
 import type { GeoBuilt } from './build'
@@ -10,6 +10,8 @@ import {
   LAW_CHAINS,
   STATEMENT_BANK,
   biconditionalOf,
+  chainWith,
+  entryWith,
   factOf,
   ifThen,
   biconditionalTruth,
@@ -17,14 +19,19 @@ import {
   formTruth,
   halfNegation,
   isCounterexample,
+  isUndrawn,
+  oneHolds,
   sceneFigure,
   statementOf,
   type BankEntry,
   type LawChain,
   type LogicForm,
+  type LogicScene,
   type Situation,
 } from './bank'
-import { stageDisplay, stageIdAt } from './grade'
+import { redraw, shareOf } from './draw'
+import { assertGeoAnswer, stageDisplay, stageIdAt } from './grade'
+import { pickLetters } from './unit4Geom'
 import { UNIT2_RULE_IDS } from './unit2Rules'
 
 const INSTRUCTIONS = 'Pick one choice for each part. Read every choice before you check.'
@@ -35,6 +42,9 @@ const TRUTH_HINT = 'Decide whether the written sentence holds. A related sentenc
 const TRUTH_NUDGE = 'Check the sentence that is written, not a rearrangement of its parts. The swapped sentence can fail on its own.'
 const EXAMPLE_HINT = 'Pick the situation that knocks the written sentence down, or say that none of them does.'
 const EXAMPLE_NUDGE = 'A counterexample fits the opening and misses the ending. A situation that misses the opening does not count.'
+const IFF_TRUTH_NUDGE = 'An if-and-only-if sentence says two things. Check the if-then, then check it again with its two parts swapped.'
+const IFF_FAILS = 'An if-and-only-if sentence fails when one part holds and the other does not.'
+const IFF_EXAMPLE_NUDGE = `${IFF_FAILS} A situation where both parts hold, or where both fail, does not break it.`
 const LAWS_HINT = 'What follows from these two premises, and nothing else?'
 const LAWS_NUDGE = 'The opening of an if-then has to be the part you were told. A chain needs the ending of the first sentence to be the opening of the second. Matching the ending, or crossing off the opening, does not settle anything.'
 
@@ -60,26 +70,72 @@ interface StageDraft {
   reveal: string[]
 }
 
+type RelatedKind = 'converse' | 'inverse' | 'contrapositive' | 'half'
+/** Everything about a problem that is not in its sentences: which slip is promised, and which part a half negation negates. */
+interface Picks {
+  which: number
+  first: 0 | 1
+}
+
+const RELATED_KINDS: readonly RelatedKind[] = ['converse', 'inverse', 'contrapositive', 'half']
+
+/** A statement from the bank, about points this problem names itself. */
+function drawEntry(rng: Rng): BankEntry {
+  return entryWith(rng.pick(STATEMENT_BANK), pickLetters(rng, 5))
+}
+
+function bankEntry(id: string): BankEntry {
+  const entry = STATEMENT_BANK.find((item) => item.id === id)
+  if (!entry) throw new Error(`no bank entry ${id}`)
+  return entry
+}
+
+function checked(name: string, built: GeoBuilt): GeoBuilt {
+  assertGeoAnswer(name, built.answer)
+  return built
+}
+
 export function drawRelated(seed: number): GeoBuilt {
-  const entry = STATEMENT_BANK[(seed - 1) % STATEMENT_BANK.length]!
-  const figure = sceneFigure(entry.scene, figureAria(entry))
-  if (seed % 2 === 1) return identify(seed, entry, figure)
-  return nameRelated(seed, entry, figure)
+  const mode = shareOf(seed, 451, [['identify', 50], ['name', 50]] as const)
+  return redraw('gl.related', seed, 452, (rng) => {
+    const entry = drawEntry(rng)
+    const picks: Picks = { which: rng.int(0, 3), first: rng.pick([0, 1] as const) }
+    return checked('gl.related', mode === 'identify' ? identify(entry, picks) : nameRelated(entry, rng.pick(RELATED_KINDS), picks.first))
+  })
+}
+
+export function handRelated(id: string, mode: 'identify' | RelatedKind, picks: Picks = { which: 0, first: 0 }): GeoBuilt {
+  return checked('hand', mode === 'identify' ? identify(bankEntry(id), picks) : nameRelated(bankEntry(id), mode, picks.first))
 }
 
 export function drawTruth(seed: number): GeoBuilt {
-  const entry = STATEMENT_BANK[(seed - 1) % STATEMENT_BANK.length]!
-  const slot = (seed - 1) % 5
-  const figure = sceneFigure(entry.scene, figureAria(entry))
-  if (slot === 4) return truthIff(seed, entry, figure)
-  const form: LogicForm = (['converse', 'conditional', 'inverse', 'contrapositive'] as const)[slot]!
-  return truthForm(seed, entry, form, figure)
+  const form = shareOf(seed, 461, [['conditional', 20], ['converse', 20], ['inverse', 20], ['contrapositive', 20], ['iff', 20]] as const)
+  return redraw('gl.truth', seed, 462, (rng) => checked('gl.truth', truthOf(drawEntry(rng), form)))
+}
+
+function truthOf(entry: BankEntry, form: LogicForm | 'iff'): GeoBuilt {
+  const figure = sceneFigure(entry.scene, figureAria(entry), entry.letters)
+  return form === 'iff' ? truthIff(entry, figure) : truthForm(entry, form, figure)
+}
+
+export function handTruth(id: string, form: LogicForm | 'iff'): GeoBuilt {
+  return checked('hand', truthOf(bankEntry(id), form))
 }
 
 export function drawLaws(seed: number): GeoBuilt {
-  const chain = LAW_CHAINS[Math.floor((seed - 1) / 5) % LAW_CHAINS.length]!
-  const pattern = (seed - 1) % 5
-  const figure = sceneFigure(chain.scene, chainAria(chain))
+  const pattern = Number(shareOf(seed, 471, [['0', 18], ['1', 18], ['2', 23], ['3', 18], ['4', 23]] as const))
+  return redraw('gl.laws', seed, 472, (rng) => checked('gl.laws', lawsOf(chainWith(rng.pick(LAW_CHAINS), pickLetters(rng, 5)), pattern)))
+}
+
+/** Pattern 0 states the ending, 1 denies the opening, 2 chains, 3 shares an ending, 4 states the opening. */
+export function handLaws(id: string, pattern: number): GeoBuilt {
+  const chain = LAW_CHAINS.find((item) => item.id === id)
+  if (!chain) throw new Error(`no chain ${id}`)
+  return checked('hand', lawsOf(chain, pattern))
+}
+
+function lawsOf(chain: LawChain, pattern: number): GeoBuilt {
+  const figure: GeoFigureSpec = { points: [], ariaLabel: 'No diagram. The question is what follows from the two premises alone.' }
   const draft = lawStage(chain, pattern)
   const prompt = `Premise 1: ${draft.p1}\nPremise 2: ${draft.p2}\nWhat follows from these two premises alone?`
   return pack('laws', 'What follows?', prompt, figure, [draft.stage], draft.stage.choices.find((c) => c.trap)!.trap!, 'a', trapId(draft.stage), {
@@ -88,7 +144,8 @@ export function drawLaws(seed: number): GeoBuilt {
   })
 }
 
-function identify(seed: number, entry: BankEntry, figure: GeoFigureSpec): GeoBuilt {
+function identify(entry: BankEntry, picks: Picks): GeoBuilt {
+  const figure = sceneFigure(entry.scene, figureAria(entry), entry.letters)
   const converse = statementOf(entry, 'converse')
   const inverse = statementOf(entry, 'inverse')
   const contra = statementOf(entry, 'contrapositive')
@@ -158,12 +215,12 @@ function identify(seed: number, entry: BankEntry, figure: GeoFigureSpec): GeoBui
       reveal: [`The contrapositive negates both parts and swaps them: ${contra}`],
     },
   ]
-  const which = (seed - 1) % 3
-  const trapStage = stages[which]!
-  const promised = trapStage.choices.find((choice) => choice.trap && (which < 2 || choice.trap === (seed % 2 === 0 ? 'geo_contrapositive_half' : 'geo_contrapositive_unswitched')))!
-  // For the first two stages there is one trap. For the third, seed % 2 picks which of the two is promised;
-  // seed 1 is stage 0, so this branch is not the seed-1 problem.
-  const trapChoice = which < 2 ? trapStage.choices.find((choice) => choice.trap)! : promised
+  // The last part has two named slips, so it is promised twice as often: 2 is the unswitched one, 3 the half negation.
+  const which = Math.min(picks.which, 2)
+  const trapChoice =
+    which < 2
+      ? stages[which]!.choices.find((choice) => choice.trap)!
+      : stages[2]!.choices.find((choice) => choice.trap === (picks.which === 3 ? 'geo_contrapositive_half' : 'geo_contrapositive_unswitched'))!
   const prompt = `Start from this if-then: "${statementOf(entry, 'conditional')}"\nPick the sentence each part asks for.`
   return pack('related', 'Related conditionals', prompt, figure, stages, trapChoice.trap!, stageIdAt(which), trapChoice.id, {
     entry: entry.id,
@@ -171,16 +228,9 @@ function identify(seed: number, entry: BankEntry, figure: GeoFigureSpec): GeoBui
   })
 }
 
-function nameRelated(seed: number, entry: BankEntry, figure: GeoFigureSpec): GeoBuilt {
-  const kind = (Math.floor(seed / 2) % 4) as 0 | 1 | 2 | 3
-  const shown =
-    kind === 0
-      ? statementOf(entry, 'converse')
-      : kind === 1
-        ? statementOf(entry, 'inverse')
-        : kind === 2
-          ? statementOf(entry, 'contrapositive')
-          : pickHalf(entry, seed)
+function nameRelated(entry: BankEntry, kind: RelatedKind, first: 0 | 1): GeoBuilt {
+  const figure = sceneFigure(entry.scene, figureAria(entry), entry.letters)
+  const shown = kind === 'half' ? pickHalf(entry, first) : statementOf(entry, kind)
   const classified = classify(entry, shown)
   const correct =
     classified === 'converse' ? NAME_CONVERSE : classified === 'inverse' ? NAME_INVERSE : classified === 'contra' ? NAME_CONTRA : NAME_HALF
@@ -218,21 +268,20 @@ function nameRelated(seed: number, entry: BankEntry, figure: GeoFigureSpec): Geo
   })
 }
 
-function truthForm(seed: number, entry: BankEntry, form: LogicForm, figure: GeoFigureSpec): GeoBuilt {
+function truthForm(entry: BankEntry, form: LogicForm, figure: GeoFigureSpec): GeoBuilt {
   const sentence = statementOf(entry, form)
   const holds = formTruth(entry, form)
-  return truthProblem(seed, entry, sentence, holds, form, false, figure, { entry: entry.id, form })
+  return truthProblem(entry, sentence, holds, form, false, figure, { entry: entry.id, form })
 }
 
-function truthIff(seed: number, entry: BankEntry, figure: GeoFigureSpec): GeoBuilt {
+function truthIff(entry: BankEntry, figure: GeoFigureSpec): GeoBuilt {
   const sentence = biconditionalOf(entry)
   const holds = biconditionalTruth(entry)
   const direction: LogicForm = entry.conditional ? 'converse' : 'conditional'
-  return truthProblem(seed, entry, sentence, holds, direction, true, figure, { entry: entry.id, form: 'iff' })
+  return truthProblem(entry, sentence, holds, direction, true, figure, { entry: entry.id, form: 'iff' })
 }
 
 function truthProblem(
-  seed: number,
   entry: BankEntry,
   sentence: string,
   holds: boolean,
@@ -260,7 +309,7 @@ function truthProblem(
     {
       label: 'True or false',
       hint: TRUTH_HINT,
-      nudge: TRUTH_NUDGE,
+      nudge: iff ? IFF_TRUTH_NUDGE : TRUTH_NUDGE,
       ruleCard: iff ? UNIT2_RULE_IDS.biconditional : UNIT2_RULE_IDS.related,
       note: sentence,
       choices: truthChoices,
@@ -274,7 +323,7 @@ function truthProblem(
     return pack('truth', 'True or false', prompt, figure, stages, 'geo_false_converse', 'a', 'true', params)
   }
   const miss = example.choices.find((choice) => choice.trap === 'geo_counterexample_hypothesis')
-  if (!miss) throw new Error(`gl.truth/${seed}: no hypothesis trap for ${entry.id}`)
+  if (!miss) throw new Error(`gl.truth: no hypothesis trap for ${entry.id}`)
   return pack('truth', 'True or false', prompt, figure, stages, 'geo_counterexample_hypothesis', 'b', miss.id, params)
 }
 
@@ -290,7 +339,10 @@ function exampleStage(entry: BankEntry, direction: LogicForm, iff: boolean, hold
     return !formAtoms(direction, situation.p, situation.q).hyp
   })
   if (misses.length === 0) throw new Error(`${entry.id}: no situation misses the hypothesis of ${direction}`)
-  const witness = 'That situation misses the opening of the written sentence, so it cannot knock the sentence down.'
+  // An if-and-only-if sentence has no one opening. Every situation left here has neither part, so nothing breaks.
+  const witness = iff
+    ? 'In that situation both parts fail together, so it does not break the sentence.'
+    : 'That situation misses the opening of the written sentence, so it cannot knock the sentence down.'
   const choices: Choice[] = []
   const used = new Set<string>()
   const add = (choice: Choice) => {
@@ -314,16 +366,19 @@ function exampleStage(entry: BankEntry, direction: LogicForm, iff: boolean, hold
   return {
     label: 'Counterexample',
     hint: EXAMPLE_HINT,
-    nudge: EXAMPLE_NUDGE,
+    nudge: iff ? IFF_EXAMPLE_NUDGE : EXAMPLE_NUDGE,
     ruleCard: UNIT2_RULE_IDS.counterexample,
     choices,
     answerId: official ? official.id : 'holds',
-    reveal: [
-      official
-        ? `A counterexample is a situation that fits the opening and misses the ending: ${official.text}`
-        : 'Nothing on the list knocks the sentence down, because the sentence holds.',
-    ],
+    reveal: exampleReveal(entry, iff, official),
   }
+}
+
+function exampleReveal(entry: BankEntry, iff: boolean, official: Situation | undefined): string[] {
+  if (!official) return ['Nothing on the list knocks the sentence down, because the sentence holds.']
+  if (!iff) return [`A counterexample is a situation that fits the opening and misses the ending: ${official.text}`]
+  const parts = official.p ? oneHolds(entry.p, entry.notQ) : oneHolds(entry.q, entry.notP)
+  return [`This situation is a counterexample: ${official.text}`, `${IFF_FAILS} Here ${parts}.`]
 }
 
 function lawStage(chain: LawChain, pattern: number): { stage: StageDraft; p1: string; p2: string } {
@@ -497,8 +552,8 @@ function trapId(stage: StageDraft): string {
   return hit.id
 }
 
-function pickHalf(entry: BankEntry, seed: number): string {
-  const order: (0 | 1)[] = seed % 2 === 0 ? [0, 1] : [1, 0]
+function pickHalf(entry: BankEntry, first: 0 | 1): string {
+  const order: (0 | 1)[] = first === 0 ? [0, 1] : [1, 0]
   for (const which of order) {
     const sentence = halfNegation(entry, which)
     if (!isRealForm(entry, sentence)) return sentence
@@ -539,14 +594,11 @@ function cap(text: string): string {
   return `${text.charAt(0).toUpperCase()}${text.slice(1)}.`
 }
 
-function figureAria(entry: BankEntry): string {
-  if (entry.scene === 'life') return 'No diagram. This statement is about an ordinary day.'
-  return `A diagram for “${entry.title}”, with the points and angles labeled.`
-}
+const UNDRAWN: Partial<Record<LogicScene, string>> = { number: 'numbers', world: 'the everyday world', life: 'an ordinary day' }
 
-function chainAria(chain: LawChain): string {
-  if (chain.scene === 'life') return 'No diagram. These premises are about an ordinary day.'
-  return 'A diagram for the two premises, with the points and angles labeled.'
+function figureAria(entry: BankEntry): string {
+  if (isUndrawn(entry.scene)) return `No diagram. This statement is about ${UNDRAWN[entry.scene] ?? 'an ordinary day'}.`
+  return `A diagram for “${entry.title}”, with the points and angles labeled.`
 }
 
 function hash(text: string): number {

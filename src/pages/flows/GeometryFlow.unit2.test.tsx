@@ -201,7 +201,8 @@ describe('GeometryFlow unit 2 choices and reasons', () => {
   it(
     'an everyday statement and an algebraic proof have no figure, and the lines are on screen',
     () => {
-      const everyday = load('geoLogic', 'gl.related', 17)
+      const seed = Array.from({ length: 60 }, (_, i) => i + 1).find((s) => load('geoLogic', 'gl.related', s).a.figure.points.length === 0)!
+      const everyday = load('geoLogic', 'gl.related', seed)
       const first = renderAt(everyday.path)
       expect(everyday.a.figure.points).toEqual([])
       expect(screen.queryByRole('img')).toBeNull()
