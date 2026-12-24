@@ -1510,9 +1510,14 @@ function buildPartsExample(sibling: ProblemInstance): WorkedPartsExample | null 
   return out
 }
 
+/** The things a problem lists: "1. propane" on a line of the prompt, "Change 2: ..." among its formulas. */
+const LISTED = /^(?:\d+\.|change \d+:)\s+(.*)$/i
+/** Digits that only say which one is meant, the same on every seed: "2." in a list, "chain 1", "Change 2". */
+const POINTERS = /^\d+\.\s|\b(?:chain|change) \d+\b/gim
+
 /** Every number a parts-kit problem prints, sorted: two problems with the same ones are the same problem to her. */
 function printedNumbers(a: PartsAnswer): string {
-  const texts = [a.prompt, ...(a.display ?? []), ...a.parts.map((p) => p.ask ?? '')].map(mathWords)
+  const texts = [a.prompt, ...(a.display ?? []), ...a.parts.map((p) => p.ask ?? '')].map((t) => mathWords(t.replace(POINTERS, ' ')))
   return texts.flatMap((t) => t.match(/\d+(?:[.,]\d+)*/g) ?? []).sort().join(' ')
 }
 
@@ -1526,10 +1531,22 @@ function kitFace(a: PartsAnswer): { words: string; numbers: string; figures: str
   }
 }
 
-/** The parts whose typed answer is hers too: the example would hand it to her. A word answer is a button on every seed. */
+const listed = (a: PartsAnswer): string[] => [...a.prompt.split('\n'), ...(a.display ?? [])].flatMap((line) => LISTED.exec(line.trim())?.[1] ?? [])
+
+/** The two problems list the same thing: the example would work out her propane. */
+function sharesListed(a: PartsAnswer, hers: PartsAnswer): boolean {
+  const lines = listed(hers)
+  return listed(a).some((line) => lines.includes(line))
+}
+
+/**
+ * The parts whose typed answer is hers too: the example would hand it to her. A name she has to type is hers in whichever
+ * part it stands; other answers without a digit are the same few on every seed.
+ */
 function sharesTyped(a: PartsAnswer, hers: PartsAnswer): boolean {
   return a.parts.some((part) => {
     if (part.kind === 'choice' || part.kind === 'multi' || part.kind === 'order') return false
+    if (part.kind === 'custom' && part.input === 'text') return hers.parts.some((p) => p.kind === 'custom' && p.checker === part.checker && answerWords(p) === answerWords(part))
     const own = hers.parts.find((p) => p.id === part.id && p.kind === part.kind)
     if (!own) return false
     const answer = answerWords(part)
@@ -1545,14 +1562,15 @@ const KIT_MOST_TRIES = 120
  * A sibling for a parts-kit problem. The best one is the same variant (`params.variant`) and shares neither her numbers,
  * nor her picture, nor the answer she has to type in any part. A lesson may have a picture that never changes (a
  * solubility chart) or only a few possible answers, so when no sibling has it all, the one that has most will do; not
- * telling her an answer counts most, then the variant. A sibling that only looks like her problem never does.
+ * telling her an answer counts most, then the variant, then that it is about other things than the ones her problem lists
+ * (the same clue may stand in every problem of a kind). A sibling that only looks like her problem never does.
  */
 function buildKitExample(instance: ProblemInstance, hers: PartsAnswer, offset: number): WorkedPartsExample | null {
   const face = kitFace(hers)
-  const best = 15
+  const best = 31
   let found: { example: WorkedPartsExample; score: number } | null = null
   for (let tries = 0; tries < KIT_MOST_TRIES; tries++) {
-    if (tries >= KIT_TRIES && found && found.score >= 12) break
+    if (tries >= KIT_TRIES && found && found.score >= 24) break
     const seed = candidateSeed(instance.seed, Math.max(1, offset) + tries)
     let sibling: ProblemInstance
     try {
@@ -1567,7 +1585,11 @@ function buildKitExample(instance: ProblemInstance, hers: PartsAnswer, offset: n
     // Numbers she has already: the same problem in other words. Without any numbers, the words or the picture decide.
     if (other.numbers !== '' ? other.numbers === face.numbers && !(newFigures && face.figures !== '') : other.words === face.words && other.figures === face.figures) continue
     const score =
-      (sharesTyped(a, hers) ? 0 : 8) + (sibling.params?.variant === instance.params?.variant ? 4 : 0) + (a.expectedDisplay !== hers.expectedDisplay ? 2 : 0) + (newFigures && other.numbers !== face.numbers ? 1 : 0)
+      (sharesTyped(a, hers) ? 0 : 16) +
+      (sibling.params?.variant === instance.params?.variant ? 8 : 0) +
+      (sharesListed(a, hers) ? 0 : 4) +
+      (a.expectedDisplay !== hers.expectedDisplay ? 2 : 0) +
+      (newFigures && (other.numbers !== face.numbers || face.numbers === '') ? 1 : 0)
     if (found && score <= found.score) continue
     const example = buildPartsExample(sibling)
     if (example?.kind !== 'parts') continue

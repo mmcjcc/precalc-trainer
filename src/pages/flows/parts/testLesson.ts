@@ -2,6 +2,7 @@
  * Hand-written parts-kit problems for the screen's tests: one problem type per kind of answer, with the right entry, a
  * named slip's entry and an unreadable one. Imported only by tests; no lesson, no class and no build contains it.
  */
+import { registerChecker } from '@/content/parts/checkers'
 import type { Part, PartEntries, PartsAnswer, PartsFigure } from '@/content/parts/types'
 import { registerModule } from '@/content/registry'
 import type { ProblemInstance, RuleCard } from '@/content/types'
@@ -257,6 +258,12 @@ function onePart(p: Part): PartsAnswer {
   return { type: 'parts', prompt: 'Find the answer.', parts: [p], ruleCards: ['fx.first'], expectedDisplay: 'the answer' }
 }
 
+registerChecker('fixture.word', { grade: () => ({ verdict: 'wrong', message: 'Look again.' }) })
+
+const WORDS = ['tin', 'zinc', 'gold', 'iron', 'lead'] as const
+/** Two different words from the seed. */
+const twoWords = (seed: number): [string, string] => [WORDS[seed % 5]!, WORDS[(seed + 1 + (Math.floor(seed / 5) % 4)) % 5]!]
+
 const REPEATS: Record<string, (seed: number) => PartsAnswer> = {
   three: threeParts,
   // The number of parts would be a hint until the second one is right.
@@ -269,6 +276,14 @@ const REPEATS: Record<string, (seed: number) => PartsAnswer> = {
     const answer = (seed % 4) + 2
     const size = (seed % 97) + 100
     return { ...onePart(fixturePart('a', 'Answer', { kind: 'exact', answer: String(answer) })), prompt: rare ? `A rare problem about ${size}.` : `A common problem about ${size}.`, expectedDisplay: String(answer) }
+  },
+  // The only digits are the list's own: "1." and "2.".
+  list: (seed) => ({ ...onePart(KINDS.choice!.part), prompt: `Here are two metals.\n1. ${twoWords(seed)[0]}\n2. ${twoWords(seed)[1]}` }),
+  // Two words to type, read from the picture.
+  words: (seed) => {
+    const [a, b] = twoWords(seed)
+    const word = (id: string, answer: string) => fixturePart(id, `Metal ${id}`, { kind: 'custom', checker: 'fixture.word', data: null, input: 'text', answer })
+    return { ...onePart(word('a', a)), figures: [plot(`Two bars, ${a} and ${b}.`)], parts: [word('a', a), word('b', b)], expectedDisplay: `${a}; ${b}` }
   },
   // Nothing changes: no sibling is a different problem.
   sameNumbers: () => threeParts(1),
