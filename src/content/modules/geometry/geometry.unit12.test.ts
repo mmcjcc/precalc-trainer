@@ -162,11 +162,12 @@ describe('geometry unit 12 transformations: registration', () => {
     for (const card of TRANSFORM_RULES) expect(card.body.toLowerCase()).not.toContain('this problem')
   })
 
-  it('lists the twelve new mistakes in GEO_UNIT12_MISTAKE_IDS, at the end of Shifty, with cards and digit-free catalog entries', () => {
+  it('lists the twelve new mistakes in GEO_UNIT12_MISTAKE_IDS, together in Shifty, with cards and digit-free catalog entries', () => {
     expect([...GEO_UNIT12_MISTAKE_IDS]).toEqual([...TRANSFORM_MISTAKE_IDS])
     const cardIds = new Set(TRANSFORM_RULES.map((c) => c.id))
     const shifty = SPECIES.find((s) => s.id === 'shifty')!
-    expect(shifty.variants.slice(-12)).toEqual([...TRANSFORM_MISTAKE_IDS])
+    const at = shifty.variants.indexOf(TRANSFORM_MISTAKE_IDS[0]!)
+    expect(shifty.variants.slice(at, at + TRANSFORM_MISTAKE_IDS.length)).toEqual([...TRANSFORM_MISTAKE_IDS])
     expect(shifty.family.toLowerCase()).toContain('dilations')
     for (const id of TRANSFORM_MISTAKE_IDS) {
       expect(cardIds.has(GEO_RULE_FOR[id]!), id).toBe(true)

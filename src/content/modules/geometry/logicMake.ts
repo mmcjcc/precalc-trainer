@@ -254,7 +254,8 @@ function nameRelated(entry: BankEntry, kind: RelatedKind, first: 0 | 1): GeoBuil
     label: 'Which description',
     hint: RELATED_HINT,
     nudge: RELATED_NUDGE,
-    ruleCard: classified === 'contra' || classified === 'half' ? UNIT2_RULE_IDS.contra : UNIT2_RULE_IDS.related,
+    // One card for every answer: the contrapositive's own card has the name of that choice in its title.
+    ruleCard: UNIT2_RULE_IDS.related,
     note: `New sentence: ${shown}`,
     choices: withTrap,
     answerId,

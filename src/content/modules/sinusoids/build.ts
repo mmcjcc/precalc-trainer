@@ -46,7 +46,7 @@ export const equationTemplate: TemplateDef = {
 export const modelTemplate: TemplateDef = {
   id: 'sg.model',
   title: 'Sinusoidal models',
-  description: 'A Ferris wheel, tides, daylight or temperature: write the model, find a value, and the first time it reaches a height, in RADIAN mode.',
+  description: 'A Ferris wheel, tides, daylight or temperature: write the model, find a value, and the first time it reaches a given value, in RADIAN mode.',
   version: VERSION,
   knobs: [],
   generate: generate5<SinusoidsAnswer>(SG_MODULE, 'sinusoids', 'sg.model', 503, drawModel),

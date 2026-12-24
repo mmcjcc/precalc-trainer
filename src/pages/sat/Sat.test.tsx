@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { installFakeCanvas } from '@/components/grapher/canvasTesting'
+import { useKeypadStore } from '@/components/keypadStore'
 import { resetWindowSize, setWindowSize, WINDOWS } from '@/components/layoutTesting'
 import { setSatGateForTests } from '@/content/sat/gate'
 import { loadSatItems, satPool } from '@/content/sat/registry'
@@ -216,6 +217,23 @@ describe('the run', () => {
     press('Check')
     expect(screen.queryByRole('textbox', { name: 'Your answer' })).toBeNull()
     expect(useStore.getState().events).toContainEqual(expect.objectContaining({ t: 'problem_done', finalCorrect: true }))
+  })
+
+  it('with the keypad open nothing covers the box, and what Check says stands under it', async () => {
+    openRun('typed', 1)
+    open('/sat/run')
+    const box = await screen.findByRole<HTMLInputElement>('textbox', { name: 'Your answer' })
+    const row = () => document.querySelector<HTMLElement>('[data-sat-actions]')!
+    expect(row().className).toContain('composer-sticky')
+    // The keypad has a Check of its own (it sends what Enter sends), so the row of buttons gives way.
+    act(() => useKeypadStore.getState().activate({ id: 'box', el: box, keys: [], inputMode: 'text' }))
+    expect(row().className).toBe('sr-only')
+    fireEvent.change(box, { target: { value: '7/' } })
+    fireEvent.submit(box.form!)
+    expect(document.querySelector('[data-sat-entry-line]')!.textContent).toMatch(/^That is not a number yet\./)
+    act(() => useKeypadStore.getState().deactivate('box'))
+    expect(row().className).toContain('composer-sticky')
+    expect(screen.getAllByText(/^That is not a number yet\./)).toHaveLength(1)
   })
 
   it('keeps her place when she leaves, and Home brings her back', async () => {

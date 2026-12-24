@@ -38,7 +38,7 @@
  * A study set counts for none of these: its XP is not the XP quest, and its events are not finished problems.
  * Nothing here ever asks for a mistake, a timed problem or anything paid.
  */
-import { COURSES, allTemplates, mulberry32, unitsWithModules, type CourseDef } from '@/content'
+import { COURSES, allTemplates, mulberry32, retiredTemplate, unitsWithModules, type CourseDef } from '@/content'
 import { OWN_MODULES } from '@/content/own'
 import { satOpen } from '@/content/sat/gate'
 import { includesSubject } from '@/edition'
@@ -433,7 +433,7 @@ export function openableChests(input: QuestInput, now: number): ChestSpot[] {
 
 /** The problem type's title, for the path quest. */
 export function typeTitle(skill: string): string {
-  return allTemplates().find((x) => x.template.id === skill)?.template.title ?? skill
+  return (allTemplates().find((x) => x.template.id === skill) ?? retiredTemplate(skill))?.template.title ?? skill
 }
 
 /** What a quest asks, in her words ("Finish 3 problems"). */

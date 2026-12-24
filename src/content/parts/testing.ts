@@ -18,6 +18,7 @@ import { fixed, RESERVED, toFigs } from './format'
 import { answerEntries, entryText, gradePart, showAnswer, showEntry, trapEntries } from './grade'
 import { flat, numbersIn, sameNumber, severalOf, shows, targetOf, tight, unitOf, valueOf } from './leaks'
 import type { LessonDef, ModuleExtension, Part, PartEntries, PartsAnswer, PartsDraft, PartsTemplate } from './types'
+import { falseLines, workOut } from './worked'
 
 // --- KaTeX --------------------------------------------------------------------------------------------------
 
@@ -351,6 +352,14 @@ export function solveAgain(def: AnyLesson, templateId: string, solve: (answer: P
   }, 600_000)
 }
 
+/** The equalities of numbers in a problem's texts that are not true, its worked lines first. */
+export function untrue(answer: PartsAnswer): string[] {
+  return [
+    ...answer.parts.flatMap((part) => falseLines(part.reveal).map((x) => `${part.id}, worked line: ${x}`)),
+    ...[answer.prompt, ...(answer.givens ?? []), ...answer.parts.flatMap((p) => [p.ask ?? '', p.hint, p.nudge, p.wrongNote, ...p.traps.map((x) => x.witness)])].flatMap((text) => workOut(text).wrong),
+  ]
+}
+
 /** Declares the standard tests for a lesson. Call it once at the top level of the lesson's test file. */
 export function lessonContract(def: AnyLesson, options: ContractOptions = {}): void {
   describe(`lesson ${def.id}: the standard tests`, () => {
@@ -364,6 +373,10 @@ export function lessonContract(def: AnyLesson, options: ContractOptions = {}): v
           const s = sweepOf(t)
           expectNone(s.empty)
           expectNone(s.seen.flatMap(({ seed, draft, answer }) => problemsOf(answer, wordsOf(t), draft).map((p) => `seed ${seed}: ${p}`)))
+        }, 600_000)
+
+        it('says nothing untrue: every equality of numbers in its texts is worked out', () => {
+          expectNone(sweepOf(t).seen.flatMap(({ seed, answer }) => untrue(answer).map((p) => `seed ${seed}: ${p}`)))
         }, 600_000)
 
         it('needs no luck: no broken draw, no lost variant, few tries', () => {
@@ -438,6 +451,8 @@ export function lessonContract(def: AnyLesson, options: ContractOptions = {}): v
       ]
       expectNone(texts.flatMap(({ where, text }) => strayNumbers(text, allowed).map((n) => `${where} prints ${n}: “${text}”`)))
       expectNone(texts.flatMap(({ where, text }) => [englishIssue(text)].filter((x) => x !== null).map((x) => `${where}: ${x}`)))
+      // An example that shows the slip first, marked ✗, is false there on purpose.
+      expectNone(texts.filter(({ text }) => !text.includes('✗')).flatMap(({ where, text }) => workOut(text).wrong.map((x) => `${where}: ${x}`)))
       const about = [...('title' in def ? [def.title] : []), ...(def.blurb !== undefined ? [def.blurb] : []), ...def.templates.flatMap((t) => [t.title, t.description])]
       expectNone(about.flatMap((text) => [englishIssue(text)].filter((x): x is string => x !== null)))
     })

@@ -262,6 +262,17 @@ export const GEO_UNIT10_MISTAKE_IDS = [
   'geo_lateral_edge_for_slant',
 ] as const
 
+/** Units 5 and 6, the later two-column proofs. A pick is named only when it is exactly what that slip picks on this row. */
+export const GEO_LATER_PROOF_MISTAKE_IDS = [
+  'geo_pf_theorem_for_converse',
+  'geo_pf_converse_for_theorem',
+  'geo_pf_property_for_test',
+  'geo_pf_test_for_property',
+  'geo_pf_congruent_for_similar',
+  'geo_pf_similar_too_soon',
+  'geo_pf_cross_skipped',
+] as const
+
 export const GEO_UNIT1_MISTAKE_IDS = GEO_MISTAKE_IDS
 
 export type GeoMistakeId =
@@ -280,6 +291,7 @@ export type GeoMistakeId =
   | (typeof GEO_UNIT11_MISTAKE_IDS)[number]
   | (typeof GEO_BORROWED_TRIG_IDS)[number]
   | (typeof GEO_UNIT10_MISTAKE_IDS)[number]
+  | (typeof GEO_LATER_PROOF_MISTAKE_IDS)[number]
 
 export type GeoGrade =
   | { verdict: 'correct'; message: string }
@@ -309,7 +321,7 @@ export function gradeGeoStage(answer: GeometryAnswer, stageId: GeometryStageId, 
   const stage = answer.stages.find((s) => s.id === stageId)
   if (!stage) return { verdict: 'invalid', message: 'That part is not part of this problem.' }
   if (stage.kind === 'choice') return gradeChoice(stage, text)
-  if (stage.kind === 'reason') return gradeReason(stage, text)
+  if (stage.kind === 'reason') return gradeReason(stage, text, answer.question === 'laterProof')
   if (stage.kind === 'line') return gradeLine(stage, text)
   if (stage.round !== undefined) return gradeRounded(stage, text)
   const opts = {
@@ -391,13 +403,14 @@ function gradeChoice(stage: GeometryAnswer['stages'][number], text: string): Geo
   return { verdict: 'wrong', message: 'That choice does not answer this part.' }
 }
 
-function gradeReason(stage: GeometryAnswer['stages'][number], text: string): GeoGrade {
+/** `ownSlips`: name a slip from this row's own list alone. A later proof leaves out the ones that would be untrue there. */
+function gradeReason(stage: GeometryAnswer['stages'][number], text: string, ownSlips: boolean): GeoGrade {
   const picked = text.trim()
   if (!picked) return { verdict: 'invalid', message: 'Pick a reason from the list before you check.' }
   if (!isReason(picked)) return { verdict: 'invalid', message: 'Pick a reason from the list.' }
   // `accept` lists other names books give this same step (substitution for transitive, say).
   if (picked === stage.answerText || stage.accept?.includes(picked)) return { verdict: 'correct', message: 'Correct.' }
-  const mistake = reasonMistake(stage.answerText, picked)
+  const mistake = ownSlips ? (stage.traps.find((trap) => trap.text === picked)?.id ?? null) : reasonMistake(stage.answerText, picked)
   if (mistake && isGeoMistake(mistake)) {
     const listed = stage.traps.find((trap) => trap.id === mistake && trap.text === picked)
     return { verdict: 'mistake', mistake, witness: listed?.witness ?? reasonWitness(mistake, picked) }
@@ -554,7 +567,8 @@ export function isGeoMistake(id: ErrorPatternId): id is GeoMistakeId {
     (GEO_UNIT12_MISTAKE_IDS as readonly string[]).includes(id) ||
     (GEO_UNIT11_MISTAKE_IDS as readonly string[]).includes(id) ||
     (GEO_BORROWED_TRIG_IDS as readonly string[]).includes(id) ||
-    (GEO_UNIT10_MISTAKE_IDS as readonly string[]).includes(id)
+    (GEO_UNIT10_MISTAKE_IDS as readonly string[]).includes(id) ||
+    (GEO_LATER_PROOF_MISTAKE_IDS as readonly string[]).includes(id)
   )
 }
 

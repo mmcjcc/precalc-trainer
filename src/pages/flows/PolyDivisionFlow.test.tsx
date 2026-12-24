@@ -2,6 +2,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { raisePowers } from '@/components/powers'
 import { generateProblem } from '@/content'
 import type { AnswerSpec } from '@/content/types'
 import { ERROR_PATTERNS, gradeCoefficientRow, gradeIsFactor, quotientMistakes, remainderMistakes, syntheticMistakes } from '@/engine'
@@ -235,7 +236,7 @@ describe('PolyDivisionFlow: the table (sd.table)', () => {
       expect(screen.getByRole('heading', { name: /Problem finished/ })).toBeTruthy()
       expect(screen.queryByRole('alert')).toBeNull()
       expect(screen.getByRole('heading', { name: 'The whole division' })).toBeTruthy()
-      for (const line of a.reveal) expect(screen.getByText(line)).toBeTruthy()
+      for (const line of a.reveal) expect(screen.getByText(raisePowers(line))).toBeTruthy()
       expect(field('Quotient').disabled).toBe(true)
       expect(field('Remainder').disabled).toBe(true)
       expect(screen.queryByRole('button', { name: 'Check answers' })).toBeNull()
@@ -376,9 +377,9 @@ describe('PolyDivisionFlow: the table (sd.table)', () => {
       click('Nudge me')
       click('Show the rule')
       click(/^Explain the answer/)
-      for (const line of a.stages[0]!.reveal) expect(within(hintsPanel()).getByText(line)).toBeTruthy()
+      for (const line of a.stages[0]!.reveal) expect(within(hintsPanel()).getByText(raisePowers(line))).toBeTruthy()
       // The explanation of the top row does not work the table for her.
-      expect(within(hintsPanel()).queryByText(a.stages[1]!.reveal[2]!)).toBeNull()
+      expect(within(hintsPanel()).queryByText(raisePowers(a.stages[1]!.reveal[2]!))).toBeNull()
       expect(useStore.getState().attempt?.final).toMatchObject({ revealed: true, firstCorrect: false })
       expect(useStore.getState().attempt?.hintsUsed).toEqual({ '0': 3 })
 
@@ -463,7 +464,7 @@ describe('PolyDivisionFlow: f(c) by synthetic division (sd.value)', () => {
       expect(finals()).toHaveLength(4)
       expect(doneEvent()).toMatchObject({ finalCorrect: false, firstTryRate: 0, revealed: 0 })
       expect(screen.getByRole('heading', { name: /Problem finished/ })).toBeTruthy()
-      for (const line of a.reveal) expect(screen.getByText(line)).toBeTruthy()
+      for (const line of a.reveal) expect(screen.getByText(raisePowers(line))).toBeTruthy()
       expect(field(valueLabel).disabled).toBe(true)
     },
     FLOW_TIMEOUT,
@@ -548,7 +549,7 @@ describe('PolyDivisionFlow: the factor theorem (sd.factor)', () => {
       // The first check was right, but a later part was not: this is not a first-try problem.
       expect(doneEvent()).toMatchObject({ finalCorrect: false, firstTryRate: 0, revealed: 0 })
       expect(screen.getByRole('heading', { name: /Problem finished/ })).toBeTruthy()
-      for (const line of a.reveal) expect(screen.getByText(line)).toBeTruthy()
+      for (const line of a.reveal) expect(screen.getByText(raisePowers(line))).toBeTruthy()
       expect(radio('yes').disabled).toBe(true)
       expect(radio('yes').checked).toBe(true)
     },

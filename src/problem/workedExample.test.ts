@@ -1,11 +1,15 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { generateProblem, MODULES } from '@/content'
+import { generateProblem, getCourse, MODULES, modulesInUnit } from '@/content'
+import { falseEqualities } from '@/content/arithmetic'
 import type { ModuleId } from '@/shared/types'
 import {
   buildWorkedExample,
   COVERED_PARTS_TEMPLATES,
   COVERED_STEP_TEMPLATES,
+  exampleStatement,
+  formulasShown,
   offersExample,
+  problemKey,
   recordExampleViewed,
 } from '@/problem/workedExample'
 import { defaultPersisted, useStore } from '@/store'
@@ -82,7 +86,7 @@ describe('workedExample coverage and honesty rules', () => {
           expect(ex).not.toBeNull()
           if (!ex || ex.kind !== 'parts') throw new Error(`Expected parts example for ${templateId}`)
           expect(ex.sibling.seed).not.toBe(instance.seed)
-          expect(ex.sibling.statementText.trim()).not.toBe(instance.statementText.trim())
+          expect(problemKey(ex.sibling)).not.toBe(problemKey(instance))
           expect(ex.parts.length).toBeGreaterThanOrEqual(1)
           for (const part of ex.parts) {
             expect(part.label.trim().length).toBeGreaterThan(0)
@@ -92,11 +96,56 @@ describe('workedExample coverage and honesty rules', () => {
             expectPlain(part.ask)
             expectPlain(part.answer)
             expectPlain(part.why)
-            for (const detail of part.details ?? []) expectPlain(detail)
+            for (const detail of part.details ?? []) {
+              expectPlain(detail)
+              // A worked line is true, sign for sign.
+              expect(falseEqualities(detail), detail).toEqual([])
+            }
           }
         }
       })
     }
+  })
+
+  describe('Unit 1 examples read as a student needs them', () => {
+    const parts = (templateId: string, seed: number) => {
+      const ex = buildWorkedExample(generateProblem(findModuleForTemplate(templateId), templateId, seed))
+      if (!ex || ex.kind !== 'parts') throw new Error(templateId)
+      return ex
+    }
+
+    it('a problem read from a picture shows the picture, and does not print its answer as the statement', () => {
+      for (const id of ['nl.read', 'gf.features', 'ops.graph', 'pw.graph', 'pw.write']) {
+        for (let seed = 1; seed <= 10; seed++) {
+          const ex = parts(id, seed)
+          expect(ex.graph && ex.graph.kind, id).toMatch(/function|numberLine/)
+          expect(ex.statement, id).toBeTruthy()
+          for (const part of ex.parts) if (part.answer.length > 3) expect(ex.statement, `${id}/${seed}`).not.toContain(part.answer)
+        }
+      }
+    })
+
+    it('a piecewise function is written out, with k where k is asked', () => {
+      for (let seed = 1; seed <= 10; seed++) {
+        expect(parts('pw.domain', seed).statement).toMatch(/^f\(x\) = .+ for .+/)
+        expect(parts('pw.continuous', seed).statement).toMatch(/k/)
+        expect(parts('pw.continuous', seed).parts[0]!.details).toHaveLength(3)
+      }
+    })
+
+    it('even or odd: the check values agree with the verdict', () => {
+      for (const id of ['evenOdd.poly', 'evenOdd.special']) {
+        for (let seed = 1; seed <= 40; seed++) {
+          const ex = parts(id, seed)
+          const [, a, b] = /= (.+) and f\(.+\) = (.+)$/.exec(ex.parts.find((p) => p.id === 'check')!.answer)!
+          const verdict = ex.parts.find((p) => p.id === 'verdict')!.answer
+          const opposite = (s: string) => (s === '0' ? '0' : s.startsWith('−') ? s.slice(1) : `−${s}`)
+          if (verdict === 'Even') expect(b, `${id}/${seed}`).toBe(a)
+          else if (verdict === 'Odd') expect(b, `${id}/${seed}`).toBe(opposite(a!))
+          else expect([a === b, b === opposite(a!)], `${id}/${seed}: ${a} and ${b}`).not.toEqual([true, true])
+        }
+      }
+    })
   })
 
   it('steps to the next candidate seed when a candidate produces the same statementText', () => {
@@ -133,15 +182,46 @@ describe('workedExample coverage and honesty rules', () => {
     expect(steppedEx.sibling.statementText.trim()).not.toBe(colliding.statementText.trim())
   })
 
+  it('a sentence on top of an example is never drawn as one long formula', () => {
+    const names = /(?<![A-Za-z])(?:sqrt|cbrt|abs|log|ln|sin|cos|tan|sec|csc|cot|arcsin|arccos|arctan|pi|inf)(?![A-Za-z])/g
+    const run: string[] = []
+    for (const mod of MODULES)
+      for (const t of mod.templates)
+        for (let seed = 1; seed <= 4; seed++) {
+          const ex = buildWorkedExample(generateProblem(mod.id, t.id, seed * 57 + 1))
+          if (!ex || ex.sibling.answer.type === 'parts') continue
+          const { text, math } = exampleStatement(ex)
+          if (math && /[A-Za-z]{3,}/.test(text.replace(names, ''))) run.push(`${t.id}: ${text}`)
+        }
+    expect(run).toEqual([])
+    // A formula alone is still drawn as one.
+    const formula = buildWorkedExample(generateProblem('inequalities', 'ineq.linear', 17))!
+    expect(exampleStatement(formula).math).toBe(true)
+    for (const statementText of ['f(x) = -2sqrt(x + 4) + 1', 'g(x) = 3 / (x - 2)', '2 sin(x) + 1 = 0', '4log_5(x) - log_5(3) + 2']) {
+      expect(exampleStatement({ ...formula, sibling: { ...formula.sibling, statementText } }).math, statementText).toBe(true)
+    }
+  }, 120_000)
+
+  it('chemistry answers are printed with their subscripts and charges', () => {
+    expect(['NaNO3', 'Ca(OH)2', 'CuSO4·5H2O', 'Mg^2+', 'F^-', 'Al3+, Mg2+, F-'].map(formulasShown)).toEqual(['NaNO₃', 'Ca(OH)₂', 'CuSO₄·5H₂O', 'Mg²⁺', 'F⁻', 'Al³⁺, Mg²⁺, F⁻'])
+    expect(['Te, Sn, In', '2 6 2 3', '3:2', '109.5', 'No reaction', '[Ne]', 'I₂: the bigger one', '14'].map(formulasShown)).toEqual(['Te, Sn, In', '2 6 2 3', '3:2', '109.5', 'No reaction', '[Ne]', 'I₂: the bigger one', '14'])
+    // A letter right before a plain digit, or a caret, is a formula that was not set.
+    const raw: string[] = []
+    for (const mod of getCourse('chemistry')!.units.flatMap(modulesInUnit))
+      for (const t of mod.templates)
+        for (let seed = 1; seed <= 12; seed++) {
+          const ex = buildWorkedExample(generateProblem(mod.id, t.id, seed * 31 + 5))
+          if (ex?.kind !== 'parts' || ex.sibling.answer.type === 'parts') continue
+          for (const p of ex.parts)
+            for (const text of [p.answer, p.why, ...(p.details ?? [])]) if (/[A-Za-z)]\d|\^/.test(text ?? '')) raw.push(`${t.id}: ${text}`)
+        }
+    expect(raw).toEqual([])
+  }, 60_000)
+
   it('excludes uncovered templates and own-problem instances', () => {
     const uncovered: [ModuleId, string][] = [
-      ['quadratics', 'cs.form'],
-      ['evenOdd', 'evenOdd.poly'],
-      ['evenOdd', 'evenOdd.special'],
-      ['inverses', 'inv.quadratic-not'],
       ['expLogGraphs', 'eg.match'],
-      ['piecewiseRate', 'pw.domain'],
-      ['graphFeatures', 'gf.features'],
+      ['geoAngles', 'ga.words'],
     ]
     for (const [moduleId, templateId] of uncovered) {
       const inst = generateProblem(moduleId, templateId, 17)

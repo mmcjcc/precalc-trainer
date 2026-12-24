@@ -96,7 +96,7 @@ const ACID_NAME_NUDGE = 'Look at the anion. No oxygen: hydro-…-ic acid. An -at
 const ACID_FORMULA_NUDGE = 'Find the anion the name comes from, then put enough H in front to balance its charge.'
 const ANION_ACID_NUDGE = 'Read the anion’s ending: -ide, -ate or -ite. Each one gives the acid its own kind of name.'
 const HYDRATE_NAME_NUDGE = 'Name the ionic compound before the dot, then count the waters with a Greek prefix.'
-const HYDRATE_FORMULA_NUDGE = 'Write the ionic compound’s formula, then a dot, the number of waters and H2O.'
+const HYDRATE_FORMULA_NUDGE = 'Write the ionic compound’s formula, then a dot, the number of waters and H₂O.'
 const CLASSIFY_NUDGE = 'Check in order: water after a dot? H written first, dissolved in water? A metal ion or NH₄⁺? Only nonmetals?'
 
 function ionicCards(c: IonicCompound): RuleCardId[] {

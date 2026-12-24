@@ -1,6 +1,7 @@
 import { defineSatItems } from '../../define'
 import { coef, dec, isWhole, lin, mathTemplate, money, num, paren, point, quad, range, rat, ratAdd, ratMul, ratNeg, say, terms, type Num } from '../../math/kit'
 import { factorAt, front, parabola, sum } from './advanced.helpers'
+import { finish } from './data.helpers'
 
 const upTo = (n: number) => range(-n, n).filter((v) => v !== 0)
 
@@ -297,5 +298,5 @@ const fromTable = mathTemplate({
 
 export default defineSatItems({
   skill: 'adv.nonlinear-functions',
-  templates: [evaluate, model, meaning, repeated, graphed, shift, fromTable, vertexAndPoint, least],
+  templates: [evaluate, model, meaning, repeated, graphed, shift, fromTable, vertexAndPoint, least].map(finish),
 })

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { choiceValue, parseRich, plainToRich, richToPlain, sameTextKey, texToPlain } from './rich'
+import { choiceValue, parseRich, plainToRich, richToPlain, sameTextKey, tallFractions, texToPlain } from './rich'
 
 describe('parseRich', () => {
   it('reads math, underline, italics, the gap and a dollar sign', () => {
@@ -79,5 +79,18 @@ describe('plain text', () => {
       if (value === null) expect(choiceValue(text), text).toBeNull()
       else expect(choiceValue(text), text).toBeCloseTo(value, 9)
     }
+  })
+})
+
+describe('tallFractions', () => {
+  it.each([
+    [String.raw`\frac{20}{29}`, String.raw`\dfrac{20}{29}`],
+    [String.raw`y = -\frac{3}{4}x + 8`, String.raw`y = -\dfrac{3}{4}x + 8`],
+    [String.raw`x^{\frac{1}{2}} + \sqrt{\frac{1}{4}}`, String.raw`x^{\frac{1}{2}} + \sqrt{\frac{1}{4}}`],
+    [String.raw`x^\frac{1}{2}`, String.raw`x^\frac{1}{2}`],
+    [String.raw`\frac{\frac{1}{2}}{3} \{`, String.raw`\dfrac{\frac{1}{2}}{3} \{`],
+    [String.raw`\dfrac{1}{2}`, String.raw`\dfrac{1}{2}`],
+  ])('%s', (tex, want) => {
+    expect(tallFractions(tex)).toBe(want)
   })
 })

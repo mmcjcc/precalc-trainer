@@ -1,5 +1,6 @@
 import { defineSatItems } from '../../define'
 import { M, coef, lin, mathTemplate, money, paren, range, rat, say } from '../../math/kit'
+import { finish } from './data.helpers'
 
 /** 6x + 12 with a bracket in front: 6(x + 2). */
 const sign = (v: number) => (v > 0 ? '+' : '-')
@@ -209,4 +210,4 @@ const always = mathTemplate({
   },
 })
 
-export default defineSatItems({ skill: 'alg.linear-eq-1v', templates: [solve, story, expression, meet, noSolution, always] })
+export default defineSatItems({ skill: 'alg.linear-eq-1v', templates: [solve, story, expression, meet, noSolution, always].map(finish) })

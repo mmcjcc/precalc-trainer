@@ -135,7 +135,9 @@ function reciprocalRange(node: MathNode, num0: readonly Rational[], den: readonl
   if (!setsEqual(domainSet(node), allBut(h))) throw new Unsupported('domain is not R minus h')
   const f = showNode(node)
   const frac = `${num(a)}/(${pretty(shiftText(h))})`
-  const standard = k.n === 0 ? frac : `${num(k)} + ${frac}`
+  // "−3 − 1/(x + 4)", never "−3 + −1/(x + 4)".
+  const joined = a.n < 0 ? `− ${num(ratNeg(a))}/(${pretty(shiftText(h))})` : `+ ${frac}`
+  const standard = k.n === 0 ? frac : `${num(k)} ${joined}`
   const lines: string[] = []
   if (standard.replace(/\s/g, '') !== pretty(f).replace(/\s/g, '')) lines.push(`Write f in the form a/(x − h) + k: f(x) = ${standard}.`)
   lines.push(`${frac} is never 0 (its numerator ${num(a)} is not 0), and it takes every other real value.`)

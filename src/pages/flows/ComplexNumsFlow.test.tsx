@@ -2,6 +2,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { raisePowers } from '@/components/powers'
 import { generateProblem } from '@/content'
 import { CX_KEYS, canonicalEntries, gradeCxStage, type ComplexNumsAnswer } from '@/content/modules/complexNums'
 import { ERROR_PATTERNS } from '@/engine'
@@ -76,7 +77,7 @@ function walk(a: ComplexNumsAnswer) {
   expect(doneEvent()).toMatchObject({ finalCorrect: false, revealed: 0 })
   expect(screen.getByRole('heading', { name: /Problem finished/ })).toBeTruthy()
   expect(screen.getByRole('heading', { name: 'The answer, worked out' })).toBeTruthy()
-  for (const line of a.reveal) expect(screen.getByText(line)).toBeTruthy()
+  for (const line of a.reveal) expect(screen.getByText(raisePowers(line))).toBeTruthy()
 }
 
 describe.each([
@@ -93,7 +94,7 @@ describe.each([
       renderAt(path)
       expect(screen.getByText(prompt)).toBeTruthy()
       expect(screen.getByText(a.prompt)).toBeTruthy()
-      expect(screen.queryByText(a.reveal[0]!)).toBeNull()
+      expect(screen.queryByText(raisePowers(a.reveal[0]!))).toBeNull()
       walk(a)
     },
     FLOW_TIMEOUT,
@@ -140,15 +141,15 @@ describe('ComplexNumsFlow hints', () => {
     () => {
       const { a, path } = load('cx.arith', 2)
       renderAt(path)
-      expect(screen.queryByText(a.stages[0]!.reveal[0]!)).toBeNull()
+      expect(screen.queryByText(raisePowers(a.stages[0]!.reveal[0]!))).toBeNull()
       click('Nudge me')
       click('Show the rule')
       expect(useStore.getState().attempt?.final?.revealed).toBeUndefined()
-      expect(screen.queryByText(a.stages[0]!.reveal[0]!)).toBeNull()
+      expect(screen.queryByText(raisePowers(a.stages[0]!.reveal[0]!))).toBeNull()
       click(/Explain the answer/)
       expect(useStore.getState().attempt?.final?.revealed).toBe(true)
       expect(useStore.getState().attempt?.final?.firstCorrect).toBe(false)
-      for (const line of a.stages[0]!.reveal) expect(screen.getByText(line)).toBeTruthy()
+      for (const line of a.stages[0]!.reveal) expect(screen.getByText(raisePowers(line))).toBeTruthy()
       expect(useStore.getState().events.filter((e) => e.t === 'final_answer')).toEqual([])
     },
     FLOW_TIMEOUT,

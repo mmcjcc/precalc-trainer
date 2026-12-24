@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { useDockedComposer, useFullScreenPage } from '@/components/appChrome'
 import { BottomSheet } from '@/components/BottomSheet'
+import { useKeypadStore } from '@/components/keypadStore'
 import { Choices } from '@/components/sat/Choices'
 import { Elsewhere } from '@/components/sat/Elsewhere'
 import { Explain } from '@/components/sat/Explain'
@@ -15,7 +16,7 @@ import { ReferenceSheet } from '@/components/sat/ReferenceSheet'
 import { MoreIcon, PencilIcon, RunBar, RunClock, type BarTool } from '@/components/sat/RunBar'
 import { TypedBox } from '@/components/sat/TypedBox'
 import { useCalculator, useCalculatorReady } from '@/components/sat/useCalculator'
-import { ACTION_BUTTONS, ACTION_ROW } from '@/components/sat/useKeypadRoom'
+import { ACTION_ROW } from '@/components/sat/useKeypadRoom'
 import { useRun } from '@/components/sat/useRun'
 import { runTitle } from '@/components/sat/words'
 import { ScratchPad } from '@/components/scratch/ScratchPad'
@@ -70,6 +71,9 @@ function RunScreen({ opened }: { opened: SatRunState }) {
   const phone = useLayout() === 'phone'
   useFullScreenPage()
   useDockedComposer(phone)
+  // The keypad has a Check of its own, and the row of buttons would cover the box she types in. The calculator beside the
+  // question has boxes of its own: with one of those on the keypad, Check stays.
+  const typing = useKeypadStore((s) => s.target !== null && s.target.el.closest('[data-sat-answer]') !== null)
   const { run, update, latest, elsewhere, takeOver, close } = useRun(opened)
   const [sheet, setSheet] = useState<'more' | 'formulas' | 'scratch' | null>(null)
   const [nudge, setNudge] = useState<string | null>(null)
@@ -224,7 +228,7 @@ function RunScreen({ opened }: { opened: SatRunState }) {
                     Your answer: <strong className="font-mono text-lg">{slot.answer?.replace('-', '−')}</strong>
                   </p>
                 ) : (
-                  <TypedBox labelledBy={questionId} value={slot.answer ?? ''} onChange={answer} onEnter={check} enter={{ label: 'Check', name: 'check' }} />
+                  <TypedBox labelledBy={questionId} value={slot.answer ?? ''} onChange={answer} onEnter={check} enter={{ label: 'Check', name: 'check' }} note={typing ? nudge : null} />
                 )}
                 {shown && (
                   <div ref={explainRef} className="scroll-mb-24">
@@ -241,13 +245,13 @@ function RunScreen({ opened }: { opened: SatRunState }) {
         )}
       </div>
       <div
-        className={`${ACTION_ROW} ${phone ? '-mx-4 px-4' : ''}`}
+        className={typing ? 'sr-only' : `${ACTION_ROW} ${phone ? '-mx-4 px-4' : ''}`}
         data-sat-actions=""
       >
-        <p role="status" aria-live="polite" className={nudge ? 'pb-2 font-semibold text-navy' : 'sr-only'}>
-          {nudge ?? ''}
+        <p role="status" aria-live="polite" className={nudge && !typing ? 'pb-2 font-semibold text-navy' : 'sr-only'}>
+          {typing ? '' : (nudge ?? '')}
         </p>
-        <div className={`flex gap-2 ${ACTION_BUTTONS}`}>
+        <div className={typing ? 'hidden' : 'flex gap-2'}>
           {item && (
             <button
               type="button"

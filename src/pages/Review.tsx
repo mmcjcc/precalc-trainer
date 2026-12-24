@@ -71,9 +71,9 @@ function ReviewScreen() {
     return (
       <div className="mx-auto max-w-3xl space-y-3">
         <h1 className="text-3xl font-semibold text-navy">No review by that name</h1>
-        <p className="text-navy/80">The Unit 1 set is the one that's ready.</p>
-        <Link to="/review/unit1" className="inline-flex min-h-11 items-center font-semibold text-navy underline">
-          Unit 1 review
+        <p className="text-navy/80">Open your class on Home: each unit with a review has a button for it.</p>
+        <Link to="/" className="inline-flex min-h-11 items-center font-semibold text-navy underline">
+          Go to Home
         </Link>
       </div>
     )

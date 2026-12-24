@@ -299,9 +299,9 @@ export function describeDots(m: CbMolecule): string {
 
 const DOTS_OPENERS: readonly ((m: CbMolecule, said: string) => string)[] = [
   (m, said) => `A classmate reads the dot structure of ${m.name} (${show(m)}) aloud: ${said}`,
-  (m, said) => `Her sketch of ${m.name}, ${show(m)}, says this in words: ${said}`,
+  (m, said) => `A lab partner’s sketch of ${m.name}, ${show(m)}, says this in words: ${said}`,
   (m, said) => `Written out instead of drawn, the dot structure of ${show(m)} reads: ${said}`,
-  (m, said) => `Over the phone, a lab partner describes ${m.name} (${show(m)}): ${said}`,
+  (m, said) => `Over the phone, a classmate describes ${m.name} (${show(m)}): ${said}`,
   (m, said) => `The study guide sums up ${show(m)}, ${m.name}, like this: ${said}`,
 ]
 
@@ -576,7 +576,7 @@ function drawForces(rng: Rng): Drawn {
           { id: FORCE_TEXT.dipole, text: FORCE_TEXT.dipole },
           { id: FORCE_TEXT.hbond, text: FORCE_TEXT.hbond },
         ]),
-        reveal: (answer) => `For ${show(sample)}, the strongest grip between molecules is: ${answer.toLowerCase()}.`,
+        reveal: (answer) => `For ${show(sample)}, the strongest grip between molecules is: ${answer.startsWith('London') ? answer : answer.toLowerCase()}.`,
       },
       {
         kind: 'choice',

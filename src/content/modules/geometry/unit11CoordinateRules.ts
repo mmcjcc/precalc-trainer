@@ -67,7 +67,7 @@ const VECTOR_MAG: RuleCard = {
   id: COORDINATE_RULE_IDS.vectorMag,
   title: 'Magnitude of a vector',
   body: 'The magnitude of a vector ⟨a, b⟩ is its length: square each component, add the two squares, and take the square root of that sum. Simplify the radical when a perfect-square factor can be pulled out.',
-  example: 'vector ⟨a, b⟩ → the radical of the sum of the second powers of a and b',
+  example: 'vector ⟨a, b⟩ → the square root of (a squared plus b squared)',
 }
 
 const VECTOR_REL: RuleCard = {

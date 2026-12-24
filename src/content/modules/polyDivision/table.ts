@@ -52,7 +52,7 @@ function generate(seed: number, knobs: DifficultyKnobs = {}): ProblemInstance {
 export const tableTemplate: TemplateDef = {
   id: 'sd.table',
   title: 'The division table',
-  description: 'Divide a cubic or quartic by x − c or x + c. She types the coefficient row herself, fills in the box, the products and the bottom row cell by cell, then gives the quotient and the remainder.',
+  description: 'Divide a cubic or quartic by x − c or x + c. Type the coefficient row yourself, fill in the box, the products and the bottom row cell by cell, then give the quotient and the remainder.',
   version: VERSION,
   knobs: [],
   generate,

@@ -15,7 +15,7 @@ import { placeSegLabels, seg, sideName, sideOf, vtx, type Ids } from './unit5Fig
 import { extraLetters, goodQuad, labeled, parallelogramAt, parallelogramFromDiagonals, quadLetters, tilt, turn, type XY } from './unit5Geom'
 import { PARALLELOGRAM_RULES, UNIT5_RULE_FOR, UNIT5_RULE_IDS } from './unit5Rules'
 
-const NUMBER_INSTRUCTIONS = 'Find x, then the part the question asks for. The figure is there before you answer.'
+const NUMBER_INSTRUCTIONS = 'Find x, then the part the question asks for.'
 const COEFFS = [1, 2, 3, 4, 5, 6] as const
 
 function coeffs(rng: Rng, n: number): number[] {

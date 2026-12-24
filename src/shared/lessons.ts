@@ -8,7 +8,37 @@
  * A folder that only adds problem types to modules that exist already lists those modules in `extends`. Its id is then no
  * module and has no place in a class: `{ id: 'precalcGaps', prefix: 'gap', extends: ['polyZeros', 'expModels'] }`.
  */
-export const LESSONS = [{ id: 'vectors', prefix: 'vec' }] as const satisfies readonly LessonEntry[]
+export const LESSONS = [
+  { id: 'vectors', prefix: 'vec' },
+  { id: 'trigComplex', prefix: 'zt' },
+  { id: 'parametric', prefix: 'pa' },
+  { id: 'polar', prefix: 'po' },
+  { id: 'conics', prefix: 'cn' },
+  { id: 'precalcGaps', prefix: 'gap', extends: ['polyZeros', 'expModels', 'angleMeasure', 'obliqueTriangles'] },
+  { id: 'stoichiometry', prefix: 'sto' },
+  { id: 'limitingReactants', prefix: 'lr' },
+  { id: 'gasLaws', prefix: 'gas' },
+  { id: 'idealGas', prefix: 'ig' },
+  { id: 'aqueous', prefix: 'aq' },
+  { id: 'solutions', prefix: 'sn' },
+  { id: 'colligative', prefix: 'co' },
+  { id: 'netIonic', prefix: 'ni' },
+  { id: 'heatFlow', prefix: 'th' },
+  { id: 'enthalpy', prefix: 'he' },
+  { id: 'matter', prefix: 'mt' },
+  { id: 'unitConversion', prefix: 'ms' },
+  { id: 'statesOfMatter', prefix: 'sm' },
+  { id: 'phaseChanges', prefix: 'phc' },
+  { id: 'reactionRates', prefix: 'kr' },
+  { id: 'redox', prefix: 'ox' },
+  { id: 'electrochem', prefix: 'vc' },
+  { id: 'linearSystems', prefix: 'sy' },
+  { id: 'partialFractions', prefix: 'pf' },
+  { id: 'matrices', prefix: 'mx' },
+  { id: 'sequences', prefix: 'sq' },
+  { id: 'binomialThm', prefix: 'bn' },
+  { id: 'trigMore', prefix: 'tm', extends: ['trigEquations', 'trigFormulas'] },
+] as const satisfies readonly LessonEntry[]
 
 export interface LessonEntry {
   id: string

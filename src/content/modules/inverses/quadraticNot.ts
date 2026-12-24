@@ -47,10 +47,12 @@ export const inverseQuadraticNotTemplate: TemplateDef = {
     const bonusInverse = h === 0 ? root('x') : `${h} + ${root('x')}`
     const final = h === 0 ? pmLine('y', 'x') : branches('y', 'x')
 
+    // A negative base needs its parentheses: (−2)² is 4, but −2² is −4.
+    const squared = (n: number) => (n < 0 ? `(${prettyInt(n)})²` : `${prettyInt(n)}²`)
     const swapNudge =
       'Swap x and y: every x becomes y and every y becomes x. (Bonus path — the verdict is already settled by the twin pair.)'
     const divNudge = `Divide both sides by ${prettyInt(a)}, the number multiplying the square.`
-    const rootNudge = `Undo the square with a square root — and keep both signs: ±. Two opposite numbers square to the same thing (${prettyInt(k - h)}² = ${prettyInt(twin - h)}² = 4), and that ± is exactly why f is not one-to-one.`
+    const rootNudge = `Undo the square with a square root — and keep both signs: ±. Two opposite numbers square to the same thing (${squared(k - h)} = ${squared(twin - h)} = 4), and that ± is exactly why f is not one-to-one.`
     const branchNudge = (v: string) =>
       `${undoConstNudge(-h, v)} Do it on both branches. Restrict f to x ≥ ${prettyInt(h)} and only the + branch survives: y = ${bonusInverse}.`
 

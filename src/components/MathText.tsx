@@ -1,11 +1,35 @@
+import type { ReactNode } from 'react'
 import { Katex } from '@/components/Katex'
 import { mathPieces, mathWords, soleTex } from '@/shared/mathText'
+import { keepUnits, ties } from '@/shared/tie'
+
+/** A formula with the marks that stay on its line (shared/tie.ts). */
+export function Tied({ lead, tail, children }: { lead: string; tail: string; children: ReactNode }) {
+  if (!lead && !tail) return <>{children}</>
+  return (
+    <span className="whitespace-nowrap">
+      {lead}
+      {children}
+      {tail}
+    </span>
+  )
+}
 
 /** A math string: words, with every formula between dollar signs drawn by KaTeX. */
 export function MathText({ text }: { text: string }) {
+  const pieces = mathPieces(text)
+  const tied = ties(pieces.map((p) => (p.tex ? { tex: p.text, text: '' } : { tex: null, text: p.text })))
   return (
     <>
-      {mathPieces(text).map((p, i) => (p.tex ? <Katex key={i} tex={p.text} /> : <span key={i}>{p.text}</span>))}
+      {pieces.map((p, i) => {
+        const t = tied[i]!
+        if (!p.tex) return t.text ? <span key={i}>{keepUnits(t.text)}</span> : null
+        return (
+          <Tied key={i} lead={t.lead} tail={t.tail}>
+            <Katex tex={p.text} />
+          </Tied>
+        )
+      })}
     </>
   )
 }

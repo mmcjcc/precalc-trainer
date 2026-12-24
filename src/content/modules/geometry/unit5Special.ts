@@ -81,7 +81,7 @@ function numberFinish(
     lengths,
     angles,
     title,
-    instructions: stages.length > 1 ? 'Find x, then the part the question asks for. The figure is there before you answer.' : 'Find x. The figure is there before you answer.',
+    instructions: stages.length > 1 ? 'Find x, then the part the question asks for.' : 'Find x.',
     params,
     cards: SPECIAL_RULES,
     ruleFor: UNIT5_RULE_FOR,

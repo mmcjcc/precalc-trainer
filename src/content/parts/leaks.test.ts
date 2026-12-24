@@ -309,3 +309,14 @@ describe('an answer inside a plain sentence', () => {
     expect(namesChoice('It is AN ELLIPSE.', of('Ellipse'))).toBe(true)
   })
 })
+
+it('reads a text it has read before the same way again, whatever was done with the first list of numbers', () => {
+  const text = '$x = \\frac{3}{4}$ and $y = -5$'
+  const read = () => numbersIn(flat(text)).map((t) => t.value)
+  expect(read()).toEqual([3 / 4, -5])
+  numbersIn(flat(text)).reverse().pop()
+  expect(read()).toEqual([3 / 4, -5])
+  // More texts than it keeps.
+  for (let i = 0; i < 1500; i++) expect(numbersIn(flat(`$${i}$ apples`)).map((t) => t.value)).toEqual([i])
+  expect(read()).toEqual([3 / 4, -5])
+})

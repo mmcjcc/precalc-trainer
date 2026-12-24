@@ -48,7 +48,7 @@ function generate(seed: number, knobs: DifficultyKnobs = {}): ProblemInstance {
 export const valueTemplate: TemplateDef = {
   id: 'sd.value',
   title: 'f(c) from the table',
-  description: 'The remainder theorem: find f(c) for a cubic or quartic by synthetic division. She types the bottom row of her table, then the value.',
+  description: 'The remainder theorem: find f(c) for a cubic or quartic by synthetic division. Type the bottom row of the table, then the value.',
   version: VERSION,
   knobs: [],
   generate,

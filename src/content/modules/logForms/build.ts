@@ -28,6 +28,7 @@ import {
   searchSeed,
   staticTexts,
 } from '../explog/text'
+import { logDecimalCalc } from '../explog/calc'
 import { LF_RULES, LF_RULE_IDS, lfRuleFor } from './rules'
 
 export const LF_MODULE_ID = 'logForms' as const
@@ -331,7 +332,8 @@ function assemble(question: LogFormsAnswer['question'], templateId: string, vers
     canonical: [],
     answer,
     graph: NO_GRAPH,
-    calc: NO_CALC,
+    // The exact types are done by hand; only the rounded one needs the calculator.
+    calc: question === 'decimal' ? logDecimalCalc(drawn.problem) : NO_CALC,
     params: { question, problem: drawn.problem, answer: drawn.answer, trap: drawn.trap, places: drawn.places ?? 0 },
   }
 }

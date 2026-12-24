@@ -81,7 +81,7 @@ function generate(seed: number, knobs: DifficultyKnobs = {}): ProblemInstance {
 export const endTemplate: TemplateDef = {
   id: 'pz.end',
   title: 'End behavior',
-  description: 'A polynomial in factored form or in standard form: where each end of its graph goes. The graph appears once she has finished.',
+  description: 'A polynomial in factored form or in standard form: where each end of its graph goes. The graph appears once you have finished.',
   version: VERSION,
   knobs: [],
   generate,

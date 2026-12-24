@@ -14,6 +14,7 @@ import type { TrigPart } from '@/content/types'
 import { gcd, listText, q, readExact, solveAnswer, type TrigFn } from '@/engine/trig'
 import { m, plain } from '../trig/text'
 import { LIST_RAD_HINT } from '../unitCircle/hints'
+import type { TrigSide } from './calc'
 import { gradeIsolate, gradeRadianList, gradeReference, mistake } from '../trigFormulas/grade'
 
 const VALUE_HINT = 'An equation: the function, an equals sign, and the exact value.'
@@ -139,6 +140,8 @@ export interface LinearItem {
   solutionDegs: string[]
   one: string
   prompt: string
+  /** The two sides as numbers: A·fn(x) + B·√root = C·√root. */
+  sides: { left: TrigSide; right: TrigSide }
 }
 
 const MAGS: readonly Omit<Mag, 'wrap'>[] = [
@@ -205,6 +208,7 @@ function buildCatalog(): LinearItem[] {
         solutionDegs: solved.map((deg) => qStr(deg.n, deg.d)),
         one: listText([solved[0]!], 'rad'),
         prompt,
+        sides: { left: { b: A, c: B, root }, right: { c: C, root } },
       })
     }
   }

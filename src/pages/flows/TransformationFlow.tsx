@@ -353,7 +353,7 @@ function Statement({ answer }: { answer: TransformAnswer }) {
       )}
       {answer.question === 'equation' && (
         <div className="text-sm text-navy">
-          <p>g is the {answer.parentWords} function after these transformations. Order in the list is the usual order; any order is accepted.</p>
+          <p>g is the {answer.parentWords} function after {answer.sentences.length === 1 ? 'this transformation' : 'these transformations, in this order'}:</p>
           <ul className="mt-1 list-disc space-y-1 pl-5">
             {answer.sentences.map((s) => (
               <li key={s}>{s}</li>

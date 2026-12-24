@@ -39,9 +39,9 @@ function sameExpr(a: string, b: string): boolean {
 
 describe('module registry', () => {
   // The parts-kit lessons come in by rule, not by name: content/lessons/lessons.test.ts.
-  it('registers the seventy-nine modules from before the parts kit, in display order', () => {
+  it('registers the eighty-one modules from before the parts kit, in display order', () => {
     const ids = MODULES.map((m) => m.id).filter((id) => !isLessonId(id))
-    expect(ids).toHaveLength(79)
+    expect(ids).toHaveLength(81)
     expect(ids).toEqual([
       'numberLine',
       'graphFeatures',
@@ -102,9 +102,11 @@ describe('module registry', () => {
       'geoParallelograms',
       'geoSpecialQuads',
       'geoTrapezoids',
+      'geoQuadProofs',
       'geoRatios',
       'geoSimilarTriangles',
       'geoProportionalParts',
+      'geoSimilarProofs',
       'geoRightSimilar',
       'geoPythagorean',
       'geoSpecialRight',

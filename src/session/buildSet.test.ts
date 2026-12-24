@@ -271,7 +271,7 @@ describe('buildSet on a real class', () => {
     const chemTypes = new Set(classTypes(chemistry).map((t) => t.templateId))
     expect(set.problems).toHaveLength(3)
     for (const p of set.problems) expect(chemTypes.has(p.templateId)).toBe(true)
-    expect(set.unitId).toBe('ch3')
+    expect(set.unitId).toBe('ch2')
   })
 
   it('the properties drill (no problem types) is never in a set; every class has a full set', () => {

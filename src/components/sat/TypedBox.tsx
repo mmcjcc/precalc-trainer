@@ -14,6 +14,7 @@ export function TypedBox({
   onChange,
   onEnter,
   enter,
+  note = null,
 }: {
   labelledBy: string
   value: string
@@ -21,6 +22,8 @@ export function TypedBox({
   onEnter: () => void
   /** What the keypad's Enter does here. */
   enter: { label: string; name: string }
+  /** What Check has to say about what is typed; it takes the place of the line under the box. */
+  note?: string | null
 }) {
   const id = useId()
   const [text, setText] = useState(value)
@@ -28,7 +31,7 @@ export function TypedBox({
   const reads = checkEntry(text).reads
   // "42 reads as 42" helps nobody: say it for a fraction, a decimal or a minus sign.
   const showsReading = reads !== undefined && /[^0-9]/.test(text)
-  const line = problem ?? (showsReading ? `Reads as ${reads}` : 'A whole number, a decimal like 3.5, or a fraction like 7/2.')
+  const line = note ?? problem ?? (showsReading ? `Reads as ${reads}` : 'A whole number, a decimal like 3.5, or a fraction like 7/2.')
   useKeypadRoom(id, line)
   return (
     <form
@@ -42,7 +45,7 @@ export function TypedBox({
         Your answer
       </label>
       {/* What has to stay in sight over the keypad: the box, and the line that says why a key did nothing. */}
-      <div data-keypad-region="" className="space-y-1.5">
+      <div data-keypad-region="" data-sat-answer="" className="space-y-1.5">
         <MathTextInput
           id={id}
           type="text"
@@ -62,7 +65,7 @@ export function TypedBox({
           enterKeyHint="go"
           className="min-h-12 w-44 max-w-full rounded-xl border-2 border-navy-100 bg-white px-3 font-mono text-xl text-ink outline-none focus:border-navy"
         />
-        <p id={`${id}-line`} aria-live="polite" className="min-h-6 text-sm text-navy/80" data-sat-entry-line="">
+        <p id={`${id}-line`} aria-live="polite" className={`min-h-6 text-sm ${note ? 'font-semibold text-navy' : 'text-navy/80'}`} data-sat-entry-line="">
           {line}
         </p>
       </div>

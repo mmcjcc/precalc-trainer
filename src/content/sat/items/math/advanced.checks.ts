@@ -11,6 +11,7 @@ export const plain = (rich: string): string => richToPlain(rich)
 /** "−3x² + 7" as a number: x and the other letters from `env`. It reads the plain text of a formula and works it out in order. */
 export function valueOf(formula: string, env: Readonly<Record<string, number>> = {}): number {
   let js = formula
+    .replace(/(?<=\d),(?=\d{3})/g, '')
     .replace(/−/g, '-')
     .replace(/·/g, '*')
     .replace(/²/g, '^(2)')

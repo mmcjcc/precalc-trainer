@@ -8,6 +8,7 @@ import { problemId } from '@/content/registry'
 import type { Rng } from '@/content/rng'
 import type { AnswerSpec, DifficultyKnobs, ExpLogPart, ExpLogPartTrap, ProblemInstance, TemplateDef } from '@/content/types'
 import type { CalcPanels, ErrorPatternId, GraphSpec } from '@/shared/types'
+import { modelCalc } from '../explog/calc'
 import { gradeExpLogPart, leaks, say, withCommas, type PartGrade } from '../explog/parts'
 import { LogSkip, gcd, roundPlaces, searchSeed } from '../explog/text'
 import { EM_RULES, EM_RULE_IDS } from './rules'
@@ -17,7 +18,6 @@ export const EM_MODULE_ID = 'expModels' as const
 export type ExpModelsAnswer = Extract<AnswerSpec, { type: 'expModels' }>
 
 const NO_GRAPH: GraphSpec = { kind: 'none' }
-const NO_CALC: CalcPanels = { ti84: [], nspire: [] }
 const VERSION = 1
 
 export const MONEY_HINT = 'Dollars and cents. A $ sign and commas are fine.'
@@ -220,8 +220,8 @@ export function interestProblem(o: { ask: InterestAsk; P: number; bp: number; n:
       reveal: continuous
         ? [`A = Pe^(rt) with ${set} and r = ${rText}: e^(${rText}t) = ${say(ratioText)}.`, `Take ln of both sides: ${rText}t = ln(${say(ratioText)}), so t = ln(${say(ratioText)})/${rText} ≈ ${roundPlaces(value, places)}.`, `It takes about ${roundPlaces(value, places)} years.`]
         : [
-            `A = P(1 + r/n)^(nt) with ${set}, r = ${rText}, n = ${o.n}: (1 + ${rText}/${o.n})^(${o.n}t) = ${say(ratioText)}.`,
-            `Take ln of both sides: ${o.n}t·ln(1 + ${rText}/${o.n}) = ln(${say(ratioText)}).`,
+            `A = P(1 + r/n)^(nt) with ${set}, r = ${rText}, n = ${o.n}: (1 + ${rText}/${o.n})^(${o.n === 1 ? '' : o.n}t) = ${say(ratioText)}.`,
+            `Take ln of both sides: ${o.n === 1 ? '' : o.n}t·ln(1 + ${rText}/${o.n}) = ln(${say(ratioText)}).`,
             `t = ln(${say(ratioText)})/(${o.n}·ln(1 + ${rText}/${o.n})) ≈ ${roundPlaces(value, places)}.`,
             `It takes about ${roundPlaces(value, places)} years.`,
           ],
@@ -620,6 +620,15 @@ const TITLES: Record<ExpModelsAnswer['question'], string> = {
   growth: 'Continuous growth',
 }
 
+/** The keys for every rounded part. A growth problem stores its exact k and uses it in the last part. */
+function calcFor(answer: ExpModelsAnswer): CalcPanels {
+  // Compounded once a year, "1*" and "/1" are not worth typing.
+  const typed = (expr: string) => expr.replace(/\(1\*/g, '(').replace(/\/1\)/g, ')')
+  const rounded = answer.stages.filter((s) => s.kind === 'decimal').map((s) => ({ label: s.label, expr: typed(s.closedForms![0]!) }))
+  const k = answer.question === 'growth' ? rounded[0]!.expr : null
+  return modelCalc(k ? rounded.map((p, i) => (i === 0 ? p : { ...p, expr: p.expr.replace(`(${k})`, 'k') })) : rounded, k !== null)
+}
+
 function generate(templateId: string, salt: number, draw: (rng: Rng) => Drafted) {
   return (seed: number, knobs: DifficultyKnobs = {}): ProblemInstance => {
     const answer = searchSeed(seed, salt, 64, (rng) => modelAnswer(draw(rng), (traps) => rng.pick(traps)))
@@ -640,7 +649,7 @@ function generate(templateId: string, salt: number, draw: (rng: Rng) => Drafted)
       canonical: [],
       answer,
       graph: NO_GRAPH,
-      calc: NO_CALC,
+      calc: calcFor(answer),
       params: { question: answer.question, trap: answer.trap, trapStage: answer.trapStage, answer: answer.stages.map((s) => s.answerText).join(' | ') },
     }
   }

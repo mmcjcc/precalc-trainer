@@ -110,6 +110,31 @@ describe.each(['tr.describe', 'tr.formula', 'tr.point', 'tr.equation', 'tr.steps
   })
 })
 
+/** One step of the list, done to a function: "shift left 3", "compress horizontally by a factor of 1/2". */
+function done(sentence: string, f: (x: number) => number): (x: number) => number {
+  const by = () => num(/(\d+(?:\/\d+)?)\s*$/.exec(sentence)![1]!)
+  if (sentence === 'reflect over the x-axis') return (x) => -f(x)
+  if (sentence === 'reflect over the y-axis') return (x) => f(-x)
+  if (/^shift right /.test(sentence)) return (x) => f(x - by())
+  if (/^shift left /.test(sentence)) return (x) => f(x + by())
+  if (/^shift up /.test(sentence)) return (x) => f(x) + by()
+  if (/^shift down /.test(sentence)) return (x) => f(x) - by()
+  if (/^(stretch|compress) vertically by a factor of /.test(sentence)) return (x) => by() * f(x)
+  if (/^(stretch|compress) horizontally by a factor of /.test(sentence)) return (x) => f(x / by())
+  throw new Error(`unknown step "${sentence}"`)
+}
+
+describe.each(['tr.equation', 'tr.steps'])('%s over 300 seeds', (templateId) => {
+  // The page says "after these transformations, in this order".
+  it('the steps, done one after the other in the order of the list, give g', SWEEP, () => {
+    for (const seed of SEEDS) {
+      const { ans, f, g, label } = transformation(templateId, seed)
+      const stepped = ans.sentences.reduce((h, s) => done(s, h), f)
+      for (const x of samplesFor(g)) expect(close(stepped(x), g(x)), `${label}: ${ans.sentences.join('; ')} at x=${x}`).toBe(true)
+    }
+  })
+})
+
 describe('tr.point over 300 seeds', () => {
   it('the source point is on f and its image is (p/b + h, a*q + k)', SWEEP, () => {
     for (const seed of SEEDS) {

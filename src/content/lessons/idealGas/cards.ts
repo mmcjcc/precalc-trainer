@@ -1,0 +1,12 @@
+import type { RuleCard } from '@/content/types'
+
+/** In letters: a number on a card could be some problem's answer. Only 273 and 22.4 are printed, because they are the rules. */
+export const CARDS: RuleCard[] = [
+  { id: 'ig-kelvin', title: 'Kelvin first', body: 'Every gas equation wants its temperature in kelvin, because only that scale starts where the motion of the particles is as low as it can go. Add 273 to the Celsius number before anything else.', example: 'K = °C + 273' },
+  { id: 'ig-ideal', title: 'PV = nRT', body: 'One equation for one gas at one moment. The unit of pressure picks the R: there is one for atm and one for kPa, and mmHg has to be turned into atm first. The volume is in liters, the temperature in kelvin and the amount in moles. Then get the letter you want alone.', example: 'n = PV/(RT), V = nRT/P, P = nRT/V, T = PV/(nR)' },
+  { id: 'ig-molar-mass', title: 'Molar mass and density of a gas', body: 'The molar mass is the grams divided by the moles, and PV = nRT gives you the moles. The density of a gas in grams per liter needs no sample at all: the molar mass, the pressure and the temperature fix it.', example: 'M = m ÷ n, density = PM/(RT)' },
+  { id: 'ig-stp', title: '22.4 is a special case', body: 'One mole of gas fills 22.4 L only at 0 °C and 1 atm. At any other temperature or pressure use PV = nRT. A reaction does not mind either way: its coefficients count moles, so go through moles first.', example: 'V = nRT/P, and only at STP V = n × 22.4 L/mol' },
+  { id: 'ig-partial', title: 'Partial pressures add up', body: 'In a mixture each gas pushes as if it were alone, and the pushes add up to the total. Each gas has the share of the pressure that it has of the moles. A gas collected over water shares its jar with water vapor, so the vapor pressure of water comes off the total.', example: 'P(total) = P₁ + P₂ + P₃, and P₁ = n₁/n(total) × P(total)' },
+  { id: 'ig-graham', title: 'Speed and molar mass', body: 'At one temperature all gases have the same average energy, so a lighter particle has to move faster. The rates compare as the square root of the molar masses, turned around. Times go the other way: the slower gas needs more of it.', example: 'rate₁/rate₂ = √(M₂/M₁), and time₂/time₁ = √(M₂/M₁)' },
+  { id: 'ig-keys', title: 'Key it in once', body: 'Put the whole top in parentheses and the whole bottom in parentheses, and round only at the end. The square root is 2nd and then x² on a TI-84, and ctrl and then x² on a TI-Nspire.', example: '(n × R × T) ÷ P, then ENTER' },
+]

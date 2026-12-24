@@ -164,8 +164,8 @@ describe('course registry', () => {
       ['g2', 'Unit 2', 'Reasoning and proof', ['geoLogic', 'geoProof']],
       ['g3', 'Unit 3', 'Parallel and perpendicular lines', ['geoParallel', 'geoPolygonAngles']],
       ['g4', 'Unit 4', 'Congruent triangles', ['geoCongruence', 'geoIsosceles', 'geoTriangleProofs']],
-      ['g5', 'Unit 5', 'Quadrilaterals', ['geoParallelograms', 'geoSpecialQuads', 'geoTrapezoids']],
-      ['g6', 'Unit 6', 'Similarity', ['geoRatios', 'geoSimilarTriangles', 'geoProportionalParts']],
+      ['g5', 'Unit 5', 'Quadrilaterals', ['geoParallelograms', 'geoSpecialQuads', 'geoTrapezoids', 'geoQuadProofs']],
+      ['g6', 'Unit 6', 'Similarity', ['geoRatios', 'geoSimilarTriangles', 'geoProportionalParts', 'geoSimilarProofs']],
       ['g7', 'Unit 7', 'Right triangles', ['geoRightSimilar', 'geoPythagorean', 'geoSpecialRight', 'geoTrigRatios', 'geoElevDepress']],
       ['g8', 'Unit 8', 'Circles', ['geoTangentChords', 'geoCircleAngles', 'geoCircleMeasures']],
       ['g9', 'Unit 9', 'Areas of plane figures', ['geoPolygonArea', 'geoCircleArea', 'geoAreaRatios']],
@@ -177,8 +177,8 @@ describe('course registry', () => {
     expect(modulesInUnit(geometryUnits[1]!).map((m) => m.id)).toEqual(['geoLogic', 'geoProof'])
     expect(modulesInUnit(geometryUnits[2]!).map((m) => m.id)).toEqual(['geoParallel', 'geoPolygonAngles'])
     expect(modulesInUnit(geometryUnits[3]!).map((m) => m.id)).toEqual(['geoCongruence', 'geoIsosceles', 'geoTriangleProofs'])
-    expect(modulesInUnit(geometryUnits[4]!).map((m) => m.id)).toEqual(['geoParallelograms', 'geoSpecialQuads', 'geoTrapezoids'])
-    expect(modulesInUnit(geometryUnits[5]!).map((m) => m.id)).toEqual(['geoRatios', 'geoSimilarTriangles', 'geoProportionalParts'])
+    expect(modulesInUnit(geometryUnits[4]!).map((m) => m.id)).toEqual(['geoParallelograms', 'geoSpecialQuads', 'geoTrapezoids', 'geoQuadProofs'])
+    expect(modulesInUnit(geometryUnits[5]!).map((m) => m.id)).toEqual(['geoRatios', 'geoSimilarTriangles', 'geoProportionalParts', 'geoSimilarProofs'])
     expect(modulesInUnit(geometryUnits[6]!).map((m) => m.id)).toEqual(['geoRightSimilar', 'geoPythagorean', 'geoSpecialRight', 'geoTrigRatios', 'geoElevDepress'])
     expect(modulesInUnit(geometryUnits[7]!).map((m) => m.id)).toEqual(['geoTangentChords', 'geoCircleAngles', 'geoCircleMeasures'])
     expect(modulesInUnit(geometryUnits[8]!).map((m) => m.id)).toEqual(['geoPolygonArea', 'geoCircleArea', 'geoAreaRatios'])
@@ -190,6 +190,15 @@ describe('course registry', () => {
     expect(precalcUnits[2]!.reviewId).toBeUndefined()
     expect(precalcUnits[3]!.reviewId).toBeUndefined()
     expect(precalcUnits[4]!.reviewId).toBeUndefined()
+  })
+
+  it('lists the units of a class in class order', () => {
+    // Two batches of lessons can each bring a new unit, and a merge joins them in either order.
+    for (const id of ['precalc', 'chemistry', 'geometry']) {
+      const numbers = getCourse(id)!.units.map((u) => Number(/^(?:Unit|Chapter) (\d+)$/.exec(u.label)![1]))
+      expect(numbers, id).toEqual([...numbers].sort((a, b) => a - b))
+      expect(new Set(numbers).size, id).toBe(numbers.length)
+    }
   })
 
   it('hides a unit whose lessons are still being written, and only that', () => {

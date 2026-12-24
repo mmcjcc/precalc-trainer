@@ -89,13 +89,13 @@ export function modelCalc(o: { tiModel: string; nsModel: string; period: number;
       { title: 'Enter the model', keys: `Y= → Y1 = ${o.tiModel} → ENTER`, why: `X,T,θ,n types t.${piNoteTi(o.tiModel)}` },
       { title: 'Set the window', keys: `WINDOW → ${win} → GRAPH`, why: 'Two periods of the model fit on the screen.' },
       { title: 'A value', keys: `2nd TRACE (CALC) → 1:value → X = ${fixed(o.at, 4)} → ENTER`, why: 'The Y the screen shows is the model’s value at that time. Round it the way the part asks.' },
-      { title: 'The first time it reaches a height', keys: `Y= → Y2 = ${fixed(o.height, 4)} → 2nd TRACE (CALC) → 5:intersect → ENTER, ENTER, then move the guess near the first crossing → ENTER`, why: `The X of the first crossing after zero is the first time, in ${o.unitWord}.`, caution: 'In DEGREE mode the graph is almost flat and the numbers come out wrong, with no warning.' },
+      { title: 'The first time it reaches a value', keys: `Y= → Y2 = ${fixed(o.height, 4)} → 2nd TRACE (CALC) → 5:intersect → ENTER, ENTER, then move the guess near the first crossing → ENTER`, why: `The X of the first crossing after zero is the first time, in ${o.unitWord}.`, caution: 'In DEGREE mode the graph is almost flat and the numbers come out wrong, with no warning.' },
     ],
     nspire: [
       nspireMode('rad'),
       { title: 'Enter the model', keys: `menu → Graph → f1(x) = ${o.nsModel} → enter`, why: `x stands for t here.${piNoteNs(o.nsModel)}` },
       { title: 'Set the window', keys: `menu → Window/Zoom → Window Settings → ${win}`, why: 'Two periods of the model fit on the screen.' },
-      { title: 'The first time it reaches a height', keys: `f2(x) = ${fixed(o.height, 4)} → menu → Analyze Graph → Intersection → the first crossing`, why: `The x of the first crossing after zero is the first time, in ${o.unitWord}.` },
+      { title: 'The first time it reaches a value', keys: `f2(x) = ${fixed(o.height, 4)} → menu → Analyze Graph → Intersection → the first crossing`, why: `The x of the first crossing after zero is the first time, in ${o.unitWord}.` },
     ],
   }
 }
