@@ -158,6 +158,11 @@ export function SettingsPage() {
   const goal = dailyGoalOf(settings)
 
   function confirmReset() {
+    if (useStore.getState().outdated) {
+      setConfirmOpen(false)
+      toast('Nothing was reset.', { tone: 'bad', detail: 'A newer version of the app saved your progress. Reload this page first, then reset.' })
+      return
+    }
     resetProgress()
     // A set in progress names attempts that are gone now: a fresh start has no set to resume.
     clearActiveSet()

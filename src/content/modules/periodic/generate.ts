@@ -13,6 +13,7 @@ import {
   configurationOf,
   familyOf,
   formatSymbols,
+  hasTrendSets,
   ionLabel,
   isoSets,
   locatePool,
@@ -362,7 +363,7 @@ function drawValence(rng: Rng): { prompt: string; drafts: BuiltStage[]; params: 
 
 function drawTrends(rng: Rng): { prompt: string; drafts: BuiltStage[]; params: Record<string, number | string | boolean> } {
   const scope = rng.pick(SCOPES)
-  const open = PROPERTIES.filter((property) => trendSets(property, scope).length > 0)
+  const open = PROPERTIES.filter((property) => hasTrendSets(property, scope))
   const property = rng.pick(open)
   const set = rng.pick(trendSets(property, scope))
   const direction = rng.pick(['increasing', 'decreasing'] as const)

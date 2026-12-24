@@ -7,6 +7,7 @@ import type { ErrorPatternId } from '@/shared/types'
 import { MistakeCardList } from '@/components/rewards/MistakeCards'
 import { SkillRing } from '@/components/rewards/Rings'
 import { RING_WORD } from '@/components/rewards/words'
+import { SaveNotice } from '@/components/SaveNotice'
 import { useBreakpoint } from '@/components/useBreakpoint'
 import {
   dayKey,
@@ -567,6 +568,14 @@ function BackupSection() {
       setResult({ ok: false, message: `That backup couldn't be imported: ${r.error}` })
       return
     }
+    if (r.unsaved) {
+      setResult({
+        ok: false,
+        message:
+          'The backup is open on this page, but it is not saved on this device yet: there is not enough room, or storage is blocked. Keep the backup, make room, and keep this page open until the "Not saving" notice is gone.',
+      })
+      return
+    }
     const events = `${r.added} ${r.added === 1 ? 'event' : 'events'}`
     setResult({
       ok: true,
@@ -756,6 +765,8 @@ export function ProgressPage() {
           are fading.
         </p>
       </header>
+
+      <SaveNotice />
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat label="Day streak" value={String(streak.days)} note={streak.note} />

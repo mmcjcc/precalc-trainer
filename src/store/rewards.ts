@@ -297,7 +297,7 @@ function run(events: readonly Ev[], start: Pick<RewardsState, 'cards' | 'mastere
 
   events.forEach((e, i) => {
     if (e.at >= to) return
-    const live = e.at >= from
+    const live = e.at >= from && !e.folded
     if (e.t === 'problem_done') {
       finished(e, live)
       return
@@ -682,7 +682,28 @@ export function settleDays(rewards: RewardsState, events: readonly Ev[], goal: n
 export function foldRewards(rewards: RewardsState, events: readonly Ev[], cutoff: number): RewardsState {
   if (cutoff <= rewards.foldedThrough) return rewards
   const r = run(events, rewards, rewards.foldedThrough, cutoff)
-  return { ...rewards, foldedThrough: cutoff, cards: Object.fromEntries(r.cards), mastered: Object.fromEntries(r.mastered) }
+  const out: RewardsState = { ...rewards, foldedThrough: cutoff, cards: Object.fromEntries(r.cards), mastered: Object.fromEntries(r.mastered) }
+  if ((out.countedThrough ?? 0) <= cutoff) delete out.countedThrough
+  return out
+}
+
+/**
+ * A new event at `at` must land after the settled days and after the folded part, or it would never count: a day before
+ * the settled mark reads the record alone, and an event before the folded mark pays nothing. Both marks can only lie in
+ * the future after a start with the clock ahead (they are always behind a right clock). Then they move back to `at`, and
+ * the events already folded are marked, so nothing in them is counted a second time. The same objects come back when
+ * there is nothing to move, which is always the case with a right clock.
+ */
+export function makeRoomAt<S extends { rewards: RewardsState; events: Ev[] }>(s: S, at: number): Pick<S, 'rewards' | 'events'> {
+  const day = dayKey(at)
+  let { rewards, events } = s
+  if (rewards.settledThrough >= day) rewards = { ...rewards, settledThrough: addDays(day, -1) }
+  const mark = rewards.foldedThrough
+  if (mark > at) {
+    events = events.map((e) => (e.at < mark && !e.folded ? { ...e, folded: true as const } : e))
+    rewards = { ...rewards, foldedThrough: at, countedThrough: Math.max(mark, rewards.countedThrough ?? 0) }
+  }
+  return { rewards, events }
 }
 
 function minDefined(a: number | undefined, b: number | undefined): number | undefined {
@@ -708,7 +729,8 @@ export function mergeRewards(a: RewardsState, b: RewardsState): RewardsState {
       cards[key] = { ...card }
       continue
     }
-    const later = card.lastAt > mine.lastAt ? card : mine
+    // The same last mistake on both: the side that has seen more clean problems since is further on.
+    const later = card.lastAt > mine.lastAt || (card.lastAt === mine.lastAt && card.clean > mine.clean) ? card : mine
     const merged: MistakeCardState = { ...later, count: Math.max(mine.count, card.count), firstAt: Math.min(mine.firstAt, card.firstAt) }
     const squashedAt = minDefined(mine.squashedAt, card.squashedAt)
     if (squashedAt === undefined) delete merged.squashedAt
@@ -718,6 +740,8 @@ export function mergeRewards(a: RewardsState, b: RewardsState): RewardsState {
   const mastered: Record<string, number> = { ...a.mastered }
   for (const [skill, at] of Object.entries(b.mastered)) if (mastered[skill] === undefined || at < mastered[skill]!) mastered[skill] = at
   const merged: RewardsState = { days, settledThrough, foldedThrough: Math.min(a.foldedThrough, b.foldedThrough), cards, mastered }
+  const counted = Math.max(a.countedThrough ?? 0, b.countedThrough ?? 0)
+  if (counted > merged.foldedThrough) merged.countedThrough = counted
   // A streak milestone celebrated on either device is not celebrated again.
   const milestones = mergeMilestones(a.milestones, b.milestones)
   if (milestones.length > 0) merged.milestones = milestones
@@ -767,6 +791,7 @@ export function normalizeRewards(raw: unknown): RewardsState {
   }
   if (typeof raw.settledThrough === 'string' && DAY_RE.test(raw.settledThrough)) out.settledThrough = raw.settledThrough
   if (finite(raw.foldedThrough) && raw.foldedThrough > 0) out.foldedThrough = raw.foldedThrough
+  if (finite(raw.countedThrough) && raw.countedThrough > out.foldedThrough) out.countedThrough = raw.countedThrough
   if (isRecord(raw.cards)) {
     for (const value of Object.values(raw.cards)) {
       const card = normalizeCard(value)

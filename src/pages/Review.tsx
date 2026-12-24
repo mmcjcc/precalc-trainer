@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { Suspense, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   DEFAULT_REVIEW_COUNT,
@@ -10,6 +10,7 @@ import {
 } from '@/content'
 import { seedToBase36 } from '@/content/rng'
 import { useFullScreenPage } from '@/components/appChrome'
+import { lazyRetry } from '@/lazyRetry'
 import { useAttempt, useEvents, useSettings, useStore, type Attempt } from '@/store'
 import { ReviewChromeProvider } from './review/chrome'
 import {
@@ -36,7 +37,7 @@ import {
 
 export { createReviewSession }
 
-const ProblemView = lazy(() => import('./Problem').then((m) => ({ default: m.ProblemView })))
+const ProblemView = lazyRetry(() => import('./Problem').then((m) => ({ default: m.ProblemView })), 'ReviewProblem')
 
 function sameProblem(attempt: Attempt, problem: ReviewProblem): boolean {
   return (

@@ -7,6 +7,9 @@ import { useAttemptLifecycle, useCompletion } from '@/problem/useAttempt'
 import { useActiveClock } from '@/problem/useIdleNudge'
 import { knobsFromFlags, parseSeedParam } from '@/problem/url'
 import { LeaveProblemSheet } from './flows/LeaveProblemSheet'
+import { ProblemBoundary, ProblemGuard, ProblemSnag, useBadLinkToast } from './flows/ProblemGuard'
+import { useReviewChrome } from './review/chrome'
+import { useSetChrome } from './set/chrome'
 import { AtomFlow } from './flows/AtomFlow'
 import { CompositionFlow } from './flows/CompositionFlow'
 import { FunctionOpsFlow } from './flows/FunctionOpsFlow'
@@ -58,7 +61,8 @@ function resolve(moduleId: string | undefined, templateId: string | undefined, s
   try {
     const template = getTemplate(moduleId, templateId)
     return { instance: generateProblem(moduleId, templateId, seed, knobsFromFlags(flags)), templateTitle: template.title }
-  } catch {
+  } catch (error) {
+    console.error('A problem link could not be opened.', moduleId, templateId, seedParam, error)
     return null
   }
 }
@@ -79,9 +83,19 @@ export function ProblemView({
   flags?: string
 }) {
   const resolved = useMemo(() => resolve(moduleId, templateId, seed, flags), [moduleId, templateId, seed, flags])
-  if (!resolved) return <Navigate to="/" replace />
+  // In a set or a review there is no link to blame, and Home would only offer the same problem again: it can be skipped.
+  const running = [useSetChrome(), useReviewChrome()].some((chrome) => chrome !== null)
+  useBadLinkToast(!resolved && !running)
+  if (!resolved) {
+    if (!running) return <Navigate to="/" replace />
+    return <ProblemSnag problem={{ moduleId: moduleId ?? '', templateId: templateId ?? '', seed: seed ?? '', flags }} finished={false} built={false} />
+  }
   if (resolved.instance.kind === 'drill') return <Navigate to="/drill" replace />
-  return <ProblemBody key={`${resolved.instance.id}?${flags}`} instance={resolved.instance} flags={flags} templateTitle={resolved.templateTitle} />
+  return (
+    <ProblemBoundary key={`${resolved.instance.id}?${flags}`} instance={resolved.instance} flags={flags}>
+      <ProblemBody instance={resolved.instance} flags={flags} templateTitle={resolved.templateTitle} />
+    </ProblemBoundary>
+  )
 }
 
 /** Problem page (route /p/:moduleId/:templateId/:seed?d=<flags>). Unknown module, template, or seed goes home. */
@@ -95,7 +109,7 @@ export function ProblemPage() {
 export function ProblemBody({ instance, flags, templateTitle }: { instance: ProblemInstance; flags: string; templateTitle: string }) {
   const takeSecs = useRef<() => number>(() => 0)
   const { completion, finish } = useCompletion(instance, templateTitle, () => takeSecs.current())
-  const { attempt: live, leaveQuestion } = useAttemptLifecycle(instance, flags, !completion)
+  const { attempt: live, leaveQuestion, restart } = useAttemptLifecycle(instance, flags, !completion)
   // Active seconds run for the whole open attempt (the idle nudge firing does not stop them); the
   // unreported tail is handed to finishAttempt.
   const addActiveSecs = useStore((s) => s.addActiveSecs)
@@ -108,14 +122,24 @@ export function ProblemBody({ instance, flags, templateTitle }: { instance: Prob
 
   return (
     <>
-      {flowFor(props)}
+      <ProblemGuard
+        instance={instance}
+        flags={flags}
+        attempt={live ?? snapshot.current}
+        live={Boolean(live)}
+        completed={completion !== null}
+        restart={restart}
+      >
+        <Flow {...props} />
+      </ProblemGuard>
       {/* Another problem has her work in it: the page asks before this one starts. */}
       <LeaveProblemSheet question={leaveQuestion} />
     </>
   )
 }
 
-function flowFor(props: FlowProps): ReactNode {
+/** A component, so that what throws while it picks the flow is caught as well (flows/ProblemGuard.tsx). */
+function Flow(props: FlowProps): ReactNode {
   const { instance } = props
   switch (instance.kind) {
     case 'inequality':

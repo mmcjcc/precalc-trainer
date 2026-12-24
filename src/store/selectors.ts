@@ -4,7 +4,7 @@
  */
 import { MASTERY_WINDOW, cancelledSteps, inMasteryWindow } from './compaction'
 import { dayKey, daysBetweenKeys, startOfIsoWeek } from './time'
-import type { Ev, Streak, Weekly, WeeklySkill } from './types'
+import type { Ev, Streak, StreakRun, Weekly, WeeklySkill } from './types'
 
 /** An event of a problem she typed herself ("Check my own problem"; `Attempt.own`). */
 export function isOwnEvent(e: Ev): boolean {
@@ -247,18 +247,88 @@ export function knownSkills(events: Ev[], weekly: Weekly): string[] {
 // Streak (a number, never a warning)
 // ---------------------------------------------------------------------------
 
-/** New streak after completing a problem on `today` ('YYYY-MM-DD'). */
-export function bumpStreak(streak: Streak, today: string): Streak {
-  if (streak.lastDay === today) return streak
-  if (streak.lastDay && daysBetweenKeys(streak.lastDay, today) === 1) return { lastDay: today, count: streak.count + 1 }
-  return { lastDay: today, count: 1 }
+/** A clock or a time zone can be this many days ahead without the days after it being a mistake to throw away. */
+const DAYS_AHEAD = 2
+/** A run this long was no accident of a wrong clock: the run before it is over. */
+const REAL_RUN = 7
+
+/** Both runs of a streak: the one she is on, and the one a gap (or a wrong clock) ended. */
+function runsOf(streak: Streak): StreakRun[] {
+  const run: StreakRun = { lastDay: streak.lastDay, count: streak.count }
+  return [run, ...(streak.before ? [streak.before] : [])].filter((r) => r.lastDay !== '')
 }
 
-/** Streak as shown: still alive if the last completed day is today or yesterday, else 0. */
+/** `run` as the streak, with the one of the `others` that is worth going back to. */
+function streakWith(run: StreakRun, others: readonly StreakRun[]): Streak {
+  let before: StreakRun | undefined
+  for (const r of others) if (!before || r.count > before.count) before = r
+  return before ? { lastDay: run.lastDay, count: run.count, before: { lastDay: before.lastDay, count: before.count } } : { lastDay: run.lastDay, count: run.count }
+}
+
+/**
+ * New streak after completing a problem on `today` ('YYYY-MM-DD'). Both runs are tried, and the longest one that goes on
+ * is the streak: after a day under a wrong date, the run she was on goes on as soon as the date is right again. Where
+ * `today` is a day or two before the run's last day (the clock was ahead, or she flew west), the run stays as it is.
+ */
+export function bumpStreak(streak: Streak, today: string): Streak {
+  const runs = runsOf(streak)
+  let best: { from: StreakRun; run: StreakRun } | null = null
+  for (const from of runs) {
+    const gap = daysBetweenKeys(from.lastDay, today)
+    if (gap > 1 || gap < -DAYS_AHEAD) continue
+    const run = gap === 1 ? { lastDay: today, count: from.count + 1 } : from
+    if (!best || run.count > best.run.count) best = { from, run }
+  }
+  if (best) {
+    if (best.run === best.from && best.from === runs[0]) return streak
+    return streakWith(best.run, runs.filter((r) => r !== best.from))
+  }
+  const [run, old] = runs
+  return streakWith({ lastDay: today, count: 1 }, run && old && run.count >= REAL_RUN ? [run] : runs)
+}
+
+/**
+ * Two copies of the day streak made one. Runs that touch or overlap are one run (nine days here and today there are
+ * ten). The latest run that does not lie in the future is the streak; the best of the others is kept behind it.
+ */
+export function mergeStreak(a: Streak, b: Streak, now = Date.now()): Streak {
+  const today = dayKey(now)
+  const ahead = (r: StreakRun) => daysBetweenKeys(r.lastDay, today) < -DAYS_AHEAD
+  const joined: StreakRun[] = []
+  for (const r of [...runsOf(a), ...runsOf(b)].sort((x, y) => (x.lastDay < y.lastDay ? 1 : x.lastDay > y.lastDay ? -1 : y.count - x.count))) {
+    const later = joined.at(-1)
+    const gap = later ? daysBetweenKeys(r.lastDay, later.lastDay) : 0
+    // The later run began the day after this one ended, or before that.
+    if (later && later.count >= gap) joined[joined.length - 1] = { lastDay: later.lastDay, count: Math.max(later.count, gap + r.count) }
+    else joined.push({ lastDay: r.lastDay, count: r.count })
+  }
+  if (joined.length === 0) return a
+  const run = joined.find((r) => !ahead(r)) ?? joined[0]!
+  const out = streakWith(run, joined.filter((r) => r !== run))
+  return JSON.stringify(out) === JSON.stringify(streakWith(a, a.before ? [a.before] : [])) ? a : out
+}
+
+/** The streak from storage or a backup; one that cannot be read is no streak yet. */
+export function normalizeStreak(raw: unknown): Streak {
+  const run = (v: unknown): StreakRun | null => {
+    const r = v as Partial<StreakRun> | null | undefined
+    return typeof r?.count === 'number' && typeof r.lastDay === 'string' ? { lastDay: r.lastDay, count: r.count } : null
+  }
+  const streak = run(raw) ?? { lastDay: '', count: 0 }
+  const before = run((raw as Partial<Streak> | null | undefined)?.before)
+  return before ? { ...streak, before } : streak
+}
+
+/**
+ * Streak as shown: still alive if the last completed day is today or yesterday (or, with a clock that was a little ahead,
+ * tomorrow), else 0. Of two runs that are alive, the longer one: the other is from a wrong date.
+ */
 export function currentStreak(streak: Streak, now = Date.now()): number {
-  if (!streak.lastDay) return 0
-  const gap = daysBetweenKeys(streak.lastDay, dayKey(now))
-  return gap <= 1 ? streak.count : 0
+  const today = dayKey(now)
+  return runsOf(streak).reduce((most, run) => {
+    const gap = daysBetweenKeys(run.lastDay, today)
+    return gap <= 1 && gap >= -DAYS_AHEAD ? Math.max(most, run.count) : most
+  }, 0)
 }
 
 // ---------------------------------------------------------------------------

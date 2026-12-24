@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { A2HSCard } from '@/components/A2HSCard'
+import { SaveNotice } from '@/components/SaveNotice'
 import { includesSubject, STORE } from '@/edition'
 import { UnitPath } from '@/components/path/UnitPath'
 import { TodayCard } from '@/components/rewards/TodayCard'
@@ -743,6 +744,7 @@ function HomeScreen() {
         )}
       </header>
 
+      <SaveNotice />
       {rewards && <TodayCard />}
       {setCount > 0 && (
         <div className={phone ? 'space-y-1' : 'max-w-sm space-y-1'}>

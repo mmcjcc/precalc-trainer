@@ -190,7 +190,7 @@ describe('the compaction and the backup keep the mark', () => {
     expect(merged.added).toBe(3)
     expect(merged.events).toEqual(events)
     // Through the store: the import keeps them marked.
-    expect(store().importJson(file, 'replace')).toEqual({ ok: true, added: 5 })
+    expect(store().importJson(file, 'replace')).toMatchObject({ ok: true, added: 5 })
     expect(store().events.every(isOwnEvent)).toBe(true)
   })
 })
