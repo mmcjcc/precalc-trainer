@@ -63,6 +63,11 @@ describe('reading a formula', () => {
     ['{2 + [3 - 1]}', {}, 4],
     ['V_1/T_1', { V_1: 6, T_1: 2 }, 3],
     ['½x', { x: 4 }, 2],
+    ['4½x', { x: 2 }, 9],
+    ['2⅓x', { x: 3 }, 7],
+    ['-1½', {}, -1.5],
+    ['x^½', { x: 9 }, 3],
+    ['3x½', { x: 4 }, 6],
   ])('%s at %o', (text, env, want) => {
     expect(value(text, env)).toBeCloseTo(want, 10)
   })

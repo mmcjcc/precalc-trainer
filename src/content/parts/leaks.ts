@@ -6,6 +6,7 @@
  * or 2/3. Words, formulas and expressions are compared as whole tokens.
  */
 import { mathPieces } from '@/shared/mathText'
+import { ONE_GLYPH_FRACTIONS } from './expr'
 import { takesAsRight } from './grade'
 import type { Part, PartChoice, PartsFigure } from './types'
 
@@ -13,10 +14,6 @@ import type { Part, PartChoice, PartsFigure } from './types'
 
 const SUPER: Record<string, string> = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁺': '+', '⁻': '-', 'ⁿ': 'n', 'ˣ': 'x', '⁽': '(', '⁾': ')' }
 const SUB = '₀₁₂₃₄₅₆₇₈₉'
-const VULGAR: Record<string, readonly [number, number]> = {
-  '½': [1, 2], '⅓': [1, 3], '⅔': [2, 3], '¼': [1, 4], '¾': [3, 4], '⅕': [1, 5], '⅖': [2, 5], '⅗': [3, 5], '⅘': [4, 5], '⅙': [1, 6], '⅚': [5, 6],
-  '⅐': [1, 7], '⅛': [1, 8], '⅜': [3, 8], '⅝': [5, 8], '⅞': [7, 8], '⅑': [1, 9], '⅒': [1, 10],
-}
 
 /** Units that may stand right behind a number, "12cm". One letter alone is a unit only where it cannot be a variable. */
 const LONG_UNIT = 'cm|mm|km|nm|pm|ft|in|yd|mi|kg|mg|lb|lbs|oz|mL|mol|kJ|Pa|kPa|atm|torr|Hz|min|hr|sec|rad|deg|mph'
@@ -115,7 +112,10 @@ export const flat = remembered((text: string): string =>
     })
     .replace(/[₀-₉]/g, (c) => String(SUB.indexOf(c)))
     // 2½ is five halves.
-    .replace(/(\d*)([¼-¾⅐-⅞])/g, (_m, whole: string, c: string) => `${Number(whole) * VULGAR[c]![1] + VULGAR[c]![0]}/${VULGAR[c]![1]}`)
+    .replace(/(\d*)([¼-¾⅐-⅞])/g, (_m, whole: string, c: string) => {
+      const [n, d] = ONE_GLYPH_FRACTIONS[c]!
+      return `${Number(whole) * d + n}/${d}`
+    })
     .replace(/[−–‒]/g, '-')
     .replace(/[\u00a0\u2009\u202f]/g, ' ')
     .replace(/[ \t\n]+/g, ' ')

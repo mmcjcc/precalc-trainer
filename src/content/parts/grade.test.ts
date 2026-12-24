@@ -120,6 +120,42 @@ table('exact -7/3', part({ kind: 'exact', answer: '-7/3', traps: [trap('t_sign',
   ['7/3', 't_sign'],
 ])
 
+// The fraction a phone writes as one character. 4½ is one number, never 4 times ½.
+table('exact 9/2, typed with ½', part({ kind: 'exact', answer: '9/2', unit: 'cm', traps: [trap('t_double', '9')] }), [
+  ['4½', 'right'],
+  ['4 ½', 'right'],
+  ['x = 4½', 'right'],
+  ['4½ cm', 'right'],
+  ['(4½)', 'right'],
+  ['5½', 'wrong'],
+  ['-4½', 'wrong'],
+  ['½', 'wrong'],
+])
+table('exact 50/3, typed with ⅔', part({ kind: 'exact', answer: '50/3' }), [
+  ['16⅔', 'right'],
+  ['16 2/3', 'right'],
+  ['16⅓', 'wrong'],
+])
+table('exact -5/8, typed with ⅝', part({ kind: 'exact', answer: '-5/8', traps: [trap('t_sign', '5/8')] }), [
+  ['-⅝', 'right'],
+  ['−⅝', 'right'],
+  ['⅝', 't_sign'],
+])
+table('vector with ½', part({ kind: 'point', answer: ['-3/2', '1/2'], as: 'vector' }), [
+  ['⟨-1½, ½⟩', 'right'],
+  ['<-1½, ½>', 'right'],
+  ['⟨1½, ½⟩', 'wrong'],
+])
+table('list with ½', part({ kind: 'values', answer: ['1/2', '3/2', '5/2'], what: 'terms', ordered: true }), [
+  ['½, 1½, 2½', 'right'],
+  ['½, 1½, 3½', 'wrong'],
+])
+table('expression with ½', part({ kind: 'expression', answer: '(9/2)x + 1/2', vars: ['x'] }), [
+  ['4½x + ½', 'right'],
+  ['4½ x + ½', 'right'],
+  ['2x + ½', 'wrong'],
+])
+
 table('exact, whole numbers and units', part({ kind: 'exact', answer: '1200', unit: 'cm²' }), [
   ['1200', 'right'],
   ['1,200', 'right'],
