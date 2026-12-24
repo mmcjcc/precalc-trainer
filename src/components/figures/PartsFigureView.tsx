@@ -1,65 +1,51 @@
 /**
- * STAND-IN for the shared figure component, which is being built on branch lessons-kit and replaces this file when the
- * two branches merge. Same props. It draws geometry figures and tables for real and prints the description of a plot or
- * a chart, so the SAT screens can be laid out and tested before the pictures arrive.
+ * The picture (or pictures) of a problem answered in parts: a coordinate plane, a display of data, a table or a geometry
+ * figure, each drawn by its own component. `small` is for the graphs a student chooses between, drawn half as wide.
  */
 import type { PartsFigure } from '@/content/parts/types'
 import { GeoFigure } from '@/components/GeoFigure'
+import { DataChart } from './DataChart'
+import { DataTable } from './DataTable'
+import { Drawing } from './Drawing'
+import { PlotFigure } from './PlotFigure'
 
 export interface PartsFigureViewProps {
-  figures: PartsFigure | readonly PartsFigure[]
+  figure: PartsFigure | readonly PartsFigure[]
+  /** A graph inside a choice button: fewer tick numbers, drawn for about 160 px instead of 320. */
+  small?: boolean
 }
 
-function One({ figure }: { figure: PartsFigure }) {
-  if (figure.kind === 'geo') return <GeoFigure spec={figure.spec} />
-  if (figure.kind === 'table') {
-    const { caption, head, rows, rowHeads } = figure.spec
-    return (
-      <table className="text-sm text-navy">
-        {caption && <caption className="pb-1 text-left font-semibold">{caption}</caption>}
-        <thead>
-          <tr>
-            {head.map((h, i) => (
-              <th key={i} scope="col" className="border border-navy-100 px-2 py-1">
-                {h}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r, i) => (
-            <tr key={i}>
-              {r.map((c, j) =>
-                rowHeads && j === 0 ? (
-                  <th key={j} scope="row" className="border border-navy-100 px-2 py-1 text-left">
-                    {c}
-                  </th>
-                ) : (
-                  <td key={j} className="border border-navy-100 px-2 py-1">
-                    {c}
-                  </td>
-                ),
-              )}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    )
-  }
-  return (
-    <div role="img" aria-label={figure.spec.ariaLabel} className="rounded-xl border border-dashed border-navy-100 p-4 text-sm text-navy">
-      {figure.spec.ariaLabel}
-    </div>
-  )
-}
+const isList = (f: PartsFigure | readonly PartsFigure[]): f is readonly PartsFigure[] => Array.isArray(f)
 
-export function PartsFigureView({ figures }: PartsFigureViewProps) {
-  const list: readonly PartsFigure[] = Array.isArray(figures) ? figures : [figures as PartsFigure]
+export function PartsFigureView({ figure, small = false }: PartsFigureViewProps) {
+  if (!isList(figure)) return <OneFigure figure={figure} small={small} />
+  if (figure.length === 0) return null
+  if (figure.length === 1) return <OneFigure figure={figure[0]!} small={small} />
   return (
-    <div className="space-y-3">
-      {list.map((figure, i) => (
-        <One key={i} figure={figure} />
+    // Side by side where two fit, one under the other on a phone.
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] items-start gap-4">
+      {figure.map((f, i) => (
+        <OneFigure key={i} figure={f} small={small} />
       ))}
     </div>
   )
+}
+
+function OneFigure({ figure, small }: { figure: PartsFigure; small: boolean }) {
+  switch (figure.kind) {
+    case 'plot':
+      return <PlotFigure spec={figure.spec} small={small} />
+    case 'chart':
+      return <DataChart spec={figure.spec} small={small} />
+    case 'table':
+      return <DataTable spec={figure.spec} />
+    case 'drawing':
+      return <Drawing drawing={figure.spec.drawing} ariaLabel={figure.spec.ariaLabel} small={small} />
+    case 'geo':
+      return (
+        <div className="mx-auto w-full max-w-[440px]">
+          <GeoFigure spec={figure.spec} />
+        </div>
+      )
+  }
 }

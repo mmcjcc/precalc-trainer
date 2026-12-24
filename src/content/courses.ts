@@ -6,11 +6,14 @@
  * A course with no registered module in any unit is not shown anywhere.
  * A unit with no modules is still listed in the unit switcher, marked "coming soon",
  * until its `moduleIds` are filled in. Every module id here is one registered in
- * `src/content/modules`, and each module belongs to exactly one unit.
+ * `src/content/modules`, or a parts-kit lesson of shared/lessons.ts that may still be on its way:
+ * a lesson that is not registered is not shown, and a unit with nothing else is hidden (`shownUnits`),
+ * never "coming soon". Each module belongs to exactly one unit.
  *
  * Home shows a unit's modules in `ModuleDef.order`, not in the order written below.
  */
 import { STORE } from '@/edition'
+import { isLessonId } from '@/shared/lessons'
 import type { ModuleDef } from './types'
 import { getModule, hasModule, MODULES } from './registry'
 import { satOpen } from './sat/gate'
@@ -101,7 +104,7 @@ export const COURSES: readonly CourseDef[] = [
         id: 'unit7',
         label: 'Unit 7',
         title: 'Applications of trigonometry',
-        moduleIds: ['obliqueTriangles'],
+        moduleIds: ['obliqueTriangles', 'vectors'],
       },
     ],
   },
@@ -354,6 +357,14 @@ export function courseOfSkill(skill: string): { course: CourseDef; unit: UnitDef
 /** Units that currently have at least one registered module, in registry order. */
 export function unitsWithModules(course: CourseDef): UnitDef[] {
   return course.units.filter((unit) => unit.moduleIds.some((id) => hasModule(id)))
+}
+
+/**
+ * The units the switcher lists: all of them, but not one whose every module is a lesson still being written. Its place in
+ * the course is planned here before the lesson arrives, and a student should not see a promise.
+ */
+export function shownUnits(course: CourseDef): UnitDef[] {
+  return course.units.filter((unit) => unit.moduleIds.length === 0 || unit.moduleIds.some((id) => hasModule(id) || !isLessonId(id)))
 }
 
 /** Registered modules in a unit, sorted by `ModuleDef.order` (Home's order). */

@@ -83,6 +83,9 @@ afterEach(() => {
   removePointer()
 })
 
+/** The address the app reports. A page can be on screen a moment before its address is. */
+const at = (path: string) => waitFor(() => expect(where).toBe(path), LAZY)
+
 const QUIZ = '-13x-20>=-3(2x-5)'
 
 describe('Check my own problem: a linear inequality from her quiz', () => {
@@ -100,7 +103,7 @@ describe('Check my own problem: a linear inequality from her quiz', () => {
       const card = await screen.findByRole('heading', { name: 'Check my own problem' }, LAZY)
       fireEvent.click(within(card.closest('section')!).getByRole('link', { name: /Type my problem/ }))
       expect(await screen.findByRole('heading', { level: 1, name: 'Check my own problem' }, LAZY)).toBeTruthy()
-      expect(where).toBe('/own/inequalities')
+      await at('/own/inequalities')
 
       // Typed on the phone's keypad, with a live preview.
       const box = screen.getByRole('textbox', { name: 'Your problem' })
@@ -121,7 +124,7 @@ describe('Check my own problem: a linear inequality from her quiz', () => {
 
       // Her problem, in the inequality flow, saying it is hers.
       const line = await screen.findByRole('textbox', { name: 'Next line' }, LAZY)
-      expect(where).toBe(ownProblemPath('inequalities', 'ineq.distribute', '-13x-20 >= -3(2x-5)'))
+      await at(ownProblemPath('inequalities', 'ineq.distribute', '-13x-20 >= -3(2x-5)'))
       expect(document.querySelector('[data-own-problem]')?.textContent).toBe('Your own problem')
       expect(store().attempt?.own).toBe('-13x-20 >= -3(2x-5)')
 
@@ -170,7 +173,7 @@ describe('Check my own problem: a linear inequality from her quiz', () => {
       expect(within(sheet).queryByRole('button', { name: 'Next problem' })).toBeNull()
       fireEvent.click(within(sheet).getByRole('button', { name: 'Check another' }))
       const again = await screen.findByRole('textbox', { name: 'Your problem' }, LAZY)
-      expect(where).toBe('/own/inequalities')
+      await at('/own/inequalities')
       expect((again as HTMLInputElement).value).toBe('')
     },
   )
@@ -206,7 +209,7 @@ describe('Check my own problem: a linear inequality from her quiz', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Check it' }))
     fireEvent.click(await screen.findByRole('button', { name: 'Start' }))
     await screen.findByRole('textbox', { name: 'Next line' }, LAZY)
-    expect(where).toBe(ownProblemPath('inequalities', 'ineq.compound', '2 < 3x + 5 <= 11'))
+    await at(ownProblemPath('inequalities', 'ineq.compound', '2 < 3x + 5 <= 11'))
     act(() => navigateTo!(-1))
     const back = await screen.findByRole('textbox', { name: 'Your problem' }, LAZY)
     expect((back as HTMLInputElement).value).toBe('2 < 3x + 5 <= 11')
@@ -231,7 +234,7 @@ describe('Check my own problem: a linear inequality from her quiz', () => {
   it('a link with a statement it cannot open goes to the builder, which says why', { timeout: PAGE_TIMEOUT }, async () => {
     renderApp([ownProblemPath('inequalities', 'ineq.linear', '3x + 2y > 5')])
     const box = await screen.findByRole('textbox', { name: 'Your problem' }, LAZY)
-    expect(where).toBe('/own/inequalities')
+    await at('/own/inequalities')
     expect((box as HTMLInputElement).value).toBe('3x + 2y > 5')
     await waitFor(() => expect(document.querySelector('[data-reason="two_variables"]')).toBeTruthy())
   })
@@ -253,7 +256,7 @@ describe('Check my own problem: the inverse of her quiz function', () => {
   it('Start → yes, one-to-one → the cube-first slip named and caught → her lines → check it → done, every event hers', { timeout: PAGE_TIMEOUT }, async () => {
     await startOwn('inverses', 'f(x) = cbrt(5x - 2) + 4')
     fireEvent.click(await screen.findByRole('button', { name: 'Yes, one-to-one' }, LAZY))
-    expect(where).toBe(ownProblemPath('inverses', 'inv.cbrt-shift', 'y = cbrt(5x - 2) + 4'))
+    await at(ownProblemPath('inverses', 'inv.cbrt-shift', 'y = cbrt(5x - 2) + 4'))
     fireEvent.click(screen.getByRole('button', { name: 'Check' }))
     const send = (text: string) => {
       fireEvent.change(screen.getByRole('textbox', { name: 'Next line' }), { target: { value: text } })
@@ -290,7 +293,7 @@ describe('Check my own problem: a log equation with an extraneous root', () => {
   it('Start → her lines → keeping the extraneous root is named and caught → the right answer → done', { timeout: PAGE_TIMEOUT }, async () => {
     await startOwn('expLogEquations', 'log(x) + log(x - 3) = 1')
     const line = await screen.findByRole('textbox', { name: 'Next line' }, LAZY)
-    expect(where).toBe(ownProblemPath('expLogEquations', 'ee.logarithmic', 'log(x) + log(x - 3) = 1'))
+    await at(ownProblemPath('expLogEquations', 'ee.logarithmic', 'log(x) + log(x - 3) = 1'))
     const send = (text: string) => {
       fireEvent.change(screen.getByRole('textbox', { name: 'Next line' }), { target: { value: text } })
       fireEvent.click(screen.getByRole('button', { name: 'Check this line' }))
@@ -334,7 +337,7 @@ describe('Check my own problem: condensing logs, the kind picked in the builder'
   it('Condense → Start → the coefficient taken inside named and caught → one log → done', { timeout: PAGE_TIMEOUT }, async () => {
     await startOwn('logProperties', '2log(x) + log(y) - log(n)', 'Condense to one logarithm')
     await screen.findByRole('textbox', { name: 'Next line' }, LAZY)
-    expect(where).toBe(ownProblemPath('logProperties', 'lp.condense', '2log(x) + log(y) - log(n)'))
+    await at(ownProblemPath('logProperties', 'lp.condense', '2log(x) + log(y) - log(n)'))
     expect(document.querySelector('[data-own-problem]')).toBeTruthy()
     const send = (text: string) => {
       fireEvent.change(screen.getByRole('textbox', { name: 'Next line' }), { target: { value: text } })
@@ -354,7 +357,7 @@ describe('Check my own problem: completing the square', () => {
   it('Start → a legal line → the unbalanced square named and caught → vertex form → done', { timeout: PAGE_TIMEOUT }, async () => {
     await startOwn('quadratics', '2x^2 - 12x + 13')
     await screen.findByRole('textbox', { name: 'Next line' }, LAZY)
-    expect(where).toBe(ownProblemPath('quadratics', 'cs.form', '2x^2 - 12x + 13'))
+    await at(ownProblemPath('quadratics', 'cs.form', '2x^2 - 12x + 13'))
     const send = (text: string) => {
       fireEvent.change(screen.getByRole('textbox', { name: 'Next line' }), { target: { value: text } })
       fireEvent.click(screen.getByRole('button', { name: 'Check this line' }))
@@ -378,7 +381,7 @@ describe('Check my own problem: the difference quotient of her function', () => 
   it('Start → f(x) + h named and caught → her lines → done', { timeout: PAGE_TIMEOUT }, async () => {
     await startOwn('diffQuotient', 'f(x) = 3x^2 + 2x - 1')
     await screen.findByLabelText('f(x + h) line', undefined, LAZY)
-    expect(where).toBe(ownProblemPath('diffQuotient', 'dq.quadratic', 'y = 3x^2 + 2x - 1'))
+    await at(ownProblemPath('diffQuotient', 'dq.quadratic', 'y = 3x^2 + 2x - 1'))
     const submit = (label: string, value: string, button: string) => {
       fireEvent.change(screen.getByLabelText(label), { target: { value } })
       fireEvent.click(screen.getByRole('button', { name: button }))
@@ -405,7 +408,7 @@ describe('a statement with a slash in it', () => {
     expect(path).toContain('%2F')
     renderApp([path])
     await screen.findByRole('textbox', { name: 'Next line' }, LAZY)
-    expect(where).toBe(path)
+    await at(path)
     expect(store().attempt?.own).toBe('log(x^2 y / n)')
     expect(store().attempt?.problemId).toBe(ownProblemId('logProperties', 'lp.expand', 'log(x^2 y / n)'))
   })
@@ -457,7 +460,7 @@ describe('modules without a constructor', () => {
     expect(card.compareDocumentPosition(types[types.length - 1]!) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy()
     fireEvent.click(link)
     expect(await screen.findByRole('textbox', { name: 'Your problem' }, LAZY)).toBeTruthy()
-    expect(where).toBe('/own/inequalities')
+    await at('/own/inequalities')
   })
 })
 
@@ -490,7 +493,7 @@ describe('Check my own problem: an exponential or log equation, rounded as her h
     fireEvent.click(screen.getByRole('button', { name: 'Start' }))
 
     await screen.findByRole('textbox', { name: 'Next line' }, LAZY)
-    expect(where).toBe(ownProblemPath('expLogEquations', 'ee.logarithmic', STATEMENT))
+    await at(ownProblemPath('expLogEquations', 'ee.logarithmic', STATEMENT))
     expect(whereSearch).toBe('?d=r3')
     expect(screen.getByText('Solve. Round to three decimal places. Check every answer in the original equation.')).toBeTruthy()
     expect(store().attempt).toMatchObject({ own: STATEMENT, difficulty: 'r3' })

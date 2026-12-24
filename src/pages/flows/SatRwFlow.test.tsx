@@ -90,18 +90,14 @@ describe('SatRwFlow', () => {
     ).toBe(true)
   })
 
-  it('satrw course unit list renders only the two non-empty domains; the two empty domains do not render', () => {
+  it('the first-visit picker names only the two domains that have questions', () => {
     render(
       <MemoryRouter>
         <Welcome />
       </MemoryRouter>,
     )
-
-    fireEvent.click(screen.getByRole('button', { name: /^SAT Reading & Writing/ }))
-
-    expect(screen.getByRole('button', { name: 'Domain 3: Expression of Ideas' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Domain 4: Standard English Conventions' })).toBeTruthy()
-    expect(screen.queryByRole('button', { name: /Information and Ideas/ })).toBeNull()
-    expect(screen.queryByRole('button', { name: /Craft and Structure/ })).toBeNull()
+    const card = screen.getByRole('button', { name: /^SAT Reading & Writing/ })
+    expect(card.textContent).toContain('Expression of Ideas, Standard English Conventions')
+    expect(card.textContent).not.toMatch(/Information and Ideas|Craft and Structure/)
   })
 })

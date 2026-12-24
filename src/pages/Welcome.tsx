@@ -1,13 +1,22 @@
-import { useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
+import { APP_NAME } from '@/appInfo'
+import { focusPageHeading } from '@/components/PageAnnouncer'
 import { COURSES, unitsWithModules, type CourseDef } from '@/content'
 import { satOpen } from '@/content/sat/gate'
+import { STORE } from '@/edition'
 import { classTypes } from '@/session/buildSet'
-import { useStore } from '@/store'
+import { CALC_LABEL, type CalcId } from '@/shared/types'
+import { useSettings, useStore } from '@/store'
 
 /** The classes with problems, in Home's order. */
 function readyCourses(): CourseDef[] {
   // One SAT class has both sections (pages/Home.tsx).
   return COURSES.filter((course) => classTypes(course).length > 0 && !(course.id === 'satrw' && satOpen()))
+}
+
+/** SAT practice: there is no class to keep up with, so the picker does not ask which unit it is on. */
+function isTest(course: CourseDef): boolean {
+  return course.id === 'sat' || course.id === 'satrw'
 }
 
 /** "Functions and their graphs, polynomial and rational functions, ...": what a class covers, from its units. */
@@ -16,19 +25,62 @@ export function courseBlurb(course: CourseDef): string {
   if (units.length === 0) {
     return course.units.map((u) => u.title).join(', ')
   }
+  // The test's domains are names: they keep their capitals.
+  if (isTest(course)) return units.map((u) => u.title).join(', ')
   const titles = units.map((u, i) => (i === 0 ? u.title : u.title.charAt(0).toLowerCase() + u.title.slice(1)))
   return titles.join(', ')
 }
 
+const CALC_IDS = Object.keys(CALC_LABEL) as CalcId[]
+
+/** The same choice as in Settings, saved as it is tapped. It has an answer from the start, so it can be left alone. */
+function CalculatorChoice() {
+  const calculator = useSettings().calculator
+  const setSettings = useStore((s) => s.setSettings)
+  const name = useId()
+  return (
+    <fieldset>
+      <legend className="text-lg font-semibold text-navy">Which calculator do you use?</legend>
+      <p className="mt-0.5 text-sm text-navy/80">Calculator steps show its keys. Not sure, or neither? Leave it: you can change it in Settings.</p>
+      <div className="mt-2 grid grid-cols-2 gap-1 rounded-xl border border-navy-100 bg-white p-1">
+        {CALC_IDS.map((id) => {
+          const checked = calculator === id
+          return (
+            <label
+              key={id}
+              className={`flex min-h-11 cursor-pointer items-center justify-center gap-1 rounded-lg px-2 py-1 text-center text-sm font-semibold has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-gold ${
+                checked ? 'bg-navy text-white' : 'text-navy hover:bg-navy-50'
+              }`}
+            >
+              <input type="radio" name={name} value={id} checked={checked} onChange={() => setSettings({ calculator: id })} className="sr-only" />
+              {checked && <span aria-hidden>✓</span>}
+              {CALC_LABEL[id]}
+            </label>
+          )
+        })}
+      </div>
+    </fieldset>
+  )
+}
+
 /**
- * The store app's first screen for someone new (no class chosen, nothing done yet): which class, then which unit her
- * class is on (when the class has module units). It saves the choice the way Home's class and unit buttons do
- * (settings.courseId, unitByCourse), so Home opens on it and a first set comes from that unit. Home can change both any time.
+ * The first screen for someone new, in both editions (no class chosen, nothing done yet): which calculator and which
+ * class, then which unit her class is on (when the class has module units). It saves the choice the way Home's class and
+ * unit buttons do (settings.courseId, unitByCourse), so Home opens on it and a first set comes from that unit. Home can
+ * change both any time.
  */
 export function Welcome() {
   const setSettings = useStore((s) => s.setSettings)
   const [course, setCourse] = useState<CourseDef | null>(null)
   const courses = readyCourses()
+
+  // The two steps are one address: moving between them puts focus on the new step's heading, never on the first load.
+  const step = useRef(course)
+  useEffect(() => {
+    if (step.current === course) return
+    step.current = course
+    focusPageHeading(true)
+  }, [course])
 
   function choose(targetCourse: CourseDef, unitId?: string) {
     const current = useStore.getState().settings
@@ -40,11 +92,9 @@ export function Welcome() {
   }
 
   function pickCourse(c: CourseDef) {
-    if (unitsWithModules(c).length === 0) {
-      choose(c, c.units[0]?.id)
-      return
-    }
-    setCourse(c)
+    const units = unitsWithModules(c)
+    if (units.length === 0 || isTest(c)) choose(c, (units[0] ?? c.units[0])?.id)
+    else setCourse(c)
   }
 
   if (!course) {
@@ -52,13 +102,16 @@ export function Welcome() {
       <section aria-labelledby="welcome-title" className="mx-auto max-w-md space-y-5">
         <header className="space-y-2">
           <h1 id="welcome-title" className="text-2xl font-semibold text-navy">
-            Welcome to Math Trainer
+            Welcome to {APP_NAME}
           </h1>
           <p className="text-navy/80">
-            Practice that checks every line you write and names the mistake the moment it happens. Which class are you
-            practicing for?
+            {STORE
+              ? 'Practice that checks every line you write and names the mistake the moment it happens.'
+              : 'Practice that checks your work as you go and names a mistake the moment it happens.'}
           </p>
         </header>
+        <CalculatorChoice />
+        <h2 className="mb-2 text-lg font-semibold text-navy">Which class are you practicing for?</h2>
         <ul className="space-y-3">
           {courses.map((c) => (
             <li key={c.id}>
@@ -89,6 +142,15 @@ export function Welcome() {
         </h1>
         <p className="text-navy/80">{course.title}. Your first set of problems comes from it, and you can change it any time on Home.</p>
       </header>
+      {units[0] && (
+        <button
+          type="button"
+          onClick={() => choose(course, units[0]!.id)}
+          className="flex min-h-12 w-full items-center justify-center rounded-xl bg-navy px-4 font-semibold text-white hover:bg-navy-600"
+        >
+          Not sure? Start at the beginning
+        </button>
+      )}
       <ul className="space-y-2">
         {units.map((u) => (
           <li key={u.id}>
@@ -107,11 +169,6 @@ export function Welcome() {
           </li>
         ))}
       </ul>
-      {units[0] && (
-        <button type="button" onClick={() => choose(course, units[0]!.id)} className="inline-flex min-h-11 items-center font-semibold text-navy underline">
-          Not sure? Start at the beginning
-        </button>
-      )}
     </section>
   )
 }

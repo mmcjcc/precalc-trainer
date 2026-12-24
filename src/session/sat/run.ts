@@ -6,7 +6,7 @@
  * Practice only so far. The fields for a test (a second module, extra time, the break) are in the shape already, so the
  * saved form does not change when tests arrive.
  */
-import { loadSatItems, resolveSatItem } from '@/content/sat/registry'
+import { resolveSatItem } from '@/content/sat/registry'
 import { getSatSkill } from '@/content/sat/skills'
 import { gradeTyped } from '@/content/sat/typed'
 import type { Rich, SatItem, SatLevel, SatSection, SatSkillId } from '@/content/sat/types'
@@ -14,6 +14,7 @@ import { useStore, type SatAnswerRow } from '@/store'
 import type { SatResult, SatResultRow, SatRunKind } from '@/store/satResults'
 import { safeRead, safeRemove, safeWrite, STORAGE_KEYS } from '@/store/storage'
 import { SIXTY_DAYS_MS } from '@/store/time'
+import { fetchSatItems } from './loadItems'
 
 export const SAT_RUN_KEY = 'pct.sat.run'
 
@@ -455,7 +456,7 @@ function resultSaved(id: string): boolean {
 /**
  * End the run and keep what she did. The steps stand in this order and each may run again, so nothing is lost or paid
  * twice when the app closes between two of them: say it is finished, keep the result, log the answers, note the set, and
- * only once the result is safely on the device let go of the run. Call it after `loadSatItems()`.
+ * only once the result is safely on the device let go of the run. Call it after `fetchSatItems()`.
  * Returns the result's id, or null when she had answered nothing (then the run just goes).
  */
 export function finishRun(run: SatRunState, now = Date.now()): string | null {
@@ -495,6 +496,6 @@ export function resultWaiting(): boolean {
 export async function settleRun(): Promise<string | null> {
   const run = loadRun()
   if (run?.finishedAt === undefined) return null
-  await loadSatItems()
+  await fetchSatItems()
   return finishRun(run)
 }

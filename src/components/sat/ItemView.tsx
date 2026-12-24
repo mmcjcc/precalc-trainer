@@ -1,7 +1,7 @@
 import { useId, type ReactNode } from 'react'
 import { useLayout } from '@/components/useBreakpoint'
 import type { SatItem } from '@/content/sat/types'
-import { RichText } from './RichText'
+import { RichText, ScrollLine } from './RichText'
 import { Stimulus } from './Stimulus'
 
 /**
@@ -14,8 +14,10 @@ export function ItemView({ item, children }: { item: SatItem; children: (questio
   const questionId = useId()
   const ask = (
     <div className="space-y-4">
-      <p id={questionId} className="overflow-x-auto py-0.5 text-lg leading-relaxed text-ink" data-sat-question="">
-        <RichText rich={item.question} />
+      <p id={questionId} className="text-lg leading-relaxed text-ink" data-sat-question="">
+        <ScrollLine>
+          <RichText rich={item.question} />
+        </ScrollLine>
       </p>
       {children(questionId)}
     </div>

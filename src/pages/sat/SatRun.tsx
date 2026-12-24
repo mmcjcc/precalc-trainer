@@ -46,7 +46,7 @@ const DOUBLE_CLICK_MS = 400
 export default function SatRunPage() {
   const [run] = useState(() => (satOpen() ? loadRun() : null))
   if (!run) return <Navigate to={HUB} replace />
-  return <ItemsGate saved>{() => (run.finishedAt !== undefined ? <PutAway /> : <RunScreen opened={run} />)}</ItemsGate>
+  return <ItemsGate>{() => (run.finishedAt !== undefined ? <PutAway /> : <RunScreen opened={run} />)}</ItemsGate>
 }
 
 /** The app closed between the last question and the result: finish the steps, then show it. */

@@ -6,6 +6,7 @@
  * Declared per module: a problem's kind is known only once it is generated, which is too slow for Home (one problem of
  * every type takes over a second). solveStyle.test.ts generates every template and checks these lists against it.
  */
+import { lessonOf } from '@/content/parts/define'
 
 /** Problem kinds solved one checked line at a time. */
 export const STEP_KINDS: ReadonlySet<string> = new Set([
@@ -47,6 +48,11 @@ export function isStepKind(kind: string): boolean {
 
 export function stepByStepModule(moduleId: string): boolean {
   return STEP_MODULES.has(moduleId)
+}
+
+/** A problem type the parts kit added to one of those modules (`extendModule`) is answered in parts all the same. */
+export function stepByStepType(moduleId: string, templateId: string): boolean {
+  return stepByStepModule(moduleId) && lessonOf(templateId) === undefined
 }
 
 export function pickModule(moduleId: string): boolean {

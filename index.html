@@ -23,6 +23,8 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    <!-- Says so when the app cannot start (docs/progress/app-safety.md). In the head: the build puts the app's script there too, and this must listen before it can fail. -->
+    <script src="/start-check.js"></script>
     <script src="/config.js"></script>
   </head>
   <body>

@@ -200,7 +200,7 @@ export function BulkPaste({ draft, label = 'Paste your notes' }: { draft: BulkDr
             </p>
           )}
           {photoCards.length > 0 && (
-            <button type="button" className="self-start text-sm font-semibold text-navy underline" onClick={draft.dropPhotoCards}>
+            <button type="button" className="min-h-11 self-start text-sm font-semibold text-navy underline" onClick={draft.dropPhotoCards}>
               Remove the photo's cards
             </button>
           )}

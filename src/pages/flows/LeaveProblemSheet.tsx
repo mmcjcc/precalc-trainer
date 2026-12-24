@@ -8,7 +8,7 @@ import { knobsFromFlags, parseSeedParam } from '@/problem/url'
 import { currentSlotOf, loadActiveSet, noteSetAttempt, saveActiveSet, skipInSet } from '@/session/activeSet'
 import { BottomSheet } from '@/components/BottomSheet'
 import { Katex } from '@/components/Katex'
-import { pinnedSummary, type PinnedSummary } from './PinnedProblem'
+import { pinnedSummary, problemSummary, type PinnedSummary } from './PinnedProblem'
 
 interface OtherProblem {
   /** "Inequalities · Linear inequality". */
@@ -42,7 +42,7 @@ function describe(attempt: Attempt): OtherProblem {
       // An updated generator makes a different problem from the same link: then only its name is shown.
       if (instance.id === attempt.problemId) {
         title = instance.title
-        summary = pinnedSummary(instance.statementText, instance.vars)
+        summary = problemSummary(instance)
       }
     }
   } catch {

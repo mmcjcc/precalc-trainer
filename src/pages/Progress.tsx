@@ -2,11 +2,13 @@ import { Fragment, useId, useMemo, useRef, useState, type ChangeEvent } from 're
 import { CardColumns } from '@/components/CardColumns'
 import { Link } from 'react-router-dom'
 import { allTemplates, COURSES, courseOfModule, courseOfSkill, modulesInUnit, unitsWithModules } from '@/content'
+import { STORE } from '@/edition'
 import { ERROR_PATTERNS } from '@/engine'
 import type { ErrorPatternId } from '@/shared/types'
 import { MistakeCardList } from '@/components/rewards/MistakeCards'
 import { SkillRing } from '@/components/rewards/Rings'
 import { RING_WORD } from '@/components/rewards/words'
+import { SaveNotice } from '@/components/SaveNotice'
 import { useBreakpoint } from '@/components/useBreakpoint'
 import {
   dayKey,
@@ -518,7 +520,7 @@ function BackupSection() {
       const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }))
       const a = document.createElement('a')
       a.href = url
-      a.download = `precalc-progress-${dayKey(Date.now())}.json`
+      a.download = `${STORE ? 'math' : 'math-science'}-trainer-backup-${dayKey(Date.now())}.json`
       document.body.appendChild(a)
       a.click()
       a.remove()
@@ -568,6 +570,14 @@ function BackupSection() {
       setResult({ ok: false, message: `That backup couldn't be imported: ${r.error}` })
       return
     }
+    if (r.unsaved) {
+      setResult({
+        ok: false,
+        message:
+          'The backup is open on this page, but it is not saved on this device yet: there is not enough room, or storage is blocked. Keep the backup, make room, and keep this page open until the "Not saving" notice is gone.',
+      })
+      return
+    }
     const events = `${r.added} ${r.added === 1 ? 'event' : 'events'}`
     setResult({
       ok: true,
@@ -588,6 +598,12 @@ function BackupSection() {
         </h2>
         <p className="mt-0.5 text-sm text-navy/80">
           Progress is saved on this device only. Export it to keep a copy or to carry it to your other device.
+        </p>
+        {/* What store/backup.ts `buildBackup` writes, and what lives in storage keys of its own. */}
+        <p className="mt-1 text-sm text-navy/80">
+          A backup holds your progress and mistakes, streak, rewards, study sets, and class and settings choices. It does not
+          hold a problem or a set you are in the middle of, scratch pads, saved graphs
+          {STORE ? '' : ', or your conversations with the tutor'}.
         </p>
         <p className="mt-1 text-sm font-semibold text-navy">{lastLine}</p>
       </div>
@@ -757,6 +773,8 @@ export function ProgressPage() {
           are fading.
         </p>
       </header>
+
+      <SaveNotice />
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat label="Day streak" value={String(streak.days)} note={streak.note} />

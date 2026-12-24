@@ -2,9 +2,8 @@ import { useCallback, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { BottomSheet } from '@/components/BottomSheet'
 import { randomSeed } from '@/content/rng'
-import { loadSatItems } from '@/content/sat/registry'
-import { satPreview } from '@/content/sat/gate'
 import { assemble, type AssembleOptions, type PracticeKind } from '@/session/sat/assemble'
+import { fetchSatItems } from '@/session/sat/loadItems'
 import { checkedCount, clearRun, finishRun, loadRun, newRun, resultWaiting, saveNewRun, settleRun, type SatRunState } from '@/session/sat/run'
 import { useStore } from '@/store'
 import { whereText } from './ContinueCard'
@@ -38,7 +37,7 @@ export function useStartRun(): { start: (kind: PracticeKind, opts?: AssembleOpti
     async (kind: PracticeKind, opts: AssembleOptions, letGo = false) => {
       const { toast } = useStore.getState()
       try {
-        await loadSatItems({ drafts: satPreview() })
+        await fetchSatItems()
       } catch {
         toast('The questions did not load.', { tone: 'bad', detail: 'Check that you are online, then try again.' })
         return
@@ -76,7 +75,7 @@ export function useStartRun(): { start: (kind: PracticeKind, opts?: AssembleOpti
     const { kind, opts } = ask
     setAsk(null)
     try {
-      await loadSatItems({ drafts: satPreview() })
+      await fetchSatItems()
     } catch {
       useStore.getState().toast('The questions did not load.', { tone: 'bad', detail: 'Your open set is still saved. Try again when you are online.' })
       return

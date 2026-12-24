@@ -1,7 +1,12 @@
-import { lazy, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { Suspense, useCallback, useEffect, useId, useMemo, useRef, useState, type RefObject } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { APP_NAME } from '@/appInfo'
 import { A2HSCard } from '@/components/A2HSCard'
+import { focusPageHeading } from '@/components/PageAnnouncer'
+import { SaveNotice } from '@/components/SaveNotice'
 import { includesSubject, STORE } from '@/edition'
+import { ErrorBoundary } from '@/components/ErrorBoundary'
+import { PageScreen } from '@/components/ErrorScreens'
 import { UnitPath } from '@/components/path/UnitPath'
 import { TodayCard } from '@/components/rewards/TodayCard'
 import { SatContinueCard } from '@/components/sat/ContinueCard'
@@ -25,6 +30,7 @@ import {
   SAT_PRACTICE_REVIEW_ID,
   SAT_REVIEW_COUNTS,
   skillsInDomain,
+  shownUnits,
   unitsWithModules,
   type CourseDef,
   type ModuleDef,
@@ -42,6 +48,7 @@ import {
   satTimerMinutes,
   saveReview,
 } from '@/pages/review/session'
+import { lazyRetry } from '@/lazyRetry'
 import { startSet } from '@/pages/set/startSet'
 import { attemptResolves } from '@/problem/attemptResolves'
 import { attemptPath } from '@/problem/ownUrl'
@@ -49,6 +56,7 @@ import { stepByStepModule } from '@/problem/solveStyle'
 import { defaultKnobs, flagsFromKnobs, problemPath } from '@/problem/url'
 import { loadActiveSet, resumePosition, resumeSet, sameSetProblem, setFinished, type ActiveSet } from '@/session/activeSet'
 import { classTypes, setSizeFor } from '@/session/buildSet'
+import { defaultUnit, isNewStudent, startsAtFirstUnit } from '@/session/firstRun'
 import {
   mastery,
   pickWeakSpot,
@@ -66,7 +74,7 @@ import {
 import { useTutorStatus } from '@/tutor/useTutorStatus'
 import { Welcome } from './Welcome'
 
-const SatHub = lazy(() => import('./sat/SatHub'))
+const SatHub = lazyRetry(() => import('./sat/SatHub'), 'SatHub')
 
 function percent(rate: number): string {
   return `${Math.round(rate * 100)}%`
@@ -111,12 +119,6 @@ function visibleCourses(): CourseDef[] {
   })
 }
 
-/** Last unit that already has modules — where a first visit to this class lands (or the first unit when units own no modules). */
-function defaultUnit(course: CourseDef): UnitDef {
-  const ready = unitsWithModules(course)
-  return ready[ready.length - 1] ?? course.units[0]!
-}
-
 function eventCourseId(event: Ev): string | null {
   if (event.t === 'problem_done') {
     const byModule = courseOfModule(event.moduleId)
@@ -149,6 +151,7 @@ function resolveSelection(input: {
   courseId?: string
   unitByCourse?: Record<string, string>
   events: Ev[]
+  fromTheFirst: boolean
 }): { course: CourseDef; unit: UnitDef } | null {
   const courses = visibleCourses()
   if (courses.length === 0) return null
@@ -156,11 +159,11 @@ function resolveSelection(input: {
   const routeCourse = find(input.routeCourseId)
   const savedCourse = find(input.courseId)
   const course = routeCourse ?? savedCourse ?? find(latestClassId(input.events)) ?? courses[0]!
-  const routeUnit = routeCourse && input.routeUnitId ? course.units.find((u) => u.id === input.routeUnitId) : undefined
+  const routeUnit = routeCourse && input.routeUnitId ? shownUnits(course).find((u) => u.id === input.routeUnitId) : undefined
   const savedUnitId = input.unitByCourse?.[course.id]
-  const savedUnit = savedUnitId ? course.units.find((u) => u.id === savedUnitId) : undefined
+  const savedUnit = savedUnitId ? shownUnits(course).find((u) => u.id === savedUnitId) : undefined
   // A deep link's unit wins. An unknown unit id is ignored and the saved (or default) unit is used.
-  const unit = routeUnit ?? savedUnit ?? defaultUnit(course)
+  const unit = routeUnit ?? savedUnit ?? defaultUnit(course, input.fromTheFirst)
   return { course, unit }
 }
 
@@ -348,7 +351,7 @@ function SatPracticeSetCard({ primary }: { primary: boolean }) {
             return (
               <label
                 key={n}
-                className={`flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-xl px-4 text-base font-semibold ${
+                className={`flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-xl px-4 text-base font-semibold has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-gold ${
                   checked ? 'bg-navy text-white' : 'border border-navy-100 bg-white text-navy hover:bg-navy-50'
                 }`}
               >
@@ -561,14 +564,35 @@ function UnitModules({ modules }: { modules: ModuleDef[] }) {
   )
 }
 
+/** The class and unit chips scroll sideways on a phone: brings the selected one into view (the row only, never the page). */
+function useSelectedChipInView(selected: string | undefined): RefObject<HTMLDivElement | null> {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const row = ref.current
+    const chip = row?.querySelector<HTMLElement>('[aria-pressed="true"]')
+    if (!row || !chip || row.scrollWidth <= row.clientWidth) return
+    const r = row.getBoundingClientRect()
+    const c = chip.getBoundingClientRect()
+    row.scrollLeft += c.left - r.left - (r.width - c.width) / 2
+  }, [selected])
+  return ref
+}
+
 /**
- * Home, or for someone new to the store app (no class chosen, nothing done yet) the first-run picker: which class,
- * then which unit (pages/Welcome.tsx). A /c/... link chooses the class itself, so it never shows the picker.
+ * Home, or for someone new (no class chosen, nothing done yet) the first-run picker: which calculator, which class, then
+ * which unit (pages/Welcome.tsx). A /c/... link chooses the class itself, so it never shows the picker.
  */
 export function Home() {
   const { courseId: routeCourseId } = useParams()
-  const firstRun = useStore((s) => STORE && s.settings.courseId === undefined && s.events.length === 0 && s.attempt === null)
-  return firstRun && !routeCourseId ? <Welcome /> : <HomeScreen />
+  const firstRun = useStore(isNewStudent)
+  const welcome = firstRun && !routeCourseId
+  // Her last choice in the picker opens Home on the same address: focus goes to its heading, as after a navigation.
+  const before = useRef(welcome)
+  useEffect(() => {
+    if (before.current && !welcome) focusPageHeading(true)
+    before.current = welcome
+  }, [welcome])
+  return welcome ? <Welcome /> : <HomeScreen />
 }
 
 function HomeScreen() {
@@ -579,7 +603,7 @@ function HomeScreen() {
   const rewards = useRewardsOn()
   const navigate = useNavigate()
   const { courseId: routeCourseId, unitId: routeUnitId } = useParams()
-  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({})
+  const fromTheFirst = useStore(startsAtFirstUnit)
   // On a phone Home is a Today screen: a short title, one primary action ("Start a set"), Resume, then the lists.
   const phone = useBreakpoint() === 'mobile'
   // The set she left (read once per visit: the set page is where it changes).
@@ -610,6 +634,7 @@ function HomeScreen() {
       courseId: current.courseId,
       unitByCourse: current.unitByCourse,
       events: useStore.getState().events,
+      fromTheFirst: startsAtFirstUnit(useStore.getState()),
     })
     if (!sel || sel.course.id !== homeClass(routeCourseId)) return
     remember(sel.course.id, sel.unit.id)
@@ -621,19 +646,11 @@ function HomeScreen() {
     courseId: settings.courseId,
     unitByCourse: settings.unitByCourse,
     events,
+    fromTheFirst,
   })
 
-  // The unit chips scroll sideways on a phone: bring the selected one into view (the row only, never the page).
-  const unitRow = useRef<HTMLDivElement>(null)
-  const shownUnit = selection?.unit.id
-  useEffect(() => {
-    const row = unitRow.current
-    const chip = row?.querySelector<HTMLElement>('[aria-pressed="true"]')
-    if (!row || !chip || row.scrollWidth <= row.clientWidth) return
-    const r = row.getBoundingClientRect()
-    const c = chip.getBoundingClientRect()
-    row.scrollLeft += c.left - r.left - (r.width - c.width) / 2
-  }, [shownUnit])
+  const classRow = useSelectedChipInView(selection?.course.id)
+  const unitRow = useSelectedChipInView(selection?.unit.id)
 
   if (!selection) {
     return <p className="text-navy">No classes are ready yet.</p>
@@ -651,7 +668,7 @@ function HomeScreen() {
     const next = courses.find((c) => c.id === id)
     if (!next) return
     const saved = useStore.getState().settings.unitByCourse?.[id]
-    const nextUnit = next.units.find((u) => u.id === saved) ?? defaultUnit(next)
+    const nextUnit = shownUnits(next).find((u) => u.id === saved) ?? defaultUnit(next, fromTheFirst)
     remember(next.id, nextUnit.id)
     if (routeCourseId !== undefined && (routeCourseId !== next.id || routeUnitId !== nextUnit.id)) {
       navigate(`/c/${next.id}/${nextUnit.id}`, { replace: true })
@@ -663,21 +680,6 @@ function HomeScreen() {
     if (routeCourseId !== undefined && (routeCourseId !== course.id || routeUnitId !== unitId)) {
       navigate(`/c/${course.id}/${unitId}`, { replace: true })
     }
-  }
-
-  function onTabKey(event: KeyboardEvent<HTMLDivElement>) {
-    const index = courses.findIndex((c) => c.id === course.id)
-    if (index < 0) return
-    let next = index
-    if (event.key === 'ArrowRight') next = Math.min(courses.length - 1, index + 1)
-    else if (event.key === 'ArrowLeft') next = Math.max(0, index - 1)
-    else if (event.key === 'Home') next = 0
-    else if (event.key === 'End') next = courses.length - 1
-    else return
-    event.preventDefault()
-    const id = courses[next]!.id
-    if (id !== course.id) selectCourse(id)
-    tabRefs.current[id]?.focus()
   }
 
   const setCount = setSizeFor(course)
@@ -712,7 +714,7 @@ function HomeScreen() {
   const today = (
     <>
       <header className="space-y-2">
-        <h1 className={`${phone ? 'text-2xl' : 'text-3xl'} font-semibold text-navy`}>{STORE ? 'Math Trainer' : 'Math & Science Trainer'}</h1>
+        <h1 className={`${phone ? 'text-2xl' : 'text-3xl'} font-semibold text-navy`}>{APP_NAME}</h1>
         {!phone && (
           <p className="max-w-2xl text-navy/80">
             {STORE
@@ -722,6 +724,7 @@ function HomeScreen() {
         )}
       </header>
 
+      <SaveNotice />
       {rewards && <TodayCard />}
       <SatContinueCard primary={!phone} />
       {setCount > 0 && !satHub && (
@@ -755,9 +758,9 @@ function HomeScreen() {
           sat empty). */}
       <div className="@container space-y-3">
         <div
-          role="tablist"
+          ref={classRow}
+          role="group"
           aria-label="Classes"
-          onKeyDown={onTabKey}
           className="flex flex-nowrap gap-2 overflow-x-auto py-1 @4xl:flex-wrap @4xl:overflow-x-visible"
         >
           {courses.map((c) => {
@@ -766,12 +769,7 @@ function HomeScreen() {
               <button
                 key={c.id}
                 type="button"
-                role="tab"
-                aria-selected={selected}
-                tabIndex={selected ? 0 : -1}
-                ref={(node) => {
-                  tabRefs.current[c.id] = node
-                }}
+                aria-pressed={selected}
                 onClick={() => selectCourse(c.id)}
                 className={`min-h-11 min-w-11 shrink-0 whitespace-nowrap rounded-xl px-4 text-sm font-semibold ${
                   selected ? 'bg-navy text-white' : 'border border-navy-100 bg-white text-navy hover:bg-navy-50'
@@ -793,7 +791,7 @@ function HomeScreen() {
           aria-label={`${course.title} units`}
           className="flex flex-nowrap gap-2 overflow-x-auto py-1 @4xl:flex-wrap @4xl:overflow-x-visible"
         >
-          {course.units.map((u) => {
+          {shownUnits(course).map((u) => {
             const pressed = u.id === unit.id
             const empty = modulesInUnit(u).length === 0 && !getSatDomainByUnit(u.id)
             return (
@@ -821,9 +819,12 @@ function HomeScreen() {
       {reviewId && <ReviewCard reviewId={reviewId} unitLabel={unit.label} primary={!phone} />}
 
       {satHub ? (
-        <Suspense fallback={<p role="status">Getting SAT practice…</p>}>
-          <SatHub key={satSection} section={satSection} />
-        </Suspense>
+        // A boundary of its own: when the hub or its questions do not load, the classes above stay, to choose another.
+        <ErrorBoundary resetKey={satSection} fallback={(error, reset) => <PageScreen error={error} reset={reset} />}>
+          <Suspense fallback={<p role="status">Getting SAT practice…</p>}>
+            <SatHub key={satSection} section={satSection} />
+          </Suspense>
+        </ErrorBoundary>
       ) : isSat ? (
         <SatPrepSection selectedUnitId={unit.id} primary={!phone} />
       ) : modules.length > 0 ? (
@@ -839,14 +840,12 @@ function HomeScreen() {
         </p>
       )}
 
-      <Link to="/sandbox" className="block rounded-2xl border border-dashed border-navy-100 p-4 hover:border-navy">
-        <span className="block text-xs font-semibold uppercase tracking-wide text-coral-700">Sandbox</span>
-        <span className="mt-1 block font-semibold text-navy">Try any two lines</span>
-        <span className="mt-1 block text-sm text-navy/80">
-          Type an old line and a new one and see exactly what the checker says about the move.
-        </span>
-      </Link>
       {(isSat || course.id === 'satrw') && <SatNotice />}
+      <p>
+        <Link to="/about" className="inline-flex min-h-11 items-center text-sm font-semibold text-navy underline">
+          {STORE ? 'About this app' : 'About this app, your privacy, and reporting a problem'}
+        </Link>
+      </p>
     </>
   )
   return phone ? (

@@ -152,7 +152,10 @@ describe('personal details in her question', () => {
   it('removes email addresses and phone numbers, leaves math alone', () => {
     expect(redactPersonal('mail me at kid.two+x@gmail.com please')).toBe('mail me at [email removed] please')
     expect(redactPersonal('call 555-123-4567 or (555) 123 4567 or +1 555.123.4567')).toBe('call [phone removed] or [phone removed] or [phone removed]')
-    for (const math of ['x^2 - 5x + 6 <= 0', '6.022 x 10^23', '(-inf, 3] U (5, inf)', '12.50 / 4.1 = 3.0', '1234567890']) {
+    // At the end of a sentence, or right after a few dots.
+    expect(redactPersonal('My cell is (555) 123-4567. Why?')).toBe('My cell is [phone removed]. Why?')
+    expect(redactPersonal('Ask Sam...555-123-4567.')).toBe('Ask Sam...[phone removed].')
+    for (const math of ['x^2 - 5x + 6 <= 0', '6.022 x 10^23', '(-inf, 3] U (5, inf)', '12.50 / 4.1 = 3.0', '1234567890', '0.123 456 7890', '555 123 4567.25']) {
       expect(redactPersonal(math)).toBe(math)
     }
   })

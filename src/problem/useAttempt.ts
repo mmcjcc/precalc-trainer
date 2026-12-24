@@ -40,6 +40,8 @@ export interface AttemptLifecycle {
   attempt: Attempt | null
   /** Set while the page is asking whether to leave the other problem; the page shows it (LeaveProblemSheet). */
   leaveQuestion: LeaveQuestion | null
+  /** Start this problem fresh (its attempt was closed in another tab). */
+  restart: () => void
 }
 
 /**
@@ -122,7 +124,7 @@ export function useAttemptLifecycle(instance: ProblemInstance, flags: string, ac
     }
   }, [asking, start, navigate])
 
-  return { attempt: attempt && isFor(attempt, instance, flags) ? attempt : null, leaveQuestion }
+  return { attempt: attempt && isFor(attempt, instance, flags) ? attempt : null, leaveQuestion, restart: start }
 }
 
 export interface Completion {

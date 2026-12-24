@@ -1,5 +1,7 @@
 # Honors Geometry, Unit 1 (tools of geometry)
 
+The numbers, letters and seeds described below were replaced: every choice now comes from the seed. See `geo-foundations-refresh.md`.
+
 Third class tab: course `geometry`, title "Honors Geometry". Unit `g1` has `geoSegments` and `geoAngles`. Units `g2` (Reasoning and proof) and `g3` (Parallel and perpendicular lines) are listed and marked coming soon.
 
 Later geometry units should import `GeoFigure`, `GeoFigureSpec`, and `readGeoAnswer` rather than copy them. The screen is `GeometryFlow` (parts one at a time, the shared hint ladder, entries kept across a reload). The figure is the statement, so it is on screen before she answers.

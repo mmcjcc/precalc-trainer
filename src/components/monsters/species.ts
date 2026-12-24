@@ -9,6 +9,8 @@
 import '@/content/modules/satrw/mistakes'
 import { satVariants } from '@/content/sat/slips'
 
+import { lessonPatterns, onLessonPatterns } from '@/engine'
+
 /** Which classes a species comes from: the store app (math only) shows the math species. */
 export type MonsterSubject = 'math' | 'chemistry'
 
@@ -899,7 +901,7 @@ const COURSE_SPECIES: readonly Species[] = [
     id: 'spin',
     name: 'The Spinner',
     personality: 'Spins angles the wrong way around the circle.',
-    family: 'Trig slips: radians and degrees, coterminal and reference angles, the unit circle’s values, arcs and sectors, special triangles, the calculator’s mode, which trig function a graph is, and the laws of sines and cosines.',
+    family: 'Trig slips: radians and degrees, coterminal and reference angles, the unit circle’s values, arcs and sectors, special triangles, the calculator’s mode, which trig function a graph is, the laws of sines and cosines, and vectors.',
     subject: 'math',
     look: { body: 'round', hue: 186, sat: 50, light: 40, accent: 52, top: 'antennae', eyes: 'wide', mouth: 'o', feet: 'stubs', arms: 'stubs', mark: 'swirl', face: 'high' },
     variants: [
@@ -1285,7 +1287,28 @@ const SPECIES_BY_ID = new Map<string, Species>(SPECIES.map((s) => [s.id, s]))
 
 /** Catalog id → its species and its place among the species' variants. */
 const PLACE = new Map<string, { species: Species; index: number }>()
-for (const species of SPECIES) species.variants.forEach((id, index) => PLACE.set(id, { species, index }))
+
+/** The variants written above, before any lesson adds to them. */
+const WRITTEN = new Map<string, readonly string[]>(SPECIES.map((s) => [s.id, s.variants]))
+
+/**
+ * The parts-kit lessons name the species of each of their own mistakes (content/lessons/<id>). They join it here, after
+ * every variant written above, in LESSONS order and then the lesson's own order: a new lesson only ever adds to the end,
+ * so no monster a student has caught changes its looks. A species nobody knows is left out here and fails the lesson's
+ * own tests and species.test.ts.
+ */
+function placeVariants(): void {
+  const added = lessonPatterns()
+  PLACE.clear()
+  for (const species of SPECIES) {
+    const extra = added.filter((p) => p.species === species.id).map((p): string => p.id)
+    species.variants = [...WRITTEN.get(species.id)!, ...extra]
+    species.variants.forEach((id, index) => PLACE.set(id, { species, index }))
+  }
+}
+
+placeVariants()
+onLessonPatterns(placeVariants)
 
 export function speciesById(id: string): Species | null {
   return SPECIES_BY_ID.get(id) ?? null

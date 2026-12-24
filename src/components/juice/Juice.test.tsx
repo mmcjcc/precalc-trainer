@@ -11,6 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { WorkedColumn } from '@/components/WorkedColumn'
 import { Home } from '@/pages/Home'
 import { SettingsPage } from '@/pages/Settings'
+import { returningStudent } from '@/session/firstRunTesting'
 import { emptyRewards, resetStoreForTests, useAttempt, useStore, type AttemptStep, type Ev } from '@/store'
 import { installFakeAudio, installMotion, removeAudio, removeMotion } from './audioTesting'
 import { CountUp } from './CountUp'
@@ -83,6 +84,7 @@ const soundsOnHere = () => store().setSettings({ sounds: true })
 
 beforeEach(() => {
   resetStoreForTests()
+  returningStudent()
   localStorage.clear()
   resetSoundsForTests()
   resetFlareForTests()

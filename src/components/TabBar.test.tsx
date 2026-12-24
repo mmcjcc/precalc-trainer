@@ -14,6 +14,7 @@ import { problemPath } from '@/problem/url'
 import { newActiveSet, saveActiveSet } from '@/session/activeSet'
 import { buildSet } from '@/session/buildSet'
 import { getCourse } from '@/content'
+import { returningStudent } from '@/session/firstRunTesting'
 import { emptyRewards, resetStoreForTests } from '@/store'
 import { withStudy } from '@/study/nav'
 import { isNavActive, navItems, railOf, tabItems, tabOf } from './navItems'
@@ -44,6 +45,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
   resetStoreForTests()
+  returningStudent()
   localStorage.clear()
   window.scrollTo = () => {}
 })
@@ -138,13 +140,13 @@ describe('a phone: problem screens and a running set are full screen', () => {
 // The layout moved (docs/progress/app-tablet.md): from 840 px the top navigation gave way to the navigation rail. jsdom
 // without matchMedia is that layout; NavRail.test.tsx checks the rail at each window size.
 describe('the tablet layout (jsdom’s own window) has the navigation rail', () => {
-  it('Home: the rail with the app’s mark and the same destinations, then the Sandbox; Home marked; no tab bar', { timeout: PAGE_TIMEOUT }, () => {
+  it('Home: the rail with the app’s mark and the same destinations; Home marked; no tab bar', { timeout: PAGE_TIMEOUT }, () => {
     renderAt('/')
     expect(tabBar()).toBeNull()
     expect(brand()).toBeTruthy()
     const nav = screen.getByRole('navigation', { name: 'Main' })
     expect(nav.closest('[data-nav-rail]')).toBeTruthy()
-    expect(within(nav).getAllByRole('link').map((a) => a.textContent)).toEqual(['Home', 'Study', 'Monsters', 'Graph', 'Progress', 'Settings', 'Sandbox'])
+    expect(within(nav).getAllByRole('link').map((a) => a.textContent)).toEqual(['Home', 'Study', 'Monsters', 'Graph', 'Progress', 'Settings'])
     expect(within(nav).getByRole('link', { name: 'Home' }).getAttribute('aria-current')).toBe('page')
   })
 
@@ -176,9 +178,9 @@ describe('which item is current', () => {
 
   it('the tab bar always marks the page’s tab; the top navigation is as it was', () => {
     expect(items.map((i) => i.label)).toEqual(['Home', 'Monsters', 'Graph', 'Progress', 'Settings'])
-    // The wide top navigation: the five, then Ask while the tutor is configured, then the Sandbox (family app).
-    expect(navItems(true).map((i) => i.label)).toEqual(['Home', 'Monsters', 'Graph', 'Progress', 'Settings', 'Ask', 'Sandbox'])
-    expect(navItems(false).map((i) => i.label)).toEqual(['Home', 'Monsters', 'Graph', 'Progress', 'Settings', 'Sandbox'])
+    // The rail: the five, then Ask while the tutor is configured. Nothing links to the Sandbox.
+    expect(navItems(true).map((i) => i.label)).toEqual(['Home', 'Monsters', 'Graph', 'Progress', 'Settings', 'Ask'])
+    expect(navItems(false).map((i) => i.label)).toEqual(['Home', 'Monsters', 'Graph', 'Progress', 'Settings'])
     expect(tabOf('/', items)).toBe('/')
     expect(tabOf('/c/precalc/unit2', items)).toBe('/')
     expect(tabOf('/m/inequalities', items)).toBe('/')
@@ -190,6 +192,7 @@ describe('which item is current', () => {
     expect(tabOf('/drill', items)).toBe('/')
     expect(tabOf('/sandbox', items)).toBe('/')
     expect(tabOf('/tutor-log', items)).toBe('/settings')
+    expect(tabOf('/about', items)).toBe('/settings')
     // Study is added by the bar and the rail, after Home. A study page marks Study.
     const shown = withStudy(items)
     expect(shown.map((i) => i.label)).toEqual(['Home', 'Study', 'Monsters', 'Graph', 'Progress', 'Settings'])

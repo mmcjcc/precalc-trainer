@@ -14,12 +14,16 @@
  * its graph (the formulas are the answer, or were never shown), matching a graph (the picture is the answer), a
  * rational equation (where the sides meet is the answer), and every other type. Pure.
  *
+ * A parts-kit lesson (content/parts) names its own function, and PartsFlow offers it only once the problem is done
+ * (graphItFromParts below), so it is never offered from the statement.
+ *
  * WHERE IT SHOWS (review, 2026-10-22): the graph of the given f still shows the answer of most of these (a vertex, the
  * zeros, f(c)), so the problem page puts the button only behind the reveal gates that already say so: inside the
  * Graph panel after "Show the graph" and inside the calculator steps after "Show calculator steps"
  * (pages/flows/ProblemFrame.tsx). A problem with neither panel shows no Graph it; the Graph tab is always there.
  */
 import type { MathNode } from 'mathjs'
+import type { PartsAnswer } from '@/content/parts/types'
 import type { OptimizationAnswer, ProblemInstance } from '@/content/types'
 import { FUNC_NAMES } from '@/engine/math'
 import { finalRoute, readOptEquation } from '@/engine/optim'
@@ -117,6 +121,11 @@ export function graphItFromStatement(instance: ProblemInstance): GraphItRequest 
     default:
       return null
   }
+}
+
+/** A parts-kit problem's function, for after its answers are out. */
+export function graphItFromParts(answer: PartsAnswer): GraphItRequest | null {
+  return answer.graphIt ? given('f', answer.graphIt) : null
 }
 
 /** Every function name the parser knows, longest first (so "asin" goes before "sin"). */

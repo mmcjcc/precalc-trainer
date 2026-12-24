@@ -1,8 +1,6 @@
-import { useCallback, useEffect, useState } from 'react'
-import { satPreview } from '@/content/sat/gate'
-import { loadSatItems, satPool } from '@/content/sat/registry'
-
-export type SatItemsState = { status: 'loading' | 'ready' | 'failed'; retry: () => void }
+import { useEffect, useState } from 'react'
+import { satPool } from '@/content/sat/registry'
+import { fetchSatItems } from '@/session/sat/loadItems'
 
 function loaded(): boolean {
   try {
@@ -13,25 +11,25 @@ function loaded(): boolean {
   }
 }
 
-/** The questions, loaded with the first SAT screen. 'failed' when they would not load: offer `retry`. */
-export function useSatItems(): SatItemsState {
-  const [status, setStatus] = useState<SatItemsState['status']>(() => (loaded() ? 'ready' : 'loading'))
-  const [attempt, setAttempt] = useState(0)
+/**
+ * True once the questions are there: they load with the first SAT screen. When they would not load it throws, and the
+ * screen's error boundary takes over as for any part of the app that did not come (components/ErrorScreens.tsx): one
+ * reload by itself, then a message with "Try again".
+ */
+export function useSatItems(): boolean {
+  const [ready, setReady] = useState(loaded)
+  const [failed, setFailed] = useState<{ error: unknown } | null>(null)
   useEffect(() => {
     if (loaded()) return
     let on = true
-    // Rows nobody has read yet are for looking at a screen on this computer only; satPreview() is false in a build.
-    loadSatItems({ drafts: satPreview() }).then(
-      () => on && setStatus('ready'),
-      () => on && setStatus('failed'),
+    fetchSatItems().then(
+      () => on && setReady(true),
+      (error: unknown) => on && setFailed({ error }),
     )
     return () => {
       on = false
     }
-  }, [attempt])
-  const retry = useCallback(() => {
-    setStatus('loading')
-    setAttempt((n) => n + 1)
   }, [])
-  return { status, retry }
+  if (failed) throw failed.error
+  return ready
 }

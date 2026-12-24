@@ -1566,7 +1566,7 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
   geo_counterexample_hypothesis: {
     id: 'geo_counterexample_hypothesis',
     title: 'A counterexample has to fit the hypothesis',
-    lesson: 'A counterexample makes the hypothesis true and the conclusion false. A situation that misses the hypothesis does not test the statement, so it cannot knock the statement down.',
+    lesson: 'A counterexample makes the hypothesis true and the conclusion false. A situation that misses the hypothesis does not test the statement, so it cannot knock the statement down. An “if and only if” statement has no single hypothesis: it fails when one part is true and the other is false.',
     example: 'If it is a square, then it has four sides. A triangle ✗ → a rectangle, which has four sides and is not a square',
   },
   geo_affirm_conclusion: {
@@ -3114,7 +3114,7 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
     id: 'geo_half_sum_difference_swapped',
     title: 'Sum and difference are different places',
     lesson: 'Two chords crossing inside the circle make an angle of half the sum of the intercepted arcs. Two secants, a secant and a tangent, or two tangents from a point outside make an angle of half the difference. Using the sum outside, or the difference inside, measures the angle for the other place.',
-    example: 'arcs j and k, outside the circle: half of j + k ✗ → half of the difference',
+    example: 'arcs j and k, angle outside the circle: ½(j + k) ✗ → ½(j − k)',
   },
   geo_major_minor_swapped: {
     id: 'geo_major_minor_swapped',
@@ -3156,7 +3156,7 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
     id: 'geo_tangent_not_squared',
     title: 'The tangent is squared',
     lesson: 'When a tangent and a secant are drawn from the same outside point, the square of the tangent equals the outside part of the secant times the whole secant. Multiplying the tangent by the outside part, or stopping before the square root, leaves that square undone.',
-    example: 'tangent times the outside part equals the whole secant ✗ → the tangent squared equals the outside part times the whole secant',
+    example: 'tangent t, outside part p, whole secant w: t · p = w ✗ → t² = p · w',
   },
   geo_secant_part_not_whole: {
     id: 'geo_secant_part_not_whole',
@@ -3168,7 +3168,7 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
     id: 'geo_chord_parts_crossed',
     title: 'Each chord multiplies its own parts',
     lesson: 'When two chords cross inside a circle, the product of the parts of one chord equals the product of the parts of the other. Multiplying a part of one chord by a part of the other crosses the chords instead of pairing each chord with itself.',
-    example: 'parts j and k of one chord and part m of the other: the missing part is j times m over k ✗ → j times k over m',
+    example: 'parts j and k of one chord and part m of the other: the missing part is jm/k ✗ → jk/m',
   },
   geo_diameter_for_radius: {
     id: 'geo_diameter_for_radius',
@@ -3310,19 +3310,19 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
     id: 'geo_area_ratio_squared',
     title: 'Same height: the areas keep the ratio of the bases',
     lesson: 'Two triangles with the same height have areas in the same ratio as their bases, because each area is half the base times that one height. Squaring the ratio belongs to similar figures, and these triangles are not similar.',
-    example: 'bases j and k, the same height: areas j squared to k squared ✗ → areas j to k',
+    example: 'bases j and k, the same height: areas j² to k² ✗ → areas j to k',
   },
   geo_area_ratio_not_squared: {
     id: 'geo_area_ratio_not_squared',
     title: 'Square the scale factor for the areas',
-    lesson: 'When two figures are similar with scale factor j to k, every length grows by that factor, and an area grows by it twice, once across and once up. So the areas are in the ratio of the squares, j squared to k squared, not j to k.',
-    example: 'scale factor j to k: areas j to k ✗ → areas j squared to k squared',
+    lesson: 'When two figures are similar with scale factor j to k, every length grows by that factor, and an area grows by it twice, once across and once up. So the areas are in the ratio of the squares, j² to k², not j to k.',
+    example: 'scale factor j to k: areas j to k ✗ → areas j² to k²',
   },
   geo_scale_from_areas_not_rooted: {
     id: 'geo_scale_from_areas_not_rooted',
     title: 'Take the square root of the ratio of the areas',
     lesson: 'The areas of similar figures are in the ratio of the squares of their sides. Going back from the areas to the scale factor undoes that square, so take the square root of each area in the ratio.',
-    example: 'areas j squared and k squared: scale factor j squared to k squared ✗ → j to k',
+    example: 'areas j² and k²: scale factor j² to k² ✗ → j to k',
   },
   geo_area_ratio_reversed: {
     id: 'geo_area_ratio_reversed',
@@ -3490,7 +3490,7 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
     id: 'geo_partition_part_ratio',
     title: 'Divide by the sum of both parts',
     lesson: 'A ratio m to n splits a segment into m plus n equal shares in all, so point P sits m over (m plus n) of the way from A to B. Using m over n takes a fraction of the other piece instead of a fraction of the whole segment.',
-    example: 'ratio m to n along AB: m over n of the way ✗ → m over (m plus n) of the way',
+    example: 'ratio m to n along AB: m/n of the way ✗ → m/(m + n) of the way',
   },
   geo_partition_wrong_end: {
     id: 'geo_partition_wrong_end',
@@ -3514,19 +3514,19 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
     id: 'geo_magnitude_no_root',
     title: 'Take the square root for the magnitude',
     lesson: 'The magnitude of a vector ⟨a, b⟩ is the square root of the sum of the squared components. Leaving off the square root gives the square of the magnitude instead of the length itself.',
-    example: 'vector ⟨a, b⟩: a squared plus b squared ✗ → square root of (a squared plus b squared)',
+    example: 'vector ⟨a, b⟩: a² + b² ✗ → √(a² + b²)',
   },
   geo_magnitude_added: {
     id: 'geo_magnitude_added',
     title: 'Square the components before adding',
     lesson: 'A vector’s magnitude is the straight-line length of its hypotenuse, found by squaring both components, adding the squares, and taking the square root. Adding the components directly measures a grid walk, not the vector’s length.',
-    example: 'vector ⟨a, b⟩: a plus b ✗ → square root of (a squared plus b squared)',
+    example: 'vector ⟨a, b⟩: a + b ✗ → √(a² + b²)',
   },
   geo_vector_perp_sign: {
     id: 'geo_vector_perp_sign',
     title: 'A right angle needs the negative reciprocal',
     lesson: 'Two nonzero vectors meet at a right angle when their slopes are negative reciprocals, so their dot product equals zero. Flipping a slope without changing its sign makes a positive reciprocal, not a right angle.',
-    example: 'slope j over k: k over j ✗ → negative k over j',
+    example: 'slope j/k: k/j ✗ → −k/j',
   },
   geo_coord_quad_less_specific: {
     id: 'geo_coord_quad_less_specific',

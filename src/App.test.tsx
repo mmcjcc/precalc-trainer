@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import '@/content'
 import { getCourse, MODULES, modulesInUnit } from '@/content'
 import { ERROR_PATTERNS } from '@/engine'
 import { CALC_LABEL, CHIP_LABEL } from '@/shared/types'
+import { returningStudent } from '@/session/firstRunTesting'
 import { resetStoreForTests, useStore, type Ev } from '@/store'
 import App, { AppShell } from './App'
 
@@ -27,6 +28,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
   resetStoreForTests()
+  returningStudent()
   delete window.__PRECALC_CONFIG__
   window.location.hash = ''
 })
@@ -41,7 +43,7 @@ describe('App routes', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Math & Science Trainer' })).toBeTruthy()
     expect(screen.getByRole('link', { name: 'Math & Science Trainer' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Practice weak spots' })).toBeTruthy()
-    // A first visit lands on the last unit that has modules: its path (a stop per problem type) and its module pages.
+    // A returning student with no unit chosen lands on the last unit that has modules: its path (a stop per problem type) and its module pages.
     const landing = [...getCourse('precalc')!.units].reverse().find((unit) => modulesInUnit(unit).length > 0)!
     const path = screen.getByRole('list', { name: `Path through ${landing.label}` })
     expect(path.querySelectorAll('[data-path-stop]')).toHaveLength(modulesInUnit(landing).flatMap((m) => m.templates).length)
@@ -56,7 +58,7 @@ describe('App routes', () => {
     const nav = screen.getByRole('navigation', { name: 'Main' })
     expect(within(nav).getByRole('link', { name: 'Home' }).getAttribute('aria-current')).toBe('page')
     expect(within(nav).getByRole('link', { name: 'Progress' }).getAttribute('aria-current')).toBeNull()
-    expect(screen.getByRole('tab', { name: 'Chemistry', selected: true })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Chemistry', pressed: true })).toBeTruthy()
     expect(screen.getByRole('button', { name: /Chapter 5/, pressed: true })).toBeTruthy()
   })
 
@@ -103,8 +105,21 @@ describe('App routes', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Progress' })).toBeTruthy()
     expect(screen.getByRole('rowheader', { name: ERROR_PATTERNS.no_sign_flip.title })).toBeTruthy()
     expect(screen.getByText('1 of 1 right (100%)')).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Download backup (.json)' })).toBeTruthy()
     expect(screen.getByText('No backup from this device yet.')).toBeTruthy()
+    expect(screen.getByText(/^A backup holds your progress and mistakes/).textContent).toMatch(/does not hold a problem or a set you are in the middle of/)
+    // The file is named after the app and the day.
+    const names: string[] = []
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      names.push(this.download)
+    })
+    URL.createObjectURL = () => 'blob:x'
+    URL.revokeObjectURL = () => {}
+    try {
+      fireEvent.click(screen.getByRole('button', { name: 'Download backup (.json)' }))
+    } finally {
+      click.mockRestore()
+    }
+    expect(names).toEqual([expect.stringMatching(/^math-science-trainer-backup-\d{4}-\d\d-\d\d\.json$/)])
   })
 
   it('imports a pasted backup and reports the result', () => {
@@ -151,18 +166,18 @@ describe('PIN gate', () => {
     window.__PRECALC_CONFIG__ = { pinHash: PIN_1234 }
     window.location.hash = '#/progress'
     render(<App />)
-    const input = screen.getByLabelText('Family PIN')
+    const input = screen.getByLabelText('PIN')
     expect(input.getAttribute('inputmode')).toBe('numeric')
     expect(input.getAttribute('type')).toBe('password')
     fireEvent.click(screen.getByRole('button', { name: 'Show PIN' }))
-    expect(screen.getByLabelText('Family PIN').getAttribute('type')).toBe('text')
+    expect(screen.getByLabelText('PIN').getAttribute('type')).toBe('text')
 
     fireEvent.change(input, { target: { value: '0000' } })
     fireEvent.click(screen.getByRole('button', { name: 'Unlock' }))
     expect((await screen.findByRole('alert')).textContent).toMatch(/doesn't match/)
     expect(useStore.getState().auth.ok).toBe(false)
 
-    fireEvent.change(screen.getByLabelText('Family PIN'), { target: { value: '1234' } })
+    fireEvent.change(screen.getByLabelText('PIN'), { target: { value: '1234' } })
     fireEvent.click(screen.getByRole('button', { name: 'Unlock' }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Progress' }, LAZY)).toBeTruthy()
     expect(useStore.getState().auth.ok).toBe(true)
@@ -171,7 +186,7 @@ describe('PIN gate', () => {
   it('shows no gate when pinHash is empty', () => {
     window.__PRECALC_CONFIG__ = { pinHash: '' }
     render(<App />)
-    expect(screen.queryByLabelText('Family PIN')).toBeNull()
+    expect(screen.queryByLabelText('PIN')).toBeNull()
     expect(screen.getByRole('button', { name: 'Practice weak spots' })).toBeTruthy()
   })
 })

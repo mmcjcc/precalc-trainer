@@ -1,6 +1,6 @@
 import { richToPlain } from '@/content/sat/rich'
 import type { SatMcItem } from '@/content/sat/types'
-import { RichText } from './RichText'
+import { RichText, ScrollLine } from './RichText'
 
 /**
  * The four choices: a radio group, and beside each one a button that crosses it out. Crossed out is struck through and
@@ -65,8 +65,10 @@ export function Choices({
                 {c.id}
               </span>
               <span aria-hidden className="flex min-w-0 flex-1 flex-wrap items-center gap-x-[12px]">
-                <span className={`min-w-0 flex-1 basis-40 overflow-x-auto py-0.5 text-ink ${out ? 'line-through opacity-50' : ''}`}>
-                  <RichText rich={c.text} />
+                <span className={`min-w-0 flex-1 basis-40 text-ink ${out ? 'line-through opacity-50' : ''}`}>
+                  <ScrollLine>
+                    <RichText rich={c.text} />
+                  </ScrollLine>
                 </span>
                 {mark && (
                   <span className={`text-sm font-semibold ${mark === 'right' ? 'text-ok' : 'text-bad'}`}>{mark === 'right' ? '✓ Right' : '✗ Yours'}</span>

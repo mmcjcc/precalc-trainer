@@ -42,6 +42,7 @@ export {
   courseOfSkill,
   getCourse,
   modulesInUnit,
+  shownUnits,
   unitsWithModules,
   type CourseDef,
   type UnitDef,

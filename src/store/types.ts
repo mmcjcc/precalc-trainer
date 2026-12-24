@@ -18,6 +18,22 @@ export interface Meta {
   createdAt: string
   /** ISO timestamp of the last export from this device. */
   lastBackupAt?: string
+  /**
+   * Raised when the log is thrown away on purpose (a reset, a replace import), so another open tab that still holds
+   * the old log takes the new one instead of merging the old one back (store/merge.ts). Absent: 0.
+   */
+  epoch?: number
+  /** When `epoch` last went up (epoch ms): work another tab did after that is not part of what was thrown away. */
+  epochAt?: number
+  /** `pct.meta` was lost and nothing says what `epoch` was: no side of a merge is taken whole, both are kept. */
+  epochUnknown?: true
+  /**
+   * The local day ('YYYY-MM-DD') a start found no work in the last 60 days and did not fold: a long break, or a wrong
+   * clock. A start on a later day folds (store/index.ts `bootStore`).
+   */
+  foldAfter?: string
+  /** The browser was asked to keep this site's storage (once, after a first finished problem). */
+  askedPersist?: true
 }
 
 export type AskProperty = 'always' | 'off'
@@ -186,6 +202,8 @@ export interface AttemptFinal {
    * remainder): how many parts have been checked right. Restored after a reload.
    */
   polyStage?: number
+  /** Problems of the parts kit: the part and the answer checked last, so that checking it again after a reload is no second attempt. */
+  partsChecked?: string
 }
 
 export interface Attempt {
@@ -245,6 +263,11 @@ export interface Attempt {
 interface EvBase {
   /** Epoch ms. */
   at: number
+  /**
+   * Already counted in `RewardsState.cards` and `mastered`, although `at` is not before `foldedThrough`: the mark was
+   * moved back after a wrong clock (store/rewards.ts `makeRoomAt`). It pays no XP and moves no card again.
+   */
+  folded?: true
 }
 
 /**
@@ -419,10 +442,15 @@ export type Weekly = Record<string, Record<string, WeeklySkill>>
 // pct.streak
 // ---------------------------------------------------------------------------
 
-export interface Streak {
+export interface StreakRun {
   /** 'YYYY-MM-DD' (local) of the last day with a completed problem; '' when none. */
   lastDay: string
   count: number
+}
+
+export interface Streak extends StreakRun {
+  /** The longest run a gap ended. A gap can be a wrong clock: the run goes on when the date is right again. */
+  before?: StreakRun
 }
 
 // ---------------------------------------------------------------------------
@@ -457,6 +485,11 @@ export interface RewardsState {
   settledThrough: string
   /** Events before this time (epoch ms) are folded into `cards` and `mastered` (the compaction deletes them). */
   foldedThrough: number
+  /**
+   * How far `foldedThrough` once was, when a wrong clock moved it back (store/rewards.ts `makeRoomAt`): `cards` and
+   * `mastered` hold the events before it, except the ones that came after the move. Absent: `foldedThrough` says it all.
+   */
+  countedThrough?: number
   /** Mistake cards folded from compacted events, by `${pattern}|${skill}`. */
   cards: Record<string, MistakeCardState>
   /** Problem types first mastered before `foldedThrough`: when (the +100 XP is paid once). */

@@ -34,6 +34,11 @@ export function useFullScreenPageShown(): boolean {
   return useFullScreenStore((s) => s.pages > 0)
 }
 
+/** The same, asked once outside of rendering. */
+export function fullScreenPageIsShown(): boolean {
+  return useFullScreenStore.getState().pages > 0
+}
+
 const useDockedComposerStore = create<{ composers: number }>(() => ({ composers: 0 }))
 
 /**

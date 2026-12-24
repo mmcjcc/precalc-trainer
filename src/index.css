@@ -61,6 +61,10 @@ input[type="text"], input[type="password"], input:not([type]), textarea { font-s
 /* Focus is always visible (keyboard-first desktop). */
 :focus-visible { outline: 3px solid var(--color-gold); outline-offset: 2px; box-shadow: 0 0 0 1px var(--color-navy); }
 
+/* A page's heading takes focus after navigation (components/PageAnnouncer.tsx) so a screen reader starts there. It is
+   not a control, so it draws no ring. */
+#main h1[tabindex="-1"]:focus-visible { outline: none; box-shadow: none; }
+
 /* Symbol strip: one horizontally scrolling row that snaps key by key. */
 .symbol-strip { scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
 .symbol-strip > * { scroll-snap-align: start; }

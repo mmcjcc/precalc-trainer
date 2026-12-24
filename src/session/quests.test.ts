@@ -135,6 +135,17 @@ describe('the day’s quests', () => {
     }
   })
 
+  it('where the path starts is part of the pick: the same day read both ways does not reuse the other plan', () => {
+    const rewards = emptyRewards()
+    const skillOn = (day: string, fromTheFirst: boolean) =>
+      questSpecs(day, questInput([], 60, { rewards, fromTheFirst })).find((s) => s.kind === 'pathStop')?.skill
+    const day = year(60).find((d) => skillOn(d, true) !== undefined)!
+    const types = classTypes(getCourse('precalc')!)
+    const unitOf = (skill?: string) => types.find((t) => t.templateId === skill)?.unitId
+    expect(unitOf(skillOn(day, true))).toBe(types[0]!.unitId)
+    expect(unitOf(skillOn(day, false))).toBe(types[types.length - 1]!.unitId)
+  })
+
   it('never offers "Practice the next stop on your path" for SAT Math Prep (whose units have no path of their own)', () => {
     for (const day of year(90)) {
       for (const events of Object.values(states(day))) {

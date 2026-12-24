@@ -157,6 +157,24 @@ describe('store persistence (pct.* keys)', () => {
     expect(s.auth.ok).toBe(true)
     expect(s.hydrated).toBe(true)
   })
+
+  it('a stored record that lost its start date is an old one, not one begun today; an empty device begins now', () => {
+    const begun = () => Date.parse(useStore.getState().meta.createdAt)
+    for (const meta of [null, '{"schemaVersion":1}', '{broken', '{"createdAt":5}']) {
+      localStorage.clear()
+      localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify({ courseId: 'geometry' }))
+      if (meta !== null) localStorage.setItem(STORAGE_KEYS.meta, meta)
+      useStore.persist.rehydrate()
+      expect(begun(), String(meta)).toBe(0)
+    }
+    localStorage.setItem(STORAGE_KEYS.meta, JSON.stringify({ schemaVersion: 1, createdAt: '2026-10-01T12:00:00.000Z' }))
+    useStore.persist.rehydrate()
+    expect(begun()).toBe(Date.parse('2026-10-01T12:00:00.000Z'))
+    localStorage.clear()
+    const before = Date.now()
+    useStore.persist.rehydrate()
+    expect(begun()).toBeGreaterThanOrEqual(before)
+  })
 })
 
 describe('the rewards slice in the store (pct.rewards)', () => {

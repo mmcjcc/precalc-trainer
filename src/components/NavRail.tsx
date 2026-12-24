@@ -1,6 +1,6 @@
 import { useLayoutEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { STORE } from '@/edition'
+import { APP_NAME } from '@/appInfo'
 import { StudyIcon, withStudy } from '@/study/nav'
 import { NavIconSvg, railOf, type NavItem } from './navItems'
 
@@ -13,7 +13,7 @@ export const RAIL_WIDTH = 'calc(5rem + env(safe-area-inset-left, 0px))'
 /**
  * The navigation rail (the tablet layout, 840 px and more): the bottom tabs' destinations down the left edge, in the same
  * order, each an icon in a pill and a short label, at least 56 px tall, the current one marked (aria-current, the pill
- * filled, the label bold); then Ask and the Sandbox where the app has them. The app's mark on top goes Home. The app
+ * filled, the label bold); then Ask where the app has it. The app's mark on top goes Home. The app
  * shell shows it; it does not know the screen size itself.
  */
 export function NavRail({ items }: { items: readonly NavItem[] }) {
@@ -29,12 +29,11 @@ export function NavRail({ items }: { items: readonly NavItem[] }) {
     }
   }, [])
 
-  const name = STORE ? 'Math Trainer' : 'Math & Science Trainer'
   return (
     <div className="nav-rail" data-nav-rail="">
       <Link
         to="/"
-        aria-label={name}
+        aria-label={APP_NAME}
         className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-navy text-gold hover:bg-navy-600"
       >
         <svg aria-hidden focusable="false" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">

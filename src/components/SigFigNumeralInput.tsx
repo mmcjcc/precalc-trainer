@@ -16,10 +16,20 @@ type Props = {
   unit: string
   disabled?: boolean
   submitLabel?: string
+  /** What a screen reader calls that button when the page holds several: it must begin with `submitLabel`. */
+  submitName?: string
   autoFocus?: boolean
   inputRef?: RefObject<HTMLInputElement | null>
   /** Parse error from the grader after a check; cleared by the caller once the text changes. */
   error?: SigFigEntryError | null
+  /** A ± button for the number itself: a phone's number pad has no minus. Off unless the answer can be negative. */
+  signed?: boolean
+  /** The number box's label. Default "Your answer". */
+  label?: string
+  /** The id of a text outside this component that also describes the number box (what form the answer takes). */
+  describedBy?: string
+  /** The last check could not be read, and the caller shows the message itself. */
+  invalid?: boolean
 }
 
 /** Toggle a leading minus (ASCII or Unicode) on a typed box. */
@@ -55,7 +65,7 @@ export function locateError(position: number | undefined, coefficient: string): 
  * meaning) and keep exactly what she typed. Under them a live line says how the app reads the
  * entry — "reads as 1.20 × 10³ — 3 significant figures" — because that reading is the lesson.
  */
-export function SigFigNumeralInput({ coefficient, power, onChange, onSubmit, unit, disabled = false, submitLabel = 'Check answer', autoFocus = false, inputRef, error }: Props) {
+export function SigFigNumeralInput({ coefficient, power, onChange, onSubmit, unit, disabled = false, submitLabel = 'Check answer', submitName, autoFocus = false, inputRef, error, signed = false, label = 'Your answer', describedBy, invalid = false }: Props) {
   const id = useId()
   const composed = composeSigFigText(coefficient, power)
   const preview = useMemo(() => {
@@ -88,7 +98,7 @@ export function SigFigNumeralInput({ coefficient, power, onChange, onSubmit, uni
       <div className="flex flex-wrap items-end gap-x-3 gap-y-2">
         <div>
           <label htmlFor={`${id}-coef`} className="block text-sm font-semibold text-navy">
-            Your answer
+            {label}
           </label>
           <input
             ref={inputRef}
@@ -105,11 +115,22 @@ export function SigFigNumeralInput({ coefficient, power, onChange, onSubmit, uni
             enterKeyHint="go"
             autoFocus={autoFocus}
             placeholder="3.0"
-            aria-invalid={error ? true : undefined}
-            aria-describedby={errorText ? `${id}-preview ${id}-error` : `${id}-preview`}
+            aria-invalid={error || invalid ? true : undefined}
+            aria-describedby={[describedBy, `${id}-preview`, errorText ? `${id}-error` : ''].filter(Boolean).join(' ')}
             className={`${box} w-40`}
           />
         </div>
+        {signed && (
+          <button
+            type="button"
+            disabled={disabled}
+            onClick={() => onChange({ coefficient: toggleSign(coefficient), power })}
+            aria-label="Flip the sign of the number"
+            className="mb-0.5 min-h-11 min-w-11 rounded-lg border border-navy-100 bg-white px-2 text-lg font-semibold text-navy hover:bg-navy-50 disabled:opacity-50"
+          >
+            ±
+          </button>
+        )}
         <div className="flex items-end gap-1">
           <span className="pb-3 text-lg text-navy" aria-hidden>
             × 10
@@ -160,7 +181,7 @@ export function SigFigNumeralInput({ coefficient, power, onChange, onSubmit, uni
           {errorText}
         </p>
       )}
-      <button type="submit" disabled={disabled} className="btn-chunky min-h-11 rounded-xl bg-navy px-4 font-semibold text-white hover:bg-navy-600 disabled:opacity-50">
+      <button type="submit" aria-label={submitName} disabled={disabled} className="btn-chunky min-h-11 rounded-xl bg-navy px-4 font-semibold text-white hover:bg-navy-600 disabled:opacity-50">
         {submitLabel}
       </button>
     </form>

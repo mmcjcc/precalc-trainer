@@ -19,6 +19,7 @@ import { SetSummary } from '@/components/set/SetSummary'
 import { Home } from '@/pages/Home'
 import ProblemPage from '@/pages/Problem'
 import { problemPath } from '@/problem/url'
+import { returningStudent } from '@/session/firstRunTesting'
 import { resetStoreForTests, useStore } from '@/store'
 
 vi.mock('@/components/Graph', () => ({ Graph: () => <div data-testid="graph-stub" /> }))
@@ -35,6 +36,7 @@ const chunky = (el: HTMLElement) => el.className.split(/\s+/).includes('btn-chun
 
 beforeEach(() => {
   resetStoreForTests()
+  returningStudent()
   resetKeypadForTests()
   localStorage.clear()
   vi.stubGlobal('IntersectionObserver', QuietObserver)

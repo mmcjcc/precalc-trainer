@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /** The store app (STORE): rewards are on until she switches them off; the family web app is the other test file. */
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { getCourse, getModule, getReview, resolveReview, SAT_SKILLS } from '@/content'
@@ -101,10 +101,10 @@ describe('the store app', () => {
       </MemoryRouter>,
     )
 
-    const tabs = screen.getAllByRole('tab').map((tab) => tab.textContent)
+    const tabs = within(screen.getByRole('group', { name: 'Classes' })).getAllByRole('button').map((b) => b.textContent)
     expect(tabs).toEqual(['Precalculus', 'Geometry', 'SAT Math Prep'])
     expect(tabs).not.toContain('Chemistry')
-    expect(screen.getByRole('tab', { name: 'SAT Math Prep', selected: true })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'SAT Math Prep', pressed: true })).toBeTruthy()
     expect(screen.getByRole('heading', { name: 'SAT practice set' })).toBeTruthy()
 
     const sat = getCourse('sat')!

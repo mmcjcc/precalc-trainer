@@ -1,7 +1,16 @@
-import { Fragment } from 'react'
+import { Fragment, type ReactNode } from 'react'
 import { Katex } from '@/components/Katex'
 import { parseRich } from '@/content/sat/rich'
 import type { Rich } from '@/content/sat/types'
+
+/**
+ * One line in a box of its own: math wider than the screen scrolls sideways there, and the page does not. Such a box cuts
+ * off above and below as well, where fractions and powers stand out of their line: the padding is room for them, and the
+ * margin takes it back, so the lines keep their distance.
+ */
+export function ScrollLine({ children }: { children: ReactNode }) {
+  return <span className="-my-2 block overflow-x-auto overflow-y-hidden py-2">{children}</span>
+}
 
 /** A line of a SAT question: text with math, underlining, italics and the gap she fills (content/sat/rich.ts). */
 export function RichText({ rich }: { rich: Rich }) {

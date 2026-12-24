@@ -465,7 +465,8 @@ describe('the hub', () => {
   it('opens for the reading class too, on its section, and Home has one SAT tab', async () => {
     open('/c/satrw')
     expect((await screen.findByRole<HTMLInputElement>('radio', { name: 'Reading and Writing' })).checked).toBe(true)
-    expect(screen.getAllByRole('tab', { name: /SAT/ })).toHaveLength(1)
+    const classes = within(screen.getByRole('group', { name: 'Classes' })).getAllByRole('button')
+    expect(classes.map((b) => b.textContent).filter((t) => t?.includes('SAT'))).toEqual(['SAT Prep'])
   })
 
   it('old set links lead to it; the Unit 1 review stays', () => {

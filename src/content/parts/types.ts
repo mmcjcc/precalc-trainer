@@ -8,8 +8,9 @@
  *
  * Text fields marked "math" may hold KaTeX between dollar signs. All other text is plain.
  */
+import type { Drawing } from '@/engine/plot'
 import type { ChartSpec, PlotSpec, TableSpec } from '@/shared/plot'
-import type { CalcPanels, ErrorPatternId, GeoFigureSpec, SigFigTask } from '@/shared/types'
+import type { CalcPanels, ErrorPatternId, GeoFigureSpec, ModuleId, SigFigTask } from '@/shared/types'
 import type { Rng } from '../rng'
 import type { RuleCard, RuleCardId } from '../types'
 
@@ -18,6 +19,17 @@ export type PartsFigure =
   | { kind: 'chart'; spec: ChartSpec }
   | { kind: 'table'; spec: TableSpec }
   | { kind: 'geo'; spec: GeoFigureSpec }
+  /** Anything the kinds above cannot draw (an electrochemical cell): the lesson lays out the shapes and labels itself. */
+  | { kind: 'drawing'; spec: DrawingSpec }
+
+/**
+ * A picture laid out by the lesson, in the units of its own width: 340 for a full figure, 160 for one in a choice button.
+ * `engine/plot` has the shapes, the type sizes and `drawingIssues`, which the gate runs on it as on every other figure.
+ */
+export interface DrawingSpec {
+  drawing: Drawing
+  ariaLabel: string
+}
 
 /**
  * One slip a student really makes on this part, with exactly what it gives on THIS problem. It never equals the right
@@ -30,8 +42,15 @@ export interface PartTrap {
    * box written "*" matches anything, for a slip that shows in some of the boxes only.
    */
   answer: string
-  /** decimal, reading and rounded point parts: the slip before rounding, so a differently rounded entry still matches. */
+  /** decimal and reading parts: the slip before rounding, so a differently rounded entry still matches. */
   value?: number
+  /** Rounded point parts: every coordinate of the slip before rounding (`answer` alone is enough for entries to the asked place). */
+  values?: number[]
+  /**
+   * The slip IS copying a number the problem prints (the undiluted molarity, the height of the peak). Without this, a slip
+   * that lands on a printed number is taken for an accident and the problem is drawn again.
+   */
+  given?: true
   /** One or two sentences about her answer: what she did. It never states the right answer. */
   witness: string
 }
@@ -79,6 +98,11 @@ interface PartBase {
   /** Said after a wrong answer that matches no slip: where to look, never the answer. */
   wrongNote: string
   traps: PartTrap[]
+  /**
+   * Why the answer may stand in the prompt or in a figure: "the median is one of the listed values". Without it, a problem
+   * that prints an answer is drawn again. Hints, notes and rule cards may never show it, with or without this.
+   */
+  printed?: string
   /** Printed after the box: "cm", "mol/L", "°". She does not have to type it. */
   unit?: string
   /** A picture that belongs to this part and opens with it. It may show answers of EARLIER parts only. */
@@ -112,6 +136,8 @@ export type Part = PartBase &
         slack?: 0 | 1
         early?: number[]
         angle?: 'deg' | 'rad'
+        /** With `angle`: the same direction a whole number of turns away is a note, not a wrong answer. */
+        oneTurn?: boolean
         money?: boolean
         words?: AnswerWord[]
       }
@@ -139,10 +165,18 @@ export type Part = PartBase &
         form?: 'any' | 'expanded' | 'factored' | 'simplified'
         sample?: Record<string, [number, number]>
         integers?: boolean
+        /**
+         * Where the formula must have a value, { x: 0 }: an equal one that is still 0/0 there (the prompt's own quotient
+         * retyped) is a note, not a right answer.
+         */
+        at?: Record<string, number>
       }
     /** An equation in the listed variables, right when it has the same solutions (either side, any multiple). */
     | { kind: 'equation'; answer: string; vars: string[]; form?: 'any' | 'standard'; sample?: Record<string, [number, number]> }
-    /** A set of real numbers: interval notation, an inequality or set-builder. */
+    /**
+     * A set of real numbers: interval notation, an inequality or set-builder, in any one letter. Endpoints must be whole
+     * numbers, fractions or decimals: the set reader knows no radicals and no π, so such a set takes another kind of part.
+     */
     | { kind: 'interval'; answer: string }
     /**
      * Several exact values, or points written "(a, b)", in any order unless `ordered`. `what` names them in the notes
@@ -151,8 +185,8 @@ export type Part = PartBase &
     | { kind: 'values'; answer: ExactText[]; what: string; ordered?: boolean; angle?: 'deg' | 'rad'; words?: AnswerWord[] }
     /** One complex number, or several in any order: "2√3 + 2i". */
     | { kind: 'complex'; answer: string[] }
-    /** One choice. The traps of the wrong choices use the choice's id. */
-    | { kind: 'choice'; answer: string; choices: PartChoice[]; layout?: 'stack' | 'row' | 'grid' }
+    /** One choice. The traps of the wrong choices use the choice's id. `accept` lists other ids that are right too. */
+    | { kind: 'choice'; answer: string; choices: PartChoice[]; accept?: string[]; layout?: 'stack' | 'row' | 'grid' }
     /** Every choice that applies. A trap's answer is ids joined with commas in the order shown. */
     | { kind: 'multi'; answer: string[]; choices: PartChoice[] }
     /**
@@ -207,6 +241,8 @@ export interface PartsAnswer {
   trap?: ErrorPatternId
   trapPart?: string
   trapAnswer?: string
+  /** Until this part is right, nothing says how many parts there are ("Part 1", not "Part 1 of 3"). */
+  countAfter?: string
 }
 
 /** What a template hands the kit for one seed. */
@@ -224,6 +260,11 @@ export interface PartsDraft {
   cards?: RuleCardId[]
   calc?: CalcPanels
   graphIt?: string
+  /**
+   * The id of the part after which the number of parts may be known, when the count itself is a hint: "how many triangles?"
+   * with one part for each. Give it on every seed of the template, or its absence is the hint.
+   */
+  countAfter?: string
   /** Slips to promise, most wanted first. Left out, the kit picks one from the seed so every slip comes up. */
   promise?: ErrorPatternId[]
   /** The variant and the numbers, for tests and debugging. */
@@ -271,6 +312,24 @@ export interface LessonDef {
   cardFor?: Partial<Record<ErrorPatternId, RuleCardId>>
 }
 
+/**
+ * Problem types a lesson folder adds to a module that already exists (`extendModule`). They follow the module's own
+ * templates; its old templates, order, progress and ids stay as they are.
+ */
+export interface ModuleExtension {
+  /** The folder's id in shared/lessons.ts, whose entry says `extends`. */
+  id: string
+  /** The module that gains them. */
+  module: ModuleId
+  templates: PartsTemplate[]
+  /** New cards. The parts may open the module's own cards too, by id. */
+  cards: RuleCard[]
+  mistakes: Record<string, LessonMistake>
+  cardFor?: Partial<Record<ErrorPatternId, RuleCardId>>
+  /** Takes the place of the module's blurb. */
+  blurb?: string
+}
+
 /** Her entries for one problem, as stored: the part id, or "<part id>.<box id>". */
 export type PartEntries = Record<string, string>
 
@@ -280,5 +339,8 @@ export type PartGrade =
   | { verdict: 'mistake'; mistake: ErrorPatternId; witness: string; message: string }
   /** Wrong, and no slip explains it. */
   | { verdict: 'wrong'; message: string }
-  /** Not an attempt: unreadable, empty, or right but not in the form asked for. The message says what to change. */
-  | { verdict: 'invalid'; message: string }
+  /**
+   * Not an attempt: unreadable, empty, or right but not in the form asked for. The message says what to change. On a part
+   * with several boxes `box` is the id of the one to look at, so that the screen can mark it and go there.
+   */
+  | { verdict: 'invalid'; message: string; box?: string }

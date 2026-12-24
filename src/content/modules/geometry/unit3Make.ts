@@ -6,12 +6,14 @@
 import type { ErrorPatternId, GeoFigureSpec } from '@/shared/types'
 import type { GeometryAnswer, GeometryStageId } from '@/content/types'
 import { ERROR_PATTERNS } from '@/engine'
-import { makeRng } from '@/content/rng'
+import { makeRng, type Rng } from '@/content/rng'
 import { rat, ratAdd, ratMul, ratSub, ratToString, type Rational } from '@/notation'
 import type { GeoBuilt } from './build'
-import { angleLabel, atX, fitExpr, fitTwo, formatLin, lin, qText, showNum, solveEqual, solveText, type Lin } from './expr'
-import { containsAnswer, exampleShowsAnswer, gradeGeoStage, isGeoMistake, stageDisplay } from './grade'
+import { assertClearFigure, assertLabelsInTheirAngles, drawX, fitPair, fitThrough, pickShare, redraw, shareOf } from './draw'
+import { angleLabel, atX, fitExpr, formatLin, lin, qText, showNum, showPt, solveEqual, solveText, type Lin } from './expr'
+import { assertGeoAnswer, containsAnswer, exampleShowsAnswer, gradeGeoStage, isGeoMistake, stageDisplay } from './grade'
 import { formatLine, readLine, slopeCoefficient } from './lines'
+import { figureLayout, type Stroke } from './unit5Layout'
 import { PARALLEL_RULES, POLYGON_RULES, UNIT3_RULE_FOR, UNIT3_RULE_IDS } from './unit3Rules'
 import type { RuleCard } from '@/content/types'
 
@@ -94,7 +96,7 @@ const LINE_REL = [
   { id: 'neither', text: 'Neither' },
 ]
 
-/** The fourteen pairs the template asks, in seed order. */
+/** The slip each pair invites, by place (see `Look`). A pair not listed takes its relation's usual slip. */
 const PAIR_BANK: readonly { a: number; b: number; rel: Rel; trap: Rel; id: ErrorPatternId }[] = [
   { a: 4, b: 6, rel: 'alt-int', trap: 'corr', id: 'geo_alt_int_corr_swapped' },
   { a: 1, b: 7, rel: 'alt-ext', trap: 'corr', id: 'geo_alt_ext_corr_swapped' },
@@ -112,15 +114,62 @@ const PAIR_BANK: readonly { a: number; b: number; rel: Rel; trap: Rel; id: Error
   { a: 1, b: 6, rel: 'none', trap: 'corr', id: 'geo_parallel_only_when_not' },
 ]
 
-const NUMBERING =
-  'At the upper crossing, 1 is upper-left, 2 is upper-right, 3 is lower-right, and 4 is lower-left. At the lower crossing, 5, 6, 7, and 8 follow the same order.'
+/**
+ * How a transversal figure is lettered and numbered. The code below names an angle by its place: 1 to 4 are the
+ * upper crossing's upper-left, upper-right, lower-right, and lower-left angles, and 5 to 8 are the lower
+ * crossing's in the same order. `numbers` is what each place is called in this problem.
+ */
+export interface Look {
+  lines: readonly [string, string]
+  numbers: readonly number[]
+}
 
-const SLOPES: Rational[] = [
-  [1, 2], [2, 1], [3, 2], [2, 3], [3, 1], [1, 3], [5, 2], [2, 5], [5, 1], [1, 5],
-  [-1, 2], [-2, 1], [-3, 2], [-2, 3], [-3, 1], [-1, 3], [-5, 2], [-2, 5], [-5, 1], [-1, 5],
-].map(([n, d]) => rat(n!, d!))
+const LINE_NAMES: readonly (readonly [string, string])[] = [['m', 'n'], ['p', 'q'], ['r', 's']]
 
-const DIVISORS = [3, 4, 5, 6, 8, 9, 10, 12, 15, 18, 20] as const
+/** The four orders textbooks number the eight angles in. */
+const NUMBERINGS: readonly (readonly number[])[] = [
+  // Around each crossing from the upper left.
+  [1, 2, 3, 4, 5, 6, 7, 8],
+  // Row by row, left to right.
+  [1, 2, 4, 3, 5, 6, 8, 7],
+  // Around each crossing the other way, from the upper right.
+  [2, 1, 4, 3, 6, 5, 8, 7],
+  // Down the left side of the transversal, then down the right side.
+  [1, 5, 6, 2, 3, 7, 8, 4],
+]
+
+const PLAIN_LOOK: Look = { lines: ['m', 'n'], numbers: NUMBERINGS[0]! }
+
+function drawLook(rng: Rng): Look {
+  return { lines: rng.pick(LINE_NAMES), numbers: rng.pick(NUMBERINGS) }
+}
+
+const printed = (look: Look, place: number): number => look.numbers[place - 1]!
+
+/** Where each number sits, in words, for a reader who cannot see the figure. */
+function numberingWords(look: Look): string {
+  const [ul, ur, lr, ll, ...lower] = look.numbers
+  const upper = `At the upper crossing, ${ul} is upper-left, ${ur} is upper-right, ${lr} is lower-right, and ${ll} is lower-left.`
+  if (lower.every((n, i) => n === look.numbers[i]! + 4)) return `${upper} At the lower crossing, 5, 6, 7, and 8 follow the same order.`
+  return `${upper} At the lower crossing, ${lower[0]} is upper-left, ${lower[1]} is upper-right, ${lower[2]} is lower-right, and ${lower[3]} is lower-left.`
+}
+
+/** Refuses a drawn problem that would not ship, or whose figure is hard to read. */
+function ship(built: GeoBuilt): GeoBuilt {
+  assertGeoAnswer('draw', built.answer)
+  // An x of 9 may not be the 9 of "9x + 14" either. (A slope is different: reading it off the line is the question.)
+  if (built.answer.question !== 'lineSlopes') {
+    for (const stage of built.answer.stages) {
+      if (stage.kind === 'number' && exampleShowsAnswer(built.answer.prompt, stage.answerText)) throw new Error(`the prompt shows ${stage.answerText}`)
+    }
+  }
+  assertClearFigure(built.answer.figure)
+  assertLinesStayApart(built.answer.figure)
+  assertTwoLinesSeen(built.answer.figure)
+  // The numbers of a transversal figure have no arcs, so each one has to be close to its own crossing.
+  if (built.answer.figure.points.some((p) => p.id === 'L1')) assertLabelsInTheirAngles(built.answer.figure, 52)
+  return built
+}
 
 function hintFor(hint: string, answerText: string): string {
   const other = OTHER_EXAMPLE[answerText]
@@ -166,7 +215,9 @@ function transversalPoints(theta: number, delta: number): Record<string, Pt> {
   const de = rad(delta)
   const down = { x: Math.cos(th), y: -Math.sin(th) }
   const P = { x: 0, y: 2.2 }
-  const Q = { x: r3(P.x + down.x * 3.6), y: r3(P.y + down.y * 3.6) }
+  // A shallow transversal needs a longer piece between the lines, or the numbers have no room there.
+  const between = Math.max(3.6, 2.4 / Math.sin(th))
+  const Q = { x: r3(P.x + down.x * between), y: r3(P.y + down.y * between) }
   const U = { x: r3(P.x - down.x * 1.7), y: r3(P.y - down.y * 1.7) }
   const D = { x: r3(Q.x + down.x * 1.7), y: r3(Q.y + down.y * 1.7) }
   const right = { x: Math.cos(de), y: Math.sin(de) }
@@ -217,32 +268,53 @@ function fitDelta(theta: number, angle: number, target: number): number {
   return best
 }
 
-/** The start of every transversal figure's description: the prompt names m and n, and the figure labels t too. */
-const LINES_ARIA = 'Line m (the upper line) and line n (the lower line) are'
-
 /**
  * Two lines cut by a transversal, drawn the way a textbook does: the eight angles carry their numbers
- * with no arcs (four arcs at one crossing would close into a circle), and the lines are labeled m, n, and t.
+ * with no arcs (four arcs at one crossing would close into a circle), and the lines carry their names. The
+ * description starts "Line m (the upper line) and line n (the lower line) are" and goes on with `words`.
  */
-function transversalFigure(theta: number, delta: number, arrows: boolean, aria: string): GeoFigureSpec {
+function transversalFigure(theta: number, delta: number, arrows: boolean, look: Look, words: string): GeoFigureSpec {
   assertNumbering()
   const pts = transversalPoints(theta, delta)
   const angles = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => {
-    const spec = ANGLE_RAYS[n]!
+    const spec = ANGLE_RAYS[look.numbers.indexOf(n) + 1]!
     const got = wedge(pts[spec.vertex]!, pts[spec.from]!, pts[spec.to]!)
     if (!(got > 0.5 && got < 179.5)) throw new Error(`angle ${n} drew at ${got}`)
     return { vertex: spec.vertex, from: spec.from, to: spec.to, label: String(n), arc: false }
   })
+  const [upper, lower] = look.lines
   return {
-    ariaLabel: aria,
+    ariaLabel: `Line ${upper} (the upper line) and line ${lower} (the lower line) are ${words}`,
     points: Object.entries(pts).map(([id, p]) => ({ id, x: p.x, y: p.y })),
     lines: [
-      { through: ['L1', 'R1'], label: 'm', ...(arrows ? { arrows: 1 as const } : {}) },
-      { through: ['L2', 'R2'], label: 'n', ...(arrows ? { arrows: 1 as const } : {}) },
+      { through: ['L1', 'R1'], label: upper, ...(arrows ? { arrows: 1 as const } : {}) },
+      { through: ['L2', 'R2'], label: lower, ...(arrows ? { arrows: 1 as const } : {}) },
       { through: ['U', 'D'], label: 't' },
     ],
     angles,
   }
+}
+
+/** Two lines that are not parallel may not meet inside the picture: that would be a third crossing. */
+function assertLinesStayApart(figure: GeoFigureSpec): void {
+  const at = (id: string) => figure.points.find((p) => p.id === id)
+  const [p, q, left, right] = [at('P'), at('Q'), at('L2'), at('R2')]
+  if (!p || !q || !left || !right || Math.abs(right.y - left.y) < 0.01) return
+  const meet = q.x + ((p.y - q.y) * (right.x - left.x)) / (right.y - left.y)
+  const xs = figure.points.map((point) => point.x)
+  if (meet > Math.min(...xs) - 3 && meet < Math.max(...xs) + 3) throw new Error('the lines meet inside the figure')
+}
+
+/** Pixels. Two lines closer than this all the way across the picture look like one thick line. */
+const LINE_GAP = 12
+
+/** Two lines on the grid have to be told apart somewhere in the picture. */
+function assertTwoLinesSeen(figure: GeoFigureSpec): void {
+  if (!figure.grid || figure.lines?.length !== 2) return
+  const [first, second] = figureLayout(figure).strokes as [Stroke, Stroke]
+  const [x1, y1, x2, y2] = first
+  const off = (x: number, y: number) => Math.abs((x2 - x1) * (y - y1) - (y2 - y1) * (x - x1)) / Math.hypot(x2 - x1, y2 - y1)
+  if (Math.max(off(second[0], second[1]), off(second[2], second[3])) < LINE_GAP) throw new Error('the two lines look like one')
 }
 
 function thetaFor(angle: number, measure: number): number {
@@ -269,6 +341,9 @@ function rulesFor(stages: GeometryAnswer['stages'], trap: ErrorPatternId, cards:
   return [...new Set([...ids, ...(extra ? [extra] : [])])].filter((id) => known.has(id))
 }
 
+/** A card prints "y = 4x − 15", and the answer is stored as "y = 4x - 15". */
+const typedSigns = (text: string): string => text.replace(/−/g, '-')
+
 function leakOf(answer: GeometryAnswer, cards: RuleCard[]): string | null {
   for (const stage of answer.stages) {
     const display = stageDisplay(stage)
@@ -281,12 +356,12 @@ function leakOf(answer: GeometryAnswer, cards: RuleCard[]): string | null {
     for (const trap of stage.traps) {
       if (containsAnswer(trap.witness, display)) return `${stage.id} witness contains “${display}”`
       const info = ERROR_PATTERNS[trap.id]
-      const lesson = `${info.title}\n${info.lesson}\n${info.example}`
+      const lesson = typedSigns(`${info.title}\n${info.lesson}\n${info.example}`)
       if (containsAnswer(lesson, display)) return `${stage.id} catalog ${trap.id} contains “${display}”`
       if (!display.startsWith('(') && exampleShowsAnswer(info.example, display)) return `${stage.id} example shows ${display}`
     }
     for (const card of cards) {
-      const blob = `${card.body}\n${card.example ?? ''}`
+      const blob = typedSigns(`${card.body}\n${card.example ?? ''}`)
       if (containsAnswer(blob, display)) return `${stage.id} rule card contains “${display}”`
       const result = (card.example ?? '').split(/=|→/).pop()?.trim() ?? ''
       if (result && exampleShowsAnswer(result, display)) return `${stage.id} rule result shows ${display}`
@@ -447,32 +522,11 @@ function slopeHead(m: Rational): string {
   return `${slopeCoefficient(m, '−')}x`
 }
 
-/** Prompt form of a non-vertical line. Unicode minus. */
+/** "y = (2/3)x − 5": prompt form of a line that is not vertical, with the printed minus. */
 function showSlopeEq(m: Rational, k: number): string {
   const head = slopeHead(m)
   if (k === 0) return `y = ${head}`
-  if (k > 0) return `y = ${head} + ${k}`
-  return `y = ${head} − ${-k}`
-}
-
-function showGiven(m: Rational | null, k: number): string {
-  if (m === null) return `x = ${showInt(k)}`
-  if (ratToString(m) === '0') return `y = ${showInt(k)}`
-  return showSlopeEq(m, k)
-}
-
-/** Ax + By = C, the same line as y = mx + k. */
-function showStandard(m: Rational, k: number): string {
-  let a = m.n
-  let b = -m.d
-  let c = -m.d * k
-  if (a < 0 || (a === 0 && b < 0)) {
-    a = -a
-    b = -b
-    c = -c
-  }
-  const left = `${a === 1 ? '' : a}x ${b < 0 ? '−' : '+'} ${Math.abs(b) === 1 ? '' : Math.abs(b)}y`
-  return `${left.replace(/\s+/g, ' ').trim()} = ${showInt(c)}`
+  return `y = ${head} ${k > 0 ? '+' : '−'} ${Math.abs(k)}`
 }
 
 function lineText(m: Rational | null, px: number, py: number): string {
@@ -508,32 +562,89 @@ function signOnly(m: Rational): Rational {
 
 // --- pairs ----------------------------------------------------------------------
 
+/** The places that make each pair, by place number. */
+const PLACE_PAIRS: Record<Rel, readonly (readonly [number, number])[]> = (() => {
+  const out: Record<Rel, [number, number][]> = { corr: [], 'alt-int': [], 'alt-ext': [], ssi: [], vert: [], linear: [], none: [] }
+  for (let a = 1; a <= 8; a++) for (let b = a + 1; b <= 8; b++) out[classifyBank(a, b)].push([a, b])
+  return out
+})()
+
+/** The named pairs come up equally often. "None of these" is rarer, since it has nothing to name. */
+const PAIR_SHARES: readonly (readonly [Rel, number])[] = [
+  ['corr', 15.5],
+  ['alt-int', 15.5],
+  ['alt-ext', 15.5],
+  ['ssi', 15.5],
+  ['vert', 15.5],
+  ['linear', 15.5],
+  ['none', 7],
+]
+
+/** Two places in that relation, named in either order. */
+function drawPlaces(rng: Rng, rel: Rel): [number, number] {
+  const [a, b] = rng.pick(PLACE_PAIRS[rel])
+  return rng.chance(0.5) ? [a, b] : [b, a]
+}
+
+/** A lower line that clearly tilts, but not so much that it meets the upper one inside the figure. */
+function drawTilt(rng: Rng): number {
+  return rng.sign() * rng.int(8, 18)
+}
+
+/** Where the two angles sit, then the name that goes with it. */
+function placeWords(a: number, b: number, rel: Rel): string {
+  if (rel === 'vert') return 'are opposite each other at one crossing, so they are vertical angles'
+  if (rel === 'linear') return 'sit side by side on one line at one crossing, so they are a linear pair'
+  if (parallelFacts(rel)) return PAIR_WORDS[rel]
+  const outside = (place: number) => place <= 2 || place >= 7
+  return outside(a) && outside(b)
+    ? 'both sit outside the lines on the same side of the transversal. No name on the list means that, so the answer is “None of these”'
+    : 'are on opposite sides of the transversal, with one between the lines and one outside them. No name on the list means that, so the answer is “None of these”'
+}
+
 export function drawTransversalPairs(seed: number): GeoBuilt {
-  const row = PAIR_BANK[(seed - 1) % PAIR_BANK.length]!
-  const figure = transversalFigure(64, 18, false, `${LINES_ARIA} cut by transversal t. The angles are numbered 1 to 8. ${NUMBERING}`)
-  const prompt = `Lines m and n are cut by a transversal. What is the relationship between ∠${row.a} and ∠${row.b}?`
-  const witness = pairWitness(row.rel)
+  const rel = shareOf(seed, 601, PAIR_SHARES)
+  return redraw('gl3.pairs', seed, 602, (rng) => {
+    const look = drawLook(rng)
+    const [a, b] = drawPlaces(rng, rel)
+    return ship(finishPairs(a, b, look, rng.intExcept(25, 155, [90]), drawTilt(rng), seed))
+  })
+}
+
+/** ∠a and ∠b by place, on the plain figure. */
+export function handTransversalPairs(a: number, b: number, look: Look = PLAIN_LOOK): GeoBuilt {
+  return finishPairs(a, b, look, 64, 18, 1)
+}
+
+function finishPairs(a: number, b: number, look: Look, theta: number, tilt: number, seed: number): GeoBuilt {
+  const rel = classifyBank(a, b)
+  const slip = pairSlip(a, b, rel)
+  const [m, n] = look.lines
+  const figure = transversalFigure(theta, tilt, false, look, `cut by transversal t. The angles are numbered 1 to 8. ${numberingWords(look)}`)
+  const prompt = `Lines ${m} and ${n} are cut by a transversal. What is the relationship between ∠${printed(look, a)} and ∠${printed(look, b)}?`
+  const witness = pairWitness(rel)
   const stage = choiceStage(
     'a',
     'The relationship',
     'Look at where each angle sits: above or below its line, and on which side of the transversal.',
-    REL_CHOICES.map((choice) => (choice.id === row.trap ? { ...choice, trap: row.id, witness } : choice)),
-    row.rel,
+    REL_CHOICES.map((choice) => (choice.id === slip.pick ? { ...choice, trap: slip.trap, witness } : choice)),
+    rel,
     'The name comes from the positions, not from the lines being parallel.',
     UNIT3_RULE_IDS.transversal,
-    [`∠${row.a} and ∠${row.b} sit in the positions for one specific pair. Use that pair's name.`],
+    [`∠${printed(look, a)} and ∠${printed(look, b)} ${placeWords(a, b, rel)}.`],
     seed,
   )
   return pack('transversalPairs', prompt, figure, [stage], [], stage.reveal, seed, 'Angle relationship', PICK, PARALLEL_RULES, {
-    a: row.a,
-    b: row.b,
-    rel: row.rel,
+    a: printed(look, a),
+    b: printed(look, b),
+    rel,
   })
 }
 
 // --- solve ----------------------------------------------------------------------
 
-interface SolveSpec {
+/** The two angles by place, their expressions, x, and which of the two is asked. */
+export interface SolveSpec {
   a: number
   b: number
   left: Lin
@@ -542,38 +653,22 @@ interface SolveSpec {
   ask: number
 }
 
-function congruentPair(seed: number): { a: number; b: number } {
-  const pairs = [
-    [4, 6],
-    [3, 5],
-    [1, 7],
-    [2, 8],
-    [1, 5],
-    [2, 6],
-    [3, 7],
-    [4, 8],
-  ] as const
-  const row = pairs[(seed - 1) % pairs.length]!
-  return { a: row[0], b: row[1] }
+/** The figure numbers its angles 1 to 8, so x starts at 9: a smaller x would be on screen. */
+function solveSpec(rng: Rng, rel: Rel): SolveSpec {
+  const [a, b] = drawPlaces(rng, rel)
+  const x = drawX(rng, 9)
+  const measure = rng.intExcept(24, 156, [90])
+  const [left, right] = fitPair(rng, measure, rel === 'ssi' ? 180 - measure : measure, x)
+  return { a, b, left, right, x, ask: rng.pick([a, b]) }
 }
 
-function solveSpec(seed: number, bump: number): SolveSpec {
-  const s = seed + bump
-  const ssi = s % 2 === 1
-  const pair = ssi ? (s % 4 === 1 ? { a: 3, b: 6 } : { a: 4, b: 5 }) : congruentPair(s)
-  const x = XS[(s - 1) % XS.length]!
-  let measure = 36 + ((s * 5 + bump) % 48)
-  if (measure === 90) measure = 88
-  const other = ssi ? 180 - measure : measure
-  if (other <= 0 || other >= 180 || measure <= 0 || measure >= 180) throw new Error('measure')
-  const [left, right] = fitTwo(measure, other, x, s)
-  return { ...pair, left, right, x, ask: s % 3 === 0 ? pair.b : pair.a }
-}
+const MATCHING: readonly Rel[] = ['corr', 'alt-int', 'alt-ext']
 
-function finishSolve(spec: SolveSpec, seed: number): GeoBuilt {
-  const rel = spec.a + spec.b === 9 || spec.a + spec.b === 13 ? 'ssi' : 'match'
-  // 3+6=9, 4+5=9 are the same-side pairs. Congruent pairs are not those.
-  const sameSide = (spec.a === 3 && spec.b === 6) || (spec.a === 4 && spec.b === 5)
+function finishSolve(spec: SolveSpec, look: Look, seed: number): GeoBuilt {
+  const rel = classifyBank(spec.a, spec.b)
+  if (!parallelFacts(rel)) throw new Error('not a pair the parallel lines decide')
+  const sameSide = rel === 'ssi'
+  const [nameA, nameB, nameAsk] = [spec.a, spec.b, spec.ask].map((place) => printed(look, place)) as [number, number, number]
   const xRat = rat(spec.x, 1)
   const askedExpr = spec.ask === spec.a ? spec.left : spec.right
   const asked = evalAt(askedExpr, xRat)
@@ -588,21 +683,21 @@ function finishSolve(spec: SolveSpec, seed: number): GeoBuilt {
     ? 'Those angles add to a straight angle. Setting them equal is a different relationship.'
     : 'Those angles match. Adding them to a straight angle is a different relationship.'
   const traps: Draft[] = [{ id, stage: 'x', text: qText(wrong), witness }]
-  const prompt = `Lines m and n are parallel and are cut by a transversal. ∠${spec.a} = (${formatLin(spec.left)})° and ∠${spec.b} = (${formatLin(spec.right)})°. Find x, then m∠${spec.ask}.`
-  const figure = transversalFigure(theta, 0, true, `${LINES_ARIA} parallel, marked with arrows, and cut by transversal t. ${NUMBERING}`)
+  const [m, n] = look.lines
+  const prompt = `Lines ${m} and ${n} are parallel and are cut by a transversal. ∠${nameA} = (${formatLin(spec.left)})° and ∠${nameB} = (${formatLin(spec.right)})°. Find x, then m∠${nameAsk}.`
+  const figure = transversalFigure(theta, 0, true, look, `parallel, marked with arrows, and cut by transversal t. ${numberingWords(look)}`)
   const pairSum = lin(spec.left.a + spec.right.a, spec.left.b + spec.right.b)
-  const pairName = CONGRUENT_PAIR[classifyBank(spec.a, spec.b)]
   const xReveal = [
     sameSide
-      ? `∠${spec.a} and ∠${spec.b} are same-side interior angles, so they add to 180°: ${term(spec.left)} + ${term(spec.right)} = 180. Combine like terms: ${solveText(pairSum, lin(0, 180))}.`
-      : `∠${spec.a} and ∠${spec.b} are ${pairName ?? 'a matching pair'}, so they are congruent: ${solveText(spec.left, spec.right)}.`,
+      ? `∠${nameA} and ∠${nameB} are same-side interior angles, so they add to 180°: ${term(spec.left)} + ${term(spec.right)} = 180. Combine like terms: ${solveText(pairSum, lin(0, 180))}.`
+      : `∠${nameA} and ∠${nameB} are ${CONGRUENT_PAIR[rel] ?? 'a matching pair'}, so they are congruent: ${solveText(spec.left, spec.right)}.`,
   ]
-  const resultReveal = measureLine(`m∠${spec.ask}`, askedExpr, spec.x)
+  const resultReveal = measureLine(`m∠${nameAsk}`, askedExpr, spec.x)
   const stages = [
-    numberStage('x', 'x', X_HINT, String(spec.x), 'Write the equation the two positions call for, then solve it.', sameSide ? UNIT3_RULE_IDS.parallelAngles : UNIT3_RULE_IDS.parallelAngles, xReveal, traps),
+    numberStage('x', 'x', X_HINT, String(spec.x), 'Write the equation the two positions call for, then solve it.', UNIT3_RULE_IDS.parallelAngles, xReveal, traps),
     numberStage(
       'result',
-      `m∠${spec.ask}`,
+      `m∠${nameAsk}`,
       DEG_HINT,
       String(asked.n),
       'Put the value of x into the expression this part asks for.',
@@ -612,29 +707,22 @@ function finishSolve(spec: SolveSpec, seed: number): GeoBuilt {
     ),
   ]
   return pack('parallelSolve', prompt, figure, stages, [evalAt(spec.left, xRat).n, evalAt(spec.right, xRat).n], [...xReveal, resultReveal], seed, 'Parallel lines', TYPE, PARALLEL_RULES, {
-    a: spec.a,
-    b: spec.b,
-    rel: rel,
+    a: nameA,
+    b: nameB,
+    rel,
   })
 }
 
 export function drawParallelSolve(seed: number): GeoBuilt {
-  if (seed === 1) {
-    return finishSolve({ a: 3, b: 6, left: lin(2, 10), right: lin(3, 20), x: 30, ask: 3 }, seed)
-  }
-  if (seed === 2) {
-    // x = 10, not 8: the figure numbers the angles 1 to 8, so 8 would be on screen before she answers.
-    return finishSolve({ a: 4, b: 6, left: lin(4, 6), right: lin(6, -14), x: 10, ask: 4 }, seed)
-  }
-  let last = 'no candidate'
-  for (let bump = 0; bump < 24; bump++) {
-    try {
-      return finishSolve(solveSpec(seed, bump), seed)
-    } catch (e) {
-      last = e instanceof Error ? e.message : 'bad'
-    }
-  }
-  throw new Error(`gl3.solve/${seed}: ${last}`)
+  const form = shareOf(seed, 611, [['equal', 60], ['sum', 40]] as const)
+  return redraw('gl3.solve', seed, 612, (rng) => {
+    const look = drawLook(rng)
+    return ship(finishSolve(solveSpec(rng, form === 'sum' ? 'ssi' : rng.pick(MATCHING)), look, seed))
+  })
+}
+
+export function handParallelSolve(spec: SolveSpec, look: Look = PLAIN_LOOK): GeoBuilt {
+  return finishSolve(spec, look, 1)
 }
 
 // --- converse -------------------------------------------------------------------
@@ -713,7 +801,7 @@ function pairSlip(a: number, b: number, rel: Rel): Slip & { pick: string } {
   const pick = row?.trap ?? (rel === 'corr' ? 'alt-int' : rel === 'linear' ? 'ssi' : 'corr')
   const trap: ErrorPatternId =
     row?.id ??
-    (rel === 'vert' || rel === 'linear'
+    (rel === 'vert' || rel === 'linear' || rel === 'none'
       ? 'geo_parallel_only_when_not'
       : rel === 'ssi'
         ? 'geo_same_side_congruent'
@@ -751,9 +839,12 @@ function withSlips(choices: readonly { id: string; text: string }[], slips: Part
  * named position) answers yes when the measures fit it and no when they do not, since parallel lines
  * would make them fit. Vertical angles and a linear pair fit whatever the lines do, so the honest answer
  * is that these angles cannot tell. The figure draws the true measures. A can't-tell figure is drawn
- * with the lines looking parallel or tilted (`parallelLook`), so the picture never answers for her.
+ * with the lines looking parallel (`tilt` 0) or not (`tilt` degrees), so the picture never answers for her.
+ * `tilt` matters only there: a deciding pair's own measures fix the figure.
  */
-function finishConverseNumbers(a: number, b: number, left: number, right: number, seed: number, parallelLook: boolean): GeoBuilt {
+function finishConverseNumbers(a: number, b: number, left: number, right: number, look: Look, tilt: number, seed: number): GeoBuilt {
+  const [nameA, nameB] = [printed(look, a), printed(look, b)]
+  const [m, n] = look.lines
   const rel = classifyBank(a, b)
   // Every other pair with one angle at each crossing still decides the lines, in two steps (∠1 and ∠6:
   // ∠1 = ∠3 as vertical angles, then ∠3 and ∠6 are same-side interior). "Can't tell" would be wrong there,
@@ -763,7 +854,7 @@ function finishConverseNumbers(a: number, b: number, left: number, right: number
   if (rel === 'vert' && left !== right) throw new Error('vertical angles that differ')
   if (rel === 'linear' && left + right !== 180) throw new Error('a linear pair that does not add to 180')
   const verdict = verdictOf(rel, left, right)
-  const flat = verdict === 'yes' || (verdict === 'cant' && parallelLook)
+  const flat = verdict === 'yes' || (verdict === 'cant' && tilt === 0)
   const top = a <= 4 ? a : b <= 4 ? b : 0
   let theta: number
   let delta: number
@@ -772,11 +863,12 @@ function finishConverseNumbers(a: number, b: number, left: number, right: number
     theta = thetaFor(top, topMeasure)
     const bottom = top === a ? b : a
     const bottomMeasure = top === a ? right : left
-    delta = bottom > 4 ? fitDelta(theta, bottom, bottomMeasure) : flat ? 0 : 18
+    delta = bottom > 4 ? fitDelta(theta, bottom, bottomMeasure) : tilt
   } else {
     // Both angles at the lower crossing: the transversal is free. `match` would make the lines parallel.
     const match = thetaFor(a - 4, left)
-    theta = flat ? match : match <= 90 ? match + 18 : match - 18
+    theta = match + tilt
+    if (theta <= 18 || theta >= 162) throw new Error(`theta ${theta} is too flat`)
     delta = fitDelta(theta, a, left)
   }
   if (flat && Math.abs(delta) > 0.8) throw new Error('the lines should look parallel')
@@ -794,11 +886,7 @@ function finishConverseNumbers(a: number, b: number, left: number, right: number
         : rel === 'vert'
           ? 'Vertical angles are congruent whether or not the lines are parallel, so these two measures cannot tell you.'
           : 'A linear pair adds to 180° whether or not the lines are parallel, so these two measures cannot tell you.'
-  const pairReveal = decides
-    ? `∠${a} and ∠${b} ${PAIR_WORDS[rel]}.`
-    : rel === 'vert'
-      ? `∠${a} and ∠${b} are vertical angles at one crossing, so they do not decide it.`
-      : `∠${a} and ∠${b} are a linear pair at one crossing, so they do not decide it.`
+  const pairReveal = `∠${nameA} and ∠${nameB} ${placeWords(a, b, rel)}${decides ? '' : ', and that pair does not decide it'}.`
   const stages = [
     choiceStage(
       'a',
@@ -823,12 +911,12 @@ function finishConverseNumbers(a: number, b: number, left: number, right: number
       seed + 3,
     ),
   ]
-  const prompt = `∠${a} = ${left}° and ∠${b} = ${right}°. Are lines m and n parallel? Name the angle pair that decides it.`
-  const figure = transversalFigure(theta, delta, false, `${LINES_ARIA} cut by transversal t. ${NUMBERING}`)
+  const prompt = `∠${nameA} = ${left}° and ∠${nameB} = ${right}°. Are lines ${m} and ${n} parallel? Name the angle pair that decides it.`
+  const figure = transversalFigure(theta, delta, false, look, `cut by transversal t. ${numberingWords(look)}`)
   const angles = [left, right].filter((n) => n > 0 && n < 180)
   return pack('parallelConverse', prompt, figure, stages, angles, stages.flatMap((s) => s.reveal), seed, 'Parallel or not', PICK, PARALLEL_RULES, {
-    a,
-    b,
+    a: nameA,
+    b: nameB,
     verdict,
   })
 }
@@ -854,10 +942,12 @@ function classifyBank(a: number, b: number): Rel {
   return 'none'
 }
 
-function finishConverseX(spec: SolveSpec, seed: number): GeoBuilt {
-  const sameSide = (spec.a === 3 && spec.b === 6) || (spec.a === 4 && spec.b === 5)
-  const rel: Rel = sameSide ? 'ssi' : classifyBank(spec.a, spec.b)
+function finishConverseX(spec: SolveSpec, look: Look, seed: number): GeoBuilt {
+  const rel = classifyBank(spec.a, spec.b)
   if (!parallelFacts(rel)) throw new Error('not a parallel pair')
+  const sameSide = rel === 'ssi'
+  const [nameA, nameB] = [printed(look, spec.a), printed(look, spec.b)]
+  const [m, n] = look.lines
   const xRat = rat(spec.x, 1)
   const leftM = evalAt(spec.left, xRat)
   const rightM = evalAt(spec.right, xRat)
@@ -881,8 +971,13 @@ function finishConverseX(spec: SolveSpec, seed: number): GeoBuilt {
   const fact = factFor(rel)
   const factTrap = fact === 'corr' ? 'alt-int' : 'corr'
   const factId: ErrorPatternId = rel === 'alt-ext' ? 'geo_alt_ext_corr_swapped' : rel === 'ssi' ? 'geo_same_side_congruent' : 'geo_alt_int_corr_swapped'
+  // This line is on screen while the fact is still open, so it says what the angles have to do, not what the pair is called.
+  const xReveal = sameSide
+    ? `When the lines are parallel, these two angles add to 180°: ${term(spec.left)} + ${term(spec.right)} = 180. Combine like terms: ${solveText(lin(spec.left.a + spec.right.a, spec.left.b + spec.right.b), lin(0, 180))}.`
+    : `When the lines are parallel, these two angles are equal: ${solveText(spec.left, spec.right)}.`
+  const factReveal = `∠${nameA} and ∠${nameB} ${PAIR_WORDS[rel]}. With x = ${spec.x} ${sameSide ? `they measure ${leftM.n}° and ${rightM.n}°, which add to 180°` : `both measure ${leftM.n}°`}.`
   const stages = [
-    numberStage('x', 'x', X_HINT, String(spec.x), 'Write the equation these two positions need, then solve it.', UNIT3_RULE_IDS.converse, [`The positions give one equation, and it has one solution.`], traps),
+    numberStage('x', 'x', X_HINT, String(spec.x), 'Write the equation these two positions need, then solve it.', UNIT3_RULE_IDS.converse, [xReveal], traps),
     choiceStage(
       'result',
       'The fact',
@@ -891,80 +986,181 @@ function finishConverseX(spec: SolveSpec, seed: number): GeoBuilt {
       fact,
       'The fact names the positions of the two angles.',
       UNIT3_RULE_IDS.converse,
-      ['Name the pair these two angles make.'],
+      [factReveal],
       seed,
     ),
   ]
-  const prompt = `∠${spec.a} = (${formatLin(spec.left)})° and ∠${spec.b} = (${formatLin(spec.right)})°. Find x so that lines m and n are parallel, and name the fact that decides it.`
-  const figure = transversalFigure(theta, 0, false, `${LINES_ARIA} cut by transversal t. ${NUMBERING}`)
-  return pack('parallelConverse', prompt, figure, stages, [leftM.n, rightM.n], [`x = ${spec.x}.`, 'The fact is the pair these angles make.'], seed, 'Make the lines parallel', MIXED, PARALLEL_RULES, {
-    a: spec.a,
-    b: spec.b,
+  const prompt = `∠${nameA} = (${formatLin(spec.left)})° and ∠${nameB} = (${formatLin(spec.right)})°. Find x so that lines ${m} and ${n} are parallel, and name the fact that decides it.`
+  const figure = transversalFigure(theta, 0, false, look, `cut by transversal t. ${numberingWords(look)}`)
+  return pack('parallelConverse', prompt, figure, stages, [leftM.n, rightM.n], [xReveal, factReveal], seed, 'Make the lines parallel', MIXED, PARALLEL_RULES, {
+    a: nameA,
+    b: nameB,
     findX: true,
   })
 }
 
+type ConverseForm = 'yes' | 'no' | 'vert' | 'linear' | 'findX'
+
+/** One in five finds x. The rest give two measures: a pair that decides it, or one that cannot. */
+const CONVERSE_FORMS: readonly (readonly [ConverseForm, number])[] = [
+  ['yes', 28],
+  ['no', 28],
+  ['vert', 12],
+  ['linear', 12],
+  ['findX', 20],
+]
+
 export function drawParallelConverse(seed: number): GeoBuilt {
-  if (seed === 1) return finishConverseNumbers(4, 6, 70, 70, seed, true)
-  // Vertical angles under lines drawn to look parallel, the way a textbook asks "can you conclude m ∥ n?".
-  if (seed === 2) return finishConverseNumbers(1, 3, 70, 70, seed, true)
-  if (seed === 3) return finishConverseX({ a: 3, b: 6, left: lin(2, 10), right: lin(3, 20), x: 30, ask: 3 }, seed)
-  let last = 'no candidate'
-  for (let bump = 0; bump < 24; bump++) {
-    try {
-      const s = seed + bump
-      if (s % 3 === 0) return finishConverseX(solveSpec(s, 0), seed)
-      // Five deciding pairs, then two vertical pairs and a linear pair, which cannot decide it.
-      const pool = [
-        [4, 6],
-        [3, 5],
-        [1, 5],
-        [2, 8],
-        [3, 6],
-        [1, 3],
-        [2, 4],
-        [1, 2],
-      ] as const
-      const [a, b] = pool[s % pool.length]!
-      const rel = classifyBank(a, b)
-      const fit = s % 3 === 1 && parallelFacts(rel)
-      let left = 40 + ((s * 3) % 40)
-      let right = left
-      if (rel === 'ssi') {
-        left = 40 + ((s * 3) % 30)
-        right = fit ? 180 - left : left
-      } else if (parallelFacts(rel)) {
-        right = fit ? left : left + 15
-      } else if (rel === 'linear') {
-        left = 50
-        right = 130
-      } else {
-        right = left
-      }
-      if (right <= 0 || right >= 180 || left <= 0 || left >= 180) throw new Error('range')
-      // A can't-tell figure alternates between lines that look parallel and lines that do not.
-      return finishConverseNumbers(a, b, left, right, seed, Math.floor(s / 8) % 2 === 0)
-    } catch (e) {
-      last = e instanceof Error ? e.message : 'bad'
+  const form = shareOf(seed, 621, CONVERSE_FORMS)
+  return redraw('gl3.converse', seed, 622, (rng) => {
+    const look = drawLook(rng)
+    if (form === 'findX') return ship(finishConverseX(solveSpec(rng, rng.pick([...MATCHING, 'ssi' as const])), look, seed))
+    if (form === 'vert' || form === 'linear') {
+      const [a, b] = drawPlaces(rng, form)
+      const left = rng.intExcept(24, 156, [90])
+      // Half of these figures look parallel and half do not, so the picture never answers for her.
+      return ship(finishConverseNumbers(a, b, left, form === 'vert' ? left : 180 - left, look, rng.chance(0.5) ? 0 : drawTilt(rng), seed))
     }
-  }
-  throw new Error(`gl3.converse/${seed}: ${last}`)
+    const rel = rng.pick([...MATCHING, 'ssi' as const])
+    const [a, b] = drawPlaces(rng, rel)
+    const partner = (measure: number) => (rel === 'ssi' ? 180 - measure : measure)
+    if (form === 'yes') {
+      const left = rng.intExcept(24, 156, [90])
+      return ship(finishConverseNumbers(a, b, left, partner(left), look, 0, seed))
+    }
+    // Two in five give the measures that the other kind of pair would need, so mixing the two tests up says yes.
+    if (rng.chance(0.4)) {
+      const left = rng.intExcept(80, 100, [90])
+      return ship(finishConverseNumbers(a, b, left, 180 - partner(left), look, 0, seed))
+    }
+    const left = rng.int(24, 156)
+    const right = partner(left) + rng.sign() * rng.int(6, 20)
+    if (left === 90 || right === 90 || right < 24 || right > 156 || right === 180 - partner(left)) throw new Error('measures')
+    return ship(finishConverseNumbers(a, b, left, right, look, 0, seed))
+  })
+}
+
+export function handConverse(a: number, b: number, left: number, right: number, tilt = 0): GeoBuilt {
+  return finishConverseNumbers(a, b, left, right, PLAIN_LOOK, tilt, 1)
+}
+
+export function handConverseX(spec: SolveSpec): GeoBuilt {
+  return finishConverseX(spec, PLAIN_LOOK, 1)
 }
 
 // --- slopes ---------------------------------------------------------------------
 
-function gridFigure(lines: { m: Rational | null; k: number }[], point: Pt | null, aria: string): GeoFigureSpec {
+/** A line as a problem states it, with the worked words for its slope. */
+interface GivenLine {
+  /** null for a vertical line. */
+  m: Rational | null
+  /** The intercept. For a vertical line, the x every point has. */
+  k: Rational
+  /** "y = (2/3)x − 5", "2x + 3y = 12", or "x = 2". */
+  text: string
+  /** "The slope of y = 3x − 1 is 3." */
+  why: string
+  /** Two points the line was given by. */
+  through?: readonly [Pt, Pt]
+}
+
+/** Every slope a/b with a and b from 1 to 7. Equal ones appear once. */
+const SLOPE_SIZES: readonly Rational[] = Array.from({ length: 49 }, (_, i) => rat(1 + Math.floor(i / 7), 1 + (i % 7))).filter(
+  (m, i, all) => all.findIndex((other) => other.n === m.n && other.d === m.d) === i,
+)
+
+function drawSlope(rng: Rng): Rational {
+  const size = rng.pick(SLOPE_SIZES)
+  return rat(rng.sign() * size.n, size.d)
+}
+
+const isLevel = (m: Rational | null): boolean => m !== null && m.n === 0
+const slopeWords = (m: Rational | null): string => slopeText(m).replace('-', '−')
+/** A number inside a formula: "(−5)" when it is negative. */
+const inner = (n: number): string => (n < 0 ? `(${showInt(n)})` : String(n))
+const innerSlope = (m: Rational): string => (m.n < 0 || m.d !== 1 ? `(${slopeWords(m)})` : slopeWords(m))
+
+function givenBySlope(m: Rational, k: number): GivenLine {
+  const text = showSlopeEq(m, k)
+  return { m, k: rat(k, 1), text, why: `The slope of ${text} is ${slopeWords(m)}.` }
+}
+
+function givenLevel(kind: 'vertical' | 'horizontal', at: number): GivenLine {
+  return kind === 'vertical'
+    ? { m: null, k: rat(at, 1), text: `x = ${showInt(at)}`, why: `The line x = ${showInt(at)} is vertical, so it has no slope number.` }
+    : { m: rat(0, 1), k: rat(at, 1), text: `y = ${showInt(at)}`, why: `The line y = ${showInt(at)} is horizontal, so its slope is 0.` }
+}
+
+/** ax + by = c, with a positive. */
+function givenByStandard(a: number, b: number, c: number): GivenLine {
+  if (a <= 0 || b === 0 || gcd(gcd(a, Math.abs(b)), Math.abs(c)) !== 1) throw new Error('standard form')
+  const part = (n: number, name: string) => `${n === 1 ? '' : n}${name}`
+  const text = `${part(a, 'x')} ${b < 0 ? '−' : '+'} ${part(Math.abs(b), 'y')} = ${showInt(c)}`
+  const m = rat(-a, b)
+  const k = rat(c, b)
+  return { m, k, text, why: `Solve ${text} for y: y = ${slopeHead(m)}${tailWords(k)}, so its slope is ${slopeWords(m)}.` }
+}
+
+function tailWords(k: Rational): string {
+  if (k.n === 0) return ''
+  return k.n < 0 ? ` − ${ratToString(rat(-k.n, k.d))}` : ` + ${ratToString(k)}`
+}
+
+function gcd(a: number, b: number): number {
+  return b === 0 ? a : gcd(b, a % b)
+}
+
+/** A standard form with this slope. `whole` keeps the y-intercept a whole number. */
+function drawStandard(rng: Rng, m: Rational, whole: boolean): GivenLine {
+  const scale = whole ? 1 : rng.pick([1, 1, 2])
+  const a = Math.abs(m.n) * scale
+  const b = (m.n < 0 ? 1 : -1) * m.d * scale
+  const c = whole ? b * rng.intExcept(-9, 9, [0]) : rng.intExcept(-20, 30, [0])
+  if (Math.abs(c) > 45) throw new Error('constant')
+  return givenByStandard(a, b, c)
+}
+
+function givenByPoints(p: Pt, q: Pt): GivenLine {
+  if (p.x === q.x || p.y === q.y) throw new Error('level line through two points')
+  const rise = q.y - p.y
+  const run = q.x - p.x
+  const m = rat(rise, run)
+  const raw = run < 0 ? `${inner(rise)}/${inner(run)}` : `${showInt(rise)}/${run}`
+  const steps = [`(${showInt(q.y)} − ${inner(p.y)}) / (${showInt(q.x)} − ${inner(p.x)})`, raw]
+  if (raw !== slopeWords(m)) steps.push(slopeWords(m))
+  return {
+    m,
+    k: ratSub(rat(p.y, 1), ratMul(m, rat(p.x, 1))),
+    text: `through ${showPt(p.x, p.y)} and ${showPt(q.x, q.y)}`,
+    why: `The slope of the line is ${steps.join(' = ')}.`,
+    through: [p, q],
+  }
+}
+
+function drawPoints(rng: Rng, m: Rational): GivenLine {
+  const step = rng.sign() * rng.pick([1, 1, 2, 3])
+  const p = { x: rng.int(-9, 9), y: rng.int(-9, 9) }
+  const q = { x: p.x + step * m.d, y: p.y + step * m.n }
+  if (Math.abs(q.x) > 9 || Math.abs(q.y) > 9) throw new Error('off the grid')
+  return givenByPoints(p, q)
+}
+
+/** The slope asked for, in words: "A parallel line has the same slope, 3." */
+function turnWords(given: GivenLine, dir: 'parallel' | 'perp'): string {
+  const { m } = given
+  if (m === null) return dir === 'parallel' ? 'A parallel line is vertical too, so its slope is undefined.' : 'A perpendicular line is horizontal, so its slope is 0.'
+  if (isLevel(m)) return dir === 'parallel' ? 'A parallel line has the same slope, 0.' : 'A perpendicular line is vertical, so its slope is undefined.'
+  return dir === 'parallel' ? `A parallel line has the same slope, ${slopeWords(m)}.` : `A perpendicular line flips the fraction and changes the sign: ${slopeWords(perpSlope(m))}.`
+}
+
+function gridFigure(lines: GivenLine[], point: Pt | null, aria: string): GeoFigureSpec {
   const pts: { id: string; x: number; y: number; label?: string }[] = []
   const drawn: { through: [string, string] }[] = []
-  let i = 0
-  for (const line of lines) {
-    const [p, q] = lineEnds(line.m, line.k, i)
-    const a = `A${i}`
-    const b = `B${i}`
-    pts.push({ id: a, x: p.x, y: p.y }, { id: b, x: q.x, y: q.y })
-    drawn.push({ through: [a, b] })
-    i++
-  }
+  lines.forEach((line, i) => {
+    const [p, q] = line.through ?? lineEnds(line.m, line.k.n / line.k.d, i)
+    pts.push({ id: `A${i}`, x: p.x, y: p.y }, { id: `B${i}`, x: q.x, y: q.y })
+    drawn.push({ through: [`A${i}`, `B${i}`] })
+  })
   if (point) pts.push({ id: 'P', x: point.x, y: point.y, label: 'P' })
   const xs = pts.map((p) => p.x)
   const ys = pts.map((p) => p.y)
@@ -972,10 +1168,10 @@ function gridFigure(lines: { m: Rational | null; k: number }[], point: Pt | null
   return {
     ariaLabel: aria,
     grid: {
-      xMin: Math.min(-1, ...xs) - pad,
-      xMax: Math.max(1, ...xs) + pad,
-      yMin: Math.min(-1, ...ys) - pad,
-      yMax: Math.max(1, ...ys) + pad,
+      xMin: Math.floor(Math.min(-1, ...xs)) - pad,
+      xMax: Math.ceil(Math.max(1, ...xs)) + pad,
+      yMin: Math.floor(Math.min(-1, ...ys)) - pad,
+      yMax: Math.ceil(Math.max(1, ...ys)) + pad,
     },
     points: pts,
     lines: drawn,
@@ -997,7 +1193,7 @@ function slopeTraps(given: Rational | null, asked: 'parallel' | 'perp'): Draft[]
   const traps: Draft[] = []
   const push = (id: ErrorPatternId, value: Rational | null, witness: string) => {
     const text = slopeText(value)
-    if (text === slopeText(right)) return
+    if (text === slopeText(right) || traps.some((t) => t.text === text)) return
     traps.push({ id, stage: 'result', text, witness })
   }
   if (asked === 'perp' && given && ratToString(given) !== '0') {
@@ -1016,7 +1212,9 @@ function slopeTraps(given: Rational | null, asked: 'parallel' | 'perp'): Draft[]
   return traps
 }
 
-function finishSlopeValue(prompt: string, answer: string, traps: Draft[], figure: GeoFigureSpec, seed: number, allowUndefined: boolean): GeoBuilt {
+function finishSlopeValue(given: GivenLine, dir: 'parallel' | 'perp', seed: number): GeoBuilt {
+  const answer = slopeText(dir === 'parallel' ? given.m : perpSlope(given.m))
+  const traps = slopeTraps(given.m, dir)
   if (traps.length === 0) throw new Error('no slope trap')
   const stage = numberStage(
     'result',
@@ -1025,68 +1223,76 @@ function finishSlopeValue(prompt: string, answer: string, traps: Draft[], figure
     answer,
     'Use the slope the question asks for. A right angle flips the fraction and changes the sign.',
     UNIT3_RULE_IDS.slope,
-    ['The slope follows from the line in the problem.'],
+    [given.why, turnWords(given, dir)],
     traps,
-    { allowUndefined },
+    { allowUndefined: answer === 'undefined' || traps.some((t) => t.text === 'undefined') },
   )
-  return pack('lineSlopes', prompt, figure, [stage], [], ['The slope is the one the question asked for.'], seed, 'Slope', TYPE, PARALLEL_RULES, { kind: 'slope' })
+  const prompt = `What is the slope of a line ${dir === 'parallel' ? 'parallel' : 'perpendicular'} to the line ${given.text}?`
+  return pack('lineSlopes', prompt, gridFigure([given], null, `A coordinate grid showing the line ${given.text}.`), [stage], [], stage.reveal, seed, 'Slope', TYPE, PARALLEL_RULES, { kind: 'slope' })
 }
 
-function finishEquation(given: Rational | null, k: number, px: number, py: number, dir: 'parallel' | 'perp', shown: string, seed: number): GeoBuilt {
-  const slope = dir === 'parallel' ? given : perpSlope(given)
+function finishEquation(given: GivenLine, px: number, py: number, dir: 'parallel' | 'perp', seed: number): GeoBuilt {
+  const slope = dir === 'parallel' ? given.m : perpSlope(given.m)
   const answer = lineText(slope, px, py)
-  const original = lineText(given, 0, k)
-  if (answer === original) throw new Error('point is on the given line')
+  const original = given.m === null ? lineText(null, given.k.n / given.k.d, 0) : formatLine(readBack(`y = (${given.m.n}/${given.m.d})*x + (${given.k.n}/${given.k.d})`))
+  // With either slope, a point on the given line would make the old line the answer, or a line she can read off.
+  if (lineText(given.m, px, py) === original) throw new Error('point is on the given line')
   const traps: Draft[] = []
+  const slip = (id: ErrorPatternId, text: string, witness: string) => {
+    if (text !== answer && !traps.some((t) => t.text === text)) traps.push({ id, stage: 'result', text, witness })
+  }
   if (dir === 'parallel') {
-    traps.push({
-      id: 'geo_parallel_kept_intercept',
-      stage: 'result',
-      text: original,
-      witness: 'That equation still has the original line’s intercept, so it misses the point.',
-    })
-  } else if (given && ratToString(given) !== '0' && slope) {
-    const flipped = lineText(reciprocalOnly(given), px, py)
-    const signed = lineText(signOnly(given), px, py)
-    if (flipped !== answer) {
-      traps.push({ id: 'geo_perp_reciprocal_only', stage: 'result', text: flipped, witness: 'Flipping only the fraction, and not the sign, is a different line.' })
-    }
-    if (signed !== answer && signed !== flipped) {
-      traps.push({ id: 'geo_perp_sign_only', stage: 'result', text: signed, witness: 'Changing only the sign, and not flipping the fraction, is a different line.' })
-    }
+    slip('geo_parallel_kept_intercept', original, 'That equation still has the original line’s intercept, so it misses the point.')
+  } else if (given.m && !isLevel(given.m)) {
+    slip('geo_perp_reciprocal_only', lineText(reciprocalOnly(given.m), px, py), 'Flipping only the fraction, and not the sign, is a different line.')
+    slip('geo_perp_sign_only', lineText(signOnly(given.m), px, py), 'Changing only the sign, and not flipping the fraction, is a different line.')
+    slip('geo_lines_relation_swapped', lineText(given.m, px, py), 'That line goes through the point with the slope you were given. A right angle changes the slope.')
   } else {
-    const kept = lineText(given, px, py)
-    if (kept !== answer) {
-      traps.push({
-        id: 'geo_vertical_as_zero',
-        stage: 'result',
-        text: kept,
-        witness: 'A vertical line and a horizontal line are not the same. A right angle switches which one you have.',
-      })
-    }
+    slip('geo_vertical_as_zero', lineText(given.m, px, py), 'A vertical line and a horizontal line are not the same. A right angle switches which one you have.')
   }
   if (traps.length === 0) throw new Error('no equation trap')
+  const at = showPt(px, py)
+  const finishWords =
+    slope === null
+      ? `A vertical line through ${at} is x = ${showInt(px)}.`
+      : isLevel(slope)
+        ? `A horizontal line through ${at} is y = ${showInt(py)}.`
+        : throughWords(slope, px, py, answer)
   const stage = lineStage(
     'Equation',
     answer,
     'Keep the slope the question asks for, then make the line contain the point.',
     UNIT3_RULE_IDS.line,
-    ['The new line contains the given point and has the slope the question asks for.'],
+    [given.why, turnWords(given, dir), finishWords],
     traps,
   )
   const word = dir === 'parallel' ? 'parallel' : 'perpendicular'
-  const prompt = `What is an equation of the line that passes through (${px}, ${py}) and is ${word} to the line ${shown}?`
-  const figure = gridFigure([{ m: given, k }], { x: px, y: py }, `A coordinate grid showing the line ${shown} and the point P (${px}, ${py}).`)
+  const prompt = `What is an equation of the line that passes through ${at} and is ${word} to the line ${given.text}?`
+  const figure = gridFigure([given], { x: px, y: py }, `A coordinate grid showing the line ${given.text} and the point P ${at}.`)
   return pack('lineSlopes', prompt, figure, [stage], [], stage.reveal, seed, 'Equation of a line', TYPE, PARALLEL_RULES, { kind: 'equation', dir })
 }
 
-function finishRelation(m1: Rational | null, k1: number, m2: Rational | null, k2: number, shown1: string, shown2: string, seed: number): GeoBuilt {
-  const s1 = slopeText(m1)
-  const s2 = slopeText(m2)
-  let answer = 'neither'
-  if (s1 === s2) answer = 'par'
-  else if ((s1 === 'undefined' && s2 === '0') || (s2 === 'undefined' && s1 === '0')) answer = 'perp'
-  else if (m1 && m2 && ratToString(ratMul(m1, m2)) === '-1') answer = 'perp'
+/** "Put (−6, 2) into y = (3/2)x + b: 2 = (3/2)(−6) + b, so b = 11 and the line is y = (3/2)x + 11." */
+function throughWords(m: Rational, px: number, py: number, answer: string): string {
+  const b = ratSub(rat(py, 1), ratMul(m, rat(px, 1)))
+  const product = m.d === 1 && m.n === 1 ? showInt(px) : m.d === 1 && m.n === -1 ? `−${inner(px)}` : `${slopeCoefficient(m, '−')}(${showInt(px)})`
+  return `Put ${showPt(px, py)} into y = ${slopeHead(m)} + b: ${showInt(py)} = ${product} + b, so b = ${ratToString(b).replace('-', '−')} and the line is ${answer.replace(/-/g, '−')}.`
+}
+
+function readBack(text: string) {
+  const read = readLine(text)
+  if (!read.ok) throw new Error(text)
+  return read.line
+}
+
+function finishRelation(first: GivenLine, second: GivenLine, seed: number): GeoBuilt {
+  const m1 = first.m
+  const m2 = second.m
+  if (first.text === second.text) throw new Error('the same line twice')
+  const same = slopeText(m1) === slopeText(m2)
+  if (same && first.k.n === second.k.n && first.k.d === second.k.d) throw new Error('the same line in two forms')
+  const right = (m1 === null && isLevel(m2)) || (m2 === null && isLevel(m1)) || (m1 !== null && m2 !== null && ratToString(ratMul(m1, m2)) === '-1')
+  const answer = same ? 'par' : right ? 'perp' : 'neither'
   const trapId = answer === 'par' ? 'perp' : 'par'
   const stage = choiceStage(
     'a',
@@ -1100,146 +1306,107 @@ function finishRelation(m1: Rational | null, k1: number, m2: Rational | null, k2
     answer,
     'Same slope, a right angle between the lines, or something else.',
     UNIT3_RULE_IDS.slope,
-    ['Compare the slopes, including a line with no slope number.'],
+    [`${first.why} ${second.why}`, relationWords(m1, m2, answer)],
     seed,
   )
-  const prompt = `The line ${shown1} and the line ${shown2} are drawn. Are the lines parallel, perpendicular, or neither?`
-  const figure = gridFigure(
-    [
-      { m: m1, k: k1 },
-      { m: m2, k: k2 },
-    ],
-    null,
-    `A coordinate grid showing ${shown1} and ${shown2}.`,
-  )
+  const prompt = `The line ${first.text} and the line ${second.text} are drawn. Are the lines parallel, perpendicular, or neither?`
+  const figure = gridFigure([first, second], null, `A coordinate grid showing ${first.text} and ${second.text}.`)
   return pack('lineSlopes', prompt, figure, [stage], [], stage.reveal, seed, 'Parallel or perpendicular', PICK, PARALLEL_RULES, { kind: 'relation' })
 }
 
-export function drawLineSlopes(seed: number): GeoBuilt {
-  if (seed === 1) {
-    const m = rat(2, 1)
-    return finishSlopeValue(
-      'What is the slope of a line perpendicular to the line y = 2x + 3?',
-      '-1/2',
-      [{ id: 'geo_perp_reciprocal_only', stage: 'result', text: '1/2', witness: 'Flipping only the fraction, and not the sign, is a different slope.' }],
-      gridFigure([{ m, k: 3 }], null, 'A coordinate grid showing the line y = 2x + 3.'),
-      seed,
-      false,
-    )
-  }
-  if (seed === 2) {
-    return finishEquation(rat(2, 1), 3, 1, 4, 'parallel', 'y = 2x + 3', seed)
-  }
-  if (seed === 3) {
-    const m = rat(3, 1)
-    return finishSlopeValue(
-      'What is the slope of a line perpendicular to the line y = 3x − 1?',
-      '-1/3',
-      [{ id: 'geo_perp_sign_only', stage: 'result', text: '-3', witness: 'Changing only the sign, and not flipping the fraction, is a different slope.' }],
-      gridFigure([{ m, k: -1 }], null, 'A coordinate grid showing the line y = 3x − 1.'),
-      seed,
-      false,
-    )
-  }
-  if (seed === 4) {
-    return finishRelation(rat(2, 1), 1, rat(2, 1), -4, 'y = 2x + 1', 'y = 2x − 4', seed)
-  }
-  if (seed === 5) {
-    return finishSlopeValue(
-      'What is the slope of a line parallel to the line x = 2?',
-      'undefined',
-      [{ id: 'geo_vertical_as_zero', stage: 'result', text: '0', witness: 'A vertical line has no number for its slope. The number you wrote is the horizontal one.' }],
-      gridFigure([{ m: null, k: 2 }], null, 'A coordinate grid showing the vertical line x = 2.'),
-      seed,
-      true,
-    )
-  }
-  let last = 'no candidate'
-  for (let bump = 0; bump < 20; bump++) {
-    try {
-      return finishSlopeGeneral(seed, bump)
-    } catch (e) {
-      last = e instanceof Error ? e.message : 'bad'
-    }
-  }
-  throw new Error(`gl3.slopes/${seed}: ${last}`)
+function relationWords(m1: Rational | null, m2: Rational | null, answer: 'par' | 'perp' | 'neither'): string {
+  if (m1 === null && m2 === null) return 'Two vertical lines are parallel.'
+  if (m1 === null || m2 === null) return answer === 'perp' ? 'A vertical line and a horizontal line are perpendicular.' : 'A vertical line is parallel only to a vertical line and perpendicular only to a horizontal one, so these lines are neither.'
+  if (answer === 'par') return 'The slopes are equal and the lines are different, so the lines are parallel.'
+  const product = `${slopeWords(m1)} · ${innerSlope(m2)} = ${slopeWords(ratMul(m1, m2))}`
+  if (answer === 'perp') return `The product of the slopes is ${product}, so the lines are perpendicular.`
+  return `The slopes are not equal, and their product is ${product}, not −1. So the lines are neither parallel nor perpendicular.`
 }
 
-function finishSlopeGeneral(seed: number, bump: number): GeoBuilt {
-  const s = seed + bump * 3
-  const kind = s % 5
-  const m = SLOPES[s % SLOPES.length]!
-  const k = [1, 2, 3, 5, 6, -2, -3, 8][s % 8]!
-  const dir: 'parallel' | 'perp' = s % 2 === 0 ? 'perp' : 'parallel'
-  if (kind === 4 || s % 11 === 0) {
-    const vertical = s % 2 === 0
-    const given = vertical ? null : rat(0, 1)
-    const kk = vertical ? 2 + (s % 3) : 3 + (s % 3)
-    if (dir === 'parallel' && kind !== 3) {
-      const asked = 'parallel' as const
-      const answer = slopeText(given)
-      return finishSlopeValue(
-        `What is the slope of a line parallel to the line ${showGiven(given, kk)}?`,
-        answer,
-        slopeTraps(given, asked),
-        gridFigure([{ m: given, k: kk }], null, `A coordinate grid showing ${showGiven(given, kk)}.`),
-        seed,
-        answer === 'undefined' || slopeTraps(given, asked).some((t) => t.text === 'undefined'),
-      )
-    }
-    const px = 4 + (s % 2)
-    const py = 1
-    return finishEquation(given, kk, px, py, dir === 'parallel' ? 'perp' : 'parallel', showGiven(given, kk), seed)
-  }
-  if (kind === 0) {
-    const shown = s % 8 === 0 && ratToString(m) !== '0' ? showStandard(m, k) : showGiven(m, k)
-    const answer = slopeText(dir === 'parallel' ? m : perpSlope(m))
-    const traps = slopeTraps(m, dir)
-    const word = dir === 'parallel' ? 'parallel' : 'perpendicular'
-    return finishSlopeValue(
-      `What is the slope of a line ${word} to the line ${shown}?`,
-      answer,
-      traps,
-      gridFigure([{ m, k }], null, `A coordinate grid showing the line ${shown}.`),
-      seed,
-      answer === 'undefined' || traps.some((t) => t.text === 'undefined'),
-    )
-  }
-  if (kind === 1) {
-    const x1 = 0
-    const y1 = 1 + (s % 3)
-    const x2 = x1 + m.d
-    const y2 = y1 + m.n
-    const answer = slopeText(dir === 'parallel' ? m : perpSlope(m))
-    const traps = slopeTraps(m, dir)
-    const word = dir === 'parallel' ? 'parallel' : 'perpendicular'
-    return finishSlopeValue(
-      `What is the slope of a line ${word} to the line through (${x1}, ${y1}) and (${x2}, ${y2})?`,
-      answer,
-      traps,
-      gridFigure([{ m, k: y1 - (m.n / m.d) * x1 }], null, `A coordinate grid showing the line through (${x1}, ${y1}) and (${x2}, ${y2}).`),
-      seed,
-      answer === 'undefined' || traps.some((t) => t.text === 'undefined'),
-    )
-  }
-  if (kind === 2) {
-    const mode = s % 3
-    if (mode === 0) return finishRelation(m, k, m, k + 2 + (s % 2), showGiven(m, k), showGiven(m, k + 2 + (s % 2)), seed)
-    if (mode === 1) {
-      const p = perpSlope(m)
-      const k2 = k + 3
-      return finishRelation(m, k, p, p === null ? 2 : k2, showGiven(m, k), showGiven(p, p === null ? 2 : k2), seed)
-    }
-    const other = SLOPES[(s + 3) % SLOPES.length]!
-    if (ratToString(other) === ratToString(m) || (perpSlope(m) && ratToString(other) === ratToString(perpSlope(m)!))) throw new Error('not neither')
-    return finishRelation(m, k, other, k + 1, showGiven(m, k), showGiven(other, k + 1), seed)
-  }
-  const px = 1 + (s % 3)
-  const py = 4 + (s % 2)
-  const on = m === null ? px === k : Math.abs(py - (m.n / m.d) * px - k) < 1e-9
-  if (on) throw new Error('point on line')
-  const shown = s % 5 === 0 ? showStandard(m, k) : showGiven(m, k)
-  return finishEquation(m, k, px, py, dir, shown, seed)
+type SlopeForm = 'slope' | 'relation' | 'equation' | 'equationStandard'
+
+/** A slope, a comparison, or an equation. A third of the equations start from standard form. */
+const SLOPE_FORMS: readonly (readonly [SlopeForm, number])[] = [
+  ['slope', 25],
+  ['relation', 25],
+  ['equation', 33.3],
+  ['equationStandard', 16.7],
+]
+
+export function drawLineSlopes(seed: number): GeoBuilt {
+  const form = shareOf(seed, 631, SLOPE_FORMS)
+  // Vertical and horizontal lines are one problem in ten. They have no standard form to solve.
+  const level = shareOf(seed, 632, [['level', 10], ['slanted', 90]] as const) === 'level'
+  return redraw('gl3.slopes', seed, 633, (rng) => {
+    const dir = rng.pick(['parallel', 'perp'] as const)
+    if (form === 'relation') return ship(level ? drawLevelRelation(rng, seed) : drawRelation(rng, seed))
+    const at = rng.intExcept(-9, 9, [0])
+    if (form === 'slope') return ship(finishSlopeValue(level ? givenLevel(rng.pick(['vertical', 'horizontal'] as const), at) : drawGiven(rng), dir, seed))
+    const px = rng.intExcept(-9, 9, [0])
+    const py = rng.int(-9, 9)
+    if (level) return ship(finishEquation(givenLevel(rng.pick(['vertical', 'horizontal'] as const), at), px, py, dir, seed))
+    const m = drawSlope(rng)
+    const given = form === 'equationStandard' ? drawStandard(rng, m, true) : givenBySlope(m, rng.intExcept(-9, 9, [0]))
+    const slope = dir === 'parallel' ? m : perpSlope(m)!
+    const b = ratSub(rat(py, 1), ratMul(slope, rat(px, 1)))
+    if (b.d !== 1 || Math.abs(b.n) > 20) throw new Error('intercept')
+    return ship(finishEquation(given, px, py, dir, seed))
+  })
+}
+
+/** A slanted line, from an equation or from two points. */
+function drawGiven(rng: Rng): GivenLine {
+  const m = drawSlope(rng)
+  const source = pickShare(rng, [['slope', 40], ['points', 35], ['standard', 25]] as const)
+  if (source === 'points') return drawPoints(rng, m)
+  return source === 'standard' ? drawStandard(rng, m, false) : givenBySlope(m, rng.intExcept(-9, 9, [0]))
+}
+
+function drawEquationOf(rng: Rng, m: Rational): GivenLine {
+  return rng.chance(0.4) ? drawStandard(rng, m, false) : givenBySlope(m, rng.intExcept(-9, 9, [0]))
+}
+
+/** A third each. The lines that are neither are usually a half-done perpendicular. */
+function drawRelation(rng: Rng, seed: number): GeoBuilt {
+  const m = drawSlope(rng)
+  const kind = rng.pick(['par', 'perp', 'neither'] as const)
+  const other = kind === 'par' ? m : kind === 'perp' ? perpSlope(m)! : rng.pick([reciprocalOnly(m), rat(-m.n, m.d), drawSlope(rng)])
+  const built = finishRelation(drawEquationOf(rng, m), drawEquationOf(rng, other), seed)
+  if (built.answer.stages[0]!.answerText !== kind) throw new Error('relation')
+  return built
+}
+
+function drawLevelRelation(rng: Rng, seed: number): GeoBuilt {
+  const at = () => rng.intExcept(-9, 9, [0])
+  const kind = rng.pick(['vertical', 'horizontal'] as const)
+  const first = givenLevel(kind, at())
+  const second = pickShare(rng, [
+    [() => givenLevel(kind, at()), 1],
+    [() => givenLevel(kind === 'vertical' ? 'horizontal' : 'vertical', at()), 1],
+    [() => givenBySlope(drawSlope(rng), at()), 1],
+  ] as const)()
+  return rng.chance(0.5) ? finishRelation(first, second, seed) : finishRelation(second, first, seed)
+}
+
+export type HandLine = { m: [number, number]; k: number } | { standard: [number, number, number] } | { points: [[number, number], [number, number]] } | { x: number } | { y: number }
+
+function handLine(line: HandLine): GivenLine {
+  if ('m' in line) return givenBySlope(rat(line.m[0], line.m[1]), line.k)
+  if ('standard' in line) return givenByStandard(...line.standard)
+  if ('points' in line) return givenByPoints({ x: line.points[0][0], y: line.points[0][1] }, { x: line.points[1][0], y: line.points[1][1] })
+  return 'x' in line ? givenLevel('vertical', line.x) : givenLevel('horizontal', line.y)
+}
+
+export function handSlope(line: HandLine, dir: 'parallel' | 'perp'): GeoBuilt {
+  return finishSlopeValue(handLine(line), dir, 1)
+}
+
+export function handEquation(line: HandLine, through: [number, number], dir: 'parallel' | 'perp'): GeoBuilt {
+  return finishEquation(handLine(line), through[0], through[1], dir, 1)
+}
+
+export function handRelation(first: HandLine, second: HandLine): GeoBuilt {
+  return finishRelation(handLine(first), handLine(second), 1)
 }
 
 // --- triangles ------------------------------------------------------------------
@@ -1424,32 +1591,53 @@ function polygonPoints(n: number): Pt[] {
   return pts
 }
 
-function polygonFigure(n: number, aria: string, mark?: { label: string; exterior: boolean }): GeoFigureSpec {
-  const pts = polygonPoints(n)
-  const points = pts.map((p, i) => ({ id: `V${i}`, x: p.x, y: p.y }))
-  const segments = pts.map((_, i) => ({ from: `V${i}`, to: `V${(i + 1) % n}` }))
-  const angles: GeoFigureSpec['angles'] = []
-  const rays: GeoFigureSpec['rays'] = []
-  if (mark && !mark.exterior) {
-    angles.push({ vertex: 'V1', from: 'V0', to: 'V2', label: mark.label, radius: 22 })
-  } else if (mark?.exterior) {
-    const v0 = pts[0]!
-    const v1 = pts[1]!
-    const len = Math.hypot(v1.x - v0.x, v1.y - v0.y) || 1
-    const ex = r3(v1.x + ((v1.x - v0.x) / len) * 0.9)
-    const ey = r3(v1.y + ((v1.y - v0.y) / len) * 0.9)
-    points.push({ id: 'E', x: ex, y: ey })
-    rays.push({ from: 'V1', through: 'E' })
-    angles.push({ vertex: 'V1', from: 'E', to: 'V2', label: mark.label, radius: 22 })
-    const got = wedge({ x: v1.x, y: v1.y }, { x: ex, y: ey }, pts[2]!)
-    const want = 360 / n
-    if (Math.abs(got - want) > 2 && Math.abs(got - (180 - want)) < 2) throw new Error('exterior arc is the interior')
-    if (Math.abs(got - want) > 2) throw new Error(`exterior arc ${got.toFixed(1)} want ${want}`)
-  }
-  return { ariaLabel: aria, points, segments, rays, angles }
+function polygonFigure(n: number, aria: string): GeoFigureSpec {
+  const points = polygonPoints(n).map((p, i) => ({ id: `V${i}`, x: p.x, y: p.y }))
+  return { ariaLabel: aria, points, segments: points.map((_, i) => ({ from: `V${i}`, to: `V${(i + 1) % n}` })) }
 }
 
-function intAnswer(n: number, which: 'sum' | 'each-int' | 'each-ext' | 'ext-sum'): { text: string; trap: string; id: ErrorPatternId; angles: number[] } {
+/**
+ * One corner of a regular polygon, with its true angle. "How many sides?" may not draw the whole polygon, because
+ * she could count them. The two sides run on dashed, and the picture stops there.
+ */
+function cornerFigure(kind: 'int' | 'ext', degrees: number): GeoFigureSpec {
+  const inside = kind === 'int' ? degrees : 180 - degrees
+  // An interior angle opens downward, evenly. For an exterior angle one side is level, so its extension is too.
+  const toA = kind === 'int' ? 270 - inside / 2 : 180
+  const toB = toA + inside
+  const out = (r: number, deg: number): Pt => ({ x: r3(r * Math.cos(rad(deg))), y: r3(r * Math.sin(rad(deg))) })
+  const points: GeoFigureSpec['points'] = [
+    { id: 'V', x: 0, y: 0 },
+    { id: 'A', ...out(2, toA) },
+    { id: 'A2', ...out(3, toA) },
+    { id: 'B', ...out(2, toB) },
+    { id: 'B2', ...out(3, toB) },
+  ]
+  const segments: GeoFigureSpec['segments'] = [
+    { from: 'V', to: 'A' },
+    { from: 'A', to: 'A2', dashed: true },
+    { from: 'V', to: 'B' },
+    { from: 'B', to: 'B2', dashed: true },
+  ]
+  const label = `${degrees}°`
+  if (kind === 'int') {
+    return {
+      ariaLabel: `One corner of a regular polygon. The interior angle there is marked ${degrees} degrees, and the two sides run on past the picture.`,
+      points,
+      segments,
+      angles: [{ vertex: 'V', from: 'A', to: 'B', label, radius: 22 }],
+    }
+  }
+  return {
+    ariaLabel: `One corner of a regular polygon. One side is extended past the corner, the exterior angle there is marked ${degrees} degrees, and the two sides run on past the picture.`,
+    points: [...points, { id: 'E', ...out(2.4, 0) }],
+    segments,
+    rays: [{ from: 'V', through: 'E' }],
+    angles: [{ vertex: 'V', from: 'E', to: 'B', label, radius: 22 }],
+  }
+}
+
+function intAnswer(n: number, which: PolygonAsk): { text: string; trap: string; id: keyof typeof POLYGON_WITNESS; angles: number[] } {
   if (which === 'sum') {
     const value = (n - 2) * 180
     return { text: String(value), trap: String(n * 180), id: 'geo_interior_sum_n180', angles: [] }
@@ -1472,46 +1660,59 @@ function intAnswer(n: number, which: 'sum' | 'each-int' | 'each-ext' | 'ext-sum'
   return { text: ratToString(value), trap, id: 'geo_interior_not_divided', angles }
 }
 
-function finishPolygonAsk(n: number, which: 'sum' | 'each-int' | 'each-ext' | 'ext-sum', seed: number): GeoBuilt {
+type PolygonAsk = 'sum' | 'each-int' | 'each-ext' | 'ext-sum'
+
+const POLYGON_NUDGE: Record<PolygonAsk, string> = {
+  'ext-sum': 'One exterior angle at each vertex makes a full turn.',
+  'each-ext': 'A full turn is shared equally by the sides.',
+  'each-int': 'Find the interior sum, then share it equally.',
+  sum: 'Use a straight angle for each side after the first two.',
+}
+
+const POLYGON_WITNESS = {
+  geo_interior_sum_n180: 'That count uses one straight angle for every side. The first two sides do not add another straight angle.',
+  geo_interior_not_divided: 'That is the sum of the interior angles. Each one is that sum shared equally.',
+  geo_exterior_180_over_n: 'Each exterior angle is a full turn shared by the sides, not a straight angle shared by the sides.',
+  geo_exterior_sum_as_interior: 'That sum grows with the number of sides. One exterior angle at each vertex makes a full turn.',
+} as const
+
+/** The formula with this polygon's numbers, then the answer. */
+function polygonReveal(n: number, which: PolygonAsk, answer: string): string[] {
+  const inside = (n - 2) * 180
+  if (which === 'sum') return [`The sum is (n − 2) · 180 = ${n - 2} · 180 = ${inside}°.`]
+  if (which === 'each-int') return [`The interior angles add to (n − 2) · 180 = ${n - 2} · 180 = ${inside}°. The ${n} angles are equal, so each one is ${inside} / ${n} = ${answer}°.`]
+  if (which === 'each-ext') return [`The exterior angles add to 360°, and the ${n} of them are equal, so each one is 360 / ${n} = ${answer}°.`]
+  return ['One exterior angle at each vertex makes a full turn, however many sides there are, so the sum is 360°.']
+}
+
+/** What a question calls a polygon: the names her class uses, else "15-gon". */
+const ASKED_AS: Record<number, string> = { 5: 'pentagon', 6: 'hexagon', 8: 'octagon', 10: 'decagon', 12: 'dodecagon' }
+
+function finishPolygonAsk(n: number, which: PolygonAsk, seed: number): GeoBuilt {
   const solved = intAnswer(n, which)
   const regular = which === 'each-int' || which === 'each-ext'
   const noun = regular ? 'regular' : 'convex'
+  const name = ASKED_AS[n] ?? `${n}-gon`
   const what =
     which === 'sum'
-      ? `What is the sum of the interior angles of a convex ${n}-gon?`
+      ? `What is the sum of the interior angles of a convex ${name}?`
       : which === 'each-int'
-        ? `What is each interior angle of a regular ${n}-gon?`
+        ? `What is each interior angle of a regular ${name}?`
         : which === 'each-ext'
-          ? `What is each exterior angle of a regular ${n}-gon?`
-          : `What is the sum of the exterior angles of a convex ${n}-gon, one at each vertex?`
+          ? `What is each exterior angle of a regular ${name}?`
+          : `What is the sum of the exterior angles of a convex ${name}, one at each vertex?`
   const label = which === 'sum' || which === 'ext-sum' ? 'The sum' : 'Each angle'
-  const nudge =
-    which === 'ext-sum'
-      ? 'One exterior angle at each vertex makes a full turn.'
-      : which === 'each-ext'
-        ? 'A full turn is shared equally by the sides.'
-        : which === 'each-int'
-          ? 'Find the interior sum, then share it equally.'
-          : 'Use a straight angle for each side after the first two.'
-  const witness =
-    solved.id === 'geo_interior_sum_n180'
-      ? 'That count uses one straight angle for every side. The first two sides do not add another straight angle.'
-      : solved.id === 'geo_interior_not_divided'
-        ? 'That is the sum of the interior angles. Each one is that sum shared equally.'
-        : solved.id === 'geo_exterior_180_over_n'
-          ? 'Each exterior angle is a full turn shared by the sides, not a straight angle shared by the sides.'
-          : 'That sum grows with the number of sides. One exterior angle at each vertex makes a full turn.'
   const card = which === 'ext-sum' || which === 'each-ext' ? UNIT3_RULE_IDS.exterior : UNIT3_RULE_IDS.polygon
-  const stage = numberStage('result', label, DEG_HINT, solved.text, nudge, card, ['The polygon in the question has one answer.'], [
-    { id: solved.id, stage: 'result', text: solved.trap, witness },
+  const stage = numberStage('result', label, DEG_HINT, solved.text, POLYGON_NUDGE[which], card, polygonReveal(n, which, solved.text), [
+    { id: solved.id, stage: 'result', text: solved.trap, witness: POLYGON_WITNESS[solved.id] },
   ])
-  const figure = polygonFigure(n, `A ${noun} ${n}-gon.`)
+  const figure = polygonFigure(n, `A ${noun} ${name}.`)
   return pack('polygonAngles', what, figure, [stage], solved.angles, stage.reveal, seed, 'Polygon angles', TYPE, POLYGON_RULES, { n, which })
 }
 
 function finishSides(kind: 'int' | 'ext', degrees: number, seed: number): GeoBuilt {
   const n = kind === 'ext' ? 360 / degrees : 360 / (180 - degrees)
-  if (!Number.isInteger(n) || n < 3 || n > 20) throw new Error('n')
+  if (!Number.isInteger(n) || n < 3 || n > 36) throw new Error('n')
   const trap = kind === 'ext' ? rat(180, degrees) : rat(360, degrees)
   const trapText = ratToString(trap)
   if (trapText === String(n)) throw new Error('trap collided')
@@ -1524,52 +1725,262 @@ function finishSides(kind: 'int' | 'ext', degrees: number, seed: number): GeoBui
     kind === 'ext'
       ? `Each exterior angle of a regular polygon measures ${degrees}°. How many sides does it have?`
       : `Each interior angle of a regular polygon measures ${degrees}°. How many sides does it have?`
-  const stage = numberStage('result', 'The number of sides', SIDES_HINT, String(n), witness, UNIT3_RULE_IDS.exterior, ['The number of sides comes from a full turn and one exterior angle.'], [
+  const stage = numberStage('result', 'The number of sides', SIDES_HINT, String(n), witness, UNIT3_RULE_IDS.exterior, [`${kind === 'ext' ? '' : `Each exterior angle is 180 − ${degrees} = ${180 - degrees}°. `}The exterior angles add to 360°, so there are 360 / ${kind === 'ext' ? degrees : 180 - degrees} = ${n} sides.`], [
     { id, stage: 'result', text: trapText, witness },
   ])
-  const figure = polygonFigure(n, `A regular polygon with one ${kind === 'ext' ? 'exterior' : 'interior'} angle marked ${degrees} degrees.`, {
-    label: `${degrees}°`,
-    exterior: kind === 'ext',
-  })
-  return pack('polygonAngles', prompt, figure, [stage], kind === 'ext' || (degrees > 0 && degrees < 180) ? [degrees] : [], stage.reveal, seed, 'How many sides', TYPE, POLYGON_RULES, {
+  return pack('polygonAngles', prompt, cornerFigure(kind, degrees), [stage], kind === 'ext' || (degrees > 0 && degrees < 180) ? [degrees] : [], stage.reveal, seed, 'How many sides', TYPE, POLYGON_RULES, {
     n,
     which: kind,
   })
 }
 
-export function drawPolygonAngles(seed: number): GeoBuilt {
-  if (seed === 1) return finishPolygonAsk(7, 'sum', seed)
-  if (seed === 2) return finishPolygonAsk(8, 'each-int', seed)
-  if (seed === 3) return finishPolygonAsk(6, 'each-ext', seed)
-  if (seed === 4) return finishSides('int', 120, seed)
-  if (seed === 5) return finishPolygonAsk(10, 'ext-sum', seed)
-  let last = 'no candidate'
-  for (let bump = 0; bump < 24; bump++) {
-    try {
-      const s = seed + bump
-      const mode = s % 6
-      if (mode === 0) return finishPolygonAsk(3 + ((s * 2) % 18), 'sum', seed)
-      if (mode === 1) return finishPolygonAsk(DIVISORS[s % DIVISORS.length]!, 'each-int', seed)
-      if (mode === 2) {
-        const n = DIVISORS[s % DIVISORS.length]!
-        if (n === 4) throw new Error('skip square exterior')
-        return finishPolygonAsk(n, 'each-ext', seed)
-      }
-      if (mode === 3) {
-        const options = DIVISORS.filter((n) => n !== 4)
-        const n = options[s % options.length]!
-        return finishSides('int', 180 - 360 / n, seed)
-      }
-      if (mode === 4) {
-        const n = DIVISORS[s % DIVISORS.length]!
-        return finishSides('ext', 360 / n, seed)
-      }
-      const n = 3 + ((s * 3) % 18)
-      if (n === 4) throw new Error('skip')
-      return finishPolygonAsk(n, 'ext-sum', seed)
-    } catch (e) {
-      last = e instanceof Error ? e.message : 'bad'
-    }
+/** An angle problem's answers as a figure sees them: the true angles, and one expression in x for each. */
+interface PolygonSpec {
+  kind: 'interior' | 'exterior'
+  /** One letter for each vertex, in order around the polygon. */
+  names: string
+  exprs: readonly Lin[]
+  x: number
+  shape?: PolygonShape
+}
+
+/** The choices the angles leave open. The plain shape has its first side along the bottom and nearly equal sides. */
+interface PolygonShape {
+  /** Degrees the whole figure is turned. */
+  turn: number
+  /** The side lengths to come close to. */
+  sides: readonly number[]
+  /** How far past its vertex an extended side runs. */
+  reach: number
+}
+
+const POLYGON_NAMES: Record<number, string> = { 4: 'quadrilateral', 5: 'pentagon', 6: 'hexagon' }
+
+/**
+ * A convex polygon with these interior angles. The angles fix every side's direction, and the side lengths are the
+ * ones closest to `shape.sides` that close the figure.
+ */
+function polygonFrom(interior: readonly number[], shape: PolygonShape): Pt[] {
+  const n = interior.length
+  const along: Pt[] = []
+  let heading = shape.turn
+  for (let i = 0; i < n; i++) {
+    if (i > 0) heading += 180 - interior[i]!
+    along.push({ x: Math.cos(rad(heading)), y: Math.sin(rad(heading)) })
   }
-  throw new Error(`gpa.polygon/${seed}: ${last}`)
+  const total = (f: (d: Pt, i: number) => number) => along.reduce((sum, d, i) => sum + f(d, i), 0)
+  const sx = total((d, i) => d.x * shape.sides[i]!)
+  const sy = total((d, i) => d.y * shape.sides[i]!)
+  const xx = total((d) => d.x * d.x)
+  const xy = total((d) => d.x * d.y)
+  const yy = total((d) => d.y * d.y)
+  const det = xx * yy - xy * xy
+  const p = (yy * sx - xy * sy) / det
+  const q = (xx * sy - xy * sx) / det
+  const pts: Pt[] = [{ x: 0, y: 0 }]
+  for (let i = 0; i < n; i++) {
+    const length = shape.sides[i]! - p * along[i]!.x - q * along[i]!.y
+    if (length < 0.55 || length > 1.8) throw new Error('a side is too short or too long')
+    const last = pts[pts.length - 1]!
+    pts.push({ x: r3(last.x + 3 * length * along[i]!.x), y: r3(last.y + 3 * length * along[i]!.y) })
+  }
+  const end = pts.pop()!
+  if (Math.hypot(end.x, end.y) > 0.02) throw new Error('the polygon does not close')
+  return pts
+}
+
+function algebraFigure(spec: PolygonSpec, interior: readonly number[], aria: string): GeoFigureSpec {
+  const n = interior.length
+  const shape = spec.shape ?? { turn: 0, sides: interior.map(() => 1), reach: 1.5 }
+  const pts = polygonFrom(interior, shape)
+  const center = { x: pts.reduce((sum, p) => sum + p.x, 0) / n, y: pts.reduce((sum, p) => sum + p.y, 0) / n }
+  const points: GeoFigureSpec['points'] = pts.map((p, i) => ({ id: `V${i}`, x: p.x, y: p.y, label: spec.names[i]!, labelSide: p.y > center.y ? 'above' : 'below' }))
+  const segments: NonNullable<GeoFigureSpec['segments']> = pts.map((_, i) => ({ from: `V${i}`, to: `V${(i + 1) % n}` }))
+  const angles: NonNullable<GeoFigureSpec['angles']> = []
+  pts.forEach((v, i) => {
+    const before = pts[(i + n - 1) % n]!
+    const next = `V${(i + 1) % n}`
+    if (spec.kind === 'interior') {
+      angles.push({ vertex: `V${i}`, from: `V${(i + n - 1) % n}`, to: next, label: angleLabel(spec.exprs[i]!), radius: 16 })
+      return
+    }
+    // The side coming into this vertex runs on past it, and the exterior angle is from there to the next side.
+    const length = Math.hypot(v.x - before.x, v.y - before.y)
+    points.push({ id: `E${i}`, x: r3(v.x + ((v.x - before.x) / length) * shape.reach), y: r3(v.y + ((v.y - before.y) / length) * shape.reach) })
+    segments.push({ from: `V${i}`, to: `E${i}` })
+    // Listed from the next side: a label with no room in a narrow angle then goes past the extension, not into the polygon.
+    angles.push({ vertex: `V${i}`, from: next, to: `E${i}`, label: angleLabel(spec.exprs[i]!), radius: 16 })
+  })
+  return { ariaLabel: aria, points, segments, angles }
+}
+
+/** An interior angle's label has to be inside the polygon, and an exterior angle's label outside it. */
+function assertLabelSides(figure: GeoFigureSpec, kind: 'interior' | 'exterior'): void {
+  const layout = figureLayout(figure)
+  const corners = figure.points.filter((p) => p.id.startsWith('V')).map((p) => ({ x: layout.sx(p.x), y: layout.sy(p.y) }))
+  const isInside = (at: Pt) => {
+    const turns = corners.map((a, i) => {
+      const b = corners[(i + 1) % corners.length]!
+      return Math.sign((b.x - a.x) * (at.y - a.y) - (b.y - a.y) * (at.x - a.x))
+    })
+    return new Set(turns).size === 1
+  }
+  for (const label of layout.labels) {
+    if (label.kind !== 'angle') continue
+    const spots = [label.l, (label.l + label.r) / 2, label.r].flatMap((x) => [label.t, label.b].map((y) => ({ x, y })))
+    if (kind === 'interior' ? !spots.every(isInside) : spots.some(isInside)) throw new Error(`the label ${label.text} is on the wrong side of the polygon`)
+  }
+}
+
+function list(items: readonly string[]): string {
+  return `${items.slice(0, -1).join(', ')}, and ${items[items.length - 1]!}`
+}
+
+function finishPolygonX(spec: PolygonSpec, seed: number): GeoBuilt {
+  const { kind, names, exprs, x } = spec
+  const n = names.length
+  const word = POLYGON_NAMES[n]
+  if (!word || exprs.length !== n) throw new Error('polygon size')
+  const measures = exprs.map((e) => e.a * x + e.b)
+  const inside = (n - 2) * 180
+  const total = kind === 'interior' ? inside : 360
+  if (measures.reduce((sum, m) => sum + m, 0) !== total) throw new Error('the angles do not have the right sum')
+  const sum = exprs.reduce((a, e) => lin(a.a + e.a, a.b + e.b), lin(0, 0))
+  const slipTotal = kind === 'interior' ? n * 180 : inside
+  // On a quadrilateral the two sums are the same number, so the slip cannot be told from the right equation.
+  if (slipTotal === total) throw new Error('the slip gives the right equation')
+  const wrong = solveEqual(sum, lin(0, slipTotal))
+  if (!wrong) throw new Error('no x')
+  const largest = measures.indexOf(Math.max(...measures))
+  const at = names[largest]!
+  const id: ErrorPatternId = kind === 'interior' ? 'geo_interior_sum_n180' : 'geo_exterior_sum_as_interior'
+  // She typed an x, so the note starts from that x. The sum questions have notes about a sum.
+  const from = `x = ${qText(wrong).replace('-', '−')} comes from making these angles add to`
+  const note =
+    kind === 'interior'
+      ? `${from} ${n} · 180 = ${slipTotal}°. That counts a straight angle for every side.`
+      : `${from} ${slipTotal}°, the interior sum of a ${word}. These are exterior angles, one at each vertex.`
+  const traps: Draft[] = [
+    { id, stage: 'x', text: qText(wrong), witness: note },
+    { id: 'geo_answered_x', stage: 'result', text: String(x), witness: `${x} is the value of x, not the measure of the angle. Substitute it into ${formatLin(exprs[largest]!)}.` },
+  ]
+  const label = kind === 'interior' ? `m∠${at}` : `Exterior angle at ${at}`
+  const prompt =
+    kind === 'interior'
+      ? `In convex ${word} ${names}, ${list(exprs.map((e, i) => `m∠${names[i]!} = (${formatLin(e)})°`))}. Find x, then m∠${at}, the largest of these angles.`
+      : `Convex ${word} ${names} has one exterior angle drawn at each vertex: ${list(exprs.map((e, i) => `(${formatLin(e)})° at ${names[i]!}`))}. Find x, then the exterior angle at ${at}, the largest of these angles.`
+  const aria = `Convex ${word} ${names}${kind === 'interior' ? '' : ', with each side extended past a vertex to make one exterior angle there'}. ${list(exprs.map((e, i) => `The ${kind} angle at ${names[i]!} is labeled ${angleLabel(e)}`).map((s, i) => (i === 0 ? s : s.replace('The', 'the'))))}.`
+  const card = kind === 'interior' ? UNIT3_RULE_IDS.polygon : UNIT3_RULE_IDS.exterior
+  const start =
+    kind === 'interior'
+      ? `The interior angles of a ${word} add to (${n} − 2) · 180 = ${total}°`
+      : 'One exterior angle at each vertex makes a full turn, so these add to 360°'
+  const stages = [
+    numberStage(
+      'x',
+      'x',
+      X_HINT,
+      String(x),
+      kind === 'interior' ? POLYGON_NUDGE.sum : POLYGON_NUDGE['ext-sum'],
+      card,
+      [`${start}: ${exprs.map(term).join(' + ')} = ${total}. Combine like terms: ${solveText(sum, lin(0, total))}.`],
+      traps,
+    ),
+    numberStage('result', label, DEG_HINT, String(measures[largest]), 'Put the value of x into the expression for this angle.', card, [measureLine(kind === 'interior' ? label : `The exterior angle at ${at}`, exprs[largest]!, x)], traps),
+  ]
+  const figure = algebraFigure(spec, kind === 'interior' ? measures : measures.map((m) => 180 - m), aria)
+  return pack('polygonAngles', prompt, figure, stages, measures, stages.flatMap((s) => s.reveal), seed, 'Polygon angles', TYPE, POLYGON_RULES, { n, which: kind === 'interior' ? 'int-x' : 'ext-x' })
+}
+
+/** Runs of the alphabet without I, J, K, L, M, O, or x: a polygon is named the way a book names one. */
+const VERTEX_RUNS = ['ABCDEFGH', 'PQRSTUVW'] as const
+
+/** The first draw that passes, or a refusal of the whole problem. */
+function firstOf<T>(tries: number, what: string, make: () => T | null): T {
+  for (let attempt = 0; attempt < tries; attempt++) {
+    const got = make()
+    if (got) return got
+  }
+  throw new Error(what)
+}
+
+function drawPolygonX(rng: Rng, kind: 'interior' | 'exterior', seed: number): GeoBuilt {
+  const n = kind === 'interior' ? rng.int(4, 6) : rng.int(5, 6)
+  // Sharper angles than these leave no room for an expression inside, and flatter ones do not look like corners.
+  const [lo, hi, total] = kind === 'interior' ? [15 * n - 15, 5 * n + 135, (n - 2) * 180] : [15, 120, 360]
+  const measures = firstOf(200, 'angle sizes', () => {
+    const some = Array.from({ length: n - 1 }, () => rng.int(lo, hi))
+    const all = [...some, total - some.reduce((sum, m) => sum + m, 0)]
+    if (all.some((m) => m < lo || m > hi || m === 90) || new Set(all).size !== n) return null
+    // A clear gap, so the largest angle also looks like the largest.
+    const [first, second] = [...all].sort((a, b) => b - a)
+    return first! - second! < 5 ? null : all
+  })
+  const { x, exprs } = firstOf(200, 'expressions', () => {
+    const at = drawX(rng)
+    // Every angle needs a p from 1 to 6 with a q from −40 to 60.
+    if (measures.some((m) => m > 6 * at + 60 || m < at - 40)) return null
+    const fitted = measures.map((m) => fitThrough(rng, m, at, [], 6))
+    return new Set(fitted.map((e) => e.a)).size < 3 ? null : { x: at, exprs: fitted }
+  })
+  const run = rng.pick(VERTEX_RUNS)
+  const start = rng.int(0, run.length - n)
+  const names = run.slice(start, start + n)
+  // The numbers are settled. Now a shape whose labels all fit: a turn, side lengths, and how far the sides extend.
+  const shape = firstOf(40, 'no shape fits the labels', () => {
+    const tried: PolygonShape = {
+      turn: kind === 'interior' ? 0 : rng.int(0, 359),
+      sides: measures.map(() => rng.int(7, 14) / 10),
+      reach: rng.int(12, 24) / 10,
+    }
+    try {
+      const figure = algebraFigure({ kind, names, exprs, x, shape: tried }, kind === 'interior' ? measures : measures.map((m) => 180 - m), '')
+      assertClearFigure(figure)
+      assertLabelSides(figure, kind)
+      return tried
+    } catch {
+      return null
+    }
+  })
+  return ship(finishPolygonX({ kind, names, exprs, x, shape }, seed))
+}
+
+export function handPolygonX(spec: PolygonSpec): GeoBuilt {
+  return finishPolygonX(spec, 1)
+}
+
+type PolygonForm = 'sum' | 'each-int' | 'each-ext' | 'sides-int' | 'sides-ext' | 'ext-sum' | 'int-x' | 'ext-x'
+
+const POLYGON_FORMS: readonly (readonly [PolygonForm, number])[] = [
+  ['sum', 15],
+  ['each-int', 15],
+  ['each-ext', 10],
+  ['sides-int', 10],
+  ['sides-ext', 10],
+  ['ext-sum', 5],
+  ['int-x', 20],
+  ['ext-x', 15],
+]
+
+/** Every regular polygon from 5 to 36 sides whose angles are whole numbers of degrees. */
+const REGULAR_SIDES: readonly number[] = Array.from({ length: 32 }, (_, i) => i + 5).filter((n) => 360 % n === 0)
+
+export function drawPolygonAngles(seed: number): GeoBuilt {
+  const form = shareOf(seed, 641, POLYGON_FORMS)
+  return redraw('gpa.polygon', seed, 642, (rng) => {
+    if (form === 'int-x' || form === 'ext-x') return drawPolygonX(rng, form === 'int-x' ? 'interior' : 'exterior', seed)
+    if (form === 'sum' || form === 'ext-sum') return ship(finishPolygonAsk(rng.int(5, 20), form, seed))
+    const n = rng.pick(REGULAR_SIDES)
+    if (form === 'sides-int') return ship(finishSides('int', 180 - 360 / n, seed))
+    if (form === 'sides-ext') return ship(finishSides('ext', 360 / n, seed))
+    return ship(finishPolygonAsk(n, form, seed))
+  })
+}
+
+export function handPolygon(n: number, which: PolygonAsk): GeoBuilt {
+  return finishPolygonAsk(n, which, 1)
+}
+
+export function handSides(kind: 'int' | 'ext', degrees: number): GeoBuilt {
+  return finishSides(kind, degrees, 1)
 }

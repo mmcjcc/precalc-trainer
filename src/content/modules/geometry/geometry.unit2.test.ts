@@ -8,6 +8,7 @@ import { ERROR_PATTERNS } from '@/engine'
 import type { ModuleId } from '@/shared/types'
 import { GEO_UNIT2_MISTAKE_IDS, containsAnswer, exampleShowsAnswer, gradeGeoStage, stageDisplay } from './grade'
 import { auditBank } from './bank'
+import { handLaws, handRelated, handTruth } from './logicMake'
 import { LOGIC_RULES, PROOF_RULES } from './unit2Rules'
 import type { GeometryAnswer } from './build'
 
@@ -52,11 +53,11 @@ describe('geometry unit 2 registration', () => {
     expect(auditBank()).toEqual([])
   })
 
-  it('seed 1 of each template shows the trap named in the progress log', () => {
+  it('the vertical-angles statement and chain show the trap named in the progress log', () => {
     const trap = (module: ModuleId, template: string) => answerOf(module, template, 1).trap
-    expect(trap('geoLogic', 'gl.related')).toBe('geo_converse_inverse_swapped')
-    expect(trap('geoLogic', 'gl.truth')).toBe('geo_false_converse')
-    expect(trap('geoLogic', 'gl.laws')).toBe('geo_affirm_conclusion')
+    expect(handRelated('vertical-congruent', 'identify').answer.trap).toBe('geo_converse_inverse_swapped')
+    expect(handTruth('vertical-congruent', 'converse').answer.trap).toBe('geo_false_converse')
+    expect(handLaws('vertical-chain', 0).answer.trap).toBe('geo_affirm_conclusion')
     expect(trap('geoProof', 'gp.reason')).toBe('geo_reflexive_for_symmetric')
     expect(trap('geoProof', 'gp.algebraic')).toBe('geo_reflexive_for_symmetric')
     expect(trap('geoProof', 'gp.twocolumn')).toBe('geo_addition_for_midpoint')
@@ -71,7 +72,7 @@ describe.each(TEMPLATES)('$module/$template over 300 seeds', ({ module, template
       const p = generateProblem(module, template, seed)
       expect(generateProblem(module, template, seed)).toEqual(p)
       expect(() => JSON.stringify(p)).not.toThrow()
-      expect(p.id).toBe(`${module}/${template}@1/${seed.toString(36)}`)
+      expect(p.id).toBe(`${module}/${template}@2/${seed.toString(36)}`)
       expect(p.kind).toBe('geometry')
       expect(p.graph).toEqual({ kind: 'none' })
       expect(p.statementText).toBe(p.answer.type === 'geometry' ? p.answer.prompt : '')

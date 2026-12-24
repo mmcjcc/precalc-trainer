@@ -8,12 +8,21 @@ import type { SatItem, SatSkillId } from '@/content/sat/types'
 import { ERROR_PATTERNS } from '@/engine'
 import { judge } from '@/session/sat/run'
 import type { ErrorPatternId } from '@/shared/types'
-import { RichText } from './RichText'
+import { RichText, ScrollLine } from './RichText'
 
-/** The class lessons behind a skill: "Lesson: Factoring". */
+/**
+ * The class lessons behind a skill: "Lesson: Factoring". Where the skill needs a single problem type of a lesson, that type
+ * names it: "Slopes and equations" says more about a linear function than "Parallel lines and transversals".
+ */
 export function skillLessons(skill: SatSkillId): { id: string; title: string }[] {
-  const ids = [...new Set((getSatSkill(skill)?.types ?? []).map((t) => t.moduleId))]
-  return ids.filter((id) => hasModule(id)).map((id) => ({ id, title: getModule(id).title }))
+  const out = new Map<string, string>()
+  for (const { moduleId, templateIds } of getSatSkill(skill)?.types ?? []) {
+    if (!hasModule(moduleId) || out.has(moduleId)) continue
+    const lesson = getModule(moduleId)
+    const only = templateIds.length === 1 ? lesson.templates.find((t) => t.id === templateIds[0]) : undefined
+    out.set(moduleId, (lesson.templates.length > 1 && only?.title) || lesson.title)
+  }
+  return [...out].map(([id, title]) => ({ id, title }))
 }
 
 const link = 'inline-flex min-h-11 items-center font-semibold text-navy underline'
@@ -57,32 +66,44 @@ export function Explain({ item, answer }: { item: SatItem; answer: string | null
         </h2>
         {!j.ok && j.slip && <CaughtBanner pattern={j.slip} />}
         {j.why && (
-          <p className="overflow-x-auto leading-relaxed text-ink" data-sat-why="">
-            <RichText rich={j.why} />
+          <p className="leading-relaxed text-ink" data-sat-why="">
+            <ScrollLine>
+              <RichText rich={j.why} />
+            </ScrollLine>
           </p>
         )}
         {j.ok && right && (
-          <p className="overflow-x-auto leading-relaxed text-ink">
-            <RichText rich={right.why} />
+          <p className="leading-relaxed text-ink">
+            <ScrollLine>
+              <RichText rich={right.why} />
+            </ScrollLine>
           </p>
         )}
         {!j.ok && (
-          <p className="overflow-x-auto text-ink">
-            The right answer is{' '}
-            <strong>
-              <RightAnswer item={item} />
-            </strong>
-            {item.format === 'mc' ? '' : '.'}
+          <p className="text-ink">
+            <ScrollLine>
+              The right answer is{' '}
+              <strong>
+                <RightAnswer item={item} />
+              </strong>
+              {item.format === 'mc' ? '' : '.'}
+            </ScrollLine>
           </p>
         )}
       </div>
 
       <div>
         <h3 className="font-semibold text-navy">How to solve it</h3>
-        <ol className="mt-1 list-decimal space-y-1.5 pl-5 leading-relaxed text-ink">
+        {/* The numbers are text: a list's own marks stand outside the line, where a box that scrolls cuts them off. */}
+        <ol role="list" className="mt-1 space-y-1.5 leading-relaxed text-ink">
           {item.solution.map((step, i) => (
-            <li key={i} className="overflow-x-auto">
-              <RichText rich={step} />
+            <li key={i} className="flex gap-2">
+              <span className="shrink-0 font-semibold text-navy">{i + 1}.</span>
+              <span className="min-w-0 flex-1">
+                <ScrollLine>
+                  <RichText rich={step} />
+                </ScrollLine>
+              </span>
             </li>
           ))}
         </ol>
@@ -94,11 +115,15 @@ export function Explain({ item, answer }: { item: SatItem; answer: string | null
           <dl className="space-y-2 px-3 pb-3">
             {others.map((c) => (
               <div key={c.id}>
-                <dt className="overflow-x-auto font-semibold text-navy" aria-label={`${c.id}, ${richToPlain(c.text)}`}>
-                  {c.id}. <RichText rich={c.text} />
+                <dt className="font-semibold text-navy" aria-label={`${c.id}, ${richToPlain(c.text)}`}>
+                  <ScrollLine>
+                    {c.id}. <RichText rich={c.text} />
+                  </ScrollLine>
                 </dt>
-                <dd className="overflow-x-auto text-ink">
-                  <RichText rich={c.why} />
+                <dd className="text-ink">
+                  <ScrollLine>
+                    <RichText rich={c.why} />
+                  </ScrollLine>
                 </dd>
               </div>
             ))}

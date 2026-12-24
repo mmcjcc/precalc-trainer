@@ -7,7 +7,7 @@
 #     signOutUrl is set unless AUTH_ALLOWLIST=off
 #   * a malformed APP_PIN_HASH aborts start-up instead of locking everyone out
 #   * / and deep links serve index.html (SPA fallback); a missing /assets/* is a real 404
-#   * /assets/* immutable for a year; index.html and /config.js no-cache
+#   * /assets/* immutable for a year, except a missing one; index.html and /config.js no-cache
 #   * gzip on the JS bundle, security headers present, server_tokens off
 #   * /api/ without the tutor sidecar answers 503 {"error":"tutor offline"} (JSON), /healthz answers
 #     200, image under 60 MB. The sidecar itself, and nginx in front of it: deploy/smoke-tutor.sh
@@ -109,6 +109,10 @@ grep -qi '^content-encoding: gzip' <<<"$H" || fail "$ASSET should be gzipped; he
 pass "/assets immutable + gzip ($ASSET)"
 [ "$(code "$BASE/assets/does-not-exist.js")" = 404 ] || fail "a missing asset must be 404, not the SPA fallback"
 pass "missing asset -> 404"
+H=$(headers "$BASE/assets/does-not-exist.js")
+if grep -qi 'immutable' <<<"$H"; then fail "a missing asset must not be cached for a year; headers: $H"; fi
+grep -qi '^cache-control: no-cache' <<<"$H" || fail "a missing asset should be no-cache; headers: $H"
+pass "missing asset is not kept by the browser"
 
 # ---- misc -------------------------------------------------------------------------------
 [ "$(code "$BASE/api/explain")" = 503 ] || fail "/api/ without the tutor sidecar should answer 503"

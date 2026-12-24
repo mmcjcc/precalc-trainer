@@ -93,8 +93,11 @@ describe('old sets', () => {
   it('reads events the start would fold away after it', () => {
     put(session('sat', TOPICS, 1))
     useStore.setState({ events: finished('sat-0', NOW - 90 * DAY, true) })
-    migrateSat()
-    bootStore(NOW)
+    // After a break the first start only notes that there is something to fold; the next day's start folds it.
+    for (const start of [NOW, NOW + DAY]) {
+      migrateSat()
+      bootStore(start)
+    }
     expect(s().events.some((e) => e.t === 'final_answer')).toBe(false)
     expect(s().satResults[0]!.modules[0]).toMatchObject({ asked: 1, right: 1 })
   })

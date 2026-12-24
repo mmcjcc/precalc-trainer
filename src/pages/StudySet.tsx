@@ -96,7 +96,7 @@ function Editor({ id }: { id: string }) {
 
   return (
     <div className="mx-auto flex w-full max-w-xl flex-col gap-6">
-      <Link to="/study" className="text-sm font-semibold text-navy underline">
+      <Link to="/study" className="inline-flex min-h-11 items-center self-start text-sm font-semibold text-navy underline">
         All study sets
       </Link>
       <div className="flex flex-col gap-1">
@@ -173,7 +173,7 @@ function Editor({ id }: { id: string }) {
                 <button
                   type="button"
                   aria-label={`Remove card ${i + 1}`}
-                  className="min-h-9 rounded-lg px-3 text-sm font-semibold text-navy underline hover:bg-navy-50"
+                  className="min-h-11 rounded-lg px-3 text-sm font-semibold text-navy underline hover:bg-navy-50"
                   onClick={() => setRows((prev) => prev.filter((_, n) => n !== i))}
                 >
                   Remove

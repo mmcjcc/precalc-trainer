@@ -118,7 +118,7 @@ export function CalcPanel({ panels, expression, footer, collapsible = false, gra
       {expression && (
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <code className="rounded bg-navy-50 px-2 py-1 font-mono text-sm text-navy">{expression}</code>
-          <button type="button" onClick={copy} className="min-h-10 rounded-lg border border-navy-100 px-3 text-sm font-semibold text-navy hover:bg-navy-50">
+          <button type="button" onClick={copy} className="min-h-11 rounded-lg border border-navy-100 px-3 text-sm font-semibold text-navy hover:bg-navy-50">
             Copy expression
           </button>
           <span role="status" className="text-sm text-navy/70">

@@ -11,6 +11,7 @@ import { generateProblem, getTemplate } from '@/content'
 import { ERROR_PATTERNS } from '@/engine'
 import { installPointer, removePointer } from '@/components/keypadTesting'
 import { problemPath } from '@/problem/url'
+import { returningStudent } from '@/session/firstRunTesting'
 import { resetStoreForTests, useStore, type Ev } from '@/store'
 import { Home } from '@/pages/Home'
 import ProblemPage from '@/pages/Problem'
@@ -97,6 +98,7 @@ const itemsOf = (list: HTMLElement) => within(list).getAllByRole('listitem').map
 
 beforeEach(() => {
   resetStoreForTests()
+  returningStudent()
   localStorage.clear()
   vi.stubGlobal('IntersectionObserver', GoneObserver)
 })

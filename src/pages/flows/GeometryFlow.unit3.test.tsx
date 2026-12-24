@@ -175,11 +175,22 @@ describe.each(TEMPLATES)('GeometryFlow unit 3 %s/%s', (moduleId, templateId) => 
   )
 })
 
+/** The first problem of this template that fits, since the numbers of a seed are not fixed. */
+function loadWhere(moduleId: ModuleId, templateId: string, fits: (a: GeometryAnswer) => boolean) {
+  for (let seed = 1; seed <= 2000; seed++) {
+    const got = load(moduleId, templateId, seed)
+    if (fits(got.a)) return got
+  }
+  throw new Error(`no ${templateId} fits`)
+}
+
+const isVertical = (a: GeometryAnswer) => a.stages[0]!.answerText === 'cant'
+
 describe('GeometryFlow unit 3 parts', () => {
   it(
     'finding x and then the fact walks both parts',
     () => {
-      const { a, path } = load('geoParallel', 'gl3.converse', 3)
+      const { a, path } = loadWhere('geoParallel', 'gl3.converse', (p) => p.stages[0]!.kind === 'number')
       expect(a.stages.map((stage) => stage.kind)).toEqual(['number', 'choice'])
       renderAt(path)
       expect(screen.getByRole('img', { name: a.figure.ariaLabel })).toBeTruthy()
@@ -191,11 +202,11 @@ describe('GeometryFlow unit 3 parts', () => {
   it(
     'vertical angles cannot decide it: three choices, the slip named, then can’t tell and no pair',
     () => {
-      const { a, path } = load('geoParallel', 'gl3.converse', 2)
+      const { a, path } = loadWhere('geoParallel', 'gl3.converse', isVertical)
       expect(a.stages.map((stage) => stage.answerText)).toEqual(['cant', 'none'])
       renderAt(path)
       const figure = screen.getByRole('img', { name: a.figure.ariaLabel })
-      expect([...figure.querySelectorAll('[data-geo="line-label"]')].map((el) => el.textContent)).toEqual(['m', 'n', 't'])
+      expect([...figure.querySelectorAll('[data-geo="line-label"]')].map((el) => el.textContent)).toEqual(a.figure.lines!.map((line) => line.label))
       expect(figure.querySelectorAll('[data-arc="none"]')).toHaveLength(8)
       expect(figure.querySelector('[data-geo="arc"]')).toBeNull()
       for (const name of ['Yes', 'No', 'Can’t tell from these angles']) expect(within(openRegion()).getByRole('radio', { name })).toBeTruthy()
@@ -207,7 +218,7 @@ describe('GeometryFlow unit 3 parts', () => {
   it(
     'on a pair that cannot decide it, No is the same named slip, and it teaches can’t tell',
     () => {
-      const { a, path } = load('geoParallel', 'gl3.converse', 2)
+      const { a, path } = loadWhere('geoParallel', 'gl3.converse', isVertical)
       renderAt(path)
       enter(a.stages[0]!, 'no')
       click('Check Parallel?')
@@ -228,18 +239,17 @@ describe('GeometryFlow unit 3 parts', () => {
   it(
     'a fractional slope reads in parentheses on screen, and her unparenthesized spelling still counts',
     () => {
-      const shown = load('geoParallel', 'gl3.slopes', 7)
+      const shown = loadWhere('geoParallel', 'gl3.slopes', (p) => /^The line y = \(\d\/\d\)x.* and the line y = −\(\d\/\d\)x/.test(p.prompt))
       const view = renderAt(shown.path)
       const prompt = screen.getByText(exactText(shown.a.prompt))
-      expect(prompt.textContent).toContain('y = (2/5)x + 8')
-      expect(prompt.textContent).toContain('y = −(5/2)x + 11')
-      expect(screen.getByRole('img', { name: shown.a.figure.ariaLabel }).getAttribute('aria-label')).toContain('(2/5)x')
+      expect(prompt.textContent).toMatch(/y = \(\d\/\d\)x [+−] \d/)
+      expect(prompt.textContent).toMatch(/y = −\(\d\/\d\)x [+−] \d/)
+      expect(screen.getByRole('img', { name: shown.a.figure.ariaLabel }).getAttribute('aria-label')).toMatch(/\(\d\/\d\)x/)
       view.unmount()
       resetStoreForTests()
-      const { a, path } = load('geoParallel', 'gl3.slopes', 8)
-      expect(a.stages[0]!.answerText).toBe('y = -(1/5)x + 23/5')
+      const { a, path } = loadWhere('geoParallel', 'gl3.slopes', (p) => /^y = -\(\d\/\d\)x [+-] \d+$/.test(p.stages[0]!.answerText))
       renderAt(path)
-      enter(a.stages[0]!, 'y = -1/5x + 23/5')
+      enter(a.stages[0]!, a.stages[0]!.answerText.replace(/[()]/g, ''))
       click(`Check ${a.stages[0]!.label}`)
       expect(finals().at(-1)).toMatchObject({ correct: true, via: 'text' })
       expect(screen.getByRole('heading', { name: /Problem complete/ })).toBeTruthy()
@@ -269,7 +279,7 @@ describe('GeometryFlow unit 3 parts', () => {
   it(
     'an unreadable line records nothing',
     () => {
-      const { a, path } = load('geoParallel', 'gl3.slopes', 2)
+      const { a, path } = loadWhere('geoParallel', 'gl3.slopes', (p) => p.stages[0]!.kind === 'line')
       expect(a.stages[0]!.kind).toBe('line')
       renderAt(path)
       enter(a.stages[0]!, 'banana')

@@ -27,6 +27,12 @@ const keepFocus = {
   onMouseDown: (e: MouseEvent) => e.preventDefault(),
 }
 
+/**
+ * The composer's status row is 36 px tall so the problem keeps its room over the keypad. Its buttons take taps 4 px above
+ * and below themselves too, which makes each target 44 px without moving anything.
+ */
+export const TALL_TAP = 'relative before:absolute before:inset-x-0 before:-inset-y-1'
+
 export function StuckButton({ onClick }: { onClick: () => void }) {
   return (
     <button
@@ -34,7 +40,7 @@ export function StuckButton({ onClick }: { onClick: () => void }) {
       {...keepFocus}
       onClick={onClick}
       aria-haspopup="dialog"
-      className="min-h-9 shrink-0 rounded-full border border-gold-text/30 bg-gold-100 px-3 text-sm font-semibold text-navy hover:bg-gold"
+      className={`${TALL_TAP} min-h-9 shrink-0 rounded-full border border-gold-text/30 bg-gold-100 px-3 text-sm font-semibold text-navy hover:bg-gold`}
     >
       Stuck?
     </button>

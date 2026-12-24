@@ -2,7 +2,7 @@
 /** The open run: answers, clock, two windows, and an end that loses nothing whenever the app closes. */
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { loadSatItems } from '@/content/sat/registry'
-import { bootStore, dayKey, resetStoreForTests, STORAGE_KEYS, useStore } from '@/store'
+import { dayKey, resetStoreForTests, STORAGE_KEYS, useStore } from '@/store'
 import { assemble } from './assemble'
 import {
   addWork,
@@ -267,7 +267,8 @@ describe('the end', () => {
   it('left open for 61 days, pays its old answers no second time', () => {
     const today = NOW + 61 * DAY
     let run = playThrough(fresh(), [1])
-    bootStore(today)
+    // What the second start after a long break does.
+    s().compactNow(today)
     expect(s().events.filter((e) => 'attemptId' in e && e.attemptId.startsWith(run.id))).toEqual([])
     const { weekly, streak } = s()
     // One more question was open, and she answers it today.
@@ -308,7 +309,7 @@ describe('the end', () => {
     // A clock that once ran ahead does not freeze the streak.
     useStore.setState({ streak: { lastDay: dayKey(now + 300 * DAY), count: 2 } })
     s().recordSatAnswers([{ attemptId: 'x.0.0', skill: 'sat:geo.circles', ok: true, secs: 9, mode: 'normal' }], now)
-    expect(s().streak).toEqual({ lastDay: dayKey(now), count: 1 })
+    expect(s().streak).toMatchObject({ lastDay: dayKey(now), count: 1 })
   })
 
   it('knows when a result is not on the device yet, and puts it there once there is room', async () => {

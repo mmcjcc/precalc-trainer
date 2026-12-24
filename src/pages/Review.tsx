@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { Suspense, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import {
   DEFAULT_REVIEW_COUNT,
@@ -12,6 +12,7 @@ import { seedToBase36 } from '@/content/rng'
 import { satOpen } from '@/content/sat/gate'
 import { useFullScreenPage } from '@/components/appChrome'
 import { SatNotice } from '@/components/sat/SatNotice'
+import { lazyRetry } from '@/lazyRetry'
 import { useAttempt, useEvents, useSettings, useStore, type Attempt } from '@/store'
 import { ReviewChromeProvider } from './review/chrome'
 import {
@@ -38,7 +39,7 @@ import {
 
 export { createReviewSession }
 
-const ProblemView = lazy(() => import('./Problem').then((m) => ({ default: m.ProblemView })))
+const ProblemView = lazyRetry(() => import('./Problem').then((m) => ({ default: m.ProblemView })), 'ReviewProblem')
 
 function sameProblem(attempt: Attempt, problem: ReviewProblem): boolean {
   return (
@@ -144,7 +145,7 @@ function StartScreen({ review, onStart }: { review: ReviewDef; onStart: (session
               return (
                 <label
                   key={n}
-                  className={`flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-xl px-4 text-lg font-semibold ${
+                  className={`flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-xl px-4 text-lg font-semibold has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-gold ${
                     checked ? 'bg-navy text-white' : 'border border-navy-100 bg-white text-navy hover:bg-navy-50'
                   }`}
                 >
