@@ -174,7 +174,7 @@ describe('the stops', () => {
   })
 
   it('every unit of every class renders, an empty one too, with no stop disabled', { timeout: PAGE_TIMEOUT }, () => {
-    const empty: UnitDef = { id: 'unit9', label: 'Unit 9', title: 'Conics', moduleIds: ['conicsNotYet'] }
+    const empty: UnitDef = { id: 'unit99', label: 'Unit 99', title: 'Not written yet', moduleIds: ['notWrittenYet'] }
     const units = precalc.units as UnitDef[]
     units.push(empty)
     try {

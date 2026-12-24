@@ -234,10 +234,10 @@ export interface Mix {
 }
 
 export const MIXES: readonly Mix[] = [
-  { title: 'Mixing an acid solution', unit: 'milliliters', pure: 'pure acid', together: 'Pour the two together.', totals: [40, 400, 20], each: (p) => `the ${p}% solution`, story: (T, r, p, q) => `A chemist needs ${T} milliliters of a solution that is ${r}% acid. She has one solution that is ${p}% acid and another that is ${q}% acid.` },
+  { title: 'Mixing an acid solution', unit: 'milliliters', pure: 'pure acid', together: 'Pour the two together.', totals: [40, 400, 20], each: (p) => `the ${p}% solution`, story: (T, r, p, q) => `A chemist needs ${T} milliliters of a solution that is ${r}% acid. One bottle on the shelf is ${p}% acid and another is ${q}% acid.` },
   { title: 'Fruit punch', unit: 'cups', pure: 'pure juice', together: 'Pour the two together.', totals: [20, 80, 5], each: (p) => `the ${p}% drink`, story: (T, r, p, q) => `You want ${T} cups of punch that is ${r}% juice. You have a drink that is ${p}% juice and another that is ${q}% juice.` },
   { title: 'Coolant for a truck', unit: 'quarts', pure: 'pure antifreeze', together: 'Pour the two together.', totals: [10, 40, 5], each: (p) => `the ${p}% coolant`, story: (T, r, p, q) => `A mechanic needs ${T} quarts of coolant that is ${r}% antifreeze. On the shelf are a coolant that is ${p}% antifreeze and one that is ${q}% antifreeze.` },
-  { title: 'Melting silver', unit: 'grams', pure: 'pure silver', together: 'Melt the two together.', totals: [40, 300, 20], each: (p) => `the ${p}% metal`, story: (T, r, p, q) => `A jeweler needs ${T} grams of metal that is ${r}% silver. She melts together a metal that is ${p}% silver and one that is ${q}% silver.` },
+  { title: 'Melting silver', unit: 'grams', pure: 'pure silver', together: 'Melt the two together.', totals: [40, 300, 20], each: (p) => `the ${p}% metal`, story: (T, r, p, q) => `A jeweler needs ${T} grams of metal that is ${r}% silver. In the workshop are a metal that is ${p}% silver and one that is ${q}% silver.` },
   { title: 'Cleaner for the clinic', unit: 'liters', pure: 'pure alcohol', together: 'Pour the two together.', totals: [20, 120, 10], each: (p) => `the ${p}% cleaner`, story: (T, r, p, q) => `A clinic needs ${T} liters of a cleaner that is ${r}% alcohol. It has a cleaner that is ${p}% alcohol and another that is ${q}% alcohol.` },
 ]
 

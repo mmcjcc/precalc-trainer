@@ -7,6 +7,8 @@
 import { describe, expect, it } from 'vitest'
 import { MODULES } from '@/content'
 import { ERROR_PATTERNS } from '@/engine'
+import { LESSONS } from '@/shared/lessons'
+import { mathWords } from '@/shared/mathText'
 import { falseEqualities, plainValue } from './arithmetic'
 
 const HEAVY = 600_000
@@ -52,14 +54,18 @@ function read(value: unknown, key: string, seen: (key: string, text: string) => 
 
 const RUN_TOGETHER = /[+−-] ?[−-](?=\d)|\+−(?! )/
 /** Text about one student instead of to the reader (△SHE is a triangle), and phrases that say nothing. */
-const NOT_TO_YOU = /\b(?:[Ss]he|[Hh]er|[Hh]ers|[Hh]erself)\b|\b[Tt]he student\b|\btop of the worksheet\b|\b[Tt]he textbook\b|\blosers?\b|\bThe figure is there\b/
+const NOT_TO_YOU = /\b(?:[Ss]he|[Hh]er|[Hh]ers|[Hh]erself)\b|\b[Tt]he student\b(?! tickets?\b)|\btop of the worksheet\b|\b[Tt]he textbook\b|\blosers?\b|\bThe figure is there\b/
 /** "That gives 10..": a full stop after a decimal point, or two full stops. */
 const TWO_STOPS = /[^.]\.\.(?!\.)/
+
+/** The lessons of the parts kit write their math as TeX; their own tests work every line out again (parts/worked.ts). */
+const KIT = new Set<string>(LESSONS.map((l) => l.id))
 
 describe('every generated sentence', () => {
   it(`says only true equalities, with its signs apart, over ${SEEDS} seeds of every type`, { timeout: HEAVY }, () => {
     const bad: string[] = []
-    const check = (where: string) => (key: string, text: string) => {
+    const check = (where: string, kit = false) => (key: string, raw: string) => {
+      const text = kit ? mathWords(raw) : raw
       const said = honest(key, text)
       const wrong = falseEqualities(said)
       if (wrong.length) bad.push(`${where} ${key}: ${wrong[0]}`)
@@ -69,10 +75,11 @@ describe('every generated sentence', () => {
     }
     for (const mod of MODULES) {
       if (mod.id.startsWith('rw')) continue
-      read({ blurb: mod.blurb, cards: mod.ruleCards }, 'module', check(mod.id))
+      const kit = KIT.has(mod.id)
+      read({ blurb: mod.blurb, cards: mod.ruleCards }, 'module', check(mod.id, kit))
       for (const t of mod.templates) {
-        read({ title: t.title, description: t.description }, 'template', check(t.id))
-        for (let seed = 1; seed <= SEEDS; seed++) read(t.generate(seed, {}), '', check(`${t.id}/${seed}`))
+        read({ title: t.title, description: t.description }, 'template', check(t.id, kit))
+        for (let seed = 1; seed <= SEEDS; seed++) read(t.generate(seed, {}), '', check(`${t.id}/${seed}`, kit))
       }
     }
     for (const [id, pattern] of Object.entries(ERROR_PATTERNS)) if (!id.startsWith('rw_')) read(pattern, '', check(id))

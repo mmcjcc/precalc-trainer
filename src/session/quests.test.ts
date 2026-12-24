@@ -10,6 +10,7 @@ import { emptyRewards, type DailyGoal, type Ev } from '@/store/types'
 import { addDays } from '@/store/rewards'
 import { dayKey, isoWeekKey } from '@/store/time'
 import { classTypes } from './buildSet'
+import { defaultUnit } from './firstRun'
 import {
   QUESTS_PER_DAY,
   canPractise,
@@ -143,7 +144,7 @@ describe('the day’s quests', () => {
     const types = classTypes(getCourse('precalc')!)
     const unitOf = (skill?: string) => types.find((t) => t.templateId === skill)?.unitId
     expect(unitOf(skillOn(day, true))).toBe(types[0]!.unitId)
-    expect(unitOf(skillOn(day, false))).toBe(types[types.length - 1]!.unitId)
+    expect(unitOf(skillOn(day, false))).toBe(defaultUnit(getCourse('precalc')!, false).id)
   })
 
   it('never offers "Practice the next stop on your path" for SAT Math Prep (whose units have no path of their own)', () => {

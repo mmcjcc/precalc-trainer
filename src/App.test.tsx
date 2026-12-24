@@ -6,6 +6,7 @@ import '@/content'
 import { getCourse, MODULES, modulesInUnit } from '@/content'
 import { ERROR_PATTERNS } from '@/engine'
 import { CALC_LABEL, CHIP_LABEL } from '@/shared/types'
+import { defaultUnit } from '@/session/firstRun'
 import { returningStudent } from '@/session/firstRunTesting'
 import { resetStoreForTests, useStore, type Ev } from '@/store'
 import App, { AppShell } from './App'
@@ -43,8 +44,8 @@ describe('App routes', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Math & Science Trainer' })).toBeTruthy()
     expect(screen.getByRole('link', { name: 'Math & Science Trainer' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Practice weak spots' })).toBeTruthy()
-    // A returning student with no unit chosen lands on the last unit that has modules: its path (a stop per problem type) and its module pages.
-    const landing = [...getCourse('precalc')!.units].reverse().find((unit) => modulesInUnit(unit).length > 0)!
+    // A returning student with no unit chosen lands where defaultUnit says: its path (a stop per problem type) and its module pages.
+    const landing = defaultUnit(getCourse('precalc')!, false)
     const path = screen.getByRole('list', { name: `Path through ${landing.label}` })
     expect(path.querySelectorAll('[data-path-stop]')).toHaveLength(modulesInUnit(landing).flatMap((m) => m.templates).length)
     expect(within(screen.getByRole('region', { name: 'Modules in this unit' })).getAllByRole('link')).toHaveLength(modulesInUnit(landing).length)
