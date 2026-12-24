@@ -26,11 +26,13 @@ type Props = {
   signed?: boolean
   /** The number box's label. Default "Your answer". */
   label?: string
-  /** The id of a text outside this component that also describes the number box (what form the answer takes). */
-  describedBy?: string
+  /** What form the answer takes. It stands under the boxes until she types; then that line says how the app reads her number. */
+  help?: string
   /** The last check could not be read, and the caller shows the message itself. */
   invalid?: boolean
 }
+
+const HELP = 'Type the number as you would write it on the test; add a power of ten only when you need one.'
 
 /** Toggle a leading minus (ASCII or Unicode) on a typed box. */
 export function toggleSign(text: string): string {
@@ -65,7 +67,7 @@ export function locateError(position: number | undefined, coefficient: string): 
  * meaning) and keep exactly what she typed. Under them a live line says how the app reads the
  * entry — "reads as 1.20 × 10³ — 3 significant figures" — because that reading is the lesson.
  */
-export function SigFigNumeralInput({ coefficient, power, onChange, onSubmit, unit, disabled = false, submitLabel = 'Check answer', submitName, autoFocus = false, inputRef, error, signed = false, label = 'Your answer', describedBy, invalid = false }: Props) {
+export function SigFigNumeralInput({ coefficient, power, onChange, onSubmit, unit, disabled = false, submitLabel = 'Check answer', submitName, autoFocus = false, inputRef, error, signed = false, label = 'Your answer', help = HELP, invalid = false }: Props) {
   const id = useId()
   const composed = composeSigFigText(coefficient, power)
   const preview = useMemo(() => {
@@ -116,7 +118,7 @@ export function SigFigNumeralInput({ coefficient, power, onChange, onSubmit, uni
             autoFocus={autoFocus}
             placeholder="3.0"
             aria-invalid={error || invalid ? true : undefined}
-            aria-describedby={[describedBy, `${id}-preview`, errorText ? `${id}-error` : ''].filter(Boolean).join(' ')}
+            aria-describedby={errorText ? `${id}-preview ${id}-error` : `${id}-preview`}
             className={`${box} w-40`}
           />
         </div>
@@ -173,8 +175,8 @@ export function SigFigNumeralInput({ coefficient, power, onChange, onSubmit, uni
       <p id={`${id}-power-help`} className="sr-only">
         Leave the power of ten empty for an ordinary decimal. The ± button makes the power negative.
       </p>
-      <p id={`${id}-preview`} className={`min-h-5 text-sm ${preview ? (preview.ok ? 'text-navy' : 'text-navy/70') : 'text-navy/50'}`}>
-        {preview ? preview.text : 'Type the number as you would write it on the test; add a power of ten only when you need one.'}
+      <p id={`${id}-preview`} className={`min-h-5 text-sm ${preview ? (preview.ok ? 'text-navy' : 'text-navy/70') : 'text-navy/70'}`}>
+        {preview ? preview.text : help}
       </p>
       {errorText && (
         <p id={`${id}-error`} role="alert" className="text-sm font-medium text-bad">
