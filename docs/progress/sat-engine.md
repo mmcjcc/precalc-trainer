@@ -557,77 +557,140 @@ Runs after the last edit of code:
 
 ## Reading and Writing, review records (2026-12-24)
 
-Every item has its record: 361 of 362 `passed`, 1 `retired`, none waiting. Rows of the bank: 101 of 102 passed. Sentences, studies and
-cards (`items/rw/review/`): 260 of 260.
+Two batches and a third round (5 words in context, 5 notes cards, 14 transitions, 3 studies rewritten). Every item has its record.
 
-How the last 112 were settled. A clean reader read 43 without the key; after two rounds of rewriting, two new readers read every changed item
-of the round. A script compared the printouts with the files: every read that counts is of the version that stands there now, word for
-word, and all the readers' letters equal the key. Level 3 has two clean reads each. Reads of older versions were not counted.
+| | Passed | Waiting | Retired | Written |
+|---|---|---|---|---|
+| Rows of the bank, batch 1 | 101 | 0 | 1 | 102 |
+| Rows of the bank, batch 2 | 110 | 1 | 1 | 112 |
+| Rows of the bank, round 3 | 5 | 0 | 0 | 5 |
+| Sentences, studies and cards, batch 1 | 260 | 0 | 0 | 260 |
+| Studies and cards, batch 2 | 17 | 0 | 0 | 17 |
+| Cards and transitions, round 3 | 19 | 0 | 0 | 19 |
+| **All** | **512** | **1** | **2** | **515** |
 
-- **Retired: `rw-inf-0005`** (inference, medium, test pool). Both readers of version 4 could defend "she still missed her work at the
-  bakery". The row stays in the file, and the app does not show it.
-- **Facts.** Where a text had new claims, the settler checked them against the sources (cid 0003, 0006, 0015, 0016; inf 0007, 0008, 0010,
-  0012; tsp 0005; note 4 of `nain-singh-rawat`): pages opened again, or search summaries where a page would not open; each record says
-  which. `rw-cid-0003` says that canal water keeps the soil moist: two sources say so, and a study of 2004 (Crossley) thinks that it
-  mattered less in practice.
-- **Copied phrases.** Two phrases each from cid 0003, 0006, 0015, 0017 and inf 0001, 0008, 0010, 0014 were searched: no match.
-- **Corrected after the last read, without a new version** (explanations only; no passage, question, choice or key; the record says
-  `corrected`): one reason each in cid 0006, cid 0010, inf 0001, ctc 0007, coet 0010, `bird-feather-color` and `frm-galileo`; one
-  solution line in `ghazal-pantoum`; and the mistake named for the boatbuilders-and-shoemakers choice in `river-town-directories`.
+`passed` means: a clean reader, who had not seen the key, found the right answer in the version that stands there now and could defend no
+other choice (two such readers for a hard item), and the facts are confirmed. A script compared the readers' printouts with the files, word
+for word, and their letters with the key: all letters equal it. Reads of older versions were not counted. In batch 2 the second reader of
+words in context saved nine answers to disk only after the key was shown. Seven of those rows had too few other readers; round 3 read them
+again, and its reading stands in the record in place of the late one. (`rw-wic-0048`, medium, had a clean first reader; for 0041 see below.)
+
+### Waiting
+
+- `rw-wic-0041` (hard, practice): its present version has one clean reader, from round 3. The reading of batch 2 is one of the late ones and does
+  not count. One more blind reader settles it (`waitsFor` in the record). The app does not show it.
+- `RS_CARDS_WAITING` and `SCENARIOS_WAITING` are empty and stay for later entries: the generators draw every card and study of their lists
+  without looking at the record, so a new or rewritten one goes there until it has passed; a test then asks for it to be moved up, and the
+  counts in that test rise by one. Transitions have no such list: a new passage stands in `TRANSITION_FRAMES`, and is drawn, from the start.
+
+### Retired
+
+- `rw-inf-0005` (batch 1, medium, test pool): two readers could defend "she still missed her work at the bakery".
+- `rw-cid-0033` (batch 2, hard, practice): the last sentence of the text compares the family with itself ("nobody in that house was ever
+  better informed than we were"), and a reason leans on it. Repairing it changes the text.
+- `rw-cid-0020` (batch 2, Agloe) was never released: the editor removed it, because the facts are disputed, and wrote `rw-cid-0036` in its
+  place. The id must not be used again.
+
+### Facts, copied phrases, corrections
+
+- **Facts of batch 2.** A fact checker and the second readers went through them, mostly in search summaries. The settler looked up the open
+  points: ant silk, the nutcracker's 20 centimeters, dried tablets in the rain, ants on stilts, fence telephones, Matzeliger, the size of
+  books in Moon type; the page on Atkins's captions was opened. The records say what was opened. No source was found that tested smell in
+  the nutcracker study; the text only draws the conclusion.
+- **`rw-cid-0023`** (Florence Price): that singers went on performing her songs after 1953 is now backed by a page of the Los Angeles Public
+  Library (lapl.org/node/47989), opened twice, and two more. "That no audience had yet heard" is true of the symphony only: the second
+  violin concerto was played in 1964, so a later edit must not stretch those words.
+- **Facts of round 3**: sloths, and the bridges of grass and of roots, were confirmed by the blind reader beside the author's sources. Sources
+  differ on how long a root bridge takes (15 to 30 years); the card says "may take 15 years or more". Swallows do keep even gaps on a wire.
+- **Facts of batch 1**: each record says how they were checked. `rw-cid-0003` says that canal water keeps the soil moist: two sources say
+  so, and a study of 2004 (Crossley) thinks that it mattered less in practice.
+- **Copied phrases** were searched for in samples only. Round 3 took 60 texts of both batches, spread over all kinds of the bank and the cards,
+  one search each: no match. The search tool does not enforce quotation marks, so this says that no copy turned up, not that there is none.
+  Before that, two phrases each from eight items of batch 1 and one each from seven of batch 2: no match. **Not searched**: the studies in
+  `rw.coe-data.scenarios.ts`, the sentence frames, and the 24 new entries of round 3.
+- **Corrected after the last read, without a new version** (explanations only; the record says `corrected`). Batch 1: cid 0006, cid 0010,
+  inf 0001, ctc 0007, coet 0010, `bird-feather-color`, `frm-galileo`, `ghazal-pantoum`, `river-town-directories`. Batch 2: one reason each in
+  wic 0038, tsp 0020, cid 0022, rs 0021, rs 0023, rs 0027; one solution line in cid 0032. Round 3: one solution line in `two-choirs`, one
+  reason in `grass-bridge-root-bridges`.
 
 ### For a later rewrite: guessers see through these
 
-They passed on their readers. Two guessers who saw only the question and the choices both found the answer, one of them sure
-(`choicesOnly` in the record).
+They passed on their readers; `choicesOnly` in the record. Guessers see the question and the choices and no text; chance is about 21 to 25
+percent, and the protocol wants at most 45. They are well-read adults, so knowledge from outside helps them more than it helps a student.
 
-- Notes cards, all 14 of the last rounds: rs 0002-0010, 0012-0014, 0016, 0017. The goal is in the question, and mostly only one sentence
-  does what it asks. `sat-rw.md` section 6 leaves this skill out of the count for that reason; harder wrong sentences would still help.
-- `rw-cid-0006`.
-- As a group, central ideas (strong guesser 16 of 16, light 8 of 16 in round 1) and textual evidence and structure (strong 26 of 29) can
-  often be guessed by outside knowledge or by elimination. Cross-text and words in context hold up best.
+- **Batch 2, first guessers**: words in context 12 of 24, structure 18 of 18, cross-text 11 of 15, central ideas 15 of 18, inferences 12 of
+  19, textual evidence 16 of 18, numbers 14 of 16. The items found surely were rewritten.
+- **Batch 2, last guesser** (the rewritten and the hard ones): 57 of 67 without the notes cards. Words in context 6 of 9, structure 9 of 9,
+  cross-text 9 of 10, central ideas 12 of 12, inferences 4 of 8, textual evidence 9 of 9, numbers 8 of 10. The rewriting did not cure it:
+  only words in context and inferences come near the limit.
+- **Round 3**: words in context 3 of 5, the three rewritten studies (coeq 0020, 0022, 0023) 2 of 6 draws, none of them sure. Too few for a rate.
+- **Passed and still found surely**, 16 rows: tsp 0018, 0019, 0027; ctc 0018, 0020-0022; cid 0025, 0026, 0029, 0030, 0036; inf 0032;
+  coet 0021, 0030, 0031. From batch 1: `rw-cid-0006`.
+  Of the hard ones that passed in round 3, 13 more: tsp 0021, 0032, 0034; ctc 0025, 0027; cid 0022, 0023, 0034, 0035; coet 0026-0028, 0033.
+- **Why**: only one choice has a point, or only one answers the claim that the question quotes; shared details of the choices show what is
+  tested; the subject is well known. What beats a guesser: a question that turns the known result around (inf 0018, 0033), a claim that runs
+  against expectation, and choices that all compare both things. In the three rewritten studies the stretch from the first point to the last is
+  always there and never right: let it be right in a later one.
+- **Unchanged easy and medium structure items** (tsp 0017, 0023-0026, 0028-0031) were guessed too, though unsurely.
+- **Notes cards** (rs, 15 of 15 in round 3): the goal is in the question. `sat-rw.md` section 6 leaves this skill out of the count.
+- **Transitions.** Someone who knows how often each relation is right when it is offered gets 0.28, 0.28, 0.31 and 0.28 of the test pool (100
+  draws a passage, first seeds 0, 5000, 10000, 20000; the test allows 0.42). The wrong families are drawn by weight for that
+  (`WEIGHT` in `rw.trans.frames.ts`; fit it again when the list changes). **Not cured**: someone who remembers which relation was right for each exact
+  set of four gets about 0.75 (the author's calculation), because each relation has its own fixed list of wrong families. Wider lists beside the old
+  passages would help, and need a reader. "Additionally", "Thus", "Accordingly", "Instead" and "Still" are offered only when they are right.
 
 ### Small remarks left alone, because they touch words that were read
 
 - `rw-coeq-0001`: two choices say "and 30 without it" of plants watered every third day; "and 30 with less" would be exact.
-- `rw-coet-0004`: the passage says "The writer of this essay claims", as if someone else described the essay.
+- `rw-coet-0004`: the passage says "The writer of this essay claims", as if someone else described the essay. `rw-coet-0015` and
+  `rw-coet-0025` (both practice) share eight words of that frame.
 - `frm-galileo`: "That same March" follows a winter, with no March named. `frm-storm-barns`: "the roofs off two farms" is loose.
+- `rw-ctc-0014`: the feeder "had hung every winter", and the birds are seen at it "all through the fall".
+- `rw-inf-0034`: "does not hold the ages of the brides and grooms who had been pupils" is empty-true for a strict logician; "leaves out the
+  ages of many of the brides and grooms" would close the gap.
+- `trn-platform-swallows`: "Students who counted them saw it every day" is loose; "who watched them saw the same thing" would be cleaner.
+- `blue-and-green-airplanes`: the right sentence of the first goal leaves out the "on average" of the notes. `museum-ticket-price`: "the
+  treasurer says that he celebrated too early" can for a moment be read as the treasurer speaking of himself.
+- "Autumn" for "fall" stands in a few older texts, `trn-beech-leaves` among them.
+- Near neighbors: crickets fall silent (coet 0031, test) and frogs (inf 0025, practice); recipe books (coet 0023 and cid 0035, practice);
+  benches (coet 0020 and inf 0031, practice); slow music (coet 0024 and tsp 0029, practice).
 
 ### What the pools carry (passed, easy / medium / hard)
 
-| Skill | Test | Plan | Practice | Plan |
+| Skill | Test | Plan for 4 tests | Practice | Plan |
 |---|---|---|---|---|
-| Words in context | 7 / 8 / 7 | 7 / 8 / 7 | 2 / 2 / 1 | 2 / 2 / 1 |
-| Text structure and purpose | 3 / 4 / 4 | 3 / 4 / 4 | 2 / 2 / 1 | 2 / 2 / 1 |
-| Cross-text connections | 2 / 2 / 2 | 2 / 2 / 2 | 2 / 2 / 1 | 2 / 2 / 1 |
-| Central ideas and details | 3 / 4 / 4 | 3 / 4 / 4 | 2 / 2 / 1 | 2 / 2 / 1 |
-| Evidence, textual | 3 / 4 / 4 | 3 / 4 / 4 | 2 / 2 / 1 | 2 / 2 / 1 |
-| Evidence, quantitative | 3 / 3 / 3 | 3 / 3 / 3 | 2 / 3 / 1 | 2 / 2 / 1 |
-| Inferences | **3 / 2 / 3** | 3 / 3 / 3 | 2 / 2 / 1 | 2 / 2 / 1 |
-| Rhetorical synthesis | 4 / 5 / 4 | 4 / 5 / 4 | 2 / 2 / 1 | 2 / 2 / 1 |
-| **Bank and cards** | **91** | 92 | **41** | 40 |
+| Words in context | 13 / 14 / 10 | 14 / 16 / 14 | 6 / 8 / 4 | 4 / 5 / 3 |
+| Text structure and purpose | 5 / 6 / 6 | 6 / 7 / 7 | 6 / 7 / 4 | 4 / 5 / 3 |
+| Cross-text connections | 3 / 3 / 3 | 3 / 4 / 4 | 6 / 7 / 4 | 4 / 5 / 3 |
+| Central ideas and details | 5 / 6 / 6 | 6 / 7 / 7 | 6 / 7 / 3 | 4 / 5 / 3 |
+| Evidence, textual | 5 / 6 / 6 | 6 / 7 / 7 | 6 / 7 / 4 | 4 / 5 / 3 |
+| Evidence, quantitative | 4 / 4 / 4 | 5 / 6 / 5 | 4 / 5 / **2** | 4 / 5 / 3 |
+| Inferences | 5 / 5 / 5 | 5 / 6 / 5 | 6 / 7 / 4 | 4 / 5 / 3 |
+| Rhetorical synthesis | 8 / 9 / 5 | 8 / 9 / 8 | 4 / **4** / **2** | 4 / 5 / 3 |
+| **Bank and cards** | **146** | 172 | **123** | 96 |
 | Boundaries (sentences) | 11 / 19 / 12 | | 13 / 26 / 8 | |
 | Form, structure and sense | 7 / 15 / 11 | | 10 / 19 / 6 | |
-| Transitions | 11 / 16 / 5 | | 17 / 21 / 2 | |
+| Transitions | 13 / 19 / 7 | | 19 / 24 / 4 | |
 
-**One short of the plan: a medium inference for the test pool.** No test counts it, so no count was changed.
+The test pool carries **four full tests** without a repeated question. The app's own `drawModule` drew reading tests in a row, forty times, with
+easier and harder second modules mixed (`sat_capacity.mjs`): four each time and never a fifth. The first three have every question at its
+planned level. So has the fourth in 20 of the 40 runs; in the others 3, 4 or 9 of its questions come from another level of the same skill.
 
-The test pool carries **two full tests** without a repeated question, whichever second modules she gets. `canRun` does not exist yet;
-this was counted by hand, and a small script filled two whole tests with the levels of `sat-engine.md` section 4 (easier and harder
-second module in each combination). A third test is out of reach: it needs 27 words in context, and there are 22.
+**Saved questions.** Cards, studies and transitions are drawn by their own key (`pickByKey`), so a longer list changes only the draws that a new
+entry wins. For that the transition templates got a new version (`pick` 3, `link` 2): a transition saved before it no longer opens
+(`slotItem` gives null, as for any changed question), and nor do the rewritten studies. The class lesson `rt.pick` still goes
+through the practice list by position, and that list grew from 40 to 47 in the middle: until `SATRW_GEN_VERSION` is raised (and the catalog
+written again), a saved problem of it can open as another question.
 
 ### Runs after the last edit
 
 - `node node_modules/vitest/vitest.mjs run src/content/sat/items/rw src/content/modules/satrw src/content/sat/registry.test.ts
-  src/content/sat/bankJson.test.ts src/content/sat/gate.test.ts --maxWorkers=2`: 11 files, 117 tests, all pass, the five "every sentence
-  in use has passed its review" included.
-- `... run src/session/sat src/pages/sat --maxWorkers=2`: 7 files, 105 tests, all pass.
+  src/content/sat/bankJson.test.ts src/content/sat/gate.test.ts --maxWorkers=1 --testTimeout=240000`: 11 files, 141 tests, all pass.
+- `... run src/session/sat --maxWorkers=1 --testTimeout=240000`: 7 files, 138 tests, all pass.
 - `npm run typecheck`: exit 0.
 
-`bankJson.test.ts` now uses two made-up rows where it needs rows without a review. Its example of a table still had the numbers from before
-`rw-coeq-0001` was rewritten; it has the present ones now.
-
-Not done: a reading of the whole bank for tone, a person's reading (a tenth of each batch and the hard items of the first), the whole
-suite.
+Not done: a second reader for `rw-wic-0041`, a reading of the whole bank for tone, a person's reading (a tenth of each batch and the hard items
+of the first), the search for copied phrases in most items, the whole suite.
 
 ## Sitting C, the engine of the tests (2026-12-24)
 

@@ -1,0 +1,1196 @@
+[
+  {
+    "id": "rw-tsp-0017",
+    "v": 1,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.tsp",
+    "difficulty": 1,
+    "format": "mc",
+    "pool": "test",
+    "topic": "literature",
+    "topicKey": "ladder-and-vine",
+    "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from a short story written for this app.",
+      "text": "Mrs. Okafor borrowed the ladder from Mr. Lund on a Monday and meant to return it on Tuesday. On Tuesday it rained. On Wednesday she could not find her other boot, and after that she stopped giving herself reasons. By June, a vine had climbed to the third rung. Then Mr. Lund knocked at her door. He had come, he said, to ask whether he could borrow her ladder.",
+      "underline": "By June, a vine had climbed to the third rung."
+    },
+    "question": "What job does the underlined sentence do in the text?",
+    "choices": [
+      {
+        "text": "It shows how long the ladder has stayed with Mrs. Okafor.",
+        "right": true
+      },
+      {
+        "text": "It shows how often the ladder has been used by Mrs. Okafor.",
+        "slip": "rw_opposite",
+        "why": "A vine can climb a ladder only when nobody moves it, so this sentence shows a ladder that is standing still."
+      },
+      {
+        "text": "It shows how well the ladder has been hidden by Mrs. Okafor.",
+        "slip": "rw_not_stated",
+        "why": "The vine has reached only the third rung, and nothing in the text says that she tries to hide the ladder."
+      },
+      {
+        "text": "It shows how badly the ladder is needed by Mrs. Okafor.",
+        "slip": "rw_not_stated",
+        "why": "The text never says what she wants the ladder for, and this sentence is about a vine and not about a job to be done."
+      }
+    ],
+    "solution": [
+      "Follow the days: Monday, Tuesday, Wednesday, and then a jump to June.",
+      "A vine needs weeks to climb to the third rung, so the sentence shows how much time has gone by.",
+      "She meant to keep the ladder for one day, and it is still with her."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "It shows how long the ladder has stayed with Mrs. Okafor.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-tsp-0018",
+    "v": 2,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.tsp",
+    "difficulty": 1,
+    "format": "mc",
+    "pool": "test",
+    "topic": "science",
+    "topicKey": "racetrack-sliding-stones",
+    "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "On a dry lake bed in Death Valley, California, heavy stones lie at the ends of long tracks in the mud, as if someone had dragged them there. For many years, nobody had seen one move. Then, in the winter of 2013, researchers watched it happen. A shallow pond had covered the lake bed and frozen overnight. In the sun, the thin ice broke into wide sheets. A light wind pushed the sheets, and the sheets pushed the stones."
+    },
+    "question": "How is the text organized?",
+    "choices": [
+      {
+        "text": "It describes the tracks behind some stones and then tells what researchers saw happen when the stones moved.",
+        "right": true
+      },
+      {
+        "text": "It describes the tracks behind some stones and then tells what researchers did to make the stones move.",
+        "slip": "rw_wrong_action",
+        "why": "The researchers only \"watched it happen,\" and what pushed the stones was the ice, with the wind behind it."
+      },
+      {
+        "text": "It describes the tracks behind some stones and then tells why researchers have never seen the stones move.",
+        "slip": "rw_opposite",
+        "why": "Nobody had seen it \"for many years,\" but in the winter of 2013 the researchers did."
+      },
+      {
+        "text": "It describes the tracks behind some stones and then tells where researchers believe the stones came from.",
+        "slip": "rw_not_stated",
+        "why": "The text begins with stones that are already lying on the lake bed, and it never says where they came from."
+      }
+    ],
+    "solution": [
+      "The first half shows the tracks and says that for many years nobody had seen a stone move.",
+      "\"Then, in the winter of 2013, researchers watched it happen\" begins the second half.",
+      "The rest goes through what they saw: the pond froze, the ice broke, the wind pushed the ice, \"and the sheets pushed the stones.\""
+    ],
+    "facts": [
+      {
+        "claim": "On Racetrack Playa in Death Valley, stones lie at the ends of long trails in the mud, and nobody had seen them move before the winter of 2013.",
+        "source": "https://www.nps.gov/deva/learn/news/racetrack.htm; https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0105948",
+        "status": "pages opened by the writer 2026-12-24"
+      },
+      {
+        "claim": "A shallow pond on the playa froze at night; in the sun the thin ice broke into large sheets, which light winds drove against the stones.",
+        "source": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0105948; https://www.nps.gov/deva/learn/news/racetrack.htm",
+        "status": "pages opened by the writer 2026-12-24"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 2,
+      "blind": [
+        {
+          "reader": "batch 2, second reader",
+          "answer": "It describes the tracks behind some stones and then tells what researchers saw happen when the stones moved.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker of batch 2 and the second reader, partly in search summaries",
+      "choicesOnly": "the last guesser, who saw no text, found the answer and was sure",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-tsp-0019",
+    "v": 2,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.tsp",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "test",
+    "topic": "history",
+    "topicKey": "marshall-stick-charts",
+    "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "Navigators in the Marshall Islands used to make charts by tying sticks together in an open frame. Small shells stood for islands, and curved sticks showed how the ocean swells bend around them. Such a chart may look like something to hold up in a canoe and compare with the horizon. It was studied on land instead, and it was left there. What went to sea was the navigator's memory of it, along with the skill of feeling the swells in the rocking of the canoe."
+    },
+    "question": "What is the text mainly doing?",
+    "choices": [
+      {
+        "text": "Explaining how charts that were studied and left on land could guide a navigator at sea",
+        "right": true
+      },
+      {
+        "text": "Explaining how charts that were meant for use at sea could be tested on land",
+        "slip": "rw_opposite",
+        "why": "The charts were not meant for use at sea, because each one was \"studied on land\" and \"left there.\""
+      },
+      {
+        "text": "Explaining how charts that were held up in a canoe could guide a navigator at sea",
+        "slip": "rw_opposite",
+        "why": "The text says that a chart \"may look like\" something to use in that way, and the very next sentence corrects this."
+      },
+      {
+        "text": "Explaining how charts that were made of sticks could show more than a printed map",
+        "slip": "rw_not_stated",
+        "why": "The text tells what the sticks and shells stood for, and it never compares such a chart with a map on paper."
+      }
+    ],
+    "solution": [
+      "Two sentences tell how a chart was made, and then the text brings up a likely mistake: that it was held up in the canoe.",
+      "\"It was studied on land instead, and it was left there\" corrects the mistake.",
+      "The last sentence says how the chart still did its work: the navigator remembered it and felt the swells."
+    ],
+    "facts": [
+      {
+        "claim": "Marshallese stick charts were open frames of tied sticks (midribs of coconut fronds); shells marked islands and curved sticks showed swells bending around them.",
+        "source": "https://en.wikipedia.org/wiki/Marshall_Islands_stick_chart; https://www.smithsonianmag.com/smithsonian-institution/how-sticks-and-shell-charts-became-sophisticated-system-navigation-180954018/",
+        "status": "first page opened by the writer 2026-12-24; the second read in a search summary by the writer 2026-12-24"
+      },
+      {
+        "claim": "The charts were studied on land before a voyage and were not consulted at sea.",
+        "source": "https://en.wikipedia.org/wiki/Marshall_Islands_stick_chart; https://www.si.edu/object/nmnhanthropology_8552873; https://archaeology.org/issues/may-june-2019/collection/maps-marshall-islands-stick-chart/mapping-the-past/",
+        "status": "first page opened by the writer 2026-12-24; the others read in a search summary by the writer 2026-12-24"
+      },
+      {
+        "claim": "At sea the navigators felt the swells in the motion of the canoe.",
+        "source": "https://en.wikipedia.org/wiki/Marshall_Islands_stick_chart; https://www.smithsonianmag.com/smithsonian-institution/how-sticks-and-shell-charts-became-sophisticated-system-navigation-180954018/",
+        "status": "first page opened by the writer 2026-12-24; the second read in a search summary by the writer 2026-12-24"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 2,
+      "blind": [
+        {
+          "reader": "batch 2, second reader",
+          "answer": "Explaining how charts that were studied and left on land could guide a navigator at sea",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker of batch 2 and the second reader, partly in search summaries",
+      "choicesOnly": "the last guesser, who saw no text, found the answer and was sure",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-tsp-0020",
+    "v": 2,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.tsp",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "test",
+    "topic": "literature",
+    "topicKey": "snowplow-poem",
+    "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from a poem written for this app.",
+      "text": "At four the snowplow shakes the windowpane,\nAnd yellow light goes swinging down the wall.\nI listen till the street is still again\nAnd think how I have never seen at all\n\nThe one who drives it. Does he hum? Is she\nSomebody's mother, with a thermos, too?\nBy eight the road is clear to school, and we\nComplain about the cold, as people do."
+    },
+    "question": "How is the text organized?",
+    "choices": [
+      {
+        "text": "It tells of a noise at night, wonders about the person who makes it, and ends with a morning when the talk is of something else.",
+        "right": true
+      },
+      {
+        "text": "It tells of a noise at night, remembers a person who used to make it, and ends with a morning when the talk is of something else.",
+        "slip": "rw_opposite",
+        "why": "The speaker has \"never seen at all\" the person who drives the plow, so there is nobody to remember."
+      },
+      {
+        "text": "It tells of a noise at night, wishes for the person who makes it to stop, and ends with a morning when everyone is glad of the work.",
+        "slip": "rw_not_stated",
+        "why": "The speaker listens and never asks for quiet, and in the morning nobody is said to be glad of the clear road."
+      },
+      {
+        "text": "It tells of a noise at night, imagines doing the job of the person who makes it, and ends with a morning when everyone is glad of the work.",
+        "slip": "rw_wrong_action",
+        "why": "The speaker asks who the driver is and never takes the driver's place, and what people do in the morning is complain."
+      }
+    ],
+    "solution": [
+      "The first stanza gives the noise and the light at four in the morning.",
+      "The questions \"Does he hum? Is she / Somebody's mother\" wonder about the driver.",
+      "By eight the road is clear, but what \"we\" talk about is the cold, and nobody mentions the driver."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 2,
+      "blind": [
+        {
+          "reader": "batch 2, second reader",
+          "answer": "It tells of a noise at night, wonders about the person who makes it, and ends with a morning when the talk is of something else.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24",
+      "corrected": "after the last read, in the explanations only: one reason for a wrong choice"
+    }
+  },
+  {
+    "id": "rw-tsp-0021",
+    "v": 2,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.tsp",
+    "difficulty": 3,
+    "format": "mc",
+    "pool": "test",
+    "topic": "science",
+    "topicKey": "slime-mold-network",
+    "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "A slime mold has no brain. Yet when researchers set out oat flakes in the pattern of the cities around Tokyo, one of these organisms spread across the dish and then drew back into a network of tubes much like the region's rail system, and comparable to it in efficiency. Nothing in the mold had planned this. Tubes that carried a strong flow grew wider, and those that carried little shrank away. A network that arises in this fashion needs no one who sees the whole of it at once, which is why it has interested engineers.",
+      "underline": "Tubes that carried a strong flow grew wider, and those that carried little shrank away."
+    },
+    "question": "What job does the underlined sentence do in the text?",
+    "choices": [
+      {
+        "text": "It gives the rule by which the network arose, which the text then connects with the interest of engineers.",
+        "right": true
+      },
+      {
+        "text": "It gives a guess about how the network arose, which the text then leaves for engineers to test.",
+        "slip": "rw_wrong_action",
+        "why": "The sentence says flatly what the tubes did, and the text ends with why engineers are interested and not with anything that they still have to test."
+      },
+      {
+        "text": "It gives the result of the test with the oat flakes, which the text then compares with a rail system.",
+        "slip": "rw_part_for_whole",
+        "why": "Both the result, a network of tubes, and the comparison with the rail system come earlier, in the sentence about the oat flakes."
+      },
+      {
+        "text": "It gives a step by which the researchers improved the network, which the text then recommends to engineers.",
+        "slip": "rw_wrong_action",
+        "why": "The tubes changed with the flow inside them, and all that the researchers did was to set out oat flakes."
+      }
+    ],
+    "solution": [
+      "The sentence before it says that nothing had been planned, so the reader wants to know how the network came about.",
+      "The underlined sentence answers with a rule: a strong flow widens a tube, and a weak one lets it shrink.",
+      "The last sentence says why this matters. A network of this kind needs no one who sees the whole, \"which is why it has interested engineers.\""
+    ],
+    "facts": [
+      {
+        "claim": "Researchers placed oat flakes in the pattern of the cities around Tokyo; the slime mold Physarum polycephalum spread over the dish and then pruned itself to a network like the rail system, comparable in efficiency.",
+        "source": "https://www.nationalgeographic.com/science/article/slime-mould-attacks-simulates-tokyo-rail-network; https://www.sciencedaily.com/releases/2010/01/100121141051.htm",
+        "status": "pages opened by the writer 2026-12-24"
+      },
+      {
+        "claim": "Tubes with a strong flow widen, and tubes with little flow thin out and disappear; there is no central control.",
+        "source": "https://www.nationalgeographic.com/science/article/slime-mould-attacks-simulates-tokyo-rail-network; https://www.discovermagazine.com/slime-mould-attacks-simulates-tokyo-rail-network-8933; https://pubmed.ncbi.nlm.nih.gov/20093467/",
+        "status": "first page opened by the writer 2026-12-24; the others read in a search summary by the writer 2026-12-24"
+      },
+      {
+        "claim": "The approach has been proposed for engineered networks that work without central control.",
+        "source": "https://www.sciencedaily.com/releases/2010/01/100121141051.htm; https://www.nationalgeographic.com/science/article/slime-mould-attacks-simulates-tokyo-rail-network",
+        "status": "pages opened by the writer 2026-12-24"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 2,
+      "blind": [
+        {
+          "reader": "batch 2, second reader",
+          "answer": "It gives the rule by which the network arose, which the text then connects with the interest of engineers.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 3, second reader",
+          "answer": "It gives the rule by which the network arose, which the text then connects with the interest of engineers.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker and the second reader; that tubes widen with strong flow is described for the researchers' model and, for the mold itself, as strengthened and cut-back branches",
+      "choicesOnly": "the last guesser, who saw no text, found the answer and was sure",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-tsp-0022",
+    "v": 1,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.tsp",
+    "difficulty": 3,
+    "format": "mc",
+    "pool": "test",
+    "topic": "literature",
+    "topicKey": "uncle-few-opinions",
+    "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from a novel written for this app.",
+      "text": "My uncle Barnabas was said to have few opinions, as a well might be said to have little water by people who never let down a bucket. At table my aunt supplied his views along with his soup. I had been sent to sit with him in the evenings because I could be counted on to chatter, and through October I did. In November I ran out. We listened to the stove for three nights; and on the fourth, as if going on with a talk that had begun years before, he told me what he thought."
+    },
+    "question": "What is the text mainly doing?",
+    "choices": [
+      {
+        "text": "Suggesting that an uncle's opinions had gone unheard because other people did the talking",
+        "right": true
+      },
+      {
+        "text": "Suggesting that an uncle's opinions had gone unheard because his wife did not share them",
+        "slip": "rw_not_stated",
+        "why": "The aunt speaks for him at table, but the text never says that the two of them think differently."
+      },
+      {
+        "text": "Suggesting that an uncle's opinions had gone unheard because he did not think much of them",
+        "slip": "rw_not_stated",
+        "why": "Other people say that he has few opinions, and nothing in the text shows him making little of them himself."
+      },
+      {
+        "text": "Suggesting that an uncle's opinions were formed only when a young relative came to talk with him",
+        "slip": "rw_opposite",
+        "why": "He speaks \"as if going on with a talk that had begun years before,\" so the opinions are older than the visits."
+      }
+    ],
+    "solution": [
+      "The first sentence compares him to a well that people call dry because they never let down a bucket: the water is there, and nobody has tried to get it.",
+      "Then look at who talks. The aunt gives his views for him, and the narrator chatters through October.",
+      "He speaks when the narrator has run out of talk, and as if he had been in the middle of it for years. So what had kept him unheard was the talk of others."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "Suggesting that an uncle's opinions had gone unheard because other people did the talking",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "batch 2, second reader",
+          "answer": "Suggesting that an uncle's opinions had gone unheard because other people did the talking",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-tsp-0023",
+    "v": 1,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.tsp",
+    "difficulty": 1,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "history",
+    "topicKey": "parcel-post-child",
+    "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "In 1913 the United States Post Office began to carry large packages. The rules did not say whether a person could be a package. In 1914, the parents of a small girl in Idaho, May Pierstorff, put 53 cents in stamps on her coat. May rode in the mail car of a train, and a mail clerk took her to her grandmother's house. By the end of 1915, the mailing of children had stopped.",
+      "underline": "The rules did not say whether a person could be a package."
+    },
+    "question": "What job does the underlined sentence do in the text?",
+    "choices": [
+      {
+        "text": "It tells how it was possible to send May by mail.",
+        "right": true
+      },
+      {
+        "text": "It tells how much it cost to send May by mail.",
+        "slip": "rw_part_for_whole",
+        "why": "The next sentence does that job, with its \"53 cents in stamps.\""
+      },
+      {
+        "text": "It tells how it came to be forbidden to send children by mail.",
+        "slip": "rw_opposite",
+        "why": "This sentence is about rules that said nothing, and the end of it all comes only in the last sentence."
+      },
+      {
+        "text": "It tells how much faster it was to send May by mail.",
+        "slip": "rw_not_stated",
+        "why": "The text never compares May's trip with any other way to travel."
+      }
+    ],
+    "solution": [
+      "\"The rules did not say\" is the key: nothing allowed the mailing of a person, and nothing forbade it.",
+      "The very next sentence shows parents who used this gap, so the sentence tells how May's trip could happen at all."
+    ],
+    "facts": [
+      {
+        "claim": "Parcel post for larger packages began in the United States on January 1, 1913.",
+        "source": "https://www.smithsonianmag.com/smart-news/brief-history-children-sent-through-mail-180959372/; https://postalmuseum.si.edu/exhibition/reaching-rural-america-past-exhibits/precious-packages-americas-parcel-post-service",
+        "status": "read in a search summary by the writer 2026-12-24 (the pages refused to open)"
+      },
+      {
+        "claim": "In 1914 May Pierstorff, a small girl in Idaho, was sent to her grandmother by parcel post with 53 cents in stamps on her coat; she rode in the mail compartment of the train, and a mail clerk took her to the house. The regulations said nothing about sending a person.",
+        "source": "https://postalmuseum.si.edu/exhibition/reaching-rural-america-past-exhibits/precious-packages-americas-parcel-post-service; https://idaho.idgenweb.org/Newspaper/oddest_parcel_post.htm",
+        "status": "the first read in a search summary by the writer 2026-12-24; the second opened by the writer 2026-12-24. The sources give her age as four, five and almost six, so the text gives none"
+      },
+      {
+        "claim": "The last known mailings of children were in 1915.",
+        "source": "https://www.smithsonianmag.com/smart-news/brief-history-children-sent-through-mail-180959372/; https://www.mentalfloss.com/culture/public-services/when-usps-let-you-mail-children",
+        "status": "read in a search summary by the writer 2026-12-24. The sources differ on when the Post Office first forbade it, so the text does not say"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "It tells how it was possible to send May by mail.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker of batch 2, partly in search summaries",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-tsp-0024",
+    "v": 1,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.tsp",
+    "difficulty": 1,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "literature",
+    "topicKey": "speech-to-the-cat",
+    "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from a short story written for this app.",
+      "text": "Noor gave her speech to the cat first, and the cat left after \"Good morning.\" She gave it to the bathroom mirror. She gave it to the coats in the hall, who were polite about it. On Thursday she gave it to her brother, who ate an apple and clapped in the wrong place. She did not change a word. By Friday, when she stood up in front of her class, her mouth knew the way by itself, and she could look at the faces."
+    },
+    "question": "What is the text mainly doing?",
+    "choices": [
+      {
+        "text": "Showing how a girl gets ready for a speech by giving it over and over",
+        "right": true
+      },
+      {
+        "text": "Showing how a girl gets ready for a speech by making it better each time",
+        "slip": "rw_opposite",
+        "why": "The text says that \"she did not change a word\" of the speech."
+      },
+      {
+        "text": "Showing how a girl gets ready for a speech by asking for advice about it",
+        "slip": "rw_not_stated",
+        "why": "She gives the speech to a cat, a mirror, some coats, and her brother, and she never asks any of them what they think."
+      },
+      {
+        "text": "Showing how a girl gets ready for a speech by learning one part each day",
+        "slip": "rw_not_stated",
+        "why": "Nothing in the text says that she divides the speech into parts, and on Thursday her brother hears \"it,\" the speech."
+      }
+    ],
+    "solution": [
+      "The words \"she gave it to\" come back again and again: the mirror, the coats, her brother.",
+      "By Friday \"her mouth knew the way by itself,\" which is what saying the same speech many times has done for her."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "Showing how a girl gets ready for a speech by giving it over and over",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-tsp-0025",
+    "v": 1,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.tsp",
+    "difficulty": 1,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "science",
+    "topicKey": "snails-and-shade",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "Which do snails like better, lettuce or cucumber? To find out, a class put six snails in the middle of a long tray, with lettuce at one end and cucumber at the other. An hour later, five of the snails were at the cucumber. Then Amaya noticed that the cucumber end lay in the shade and the lettuce end in the sun. The class turned the tray around and started again. Once more, five snails went to the cucumber.",
+      "underline": "The class turned the tray around and started again."
+    },
+    "question": "What job does the underlined sentence do in the text?",
+    "choices": [
+      {
+        "text": "It tells how the class tested whether the shade had drawn the snails.",
+        "right": true
+      },
+      {
+        "text": "It tells how the class tested whether the snails remembered the way.",
+        "slip": "rw_not_stated",
+        "why": "Nobody in the text wonders about the memory of snails, and what Amaya noticed was the shade."
+      },
+      {
+        "text": "It tells how the class tested whether other snails would do the same.",
+        "slip": "rw_not_stated",
+        "why": "The class turned the tray, and the text never says that it brought in other snails."
+      },
+      {
+        "text": "It tells how the class tested whether the snails would eat both foods.",
+        "slip": "rw_wrong_action",
+        "why": "The class saw where the snails went, and the text does not say how much they ate of anything."
+      }
+    ],
+    "solution": [
+      "Read the sentence just before it: the cucumber end lay \"in the shade,\" so the snails might have come for the shade and not for the food.",
+      "With the tray turned around, the cucumber lies in the sun, and the class can see which of the two the snails follow."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "It tells how the class tested whether the shade had drawn the snails.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-tsp-0026",
+    "v": 1,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.tsp",
+    "difficulty": 1,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "humanities",
+    "topicKey": "stage-crew-in-black",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from an essay written for this app.",
+      "text": "In our school theater, the stage crew dresses in black from cap to shoes. I learned why on my first night. When a scene ends, the lights go down, but they do not go out, and six of us carry off a kitchen and bring in a forest. That night I wore white sneakers. My aunt, who sat in the tenth row, told me that the forest was lovely and that she had watched my sneakers the whole time."
+    },
+    "question": "What is the text mainly doing?",
+    "choices": [
+      {
+        "text": "Using a mistake to explain why the crew dresses as it does",
+        "right": true
+      },
+      {
+        "text": "Using a mistake to explain why the crew works in the dark",
+        "slip": "rw_opposite",
+        "why": "The lights \"do not go out,\" so the crew does not work in the dark, and that is why the sneakers could be seen."
+      },
+      {
+        "text": "Using a mistake to explain why the crew practices each change of scene",
+        "slip": "rw_not_stated",
+        "why": "The mistake was a pair of white shoes, and the text never mentions any practice."
+      },
+      {
+        "text": "Using a mistake to explain why the crew has to move so quickly",
+        "slip": "rw_not_stated",
+        "why": "The text does not say how fast the crew works, and slowness is not what the aunt noticed."
+      }
+    ],
+    "solution": [
+      "The first two sentences say what the text will explain: the crew dresses in black, and \"I learned why on my first night.\"",
+      "The mistake is the white sneakers, which the aunt watched \"the whole time,\" so it shows what black clothes are for."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "Using a mistake to explain why the crew dresses as it does",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-tsp-0027",
+    "v": 2,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.tsp",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "history",
+    "topicKey": "cape-hatteras-move",
+    "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "When the Cape Hatteras Lighthouse in North Carolina was finished in 1870, about 1,500 feet of land lay between it and the ocean. A hundred years later, only about 120 feet were left. Over the years, low walls were built out into the water to hold the beach in place, and sand was brought to the shore, but the ocean kept coming. In 1999, engineers raised the whole tower onto steel beams and moved it 2,900 feet inland. The trip took 23 days."
+    },
+    "question": "How is the text organized?",
+    "choices": [
+      {
+        "text": "It sets out a danger to a building, mentions attempts to hold the danger off, and tells how the building was moved away from it.",
+        "right": true
+      },
+      {
+        "text": "It sets out a danger to a building, mentions an argument about how to meet the danger, and tells how the building was moved away from it.",
+        "slip": "rw_not_stated",
+        "why": "Different things are tried in the text, but nobody in it argues for or against any of them."
+      },
+      {
+        "text": "It sets out a danger to a building, mentions damage that the danger had done, and tells how the shore was made safe against it.",
+        "slip": "rw_not_stated",
+        "why": "The ocean comes close to the lighthouse, but the text never says that it damaged the tower, and in 1999 it was not the shore that changed."
+      },
+      {
+        "text": "It sets out a danger to a building, mentions warnings that nobody had listened to, and tells how the shore was made safe against it.",
+        "slip": "rw_opposite",
+        "why": "The walls and the sand show that people did act, and they were not what saved the lighthouse, for \"the ocean kept coming.\""
+      }
+    ],
+    "solution": [
+      "The shrinking distance, from 1,500 feet to 120, is the danger, and \"but the ocean kept coming\" says that the walls and the sand did not end it.",
+      "The last step is in the words \"moved it 2,900 feet inland\": the tower was taken away from the water."
+    ],
+    "facts": [
+      {
+        "claim": "The Cape Hatteras Lighthouse was completed in 1870 about 1,500 feet from the ocean, and by 1970 about 120 feet were left.",
+        "source": "https://www.nps.gov/caha/learn/historyculture/movingthelighthouse.htm; https://www.nps.gov/articles/change-cape-hatteras-lighthouse-landscape.htm",
+        "status": "pages opened by the writer 2026-12-24"
+      },
+      {
+        "claim": "Groins (walls built out from the shore) and beach nourishment were used to protect it.",
+        "source": "https://www.nps.gov/caha/learn/historyculture/movingthelighthouse.htm; https://www.nps.gov/parkhistory/online_books/science/9/chap4a.htm",
+        "status": "first page opened by the writer 2026-12-24; the second read in a search summary by the writer 2026-12-24. Some of the walls are older than 1970, and the text gives them no date"
+      },
+      {
+        "claim": "In 1999 the tower was lifted onto a steel frame and moved 2,900 feet inland in 23 days.",
+        "source": "https://www.nps.gov/articles/change-cape-hatteras-lighthouse-landscape.htm; https://www.nps.gov/caha/learn/historyculture/movingthelighthouse.htm",
+        "status": "pages opened by the writer 2026-12-24"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 2,
+      "blind": [
+        {
+          "reader": "batch 2, second reader",
+          "answer": "It sets out a danger to a building, mentions attempts to hold the danger off, and tells how the building was moved away from it.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker of batch 2 and the second reader, partly in search summaries",
+      "choicesOnly": "the last guesser, who saw no text, found the answer and was sure",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-tsp-0028",
+    "v": 1,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.tsp",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "literature",
+    "topicKey": "last-lamplighter",
+    "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from a short story written for this app.",
+      "text": "For thirty-one years Mr. Bell had lit the forty gas lamps on Carver Street, from the bakery down to the church. The electric lamps that came on a Friday in April needed nobody. That evening, at the usual hour, he walked the street anyway, without his pole. He stopped at each post and looked up, and at the church he turned around, as he always had, and said to no one in particular, \"All lit.\"",
+      "underline": "The electric lamps that came on a Friday in April needed nobody."
+    },
+    "question": "What job does the underlined sentence do in the text?",
+    "choices": [
+      {
+        "text": "It explains why the walk that follows is not part of his job.",
+        "right": true
+      },
+      {
+        "text": "It explains why the walk that follows takes him less time than before.",
+        "slip": "rw_not_stated",
+        "why": "He stops \"at each post\" just as he used to, and the text never says that the walk is shorter."
+      },
+      {
+        "text": "It explains why the walk that follows is one that he was asked to take.",
+        "slip": "rw_opposite",
+        "why": "Lamps that need nobody give no one a reason to send him, and he walks \"anyway.\""
+      },
+      {
+        "text": "It explains why the walk that follows leads him along the street in a new way.",
+        "slip": "rw_opposite",
+        "why": "He starts at the usual hour and turns around at the church, \"as he always had.\""
+      }
+    ],
+    "solution": [
+      "\"Needed nobody\" means that there is no more work for a man who lights lamps.",
+      "The next sentence says that he walked \"anyway, without his pole,\" so he takes this walk although nobody needs him to."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "It explains why the walk that follows is not part of his job.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-tsp-0029",
+    "v": 1,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.tsp",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "science",
+    "topicKey": "music-in-the-mall",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "Do people walk faster to faster music? Students played slow songs and fast songs in a long hallway of a shopping mall and timed the shoppers who walked through it. With the fast songs, people needed about four seconds less. The students are careful about what this shows. They had timed people on weekday mornings, when most shoppers come alone. On a Saturday, they point out, many people walk in groups, and a group may go only as fast as its slowest member, whatever is playing."
+    },
+    "question": "What is the text mainly doing?",
+    "choices": [
+      {
+        "text": "Reporting what a test found and naming a time when things might turn out differently",
+        "right": true
+      },
+      {
+        "text": "Reporting what a test found and naming a second test that turned out differently",
+        "slip": "rw_wrong_action",
+        "why": "The students only point out what may happen on a Saturday, and the text reports no second test."
+      },
+      {
+        "text": "Reporting what a test found and naming a mistake that the students made in the timing",
+        "slip": "rw_not_stated",
+        "why": "The students say when they did the timing, and nothing in the text says that they timed anyone wrongly."
+      },
+      {
+        "text": "Reporting what a test found and naming a reason why fast songs make people walk faster",
+        "slip": "rw_not_stated",
+        "why": "The text gives a reason why a group may be slow, and it never says how a fast song speeds a person up."
+      }
+    ],
+    "solution": [
+      "The first half ends with the finding: \"about four seconds less\" with the fast songs.",
+      "The second half is about where the finding may stop. The words \"On a Saturday\" and \"may go only as fast as its slowest member\" name that time."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "Reporting what a test found and naming a time when things might turn out differently",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-tsp-0030",
+    "v": 1,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.tsp",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "humanities",
+    "topicKey": "harriet-powers-quilt",
+    "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "Harriet Powers, who had been born into slavery in Georgia, showed a quilt with scenes from the Bible at a fair in Athens, Georgia, in 1886. An art teacher named Jennie Smith asked to buy it, but Powers would not sell. A few years later, short of money, she let Smith have the quilt for five dollars. She explained the scenes to Smith, who wrote the explanations down. The quilt belongs to a museum in Washington today, and anyone can still find out what Powers herself said about it.",
+      "underline": "She explained the scenes to Smith, who wrote the explanations down."
+    },
+    "question": "What job does the underlined sentence do in the text?",
+    "choices": [
+      {
+        "text": "It tells how the words of the maker came to be kept.",
+        "right": true
+      },
+      {
+        "text": "It tells how the quilt of the maker came to be in a museum.",
+        "slip": "rw_not_stated",
+        "why": "The text says that a museum has the quilt today, and it never says how it got there from Smith."
+      },
+      {
+        "text": "It tells how the price of the quilt came to be so low.",
+        "slip": "rw_part_for_whole",
+        "why": "The sentence before it has the price and the reason, which is that Powers was \"short of money.\""
+      },
+      {
+        "text": "It tells how the teacher came to want the quilt so much.",
+        "slip": "rw_opposite",
+        "why": "Smith had asked for the quilt at the fair, years before she heard these explanations."
+      }
+    ],
+    "solution": [
+      "\"Wrote the explanations down\" is what the sentence adds, and the next one builds on it.",
+      "Because of those notes, anyone \"can still find out what Powers herself said about it.\""
+    ],
+    "facts": [
+      {
+        "claim": "Harriet Powers was born into slavery in Georgia in 1837 and showed her Bible quilt at a cotton fair in Athens, Georgia, in 1886, where Jennie Smith, an art teacher, asked to buy it and was refused.",
+        "source": "https://www.georgiaencyclopedia.org/articles/arts-culture/harriet-powers-1837-1910/; https://en.wikipedia.org/wiki/Harriet_Powers",
+        "status": "pages opened by the writer 2026-12-24"
+      },
+      {
+        "claim": "Some years later, in financial difficulty, she sold it to Smith for five dollars and explained the scenes, and Smith wrote the explanations down. The quilt is in the National Museum of American History in Washington, DC.",
+        "source": "https://www.georgiaencyclopedia.org/articles/arts-culture/harriet-powers-1837-1910/; https://en.wikipedia.org/wiki/Harriet_Powers",
+        "status": "pages opened by the writer 2026-12-24 (one says four years later, the other about five; the text says \"a few\")"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "It tells how the words of the maker came to be kept.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker of batch 2, partly in search summaries",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-tsp-0031",
+    "v": 1,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.tsp",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "history",
+    "topicKey": "statue-facing-away",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "The statue of the founder of Ferris stands with its back to the town square, and every visitor asks why. One story says that the founder had quarreled with the town and wished never to look at it again. Another says that the workers set the statue down in the dark, and that it was too heavy to turn. Last year a student read through the old notes of the town council and found neither a quarrel nor a dark night in them. The council had wanted people who came from the train station to see a face first."
+    },
+    "question": "How is the text organized?",
+    "choices": [
+      {
+        "text": "It describes an odd fact, gives two stories that explain it, and ends with a record that goes against both.",
+        "right": true
+      },
+      {
+        "text": "It describes an odd fact, gives two stories that explain it, and ends with a record that supports one of them.",
+        "slip": "rw_opposite",
+        "why": "The student found \"neither a quarrel nor a dark night\" in the notes, so neither of the two stories is supported."
+      },
+      {
+        "text": "It describes an odd fact, gives two stories that explain it, and ends with a question that nobody can answer.",
+        "slip": "rw_opposite",
+        "why": "The last sentence does give an answer, which is what the council \"had wanted\" people from the station to see."
+      },
+      {
+        "text": "It describes an odd fact, gives two stories that explain it, and ends with a reason why people prefer one of them.",
+        "slip": "rw_not_stated",
+        "why": "The reason at the end is the council's reason for placing the statue, and nobody in the text prefers either story."
+      }
+    ],
+    "solution": [
+      "\"One story says\" and \"Another says\" mark the two stories.",
+      "The student then finds \"neither a quarrel nor a dark night,\" and the notes tell of something else, so the record goes against both stories."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "It describes an odd fact, gives two stories that explain it, and ends with a record that goes against both.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-tsp-0032",
+    "v": 2,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.tsp",
+    "difficulty": 3,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "humanities",
+    "topicKey": "enough-flour",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from an essay written for this app.",
+      "text": "My grandmother's card for dumplings says \"enough flour.\" For years I took the phrase for carelessness, or for a joke at the expense of whoever had to use the card after her. It is neither. How much is enough depends on the eggs, on the weather, and on the flour itself; a number would have been precise and, on most days, wrong. What the card counts on is a pair of hands that has felt good dough before, and this, I suppose, is why she did not write it until she had taught me."
+    },
+    "question": "What is the text mainly doing?",
+    "choices": [
+      {
+        "text": "Arguing that the words on the card were meant for a cook who already knew how the dough should feel",
+        "right": true
+      },
+      {
+        "text": "Arguing that the words on the card were meant for a cook who was still learning how the dough should feel",
+        "slip": "rw_opposite",
+        "why": "The card \"counts on\" hands that have \"felt good dough before,\" and the grandmother did not write it until the lessons were over."
+      },
+      {
+        "text": "Arguing that the words on the card were meant for a cook who always used the same eggs and flour",
+        "slip": "rw_opposite",
+        "why": "The amount depends on the eggs, the weather, and the flour, so the card allows for things that change from one day to the next."
+      },
+      {
+        "text": "Arguing that the words on the card were meant for a cook who had the right amount written elsewhere",
+        "slip": "rw_opposite",
+        "why": "The writer says that a number would have been \"on most days, wrong,\" so there was no right amount to write down anywhere."
+      }
+    ],
+    "solution": [
+      "The writer first drops two ideas of her own, carelessness and a joke: \"It is neither.\"",
+      "Then come the words that decide. The card \"counts on\" hands that have \"felt good dough before,\" so it is meant for a cook who already knows the feel."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 2,
+      "blind": [
+        {
+          "reader": "batch 2, second reader",
+          "answer": "Arguing that the words on the card were meant for a cook who already knew how the dough should feel",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 3, second reader",
+          "answer": "Arguing that the words on the card were meant for a cook who already knew how the dough should feel",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "choicesOnly": "the last guesser, who saw no text, found the answer and was sure",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-tsp-0033",
+    "v": 2,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.tsp",
+    "difficulty": 3,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "science",
+    "topicKey": "bird-skeleton-weight",
+    "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "The bones of birds are thin, and many of them are hollow, and the usual explanation is that an animal that flies must have a light skeleton. The scales disagree. Taken as a share of the whole body, the skeleton of a bird weighs about as much as that of a mammal of similar size, because the bone itself is denser. What birds seem to have gained, then, is less a light skeleton than a stiff one: dense bone in the form of a tube is hard to bend, even where its walls are thin.",
+      "underline": "The scales disagree."
+    },
+    "question": "What job does the underlined sentence do in the text?",
+    "choices": [
+      {
+        "text": "It says that measurements do not support the usual idea of why the bones of birds are hollow.",
+        "right": true
+      },
+      {
+        "text": "It says that measurements do not support the usual idea of what makes the bones of birds stiff.",
+        "slip": "rw_not_stated",
+        "why": "The text gives its own reason why the bones are stiff at the end, and it never says that there was a usual idea about this."
+      },
+      {
+        "text": "It says that measurements do not support the usual idea of how thin the bones of birds are.",
+        "slip": "rw_part_for_whole",
+        "why": "The text does not doubt that the bones are thin, for at the end it still speaks of a tube whose \"walls are thin.\""
+      },
+      {
+        "text": "It says that measurements do not support the usual idea of how little a bird weighs for its size.",
+        "slip": "rw_not_stated",
+        "why": "The next sentence is about the skeleton's share of the whole body, and nothing in the text says how heavy or light a whole bird is."
+      }
+    ],
+    "solution": [
+      "Ask what the scales disagree with. The sentence before it holds the usual explanation: hollow bones are there to make the skeleton light.",
+      "The next sentence gives what the scales show, that a bird's skeleton weighs \"about as much as that of a mammal of similar size,\" so the bones are hollow but the usual reason fails."
+    ],
+    "facts": [
+      {
+        "claim": "The skeleton of a bird makes up about as much of its body mass as that of a mammal of similar size.",
+        "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2880151; https://www.birdsoutsidemywindow.org/2014/02/26/bird-skeletons-as-heavy-as-mammals/",
+        "status": "pages opened by the writer 2026-12-24"
+      },
+      {
+        "claim": "Many bird bones are hollow and thin-walled; bird bone is denser on average than that of the mammals measured (rodents; bats come close), and dense bone and a round, tubular shape make it stiff.",
+        "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2880151; https://phys.org/news/2010-03-bird-bones-hollow-heavy-biologist.html",
+        "status": "first page opened by the writer 2026-12-24; the second read in a search summary by the writer 2026-12-24"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 2,
+      "blind": [
+        {
+          "reader": "batch 2, second reader",
+          "answer": "It says that measurements do not support the usual idea of why the bones of birds are hollow.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 3, second reader",
+          "answer": "It says that measurements do not support the usual idea of why the bones of birds are hollow.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker of batch 2 and the second reader, partly in search summaries",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-tsp-0034",
+    "v": 2,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.tsp",
+    "difficulty": 3,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "literature",
+    "topicKey": "spoon-in-the-sold-house",
+    "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from a novel written for this app.",
+      "text": "That the house would be sold had been agreed over the telephone, by all three of us, in under four minutes. The spoon took the afternoon. It was tin, and bent, and nobody could remember having eaten with it; it had simply lain in the drawer, to be pushed aside in the search for better spoons. Ines said that I should have it. I said that Ruben should. Ruben said, after a while, that it might as well stay where it was, and neither of us liked to remind him whose drawer that would be by Friday."
+    },
+    "question": "What is the text mainly doing?",
+    "choices": [
+      {
+        "text": "Showing how people who are selling a house leave undecided what should become of a small thing lying in it",
+        "right": true
+      },
+      {
+        "text": "Showing how people who are selling a house argue over a small thing in it that each of them wants to keep",
+        "slip": "rw_opposite",
+        "why": "Ines and the narrator each say that somebody else should have the spoon, and nobody asks to keep it."
+      },
+      {
+        "text": "Showing how people who are selling a house are reminded by a small thing in it of meals they once shared",
+        "slip": "rw_opposite",
+        "why": "Of this spoon the text says that \"nobody could remember having eaten with it.\""
+      },
+      {
+        "text": "Showing how people who are selling a house forget a small thing in it until the house is no longer theirs",
+        "slip": "rw_opposite",
+        "why": "The three of them give the spoon a whole afternoon, and the house will belong to other people only \"by Friday.\""
+      }
+    ],
+    "solution": [
+      "The first two sentences are the frame: the house took \"under four minutes,\" and \"the spoon took the afternoon.\"",
+      "Then watch what is said about the spoon. Each speaker passes it to somebody else, and Ruben's plan cannot work because the drawer is sold, so nothing is settled."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 2,
+      "blind": [
+        {
+          "reader": "batch 2, second reader",
+          "answer": "Showing how people who are selling a house leave undecided what should become of a small thing lying in it",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 3, second reader",
+          "answer": "Showing how people who are selling a house leave undecided what should become of a small thing lying in it",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "choicesOnly": "the last guesser, who saw no text, found the answer and was sure",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  }
+]

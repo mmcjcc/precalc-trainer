@@ -291,7 +291,7 @@
   },
   "trn-late-fees": {
     "status": "passed",
-    "v": 1,
+    "v": 2,
     "topic": "history",
     "truth": "invented-study",
     "facts": [],
@@ -310,6 +310,7 @@
     ],
     "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
     "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "wording": "wording only, 2026-12-24: British words made American, same sense",
     "date": "2026-12-24"
   },
   "trn-cordgrass": {
@@ -1598,6 +1599,264 @@
     ],
     "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
     "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-numbered-boards": {
+    "status": "passed",
+    "v": 2,
+    "topic": "humanities",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "round 3, last reader",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the readers found nothing false taught",
+    "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-platform-swallows": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "round 3, reader of the transitions",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "the scene is invented; that swallows on a wire keep a steady distance is confirmed by the settler in search summaries (Birds of the World on the Cliff Swallow, about 10 cm; William & Mary news, 2020)",
+    "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-waiter-memory": {
+    "status": "passed",
+    "v": 1,
+    "topic": "humanities",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "round 3, reader of the transitions",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the readers found nothing false taught",
+    "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-proofreader-water": {
+    "status": "passed",
+    "v": 1,
+    "topic": "literature",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "round 3, reader of the transitions",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "round 3, last reader",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the readers found nothing false taught",
+    "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-good-last-minutes": {
+    "status": "passed",
+    "v": 1,
+    "topic": "humanities",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "round 3, reader of the transitions",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the readers found nothing false taught",
+    "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-tiny-paint-jars": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "round 3, reader of the transitions",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the readers found nothing false taught",
+    "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-pretend-emergencies": {
+    "status": "passed",
+    "v": 1,
+    "topic": "humanities",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "round 3, reader of the transitions",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the readers found nothing false taught",
+    "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-subway-map-play": {
+    "status": "passed",
+    "v": 1,
+    "topic": "literature",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "round 3, reader of the transitions",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "round 3, last reader",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the readers found nothing false taught",
+    "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-free-saturday": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "round 3, reader of the transitions",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the readers found nothing false taught",
+    "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-park-sleds": {
+    "status": "passed",
+    "v": 2,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "round 3, last reader",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the readers found nothing false taught",
+    "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-novelist-houses": {
+    "status": "passed",
+    "v": 1,
+    "topic": "literature",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "round 3, reader of the transitions",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "round 3, last reader",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the readers found nothing false taught",
+    "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-carry-it-out": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "round 3, reader of the transitions",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the readers found nothing false taught",
+    "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-rink-helpers": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "round 3, reader of the transitions",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the readers found nothing false taught",
+    "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "trn-wild-yard": {
+    "status": "passed",
+    "v": 1,
+    "topic": "humanities",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "round 3, reader of the transitions",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "round 3, last reader",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the readers found nothing false taught",
+    "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
     "date": "2026-12-24"
   }
 }

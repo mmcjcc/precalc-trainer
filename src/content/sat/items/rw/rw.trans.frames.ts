@@ -49,15 +49,37 @@ export function wrongWords(f: TransitionFrame): { relation: Relation; words: str
     .filter((g) => g.words.length > 0)
 }
 
+/**
+ * How often a family is taken as a wrong one, beside the others that a passage allows. Without weights, a similarity or a
+ * restatement was hardly ever right when it was offered and a step or a further point was right half of the time, and
+ * someone who knew that got half of the test without reading. Fitted to the list (language.test.ts measures it).
+ */
+const WEIGHT: Record<Relation, number> = {
+  contrast: 0.75, concession: 1, cause: 1.5, example: 0.75, addition: 2, sequence: 1, similarity: 1, restatement: 0.5, sametime: 1.5, emphasis: 0.75, last: 0.75,
+}
+/** How often a word that turns against the sentence before is a concession: seldom, because few passages need one as the right word. */
+const CONCESSION = 1 / 6
+
+type Family = ReturnType<typeof wrongWords>[number]
+
+/** Three families, each by its weight. Three different mistakes when there are enough: "Next", "Meanwhile" and "Finally" name the same one. */
+function drawFamilies(groups: readonly Family[], rng: Rng): Family[] {
+  const drawn: Family[] = []
+  while (drawn.length < 3 && drawn.length < groups.length) {
+    const left = groups.filter((g) => !drawn.includes(g))
+    const fresh = left.filter((g) => drawn.every((d) => FAMILY[d.relation].slip !== FAMILY[g.relation].slip))
+    const from = fresh.length > 0 ? fresh : left
+    let at = rng.next() * from.reduce((sum, g) => sum + WEIGHT[g.relation], 0)
+    drawn.push(from.find((g) => (at -= WEIGHT[g.relation]) < 0) ?? from[from.length - 1]!)
+  }
+  return drawn
+}
+
 /** One question from a passage: the right word, and three wrong ones from three families. */
 export function transitionQuestion(f: TransitionFrame, rng: Rng): LanguageFrame {
   const right = rng.pick(f.right)
-  const groups = rng.shuffle(wrongWords(f))
-  // Three different mistakes when there are enough: "Next", "Meanwhile" and "Finally" name the same one.
-  const first = groups.filter((g, i) => groups.findIndex((o) => FAMILY[o.relation].slip === FAMILY[g.relation].slip) === i)
-  const wrong = [...first, ...groups.filter((g) => !first.includes(g))].slice(0, 3).map((group) => {
-    // A word that turns against the sentence before is a concession one time in three.
-    const relation: Relation = group.relation === 'contrast' && rng.chance(1 / 3) ? 'concession' : group.relation
+  const wrong = drawFamilies(wrongWords(f), rng).map((group) => {
+    const relation: Relation = group.relation === 'contrast' && rng.chance(CONCESSION) ? 'concession' : group.relation
     const text = rng.pick(relation === group.relation ? group.words : FAMILY.concession.wrong)
     return { relation, text, slip: FAMILY[relation].slip, why: `"${bare(text)}" ${FAMILY[relation].does}, but ${f.link}.` }
   })
@@ -93,6 +115,11 @@ const SIDE_BY_SIDE = { wrong: ['addition', 'cause', 'example', 'sequence'] } as 
 // "In addition" could be defended between two steps, and "Moreover" could not.
 const step = family('sequence', STEP, ['contrast', 'addition', 'example', 'emphasis'])
 const sequence: typeof step = (key, kind, pool, level, link, text, more) => step(key, kind, pool, level, link, text, { never: ['In addition,'], ...more })
+
+// "In addition" can nearly always be defended between two things that are alike, so it is never offered there.
+const similarity = family('similarity', ['Similarly,', 'Likewise,'], ['contrast', 'cause', 'example', 'restatement', 'sequence'])
+// What is said again often follows from the sentence before, and "In fact" often fits: no word of result or emphasis.
+const restatement = family('restatement', ['In other words,', 'That is,'], ['contrast', 'example', 'similarity', 'sequence'])
 
 const CONTRAST: readonly TransitionFrame[] = [
   contrast('trn-dry-plateau', 'link', 'test', 1, 'the sentence with the blank finds water where the maps showed none',
@@ -135,8 +162,8 @@ const RESULT: readonly TransitionFrame[] = [
     'When the volcano Tambora erupted in 1815, it threw huge amounts of sulfur gas high into the air. There the gas formed a thin haze that weakened the sunlight for many months. ______ the summer of 1816 was unusually cold in New England and western Europe.'),
   // sat-rw.md 3.6: "Later" and "Subsequently" could be defended here, so no word of time or addition is offered.
   cause('trn-late-fees', 'link', 'test', 1, 'the sentence with the blank tells what happened because the fees were gone',
-    'A small fee can keep people away. Many families had stayed away from the city library for fear of its late fees. Last autumn the library stopped charging them on children\'s books. ______ children borrowed a third more books over the next six months.',
-    { right: ['As a result,', 'Consequently,'] }),
+    'A small fee can keep people away. Many families had stayed away from the city library for fear of its late fees. Last fall the library stopped charging them on children\'s books. ______ children borrowed a third more books over the next six months.',
+    { v: 2, right: ['As a result,', 'Consequently,'] }),
   cause('trn-cordgrass', 'link', 'test', 2, 'the sentence with the blank tells what the glands make possible',
     'Few plants can live at the edge of the sea. Salt water kills most grasses, because it draws the water out of them. Cordgrass, however, has tiny glands in its leaves that push the extra salt out. ______ it can grow in marshes that the sea floods twice a day.',
     { right: ['As a result,', 'Consequently,', 'Therefore,', 'Thus,'] }),
@@ -264,6 +291,43 @@ const STEPS: readonly TransitionFrame[] = [
     { v: 2, wrong: ['example', 'restatement', 'similarity'] }),
 ]
 
+const ALIKE: readonly TransitionFrame[] = [
+  similarity('trn-numbered-boards', 'link', 'test', 1, 'the sentence with the blank tells of another person who keeps a record of the parts so that they go back in the right place',
+    'Mr. Okafor moves old garden sheds from one yard to another. Before he takes a shed down, he writes a number on every board, so that he can put the walls back together in the right order. ______ the mechanic at the bike shop takes a picture at every step when she opens a set of gears, so that each small part goes back where it belongs.',
+    { v: 2 }),
+  similarity('trn-platform-swallows', 'link', 'test', 2, 'the sentence with the blank finds the same even spacing among birds',
+    'As the station platform fills up in the morning, travelers spread out until each one has about the same space on either side, although no sign asks them to. Students who counted them saw it every day for a week. ______ the swallows that gather on the wire above the tracks leave even gaps between them, and a bird that lands in a tight spot soon shuffles along to a wider one.'),
+  similarity('trn-waiter-memory', 'link', 'test', 2, 'the sentence with the blank tells of another person who remembers with the help of odd pictures',
+    'The oldest waiter at the corner diner never writes an order down. He pictures each customer wearing the food, so that one man gets a hat of pancakes and his wife a scarf of noodles, and he mixes up nothing. ______ the new school librarian is learning four hundred names by picturing every student beside an animal that starts with the same letter.'),
+  similarity('trn-proofreader-water', 'link', 'test', 3, 'the engineers, like the proofreader, are noticed only when something goes wrong',
+    'A proofreader\'s work is noticed only when it fails. Let one name be misspelled on the first page, and readers ask who could have missed it; let the whole book be clean, and nobody thinks of asking who read it first. ______ the engineers who look after a city\'s water hear from the public on the day the taps run brown, and hardly ever on the thousands of days when they run clear.'),
+  similarity('trn-good-last-minutes', 'pick', 'practice', 1, 'the sentence with the blank tells of another teacher who ends with something pleasant',
+    'The swim coach knows that a hard practice can leave her team tired and unhappy. She always ends it with something that everyone does well, so that the swimmers go home in a good mood. ______ the piano teacher across the street saves a favorite piece for the last five minutes of each lesson, so that his students leave with a smile.'),
+  similarity('trn-tiny-paint-jars', 'pick', 'practice', 2, 'the sentence with the blank tells of another store that lets people test a thing before they buy it',
+    'The paint store sells every color in a tiny jar as well as in a big can. A shade that looks perfect on a paper card may look wrong on a wall, and it is better to find that out before you buy a gallon. ______ the shoe store next door lets runners take a new pair once around the block, because shoes that feel fine on carpet may pinch on the sidewalk.'),
+  similarity('trn-pretend-emergencies', 'link', 'practice', 2, 'the sentence with the blank tells of another group that learns its work from pretend cases',
+    'Twice a year, the county\'s rescue team practices with actors who groan, shout, and pretend to be hurt, so that the first real emergency will not feel like the first. ______ the county\'s new court interpreters train at make-believe trials, where a lawyer mumbles and a witness never finishes a sentence. After that, little in a real courtroom can surprise them.'),
+  similarity('trn-subway-map-play', 'link', 'practice', 3, 'the play, like the map, changes the facts on purpose to give people what they need',
+    'The city\'s subway map bends the truth on purpose. Tracks that wander are drawn as straight lines, and stations that lie miles apart stand as close as neighbors on one street, because a rider needs the order of the stops and little else. ______ the new play about the great flood squeezes nine weeks into one evening and lets a single baker speak for a hundred families, because its audience has come for the heart of the story and not for the calendar.'),
+]
+
+const AGAIN: readonly TransitionFrame[] = [
+  restatement('trn-free-saturday', 'link', 'test', 1, 'the sentence with the blank says in a few words what the two sentences before it already tell',
+    'Rain had kept most people away from the county fair all week, so the owners tried something new on Saturday. Children never have to pay at the gate. On Saturday, the adults did not have to pay either. ______ everyone got in free that day.'),
+  restatement('trn-park-sleds', 'link', 'test', 2, 'the sentence with the blank gives the same count again in another form',
+    'Every December, the city puts a hundred orange sleds at the top of the park hill for anyone to use. When the snow melted this March, workers counted the sleds and found that ninety-seven were still there. ______ all but three of the hundred had stayed at the park.',
+    { v: 2, wrong: ['contrast', 'example', 'similarity', 'sequence', 'addition'] }),
+  restatement('trn-novelist-houses', 'link', 'test', 3, 'the sentence with the blank says plainly what her remark about the houses means',
+    'Critics have searched the novelist\'s letters for the real cooks, captains, and aunts behind the ones in her books, and they have found nearly all of them. She had never hidden the matter. She took her people from life, she liked to say, and only moved them into houses that they could not have afforded. ______ she borrowed her characters and made up only their circumstances.'),
+  restatement('trn-carry-it-out', 'pick', 'practice', 1, 'the sentence with the blank repeats the rule on the sign from the other side',
+    'The new trail through the canyon has no trash cans, and the park does not plan to put any there. A sign at the start of the trail asks hikers to carry out everything that they carry in. ______ nothing that they bring with them may be left behind.'),
+  restatement('trn-rink-helpers', 'pick', 'practice', 2, 'the sentence with the blank gives the same numbers in a simpler form',
+    'The ice rink by the river has no paid workers. Volunteers sharpen the skates, sell the cocoa, and drive the machine that smooths the ice. Of the twenty-four people who signed up this winter, eighteen are in high school. ______ three out of every four helpers are high school students.',
+    { wrong: ['contrast', 'example', 'similarity', 'sequence', 'addition'] }),
+  restatement('trn-wild-yard', 'link', 'practice', 3, 'the sentence with the blank puts what the judges said in a shorter form',
+    'Some neighbors were puzzled when the wildest yard on the street won the garden prize. The judges admired how natural it looked, and they said that it takes years of careful planning to make a yard look as if nobody had planned it. ______ they were giving the prize to hard work that had learned to hide itself.'),
+]
+
 const OTHERS: readonly TransitionFrame[] = [
   // The sample item of sat-rw.md, section 8 (rw-tr-0001).
   {
@@ -328,4 +392,4 @@ const OTHERS: readonly TransitionFrame[] = [
   },
 ]
 
-export const TRANSITION_FRAMES: readonly TransitionFrame[] = [...CONTRAST, ...RESULT, ...CASES, ...POINTS, ...STEPS, ...OTHERS]
+export const TRANSITION_FRAMES: readonly TransitionFrame[] = [...CONTRAST, ...RESULT, ...CASES, ...POINTS, ...STEPS, ...ALIKE, ...AGAIN, ...OTHERS]

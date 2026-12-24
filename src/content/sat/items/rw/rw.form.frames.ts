@@ -100,8 +100,8 @@ const AGREE: readonly LanguageFrame[] = [
   agree('frm-vault-sketches', 'practice', 1, { head: 'sketches', near: 'ceiling', count: 'many' },
     'The builder\'s notebook lies open in its glass case at the most famous page. Sketches of a single arched ceiling ______ how lines that run away from the viewer seem to meet at one point. He drew them for his son, who was learning the trade and found the idea hard to believe.',
     ['shows', 'show', 'showing', 'to show']),
-  agreeInTime('frm-clay-pipes', 'test', 2, { head: 'the network', near: 'pipes', count: 'one' }, { past: true, clue: 'the square was paved in 1870, so the sentence is about the past' },
-    'Workers repairing a water main last autumn dug straight into a forgotten drain. Records show that the network of clay pipes ______ already a century old when the square above it was paved in 1870. After a good cleaning, it carried rainwater away as well as any new drain would.'),
+  version(2, agreeInTime('frm-clay-pipes', 'test', 2, { head: 'the network', near: 'pipes', count: 'one' }, { past: true, clue: 'the square was paved in 1870, so the sentence is about the past' },
+    'Workers repairing a water main last fall dug straight into a forgotten drain. Records show that the network of clay pipes ______ already a century old when the square above it was paved in 1870. After a good cleaning, it carried rainwater away as well as any new drain would.')),
   agree('frm-bog-cores', 'practice', 1, { head: 'core samples', near: 'bog', count: 'many' },
     'Peat is wet, sour, and nearly without air, so very little rots in it. Core samples from the bottom of the bog ______ pollen from trees that grew there thousands of years ago. Each layer is a little older than the one above it, so a long core can be read like a diary.',
     ['contains', 'contain', 'containing', 'to contain']),
@@ -130,9 +130,9 @@ const AGREE: readonly LanguageFrame[] = [
   version(2, agree('frm-finger-feathers', 'practice', 2, { head: 'the space', near: 'feathers', count: 'one', another: true },
     'Hawks and other soaring birds can spread the long feathers at the ends of their wings like fingers. The space between those feathers ______ drag, so the bird loses less height as it glides. The small upright tips on the wings of some aircraft do much the same work.',
     ['reduces', 'reduce', 'reducing', 'to reduce'])),
-  agree('frm-papyrus-receipts', 'test', 2, { head: 'receipts', near: 'town', count: 'many' },
-    'The dry rubbish heaps of Oxyrhynchus, in Egypt, kept scraps of papyrus safe for many centuries. Receipts from the everyday business of this one town ______ the loans, sales, and taxes of ordinary people. Lost poems and plays have come out of the same heaps.',
-    ['records', 'record', 'recording', 'to record']),
+  version(2, agree('frm-papyrus-receipts', 'test', 2, { head: 'receipts', near: 'town', count: 'many' },
+    'The dry trash heaps of Oxyrhynchus, in Egypt, kept scraps of papyrus safe for many centuries. Receipts from the everyday business of this one town ______ the loans, sales, and taxes of ordinary people. Lost poems and plays have come out of the same heaps.',
+    ['records', 'record', 'recording', 'to record'])),
   // Subjects after the verb, "each of", "one of", and whole phrases as subjects.
   {
     key: 'frm-trunk-letter', v: 1, pool: 'practice', kind: 'agree', level: 2,

@@ -6,6 +6,7 @@
 import { bankText } from '../../bankJson'
 import { defineSatItems } from '../../define'
 import type { SatDraft, SatTemplate, SatWrong } from '../../types'
+import { pickByKey } from './language'
 import { RS_CARDS, type RsCard, type RsGoal } from './rw.rs.cards'
 
 export const RS_LEAD = 'A student made these notes for a project:'
@@ -51,12 +52,12 @@ export function rsDraft(card: RsCard, goal: RsGoal, set: readonly string[]): Sat
 
 const card: SatTemplate = {
   id: 'rw.rs.card',
-  version: 1,
+  version: 2,
   title: 'The sentence that fits the goal',
   levels: [1, 2, 3],
   formats: ['mc'],
   make: (rng, level, _format, pool) => {
-    const from = rng.pick(RS_CARDS.filter((c) => c.pool === pool && c.level === level))
+    const from = pickByKey(RS_CARDS.filter((c) => c.pool === pool && c.level === level), rng)
     const goal = rng.pick(from.goals)
     const sets = rsSets(from, goal)
     if (sets.length === 0) throw new Error(`${from.key}: no set of sentences fits the goal "${goal.ask}"`)

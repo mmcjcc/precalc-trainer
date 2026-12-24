@@ -1,0 +1,1112 @@
+[
+  {
+    "id": "rw-wic-0028", "v": 1, "section": "rw", "domain": "craft", "skill": "rw.wic", "difficulty": 1, "format": "mc", "pool": "practice",
+    "topic": "literature", "topicKey": "pear-tree-ladder", "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from a short story written for this app.",
+      "text": "By October the lowest branch was heavy with pears, and Nana would not let anyone lean the ladder on it. \"It cannot bear both,\" she said. So Theo stood on an upturned bucket, reached as high as he could, and picked the pears one at a time.",
+      "underline": "bear"
+    },
+    "question": "What does the word \"bear\" mean in this text?",
+    "choices": [
+      { "text": "Hold the weight of", "right": true },
+      { "text": "Produce as fruit", "slip": "rw_wrong_sense", "why": "A tree can bear pears in this sense, but \"both\" means the pears and the ladder, and no branch produces a ladder." },
+      { "text": "Accept with patience", "slip": "rw_wrong_sense", "why": "People bear a long wait in this sense, but Nana is talking about a branch, a load of pears, and a ladder." },
+      { "text": "Carry from place to place", "slip": "rw_wrong_sense", "why": "This is an old meaning of the word, but the branch is not taking anything anywhere." }
+    ],
+    "solution": [
+      "Ask what \"both\" stands for: the pears that are already on the branch, and the ladder.",
+      "The words that decide are \"heavy with pears\" and \"lean the ladder on it\". Nana is worried about too much weight, so \"bear\" means hold it up."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "Hold the weight of",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-wic-0029", "v": 1, "section": "rw", "domain": "craft", "skill": "rw.wic", "difficulty": 1, "format": "mc", "pool": "practice",
+    "topic": "history", "topicKey": "bus-route-school-stop", "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "The town's first bus line ran past the mill and the market but nowhere near the school. Parents wrote letters about it all winter. In the spring the route was ______: the same bus now left out the mill, turned at the market, and stopped in front of the school."
+    },
+    "question": "Which word or phrase fits the blank best, judging by the rest of the text?",
+    "choices": [
+      { "text": "redrawn", "right": true },
+      { "text": "canceled", "slip": "rw_word_opposite", "why": "The bus is still running after the spring, only by another way." },
+      { "text": "reopened", "slip": "rw_word_off_topic", "why": "The text never says that the route was closed, only that people wanted it to go somewhere else." },
+      { "text": "explained", "slip": "rw_word_off_topic", "why": "The part after the colon tells where the bus went, not what anybody said about the route." }
+    ],
+    "solution": [
+      "A colon often introduces an explanation, so read what comes after it.",
+      "The words that decide are \"the same bus now left out the mill\" and \"stopped in front of the school\". The bus follows a new line on the map, so the route was redrawn."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "redrawn",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-wic-0030", "v": 1, "section": "rw", "domain": "craft", "skill": "rw.wic", "difficulty": 1, "format": "mc", "pool": "practice",
+    "topic": "science", "topicKey": "sea-otter-skin-fold", "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "The fold of loose skin under a sea otter's foreleg is nothing much to look at, but it ______ a pocket. While the otter searches the seafloor, it tucks the food that it finds into the fold. That way it can go on searching before it swims back up to eat."
+    },
+    "question": "Which word or phrase fits the blank best, judging by the rest of the text?",
+    "choices": [
+      { "text": "works as", "right": true },
+      { "text": "looks like", "slip": "rw_word_opposite", "why": "The text says that the fold is \"nothing much to look at\" and then tells what the otter does with it." },
+      { "text": "wears out like", "slip": "rw_word_off_topic", "why": "Nothing in the text says that the skin gets thin or damaged." },
+      { "text": "leaves no room for", "slip": "rw_word_opposite", "why": "There is room, because the otter tucks its food into the fold." }
+    ],
+    "solution": [
+      "Look at what the otter does with the fold.",
+      "The words that decide are \"it tucks the food that it finds into the fold\". That is how you use a pocket, so the fold works as one."
+    ],
+    "facts": [
+      {
+        "claim": "Sea otters have loose folds of skin under the forelegs, store the food they gather there, and eat at the surface.",
+        "source": "nps.gov/places/sea-otter.htm; oceantoday.noaa.gov/seaotteranatomy",
+        "status": "pages opened 2026-12-24"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "works as",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker of batch 2, partly in search summaries",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-wic-0031", "v": 1, "section": "rw", "domain": "craft", "skill": "rw.wic", "difficulty": 1, "format": "mc", "pool": "practice",
+    "topic": "humanities", "topicKey": "reiniger-silhouette-films", "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "Lotte Reiniger made films without actors. She cut figures out of black cardboard, laid them on a glass table lit from below, took a picture, moved each figure a tiny bit, and took another. The work was ______. Her film *The Adventures of Prince Achmed* lasts about an hour, and she and her small team needed three years to make it."
+    },
+    "question": "Which word or phrase fits the blank best, judging by the rest of the text?",
+    "choices": [
+      { "text": "slow", "right": true },
+      { "text": "lonely", "slip": "rw_word_opposite", "why": "She had \"her small team\" with her." },
+      { "text": "noisy", "slip": "rw_word_off_topic", "why": "The text describes pictures and tiny movements, and it never mentions a sound." },
+      { "text": "dangerous", "slip": "rw_word_off_topic", "why": "The text tells how long the work took, not that anybody could be hurt by it." }
+    ],
+    "solution": [
+      "Read on past the blank to see how the text describes the work.",
+      "The words that decide are \"moved each figure a tiny bit\" and \"three years\" for a film of about an hour. Work like that is slow."
+    ],
+    "facts": [
+      {
+        "claim": "Reiniger cut silhouette figures out of black cardboard (and thin lead), laid them on a glass table lit from below, and moved them a little between photographs.",
+        "source": "bfi.org.uk, Scissors make films; dailyartmagazine.com, Through Scissors and Shadows",
+        "status": "pages opened 2026-12-24"
+      },
+      {
+        "claim": "The Adventures of Prince Achmed runs 65 minutes and was made in three years, 1923 to 1926, by a small team.",
+        "source": "en.wikipedia.org, The Adventures of Prince Achmed; dailyartmagazine.com, Through Scissors and Shadows (three years, Carl Koch); filmportal.de (1923-1926, search summary only)",
+        "status": "pages opened 2026-12-24"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "slow",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker of batch 2, partly in search summaries",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-wic-0032", "v": 2, "section": "rw", "domain": "craft", "skill": "rw.wic", "difficulty": 2, "format": "mc", "pool": "practice",
+    "topic": "science", "topicKey": "pines-snow-drift", "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "A row of young pines was planted along the edge of a field. The trees were thin, and the wind still blew through them toward the road. But they checked it, and the snow that used to pile up on the pavement now fell short, in a long drift behind the trees.",
+      "underline": "checked"
+    },
+    "question": "What does the word \"checked\" mean in this text?",
+    "choices": [
+      { "text": "Slowed down", "right": true },
+      { "text": "Left with an attendant", "slip": "rw_wrong_sense", "why": "You can check a coat at a theater in this sense, but nobody here hands the wind to someone to keep." },
+      { "text": "Looked over", "slip": "rw_wrong_sense", "why": "People check a list in this sense, but the trees do something to the wind that changes where the snow falls." },
+      { "text": "Marked with squares", "slip": "rw_wrong_sense", "why": "A tablecloth can be checked in this sense, but the text tells how the wind blows, not how anything is patterned." }
+    ],
+    "solution": [
+      "\"But\" tells you that the trees did have an effect, although they did not stop the wind.",
+      "The words that decide are \"still blew through them\" and \"now fell short\". A wind that gets through but drops its snow early has been slowed down."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 2,
+      "blind": [
+        {
+          "reader": "round 3, second reader",
+          "answer": "Slowed down",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-wic-0033", "v": 1, "section": "rw", "domain": "craft", "skill": "rw.wic", "difficulty": 2, "format": "mc", "pool": "practice",
+    "topic": "literature", "topicKey": "editor-eleven-suddenlys", "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from a short story written for this app.",
+      "text": "When the story came back from the editor, every \"suddenly\" was gone. She had struck eleven of them. In the margin beside the last one, she had written that a door that slams does not need any help.",
+      "underline": "struck"
+    },
+    "question": "What does the word \"struck\" mean in this text?",
+    "choices": [
+      { "text": "Crossed out", "right": true },
+      { "text": "Hit hard", "slip": "rw_wrong_sense", "why": "The word can mean this of a ball or a drum, but here it is done to words on a page." },
+      { "text": "Impressed", "slip": "rw_wrong_sense", "why": "An idea can strike a reader in this sense, but here the editor does something to the words, and they are gone." },
+      { "text": "Come upon", "slip": "rw_wrong_sense", "why": "You can strike oil in this sense, but the note in the margin shows that she removed the words for a reason." }
+    ],
+    "solution": [
+      "Ask what happened to the word \"suddenly\" in the story.",
+      "The words that decide are \"every 'suddenly' was gone\". The editor took them out, so \"struck\" means crossed out."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "Crossed out",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-wic-0034", "v": 1, "section": "rw", "domain": "craft", "skill": "rw.wic", "difficulty": 2, "format": "mc", "pool": "practice",
+    "topic": "history", "topicKey": "iron-yard-town-hall", "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "In one old market town, an iron bar one yard long was fixed to the wall of the town hall. A buyer who doubted a merchant could carry the cloth there and hold it against the bar. In ten years, the town clerk saw this done only twice. He did not think the bar useless for that. The merchants had to walk past it every morning, he wrote, and it did its work simply by ______."
+    },
+    "question": "Which word or phrase fits the blank best, judging by the rest of the text?",
+    "choices": [
+      { "text": "being there", "right": true },
+      { "text": "being used", "slip": "rw_word_opposite", "why": "In ten years, the clerk saw a buyer use the bar \"only twice\", and still he thought that it worked." },
+      { "text": "being moved", "slip": "rw_word_opposite", "why": "The bar was fixed to the wall, and it was the merchants who walked past." },
+      { "text": "being admired", "slip": "rw_word_off_topic", "why": "The text says that the merchants passed the bar, and it never says that anyone thought it beautiful." }
+    ],
+    "solution": [
+      "The clerk has to explain how a bar that hardly anybody used could still do some good.",
+      "The words that decide are \"only twice\" and \"had to walk past it every morning\". Seeing the bar was enough to keep the merchants honest, so it did its work by being there."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "being there",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-wic-0035", "v": 1, "section": "rw", "domain": "craft", "skill": "rw.wic", "difficulty": 2, "format": "mc", "pool": "practice",
+    "topic": "science", "topicKey": "flytrap-second-touch", "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "When an insect brushes one of the stiff hairs inside a Venus flytrap, the trap usually stays open, as if nothing had happened. Yet that first touch has not been ______. If the insect brushes a hair again within about twenty seconds, the trap snaps shut. After a long pause, the count starts over."
+    },
+    "question": "Which word or phrase fits the blank best, judging by the rest of the text?",
+    "choices": [
+      { "text": "forgotten", "right": true },
+      { "text": "felt", "slip": "rw_word_opposite", "why": "The first touch must have been felt, because it changes what a second touch does." },
+      { "text": "planned", "slip": "rw_word_off_topic", "why": "The text says nothing about whether the insect meant to touch the hair." },
+      { "text": "rewarded", "slip": "rw_word_off_topic", "why": "The text is about what the trap does next, not about anything that the insect gets." }
+    ],
+    "solution": [
+      "\"Yet\" goes against \"as if nothing had happened\", so the first touch did have an effect.",
+      "The words that decide are \"If the insect brushes a hair again\" and \"the count starts over\". The plant still has the first touch on its count, so it has not been forgotten."
+    ],
+    "facts": [
+      {
+        "claim": "A Venus flytrap usually needs two touches of its trigger hairs, the second within about 20 seconds (up to 30 or 40 by some studies), and otherwise the count starts again; at high temperatures or certain speeds one touch can be enough, hence \"usually\".",
+        "source": "depts.washington.edu/plant-behavior, The Venus flytrap, a plant that can count; pmc.ncbi.nlm.nih.gov/articles/PMC7351144",
+        "status": "pages opened 2026-12-24"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "forgotten",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker of batch 2, partly in search summaries",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-wic-0036", "v": 1, "section": "rw", "domain": "craft", "skill": "rw.wic", "difficulty": 2, "format": "mc", "pool": "practice",
+    "topic": "humanities", "topicKey": "balinese-paired-tuning", "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "In the gamelan orchestras of Bali, many of the metal instruments come in pairs, and one of the two is tuned a little higher than the other. Someone used to a piano may wonder whether the tuner was ______. Not at all: when the two are struck together, the small difference makes the sound shimmer, and the shimmer is what the players want."
+    },
+    "question": "Which word or phrase fits the blank best, judging by the rest of the text?",
+    "choices": [
+      { "text": "careless", "right": true },
+      { "text": "inventive", "slip": "rw_word_off_topic", "why": "The text explains what the difference is good for, and it never says who thought of it or when." },
+      { "text": "old-fashioned", "slip": "rw_word_off_topic", "why": "The text says nothing about how old or new this way of tuning is." },
+      { "text": "secretive", "slip": "rw_word_off_topic", "why": "Nobody in the text hides anything, and the reason for the difference is given openly." }
+    ],
+    "solution": [
+      "Ask what a listener would think of two instruments that do not quite match, and then read what \"Not at all\" replies.",
+      "The words that decide are \"the shimmer is what the players want\". The difference is there on purpose, so it is not the work of someone careless."
+    ],
+    "facts": [
+      {
+        "claim": "Many Balinese metallophones are made in pairs, one tuned slightly higher; struck together they beat, and this shimmer (ombak) is intended and prized.",
+        "source": "en.wikipedia.org/wiki/Ombak; electroacoustique.ca (eContact! 10.3), Hearon and Troyer on gamelan tuning",
+        "status": "pages opened 2026-12-24"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "careless",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker of batch 2, partly in search summaries",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-wic-0037", "v": 1, "section": "rw", "domain": "craft", "skill": "rw.wic", "difficulty": 2, "format": "mc", "pool": "practice",
+    "topic": "literature", "topicKey": "stationmaster-weather-board", "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from a short story written for this app.",
+      "text": "Every morning Mr. Quill, the stationmaster, hung out a small board that told the passengers what weather to expect. If the board said \"Fair\" and rain was running down it, he did not touch the board. The rain, he explained, was ______. By noon it would have come to its senses, and the board would still be there."
+    },
+    "question": "Which word or phrase fits the blank best, judging by the rest of the text?",
+    "choices": [
+      { "text": "temporary", "right": true },
+      { "text": "exaggerated", "slip": "rw_word_off_topic", "why": "He does not say that the rain is lighter than people think, only that it will be over \"by noon\"." },
+      { "text": "welcome", "slip": "rw_word_off_topic", "why": "He waits for the rain to come to its senses, which is not how you talk about something you are glad of." },
+      { "text": "deserved", "slip": "rw_word_off_topic", "why": "He does not blame the passengers for the rain." }
+    ],
+    "solution": [
+      "He leaves the board alone, so ask what he expects to happen to the rain.",
+      "The words that decide are \"By noon it would have come to its senses\". He thinks that the rain will stop and the board will be right again, so the rain is temporary."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "temporary",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-wic-0038", "v": 1, "section": "rw", "domain": "craft", "skill": "rw.wic", "difficulty": 3, "format": "mc", "pool": "practice",
+    "topic": "literature", "topicKey": "aunt-kitchen-harbor", "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from a short story written for this app.",
+      "text": "The house was small, damp, and badly built, and my aunt forgave it everything for the sake of its kitchen window. It commanded the whole of the harbor. She had no say in what went on down there, and was never once seen on the docks; but no boat tied up, cast off, or ran aground without her knowing it before the harbormaster did.",
+      "underline": "commanded"
+    },
+    "question": "What does the word \"commanded\" mean in this text?",
+    "choices": [
+      { "text": "Looked out over", "right": true },
+      { "text": "Held power over", "slip": "rw_wrong_sense", "why": "A captain can command a ship in this sense, but the aunt \"had no say\" in what went on there." },
+      { "text": "Rightly received", "slip": "rw_wrong_sense", "why": "A person can command respect in this sense, but a window is not given a harbor." },
+      { "text": "Was highly skilled in", "slip": "rw_wrong_sense", "why": "Someone can command a language in this sense, but the window and the house have no skills." }
+    ],
+    "solution": [
+      "Ask what the window gives her that makes up for a small, damp house.",
+      "The words that decide are \"She had no say\" and \"without her knowing it\". From the window she sees everything and controls nothing, so \"commanded\" means looked out over."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "Looked out over",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 3, second reader",
+          "answer": "Looked out over",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24",
+      "corrected": "after the last read, in the explanations only: one reason for a wrong choice"
+    }
+  },
+  {
+    "id": "rw-wic-0039", "v": 1, "section": "rw", "domain": "craft", "skill": "rw.wic", "difficulty": 3, "format": "mc", "pool": "practice",
+    "topic": "humanities", "topicKey": "pianist-before-the-voice", "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from an essay written for this app.",
+      "text": "Concert programs say that the pianist follows the singer, and the pianist, who has good manners, does not correct them. But sit close to the piano for one song. Before the voice reaches for a high note, the chord is already under it; before the singer slows down, the left hand has made room. The pianist does follow, if you like, but she does it from ______."
+    },
+    "question": "Which word or phrase fits the blank best, judging by the rest of the text?",
+    "choices": [
+      { "text": "in front", "right": true },
+      { "text": "a distance", "slip": "rw_word_opposite", "why": "The pianist is never behind in the examples, because her chord is there \"already\" when the voice arrives." },
+      { "text": "memory", "slip": "rw_word_off_topic", "why": "She may well know the song by heart, but the examples are about when she plays and not about what she remembers." },
+      { "text": "necessity", "slip": "rw_word_off_topic", "why": "Nothing in the text says that she has no other choice." }
+    ],
+    "solution": [
+      "\"But\" sets what the programs say against what you hear when you sit close.",
+      "The words that decide are \"Before\" and \"already\". The pianist gets to each place ahead of the singer, so if this is following, she does it from in front."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "in front",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 3, second reader",
+          "answer": "in front",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-wic-0040", "v": 1, "section": "rw", "domain": "craft", "skill": "rw.wic", "difficulty": 3, "format": "mc", "pool": "practice",
+    "topic": "history", "topicKey": "farm-diary-one-wet-word", "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "For thirty years, a farmer in one river valley kept a diary. He wrote down every frost, every calf, and the day on which he planted each field. Of the flood that moved the river itself, he wrote one word: \"Wet.\" It would be a mistake to think that he had not been impressed. He kept the diary to know what to expect and when, and nobody plans a year around a river that moves. It was a record not of what had mattered most but of what would ______."
+    },
+    "question": "Which word or phrase fits the blank best, judging by the rest of the text?",
+    "choices": [
+      { "text": "come again", "right": true },
+      { "text": "go wrong", "slip": "rw_word_off_topic", "why": "Frosts can do harm, but calves and planting days are not troubles, and the flood that was one gets a single word." },
+      { "text": "be disputed", "slip": "rw_word_off_topic", "why": "Nobody argues with the farmer in this text, and he kept the diary for his own plans." },
+      { "text": "bring money", "slip": "rw_word_off_topic", "why": "A frost brings no money, and the text gives another reason for the diary: \"to know what to expect and when\"." }
+    ],
+    "solution": [
+      "Ask what a frost, a calf, and a planting day have in common that a river changing its place does not.",
+      "The words that decide are \"to know what to expect and when\". Frosts, calves, and planting return every year, and the flood would not, so he recorded what would come again."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "come again",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 3, second reader",
+          "answer": "come again",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-wic-0041", "v": 2, "section": "rw", "domain": "craft", "skill": "rw.wic", "difficulty": 3, "format": "mc", "pool": "practice",
+    "topic": "science", "topicKey": "forty-tree-names", "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "Two groups of students had an hour to learn the names of forty trees. One looked at labeled pictures again and again. The other covered the labels and tried to name each tree first. The first group found the hour easy and expected to remember most names. The second got tree after tree wrong and expected to remember few. A week later, the first group had forgotten most of the names, and the second still knew most of them. How the hour had felt was, for the one group as for the other, a ______ sign of what had been learned."
+    },
+    "question": "Which word or phrase fits the blank best, judging by the rest of the text?",
+    "choices": [
+      { "text": "misleading", "right": true },
+      { "text": "flattering", "slip": "rw_word_off_topic", "why": "This fits the first group only, and the sentence says \"for the one group as for the other\"." },
+      { "text": "discouraging", "slip": "rw_word_off_topic", "why": "This fits the second group only, because the first group found the hour easy." },
+      { "text": "reliable", "slip": "rw_word_opposite", "why": "Both groups expected the opposite of what happened a week later." }
+    ],
+    "solution": [
+      "Compare what each group expected with what happened: the first remembered less than it thought, and the second remembered more.",
+      "The words that decide are \"for the one group as for the other\". One feeling was too hopeful and the other too gloomy, and the word that covers both is misleading."
+    ],
+    "facts": [],
+    "review": {
+      "status": "waiting",
+      "v": 2,
+      "waitsFor": "a second clean reader of this version (a hard item needs two): the reading of batch 2 was saved to disk only after the key was open, so it does not count",
+      "blind": [
+        {
+          "reader": "round 3, second reader",
+          "answer": "misleading",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "choicesOnly": "the last guesser, who saw no text, found the answer and was sure",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-wic-0042", "v": 1, "section": "rw", "domain": "craft", "skill": "rw.wic", "difficulty": 1, "format": "mc", "pool": "test",
+    "topic": "literature", "topicKey": "poem-dry-well-visits", "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from a poem written for this app.",
+      "text": "She went down to the well each day in June\nAnd never filled a bucket or a cup.\nShe drew it in the morning and at noon,\nAnd when the rain came, rolled her paper up.",
+      "underline": "drew"
+    },
+    "question": "What does the word \"drew\" mean in this text?",
+    "choices": [
+      { "text": "Made a picture of", "right": true },
+      { "text": "Took water from", "slip": "rw_wrong_sense", "why": "People draw water from a well, but she \"never filled a bucket or a cup\"." },
+      { "text": "Brought closer", "slip": "rw_wrong_sense", "why": "A magnet draws a nail in this sense, but a well stays where it is." },
+      { "text": "Picked by chance", "slip": "rw_wrong_sense", "why": "You can draw a card in this sense, but there is only one well, and she goes to it every day." }
+    ],
+    "solution": [
+      "Ask what she takes with her to the well and what she leaves alone.",
+      "She never fills a bucket or a cup, but she has paper, and she rolls it up when the rain comes.",
+      "So she drew the well as an artist does: she made a picture of it."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "Made a picture of",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-wic-0043", "v": 1, "section": "rw", "domain": "craft", "skill": "rw.wic", "difficulty": 1, "format": "mc", "pool": "test",
+    "topic": "history", "topicKey": "catalog-house-kits", "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "In the 1920s, an American family could order a whole house from the Sears catalog. The plans came with it, and so did the lumber, already cut to size and marked to match the plans. Many families ______ the house themselves, with help from relatives and neighbors."
+    },
+    "question": "Which word or phrase fits the blank best, judging by the rest of the text?",
+    "choices": [
+      { "text": "put together", "right": true },
+      { "text": "drew up", "slip": "rw_word_off_topic", "why": "The plans came with the house, so nobody had to draw them." },
+      { "text": "looked after", "slip": "rw_word_off_topic", "why": "The house arrives as cut lumber, so there is nothing to look after until it is built." },
+      { "text": "fixed up", "slip": "rw_word_off_topic", "why": "The lumber is new and cut to size, and the text mentions nothing that is broken." }
+    ],
+    "solution": [
+      "Ask what the family had received: plans, and lumber that was already cut and marked.",
+      "A house that comes in marked pieces still has to be built.",
+      "So the families put it together."
+    ],
+    "facts": [
+      {
+        "claim": "Sears sold houses by catalog (1908 to about 1940) with plans and, from about 1916, precut lumber marked to match the plans; many buyers built the house themselves with relatives, friends, and neighbors.",
+        "source": "en.wikipedia.org/wiki/Sears_Modern_Homes; richmondfed.org, Econ Focus 2019 Q2-Q3, economic history (numbered lumber, many built the homes themselves)",
+        "status": "pages opened 2026-12-24"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "put together",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker of batch 2, partly in search summaries",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-wic-0044", "v": 1, "section": "rw", "domain": "craft", "skill": "rw.wic", "difficulty": 1, "format": "mc", "pool": "test",
+    "topic": "science", "topicKey": "clay-ball-and-plate", "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "A class made two lumps of the same clay and checked on a scale that they were equal. One was rolled into a ball, and the other was pressed flat like a plate. In a tall tank of water, the ball reached the bottom first in all ten tries. The class concluded that the ______ of a lump makes a difference to how fast it sinks."
+    },
+    "question": "Which word or phrase fits the blank best, judging by the rest of the text?",
+    "choices": [
+      { "text": "shape", "right": true },
+      { "text": "weight", "slip": "rw_word_opposite", "why": "The scale showed that the two lumps were equal, so weight cannot explain the difference." },
+      { "text": "color", "slip": "rw_word_off_topic", "why": "Both lumps were made of the same clay, and the text never mentions a color." },
+      { "text": "softness", "slip": "rw_word_off_topic", "why": "It was the same clay in both lumps, and nobody dried one of them out." }
+    ],
+    "solution": [
+      "Find what was the same for both lumps, and what was different.",
+      "The clay and the weight were the same. One lump was round, and the other was flat.",
+      "The only difference was the shape, so that is what the class can draw a conclusion about."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "shape",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-wic-0045", "v": 1, "section": "rw", "domain": "craft", "skill": "rw.wic", "difficulty": 2, "format": "mc", "pool": "test",
+    "topic": "literature", "topicKey": "new-floor-four-posts", "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from a short story written for this app.",
+      "text": "Mrs. Ito had never built anything, and the carpenters smiled when she said that their new floor would sag. Her reason was sound, though: the old floor had rested on six posts, and their drawing showed four. They stopped smiling and counted again.",
+      "underline": "sound"
+    },
+    "question": "What does the word \"sound\" mean in this text?",
+    "choices": [
+      { "text": "Well thought out", "right": true },
+      { "text": "Free from decay", "slip": "rw_wrong_sense", "why": "A post or a floorboard can be sound in this sense, but here the word describes her reason." },
+      { "text": "Deep and unbroken", "slip": "rw_wrong_sense", "why": "Sleep can be sound in this sense, but the text is about a reason that makes the carpenters count again." },
+      { "text": "Financially safe", "slip": "rw_wrong_sense", "why": "An investment can be sound in this sense, but the text mentions no money." }
+    ],
+    "solution": [
+      "The word describes her reason, not the wood.",
+      "The colon gives the reason: six posts before, and only four now. The carpenters take it seriously, because they count again.",
+      "A reason that holds up like that is well thought out."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "Well thought out",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-wic-0046", "v": 1, "section": "rw", "domain": "craft", "skill": "rw.wic", "difficulty": 2, "format": "mc", "pool": "test",
+    "topic": "science", "topicKey": "sunflowers-facing-east", "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "A young sunflower's head follows the sun from east to west all day long. In a fully grown plant, the movement stops, and the head is left facing east. That position ______. Heads that face east warm up sooner in the morning, and in one experiment they drew about five times as many pollinating insects as heads that had been turned to the west."
+    },
+    "question": "Which word or phrase fits the blank best, judging by the rest of the text?",
+    "choices": [
+      { "text": "pays off", "right": true },
+      { "text": "has a cost", "slip": "rw_word_opposite", "why": "Warmth and more insects are good for the plant, and the text names nothing that it loses." },
+      { "text": "soon changes", "slip": "rw_word_opposite", "why": "In a grown plant the movement stops, so the head stays as it is." },
+      { "text": "is hard to see", "slip": "rw_word_off_topic", "why": "The text tells what facing east does for the plant, not how easy it is to notice." }
+    ],
+    "solution": [
+      "The sentence after the blank explains it.",
+      "Heads that face east warm up sooner, and they drew about five times as many pollinating insects.",
+      "Those are both gains for the plant, so its position pays off."
+    ],
+    "facts": [
+      {
+        "claim": "Growing sunflowers track the sun from east to west; mature heads stay facing east, warm up faster in the morning, and attracted about five times as many pollinating insects as plants turned to face west.",
+        "source": "ucdavis.edu/news/sunflowers-move-clock; ucdavis.edu/curiosity/news/why-sunflowers-face-east (later study: warmer, more bees in the morning); the paper is Atamian et al., Science 2016",
+        "status": "pages opened 2026-12-24"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "pays off",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker of batch 2, partly in search summaries",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-wic-0047", "v": 1, "section": "rw", "domain": "craft", "skill": "rw.wic", "difficulty": 2, "format": "mc", "pool": "test",
+    "topic": "humanities", "topicKey": "choir-longest-note", "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "The last note of the song goes on for almost a minute, which is longer than anyone in the choir can sing without a breath. Yet the audience never hears a break. The director has taught the singers to breathe at different moments, each one slipping out of the note while the others go on, and then slipping back in. What sounds like one endless breath is really ______."
+    },
+    "question": "Which word or phrase fits the blank best, judging by the rest of the text?",
+    "choices": [
+      { "text": "a group effort", "right": true },
+      { "text": "a recording", "slip": "rw_word_off_topic", "why": "The singers themselves are making the sound, because each one slips out of the note and back in." },
+      { "text": "an echo", "slip": "rw_word_off_topic", "why": "The others \"go on\" singing, so the note does not hang in the air by itself." },
+      { "text": "a contest", "slip": "rw_word_opposite", "why": "Nobody tries to outlast the others, because the director has taught them all when to breathe." }
+    ],
+    "solution": [
+      "Ask how the note can last longer than any one breath.",
+      "The singers breathe at different moments, and the others go on while one of them is out.",
+      "No one sings the whole note, and together they do, so it is a group effort."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "a group effort",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-wic-0048", "v": 2, "section": "rw", "domain": "craft", "skill": "rw.wic", "difficulty": 2, "format": "mc", "pool": "test",
+    "topic": "history", "topicKey": "five-cent-paper-bag", "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "A grocery store began to charge five cents for a paper bag that had always been free. Five cents was less than the price of a single apple, so no customer could be said to be ______ by it. Still, within a month the store was handing out half as many bags. Being asked \"Do you want one?\" had made people notice that they did not."
+    },
+    "question": "Which word or phrase fits the blank best, judging by the rest of the text?",
+    "choices": [
+      { "text": "burdened", "right": true },
+      { "text": "surprised", "slip": "rw_word_off_topic", "why": "A charge for something that \"had always been free\" may well surprise people, and its small size would not prevent that." },
+      { "text": "misled", "slip": "rw_word_off_topic", "why": "That the charge was small does not show whether people understood it." },
+      { "text": "rewarded", "slip": "rw_word_off_topic", "why": "No charge rewards the person who pays it, large or small, so this would not follow from how small the charge was." }
+    ],
+    "solution": [
+      "\"So\" tells you that the blank follows from how small the charge was.",
+      "Less than the price of an apple is too little to weigh on anyone.",
+      "So no customer was burdened by it, and \"Still\" shows that it had an effect all the same."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 2,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "burdened",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "batch 2, second reader",
+          "answer": "burdened",
+          "alsoDefensible": [],
+          "note": "the answers were written before the key was shown, but saved to disk only after it"
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-wic-0049", "v": 1, "section": "rw", "domain": "craft", "skill": "rw.wic", "difficulty": 3, "format": "mc", "pool": "test",
+    "topic": "literature", "topicKey": "third-captain-open-water", "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from a short story written for this app.",
+      "text": "The first boat to come back reported open water to the north. The harbor gave its captain a hot supper, heard him to the end, and did not credit a word. A second captain came home with the same tale and was told to get some sleep. It was only after the third, a man never known to have said an interesting thing in his life, that the town sent for its charts.",
+      "underline": "credit"
+    },
+    "question": "What does the word \"credit\" mean in this text?",
+    "choices": [
+      { "text": "Accept as true", "right": true },
+      { "text": "Praise in public", "slip": "rw_wrong_sense", "why": "Someone can be given credit in this sense, but the town goes on to act on the tale, not to honor anyone for it." },
+      { "text": "Name the source of", "slip": "rw_wrong_sense", "why": "A writer credits a source in this sense, but everyone here knows which captain is speaking." },
+      { "text": "Add to an account", "slip": "rw_wrong_sense", "why": "A bank credits money in this sense, but the captain brings a report and no money." }
+    ],
+    "solution": [
+      "Follow what changes: two captains are sent away with a supper and some advice, and the third makes the town look at its charts.",
+      "The third is a man who never says anything interesting, so nobody can think that he is making it up.",
+      "What was missing before was belief, so to credit a word is to accept it as true."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "Accept as true",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 3, second reader",
+          "answer": "Accept as true",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-wic-0050", "v": 1, "section": "rw", "domain": "craft", "skill": "rw.wic", "difficulty": 3, "format": "mc", "pool": "test",
+    "topic": "humanities", "topicKey": "pencil-marks-page-112", "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from an essay written for this app.",
+      "text": "The last owner of this book read with a pencil, and for ten pages I disliked him for it. Then a line in the margin sent me back to a sentence that I had hurried past, and it was the best one in the chapter. After that, I caught myself looking ahead for the next mark. On page 112 the marks stop, for good and without a word of explanation, and I went on from there feeling slightly ______."
+    },
+    "question": "Which word or phrase fits the blank best, judging by the rest of the text?",
+    "choices": [
+      { "text": "abandoned", "right": true },
+      { "text": "relieved", "slip": "rw_word_opposite", "why": "This fits the first ten pages, but by page 112 the writer is \"looking ahead for the next mark\"." },
+      { "text": "flattered", "slip": "rw_word_off_topic", "why": "The marks stop \"without a word of explanation\", so they pay the writer no compliment." },
+      { "text": "guilty", "slip": "rw_word_off_topic", "why": "The writer disliked the last owner at first, but nothing suggests that this made him stop." }
+    ],
+    "solution": [
+      "Follow how the writer feels about the pencil: dislike at first, and then a change after the line in the margin.",
+      "By the time the marks stop, the writer is \"looking ahead for the next mark\", as one looks for a companion.",
+      "A companion who leaves without explanation makes you feel abandoned."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "abandoned",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 3, second reader",
+          "answer": "abandoned",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-wic-0051", "v": 1, "section": "rw", "domain": "craft", "skill": "rw.wic", "difficulty": 3, "format": "mc", "pool": "test",
+    "topic": "history", "topicKey": "yap-stone-disks", "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "On the Pacific island of Yap, large stone disks have long been used as money. The heaviest weigh more than a car, so when one was given in payment, it usually stayed where it was, and people simply agreed that it had a new owner. One disk is said to have sunk at sea on its way to the island and to have gone on passing from owner to owner. A disk's worth, then, did not depend on its being ______."
+    },
+    "question": "Which word or phrase fits the blank best, judging by the rest of the text?",
+    "choices": [
+      { "text": "within reach", "right": true },
+      { "text": "well made", "slip": "rw_word_off_topic", "why": "The text never says how the disks were cut or whether that mattered." },
+      { "text": "generally known", "slip": "rw_word_opposite", "why": "It did depend on this, because a disk changed owners when people \"agreed that it had a new owner\"." },
+      { "text": "freely given", "slip": "rw_word_off_topic", "why": "The text says that disks were given in payment and not whether anybody was forced to give one." }
+    ],
+    "solution": [
+      "\"Then\" tells you to draw a conclusion from the two examples before it.",
+      "A disk stays where it is when it changes owners, and one that lies on the bottom of the sea still counts.",
+      "So a disk could be money without anyone being able to touch it: its worth did not depend on its being within reach."
+    ],
+    "facts": [
+      {
+        "claim": "Yap used large stone disks as money; the largest weigh about 4 metric tons or more, seldom moved when they changed owners, and ownership rested on what the community knew.",
+        "source": "en.wikipedia.org/wiki/Rai_stones; museum.nbb.be/en/node/140 (National Bank of Belgium Museum)",
+        "status": "pages opened 2026-12-24"
+      },
+      {
+        "claim": "A disk that sank on the way to Yap is said to have gone on being used in payments.",
+        "source": "en.wikipedia.org/wiki/Rai_stones (opened); npr.org, Planet Money 2011, Stone money under the sea (search summary only; the page did not load)",
+        "status": "checked 2026-12-24"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "within reach",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 3, second reader",
+          "answer": "within reach",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker of batch 2 and the second reader, partly in search summaries",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-wic-0052", "v": 1, "section": "rw", "domain": "craft", "skill": "rw.wic", "difficulty": 1, "format": "mc", "pool": "test",
+    "topic": "literature", "topicKey": "school-kitchen-window", "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from a short story written for this app.",
+      "text": "Of all the rooms in the old school, the kitchen was the bright one. Its walls were gray, its chairs were brown, and its pots had gone dull long ago. Mr. Adeyemi, the cook, hummed slow, sad songs all day. But the window ran the whole length of the wall, and from breakfast until the last bus left, he could pick the smallest stone out of a bowl of lentils without turning on a lamp.",
+      "underline": "bright"
+    },
+    "question": "What does the word \"bright\" mean in this text?",
+    "choices": [
+      { "text": "Full of light", "right": true },
+      { "text": "Strong in color", "slip": "rw_wrong_sense", "why": "Paint can be bright in this sense, but the walls here are gray and the chairs are brown." },
+      { "text": "Cheerful in mood", "slip": "rw_wrong_sense", "why": "A room can be bright in this sense, but the only sound in this one is \"slow, sad songs\"." },
+      { "text": "Polished to a shine", "slip": "rw_wrong_sense", "why": "Metal can be bright in this sense, but the pots \"had gone dull long ago\"." }
+    ],
+    "solution": [
+      "The sentences after the word tell what the kitchen does not have: strong colors, shining pots, or happy music.",
+      "\"But\" brings in what it does have: a window as long as the wall.",
+      "The cook needs no lamp to see a tiny stone, so bright means full of light."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "round 3, reader of the fourth test",
+          "answer": "Full of light",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the readers found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-wic-0053", "v": 1, "section": "rw", "domain": "craft", "skill": "rw.wic", "difficulty": 1, "format": "mc", "pool": "test",
+    "topic": "history", "topicKey": "swim-team-morning-drills", "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "When Coach Ibarra took over the swim team, everyone expected her to throw out the old morning drills. Instead, she ______ them. The swimmers still did the same eight exercises in the same order, and nobody told them what any of the eight was for. But each exercise now took three minutes rather than ten, and practice was over in time for breakfast."
+    },
+    "question": "Which word or phrase fits the blank best, judging by the rest of the text?",
+    "choices": [
+      { "text": "shortened", "right": true },
+      { "text": "explained", "slip": "rw_word_off_topic", "why": "A new coach might well do this, but \"nobody told them what any of the eight was for\"." },
+      { "text": "rearranged", "slip": "rw_word_off_topic", "why": "The swimmers did the exercises \"in the same order\", so nothing was moved around." },
+      { "text": "doubled", "slip": "rw_word_opposite", "why": "There were still eight exercises, and each one took less time than before, not more." }
+    ],
+    "solution": [
+      "Look for what stayed the same and what changed.",
+      "The eight exercises and their order stayed the same. The time for each one went from ten minutes to three.",
+      "Drills that take less time have been shortened."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "round 3, reader of the fourth test",
+          "answer": "shortened",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the readers found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-wic-0054", "v": 1, "section": "rw", "domain": "craft", "skill": "rw.wic", "difficulty": 1, "format": "mc", "pool": "test",
+    "topic": "science", "topicKey": "button-jar-guesses", "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "At a school fair, visitors could guess how many buttons were in a large jar. The guesses were surprisingly ______. One visitor wrote 90, and the next wrote 4,000; hardly any two numbers were close to each other. About as many were above the true count as below it. And nobody had been in a hurry: most people had walked around the jar several times before they wrote anything down."
+    },
+    "question": "Which word or phrase fits the blank best, judging by the rest of the text?",
+    "choices": [
+      { "text": "varied", "right": true },
+      { "text": "similar", "slip": "rw_word_opposite", "why": "The text says the reverse: \"hardly any two numbers were close to each other\"." },
+      { "text": "low", "slip": "rw_word_off_topic", "why": "Some guesses were low, but \"about as many were above the true count as below it\"." },
+      { "text": "hasty", "slip": "rw_word_off_topic", "why": "Nobody was in a hurry, and most people walked around the jar several times first." }
+    ],
+    "solution": [
+      "The sentence after the blank gives an example of what was surprising: 90 from one visitor and 4,000 from the next.",
+      "Hardly any two numbers were close to each other.",
+      "Guesses that differ so much are varied."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "round 3, reader of the fourth test",
+          "answer": "varied",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the readers found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-wic-0055", "v": 1, "section": "rw", "domain": "craft", "skill": "rw.wic", "difficulty": 2, "format": "mc", "pool": "test",
+    "topic": "science", "topicKey": "hallway-water-fountains", "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "At one high school, students drank very little during the day. In a survey, nearly all of them knew how much water a person needs, and most said that they wished they drank more. Seniors, after four years at the school, did no better than freshmen. Then the school, which had had a single drinking fountain beside the gym, put one in every hallway. Within a month, students were drinking twice as much. What they had lacked was ______."
+    },
+    "question": "Which word or phrase fits the blank best, judging by the rest of the text?",
+    "choices": [
+      { "text": "opportunity", "right": true },
+      { "text": "motivation", "slip": "rw_word_off_topic", "why": "This is a common reason for a bad habit, but most of these students already \"wished they drank more\"." },
+      { "text": "information", "slip": "rw_word_off_topic", "why": "Nearly all of the students already knew how much water a person needs." },
+      { "text": "experience", "slip": "rw_word_off_topic", "why": "Seniors had four years of it, and they did no better than freshmen." }
+    ],
+    "solution": [
+      "Ask what the students already had before anything changed: they knew how much to drink, and they wanted to drink more.",
+      "Then ask what the school gave them: a fountain in every hallway instead of a single one beside the gym.",
+      "That changed how easily they could get a drink, so what they had lacked was the opportunity."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "round 3, reader of the fourth test",
+          "answer": "opportunity",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the readers found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-wic-0056", "v": 1, "section": "rw", "domain": "craft", "skill": "rw.wic", "difficulty": 2, "format": "mc", "pool": "test",
+    "topic": "humanities", "topicKey": "photograph-rolling-melon", "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "A well-known photograph shows a melon rolling off a market cart just as a boy leaps to catch it. The print was never touched up, and the date below it is correct. For years, people praised the photographer for being in the right place at the right moment. Then his notebook was found. The picture, it turned out, was ______. The boy and the melon had done the same thing nine times that morning before the light was right."
+    },
+    "question": "Which word or phrase fits the blank best, judging by the rest of the text?",
+    "choices": [
+      { "text": "staged", "right": true },
+      { "text": "accidental", "slip": "rw_word_opposite", "why": "People had believed this for years, but nine tries before the picture show a plan and not luck." },
+      { "text": "altered", "slip": "rw_word_off_topic", "why": "The text rules this out: \"The print was never touched up\"." },
+      { "text": "misdated", "slip": "rw_word_off_topic", "why": "The notebook changed what people thought of the picture, but the date below it \"is correct\"." }
+    ],
+    "solution": [
+      "\"Then his notebook was found\" tells you that what people had believed was wrong. They had believed in a lucky moment.",
+      "The last sentence says what really happened: the boy and the melon did the same thing nine times.",
+      "A scene that is set up and repeated for the camera is staged."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "round 3, reader of the fourth test",
+          "answer": "staged",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the readers found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  }
+]

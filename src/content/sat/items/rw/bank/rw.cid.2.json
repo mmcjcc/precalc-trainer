@@ -1,0 +1,1170 @@
+[
+  {
+    "id": "rw-cid-0018",
+    "v": 1,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.cid",
+    "difficulty": 1,
+    "format": "mc",
+    "pool": "test",
+    "topic": "literature",
+    "topicKey": "grandmother-small-print",
+    "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from a short story written for this app.",
+      "text": "Every morning before school, Dario read the weather report to his grandmother, because she said that her glasses were no good for small print. He read it fast, with one shoe on. One Saturday he came down early and saw her at the kitchen table, running her finger along the tiny words on the back of a seed packet and murmuring each one without a mistake. He went back upstairs before she noticed him. On Monday he put on both shoes first. Then he pulled out a chair, sat down beside her, and read her the whole page."
+    },
+    "question": "Which sentence sums up the text best?",
+    "choices": [
+      {
+        "text": "Dario finds out that his grandmother can read small print, and he starts to spend more time reading to her.",
+        "right": true
+      },
+      {
+        "text": "Dario finds out that his grandmother can read small print, and he leaves the newspaper for her to read.",
+        "slip": "rw_opposite",
+        "why": "On Monday he sits down beside her and reads her \"the whole page\", which is more than he read before."
+      },
+      {
+        "text": "Dario finds out that his grandmother can hardly read, and he starts to spend more time reading to her.",
+        "slip": "rw_opposite",
+        "why": "She murmurs the tiny words on the seed packet \"without a mistake\", so she can read very well."
+      },
+      {
+        "text": "Dario finds out that his grandmother can hardly read, and he offers to teach her before school.",
+        "slip": "rw_not_stated",
+        "why": "She reads the seed packet without a mistake, and Dario never offers to teach her anything."
+      }
+    ],
+    "solution": [
+      "See what Dario learns on Saturday: she reads \"tiny words\" and gets each one right.",
+      "Then compare the mornings. Before, he read fast \"with one shoe on\"; on Monday he sits down and reads the whole page.",
+      "So he knows that she does not need his help, and he gives her more of his time all the same."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "Dario finds out that his grandmother can read small print, and he starts to spend more time reading to her.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-cid-0019",
+    "v": 2,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.cid",
+    "difficulty": 1,
+    "format": "mc",
+    "pool": "test",
+    "topic": "science",
+    "topicKey": "weaver-ant-nests",
+    "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "Weaver ants live in trees and build their nests out of living leaves. First a row of workers pulls the edges of two leaves together. If the gap is too wide for one ant, the workers hold on to one another and make a chain across it. Then other workers arrive, and each of them holds a young ant, or larva, in her jaws. A larva can make silk, but a grown worker cannot. The workers move the larvae back and forth between the leaves, and the silk binds the edges together like glue."
+    },
+    "question": "What does the text say about the workers that bring the larvae?",
+    "choices": [
+      {
+        "text": "They arrive after the leaves have been pulled together.",
+        "right": true
+      },
+      {
+        "text": "They pull the leaves together and then fetch the larvae.",
+        "slip": "rw_opposite",
+        "why": "The text says that it is \"other workers\" who arrive with the larvae, and not the ones that pulled the leaves."
+      },
+      {
+        "text": "They make some of the silk, and the larvae make the rest.",
+        "slip": "rw_opposite",
+        "why": "The text says that a larva can make silk, \"but a grown worker cannot\"."
+      },
+      {
+        "text": "They set the larvae down on the leaves to work by themselves.",
+        "slip": "rw_opposite",
+        "why": "The text says that the workers themselves \"move the larvae back and forth\" between the leaves."
+      }
+    ],
+    "solution": [
+      "Find the sentence that brings in the larvae: \"Then other workers arrive, and each of them holds a young ant\".",
+      "The word \"Then\" gives the order. Before that, a first row of workers has pulled the leaves together."
+    ],
+    "facts": [
+      {
+        "claim": "Weaver ant workers (Oecophylla) pull leaves together, form chains across wide gaps, and use larvae held in their jaws as the source of silk; adults make no silk for the nest.",
+        "source": "en.wikipedia.org/wiki/Weaver_ant; antwiki.org/wiki/The_Ants_Chapter_19",
+        "status": "first page read by the author 2026-12-24, second seen in search results; checked by the fact reader (see review)"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 2,
+      "blind": [
+        {
+          "reader": "batch 2, second reader",
+          "answer": "They arrive after the leaves have been pulled together.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the second reader (Wikipedia) and the settler (AntWiki in a search summary for the larvae; a 2020 study of ant silk glands for adult ants, which cannot make silk, with two genera excepted that are not weaver ants)",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-cid-0036",
+    "v": 1,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.cid",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "test",
+    "topic": "history",
+    "topicKey": "bridge-of-sixty-planks",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "For a hundred years, the footbridge of one mountain village had sixty planks and sixty keepers. Each family had a plank of its own, with its name burned into the wood, and put in a new one when the old one cracked. Visitors smiled at the bridge, for no two planks were of the same color. In 1936 the county offered to build a bridge of steel, free of charge, and the village was glad to accept. Only when the work began did somebody ask what should become of the planks. By the end of that week, not one was left. The steel bridge has never needed a repair. And in nearly every kitchen of the village there is a short, worn shelf with a name burned into it."
+    },
+    "question": "Which sentence sums up the text best?",
+    "choices": [
+      {
+        "text": "A village gave up a bridge that its families had kept in repair, but the families held on to their planks.",
+        "right": true
+      },
+      {
+        "text": "A village gave up a bridge that its families had kept in repair, but a few years later they asked for it back.",
+        "slip": "rw_not_stated",
+        "why": "The village \"was glad to accept\" the steel bridge, and the text never says that anyone asked for the old one again."
+      },
+      {
+        "text": "A village gave up a bridge that its families had kept in repair, since too many of them had stopped mending it.",
+        "slip": "rw_opposite",
+        "why": "Each family \"put in a new one when the old one cracked\", and the text names no family that failed to do so."
+      },
+      {
+        "text": "A village gave up a bridge that its families had kept in repair, and each family paid for a part of the new one.",
+        "slip": "rw_opposite",
+        "why": "The county built the steel bridge \"free of charge\", so the families paid nothing for it."
+      }
+    ],
+    "solution": [
+      "The first half tells how the old bridge worked: one plank for each family, with its name on it.",
+      "Then the steel bridge comes, and within a week every plank is gone.",
+      "The last sentence shows where they went. The shelves in the kitchens are the old planks, so the families had kept them."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, second reader",
+          "answer": "A village gave up a bridge that its families had kept in repair, but the families held on to their planks.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "choicesOnly": "the last guesser, who saw no text, found the answer and was sure",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-cid-0021",
+    "v": 1,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.cid",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "test",
+    "topic": "science",
+    "topicKey": "marked-garden-snails",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "Snails kept eating the lettuce in a school garden, so the students put a dot of paint on the shells of forty snails and carried them away in buckets. Twenty were set down beside the compost heap, ten steps from the lettuce. The other twenty went into a field beyond the wall, a long way off. Within a week, fourteen snails from the compost heap were back in the lettuce. None from the field came back that month. The students thought that these must have died or crawled off. But when they searched the field two weeks later, they found thirteen of them, all within a few steps of the place where the bucket had been emptied."
+    },
+    "question": "What does the text say about the twenty snails that were taken to the field?",
+    "choices": [
+      {
+        "text": "Most of them were found close to where they had been set down.",
+        "right": true
+      },
+      {
+        "text": "Most of them were found on the side of the field nearest to the garden.",
+        "slip": "rw_not_stated",
+        "why": "The text tells how near they were to the emptied bucket and never on which side of the field."
+      },
+      {
+        "text": "Most of them were found back in the lettuce after the month was over.",
+        "slip": "rw_not_stated",
+        "why": "None came back \"that month\", and the text never says that any came back later."
+      },
+      {
+        "text": "Most of them were found to have lost the dots on their shells.",
+        "slip": "rw_not_stated",
+        "why": "The students could still count their marked snails in the field, and no lost dot is mentioned."
+      }
+    ],
+    "solution": [
+      "Keep the two groups apart: the snails from the compost heap came back, and those from the field did not.",
+      "After \"But\", the text returns to the field group: thirteen of the twenty turned up there.",
+      "They were \"within a few steps\" of the emptied bucket, so most of them had stayed close by."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "Most of them were found close to where they had been set down.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-cid-0022",
+    "v": 2,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.cid",
+    "difficulty": 3,
+    "format": "mc",
+    "pool": "test",
+    "topic": "literature",
+    "topicKey": "advice-nobody-takes",
+    "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from a short story written for this app.",
+      "text": "Of the advice that Mrs. Okoro gave, and she gave it freely, hardly any was ever taken. Her nephew, told to keep his place at the bank, left it and opened a bicycle shop; her neighbor, urged to sell a piano that nobody played, learned to play it. Each of them came afterward to thank her, which puzzled her daughter. \"They never do what you say,\" said the daughter. \"They do not,\" agreed Mrs. Okoro, pouring the tea, \"and I mean every word I say. Ask people what they want, and they will think about it for a year. Tell them what to do, and they know within the minute that it is something else.\""
+    },
+    "question": "Which sentence sums up the text best?",
+    "choices": [
+      {
+        "text": "Mrs. Okoro's advice is useful because people find out, by turning it down, what they would rather do.",
+        "right": true
+      },
+      {
+        "text": "Mrs. Okoro's advice is useful because people, by doing the reverse of it, do just what she had hoped.",
+        "slip": "rw_opposite",
+        "why": "She says that she means \"every word\", so she is not telling people the reverse of what she hopes for."
+      },
+      {
+        "text": "Mrs. Okoro's advice is useful because people who turn it down come to see, in time, that she was right.",
+        "slip": "rw_opposite",
+        "why": "The nephew \"opened a bicycle shop\" and the neighbor learned the piano, so neither came around to what she had told them to do."
+      },
+      {
+        "text": "Mrs. Okoro's advice is useful because people take more time over a choice after they have heard from her.",
+        "slip": "rw_opposite",
+        "why": "It is the other way around: people who are asked \"will think about it for a year\", and people who are told know \"within the minute\"."
+      }
+    ],
+    "solution": [
+      "Two facts seem not to fit: nobody takes the advice, and yet people come to thank her for it.",
+      "Her last words explain it. When people are told what to do, \"they know within the minute that it is something else\".",
+      "So the advice helps because saying no to it shows people what they want."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 2,
+      "blind": [
+        {
+          "reader": "batch 2, second reader",
+          "answer": "Mrs. Okoro's advice is useful because people find out, by turning it down, what they would rather do.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 3, second reader",
+          "answer": "Mrs. Okoro's advice is useful because people find out, by turning it down, what they would rather do.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "choicesOnly": "the last guesser, who saw no text, found the answer and was sure",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24",
+      "corrected": "after the last read, in the explanations only: one reason for a wrong choice"
+    }
+  },
+  {
+    "id": "rw-cid-0023",
+    "v": 2,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.cid",
+    "difficulty": 3,
+    "format": "mc",
+    "pool": "test",
+    "topic": "humanities",
+    "topicKey": "florence-price-find",
+    "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "In 2009 a couple who were repairing an empty house in St. Anne, Illinois, found piles of handwritten music signed by Florence Price, who had died in 1953. The story is often told as the discovery of a forgotten composer. Forgotten by whom? Singers had gone on performing her songs and her settings of spirituals, and one of these had been on the program of Marian Anderson's famous outdoor concert of 1939. What had dropped out of hearing was much of the music that needs an orchestra. It was here that the house had most to give back: two violin concertos, for instance, and a symphony that no audience had yet heard."
+    },
+    "question": "Which sentence sums up the text best?",
+    "choices": [
+      {
+        "text": "The find mattered most for Price's orchestral music, which had been heard far less than her songs.",
+        "right": true
+      },
+      {
+        "text": "The find mattered most for Price's orchestral music, which had been forgotten along with her songs.",
+        "slip": "rw_opposite",
+        "why": "This is close to how the story \"is often told\", but the text answers that singers \"had gone on performing her songs\"."
+      },
+      {
+        "text": "The find mattered most for Price's songs, which had been heard far less than her orchestral music.",
+        "slip": "rw_opposite",
+        "why": "The two kinds of music are turned around: it was the songs that singers \"had gone on performing\"."
+      },
+      {
+        "text": "The find mattered most for Price's songs, which had been forgotten along with her orchestral music.",
+        "slip": "rw_opposite",
+        "why": "Her songs had been sung all along, and the text says that the house had most to give back in music for orchestra."
+      }
+    ],
+    "solution": [
+      "The question \"Forgotten by whom?\" turns against the usual story. Singers \"had gone on performing her songs\".",
+      "Then the text says what had been missing: \"much of the music that needs an orchestra\".",
+      "So the main idea has two parts: the songs were still being heard, and the find gave back above all what was not, the works for orchestra."
+    ],
+    "facts": [
+      {
+        "claim": "Vicki and Darrell Gatwood found the manuscripts in 2009 while renovating an abandoned house in St. Anne, Illinois; among them were two violin concertos and the Fourth Symphony.",
+        "source": "en.wikipedia.org/wiki/Florence_Price (the find and the works); mhebtw.mheducation.com/2024/02/02/black-history-month-the-musical-legacy-of-florence-price (the couple and the year)",
+        "status": "first page read by the author 2026-12-24, second seen in search results; see review"
+      },
+      {
+        "claim": "The Fourth Symphony (1945) was not performed in her lifetime and had its first performance on May 12, 2018 (Fort Smith Symphony, John Jeter).",
+        "source": "textura.org/archives/p/price_symphonies1&4.htm; africlassical.blogspot.com/2018/05/arkansasonlinecom-fort-smith-symphony.html; musicweb-international.com/classrev/2019/Apr/Price_sys_8559827.htm",
+        "status": "seen in search results by the author 2026-12-24; see review"
+      },
+      {
+        "claim": "Price's arrangement of a spiritual (\"My Soul Is Anchored in the Lord\") was on the program of Marian Anderson's outdoor concert at the Lincoln Memorial on April 9, 1939.",
+        "source": "pbs.org/wnet/americanmasters/this-historic-marian-anderson-performance-made-her-an-icon-of-the-civil-rights-movement/14241 (lists the program); blogs.loc.gov/music/2022/05/marian-andersons-lincoln-memorial-moment (the printed program)",
+        "status": "first page read by the editor 2026-12-24, second seen in search results; the text no longer says that the song closed the concert, because an encore followed it"
+      },
+      {
+        "claim": "Her songs and arrangements went on being performed and she was not simply forgotten, above all among Black musicians.",
+        "source": "lapl.org/node/47989; africlassical.blogspot.com/2013/02/wqxr-price-of-admission-musical.html; udiscovermusic.com/classical-features/rediscover-composer-florence-price",
+        "status": "first page opened by the round 3 second reader and the settler, the others by the second reader, 2026-12-24"
+      },
+      {
+        "claim": "Price died in 1953.",
+        "source": "en.wikipedia.org/wiki/Florence_Price; blog.oup.com/2022/05/a-florence-price-mystery-solved-part-one",
+        "status": "seen in search results by the author 2026-12-24; see review"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 2,
+      "blind": [
+        {
+          "reader": "batch 2, second reader",
+          "answer": "The find mattered most for Price's orchestral music, which had been heard far less than her songs.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 3, second reader",
+          "answer": "The find mattered most for Price's orchestral music, which had been heard far less than her songs.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed. That singers \"had gone on performing her songs\" after 1953, which decides the answer: the page of the Los Angeles Public Library (lapl.org/node/47989), opened by the round 3 second reader and by the settler, says that her songs and spirituals kept more of a place in the repertoire after her death than her other music did. The second reader found the same in a WQXR text of 2013 and in uDiscover Music. The find, the works, the date of the first performance and the program of 1939 were confirmed before",
+      "choicesOnly": "the last guesser, who saw no text, found the answer and was sure",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-cid-0024",
+    "v": 1,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.cid",
+    "difficulty": 1,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "literature",
+    "topicKey": "lost-gloves-fence",
+    "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from a short story written for this app.",
+      "text": "My brother Luis cannot walk past a lost glove. He picks it up, washes it, and hangs it on the fence in front of our house, with the fingers pointing at the sky. Some days there are nine or ten of them, waving at the traffic. Last week a woman stopped her truck, walked along the fence, and took down a red one. She tried it on. It fit. Luis asked her whether it was hers. She thought about that, gave the other gloves a nod, and drove away."
+    },
+    "question": "What does the text say about the woman who stopped her truck?",
+    "choices": [
+      {
+        "text": "She left without telling Luis if the red glove was hers.",
+        "right": true
+      },
+      {
+        "text": "She left after thanking Luis for finding her red glove.",
+        "slip": "rw_not_stated",
+        "why": "She only nods at the other gloves, and the text never says that she thanked anyone."
+      },
+      {
+        "text": "She left a glove of her own in the place of the red one.",
+        "slip": "rw_not_stated",
+        "why": "She takes a glove down, but the text never says that she hung one up."
+      },
+      {
+        "text": "She left when she saw that the red glove did not fit.",
+        "slip": "rw_opposite",
+        "why": "The text says that she tried it on and that \"it fit\"."
+      }
+    ],
+    "solution": [
+      "Go to the end of the text, where Luis asks whether the glove is hers.",
+      "She \"thought about that\", nodded, and \"drove away\". Those words give no answer, so Luis never finds out."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "She left without telling Luis if the red glove was hers.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-cid-0025",
+    "v": 2,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.cid",
+    "difficulty": 1,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "history",
+    "topicKey": "barbed-wire-telephones",
+    "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "Around 1900, telephone companies put up their lines mostly in towns. Few of them cared to build lines to ranches that stood miles apart. But the ranches already had wire. Barbed-wire fences ran from one ranch to the next, and a fence could carry a voice as well as hold cattle. A rancher ran a smooth wire from the telephone in the house to the top wire of the fence, and the neighbors did the same. On many of these lines, every telephone rang at once, and anyone could pick up and listen. The sound was often poor, but the ranchers could talk to each other at last."
+    },
+    "question": "Which sentence sums up the text best?",
+    "choices": [
+      {
+        "text": "Ranchers used their fences to connect their houses to one another by telephone.",
+        "right": true
+      },
+      {
+        "text": "Ranchers used their fences to connect their houses to the telephone lines in town.",
+        "slip": "rw_not_stated",
+        "why": "The wires let the ranchers \"talk to each other\", and the text never says that they reached the lines in town."
+      },
+      {
+        "text": "Telephone companies used ranch fences to connect distant houses to one another.",
+        "slip": "rw_opposite",
+        "why": "It was the ranchers and their neighbors who did this, while few companies \"cared to build lines to ranches\"."
+      },
+      {
+        "text": "Telephone companies used ranch fences to connect distant houses to their lines in town.",
+        "slip": "rw_opposite",
+        "why": "Few companies \"cared to build lines to ranches\", and the text says that a rancher ran the wire to the fence."
+      }
+    ],
+    "solution": [
+      "Ask who did it. Few companies \"cared to build lines to ranches\", and then the text says what \"a rancher\" did.",
+      "Ask what it was for. The fences ran \"from one ranch to the next\", and at last the ranchers \"could talk to each other\"."
+    ],
+    "facts": [
+      {
+        "claim": "Telephone companies served cities and towns first and took little interest in rural customers; ranchers and farmers made their own systems on the fences that they had.",
+        "source": "history.howstuffworks.com/historical-events/ridiculous-history-barbed-wire-fences-create-phone-lines.htm; atlasobscura.com/articles/barbed-wire-telephone-lines-homesteaders-prairie-america-history",
+        "status": "seen in search results by the author 2026-12-24; checked by the fact reader (see review)"
+      },
+      {
+        "claim": "A smooth wire ran from the telephone in the house or barn to the top strand of the fence.",
+        "source": "history.howstuffworks.com (as above); texasstandard.org/stories/atrocious-but-efficient-how-ranchers-used-barbed-wire-to-make-phone-calls",
+        "status": "second page read by the author 2026-12-24, first seen in search results; checked by the fact reader (see review)"
+      },
+      {
+        "claim": "All telephones on a line rang at once and anyone could listen; the sound was poor.",
+        "source": "gizmodo.com/barbed-wire-fences-were-an-early-diy-telephone-network-1493157700; texasstandard.org (as above)",
+        "status": "page read by the author 2026-12-24; checked by the fact reader (see review)"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 2,
+      "blind": [
+        {
+          "reader": "batch 2, second reader",
+          "answer": "Ranchers used their fences to connect their houses to one another by telephone.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker and the second reader; that telephone companies cared little for ranches by the settler in search summaries",
+      "choicesOnly": "the last guesser, who saw no text, found the answer and was sure",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-cid-0026",
+    "v": 2,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.cid",
+    "difficulty": 1,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "science",
+    "topicKey": "squirrels-cracked-acorns",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "A class put two trays of acorns under an oak tree and watched from a window. The acorns on one tray were whole. On the other tray, each acorn had a small crack in its shell. Squirrels came to both trays. They picked up the whole acorns one at a time, ran off with them, and buried them in the grass. The cracked ones got no farther than the tray: the squirrels sat down beside it and ate them there. By noon both trays were empty. \"A cracked acorn will not keep until winter,\" said the teacher, \"and it seems that the squirrels know it.\""
+    },
+    "question": "What does the text say about the squirrels?",
+    "choices": [
+      {
+        "text": "They ate the cracked acorns beside the tray and buried the whole ones.",
+        "right": true
+      },
+      {
+        "text": "They ate the cracked acorns up in the tree and buried the whole ones.",
+        "slip": "rw_opposite",
+        "why": "The cracked acorns \"got no farther than the tray\", so none of them went up the tree."
+      },
+      {
+        "text": "They ate the cracked acorns beside the tray and left the whole ones alone.",
+        "slip": "rw_opposite",
+        "why": "By noon \"both trays were empty\", so the whole acorns were taken as well."
+      },
+      {
+        "text": "They ate the whole acorns beside the tray and buried the cracked ones.",
+        "slip": "rw_opposite",
+        "why": "The two kinds are turned around: it was the whole acorns that the squirrels buried."
+      }
+    ],
+    "solution": [
+      "The text tells about two kinds of acorns, so take them one at a time.",
+      "The whole ones: the squirrels ran off with them and \"buried them in the grass\".",
+      "The cracked ones: the squirrels \"sat down beside\" the tray \"and ate them there\"."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 2,
+      "blind": [
+        {
+          "reader": "batch 2, second reader",
+          "answer": "They ate the cracked acorns beside the tray and buried the whole ones.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "choicesOnly": "the last guesser, who saw no text, found the answer and was sure",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-cid-0027",
+    "v": 2,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.cid",
+    "difficulty": 1,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "humanities",
+    "topicKey": "shadow-wall",
+    "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from an essay written for this app.",
+      "text": "The long gray wall on Ninth Street needed a painting, and the city sent Lena Brandt to make one. She asked the neighbors what they wanted. One wanted trees, one wanted a ballplayer, and one wanted fish. She drew a plan with all of it, and nobody liked the plan. So she put it away. The next day, late in the afternoon, she asked people to stand in front of the wall one by one, and she drew a chalk line around each shadow. Then she painted the shadows blue. Now, when the sun is low, the neighbors stop at the wall to see whether they still fit."
+    },
+    "question": "Which sentence sums up the text best?",
+    "choices": [
+      {
+        "text": "When her first plan pleased no one, a painter filled a wall with the shadows of the neighbors.",
+        "right": true
+      },
+      {
+        "text": "When her first plan pleased no one, a painter let the neighbors paint their own shadows on a wall.",
+        "slip": "rw_opposite",
+        "why": "The neighbors only stood in front of the wall, and it was the painter who drew a line around each shadow and \"painted the shadows blue\"."
+      },
+      {
+        "text": "When her first plan pleased no one, a painter added the shadows of the neighbors to its trees and fish.",
+        "slip": "rw_opposite",
+        "why": "The trees and fish belonged to the plan that nobody liked, and \"she put it away\"."
+      },
+      {
+        "text": "When her first plan pleased no one, a painter gave the neighbors the trees and fish that they had asked for.",
+        "slip": "rw_opposite",
+        "why": "Trees and fish were in the first plan already, and that is the plan that nobody liked."
+      }
+    ],
+    "solution": [
+      "The word \"So\" shows where the new idea starts: the plan with trees and fish is put away.",
+      "After that she \"drew a chalk line around each shadow\" and \"painted the shadows blue\". Those words tell what is on the wall now."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 2,
+      "blind": [
+        {
+          "reader": "batch 2, second reader",
+          "answer": "When her first plan pleased no one, a painter filled a wall with the shadows of the neighbors.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-cid-0028",
+    "v": 1,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.cid",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "literature",
+    "topicKey": "directions-to-gone-places",
+    "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from a poem written for this app.",
+      "text": "Turn left, she tells me, where the bakery was,\nThen right, just past the elm they had to fell.\nI never saw that elm. I turn because\nShe says it as if anyone could tell.\n\nThe street I drive has signs. The street she knows\nHas shops long shut, a pump, a village square,\nAnd I arrive each time the way she goes,\nBy way of all the things that are not there."
+    },
+    "question": "Which sentence sums up the text best?",
+    "choices": [
+      {
+        "text": "A woman gives directions by things that are gone, and the speaker gets there each time by following them.",
+        "right": true
+      },
+      {
+        "text": "A woman gives directions by things that are gone, and the speaker remembers how they used to look.",
+        "slip": "rw_opposite",
+        "why": "The speaker says \"I never saw that elm\", so these things are in the woman's memory and not in the speaker's."
+      },
+      {
+        "text": "A woman gives directions by things that are gone, and the speaker goes by the street signs instead.",
+        "slip": "rw_opposite",
+        "why": "The street does have signs, but the speaker arrives \"the way she goes\"."
+      },
+      {
+        "text": "A woman gives directions by things that are gone, and the speaker gets lost in trying to find them.",
+        "slip": "rw_opposite",
+        "why": "The poem says \"I arrive each time\", so the speaker does not get lost."
+      }
+    ],
+    "solution": [
+      "The first four lines give the directions: a bakery that \"was\" there and an elm that was cut down.",
+      "The words \"I arrive each time the way she goes\" decide. The speaker follows her directions, and they work."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "A woman gives directions by things that are gone, and the speaker gets there each time by following them.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-cid-0029",
+    "v": 2,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.cid",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "humanities",
+    "topicKey": "atkins-british-algae",
+    "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "In 1843 Anna Atkins began to publish her pictures of British seaweeds, in what is often called the first book illustrated with photographs. She used no camera. She laid each plant on a sheet of paper that had been treated with salts of iron, and she set it in the light. Where the plant lay, the paper stayed white; the rest of it turned deep blue. Beside each plant stands its name, and it is neither printed in type nor added in ink. Atkins wrote the names out, and they came onto the paper in the same way as the plants, as white shapes on the blue."
+    },
+    "question": "What does the text say about the plant names in the book?",
+    "choices": [
+      {
+        "text": "They are white because the light did not reach the paper there.",
+        "right": true
+      },
+      {
+        "text": "They are white because the light faded the ink of her writing.",
+        "slip": "rw_opposite",
+        "why": "The text says that the names were not \"added in ink\", so there was no ink on the sheet that could fade."
+      },
+      {
+        "text": "They are white because she left the salts of iron off the paper there.",
+        "slip": "rw_opposite",
+        "why": "The names came \"in the same way as the plants\", and the plants lay on paper that had been treated with the salts."
+      },
+      {
+        "text": "They are white because she scratched them into the blue by hand.",
+        "slip": "rw_opposite",
+        "why": "She did write the names out by hand, but they came onto the paper \"in the same way as the plants\", and those were not scratched."
+      }
+    ],
+    "solution": [
+      "Find the sentence about the names: they came onto the paper \"in the same way as the plants\".",
+      "Then go back to how the plants were made. The sheet was set \"in the light\", and it turned blue except \"where the plant lay\".",
+      "So the names are white for the same reason: the light was kept from the paper there."
+    ],
+    "facts": [
+      {
+        "claim": "Photographs of British Algae: Cyanotype Impressions began to appear in 1843 and is considered the first book illustrated with photographs.",
+        "source": "nhm.ac.uk/discover/anna-atkins-cyanotypes-the-first-book-of-photographs; en.wikipedia.org/wiki/Anna_Atkins",
+        "status": "first page read by the author 2026-12-24, second seen in search results; checked by the fact reader (see review)"
+      },
+      {
+        "claim": "Specimens were laid on paper coated with iron salts and exposed to light; the plant appears white on blue; no camera was used.",
+        "source": "nhm.ac.uk (as above); metmuseum.org/art/collection/search/286656",
+        "status": "first page read by the author 2026-12-24, second seen in search results; checked by the fact reader (see review)"
+      },
+      {
+        "claim": "The captions are photographic copies (cyanotypes) of her own handwriting.",
+        "source": "nhm.ac.uk (as above); collections.library.yale.edu/catalog/33340516; nypl.org/research/research-catalog/bib/b11861683",
+        "status": "first page read by the author 2026-12-24, others seen in search results; checked by the fact reader (see review)"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 2,
+      "blind": [
+        {
+          "reader": "batch 2, second reader",
+          "answer": "They are white because the light did not reach the paper there.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker, the second reader and the settler (page of the Natural History Museum opened again: the captions are photographic copies of her handwriting)",
+      "choicesOnly": "the last guesser, who saw no text, found the answer and was sure",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-cid-0030",
+    "v": 2,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.cid",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "science",
+    "topicKey": "living-kauri-stump",
+    "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "In a forest in New Zealand stands the stump of a kauri tree. It has no leaves, and a stump without leaves should soon die. This one is alive. To learn more, researchers measured the water that moved through the stump and through the kauri trees beside it. On sunny days, the leaves of the trees pulled up a great deal of water, and almost nothing moved in the stump. At night and in heavy rain, the leaves pulled up very little, and it was then that water flowed in the stump. The researchers think that its roots and those of the trees have grown together."
+    },
+    "question": "What does the text say about the flow of water in the stump?",
+    "choices": [
+      {
+        "text": "It was strongest when the trees nearby were pulling up little water.",
+        "right": true
+      },
+      {
+        "text": "It was strongest when the leaves of the trees nearby had the most sun.",
+        "slip": "rw_opposite",
+        "why": "On sunny days \"almost nothing moved in the stump\"."
+      },
+      {
+        "text": "It was strongest when the trees nearby had dropped most of their leaves.",
+        "slip": "rw_not_stated",
+        "why": "The text compares sunny days with nights and heavy rain, and it never says that the trees lost their leaves."
+      },
+      {
+        "text": "It was strongest in the first years after the tree had come down.",
+        "slip": "rw_not_stated",
+        "why": "The researchers measured the stump as it is now, and the text says nothing about earlier years."
+      }
+    ],
+    "solution": [
+      "Put the two times side by side. On sunny days the trees pull up much water and the stump almost none.",
+      "The words \"it was then that water flowed in the stump\" point back to nights and heavy rain, when the trees pull up \"very little\"."
+    ],
+    "facts": [
+      {
+        "claim": "A leafless kauri stump in New Zealand (West Auckland) is alive; its sap flow is inverse to that of the kauri trees beside it: almost none on sunny days, high at night and on days of heavy rain.",
+        "source": "pmc.ncbi.nlm.nih.gov/articles/PMC6831820 (Bader and Leuzinger 2019); aut.ac.nz/news/stories/younger-trees-keep-nearby-grandpa-kauri-alive",
+        "status": "first page read by the author 2026-12-24, second seen in search results; checked by the fact reader (see review)"
+      },
+      {
+        "claim": "The authors explain it by roots that have grown together (root grafts).",
+        "source": "pmc.ncbi.nlm.nih.gov/articles/PMC6831820; sciencedaily.com/releases/2019/07/190725150952.htm",
+        "status": "first page read by the author 2026-12-24, second seen in search results; checked by the fact reader (see review)"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 2,
+      "blind": [
+        {
+          "reader": "batch 2, second reader",
+          "answer": "It was strongest when the trees nearby were pulling up little water.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker of batch 2 and the second reader, partly in search summaries",
+      "choicesOnly": "the last guesser, who saw no text, found the answer and was sure",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-cid-0031",
+    "v": 1,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.cid",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "history",
+    "topicKey": "fast-station-clock",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "For forty years the clock at one small railroad station ran four minutes fast. This was no accident. A stationmaster had grown tired of watching people run after the train, so he moved the hands ahead to hurry them. For a month or so it worked. Then word got around. People began to take away four minutes in their heads, and there was as much running on the platform as before. When a new stationmaster asked whether he might set the clock right, the town council said no. Nobody was hurried by it any longer, the council wrote, but everybody was used to it."
+    },
+    "question": "Which sentence sums up the text best?",
+    "choices": [
+      {
+        "text": "The clock was set ahead to hurry people, and it was kept that way after it had stopped working on them.",
+        "right": true
+      },
+      {
+        "text": "The clock was set ahead to hurry people, and it was put right as soon as it had stopped working on them.",
+        "slip": "rw_opposite",
+        "why": "A new stationmaster did ask to set the clock right, but \"the town council said no\"."
+      },
+      {
+        "text": "The clock ran ahead by accident, and it was kept that way because it hurried people who might have been late.",
+        "slip": "rw_opposite",
+        "why": "The text says that this \"was no accident\", and after the first month nobody was hurried by it."
+      },
+      {
+        "text": "The clock ran ahead by accident, and it was put right after people had complained about it to the town council.",
+        "slip": "rw_opposite",
+        "why": "It was set ahead on purpose, and the council wanted to leave it as it was."
+      }
+    ],
+    "solution": [
+      "Look for the reason: \"This was no accident.\" The clock was moved ahead to hurry people.",
+      "Then look for the end. \"The town council said no\" to setting it right, although \"nobody was hurried by it any longer\"."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "The clock was set ahead to hurry people, and it was kept that way after it had stopped working on them.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-cid-0032",
+    "v": 1,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.cid",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "literature",
+    "topicKey": "parking-lot-driving",
+    "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from a short story written for this app.",
+      "text": "Samina gripped the door handle while her mother circled the empty parking lot at the speed of a shopping cart. \"You may go faster,\" said Samina. \"I may,\" her mother agreed, and did not. At the far end she stopped, turned off the engine, and folded her hands. \"When you were small,\" she said, \"you held on to the sofa for three months before you would walk. Every week I called the doctor. Every week he told me to go home and wait.\" Samina looked out at the empty lot for a while, and then she let go of the door handle. \"Once more around?\" she asked."
+    },
+    "question": "What does the text say about Samina's mother?",
+    "choices": [
+      {
+        "text": "She had once worried because Samina was slow in learning to walk.",
+        "right": true
+      },
+      {
+        "text": "She had once been told by a doctor that she should wait before she drove.",
+        "slip": "rw_not_stated",
+        "why": "The doctor told her to wait for Samina to walk, and he said nothing about driving."
+      },
+      {
+        "text": "She had once held on to the door handle while someone else was driving.",
+        "slip": "rw_not_stated",
+        "why": "It is Samina who holds the door handle, and the mother never speaks of being driven."
+      },
+      {
+        "text": "She had once let Samina drive around the same parking lot.",
+        "slip": "rw_not_stated",
+        "why": "The mother is the one who is learning to drive, and no earlier lesson is mentioned."
+      }
+    ],
+    "solution": [
+      "The words \"When you were small\" open the story that she tells about the past.",
+      "\"Every week I called the doctor\" shows that she was worried, and the reason was that Samina held on to the sofa for three months before she would walk."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "She had once worried because Samina was slow in learning to walk.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24",
+      "corrected": "after the last read, in the explanations only: one line of the solution"
+    }
+  },
+  {
+    "id": "rw-cid-0033",
+    "v": 2,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.cid",
+    "difficulty": 3,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "literature",
+    "topicKey": "uncle-true-answers",
+    "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from a short story written for this app.",
+      "text": "My uncle was never known to tell a lie, and he was never, by those who lived with him, believed. Ask him whether the roof was sound, and he would reply that it had been the admiration of the county in his father's day. Ask him whether he had paid the carpenter, and he would remark on the high regard in which he held the man. Strangers went away satisfied. We had only to listen for the thing that he had not said, and there it stood, as plain as the gap in a row of books. So it was that nobody in that house was ever better informed than we were about the roof, the carpenter, and my uncle."
+    },
+    "question": "Which sentence sums up the text best?",
+    "choices": [
+      {
+        "text": "Because the uncle avoids a question so plainly, his family can easily tell what the true answer is.",
+        "right": true
+      },
+      {
+        "text": "Because the uncle avoids a question so cleverly, his family finds out the truth only when it is late.",
+        "slip": "rw_opposite",
+        "why": "The family has it at once: the thing that he has not said stands there \"as plain as the gap in a row of books\"."
+      },
+      {
+        "text": "Because the uncle never tells a lie, his family has given up listening to the things that he says.",
+        "slip": "rw_opposite",
+        "why": "They do not believe him, but they do listen, \"for the thing that he had not said\", and so they are very well informed."
+      },
+      {
+        "text": "Because the uncle never tells a lie, his family is satisfied with what he tells them about the house.",
+        "slip": "rw_opposite",
+        "why": "It is strangers who \"went away satisfied\", while those who lived with him never believed him."
+      }
+    ],
+    "solution": [
+      "His answers are true, but they do not answer. Asked about the roof, he speaks of \"his father's day\".",
+      "The words \"We had only to listen for the thing that he had not said\" decide. What he leaves out tells the family what they want to know."
+    ],
+    "facts": [],
+    "review": {
+      "status": "retired",
+      "v": 2,
+      "why": "The second reader could not pass version 2: the last sentence says that \"nobody in that house was ever better informed than we were\", but \"we\" are the people in that house, so the family is compared with itself, and a reason for a wrong choice leans on that sentence. The question and the key are sound. A new item with a last sentence that compares the family with people outside the house would work.",
+      "blind": [
+        {
+          "reader": "batch 2, second reader",
+          "answer": "Because the uncle avoids a question so plainly, his family can easily tell what the true answer is.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "choicesOnly": "the last guesser, who saw no text, found the answer and was sure",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-cid-0034",
+    "v": 2,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.cid",
+    "difficulty": 3,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "humanities",
+    "topicKey": "dance-film-and-score",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "A dance company had an old film of the dance that it wished to revive, and the dancers learned every step from the screen, down to a small stumble by one of them just before the lights went out. They thought it a lovely idea. Then the woman who had danced the part in the film came to a rehearsal, and she laughed: she had stepped on a button. The written score of the dance had been left in its box, since it is hard to read and passes over so much, such as the speed of a turn or the tilt of a head. It has no stumble either. What a film keeps is one evening. Which parts of that evening belong to the dance is something that it cannot tell."
+    },
+    "question": "Which sentence sums up the text best?",
+    "choices": [
+      {
+        "text": "The film shows things that the score leaves out, but not all of them were meant to be in the dance.",
+        "right": true
+      },
+      {
+        "text": "The film shows things that the score leaves out, but the dancers did not see all of them on the screen.",
+        "slip": "rw_opposite",
+        "why": "The dancers \"learned every step from the screen\", and they saw even the \"small stumble\"."
+      },
+      {
+        "text": "The film shows the dance as it was on one evening, but each new dancer should add something of her own.",
+        "slip": "rw_not_stated",
+        "why": "The film does keep \"one evening\", but the text never says that dancers should add anything to the dance."
+      },
+      {
+        "text": "The score leaves out things that the film shows, but it is easier for a whole company to work from.",
+        "slip": "rw_opposite",
+        "why": "The score was \"left in its box\" because it is \"hard to read\", and the dancers worked from the film."
+      }
+    ],
+    "solution": [
+      "Compare the two records. The score \"passes over so much\", and the film shows it.",
+      "But the film also shows a stumble that was an accident with a button.",
+      "The last sentence decides: which parts \"belong to the dance is something that it cannot tell\"."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 2,
+      "blind": [
+        {
+          "reader": "batch 2, second reader",
+          "answer": "The film shows things that the score leaves out, but not all of them were meant to be in the dance.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 3, second reader",
+          "answer": "The film shows things that the score leaves out, but not all of them were meant to be in the dance.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "choicesOnly": "the last guesser, who saw no text, found the answer and was sure",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-cid-0035",
+    "v": 2,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.cid",
+    "difficulty": 3,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "history",
+    "topicKey": "valley-recipe-books",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "To learn what the families of one farming valley used to eat, a historian went, sensibly enough, to their handwritten recipe books. In forty of these, cakes outnumber soups by six to one. Are we to picture a valley that lived on cake? The granddaughter of one of the writers was surprised to be asked about soup. Her grandmother had made it every day, she said, and would no more have written it down than she would have written down how to sweep a floor. What went into the book was whatever might slip the mind between one wedding and the next. The books are honest witnesses, then, but one has to know what they were asked to remember."
+    },
+    "question": "Which sentence sums up the text best?",
+    "choices": [
+      {
+        "text": "The recipe books say most about dishes that were made too seldom to be known by heart.",
+        "right": true
+      },
+      {
+        "text": "The recipe books say most about dishes that were too hard to be made without some help.",
+        "slip": "rw_not_stated",
+        "why": "The text speaks of what \"might slip the mind\" from one wedding to the next, and never of what was hard to make."
+      },
+      {
+        "text": "The recipe books say least about dishes that were too plain to be served to guests.",
+        "slip": "rw_not_stated",
+        "why": "Soup was left out because it was made \"every day\" and needed no notes, and the text never says what was served to guests."
+      },
+      {
+        "text": "The recipe books say least about dishes that were eaten too seldom to be worth a page.",
+        "slip": "rw_opposite",
+        "why": "It is the other way around: soup is hardly in the books, and one of the writers made it \"every day\"."
+      }
+    ],
+    "solution": [
+      "The question \"Are we to picture a valley that lived on cake?\" warns that the books mislead.",
+      "The granddaughter gives the reason. Soup was made every day, so nobody had to write it down.",
+      "The words \"whatever might slip the mind between one wedding and the next\" decide: the books hold the dishes that were made too rarely to be remembered."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 2,
+      "blind": [
+        {
+          "reader": "batch 2, second reader",
+          "answer": "The recipe books say most about dishes that were made too seldom to be known by heart.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 3, second reader",
+          "answer": "The recipe books say most about dishes that were made too seldom to be known by heart.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "choicesOnly": "the last guesser, who saw no text, found the answer and was sure",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  }
+]

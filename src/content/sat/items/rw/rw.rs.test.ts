@@ -2,12 +2,14 @@ import { describe, expect, it } from 'vitest'
 import type { BankRow } from '../../bankJson'
 import { bankRowProblems, testSatFrames, testSatItems } from '../../testkit'
 import reviews from './review/rw.rs.frames.json'
-import { RS_CARDS, type RsCard, type RsGoal } from './rw.rs.cards'
+import { RS_CARDS, RS_CARDS_WAITING, type RsCard, type RsGoal } from './rw.rs.cards'
 import def, { RS_LEAD, rsDraft, rsQuestion, rsSets } from './rw.rs.items'
 
 testSatItems(def)
 
-const goals = RS_CARDS.flatMap((card) => card.goals.map((goal) => ({ card, goal, name: `${card.key}, ${goal.ask}` })))
+/** The cards in use and the ones that wait for a reader: the rules hold for both. */
+const ALL = [...RS_CARDS, ...RS_CARDS_WAITING]
+const goals = ALL.flatMap((card) => card.goals.map((goal) => ({ card, goal, name: `${card.key}, ${goal.ask}` })))
 const units = (texts: readonly string[]) => texts.join('').replace(/\*/g, '').length / 6
 type Record_ = { status: string; v: number; topic: BankRow['topic']; truth: BankRow['truth']; facts: BankRow['facts'] }
 const records = reviews as Record<string, Record_>
@@ -33,15 +35,15 @@ const rowOf = (card: RsCard, goal: RsGoal, set: readonly string[]): BankRow => (
 })
 
 describe('the fact cards', () => {
-  it('are as many as the launch needs, by pool and level', () => {
+  it('are as many as four full tests and the practice need, by pool and level', () => {
     const count = (pool: string, level: number) => RS_CARDS.filter((c) => c.pool === pool && c.level === level).length
-    expect([1, 2, 3].map((l) => count('test', l))).toEqual([4, 5, 4])
-    expect([1, 2, 3].map((l) => count('practice', l))).toEqual([2, 2, 1])
-    expect(new Set(RS_CARDS.map((c) => c.id)).size).toBe(RS_CARDS.length)
+    expect([1, 2, 3].map((l) => count('test', l))).toEqual([8, 9, 5])
+    expect([1, 2, 3].map((l) => count('practice', l))).toEqual([4, 4, 2])
+    expect(new Set(ALL.map((c) => c.id)).size).toBe(ALL.length)
   })
 
   it('have four or five notes of 50 to 110 units, and at least three goals', () => {
-    const bad = RS_CARDS.filter((c) => c.notes.length < 4 || c.notes.length > 5 || c.goals.length < 3 || units([RS_LEAD, ...c.notes]) < 50 || units([RS_LEAD, ...c.notes]) > 110)
+    const bad = ALL.filter((c) => c.notes.length < 4 || c.notes.length > 5 || c.goals.length < 3 || units([RS_LEAD, ...c.notes]) < 50 || units([RS_LEAD, ...c.notes]) > 110)
     expect(bad.map((c) => `${c.key}: ${c.notes.length} notes, ${units([RS_LEAD, ...c.notes]).toFixed(0)} units, ${c.goals.length} goals`)).toEqual([])
   })
 
@@ -80,7 +82,7 @@ describe('the fact cards', () => {
   })
 
   it('have a record with their topic, and sources when they are about real things', () => {
-    for (const card of RS_CARDS) {
+    for (const card of ALL) {
       const r = records[card.key]
       expect(r, card.key).toBeDefined()
       expect(r!.v, card.key).toBe(card.v)
@@ -89,4 +91,9 @@ describe('the fact cards', () => {
   })
 })
 
-testSatFrames('rw.rs', RS_CARDS, records)
+const waiting = new Set(RS_CARDS_WAITING.map((c) => c.key))
+testSatFrames('rw.rs', RS_CARDS, Object.fromEntries(Object.entries(records).filter(([key]) => !waiting.has(key))))
+
+it('keep out of the app what too few readers have passed', () => {
+  expect(RS_CARDS_WAITING.filter((x) => records[x.key]?.status === 'passed' && records[x.key]?.v === x.v).map((x) => `${x.key} has passed: move it up`)).toEqual([])
+})

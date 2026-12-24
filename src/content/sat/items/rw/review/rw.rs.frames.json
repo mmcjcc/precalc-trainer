@@ -662,5 +662,413 @@
     "factCheck": "confirmed by the fact checker",
     "tone": "nothing flagged by the readers; no separate reading of the whole bank",
     "date": "2026-12-24"
+  },
+  "tool-library": {
+    "status": "passed",
+    "v": 2,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "batch 2, second reader",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "choicesOnly": "the last guesser, who saw no text, found the answer and was sure (the goal stands in the question)",
+    "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "manatee-dugong": {
+    "status": "passed",
+    "v": 2,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Manatees and dugongs are large plant-eating mammals that live in water; a manatee's tail is rounded like a paddle, and a dugong's is split like a whale's.",
+        "source": "discoverwildlife.com/animal-facts/marine-animals/dugong-vs-manatee; animals.howstuffworks.com/mammals/dugong.htm; blog.padi.com, How to tell the difference between manatees and dugongs (search summaries, pages not opened)",
+        "status": "checked by web search 2026-12-24"
+      },
+      {
+        "claim": "Manatees live along coasts and in rivers on both sides of the Atlantic; dugongs live along the coasts of the Indian Ocean and the western Pacific and not in rivers.",
+        "source": "fao.org/3/t0725e (Sirenians, species sheets); en.wikipedia.org/wiki/Manatee; en.wikipedia.org/wiki/African_manatee (search summaries, pages not opened)",
+        "status": "checked by web search 2026-12-24"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "batch 2, second reader",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker of batch 2 and the second reader, partly in search summaries",
+    "choicesOnly": "the last guesser, who saw no text, found the answer and was sure (the goal stands in the question)",
+    "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "edmonia-lewis-cleopatra": {
+    "status": "passed",
+    "v": 2,
+    "topic": "humanities",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Edmonia Lewis (1844-1907) was an American sculptor of African American and Native American descent who worked in Rome.",
+        "source": "en.wikipedia.org/wiki/The_Death_of_Cleopatra_(Edmonia_Lewis) (opened); smithsonianmag.com, Sculptor Edmonia Lewis Shattered Gender and Race Expectations (search summary)",
+        "status": "checked by web search 2026-12-24"
+      },
+      {
+        "claim": "Her marble statue The Death of Cleopatra was shown in Philadelphia in 1876.",
+        "source": "en.wikipedia.org/wiki/The_Death_of_Cleopatra_(Edmonia_Lewis) (opened); americanart.si.edu, The Death of Cleopatra, 1994.17 (search summary)",
+        "status": "checked by web search 2026-12-24"
+      },
+      {
+        "claim": "It was lost from sight, and the racetrack owner John Condon used it to mark the grave of a horse named Cleopatra.",
+        "source": "en.wikipedia.org/wiki/The_Death_of_Cleopatra_(Edmonia_Lewis) (opened); encyclopedia.com, Lewis, Edmonia; news.artnet.com, The Hunt: Edmonia Lewis (search summaries)",
+        "status": "checked by web search 2026-12-24"
+      },
+      {
+        "claim": "In 1994 it was given to the Smithsonian American Art Museum, and it has been restored.",
+        "source": "en.wikipedia.org/wiki/The_Death_of_Cleopatra_(Edmonia_Lewis) (opened); americanart.si.edu, The Death of Cleopatra, 1994.17 (search summary)",
+        "status": "checked by web search 2026-12-24"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "batch 2, second reader",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker of batch 2 and the second reader, partly in search summaries",
+    "choicesOnly": "the last guesser, who saw no text, found the answer and was sure (the goal stands in the question)",
+    "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+    "date": "2026-12-24",
+    "corrected": "after the last read, in the explanations only: one reason for a wrong choice"
+  },
+  "recycling-bin-signs": {
+    "status": "passed",
+    "v": 2,
+    "topic": "science",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "batch 2, second reader",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "choicesOnly": "the last guesser, who saw no text, found the answer and was sure (the goal stands in the question)",
+    "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "braille-moon-type": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "In braille, up to six raised dots stand for a letter; Louis Braille, who was blind, published his system in France in 1829.",
+        "source": "en.wikipedia.org/wiki/Louis_Braille; nationalgeographic.com, How Louis Braille revolutionized a writing system (search summaries, pages not opened)",
+        "status": "checked by web search 2026-12-24"
+      },
+      {
+        "claim": "Moon type has raised lines and curves based on the letters of print; William Moon, who was blind, published it in England in the 1840s.",
+        "source": "en.wikipedia.org/wiki/William_Moon (opened); omniglot.com/writing/moon.htm; atlasobscura.com, How a Blind Doctor's Moon Code (search summaries)",
+        "status": "checked by web search 2026-12-24"
+      },
+      {
+        "claim": "People who could read print before they lost their sight often find Moon type easier to learn.",
+        "source": "en.wikipedia.org/wiki/Moon_type; library.illinois.edu/rbx (search summaries, pages not opened)",
+        "status": "checked by web search 2026-12-24"
+      },
+      {
+        "claim": "Books in braille take up less space than books in Moon type.",
+        "source": "origin-archive.ifla.org/IV/ifla65/65jg1-e.htm (about four times the volume); sense.org.uk, Moon (books are large and heavy) (search summaries; the first page refused to open)",
+        "status": "checked by web search 2026-12-24"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "batch 2, first reader",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "batch 2, second reader",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker and the second reader; that books in Moon type are bulkier than braille by the settler in three search summaries (Unicode document L2/02-067, a conference paper at dinf.ne.jp, Sense)",
+    "choicesOnly": "the last guesser, who saw no text, found the answer and was sure (the goal stands in the question)",
+    "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+    "date": "2026-12-24",
+    "corrected": "after the last read, in the explanations only: one reason for a wrong choice"
+  },
+  "sundial-water-clock": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Both sundials and water clocks were used in ancient Egypt; a sundial shows the time by a shadow and does not work at night or under clouds, when a water clock can still be used.",
+        "source": "history.com/articles/ancient-timekeeping; en.wikipedia.org/wiki/History_of_timekeeping_devices_in_Egypt (search summaries, pages not opened)",
+        "status": "checked by web search 2026-12-24"
+      },
+      {
+        "claim": "Some Egyptian water clocks were stone vessels with a small hole near the bottom, and marks inside showed the passing of time as the water ran out.",
+        "source": "collection.sciencemuseumgroup.org.uk/objects/co454; aea.physics.mcmaster.ca, water clocks (search summaries, pages not opened)",
+        "status": "checked by web search 2026-12-24"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "batch 2, first reader",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker of batch 2, partly in search summaries",
+    "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "matzeliger-lasting-machine": {
+    "status": "passed",
+    "v": 2,
+    "topic": "history",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Jan Ernst Matzeliger (1852-1889) came from Suriname to Lynn, Massachusetts, a center of shoemaking (a city since 1850, so not \"a town\"), and patented a lasting machine in 1883.",
+        "source": "lemelson.mit.edu/resources/jan-matzlieger (opened); invent.org/inductees/jan-ernst-matzeliger (opened); en.wikipedia.org/wiki/Lynn,_Massachusetts and Timeline of Lynn, for the city charter of 1850 (from the fact checker)",
+        "status": "checked by web search 2026-12-24"
+      },
+      {
+        "claim": "Other steps were partly done by machine, but the upper part of a shoe was shaped and joined to the sole by hand, about 50 pairs a day; his machine could do up to 700.",
+        "source": "lemelson.mit.edu/resources/jan-matzlieger (opened); invent.org/inductees/jan-ernst-matzeliger (opened)",
+        "status": "checked by web search 2026-12-24"
+      },
+      {
+        "claim": "Good shoes became affordable for many more people.",
+        "source": "lemelson.mit.edu/resources/jan-matzlieger (opened); invent.org/inductees/jan-ernst-matzeliger (opened)",
+        "status": "checked by web search 2026-12-24"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "batch 2, second reader",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker and the second reader; the birth in Suriname in 1852 and that only lasting was still done by hand by the settler in search summaries (Lemelson-MIT, WGBH)",
+    "choicesOnly": "the last guesser, who saw no text, found the answer and was sure (the goal stands in the question)",
+    "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "two-waiting-stories": {
+    "status": "passed",
+    "v": 2,
+    "topic": "literature",
+    "truth": "fiction",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "batch 2, second reader",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "choicesOnly": "the last guesser, who saw no text, found the answer and was sure (the goal stands in the question)",
+    "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "ceres-and-pluto": {
+    "status": "passed",
+    "v": 2,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Ceres was found between Mars and Jupiter in 1801 and called a planet; many more bodies were found there, and by the 1860s it was counted among the asteroids.",
+        "source": "science.nasa.gov/dwarf-planets/ceres/exploration; earthsky.org, Discovery of Ceres; mathshistory.st-andrews.ac.uk/HistTopics/Missing_Planet (search summaries; one source gives 1851 and NASA 1863, and \"by the 1860s\" fits both)",
+        "status": "checked by web search 2026-12-24"
+      },
+      {
+        "claim": "Pluto was found beyond Neptune in 1930 and was called the ninth planet until 2006.",
+        "source": "iauarchive.eso.org/public/pluto; space.com/why-pluto-is-not-a-planet.html (search summaries)",
+        "status": "checked by web search 2026-12-24"
+      },
+      {
+        "claim": "From 1992 on, many more bodies were found in Pluto's region.",
+        "source": "iauarchive.eso.org/public/pluto; en.wikipedia.org/wiki/Kuiper_belt (search summaries)",
+        "status": "checked by web search 2026-12-24"
+      },
+      {
+        "claim": "In 2006, the International Astronomical Union defined a planet, and Ceres and Pluto were named dwarf planets.",
+        "source": "iauarchive.eso.org/public/pluto; ebsco.com/research-starters, Dwarf planets (search summaries)",
+        "status": "checked by web search 2026-12-24"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "batch 2, second reader",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "round 3, second reader",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the fact checker of batch 2 and the second reader, partly in search summaries",
+    "choicesOnly": "the last guesser, who saw no text, found the answer and was sure (the goal stands in the question)",
+    "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+    "date": "2026-12-24",
+    "corrected": "after the last read, in the explanations only: one reason for a wrong choice, the one that the second reader could not pass"
+  },
+  "cedar-and-ridge-trails": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "round 3, reader of the fourth test",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the readers found nothing false taught",
+    "choicesOnly": "the round 3 guesser, who saw no notes, found the answer to every goal and was sure (the goal stands in the question)",
+    "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "two-and-three-toed-sloths": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Sloths live in the treetops of Central and South America.",
+        "source": "discoverwildlife.com/animal-facts/mammals/facts-about-sloths (page opened); en.wikipedia.org/wiki/Three-toed_sloth (search summary)",
+        "status": "checked 2026-12-24"
+      },
+      {
+        "claim": "Two-toed sloths have two claws on each front foot and three-toed sloths have three; both have three on each back foot.",
+        "source": "nationalzoo.si.edu/node/11358; discoverwildlife.com/animal-facts/mammals/facts-about-sloths; ielc.libguides.com/sdzg/factsheets/twotoedsloths/characteristics",
+        "status": "pages opened 2026-12-24"
+      },
+      {
+        "claim": "Two-toed sloths are active at night; three-toed sloths can be active by day as well.",
+        "source": "discoverwildlife.com/animal-facts/mammals/facts-about-sloths (page opened); sandiegozoowildlifealliance.org/story-hub/zoonooz/life-in-the-slow-lane (search summary)",
+        "status": "checked 2026-12-24"
+      },
+      {
+        "claim": "Three-toed sloths have extra bones in the neck and can turn their heads very far (about 270 degrees).",
+        "source": "ielc.libguides.com/sdzg/factsheets/twotoedsloths/characteristics (page opened); nationalgeographic.com/animals/mammals/facts/three-toed-sloths (search summary)",
+        "status": "checked 2026-12-24"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "round 3, reader of the fourth test",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the round 3 reader of the fourth test (search summaries of the San Diego Zoo, National Geographic and Wikipedia), beside the pages that the author opened",
+    "choicesOnly": "the round 3 guesser, who saw no notes, found the answer to every goal and was sure (the goal stands in the question)",
+    "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "blue-and-green-airplanes": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "round 3, reader of the fourth test",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the readers found nothing false taught",
+    "choicesOnly": "the round 3 guesser, who saw no notes, found the answer to every goal and was sure (the goal stands in the question)",
+    "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "one-play-two-schools": {
+    "status": "passed",
+    "v": 1,
+    "topic": "literature",
+    "truth": "fiction",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "round 3, reader of the fourth test",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the readers found nothing false taught",
+    "choicesOnly": "the round 3 guesser, who saw no notes, found the answer to every goal and was sure (the goal stands in the question)",
+    "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "grass-bridge-root-bridges": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "The Q'eswachaka bridge in Peru hangs from ropes twisted from grass; four communities renew it every year, and the work takes three days.",
+        "source": "ich.unesco.org/en/RL/knowledge-skills-and-rituals-related-to-the-annual-renewal-of-the-qeswachaka-bridge-00594 (page opened); festival.si.edu, The Spirit of the Inka Survives in the Qeswachaka Bridge; nationalgeographic.com/travel/article/inca-grass-rope-bridge-qeswachaka-unesco (search summaries)",
+        "status": "checked 2026-12-24"
+      },
+      {
+        "claim": "Khasi people in Meghalaya, in northeastern India, guide the aerial roots of living rubber figs across streams to form bridges.",
+        "source": "en.wikipedia.org/wiki/Living_root_bridge (page opened); npr.org/sections/goatsandsoda/2020/08/01/892983791 (search summary)",
+        "status": "checked 2026-12-24"
+      },
+      {
+        "claim": "It may take 15 years or more before such a bridge can be used.",
+        "source": "en.wikipedia.org/wiki/Living_root_bridge (up to 15 years for one method; page opened); undp.org/india/stories/conserving-living-root-bridges-meghalaya (20 to 25 years; search summary); another summary gives 15 to 30. \"May take 15 years or more\" fits all of them.",
+        "status": "checked 2026-12-24"
+      },
+      {
+        "claim": "Root bridges grow stronger with age while the tree is healthy, and some are more than 100 years old.",
+        "source": "nature.com/articles/s41598-019-48652-w (bridges from 15 to 700 years old by local estimates); npr.org/sections/goatsandsoda/2020/08/01/892983791 (one is 150 years old) (search summaries); en.wikipedia.org/wiki/Living_root_bridge (page opened)",
+        "status": "checked 2026-12-24"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "round 3, reader of the fourth test",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the round 3 reader of the fourth test, who opened the UNESCO and Wikipedia pages. Sources give 15 to 30 years until a root bridge can be used, and \"may take 15 years or more\" covers them",
+    "choicesOnly": "the round 3 guesser, who saw no notes, found the answer to every goal and was sure (the goal stands in the question)",
+    "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+    "date": "2026-12-24",
+    "corrected": "after the last read, in the explanations only: one reason for a wrong choice"
   }
 }

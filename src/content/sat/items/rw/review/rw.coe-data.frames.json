@@ -125,7 +125,7 @@
   },
   "bus-timetable-districts": {
     "status": "passed",
-    "v": 1,
+    "v": 2,
     "topic": "history",
     "truth": "invented-study",
     "facts": [],
@@ -138,6 +138,7 @@
     ],
     "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
     "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+    "wording": "wording only, 2026-12-24: British words made American, same sense",
     "date": "2026-12-24"
   },
   "soaking-dried-beans": {
@@ -257,5 +258,158 @@
     "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
     "tone": "nothing flagged by the readers; no separate reading of the whole bank",
     "date": "2026-12-24"
+  },
+  "lost-and-found-box": {
+    "status": "passed",
+    "v": 2,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "batch 2, second reader",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "ways-to-school": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "batch 2, first reader",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "juggling-practice": {
+    "status": "passed",
+    "v": 1,
+    "topic": "humanities",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "batch 2, first reader",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "old-house-guide": {
+    "status": "passed",
+    "v": 2,
+    "topic": "humanities",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "batch 2, second reader",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "two-choirs": {
+    "status": "passed",
+    "v": 3,
+    "topic": "humanities",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "round 3, reader of the fourth test",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "round 3, last reader",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the readers found nothing false taught",
+    "choicesOnly": "the round 3 guesser, who saw no text, was not sure in either draw",
+    "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+    "date": "2026-12-24",
+    "changed": "numbers, conclusion, and choices rewritten, because only one choice compared both things from the first year to the last; the earlier readings were of older versions",
+    "corrected": "after the last read, in the explanations only: one line of the solution (the gap became smaller; it did not close)"
+  },
+  "kite-tails": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "batch 2, first reader",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
+    "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "lake-and-pond": {
+    "status": "passed",
+    "v": 3,
+    "topic": "science",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "round 3, reader of the fourth test",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the readers found nothing false taught",
+    "choicesOnly": "the round 3 guesser, who saw no text, was not sure in either draw",
+    "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+    "date": "2026-12-24",
+    "changed": "numbers, conclusion, and choices rewritten, because only one choice compared both things from the first year to the last; the earlier readings were of older versions"
+  },
+  "museum-ticket-price": {
+    "status": "passed",
+    "v": 2,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "round 3, reader of the fourth test",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "round 3, last reader",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the readers found nothing false taught",
+    "choicesOnly": "the round 3 guesser, who saw no text, was not sure in either draw",
+    "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+    "date": "2026-12-24",
+    "changed": "numbers, conclusion, and choices rewritten, because only one choice compared both things from the first year to the last; the earlier readings were of older versions"
   }
 }

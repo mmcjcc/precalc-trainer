@@ -11,7 +11,7 @@ import '@/content/sat/slips'
 import { buildSatRwOptions, type RawSatRwCandidate } from './grade'
 
 /** 2: the sentences come from the frame files. A saved problem of version 1 is replaced by a new one (useAttempt). */
-export const SATRW_GEN_VERSION = 2
+export const SATRW_GEN_VERSION = 3
 
 export interface FrameProblemSpec {
   moduleId: string

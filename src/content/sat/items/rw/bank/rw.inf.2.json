@@ -1,0 +1,1233 @@
+[
+  {
+    "id": "rw-inf-0016",
+    "v": 1,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.inf",
+    "difficulty": 1,
+    "format": "mc",
+    "pool": "test",
+    "topic": "literature",
+    "topicKey": "blue-bowl-gray-dog",
+    "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from a short story written for this app.",
+      "text": "Every evening Abuelo filled the blue bowl with scraps and set it on the porch for the gray dog that belonged to no one. The dog always ate every bit, and then it tipped the bowl over to look for more. One night Rosa came home late and nearly stepped on something in the dark. It was the blue bowl. It stood right side up, and it was full to the brim. Rosa looked out at the empty street, for she saw at once that ______"
+    },
+    "question": "Which ending follows from what the text says?",
+    "choices": [
+      {
+        "text": "the dog had not touched any of its supper that evening.",
+        "right": true
+      },
+      {
+        "text": "the dog had eaten half of its supper that evening.",
+        "slip": "rw_opposite",
+        "why": "The bowl was \"full to the brim\", so nothing had been eaten from it."
+      },
+      {
+        "text": "the dog had finished its supper early that evening.",
+        "slip": "rw_opposite",
+        "why": "After a meal the dog always tips the bowl over, and this bowl stood right side up and full."
+      },
+      {
+        "text": "Abuelo had forgotten the dog's supper that evening.",
+        "slip": "rw_opposite",
+        "why": "The bowl was on the porch and full of scraps, so Abuelo had put it out as usual."
+      }
+    ],
+    "solution": [
+      "Two signs show that the dog has eaten: the bowl is empty, and it has been tipped over.",
+      "This bowl was \"right side up\" and \"full to the brim\".",
+      "So Abuelo had filled it as always, and the dog had not eaten."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "the dog had not touched any of its supper that evening.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-inf-0017",
+    "v": 1,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.inf",
+    "difficulty": 1,
+    "format": "mc",
+    "pool": "test",
+    "topic": "science",
+    "topicKey": "cat-window-shelf",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "Omar's cat spent every afternoon on a high shelf between the radiator and the window, and he wanted to know why. On Monday he turned the radiator off. The shelf grew cold, and the cat lay there as usual. On Tuesday he practiced his drums right beside it, and still she stayed. On Wednesday he covered the window with a board. The cat jumped up, looked at the board, and went away. On Thursday he took the board down, and she was back. It seems that the cat goes to the shelf ______"
+    },
+    "question": "Which ending follows from what the text says?",
+    "choices": [
+      {
+        "text": "to look out of the window.",
+        "right": true
+      },
+      {
+        "text": "to be close to the heat.",
+        "slip": "rw_opposite",
+        "why": "With the radiator off, the shelf grew cold, and the cat lay there as usual."
+      },
+      {
+        "text": "to get away from noise.",
+        "slip": "rw_opposite",
+        "why": "She stayed on the shelf while Omar practiced his drums right beside it."
+      },
+      {
+        "text": "to be high above the floor.",
+        "slip": "rw_opposite",
+        "why": "With the board up, the shelf was just as high as before, and yet she went away."
+      }
+    ],
+    "solution": [
+      "Omar changed one thing each day. Look for the change that made the cat leave.",
+      "Without heat she stayed, and with noise she stayed. When the window was covered, she \"went away\".",
+      "So the window is what brings her to the shelf."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "to look out of the window.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-inf-0018",
+    "v": 2,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.inf",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "test",
+    "topic": "science",
+    "topicKey": "nutcracker-moved-objects",
+    "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "In fall, a mountain bird called Clark's nutcracker buries thousands of pine seeds, and months later it finds a great many of them again. To learn how, a researcher let some nutcrackers bury seeds in the floor of a large cage in which rocks and other objects lay about. Before the birds came back for the seeds, he moved all the objects in one half of the cage 20 centimeters in the same direction. In the other half he changed nothing. There the birds dug in the right places, but among the moved objects they did not. This speaks against the idea that a nutcracker smells its seeds through the soil. If it did, the birds among the moved objects should have dug ______"
+    },
+    "question": "Which ending follows from what the text says?",
+    "choices": [
+      {
+        "text": "right above the seeds, wherever the objects stood.",
+        "right": true
+      },
+      {
+        "text": "right beside the objects, wherever the seeds lay.",
+        "slip": "rw_opposite",
+        "why": "The smell would come from the seeds, so a bird that followed it would not dig at the rocks."
+      },
+      {
+        "text": "20 centimeters from the seeds, the way the objects went.",
+        "slip": "rw_opposite",
+        "why": "A bird that measured from the objects would end up there, but the smell would come from the seeds, and those had not been moved."
+      },
+      {
+        "text": "20 centimeters from the seeds, the opposite way.",
+        "slip": "rw_opposite",
+        "why": "The seeds had not been moved at all, so their smell would lead a bird to them and not to a place beside them."
+      }
+    ],
+    "solution": [
+      "The last sentence supposes that the birds smell the seeds. Ask what the researcher did to the seeds, and not to the objects.",
+      "He moved only the objects. The seeds, and their smell, stayed where they were.",
+      "So a bird that went by smell would have dug in the right places in both halves."
+    ],
+    "facts": [
+      {
+        "claim": "Vander Wall (1982): nutcrackers buried seeds in an aviary arena with objects on the floor; the objects in one half were then moved by 20 cm; the birds' search there was displaced, and in the undisturbed half they found their seeds accurately.",
+        "source": "web.stanford.edu/group/stanfordbirds/text/essays/Finding_Hidden_Caches.html (search areas displaced with the landmarks); pmc.ncbi.nlm.nih.gov/articles/pmid/20156815 (20 cm, one half of the room)",
+        "status": "first page read by the editor 2026-12-24, second confirmed by the fact reader and seen in search results. The text gives no size for the error, and it draws the point about smell from this result without saying that smell was tested"
+      },
+      {
+        "claim": "Clark's nutcracker, a bird of the mountains of western North America, buries thousands of pine seeds in fall and finds many of them months later.",
+        "source": "nwf.org/Magazines/National-Wildlife/2000/The-Bird-That-Never-Forgets; allaboutbirds.org/news/?p=15921 (How Clark's Nutcrackers Find Buried Seeds Under a Blanket of Snow)",
+        "status": "seen in search results by the author 2026-12-24; checked by the fact reader (see review)"
+      },
+      {
+        "claim": "Rocks were among the objects.",
+        "source": "web.stanford.edu/group/stanfordbirds/text/essays/Finding_Hidden_Caches.html",
+        "status": "page read by the author 2026-12-24 (\"such as rocks\"); checked by the fact reader (see review)"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 2,
+      "blind": [
+        {
+          "reader": "batch 2, second reader",
+          "answer": "right above the seeds, wherever the objects stood.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker and the settler (search summary of the review PMC 20156815: 20 cm, one half of the room). No source says that smell was tested, and the text only draws that conclusion",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-inf-0019",
+    "v": 1,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.inf",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "test",
+    "topic": "humanities",
+    "topicKey": "hokusai-worn-blocks",
+    "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "The Japanese artist Hokusai's famous views of Mount Fuji were printed from carved blocks of wood, some of them thousands of times. As the printing went on, the thin raised lines of a block wore down and broke, and a line that had broken left a gap in the prints made after that. Color is a poorer guide to a print's age. Some of the inks fade in the light, so a print that hung in a sunny room may be pale, while one that lay in a drawer is still bright. Suppose that two prints of one picture come from the same blocks. In the pale one, every line is whole. In the bright one, two of the lines have gaps. Most likely, the pale print was made ______"
+    },
+    "question": "Which ending follows from what the text says?",
+    "choices": [
+      {
+        "text": "before the bright one.",
+        "right": true
+      },
+      {
+        "text": "after the bright one.",
+        "slip": "rw_opposite",
+        "why": "The bright print has the gaps, and gaps come from a block that is more worn, so it is the later one."
+      },
+      {
+        "text": "from an older set of blocks than the bright one.",
+        "slip": "rw_opposite",
+        "why": "The text says that the two prints \"come from the same blocks\", so the pale one had no older set."
+      },
+      {
+        "text": "from a newer set of blocks than the bright one.",
+        "slip": "rw_opposite",
+        "why": "The text says that the two prints \"come from the same blocks\", and whole lines mean only that the blocks were less worn."
+      }
+    ],
+    "solution": [
+      "Set the color aside: light fades some inks, so a pale print need not be an old one.",
+      "Look at the lines. A broken line leaves a gap in every print made \"after that\".",
+      "The bright print has gaps and the pale one has none, so the pale one came off the blocks first."
+    ],
+    "facts": [
+      {
+        "claim": "Hokusai's prints such as the Great Wave were printed from carved woodblocks; several thousand impressions are thought to have been made.",
+        "source": "britishmuseum.org/collection/object/A_2008-3008-1; thisiscolossal.com/2024/05/the-great-wave-chronology",
+        "status": "second page read by the author 2026-12-24, first seen in search results; checked by the fact reader (see review)"
+      },
+      {
+        "claim": "Wear of the blocks shows as breaks and gaps in the printed lines, and researchers use it to put impressions in order.",
+        "source": "heritagesciencejournal.springeropen.com/track/pdf/10.1186/s40494-019-0250-5 (Korenberg 2019, Red Fuji); thisiscolossal.com (as above)",
+        "status": "seen in search results by the author 2026-12-24; checked by the fact reader (see review)"
+      },
+      {
+        "claim": "Some of the colorants fade in light.",
+        "source": "brad.ac.uk/news/archive/2017/preserving-iconic-japanese-art.php; issuu.com/henkherwig/docs/andon_110_autumn_2020/s/11570443",
+        "status": "seen in search results by the author 2026-12-24; checked by the fact reader (see review)"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "before the bright one.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker of batch 2, partly in search summaries",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-inf-0020",
+    "v": 1,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.inf",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "test",
+    "topic": "literature",
+    "topicKey": "telescope-birthday-shout",
+    "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from a short story written for this app.",
+      "text": "Real surprises made Theo go quiet. When his team gave him a signed ball, he did not speak for a full minute. At the party that his aunt had planned for weeks, and that everyone had told him about, he had clapped his hands and shouted. On his birthday his sister Iris watched his face while he tore the paper off the telescope that she had hidden in the piano bench. \"A telescope!\" shouted Theo, clapping his hands. \"I can't believe it!\" Iris smiled and said that she was glad. But it was plain to her that ______"
+    },
+    "question": "Which ending follows from what the text says?",
+    "choices": [
+      {
+        "text": "he had known all along what she was giving him.",
+        "right": true
+      },
+      {
+        "text": "he had never guessed what she was giving him.",
+        "slip": "rw_opposite",
+        "why": "His words sound surprised, but a real surprise makes Theo go quiet, and here he shouts."
+      },
+      {
+        "text": "he had hoped for something other than what she was giving him.",
+        "slip": "rw_not_stated",
+        "why": "He shouts and claps as he did at the party, and the text gives no sign of disappointment."
+      },
+      {
+        "text": "he had asked their aunt for what she was giving him.",
+        "slip": "rw_not_stated",
+        "why": "The aunt planned a party, and the text never says that Theo asked anyone for a present."
+      }
+    ],
+    "solution": [
+      "The first half gives a rule. A real surprise makes Theo quiet; something that he knows about makes him clap and shout.",
+      "When he sees the telescope, he shouts and claps his hands.",
+      "So he acts as he did at the party that everyone had told him about: he already knew."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "he had known all along what she was giving him.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-inf-0021",
+    "v": 2,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.inf",
+    "difficulty": 3,
+    "format": "mc",
+    "pool": "test",
+    "topic": "history",
+    "topicKey": "linear-b-dried-clay",
+    "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "In the palaces of Greece, more than three thousand years ago, clerks kept lists of sheep, oil, and workers on tablets of clay. They let the tablets dry but did not bake them, and clay that has only been dried turns soft again in the rain. That any can be read today is an accident: they were baked in the fires that destroyed the palaces where they lay. Suppose, now, that a palace of the same age never burned. One day its people left, with the oil jars still full and the cups on the tables, and over many winters its roofs fell in. If no tablets are found there, this is hardly proof that its clerks kept no lists, since any tablets in that palace would have ______"
+    },
+    "question": "Which ending follows from what the text says?",
+    "choices": [
+      {
+        "text": "turned soft in the rain until no writing was left.",
+        "right": true
+      },
+      {
+        "text": "turned hard in the sun until they fell to pieces.",
+        "slip": "rw_not_stated",
+        "why": "The text tells what rain does to dried clay when roofs have fallen in, and it never says that the sun breaks a tablet."
+      },
+      {
+        "text": "been burned with the roofs until they fell to pieces.",
+        "slip": "rw_opposite",
+        "why": "This palace \"never burned\", and in the others it was fire that saved the tablets."
+      },
+      {
+        "text": "been wiped by the clerks until no writing was left.",
+        "slip": "rw_not_stated",
+        "why": "The people left full jars and cups behind them, and the text never says that a clerk wiped a tablet."
+      }
+    ],
+    "solution": [
+      "Follow what the text says about clay: a tablet that is only dried \"turns soft again in the rain\", and fire makes it last.",
+      "In the supposed palace there was no fire, and its roofs fell in over many winters.",
+      "So its tablets would have lain in the rain unbaked, and the lists would be gone even if there had been hundreds."
+    ],
+    "facts": [
+      {
+        "claim": "Linear B tablets, kept by the clerks of Mycenaean palaces, list goods, animals, and workers; they were dried and not baked, and survive because fires that destroyed the palaces baked them.",
+        "source": "artsandculture.google.com/asset/clay-tablets-inscribed-with-records-in-linear-b-script/0AEIglw2iBHNHQ (British Museum); bsa.ac.uk/2022/09/22/making-linear-b-tablets; en.wikipedia.org/wiki/PY_Ta_641",
+        "status": "seen in search results by the author 2026-12-24; checked by the fact reader (see review)"
+      },
+      {
+        "claim": "Unbaked tablets are turned to pulp by rain, as Evans found during his work at Knossos.",
+        "source": "digi.ub.uni-heidelberg.de/diglit/evans1935a/0240 (page number to be checked); digi.ub.uni-heidelberg.de/diglit/evans1952/0011",
+        "status": "seen in search results by the author 2026-12-24; checked by the fact reader (see review)"
+      },
+      {
+        "claim": "The date: the palaces stood in the second millennium BC (Knossos tablets about 1400 to 1375 BC), more than three thousand years ago.",
+        "source": "the British Museum record above; en.wikipedia.org/wiki/Linear_B",
+        "status": "seen in search results by the author 2026-12-24; checked by the fact reader (see review)"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 2,
+      "blind": [
+        {
+          "reader": "batch 2, second reader",
+          "answer": "turned soft in the rain until no writing was left.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 3, second reader",
+          "answer": "turned soft in the rain until no writing was left.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker; by the settler in search summaries of Evans 1935 and 1952: rain reduced some dried tablets at Knossos to pulp, and fire preserved the rest",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-inf-0022",
+    "v": 1,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.inf",
+    "difficulty": 3,
+    "format": "mc",
+    "pool": "test",
+    "topic": "humanities",
+    "topicKey": "theater-young-tickets",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "For years the town theater has sold every seat for every night of its season. Last fall it moved to a hall with twice as many seats. It gives as many performances as before, and it still sells every seat. One line in the director's yearly report has troubled the town council: of every hundred tickets, only fifteen were sold to people under twenty, where it used to be thirty. The young, one member said, were giving up on the theater. The line is correct. Read with the rest of the report, however, it means that the number of tickets sold to people under twenty ______"
+    },
+    "question": "Which ending follows from what the text says?",
+    "choices": [
+      {
+        "text": "has stayed the same.",
+        "right": true
+      },
+      {
+        "text": "has fallen by half.",
+        "slip": "rw_opposite",
+        "why": "Their share has fallen by half, but it is now a share of twice as many tickets."
+      },
+      {
+        "text": "has fallen, but by less than half.",
+        "slip": "rw_opposite",
+        "why": "This would fit a hall that is only a little larger, but the new one has \"twice as many seats\", and all are sold."
+      },
+      {
+        "text": "has doubled.",
+        "slip": "rw_opposite",
+        "why": "The number of all tickets has doubled, but the share of the young is now half of what it was."
+      }
+    ],
+    "solution": [
+      "The line in the report gives a share: fifteen of every hundred tickets, where it used to be thirty.",
+      "The rest of the report gives the total: twice as many seats, as many nights, and every seat sold, so twice as many tickets.",
+      "Half the share of twice as many tickets is the same number. Before, 30 of 100; now, 30 of 200."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "has stayed the same.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "batch 2, second reader",
+          "answer": "has stayed the same.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-inf-0023",
+    "v": 1,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.inf",
+    "difficulty": 1,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "literature",
+    "topicKey": "tailor-machine-stitches",
+    "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from a short story written for this app.",
+      "text": "Three people worked in the tailor's shop. Mr. Castellano sewed everything by hand, because he did not trust machines. His daughter cut the cloth and never sewed at all. Yusuf, the new helper, had asked on his first day for the old sewing machine in the back room, and nobody else ever touched it. On Friday Mrs. Bell picked up her blue coat. She turned up the edge and found a row of small, even machine stitches. \"This is the best work that has ever come out of your shop,\" she said. Mr. Castellano bent over the stitches for a long time. He had to admit that ______"
+    },
+    "question": "Which ending follows from what the text says?",
+    "choices": [
+      {
+        "text": "Yusuf had done fine work on the coat.",
+        "right": true
+      },
+      {
+        "text": "Yusuf had done careless work on the coat.",
+        "slip": "rw_opposite",
+        "why": "The stitches are \"small\" and \"even\", and the customer calls them the best work of the shop."
+      },
+      {
+        "text": "his daughter had done fine work on the coat.",
+        "slip": "rw_opposite",
+        "why": "The daughter \"never sewed at all\", and nobody but Yusuf touched the machine."
+      },
+      {
+        "text": "his daughter had done careless work on the coat.",
+        "slip": "rw_not_stated",
+        "why": "The daughter only cuts the cloth, and nothing is said against the way it was cut."
+      }
+    ],
+    "solution": [
+      "Ask who sewed it. They are machine stitches, and only Yusuf touched the machine: \"nobody else ever touched it\".",
+      "Ask how well. Mrs. Bell calls it \"the best work\" that the shop has done."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "Yusuf had done fine work on the coat.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-inf-0024",
+    "v": 1,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.inf",
+    "difficulty": 1,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "history",
+    "topicKey": "wallpaper-layers",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "When workers took the old paper off a kitchen wall, they found three layers of it. Under the bottom layer, somebody had pasted newspapers to make the wall smooth. The newest of these newspapers was printed in 1912. Between the middle layer and the top one, the workers found one more page of newspaper, and this one was printed in June 1931. Nobody in the family knew when the kitchen had been papered. But the page shows that the top layer went up ______"
+    },
+    "question": "Which ending follows from what the text says?",
+    "choices": [
+      {
+        "text": "in June 1931 or later.",
+        "right": true
+      },
+      {
+        "text": "between 1912 and May 1931.",
+        "slip": "rw_opposite",
+        "why": "The page from June 1931 lies under the top layer, so it was there before that layer went up."
+      },
+      {
+        "text": "in 1912 or a little later.",
+        "slip": "rw_opposite",
+        "why": "That may be true of the bottom layer, but a page from June 1931 lies under the top one."
+      },
+      {
+        "text": "some time before 1912.",
+        "slip": "rw_opposite",
+        "why": "Newspapers from 1912 lie beneath all three layers, so no layer can be older than that."
+      }
+    ],
+    "solution": [
+      "Paper goes up from the wall outward, so whatever lies under a layer was there before it.",
+      "The words \"between the middle layer and the top one\" decide. A page from June 1931 lies under the top layer, so that layer cannot be older than the page."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "in June 1931 or later.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-inf-0025",
+    "v": 1,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.inf",
+    "difficulty": 1,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "science",
+    "topicKey": "frogs-fall-silent",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "Frogs sing loudly on a summer night. When something walks close to them, they stop, and they do not start again until it has gone. Frogs that are farther away go on singing. One night some campers sat by their tent and listened to the frogs all around a pond. First the ones by the old dock stopped. A few minutes later the ones by the big willow stopped too, and after that the ones by the dock began to sing again. Nobody could see a thing. But some animal, the campers decided, had ______"
+    },
+    "question": "Which ending follows from what the text says?",
+    "choices": [
+      {
+        "text": "walked from the dock to the willow.",
+        "right": true
+      },
+      {
+        "text": "walked from the willow to the dock.",
+        "slip": "rw_opposite",
+        "why": "The frogs by the dock were the first to stop, so the animal was at the dock first."
+      },
+      {
+        "text": "stayed near the dock the whole time.",
+        "slip": "rw_opposite",
+        "why": "The frogs by the dock \"began to sing again\", so the animal had left them."
+      },
+      {
+        "text": "stayed near the willow the whole time.",
+        "slip": "rw_opposite",
+        "why": "It was near the dock at first, since the frogs there stopped before the others did."
+      }
+    ],
+    "solution": [
+      "The rule comes first: frogs stop when something is close, and start again when \"it has gone\".",
+      "The order decides. The dock went silent first, then the willow, and then the dock sang again, so the animal had left the dock for the willow."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "walked from the dock to the willow.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-inf-0026",
+    "v": 1,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.inf",
+    "difficulty": 1,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "humanities",
+    "topicKey": "chair-drawing-seat",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "The students of an art class sat in a circle, put an old armchair in the middle, and drew it. The chair faced the door. On the wall behind the chair were the windows. When the teacher collected the drawings, one of them had no name on it. It shows the chair from the front, with both arms reaching toward the viewer, and behind the chair are the windows. \"I can find out whose this is,\" said the teacher, and she looked around the circle. The student who made this drawing must have been sitting ______"
+    },
+    "question": "Which ending follows from what the text says?",
+    "choices": [
+      {
+        "text": "between the chair and the door.",
+        "right": true
+      },
+      {
+        "text": "between the chair and the windows.",
+        "slip": "rw_opposite",
+        "why": "From there a student would see the back of the chair, with the door beyond it."
+      },
+      {
+        "text": "beside the chair, close to its left arm.",
+        "slip": "rw_opposite",
+        "why": "From the side, one arm would hide the other, but the drawing shows \"both arms reaching toward the viewer\"."
+      },
+      {
+        "text": "beside the chair, close to its right arm.",
+        "slip": "rw_opposite",
+        "why": "From the side, one arm would hide the other, but the drawing shows \"both arms reaching toward the viewer\"."
+      }
+    ],
+    "solution": [
+      "The words \"from the front\" say that the student faced the front of the chair.",
+      "The words \"The chair faced the door\" say where that is. Someone who sees its front has the door behind them and the chair, and then the windows, before them."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "between the chair and the door.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-inf-0027",
+    "v": 1,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.inf",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "history",
+    "topicKey": "sun-time-two-watches",
+    "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "Before 1883, most American towns set their clocks by the sun. It was noon when the sun stood highest over the town, and this happens earlier in the east than in the west. Noon came to Boston about half an hour before it came to Buffalo, New York, and it came to Chicago later still. In November 1883 the railroads did away with all this at their stations, and set up a few wide zones with one time in each. Now suppose that two travelers met in Buffalo in 1880. Tomas had come from Boston and Ruth from Chicago, and each had a good watch, still set to the clocks at home. Compared with the clocks of Buffalo, ______"
+    },
+    "question": "Which ending follows from what the text says?",
+    "choices": [
+      {
+        "text": "Tomas's watch was ahead, and Ruth's was behind.",
+        "right": true
+      },
+      {
+        "text": "Tomas's watch was behind, and Ruth's was ahead.",
+        "slip": "rw_opposite",
+        "why": "Tomas comes from Boston, where noon comes first, so when it was noon in Buffalo, his watch was already past twelve."
+      },
+      {
+        "text": "Tomas's watch was ahead, and so was Ruth's.",
+        "slip": "rw_opposite",
+        "why": "This is right for Tomas, but noon came to Chicago \"later still\" than to Buffalo, so Ruth's watch had not reached twelve."
+      },
+      {
+        "text": "Tomas's watch was behind, and so was Ruth's.",
+        "slip": "rw_opposite",
+        "why": "This is right for Ruth, but noon came to Boston half an hour before it came to Buffalo, so Tomas's watch was ahead."
+      }
+    ],
+    "solution": [
+      "Picture noon in Buffalo. In Boston noon was \"about half an hour before\" that, so Tomas's watch shows about half past twelve.",
+      "In Chicago noon comes \"later still\", so Ruth's watch has not reached twelve. One is ahead, and the other is behind."
+    ],
+    "facts": [
+      {
+        "claim": "Before November 1883 American towns kept local sun time; on November 18, 1883, the railroads of the United States and Canada changed to standard time in a few zones.",
+        "source": "blogs.loc.gov/law/2024/11/whose-time-is-it-anyway-a-brief-history-of-standardized-time-zones-in-the-united-states; time.com/5730146/standardized-time",
+        "status": "seen in search results by the author 2026-12-24; checked by the fact reader (see review)"
+      },
+      {
+        "claim": "Noon came to Boston about half an hour before Buffalo (longitudes about 71.1 and 78.9 degrees west, 31 minutes), and to Chicago (87.6 degrees west) about 35 minutes after Buffalo.",
+        "source": "worked out from the longitudes; americanheritage.com/they-didnt-know-what-time-it-was (a traveler from Portland, Maine, whose watch says 12:15 when Buffalo time is 11:40)",
+        "status": "seen in search results by the author 2026-12-24; checked by the fact reader (see review)"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "Tomas's watch was ahead, and Ruth's was behind.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker; Boston and Buffalo are 31 minutes apart by longitude (worked out, no printed source)",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-inf-0028",
+    "v": 2,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.inf",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "history",
+    "topicKey": "butternuts-newfoundland",
+    "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "About a thousand years ago, Norse people from Greenland built houses at the northern tip of Newfoundland, at a place now called L'Anse aux Meadows. They repaired boats there and left scraps of wood behind. Among the things that they left, archaeologists found three butternuts. The butternut is a relative of the walnut. It does not grow in Newfoundland, and it does not grow in Greenland or anywhere else to the north. The nearest butternut trees stand in New Brunswick, across the water to the southwest. It is likely, then, that some of the people who used the houses ______"
+    },
+    "question": "Which ending follows from what the text says?",
+    "choices": [
+      {
+        "text": "had been to a land in the southwest.",
+        "right": true
+      },
+      {
+        "text": "had been to a land in the northwest.",
+        "slip": "rw_opposite",
+        "why": "The text says that the butternut does not grow in Greenland \"or anywhere else to the north\"."
+      },
+      {
+        "text": "had gone no farther than the island.",
+        "slip": "rw_opposite",
+        "why": "The butternut \"does not grow in Newfoundland\", so the nuts came from somewhere beyond the island."
+      },
+      {
+        "text": "had never gone back to Greenland.",
+        "slip": "rw_not_stated",
+        "why": "The nuts did not come from Greenland, and they tell nothing about who sailed back there."
+      }
+    ],
+    "solution": [
+      "Three butternuts lay among the things that the Norse left, so somebody had carried them there.",
+      "The text rules out Newfoundland, Greenland, and the north.",
+      "The nearest trees are \"across the water to the southwest\", so it is likely that some of these people had been there."
+    ],
+    "facts": [
+      {
+        "claim": "Norse people from Greenland built houses at L'Anse aux Meadows, at the northern tip of Newfoundland, about a thousand years ago (wood cut there in 1021); boats were repaired there.",
+        "source": "en.wikipedia.org/wiki/L%27Anse_aux_Meadows; sciencenews.org/article/vikings-north-america-date-newfoundland",
+        "status": "seen in search results by the author 2026-12-24; checked by the fact reader (see review); the boat repair above all"
+      },
+      {
+        "claim": "Three butternuts (and a piece of butternut wood) were found with the Norse remains.",
+        "source": "cbc.ca/news/canada/new-brunswick/vikings-new-brunswick-butternut-1.5335566; thecanadianencyclopedia.ca/en/article/lanse-aux-meadows",
+        "status": "seen in search results by the author 2026-12-24; checked by the fact reader (see review)"
+      },
+      {
+        "claim": "Butternut has never grown north of northeastern New Brunswick, and not in Newfoundland; the usual conclusion is that the Norse sailed on to the south.",
+        "source": "cbc.ca (as above, Birgitta Wallace); thecanadianencyclopedia.ca (as above)",
+        "status": "seen in search results by the author 2026-12-24; checked by the fact reader (see review)"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 2,
+      "blind": [
+        {
+          "reader": "batch 2, second reader",
+          "answer": "had been to a land in the southwest.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker of batch 2 and the second reader, partly in search summaries",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-inf-0029",
+    "v": 1,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.inf",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "literature",
+    "topicKey": "sister-last-page",
+    "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from a short story written for this app.",
+      "text": "My sister Nell turns to the last page of a novel before she reads the first one. If the ending is sad, the book goes back to the library the next morning. If it is not, she settles down on the sofa, and we do not see much of her for a week. On Monday she brought home a thick green novel that I had been waiting for. It is now Thursday. The book is on the arm of the sofa with a ribbon halfway through it, and she has asked me, very sweetly, to walk the dog in her place. She has promised not to tell me how the story ends. She does not have to, because I already know ______"
+    },
+    "question": "Which ending follows from what the text says?",
+    "choices": [
+      {
+        "text": "that the story does not end sadly.",
+        "right": true
+      },
+      {
+        "text": "that the ending made her cry.",
+        "slip": "rw_opposite",
+        "why": "A book with a sad ending goes back \"the next morning\", and this one is still here on Thursday."
+      },
+      {
+        "text": "that the ending surprised her.",
+        "slip": "rw_not_stated",
+        "why": "The text tells what Nell does with sad endings and never says how she acts when one surprises her."
+      },
+      {
+        "text": "that she has not seen the ending yet.",
+        "slip": "rw_opposite",
+        "why": "Nell turns to the last page first, so she knew the ending before she began."
+      }
+    ],
+    "solution": [
+      "Nell has a rule: a book with a sad ending \"goes back to the library the next morning\".",
+      "She brought this one home on Monday, and \"it is now Thursday\". It has not gone back, so its ending is not sad."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "that the story does not end sadly.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-inf-0030",
+    "v": 2,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.inf",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "science",
+    "topicKey": "beehive-on-a-scale",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "A beekeeper set one of her hives on a scale. Before sunrise, with every bee still inside, the hive weighed 40.0 kilograms. In the first hour of light a great many bees flew out, and before any of them had come back, the scale showed 39.2. All day the bees came and went, and some of what they carried home was used up as fuel for their flights. After dark, with every bee home again, it showed 41.5. The beekeeper wrote two numbers in her notebook. The first, 0.8 kilograms, was the difference between the first two readings. The second, 1.5 kilograms, was the difference between the reading before sunrise and the reading after dark. The second number tells her ______"
+    },
+    "question": "Which ending follows from what the text says?",
+    "choices": [
+      {
+        "text": "how much of what the bees carried home that day was left after dark.",
+        "right": true
+      },
+      {
+        "text": "how much the bees carried home that day in all, their fuel included.",
+        "slip": "rw_opposite",
+        "why": "Some of it \"was used up as fuel\" before dark, and the scale could no longer show that part."
+      },
+      {
+        "text": "how much of what they carried home the bees used up as fuel that day.",
+        "slip": "rw_not_stated",
+        "why": "The fuel was gone before the reading after dark, and no other reading tells how much it was."
+      },
+      {
+        "text": "how much the bees that flew out in the first hour weighed together.",
+        "slip": "rw_opposite",
+        "why": "That is the first number, 0.8 kilograms, by which the hive grew lighter when they left."
+      }
+    ],
+    "solution": [
+      "Compare what was in the hive at the two readings. Both times \"every bee\" was inside, so the bees do not make the difference.",
+      "What lies between the readings is one day on which the bees carried food home and used some of it up.",
+      "The scale after dark shows only what is still there. So the 1.5 kilograms are the part that was left."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 2,
+      "blind": [
+        {
+          "reader": "batch 2, second reader",
+          "answer": "how much of what the bees carried home that day was left after dark.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-inf-0031",
+    "v": 1,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.inf",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "humanities",
+    "topicKey": "museum-bench-minutes",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "A museum wanted to know which painting in its largest room visitors liked best, so a guard timed how long people stood or sat in front of each one. A small harvest scene won easily, with four minutes; no other painting held people for more than one. The director wanted it on the cover of the new guidebook. Then the guard remembered that the only bench in the room faced the harvest scene. They turned the bench around to face a portrait of a judge, and he timed the visitors for another week. Now the judge held people for four minutes, and the harvest scene for less than one. What the guard had measured the first time was mostly ______"
+    },
+    "question": "Which ending follows from what the text says?",
+    "choices": [
+      {
+        "text": "where in the room people could sit down.",
+        "right": true
+      },
+      {
+        "text": "which painting people liked best.",
+        "slip": "rw_opposite",
+        "why": "When the bench was turned, the harvest scene lost its long looks, though the painting was the same."
+      },
+      {
+        "text": "how many people came into the room.",
+        "slip": "rw_not_stated",
+        "why": "The guard timed how long people stayed at each painting, and the text never says that he counted them."
+      },
+      {
+        "text": "how much each painting had in it.",
+        "slip": "rw_opposite",
+        "why": "The harvest scene had just as much in it in the second week, and people left it after less than a minute."
+      }
+    ],
+    "solution": [
+      "The museum changed one thing between the two weeks: the bench.",
+      "The four minutes went with it. \"Now the judge held people for four minutes,\" and the harvest scene did not. So the bench had made the difference."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "where in the room people could sit down.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-inf-0032",
+    "v": 1,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.inf",
+    "difficulty": 3,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "literature",
+    "topicKey": "sisters-butter-dish",
+    "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from a short story written for this app.",
+      "text": "The sisters Harcourt had quarreled in April over a hedge, and since then neither would speak to the other, though both would speak to the cat. \"Somebody,\" Miss Edith would tell it, \"has left the gate open\"; and Miss Flora would inform it that somebody else had better wear a shawl. In June the cat, which had long admired a neighbor's cooking, moved next door. That evening the sisters ate their supper in perfect silence, until the lamp began to smoke. Miss Edith looked at the lamp. She looked at the cat's empty chair, and then, for rather a long time, at her sister. At last she remarked to the butter dish that the lamp was smoking. From this it was clear that she ______"
+    },
+    "question": "Which ending follows from what the text says?",
+    "choices": [
+      {
+        "text": "still would not speak to her sister directly.",
+        "right": true
+      },
+      {
+        "text": "had made her peace with her sister.",
+        "slip": "rw_opposite",
+        "why": "She looks at her sister for a long time, but she says her words \"to the butter dish\"."
+      },
+      {
+        "text": "blamed her sister for the loss of the cat.",
+        "slip": "rw_not_stated",
+        "why": "The cat left because it liked a neighbor's cooking, and Miss Edith speaks only of the lamp."
+      },
+      {
+        "text": "had not noticed that the cat was gone.",
+        "slip": "rw_opposite",
+        "why": "She looks at \"the cat's empty chair\" before she turns to the butter dish."
+      }
+    ],
+    "solution": [
+      "The sisters have a way of talking: each speaks to the cat, so that the other can hear.",
+      "The cat is gone, and Miss Edith knows it. She has to choose whom to tell about the lamp.",
+      "The words \"to the butter dish\" decide. She looks at her sister and still speaks to something else."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "still would not speak to her sister directly.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "batch 2, second reader",
+          "answer": "still would not speak to her sister directly.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "choicesOnly": "the last guesser, who saw no text, found the answer and was sure",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-inf-0033",
+    "v": 1,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.inf",
+    "difficulty": 3,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "science",
+    "topicKey": "desert-ants-on-stilts",
+    "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "A desert ant of the Sahara wanders far from its nest and then walks straight home, stopping about where the nest should be. How does it judge the distance? Researchers let ants walk from the nest to a dish of food. There they made the legs of some ants longer with bits of stiff hair, and then let them go home. On these stilts, which made every step longer, the ants walked well past the nest before they stopped. That is what one would expect if an ant takes as many steps on the way home as it took on the way out. Suppose, now, that an ant is already on stilts when it leaves the nest, and that it keeps them on. If it does count its steps, it should walk to the food, turn back, and stop ______"
+    },
+    "question": "Which ending follows from what the text says?",
+    "choices": [
+      {
+        "text": "close to the nest, since its steps are equally long both ways.",
+        "right": true
+      },
+      {
+        "text": "close to the nest, since it takes fewer steps going home than going out.",
+        "slip": "rw_opposite",
+        "why": "The place is right, but an ant that counts \"takes as many steps on the way home as it took on the way out\"."
+      },
+      {
+        "text": "well past the nest, since it takes as many steps going home as going out.",
+        "slip": "rw_opposite",
+        "why": "It does take as many steps, but these are no longer than the steps on the way out, so they lead just as far."
+      },
+      {
+        "text": "well past the nest, since its steps are longer than those of other ants.",
+        "slip": "rw_opposite",
+        "why": "Its steps are longer than those of other ants, but they were just as long on the way out, and it counts those."
+      }
+    ],
+    "solution": [
+      "In the test, the steps out were short and the steps home were long. The same number of longer steps leads too far.",
+      "The words \"already on stilts when it leaves the nest\" change this. Now the steps are equally long both ways.",
+      "The same number of equal steps covers the same distance, so the ant should stop close to the nest."
+    ],
+    "facts": [
+      {
+        "claim": "Saharan desert ants (Cataglyphis fortis) whose legs were lengthened at the feeder with stilts of pig bristle walked past the nest on the way home; ants with shortened legs stopped too soon.",
+        "source": "Wittlinger, Wehner and Wolf 2006, Science 312, 1965-1967 (agris.fao.org and scilit.com give the abstract); pubmed.ncbi.nlm.nih.gov/17210957; animals.howstuffworks.com/insects/tiny-stilts-some-ants-amputated-legs-others-heres-why.htm",
+        "status": "seen in search results by the author 2026-12-24; checked by the fact reader (see review)"
+      },
+      {
+        "claim": "Ants that walked both ways on altered legs went about the right distance (the text only supposes this case and claims no result).",
+        "source": "npr.org/transcripts/120587095 (after a second trip, \"all three sets of ants got home perfectly\"); sciencenews.org/article/stilts-ants-make-case-pedometer",
+        "status": "first seen in search results by the author 2026-12-24, second only listed there; checked by the fact reader (see review)"
+      }
+    ],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "close to the nest, since its steps are equally long both ways.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "batch 2, second reader",
+          "answer": "close to the nest, since its steps are equally long both ways.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker and the settler (search summaries). The last case is only supposed in the text; an NPR transcript seen in search results agrees with it, and no source contradicts it",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-inf-0034",
+    "v": 1,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.inf",
+    "difficulty": 3,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "history",
+    "topicKey": "marriage-register-school",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "In 1840 a town opened its first school, for children from six to ten years old. A local history gives the school the credit for what came next. In the register of marriages, the share of brides and grooms who could sign their names, and did not just make a mark, rose from three in ten in 1840 to six in ten in 1848. Both facts are correct, and they stand side by side so neatly that few readers will think to ask about a third. The register also gives ages, and in all those years nobody who married in the town was younger than twenty. Whatever explains the rise, then, the register up to 1848 ______"
+    },
+    "question": "Which ending follows from what the text says?",
+    "choices": [
+      {
+        "text": "does not hold the name of anyone who had been a pupil at the school.",
+        "right": true
+      },
+      {
+        "text": "holds the names of more and more people who had been pupils at the school.",
+        "slip": "rw_opposite",
+        "why": "The oldest pupils of 1840 were ten, so in 1848 they were eighteen, and nobody married before twenty."
+      },
+      {
+        "text": "holds the names of only the oldest among the pupils of the school.",
+        "slip": "rw_opposite",
+        "why": "Even the oldest pupils were too young: ten in 1840, and so eighteen in 1848."
+      },
+      {
+        "text": "does not hold the ages of the brides and grooms who had been pupils at the school.",
+        "slip": "rw_opposite",
+        "why": "The text says that the register \"also gives ages\", and it gives them for all who married."
+      }
+    ],
+    "solution": [
+      "Work out how old the pupils were. The oldest were ten in 1840, and so eighteen in 1848.",
+      "The register says that nobody who married \"was younger than twenty\".",
+      "So no pupil had married by 1848, and the rise must come from people who never went to that school."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "does not hold the name of anyone who had been a pupil at the school.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "batch 2, second reader",
+          "answer": "does not hold the name of anyone who had been a pupil at the school.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  }
+]
