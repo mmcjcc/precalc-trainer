@@ -77,7 +77,7 @@ function sumPart(id: string, e: Thermo, side: Side, shown: Shown): Part {
     },
     [
       tenthsSlip('he_coefficient_ignored', total(species, once), 'You took every value once. The numbers in front of the formulas say how many moles there are.'),
-      shown.bothWaters && species.some(isWater) && tenthsSlip('he_wrong_water', total(species, otherWater), 'You took the value for the other state of water. Look at the letter in brackets in the equation.'),
+      shown.bothWaters && species.some(isWater) && tenthsSlip('he_wrong_water', total(species, otherWater), 'You took the value for the other state of water. Look at the letter in parentheses in the equation.'),
       tenthsSlip('th_sign_flipped', -value, 'The size is right, but a sign got lost on the way.'),
     ],
   )
@@ -120,7 +120,7 @@ export function formationDraft(e: Thermo, shown: Shown): PartsDraft {
           tenthsSlip('he_reactants_minus_products', R - P, 'You subtracted the products from the reactants.'),
           tenthsSlip('he_products_plus_reactants', P + R, 'You added the two sums.'),
           tenthsSlip('he_coefficient_ignored', pair(once), 'You took every value once. The numbers in front of the formulas say how many moles there are.'),
-          shown.bothWaters && e.r.species.some(isWater) && tenthsSlip('he_wrong_water', pair(otherWater), 'You took the value for the other state of water. Look at the letter in brackets in the equation.'),
+          shown.bothWaters && e.r.species.some(isWater) && tenthsSlip('he_wrong_water', pair(otherWater), 'You took the value for the other state of water. Look at the letter in parentheses in the equation.'),
         ],
       ),
     ],

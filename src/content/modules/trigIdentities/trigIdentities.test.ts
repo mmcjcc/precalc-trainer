@@ -6,6 +6,16 @@ import { gradeTiPart, TI_RULE_CARDS } from './index'
 
 const SEEDS = Array.from({ length: 300 }, (_, i) => i + 1)
 
+/** "(1 − cos²x) / sin x" at an angle, by plain arithmetic: every function becomes a number, and factors side by side a product. */
+function valueAt(line: string, x: number): number {
+  const fn: Record<string, number> = { sin: Math.sin(x), cos: Math.cos(x), tan: Math.tan(x), cot: 1 / Math.tan(x), sec: 1 / Math.cos(x), csc: 1 / Math.sin(x) }
+  const js = line
+    .replace(/−/g, '-')
+    .replace(/(sin|cos|tan|cot|sec|csc)(²?)\s*x/g, (_, name: string, two: string) => `((${fn[name]})**${two ? 2 : 1})`)
+    .replace(/([\d)])\s*(?=\()/g, '$1*')
+  return new Function(`return (${js})`)() as number
+}
+
 describe('trigIdentities module — 300-seed sweep and self-verification', () => {
   it('rule cards contain required phrases and never use degrees', () => {
     const joined = TI_RULE_CARDS.map((c) => `${c.title}\n${c.body}\n${c.example ?? ''}`).join('\n')
@@ -75,7 +85,7 @@ describe('trigIdentities module — 300-seed sweep and self-verification', () =>
   })
 
   describe.each(['ti.simplify', 'ti.verify'] as const)('%s: 300-seed sweep', (templateId) => {
-    it('is deterministic, produces >= 20 distinct problems with no start > 10%, and self-verifies walks and traps', () => {
+    it('is deterministic, produces >= 120 distinct problems with no start > 5%, and self-verifies walks and traps', () => {
       const mod = getModule('trigIdentities')
       const starts = new Map<string, number>()
       const statements = new Set<string>()
@@ -112,18 +122,29 @@ describe('trigIdentities module — 300-seed sweep and self-verification', () =>
           prev = step.text
         }
 
+        // The value of every line at three angles, worked out here without the engine.
+        const right = a.answerText
+        for (const angle of [0.4, 1.1, 2.3]) {
+          const values = [start, ...p1.canonical.map((c) => c.text), right].map((line) => valueAt(line, angle))
+          for (const v of values) expect(v, `${p1.statementText} at ${angle}`).toBeCloseTo(values[0]!, 8)
+        }
+        // A hint never says the line it leads to.
+        for (const step of p1.canonical) expect(step.nudge.replace(/\s+/g, '')).not.toContain(step.text.replace(/\s+/g, ''))
+
         // Promised trap exists and grades as that exact trig_ mistake ID
         expect(a.trap).toBeTruthy()
         expect(a.trapAnswer).toBeTruthy()
         const trapRes = verifyTrigStep(start, a.trapAnswer!, ctx)
         expect(trapRes.ok).toBe(false)
         expect(trapRes.pattern?.id).toBe(a.trap)
+        // A lone tan, cot, sec or csc is the engine's stand-in for "some wrong function", not what that slip gives on this line.
+        expect(a.trapAnswer, `${p1.statementText}: ${a.trap}`).not.toMatch(/^(?:tan|cot|sec|csc) x$/)
       }
 
-      expect(statements.size).toBeGreaterThanOrEqual(20)
+      expect(statements.size).toBeGreaterThanOrEqual(120)
       for (const [s, count] of starts) {
-        expect(count, `start "${s}" appeared ${count}/300 times`).toBeLessThanOrEqual(30)
+        expect(count, `start "${s}" appeared ${count}/300 times`).toBeLessThanOrEqual(15)
       }
-    })
+    }, 90_000)
   })
 })

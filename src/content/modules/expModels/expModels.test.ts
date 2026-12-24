@@ -6,7 +6,8 @@
  */
 import { describe, expect, it } from 'vitest'
 import { generateProblem, getModule } from '@/content'
-import type { ExpLogPart, ProblemInstance } from '@/content/types'
+import { lessonOf } from '@/content/parts/define'
+import type { ExpLogPart, ProblemInstance, TemplateDef } from '@/content/types'
 import { ERROR_PATTERNS } from '@/engine'
 import { partCatalogTexts, partShownTexts } from '../explog/parts'
 import { anyShows, roundPlaces } from '../explog/text'
@@ -46,13 +47,16 @@ function forms(part: ExpLogPart): string[] {
 
 const cardTexts = EM_RULES.flatMap((r) => [r.title, r.body, r.example ?? ''])
 
+/** Without the problem types that a lesson folder adds to the module (content/lessons). */
+const own = (templates: readonly TemplateDef[]) => templates.filter((t) => !lessonOf(t.id))
+
 describe('expModels module', () => {
   it('registers three templates after the graphs module, with its own rule cards', () => {
     const mod = getModule('expModels')
     expect(mod.title).toBe('Exponential growth and decay')
-    expect(mod.templates.map((t) => t.id)).toEqual(['em.interest', 'em.halflife', 'em.growth'])
+    expect(own(mod.templates).map((t) => t.id)).toEqual(['em.interest', 'em.halflife', 'em.growth'])
     expect(mod.order).toBeGreaterThan(getModule('expLogGraphs').order)
-    expect(mod.ruleCards).toBe(EM_RULES)
+    expect(mod.ruleCards.slice(0, EM_RULES.length)).toEqual(EM_RULES)
   })
 })
 

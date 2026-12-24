@@ -36,6 +36,13 @@ describe('calculator serializers', () => {
     expect(toNspire('x^(1/3)')).toBe('root(x,3)')
   })
 
+  it('TI-84 puts * between a factor and ³√, whose 3 would read as its exponent', () => {
+    expect(toTi84('4cbrt(x)')).toBe('4*³√(X)')
+    expect(toTi84('x*cbrt(x)-2')).toBe('X*³√(X)-2')
+    expect(toTi84('-cbrt(x)')).toBe('(-)³√(X)')
+    expect(toTi84('4sqrt(x)')).toBe('4√(X)')
+  })
+
   it('inserts * before ( on Nspire', () => {
     expect(toNspire('x(y+2)')).toBe('x*(y+2)')
     expect(toTi84('x(y+2)')).toBe('X(Y+2)')

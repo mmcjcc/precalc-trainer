@@ -51,6 +51,17 @@ describe('slotHintView', () => {
     expect(slotHintView('B', odd, [], cards).reveal).toBe('-(5x^3 - 3x)')
     expect(slotHintView('B', odd, ['-(5x^3 - 3x)'], cards).reveal).toBe('-5x^3 + 3x')
   })
+  it('talks about the bars, not about powers, for |ax + c|', () => {
+    const bars = (f: string, neg: string, simple: string): ParityAnswer => ({ type: 'parity', f, verdict: 'neither', reason: 'values', fNegX: [neg, simple], negF: [`-(${f})`, `-${f}`], k: 1 })
+    const two = slotHintView('A', bars('abs(2x+2)', 'abs(2(-x)+2)', 'abs(2-2x)'), ['abs(2(-x)+2)'], cards)
+    expect(two.nudge).toMatch(/^Multiply 2 by \(−x\) inside the bars\./)
+    expect(two.nudge).not.toMatch(/power/)
+    const one = slotHintView('A', bars('abs(x-3)', 'abs((-x)-3)', 'abs(x+3)'), ['abs((-x)-3)'], cards)
+    expect(one.nudge).toMatch(/inside the bars/)
+    expect(one.nudge).not.toMatch(/power|Multiply/)
+    // With x alone in the bars the minus does stand in front of everything.
+    expect(slotHintView('A', bars('abs(x)+2x', 'abs(-x)+2(-x)', 'abs(x)-2x'), ['abs(-x)+2(-x)'], cards).nudge).toMatch(/powers/)
+  })
   it('explains unexplained slot rejections by naming the move', () => {
     expect(slotHelp('A', odd.f)).toMatch(/Replace EVERY x/)
     expect(slotHelp('B', odd.f, false)).toMatch(/EVERY term/)

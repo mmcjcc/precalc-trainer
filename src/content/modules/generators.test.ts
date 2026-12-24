@@ -272,28 +272,50 @@ describe('even/odd generators', () => {
     })
   }
 
-  it('evenOdd.special: CG-07 root and rational families are present with CG-08 check values', () => {
+  it('evenOdd.special: every family of functions from the seed, with friendly check values (CG-07, CG-08)', () => {
     const seen = new Map<string, Set<number>>()
-    for (let n = 1; n <= 300; n++) {
+    const kinds = new Map<string, number>()
+    const firstHundred = new Set<string>()
+    for (let n = 1; n <= 2000; n++) {
       const p = generateProblem('evenOdd', 'evenOdd.special', n * 104729 + 11)
       if (p.answer.type !== 'parity') continue
-      const set = seen.get(p.answer.f) ?? new Set<number>()
-      set.add(p.answer.k)
-      seen.set(p.answer.f, set)
+      const { f, k, verdict, reason, fNegX, negF } = p.answer
+      if (n <= 100) firstHundred.add(f)
+      // The number in front of ³√ is multiplied by it, not raised to the 3 of its sign.
+      expect(p.calc.ti84.map((s) => s.keys).join(' '), f).not.toMatch(/[\dX)]³√/)
+      // Bars around a sum do not drop the minus of one term.
+      if (/^abs\(\d*x[+-]\d+\)$/.test(f)) expect(p.canonical[1]!.nudge, f).not.toMatch(/drop the minus|powers/i)
+      seen.set(f, (seen.get(f) ?? new Set<number>()).add(k))
+      const kind = verdict === 'neither' ? reason : verdict
+      kinds.set(kind, (kinds.get(kind) ?? 0) + 1)
+      // What the plug-in shows: f(k) is a number other than 0, and k is positive.
+      expect(k).toBeGreaterThan(0)
+      expect(Math.abs(Number(evalParity(f, { x: k }))), `${f} at ${k}`).toBeGreaterThan(1e-9)
+      expect(sameExpr(f.replace(/x/g, '(-x)'), fNegX[1]!), `${f}: ${fNegX[1]}`).toBe(true)
+      expect(fNegX[0], f).not.toBe(fNegX[1])
+      expect(sameExpr(`-(${f})`, negF[negF.length - 1]!), `${f}: ${negF[negF.length - 1]}`).toBe(true)
     }
+    expect(firstHundred.size).toBeGreaterThanOrEqual(60)
+    for (const kind of ['even', 'odd', 'values', 'domain_asymmetric']) expect(kinds.get(kind) ?? 0, kind).toBeGreaterThan(150)
     const ks = (f: string) => Array.from(seen.get(f) ?? []).sort((a, b) => a - b)
-    expect(ks('cbrt(x)')).toEqual([-8, 8])
-    expect(ks('x*cbrt(x)')).toEqual([-8, 8])
-    expect(ks('cbrt(x)+1')).toEqual([-8, 8])
+    expect(ks('cbrt(x)')).toEqual([8])
+    expect(ks('x*cbrt(x)')).toEqual([8])
+    expect(ks('cbrt(x)+1')).toEqual([8])
     expect(ks('sqrt(25-x^2)')).toEqual([3, 4])
     expect(ks('x*sqrt(25-x^2)')).toEqual([3, 4])
     expect(ks('sqrt(x+3)')).toEqual([6])
+    expect(ks('sqrt(x-2)')).toEqual([3, 6])
     expect(ks('1/x')).toEqual([1, 2, 3])
-    expect(ks('1/(x^2-4)')).toEqual([1, 3])
-    expect(ks('x/(x^2-1)')).toEqual([2])
-    expect(ks('(x^2+1)/(x^2-3)')).toEqual([1, 2, 3])
-    expect(ks('(x^2+1)/x')).toEqual([1, 2, 3])
     expect(ks('1/(x+2)')).toEqual([2])
+    // These come up a handful of times only: every check value drawn is one of the friendly ones.
+    const drawnFrom = (f: string, friendly: number[]) => {
+      expect(ks(f).length, f).toBeGreaterThan(0)
+      expect(friendly, f).toEqual(expect.arrayContaining(ks(f)))
+    }
+    drawnFrom('1/(x^2-4)', [1, 3])
+    drawnFrom('x/(x^2-1)', [2])
+    drawnFrom('(x^2+1)/(x^2-3)', [1, 2, 3])
+    drawnFrom('(x^2+4)/x^3', [1, 2])
     // Rational check values give a denominator ≤ 5.
     for (const [f, kset] of seen) {
       if (!f.includes('/')) continue
