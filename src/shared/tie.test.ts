@@ -51,6 +51,16 @@ describe('ties: marks that stay on the line of their formula', () => {
 
 describe('a number and its unit', () => {
   it.each([
+    ['A pump moves $1.75$ L/min. It', 'A pump moves ‹1.75 L/min.› It'],
+    ['holds $793$ mg of a medicine', 'holds ‹793 mg› of a medicine'],
+    ['about $3.0 \\times 10^{5}$ km away', 'about ‹3.0 \\times 10^{5} km› away'],
+    ['takes $2$ tablets', 'takes 2 tablets'],
+    ['the side $x$ m long', 'the side x m long'],
+  ])('drawn as a formula: %s', (text, want) => {
+    expect(shown(text)).toBe(want)
+  })
+
+  it.each([
     ['at 1.87 atm and 28 °C. Later', 'at 1.87~atm and 28~°C. Later'],
     ['0.112 mol of carbon dioxide weighs 4.93 g.', '0.112~mol of carbon dioxide weighs 4.93~g.'],
     ['8.31 J/(mol·K) or 207.2 g/mol', '8.31~J/(mol·K) or 207.2~g/mol'],

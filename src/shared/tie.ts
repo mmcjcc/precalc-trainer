@@ -8,8 +8,11 @@ const OPENING = /[([{“‘"']+$/
 const CLOSING = /^(?:[)\]}”’"'.,;:?!%°]|-\p{L}+)+/u
 const SHORT = 16
 
+const UNIT = '(?:°[CF]|K|g|kg|mg|mol|L|mL|atm|kPa|Pa|mmHg|torr|M|J|kJ|V|A|m|cm|mm|nm|km|s|h|ft|mi|%)(?![\\p{L}\\d])'
 /** A unit right behind its number: "28 °C", "0.112 mol", "207.2 g/mol". */
-const BEHIND_NUMBER = /(?<=\d) (?=(?:°[CF]|K|g|kg|mg|mol|L|mL|atm|kPa|Pa|mmHg|torr|M|J|kJ|V|A|m|cm|mm|nm|km|s|h|ft|mi|%)(?![\p{L}\d]))/gu
+const BEHIND_NUMBER = new RegExp(`(?<=\\d) (?=${UNIT})`, 'gu')
+/** The same unit behind a number that is drawn as a formula, with what follows it without a space: " L/min.". */
+const BEHIND_FORMULA = new RegExp(`^ ${UNIT}\\S*`, 'u')
 
 /** Words with every number and its unit on one line: the space between them becomes one that does not break. */
 export function keepUnits(text: string): string {
@@ -32,6 +35,9 @@ export interface Tie {
   tail: string
 }
 
+/** "1.75" and "3.0 \times 10^{5}", not "x" or "\frac{1}{2}". */
+const NUMBER_TEX = /^[-−+]?[\d.,]+(?:\s*\\times\s*10\^\{?-?\d+\}?)?$/
+
 function isShort(tex: string): boolean {
   return tex.replace(/\\[a-zA-Z]+/g, 'm').replace(/[\\{}\s^_]/g, '').length <= SHORT
 }
@@ -49,7 +55,8 @@ export function ties(parts: readonly TieInput[]): Tie[] {
     }
     const after = parts[i + 1]
     if (after?.tex === null && after.look === p.look) {
-      const tail = CLOSING.exec(out[i + 1]!.text)?.[0] ?? ''
+      const behind = out[i + 1]!.text
+      const tail = CLOSING.exec(behind)?.[0] ?? (NUMBER_TEX.test(p.tex) ? BEHIND_FORMULA.exec(behind)?.[0] : undefined) ?? ''
       out[i]!.tail = tail
       out[i + 1]!.text = out[i + 1]!.text.slice(tail.length)
     }
