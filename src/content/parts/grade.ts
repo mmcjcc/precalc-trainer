@@ -609,15 +609,27 @@ const SHAPE_NOTES: Record<ShapeIssue, string> = {
 const FORMULA_NAME =
   /^\s*(?:d\s*[a-z]\s*\/\s*d\s*[a-zθ]|\(\s*[A-Za-z]\s*[∘o+\-−·*/]\s*[A-Za-z]\s*\)|[A-Za-zθα-ω]+(?:\s*_\s*(?:\{[^{}]*\}|\([^()]*\)|[A-Za-z0-9]+)|[₀-₉ₙ]+)?(?:\s*['′″]+|\s*\^\s*(?:\(\s*[-−]\s*1\s*\)|\{\s*[-−]\s*1\s*\}|[-−]\s*1)|⁻¹)?)(?:\s*\(.*\))?\s*$/
 
-/** The formula itself, without "a_n =" in front. An equation with something else on the left is not a formula. */
-function formulaOf(text: string, vars: readonly string[]): { ok: true; text: string } | { ok: false; message: string } {
+/** "rsin θ" and "Tcos(x)": one letter times a function, which only looks like a long name. "distance" and "cost" are names. */
+const LETTER_TIMES_TRIG = /^\s*[A-Za-z]\s*(?:sin|cos|tan|sec|csc|cot)\s*(?:\^\s*\d+\s*)?(?:\(|θ|theta|[a-z]\s*$)/
+
+/** The one letter an answer gives its formula ("r" in "r = 3csc(θ)"), if it does. */
+const letterNamed = (answer: string): string | undefined => /^\s*([A-Za-z])\s*=/.exec(answer)?.[1]
+
+/**
+ * The formula itself, without "a_n =" in front. An equation with something else on the left is not a formula. With the
+ * letter the answer solves for, "r(cos θ + sin θ) = 3" is known to be unsolved: r stands there as a factor, not as a name.
+ */
+function formulaOf(text: string, vars: readonly string[], solvedFor?: string): { ok: true; text: string } | { ok: false; message: string } {
   const sides = text.split('=')
   if (sides.length === 1) return { ok: true, text }
-  const alone = 'Type only the formula, without an equation around it.'
+  const factor = solvedFor && new RegExp(`(?<![A-Za-z])${solvedFor}(?![A-Za-z])|(?<![A-Za-z])${solvedFor}(?=sin|cos|tan|sec|csc|cot)`)
+  const isLetter = solvedFor && new RegExp(`^\\s*${solvedFor}\\s*(?:\\(\\s*(?:theta|[A-Za-zθ])\\s*\\)\\s*)?$`)
+  const unsolved = (side: string): boolean => !!factor && !!isLetter && factor.test(side) && !isLetter.test(side)
+  const alone = sides.some(unsolved) ? `That equation is not solved for ${solvedFor} yet. Get ${solvedFor} alone on one side.` : 'Type only the formula, without an equation around it.'
   if (sides.length > 2 || /[<>≤≥!]\s*$/.test(sides[0]!)) return { ok: false, message: alone }
   const isName = (side: string): boolean => {
     const letter = /^\s*([A-Za-zθα-ω](?:_[A-Za-z0-9]+)?)\s*(?:\(|$)/.exec(side)?.[1]
-    return FORMULA_NAME.test(side) && !(letter && vars.includes(letter))
+    return FORMULA_NAME.test(side) && !(letter && vars.includes(letter)) && !LETTER_TIMES_TRIG.test(side) && !unsolved(side)
   }
   const [left, right] = sides as [string, string]
   if (isName(left)) return right.trim() === '' ? { ok: false, message: 'Type the formula after the equals sign.' } : { ok: true, text: right }
@@ -671,7 +683,7 @@ function roundedNote(hers: readonly Ex[], answer: readonly Ex[], near: (close: n
 
 function gradeExpression(part: PartOf<'expression'>, text: string): PartGrade {
   if (text === '') return invalid(EMPTY)
-  const body = formulaOf(text, part.vars)
+  const body = formulaOf(text, part.vars, letterNamed(part.answer))
   if (!body.ok) return invalid(body.message)
   const read = readExpr(body.text, { vars: part.vars })
   if (!read.ok) return invalid(read.message)
@@ -730,7 +742,7 @@ function gradeEquation(part: PartOf<'equation'>, text: string): PartGrade {
  */
 export function takesAsRight(part: Part, line: string): boolean {
   if (part.kind === 'expression') {
-    const body = formulaOf(line, part.vars)
+    const body = formulaOf(line, part.vars, letterNamed(part.answer))
     const read = body.ok ? readExpr(body.text, { vars: part.vars }) : body
     return body.ok && read.ok && 'node' in read && rightFormula(part, body.text, read.node, ownFormula(part, part.answer))?.verdict === 'correct'
   }
@@ -758,20 +770,28 @@ function inX(typed: string): string {
   return letters.size === 1 && only!.length === 1 ? text.replace(new RegExp(`(?<![A-Za-z])${only}(?![A-Za-z])`, 'g'), 'x') : text
 }
 
+/** π as a decimal, for the set reader, which knows none: "[0, 2π]" is the interval of an angle that she copies. */
+const withoutPi = (text: string): string =>
+  text.replace(/(\d+(?:\.\d+)?)?\s*\*?\s*(?:π|\bpi\b|(?<=\d)pi\b)(?:\s*\/\s*(\d+))?/gi, (_, times?: string, by?: string) => ` ${((Number(times ?? 1) * Math.PI) / Number(by ?? 1)).toFixed(6)}`)
+
+/** "|x| ≤ 6" as the interval it means. */
+const withoutBars = (text: string): string =>
+  text.replace(/^\s*\|\s*([A-Za-zθ])\s*\|\s*(<=|≤|<)\s*(\d+(?:\.\d+)?|\d+\s*\/\s*\d+)\s*$/, (_, letter: string, sign: string, n: string) => `-${n} ${sign} ${letter} ${sign} ${n}`)
+
 function gradeInterval(part: PartOf<'interval'>, text: string): PartGrade {
   if (text === '') return invalid(EMPTY)
   const bare = text.replace(/^\s*(?:domain|range)\s*(?:is|[:=])\s*/i, '').replace(/^\s*[a-zθ]\s*(?:∈|\bis\s+in\b|\bin\b)\s*/i, '')
   const word = readWord(bare)
   const everything = /^\s*(?:(?:any|every|all)\s+(?:real\s+)?(?:numbers?|values?|x)|(?:all|any)\s+reals?|everything)\s*\.?\s*$/i.test(bare)
-  const hers = word === 'no solution' || word === 'no real solution' ? '∅' : everything ? '(-inf, inf)' : inX(bare)
+  const hers = word === 'no solution' || word === 'no real solution' ? '∅' : everything ? '(-inf, inf)' : inX(withoutPi(withoutBars(bare)))
   const read = parseSetAnswer(hers)
   if (!read.ok) {
     // The reader is shared with a screen that has two boxes, and speaks of the other one. And a lone 4 or t is no set.
-    const elsewhere = /set-builder|isn't a set|belongs|Unexpected/.test(read.error.message) || !/[[(<>≤≥]/.test(bare)
+    const elsewhere = /set-builder|isn't a set|belongs|Unexpected|before the bar/.test(read.error.message) || !/[[(<>≤≥]/.test(bare)
     return invalid(elsewhere ? SET_SHAPE : read.error.message)
   }
   const own = (t: string) => {
-    const r = parseSetAnswer(t)
+    const r = parseSetAnswer(withoutPi(t))
     if (!r.ok) throw new Error(`parts: the lesson's interval “${t}” cannot be read: ${r.error.message}`)
     return r.set
   }
