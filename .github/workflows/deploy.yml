@@ -33,7 +33,7 @@ concurrency:
 
 jobs:
   check:
-    name: typecheck / test
+    name: typecheck
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -52,12 +52,32 @@ jobs:
           node node_modules/typescript/bin/tsc -p tsconfig.node.json --noEmit
           node node_modules/typescript/bin/tsc -p server/tsconfig.json --noEmit
 
+  # The whole suite, split over parallel machines by vitest (every file runs in exactly one shard). One machine
+  # took 22 minutes; the longest single file takes about four.
+  test:
+    name: test ${{ matrix.shard }}/6
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+
       - name: Test
-        run: node node_modules/vitest/vitest.mjs run
+        run: node node_modules/vitest/vitest.mjs run --shard=${{ matrix.shard }}/6
 
   build-push-deploy:
     name: image -> ghcr.io -> Azure
-    needs: check
+    needs: [check, test]
     # Only the family app publishes images and deploys. A copy of this repo (the store app) runs the checks only.
     if: github.repository == 'mmcjcc/precalc-trainer'
     runs-on: ubuntu-latest
