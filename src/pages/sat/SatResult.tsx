@@ -3,7 +3,7 @@
  * what to do next, and every question with its explanation. Never a score.
  */
 import { useId, useMemo, useState } from 'react'
-import { Link, Navigate, useParams } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { Choices } from '@/components/sat/Choices'
 import { Explain, RightAnswer } from '@/components/sat/Explain'
 import { ItemsGate } from '@/components/sat/ItemsGate'
@@ -12,6 +12,7 @@ import { SatNotice } from '@/components/sat/SatNotice'
 import { NamedMistakes, TestSummary } from '@/components/sat/TestSummary'
 import { useStartRun } from '@/components/sat/useStartRun'
 import { clockText, lastText, minutesText, redoText, runTitle, scoreText, SECTION_TITLE, totals } from '@/components/sat/words'
+import { DoneButton } from '@/components/set/Leave'
 import { satOpen } from '@/content/sat/gate'
 import { getSatSkill, SAT_DOMAINS } from '@/content/sat/skills'
 import type { SatSkillId } from '@/content/sat/types'
@@ -34,6 +35,8 @@ export default function SatResultPage() {
 function ResultScreen({ result }: { result: SatResult }) {
   const { blank } = totals(result)
   const test = result.mode === 'test'
+  /** She comes from the last question of a practice run (SatRun), not from the list of her results. */
+  const finished = (useLocation().state as { finished?: boolean } | null)?.finished === true && !test
   const used = result.modules.reduce((n, m) => n + m.usedSecs, 0)
   return (
     <div className="mx-auto max-w-3xl space-y-4" data-sat-result={result.kind}>
@@ -67,7 +70,7 @@ function ResultScreen({ result }: { result: SatResult }) {
       <ItemsGate>
         {() => (
           <>
-            <NextUp />
+            <NextUp finished={finished} />
             {test && <NamedMistakes rows={result.rows ?? []} />}
             {result.rows && <Questions rows={result.rows} modules={test ? result.modules : null} />}
           </>
@@ -159,9 +162,10 @@ function SkillTable({ rows }: { rows: readonly SatResultRow[] }) {
   )
 }
 
-function NextUp() {
+function NextUp({ finished }: { finished: boolean }) {
   const titleId = useId()
   const results = useStore((s) => s.satResults)
+  const navigate = useNavigate()
   const { start, dialog } = useStartRun()
   const next = useMemo(() => nextSkills(results, practiceSkills()), [results])
   const missed = useMemo(() => openMisses(results).length, [results])
@@ -191,6 +195,7 @@ function NextUp() {
           )
         })}
       </ul>
+      {finished && <DoneButton onDone={() => navigate('/c/sat')} />}
       {dialog}
     </section>
   )

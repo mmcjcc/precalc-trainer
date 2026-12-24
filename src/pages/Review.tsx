@@ -13,6 +13,7 @@ import { satOpen } from '@/content/sat/gate'
 import { useFullScreenPage } from '@/components/appChrome'
 import { ProblemGate } from '@/components/ContentGate'
 import { SatNotice } from '@/components/sat/SatNotice'
+import { DoneButton } from '@/components/set/Leave'
 import { lazyRetry } from '@/lazyRetry'
 import { useAttempt, useEvents, useSettings, useStore, type Attempt } from '@/store'
 import { ReviewChromeProvider } from './review/chrome'
@@ -520,6 +521,7 @@ function SummaryScreen({
       <button type="button" onClick={onAgain} className="min-h-11 rounded-xl bg-navy px-4 font-semibold text-white hover:bg-navy-600">
         Start another set
       </button>
+      <DoneButton onDone={() => navigate('/')} timed={session.timed} />
       {review.satKind && <SatNotice />}
     </div>
   )

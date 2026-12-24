@@ -1,13 +1,13 @@
 /**
- * The break at the end of a set: the one place the store app may show a full-screen ad.
+ * The break after the results of a set: the one place the store app may show a full-screen ad.
  *
- * Google Play allows a full-screen ad at the end of a level or a section, never right after a button that starts
- * something. A set (three problems, pages/SetPage.tsx) is that section: when she taps "See results" on its last
- * problem, the set runner calls `setEndBreak` exactly once, with `go` showing her results. Nothing else calls it:
- * not "Next in set", not "Another set", not "Start a set".
+ * Google Play allows such an ad at the end of a section ("the break after the score screen") and forbids one that comes
+ * between her tap on a button and what that button does. So her results always show at once, and the break comes when
+ * she leaves them with "Done", and only when the words beside "Done" said so. Never by "Another set", which starts
+ * something, and never by a tab, a link or the Back button.
  *
- * This repo shows no ads. By default `go` runs at once. The store app registers its announced interstitial ("A short
- * ad, then your results") with `registerSetEndBreak`, and calls `go` when the ad closes, fails or is skipped.
+ * This repo shows no ads: nothing is registered, there are no words, and "Done" goes at once. The store app registers
+ * its interstitial with `registerResultsBreak`. The results pages use components/set/useResultsBreak.ts.
  */
 
 export interface SetEndInfo {
@@ -15,40 +15,53 @@ export interface SetEndInfo {
   timed: boolean
 }
 
-/** A registered break: show what it shows, then call `go` (once) to show her results. */
-export type SetEndBreak = (go: () => void, info: SetEndInfo) => void
+export interface ResultsBreak {
+  /** What comes after "Done" ("A short ad plays first."), or null while nothing would. */
+  notice: (info: SetEndInfo) => string | null
+  /** Show it, then call `go` (once): when it closes, fails or is skipped. */
+  run: (go: () => void, info: SetEndInfo) => void
+}
 
-let registered: SetEndBreak | null = null
+let registered: ResultsBreak | null = null
 
-/**
- * Register the break that runs between the last problem of a set and its results (the store app's interstitial).
- * A second registration replaces the first. Returns a function that removes it again.
- */
-export function registerSetEndBreak(fn: SetEndBreak): () => void {
-  registered = fn
+/** A second registration replaces the first. Returns a function that removes it again. */
+export function registerResultsBreak(b: ResultsBreak): () => void {
+  registered = b
   return () => {
-    if (registered === fn) registered = null
+    if (registered === b) registered = null
   }
 }
 
+/** The words for the results page, or null: no break is registered, none would come now, or it cannot say. */
+export function resultsNotice(info: SetEndInfo): string | null {
+  try {
+    return registered?.notice(info) ?? null
+  } catch {
+    return null
+  }
+}
+
+/** Is there anything to ask again? (An ad may finish loading while she reads her results.) */
+export const hasResultsBreak = (): boolean => registered !== null
+
 /**
- * The end of a set: run the registered break, or `go` at once when none is registered. `go` runs at most once, and
- * still runs when the registered break throws (her results never depend on an ad).
+ * Run the registered break, or `go` at once when none is registered. `go` runs at most once, and still runs when the
+ * break throws: leaving her results never depends on an ad.
  */
-export function setEndBreak(go: () => void, info: SetEndInfo): void {
+export function runResultsBreak(go: () => void, info: SetEndInfo): void {
   let gone = false
   const once = () => {
     if (gone) return
     gone = true
     go()
   }
-  const fn = registered
-  if (!fn) {
+  const b = registered
+  if (!b) {
     once()
     return
   }
   try {
-    fn(once, info)
+    b.run(once, info)
   } catch {
     once()
   }

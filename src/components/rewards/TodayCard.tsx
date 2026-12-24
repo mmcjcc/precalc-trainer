@@ -51,7 +51,8 @@ export function WeekDots({ week }: { week: StreakView['week'] }) {
 /** "5-day streak · 5 of 7 this week", or how to start one. Never a warning. */
 export function streakLine(streak: StreakView): string {
   const run = streak.days > 0 ? `${streak.days}-day streak` : 'Meet today’s goal to start a streak'
-  return `${run} · ${streak.weekMet} of 7 this week`
+  // The count stays on one line on a phone.
+  return `${run} · ${streak.weekMet}\u00a0of\u00a07 this week`
 }
 
 /** Today's XP the last time the Today card was on screen (this session): the ring sweeps on from there. */

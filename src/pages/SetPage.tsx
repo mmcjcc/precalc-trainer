@@ -18,7 +18,6 @@ import {
   skipInSet,
   type ActiveSet,
 } from '@/session/activeSet'
-import { setEndBreak } from '@/session/breaks'
 import { setRewards, summarizeSet } from '@/session/summary'
 import { useQuestNews } from '@/components/quests/useQuests'
 import { useAttempt, useEvents, useRewards, useRewardsOn, useStore, type Ev } from '@/store'
@@ -118,8 +117,8 @@ function SetRun({ set, onSet }: { set: ActiveSet; onSet: (next: ActiveSet) => vo
   onSetRef.current = onSet
   /** One move per problem: a double tap on Next or Skip moves once. */
   const lock = useRef(false)
-  /** "See results" runs the break once per set. */
-  const breakTaken = useRef(false)
+  /** "See results" ends the set once. */
+  const ended = useRef(false)
   // The finished problem stays on screen (its completion card or finish sheet). A problem that was already finished
   // when it was opened (a reload on the last one) shows a short card instead, so its problem does not start over.
   const shown = useRef<{ index: number; live: boolean }>({ index, live: set.status[index] === 'pending' })
@@ -163,25 +162,21 @@ function SetRun({ set, onSet }: { set: ActiveSet; onSet: (next: ActiveSet) => vo
   }, [])
 
   const seeResults = useCallback(() => {
-    if (breakTaken.current) return
+    if (ended.current) return
     let prev = setRef.current
     if (prev.status[prev.index] === 'pending' && finishedInLog(useStore.getState().events, prev.attemptIds[prev.index])) {
       prev = markSlotDone(prev, prev.index)
     }
     if (!readyForResults(prev)) return
-    breakTaken.current = true
+    ended.current = true
     const ready = prev
-    // The set's one break (session/breaks.ts): the store app's announced ad, or straight to the results here. The set's
-    // end goes into the log with the results, after the break (the daily quests read it, and the chest it may earn is
-    // opened on the results: an ad never comes between her tap on a chest and its reward).
-    setEndBreak(() => {
-      useStore.getState().noteSetDone({
-        setId: ready.id,
-        done: ready.attemptIds.filter((id, i): id is string => id !== null && ready.status[i] === 'done'),
-        skipped: ready.status.filter((st) => st === 'skipped').length,
-      })
-      onSetRef.current(showSetResults(ready))
-    }, { timed: ready.timed })
+    // The set's end goes into the log with the results: the daily quests read it.
+    useStore.getState().noteSetDone({
+      setId: ready.id,
+      done: ready.attemptIds.filter((id, i): id is string => id !== null && ready.status[i] === 'done'),
+      skipped: ready.status.filter((st) => st === 'skipped').length,
+    })
+    onSetRef.current(showSetResults(ready))
   }, [])
 
   const chrome = useMemo<SetChrome>(
@@ -259,7 +254,7 @@ function SetResults({ set, onAnother, onDone }: { set: ActiveSet; onAnother: () 
   const view = useRewards()
   const lines = useMemo(() => summarizeSet(set, events), [set, events])
   const rewards = useMemo(() => (rewardsOn ? setRewards(set, events, view.awards, view.today.day) : null), [rewardsOn, set, events, view.awards, view.today.day])
-  // With rewards on: what the set did to today's quests, and the chest (it waits here, after the set's break).
+  // With rewards on: what the set did to today's quests, and the chest.
   const attempts = useMemo(() => set.attemptIds.filter((id): id is string => id !== null), [set.attemptIds])
   const quests = useQuestNews(rewardsOn ? attempts : null, set.id)
   return (
@@ -271,6 +266,7 @@ function SetResults({ set, onAnother, onDone }: { set: ActiveSet; onAnother: () 
       setId={set.id}
       onAnother={onAnother}
       onDone={onDone}
+      timed={set.timed}
     />
   )
 }

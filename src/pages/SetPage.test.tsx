@@ -2,8 +2,8 @@
 /**
  * Sets (pages/SetPage.tsx): three problems one after another on the usual problem screen, the set's progress in the
  * phone's header and in the completion area on a wide screen, Skip (the header's menu or the leave sheet), leaving
- * and resuming, the results, and the set's one break (session/breaks.ts): called once, at "See results", never by
- * "Next in set", "Another set" or "Start a set".
+ * and resuming, the results, and the break after them (session/breaks.ts): called once, by "Done", and only when the
+ * words below it said so; never by "See results", "Next in set", "Another set" or "Start a set".
  */
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
@@ -12,7 +12,7 @@ import { generateProblem } from '@/content'
 import { installPointer, removePointer } from '@/components/keypadTesting'
 import { problemPath } from '@/problem/url'
 import { loadActiveSet, saveActiveSet, SET_STORAGE_KEY, type ActiveSet } from '@/session/activeSet'
-import { registerSetEndBreak } from '@/session/breaks'
+import { registerResultsBreak } from '@/session/breaks'
 import { returningStudent } from '@/session/firstRunTesting'
 import { resetStoreForTests, useStore, type Ev } from '@/store'
 import { Home } from './Home'
@@ -73,6 +73,7 @@ function finishNumberLine(seed: number) {
 
 const setHeader = () => document.querySelector('[data-set-header]') as HTMLElement
 const breakSpy = vi.fn((go: () => void) => go())
+const AD = 'A short ad plays first.'
 let unregister: (() => void) | null = null
 
 beforeEach(() => {
@@ -80,7 +81,7 @@ beforeEach(() => {
   returningStudent()
   localStorage.clear()
   breakSpy.mockClear()
-  unregister = registerSetEndBreak(breakSpy)
+  unregister = registerResultsBreak({ notice: () => AD, run: breakSpy })
   // jsdom logs "Not implemented" instead of scrolling.
   window.scrollTo = () => {}
 })
@@ -126,10 +127,9 @@ describe('a set on a phone, rewards on', () => {
     const last = screen.getByRole('dialog', { name: 'Problem complete' })
     expect(breakSpy).not.toHaveBeenCalled()
     fireEvent.click(within(last).getByRole('button', { name: 'See results' }))
-    expect(breakSpy).toHaveBeenCalledTimes(1)
-    expect(breakSpy).toHaveBeenCalledWith(expect.any(Function), { timed: false })
-
+    // Her results at once; what "Done" brings first is said below it.
     expect(screen.getByRole('heading', { level: 1, name: 'Set done' })).toBeTruthy()
+    expect(screen.getByText(AD)).toBeTruthy()
     const items = within(screen.getByRole('list', { name: 'Problems in this set' })).getAllByRole('listitem')
     expect(items.map((li) => li.getAttribute('data-outcome'))).toEqual(['firstTry', 'skipped', 'firstTry'])
     expect(items[0]!.textContent).toContain('Right first time')
@@ -143,7 +143,7 @@ describe('a set on a phone, rewards on', () => {
 
     // Another set starts something: no break. It is a new set, on its first problem.
     fireEvent.click(screen.getByRole('button', { name: 'Another set' }))
-    expect(breakSpy).toHaveBeenCalledTimes(1)
+    expect(breakSpy).not.toHaveBeenCalled()
     const another = loadActiveSet()!
     expect(another.id).not.toBe('set-test')
     expect(another.index).toBe(0)
@@ -175,7 +175,6 @@ describe('a set on a wide screen, rewards off', () => {
     finishNumberLine(12)
     expect(breakSpy).not.toHaveBeenCalled()
     fireEvent.click(within(document.querySelector('[data-completion-card]') as HTMLElement).getByRole('button', { name: 'See results' }))
-    expect(breakSpy).toHaveBeenCalledTimes(1)
 
     // Rewards off: the same results without XP, rings and the goal.
     expect(screen.getByRole('heading', { level: 1, name: 'Set done' })).toBeTruthy()
@@ -184,20 +183,24 @@ describe('a set on a wide screen, rewards off', () => {
     expect(screen.queryByRole('progressbar')).toBeNull()
     expect(screen.queryByRole('img')).toBeNull()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Done' }))
+    expect(breakSpy).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Done', description: AD }))
+    expect(breakSpy).toHaveBeenCalledTimes(1)
+    expect(breakSpy).toHaveBeenCalledWith(expect.any(Function), { timed: false })
     expect(path()).toBe('/')
     expect(localStorage.getItem(SET_STORAGE_KEY)).toBeNull()
     expect(screen.queryByRole('link', { name: /^Resume your set/ })).toBeNull()
   })
 
-  it('skipping the last problem leaves its See results to her; a second tap while the break is up does nothing', { timeout: PAGE_TIMEOUT }, () => {
-    // The store app's break: the results come when its ad closes.
+  it('skipping the last problem leaves its See results to her; Done brings the announced break once, then Home', { timeout: PAGE_TIMEOUT }, () => {
+    // The store app's break: she is on her way when its ad closes. The ad finishes loading while she reads.
     unregister?.()
     let closeAd: (() => void) | null = null
     const ad = vi.fn((go: () => void) => {
       closeAd = go
     })
-    unregister = registerSetEndBreak(ad)
+    let loaded = false
+    unregister = registerResultsBreak({ notice: () => (loaded ? AD : null), run: ad })
     saveActiveSet({ ...handSet([NL(21), INEQ(22)]), index: 1, status: ['done', 'pending'], attemptIds: ['gone', null] })
     renderAt('/set')
     fireEvent.click(screen.getByRole('button', { name: 'Skip this problem…' }))
@@ -210,13 +213,35 @@ describe('a set on a wide screen, rewards off', () => {
     expect(useStore.getState().attempt).toBeNull()
     expect(useStore.getState().events).toEqual([])
 
-    fireEvent.click(screen.getByRole('button', { name: 'See results' }))
-    fireEvent.click(screen.getByRole('button', { name: 'See results' }))
-    expect(ad).toHaveBeenCalledTimes(1)
-    expect(screen.queryByRole('heading', { name: 'Set done' })).toBeNull()
-    act(() => closeAd!())
-    expect(screen.getByRole('heading', { level: 1, name: 'Set done' })).toBeTruthy()
-    expect(loadActiveSet()?.index).toBe(2)
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
+    try {
+      fireEvent.click(screen.getByRole('button', { name: 'See results' }))
+      expect(screen.getByRole('heading', { level: 1, name: 'Set done' })).toBeTruthy()
+      expect(loadActiveSet()?.index).toBe(2)
+      expect(screen.queryByText(AD)).toBeNull()
+      loaded = true
+      act(() => void vi.advanceTimersByTime(1000))
+      const done = screen.getByRole('button', { name: 'Done', description: AD })
+      fireEvent.click(done)
+      fireEvent.click(done)
+      expect(ad).toHaveBeenCalledTimes(1)
+      expect(path()).toBe('/set')
+      act(() => closeAd!())
+      expect(path()).toBe('/')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('without the words there is no break: an ad that was not announced does not come', { timeout: PAGE_TIMEOUT }, () => {
+    unregister?.()
+    const ad = vi.fn()
+    unregister = registerResultsBreak({ notice: () => null, run: ad })
+    saveActiveSet({ ...handSet([NL(21)]), index: 1, status: ['done'], attemptIds: ['gone'] })
+    renderAt('/set')
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }))
+    expect(ad).not.toHaveBeenCalled()
+    expect(path()).toBe('/')
   })
 })
 

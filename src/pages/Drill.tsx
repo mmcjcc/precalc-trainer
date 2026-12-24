@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { ContentGate } from '@/components/ContentGate'
 import { Katex } from '@/components/Katex'
+import { DoneButton } from '@/components/set/Leave'
 import { useBreakpoint } from '@/components/useBreakpoint'
 import { generateDrill, randomSeed, type DrillItem } from '@/content'
 import { toLatex } from '@/notation'
@@ -106,6 +108,7 @@ function DrillRun() {
   const item: DrillItem | undefined = items[index]
   // A phone gets four big choices (src/pages/drillChoices.ts); a wide screen keeps all fourteen chips.
   const phone = useBreakpoint() === 'mobile'
+  const navigate = useNavigate()
   const choices = phone && item?.chip ? propertyChoices(item.id, item.chip) : ALL_CHIPS
 
   useEffect(() => {
@@ -172,6 +175,7 @@ function DrillRun() {
           >
             10 more
           </button>
+          <DoneButton onDone={() => navigate('/')} />
         </section>
       ) : (
         <section aria-labelledby="drill-question" className="space-y-4">

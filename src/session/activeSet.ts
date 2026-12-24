@@ -5,8 +5,8 @@
  * to the set and where she is in it. Pure, apart from the three storage calls.
  *
  * A slot is pending (her problem now), done (finished) or skipped. `index` is the slot she is on; it stays on a
- * finished slot until she taps "Next in set", and on the last slot until she taps "See results" (the set's one
- * break, session/breaks.ts), which makes it `problems.length`: the results.
+ * finished slot until she taps "Next in set", and on the last slot until she taps "See results", which makes it
+ * `problems.length`: the results.
  */
 import { getTemplate, hasModule } from '@/content'
 import { seedToBase36 } from '@/content/rng'

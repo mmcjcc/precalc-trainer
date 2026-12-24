@@ -1,71 +1,75 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { registerSetEndBreak, setEndBreak } from './breaks'
+import { hasResultsBreak, registerResultsBreak, resultsNotice, runResultsBreak } from './breaks'
 
 let unregister: (() => void) | null = null
+const WORDS = 'A short ad plays first.'
 
 afterEach(() => {
   unregister?.()
   unregister = null
 })
 
-describe('setEndBreak: the one break of a set', () => {
-  it('with nothing registered (this repo shows no ads) shows the results at once', () => {
+describe('the break after the results of a set', () => {
+  it('with nothing registered (this repo shows no ads) says nothing and goes at once', () => {
+    expect(hasResultsBreak()).toBe(false)
+    expect(resultsNotice({ timed: false })).toBeNull()
     const go = vi.fn()
-    setEndBreak(go, { timed: false })
+    runResultsBreak(go, { timed: false })
     expect(go).toHaveBeenCalledTimes(1)
   })
 
-  it('a registered break is told about the set and decides when the results show; they show once', () => {
+  it('a registered break is told about the set, says what comes, and decides when she goes on; she goes once', () => {
     let close: (() => void) | null = null
-    const shown = vi.fn((go: () => void) => {
+    const run = vi.fn((go: () => void) => {
       close = go
     })
-    unregister = registerSetEndBreak(shown)
+    const notice = vi.fn(({ timed }: { timed: boolean }) => (timed ? null : WORDS))
+    unregister = registerResultsBreak({ notice, run })
+    expect(resultsNotice({ timed: true })).toBeNull()
+    expect(resultsNotice({ timed: false })).toBe(WORDS)
     const go = vi.fn()
-    setEndBreak(go, { timed: true })
-    expect(shown).toHaveBeenCalledTimes(1)
-    expect(shown).toHaveBeenCalledWith(expect.any(Function), { timed: true })
+    runResultsBreak(go, { timed: false })
+    expect(run).toHaveBeenCalledTimes(1)
+    expect(run).toHaveBeenCalledWith(expect.any(Function), { timed: false })
     expect(go).not.toHaveBeenCalled()
     close!()
     close!()
     expect(go).toHaveBeenCalledTimes(1)
   })
 
-  it('a break that throws still shows the results', () => {
-    unregister = registerSetEndBreak(() => {
-      throw new Error('no ad today')
+  it('a break that throws says nothing and holds nobody up, before or after she went on', () => {
+    unregister = registerResultsBreak({
+      notice: () => {
+        throw new Error('no idea')
+      },
+      run: () => {
+        throw new Error('no ad today')
+      },
     })
+    expect(resultsNotice({ timed: false })).toBeNull()
     const go = vi.fn()
-    expect(() => setEndBreak(go, { timed: false })).not.toThrow()
+    expect(() => runResultsBreak(go, { timed: false })).not.toThrow()
     expect(go).toHaveBeenCalledTimes(1)
-  })
-
-  it('a break that shows the results and then throws shows them once', () => {
-    unregister = registerSetEndBreak((go) => {
-      go()
-      throw new Error('late failure')
+    unregister = registerResultsBreak({
+      notice: () => WORDS,
+      run: (then) => {
+        then()
+        throw new Error('late failure')
+      },
     })
-    const go = vi.fn()
-    setEndBreak(go, { timed: false })
-    expect(go).toHaveBeenCalledTimes(1)
+    const again = vi.fn()
+    runResultsBreak(again, { timed: false })
+    expect(again).toHaveBeenCalledTimes(1)
   })
 
   it('removing the break puts the default back; removing an older one keeps the newer', () => {
-    const first = vi.fn()
-    const second = vi.fn((go: () => void) => go())
-    const removeFirst = registerSetEndBreak(first)
-    unregister = registerSetEndBreak(second)
+    const first = { notice: () => 'first', run: vi.fn() }
+    const second = { notice: () => 'second', run: vi.fn((go: () => void) => go()) }
+    const removeFirst = registerResultsBreak(first)
+    unregister = registerResultsBreak(second)
     removeFirst()
-    const go = vi.fn()
-    setEndBreak(go, { timed: false })
-    expect(first).not.toHaveBeenCalled()
-    expect(second).toHaveBeenCalledTimes(1)
-    expect(go).toHaveBeenCalledTimes(1)
+    expect(resultsNotice({ timed: false })).toBe('second')
     unregister()
-    unregister = null
-    const again = vi.fn()
-    setEndBreak(again, { timed: false })
-    expect(second).toHaveBeenCalledTimes(1)
-    expect(again).toHaveBeenCalledTimes(1)
+    expect(resultsNotice({ timed: false })).toBeNull()
   })
 })

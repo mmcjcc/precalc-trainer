@@ -41,11 +41,12 @@ phase; this phase adds the session loop around them, in the family web app too (
    attempts' awards from `store/rewards.ts`), today's goal ring, the rings that moved (before the set → now) and the
    mistakes it squashed. A big "Another set" (a new set from the same class) and "Done" (Home). Rewards off: the same
    without XP, rings, the goal and the squashed mistakes.
-6. **The ad seam** (`session/breaks.ts`): `registerSetEndBreak(fn)` and `setEndBreak(go, { timed })`. The set runner
-   calls `setEndBreak` exactly once per set, when she taps "See results" on the last problem (a second tap while a break
-   is up does nothing), with `go` showing the results. By default `go` runs at once; a registered break that throws
-   still shows them, and `go` runs at most once. Nothing else calls it ("Next in set", "Another set", "Start a set").
-   The store app registers its announced interstitial ("A short ad, then your results"); nothing here shows an ad.
+6. **The ad seam** (`session/breaks.ts`, changed 2026-12-24): her results always show at once. A break can only come after
+   them, when she leaves with "Done" (`components/set/Leave.tsx`: the results of a set, a review, the drill and a SAT
+   practice run; "Done for today" under a single problem), and only when the words below the button said so before she
+   tapped. Google Play forbids an ad between a tap and what the button does, so nothing else runs it: not "See results",
+   "Next in set", "Another set", a tab or the Back button. The store app registers its interstitial with
+   `registerResultsBreak({ notice, run })`; nothing here shows an ad, and then "Done" just goes.
 7. **Home on a phone is a Today screen**: the app's name as a short title (no paragraph), the rewards' Today card (rewards
    on), ONE big primary button "Start a set" with "3 problems, about 5 minutes" under it, then Resume (the set, then the
    unfinished problem when it is not the set's), then the class and unit lists as they were, their buttons outlined.

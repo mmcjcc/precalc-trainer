@@ -23,7 +23,6 @@ import { ScratchPad } from '@/components/scratch/ScratchPad'
 import { useLayout } from '@/components/useBreakpoint'
 import { satOpen } from '@/content/sat/gate'
 import { gradeTyped } from '@/content/sat/typed'
-import { setEndBreak } from '@/session/breaks'
 import {
   checkedCount,
   currentAttemptId,
@@ -101,10 +100,8 @@ function RunScreen({ opened }: { opened: SatRunState }) {
     const complete = nextQuestion(latest()) === null && (slotAt(latest()).checked === true || slotItem(slotAt(latest())) === null)
     close()
     const id = finishRun(latest())
-    const go = () => navigate(id ? `/sat/result/${id}` : HUB, { replace: true })
-    // The one place an ad may stand in the store app: after a practice run she finished, before its result.
-    if (id && complete) setEndBreak(go, { timed: false })
-    else go()
+    // The result of a run she finished has a "Done" (ResultScreen): the end of a set, as on the results of the other sets.
+    navigate(id ? `/sat/result/${id}` : HUB, { replace: true, state: id && complete ? { finished: true } : null })
   }, [close, latest, navigate, update])
 
   const check = useCallback(() => {

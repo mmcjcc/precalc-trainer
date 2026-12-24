@@ -11,7 +11,7 @@ import { minutesText, redoText, scoreText } from '@/components/sat/words'
 import { setSatGateForTests } from '@/content/sat/gate'
 import { loadSatItems } from '@/content/sat/registry'
 import type { SatSection } from '@/content/sat/types'
-import { registerSetEndBreak } from '@/session/breaks'
+import { registerResultsBreak } from '@/session/breaks'
 import type * as DrawTest from '@/session/sat/drawTest'
 import { BREAK_SECS, routeFor } from '@/session/sat/plan'
 import { addWork, clearRun, finishRun, loadRun, SAT_RUN_KEY, saveNewRun, saveRun, setAnswer, slotAt, slotItem, timeLeft, type SatRunState } from '@/session/sat/run'
@@ -619,16 +619,17 @@ describe('two windows', () => {
 })
 
 describe('the end', { timeout: 60_000 }, () => {
-  it('the last hand-in shows the result at once, with no ad before it: counts, the route, mistakes, every question', async () => {
+  it('the last hand-in shows the result at once, with no ad before or after it: counts, the route, mistakes, every question', async () => {
     const run = openTest('math', (r) => answerAll(next(answerAll(r, 14)), 9))
     const ad = vi.fn()
-    const remove = registerSetEndBreak(ad)
+    const remove = registerResultsBreak({ notice: () => 'A short ad plays first.', run: ad })
     open('/sat/run')
     press(/See all questions/)
     press('Hand in module 2')
     expect(screen.getByRole('dialog').textContent).toContain('You have answered every question.')
     press('Hand it in')
     await waitFor(() => expect(path()).toBe(`/sat/result/${run.id}`), { timeout: 10_000 })
+    expect(screen.queryByText('A short ad plays first.')).toBeNull()
     remove()
     expect(ad).not.toHaveBeenCalled()
     expect(loadRun()).toBeNull()

@@ -1,11 +1,11 @@
 import { useMemo } from 'react'
-import { Link } from 'react-router-dom'
 import { BottomSheet } from '@/components/BottomSheet'
 import { CountUp } from '@/components/juice/CountUp'
 import { cueLength } from '@/components/juice/sounds'
 import { SquashMoment } from '@/components/monsters/SquashMoment'
 import { QuestNewsBlock } from '@/components/quests/Quests'
 import { useQuestNews, type QuestNews } from '@/components/quests/useQuests'
+import { DoneLink } from '@/components/set/Leave'
 import { finishInfo, skillRing, useEvents, useRewards, useStore, type FinishInfo, type SkillRingInfo, type TodayView } from '@/store'
 import { GoalRing, SkillRing } from './Rings'
 import { RING_WORD, awardLines } from './words'
@@ -213,9 +213,9 @@ export function FinishSheet({
         >
           {nextLabel}
         </button>
-        <Link to="/" className="flex min-h-11 items-center justify-center font-semibold text-navy underline">
+        <DoneLink to="/" offered={!inSet} className="flex min-h-11 items-center justify-center font-semibold text-navy underline">
           Done for today
-        </Link>
+        </DoneLink>
       </div>
     </BottomSheet>
   )

@@ -185,7 +185,7 @@ function Licences() {
     }
   }, [open, text])
   return (
-    <Card title="Licences">
+    <Card title="Licenses">
       <p>
         The app is built with React, React Router, Zustand, KaTeX, math.js, function-plot, D3 and Tailwind CSS, and set in the
         Inter and KaTeX fonts. Thank you to the people who made them.
