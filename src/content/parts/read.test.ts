@@ -69,6 +69,10 @@ describe('tuples and lists', () => {
     expect(readTuple('v = -2i + (1/2)j', 'vector', 2)).toEqual({ ok: true, items: ['-2', '(1/2)'] })
     expect(readTuple('i', 'vector', 2)).toEqual({ ok: true, items: ['1', '0'] })
     expect(readTuple('y = 4, x = 3', 'point', 2)).toEqual({ ok: true, items: ['x = 3', 'y = 4'] })
+    // A second image, with either way of writing its two marks.
+    for (const name of ["J'", 'J′', "J''", 'J′′', 'J″']) {
+      for (const typed of [`${name}(3, -4)`, `${name} = (3, -4)`]) expect(readTuple(typed, 'point', 2), typed).toEqual({ ok: true, items: ['3', '-4'] })
+    }
   })
   it('splits lists and doubles ±', () => {
     expect(expandPlusMinus('3 ± √5')).toEqual(['3 + √5', '3 - √5'])
