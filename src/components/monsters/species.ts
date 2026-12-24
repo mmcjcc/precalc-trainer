@@ -574,7 +574,7 @@ const COURSE_SPECIES: readonly Species[] = [
     id: 'slope',
     name: 'The Slope Slider',
     personality: 'Skates down every slope backwards.',
-    family: 'Slope and rate slips: rise over run, dividing by the change, parallel and perpendicular slopes, the h in a difference quotient.',
+    family: 'Slope and rate slips: rise over run, dividing by the change, parallel and perpendicular slopes, the h in a difference quotient, tangent lines and speed at an instant.',
     subject: 'math',
     look: { body: 'lean', hue: 204, sat: 66, light: 56, accent: 18, top: 'tuft', eyes: 'half', mouth: 'grin', feet: 'skate', arms: 'up', mark: 'none' },
     variants: [
