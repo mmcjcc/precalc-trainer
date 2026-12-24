@@ -27,7 +27,7 @@ const SPELLED: Readonly<Record<string, string>> = {
   foot: 'ft', feet: 'ft', inch: 'in', inches: 'in', yard: 'yd', mile: 'mi', mph: 'mi/h', kph: 'km/h', kmh: 'km/h',
   meter: 'm', metre: 'm', kilometer: 'km', kilometre: 'km', centimeter: 'cm', centimetre: 'cm', millimeter: 'mm', millimetre: 'mm',
   pound: 'lb', ounce: 'oz', gram: 'g', kilogram: 'kg', milligram: 'mg', newton: 'n', joule: 'j', kilojoule: 'kj', watt: 'w', volt: 'v',
-  second: 's', sec: 's', minute: 'min', hour: 'h', hr: 'h', liter: 'l', litre: 'l', milliliter: 'ml', millilitre: 'ml', mole: 'mol', atmosphere: 'atm', kelvin: 'k',
+  second: 's', sec: 's', minute: 'min', hour: 'h', hr: 'h', liter: 'l', litre: 'l', milliliter: 'ml', millilitre: 'ml', mole: 'mol', atmosphere: 'atm', kelvin: 'k', celsius: 'c', fahrenheit: 'f',
 }
 
 const symbolOf = (word: string): string => SPELLED[word] ?? (word.length > 2 && word.endsWith('s') ? (SPELLED[word.slice(0, -1)] ?? word) : word)
@@ -48,10 +48,13 @@ const unitKey = (u: string): string =>
 
 /** The part's own unit typed after the number. It is printed beside the box, so she need not type it, but may. */
 export function dropUnit(text: string, unit: string | undefined): string {
-  const t = text.trim()
+  // Phones have two look-alikes of the degree sign, and one of them counts as a letter.
+  const t = text.trim().replace(/[º˚]/g, '°')
   if (!unit) return t
   const wanted = unitKey(unit)
   if (!wanted) return t
+  // The key of °C is that of C, so the search below stops at the letter: the degree sign in front of it goes here.
+  const bare = (s: string): string => (unit.startsWith('°') ? s.trim().replace(/\s*(?:°|deg(?:rees?)?\.?)$/i, '') : s.trim())
   // Try every place where the number could end, longest number first, so "5 m" and "5m" both lose the m.
   for (let i = t.length - 1; i > 0; i--) {
     const tail = t.slice(i)
@@ -59,9 +62,9 @@ export function dropUnit(text: string, unit: string | undefined): string {
     // Not in the middle of a word: the m of "km" is not a meter.
     if (/^\p{L}/u.test(tail) && /[^π\P{L}]/u.test(t[i - 1]!)) continue
     const key = unitKey(tail)
-    if (key !== '' && (key === wanted || (wanted.length > 1 && (`${key}s` === wanted || key === `${wanted}s`)))) return t.slice(0, i).trim()
+    if (key !== '' && (key === wanted || (wanted.length > 1 && (`${key}s` === wanted || key === `${wanted}s`)))) return bare(t.slice(0, i))
   }
-  return t
+  return bare(t)
 }
 
 /** Her entry without the unit she typed, whatever the unit is: for showing it with the part's own unit behind it. */

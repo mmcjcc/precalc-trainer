@@ -1,0 +1,9 @@
+import type { RuleCard } from '@/content/types'
+
+/** In letters: a count or a constant on a card could be some problem's answer. Li₂SO₄ is drawn by no problem. */
+export const CARDS: RuleCard[] = [
+  { id: 'co-count', title: 'Count particles, not formulas', body: 'What matters is how many particles are in the water, not which ones. A molecule, such as a sugar, stays whole and counts once. A salt comes apart and counts once for every ion, and a polyatomic ion stays in one piece. Call the number of particles from one unit i. Then i × m tells you the moles of particles for each kilogram of water, and that is what you compare.', example: 'Li₂SO₄ → Li⁺ + Li⁺ + SO₄²⁻' },
+  { id: 'co-shift', title: 'ΔT = i · K · m', body: 'Use Kf for freezing and Kb for boiling. The molality m is the moles of solute for each kilogram of solvent, and K tells you how many degrees each mol/kg of particles is worth. The freezing point goes down by ΔT, and the boiling point goes up by ΔT. The more particles, the bigger both changes are.', example: 'new freezing point = old one − ΔT, new boiling point = old one + ΔT' },
+  { id: 'co-mass', title: 'Backwards to a molar mass', body: 'For a solute that stays whole, i drops out. Divide ΔT by K to get the molality. Multiply the molality by the kilograms of solvent to get the moles in your beaker. Then divide the grams you put in by those moles.', example: 'ΔT ÷ K → mol/kg, × kg of solvent → mol, g ÷ mol → molar mass' },
+  { id: 'co-vapor', title: 'Vapor pressure falls', body: 'Dissolved particles take up room at the surface, so fewer water molecules get away and the vapor pressure falls. That is also why the boiling point rises: the solution has to be hotter before its vapor pressure reaches the pressure of the air.', example: 'more particles → lower vapor pressure → higher boiling point' },
+]

@@ -347,6 +347,9 @@ const ratAt = (r: Rat, figs: number): Rat => {
   return ratFromDec({ int: at.m, exp: at.place })
 }
 
+const NO_MINUS = 'The size is right. Here the answer is written without a minus sign.'
+const TOO_MANY_DIGITS = 'Right so far, but with too many digits. Decide how many of them the answer can keep, and round to that.'
+
 /** The engine's last-resort sentences. In their place she reads the part's own note about where to look. */
 const NO_REASON = /^(?:The digits themselves are off|Those are not the right digits)/
 
@@ -355,7 +358,8 @@ const WRONG_SIZE = 'Your digits are right, but the number is the wrong size: it 
 
 function gradeMeasured(part: PartOf<'measured'>, raw: string): PartGrade {
   if (raw === '') return invalid(EMPTY)
-  const base = gradeSigFigAnswer(part.task, tidySign(dropUnit(raw, part.unit)))
+  const typed = tidySign(dropUnit(raw, part.unit))
+  const base = gradeSigFigAnswer(part.task, typed)
   if (base.status === 'correct') return base.note ? { verdict: 'correct', message: base.message, note: base.note } : { verdict: 'correct', message: base.message }
   if (base.status === 'parse_error') return invalid(base.message)
   const engine = (): PartGrade => {
@@ -366,13 +370,24 @@ function gradeMeasured(part: PartOf<'measured'>, raw: string): PartGrade {
   if (!base.parsed || base.parsed.isZero || base.parsed.sigFigs < 1) return engine()
   const figs = base.parsed.sigFigs
   const hers = ratFromDec(sigFigDec(base.parsed))
-  const exact = analyseSigFigTask(part.task).exactValue
+  const { exactValue: exact, evaluation } = analyseSigFigTask(part.task)
   // The right value with the wrong figures: the engine has already said what is off.
   if (exact.n !== 0n && ratEq(ratAt(exact, figs), hers)) return engine()
   for (const trap of part.traps) {
     const value = trap.value === undefined ? ratOfText(trap.answer) : ratOfNumber(trap.value)
     if (!value) throw new Error(`parts: the slip “${trap.answer}” is not a number`)
     if (value.n !== 0n && ratEq(ratAt(value, figs), hers)) return slip(trap)
+  }
+  // A size typed with a minus sign, on a part whose answers never have one: judge the number itself.
+  if (!part.signed && exact.n > 0n && hers.n < 0n) {
+    if (ratEq(rat(-hers.n, hers.d), ratOfText(part.answer)!)) return invalid(NO_MINUS)
+    return gradeMeasured(part, typed.replace(/^\s*[-−–]\s*/, ''))
+  }
+  // Worked out from rounded numbers and not rounded at the end: the engine knows only the digits of the unrounded road.
+  const { place, sigFigs } = evaluation.expected
+  if (NO_REASON.test(base.message) && figs > sigFigs && base.parsed.lastSigPlace < place) {
+    const kept = ratFromDec({ int: roundRatToPlace(hers, place).m, exp: place })
+    if (ratEq(kept, ratOfText(part.answer)!)) return wrong(TOO_MANY_DIGITS)
   }
   return engine()
 }
