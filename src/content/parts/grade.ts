@@ -350,12 +350,16 @@ const ratAt = (r: Rat, figs: number): Rat => {
 /** The engine's last-resort sentences. In their place she reads the part's own note about where to look. */
 const NO_REASON = /^(?:The digits themselves are off|Those are not the right digits)/
 
+/** The engine takes 385 for 3850 as zeros lost in rounding. In a calculation nobody can tell: it may be a factor of ten. */
+const WRONG_SIZE = 'Your digits are right, but the number is the wrong size: it is off by a power of ten. Check where the decimal point belongs.'
+
 function gradeMeasured(part: PartOf<'measured'>, raw: string): PartGrade {
   if (raw === '') return invalid(EMPTY)
   const base = gradeSigFigAnswer(part.task, tidySign(dropUnit(raw, part.unit)))
   if (base.status === 'correct') return base.note ? { verdict: 'correct', message: base.message, note: base.note } : { verdict: 'correct', message: base.message }
   if (base.status === 'parse_error') return invalid(base.message)
   const engine = (): PartGrade => {
+    if (base.pattern?.id === 'sf_lost_placeholders' && part.task.kind !== 'round') return wrong(WRONG_SIZE)
     if (base.pattern) return { verdict: 'mistake', mistake: base.pattern.id, witness: base.message, message: base.message }
     return wrong(NO_REASON.test(base.message) ? part.wrongNote : base.message)
   }

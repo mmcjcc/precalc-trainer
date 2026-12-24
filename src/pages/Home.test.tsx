@@ -330,8 +330,8 @@ describe('Home: classes and units', () => {
     expect(moduleLinks()).toEqual(['/m/periodic'])
 
     fireEvent.click(screen.getByRole('button', { name: /Chapter 3/ }))
-    expect(moduleTitles()).toEqual(['Significant figures'])
-    expect(moduleLinks()).toEqual(['/m/sigFigs'])
+    expect(moduleTitles()).toEqual(['Significant figures', 'Units, density and temperature'])
+    expect(moduleLinks()).toEqual(['/m/sigFigs', '/m/unitConversion'])
     expect(screen.queryByRole('heading', { name: 'Unit 1 review' })).toBeNull()
 
     fireEvent.click(screen.getByRole('button', { name: /Chapter 4/ }))
@@ -487,7 +487,7 @@ describe('Home: classes and units', () => {
     try {
       fireEvent.click(screen.getByRole('button', { name: 'Practice weak spots' }))
       const path = screen.getByTestId('path').textContent ?? ''
-      expect(path.startsWith('/p/sigFigs/')).toBe(true)
+      expect(path.startsWith('/p/matter/')).toBe(true)
       expect(path.includes('ineq')).toBe(false)
       expect(path.includes('numberLine')).toBe(false)
     } finally {

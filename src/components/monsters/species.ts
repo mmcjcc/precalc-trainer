@@ -1007,7 +1007,7 @@ const COURSE_SPECIES: readonly Species[] = [
     id: 'units',
     name: 'The Unit Smuggler',
     personality: 'Smuggles numbers through without their units.',
-    family: 'Light and unit slips: nanometers to meters, which way the formula goes, c and h in the right places, and gases: Celsius smuggled into a gas law, a proportion set up the wrong way, the wrong R, water vapor counted as gas.',
+    family: 'Light and unit slips: nanometers to meters, which way the formula goes, c and h in the right places; conversions, densities and temperatures turned the wrong way; and gases: Celsius smuggled into a gas law, a proportion set up the wrong way, the wrong R, water vapor counted as gas.',
     subject: 'chemistry',
     look: { body: 'bean', hue: 32, sat: 30, light: 44, accent: 196, top: 'none', eyes: 'half', mouth: 'smirk', feet: 'stubs', arms: 'none', mark: 'case' },
     variants: [
@@ -1025,7 +1025,7 @@ const COURSE_SPECIES: readonly Species[] = [
     id: 'atom',
     name: 'The Particle Pickpocket',
     personality: 'Pockets a proton, drops an electron, miscounts the rest.',
-    family: 'Atomic structure slips: protons, neutrons and electrons, ions, symbols, isotopes and average mass.',
+    family: 'Atomic structure slips: protons, neutrons and electrons, ions, symbols, isotopes and average mass, and matter sorted into the wrong box.',
     subject: 'chemistry',
     look: { body: 'blob', hue: 208, sat: 52, light: 46, accent: 4, top: 'ears', eyes: 'side', mouth: 'grin', feet: 'stubs', arms: 'stubs', mark: 'orbiters' },
     variants: [

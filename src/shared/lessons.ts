@@ -25,6 +25,13 @@ export const LESSONS = [
   { id: 'netIonic', prefix: 'ni' },
   { id: 'heatFlow', prefix: 'th' },
   { id: 'enthalpy', prefix: 'he' },
+  { id: 'matter', prefix: 'mt' },
+  { id: 'unitConversion', prefix: 'ms' },
+  { id: 'statesOfMatter', prefix: 'sm' },
+  { id: 'phaseChanges', prefix: 'phc' },
+  { id: 'reactionRates', prefix: 'kr' },
+  { id: 'redox', prefix: 'ox' },
+  { id: 'electrochem', prefix: 'vc' },
 ] as const satisfies readonly LessonEntry[]
 
 export interface LessonEntry {

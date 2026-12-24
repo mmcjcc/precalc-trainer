@@ -535,6 +535,19 @@ describe('measured parts', () => {
     expect(grade(measured, '33.2').message).toMatch(/power of ten/)
     expect(grade(measured, '4444').message).toBe(WRONG_NOTE)
   })
+  it('a power of ten lost in a calculation is not called a rounding mistake', () => {
+    // 385 cm in mm: nothing was rounded, so 385 has not lost any placeholder zeros.
+    const change = measuredPart(base, { kind: 'muldiv', terms: [{ text: '385' }, { text: '10', exact: true, note: 'defined by the prefix' }], ops: ['*'] }, [])
+    expect(change.answer).toBe('3850')
+    for (const [p, text] of [[change, '385'], [measured, '332']] as const) {
+      expect(verdict(p, text), text).toBe('wrong')
+      expect(grade(p, text).message).toMatch(/off by a power of ten/)
+      expect(grade(p, text).message).not.toMatch(/started from|Rounding/)
+    }
+    // In a rounding task it is just that.
+    const round = measuredPart(base, { kind: 'round', text: '12345', sigFigs: 2 }, [])
+    expect(verdict(round, '12')).toBe('sf_lost_placeholders')
+  })
   it('agreeing compares other honest routes at the answer’s figures', () => {
     const with4184: SigFigTask = { ...heat, terms: [{ text: '12.5' }, { text: '4.184' }, { text: '63.6' }] } as SigFigTask
     expect(agreeing(heat, [])).toBe(true)
