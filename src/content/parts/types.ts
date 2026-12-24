@@ -146,6 +146,7 @@ export type Part = PartBase &
     /**
      * A measured quantity with significant figures, worked by the sig-fig engine from the printed numbers. `signed` shows
      * a ± button (a phone's number pad has no minus): set it whenever the template can have a negative answer.
+     * Without it, the right size typed with a minus sign gets a note about the sign.
      */
     | { kind: 'measured'; answer: string; task: SigFigTask; signed?: boolean }
     /**

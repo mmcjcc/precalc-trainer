@@ -535,6 +535,31 @@ describe('measured parts', () => {
     expect(grade(measured, '33.2').message).toMatch(/power of ten/)
     expect(grade(measured, '4444').message).toBe(WRONG_NOTE)
   })
+  it('takes °C typed after the number, in every spelling', () => {
+    const point: SigFigTask = { kind: 'muldiv', terms: [{ text: '3', exact: true }, { text: '1.86' }, { text: '0.271' }], ops: ['*', '*'] }
+    const p = measuredPart({ ...base, unit: '°C' }, point, [])
+    for (const text of ['1.51', '1.51°C', '1.51 °C', '1.51 ° C', '1.51 C', '1.51 ºC', '1.51 degrees C', '1.51 deg C', '1.51 degrees Celsius', '1.51°']) expect(verdict(p, text), text).toBe('right')
+    const below = measuredPart({ ...base, unit: '°C', signed: true }, { kind: 'mixed', operands: [{ text: '0', exact: true }, { terms: point.terms, ops: point.ops }], ops: ['-'] }, [])
+    for (const text of ['-1.51 °C', '−1.51°C', '-1.51 C']) expect(verdict(below, text), text).toBe('right')
+    expect(verdict(p, '1.51 °F')).toBe('note')
+    const rounded = part({ kind: 'decimal', answer: '21.4', value: 21.4, places: 1, unit: '°C' })
+    for (const text of ['21.4°C', '21.4 °C', '21.4 C']) expect(verdict(rounded, text), text).toBe('right')
+  })
+  it('a minus sign on a part that has none is about the sign, not about the method', () => {
+    expect(grade(measured, '-3320')).toMatchObject({ verdict: 'invalid', message: expect.stringMatching(/without a minus sign/) })
+    expect(verdict(measured, '−3320 J')).toBe('note')
+    expect(verdict(measured, '-795')).toBe('t_no_c')
+    expect(grade(measured, '-4444')).toMatchObject({ verdict: 'wrong', message: WRONG_NOTE })
+    // Where the sign is part of the question, it counts.
+    expect(grade({ ...measured, signed: true } as Part, '-3320')).toMatchObject({ verdict: 'wrong', message: WRONG_NOTE })
+  })
+  it('too many digits, worked out from rounded numbers, is about the digits and not about the method', () => {
+    // 12.5 × 4.18 is 52.25; she goes on with 52.2 or 52.3 and types all that the calculator shows.
+    for (const text of ['3319.9', '3323.9', '3324', '-3324']) expect(grade(measured, text), text).toMatchObject({ verdict: 'wrong', message: expect.stringMatching(/too many digits/) })
+    // A slip with too many digits is still that slip, and another number is not.
+    expect(verdict(measured, '1662.1')).toBe('t_half')
+    for (const text of ['3326', '3314.9', '3300', '3310']) expect(grade(measured, text).message, text).not.toMatch(/too many digits/)
+  })
   it('agreeing compares other honest routes at the answer’s figures', () => {
     const with4184: SigFigTask = { ...heat, terms: [{ text: '12.5' }, { text: '4.184' }, { text: '63.6' }] } as SigFigTask
     expect(agreeing(heat, [])).toBe(true)
