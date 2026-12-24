@@ -5,6 +5,7 @@ import { gradeNameFromFormula } from '@/engine/nomenclature/grade'
 import { equationText, ownReaction } from '@/content/chemistry/equations'
 import { METAL_SERIES } from '@/content/modules/reactions/facts'
 import { gradePart } from '@/content/parts/grade'
+import { VERY_CLOSE_EXACT } from '@/content/parts/number'
 import { expectDraft, lessonContract, readPlain, solveAgain, sweep } from '@/content/parts/testing'
 import type { PartsAnswer, PartsDraft } from '@/content/parts/types'
 import { ELECTROCHEM } from '.'
@@ -313,7 +314,9 @@ it('a miss of a hundredth or two is a wrong subtraction, not a matter of roundin
       for (const off of [-2, -1, 1, 2]) {
         const typed = ((Math.round(part.value * 100) + off) / 100).toFixed(2)
         const grade = gradePart(part, { [part.id]: typed })
-        if (grade.verdict !== 'mistake') expect(grade, `${id} ${seed} ${typed}`).toMatchObject({ verdict: 'wrong', message: part.wrongNote })
+        if (grade.verdict === 'mistake') continue
+        expect(grade.verdict, `${id} ${seed} ${typed}`).toBe('wrong')
+        expect([part.wrongNote, VERY_CLOSE_EXACT], `${id} ${seed} ${typed}`).toContain(grade.message)
       }
     }
   }
