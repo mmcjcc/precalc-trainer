@@ -10,7 +10,7 @@ import { pretty } from '@/engine/functions/text'
 import type { Endpoint, GraphSpec, Piece } from '@/shared/types'
 import type { WorkedPartItem, WorkedPartsExample, WorkedStepsExample } from './workedExample'
 
-/** Types whose problem is a picture: the example draws it, and says so in place of the statement. */
+/** What stands in place of the sibling's statement: a picture and what to read in it, or the statement as read on screen. */
 type Shown = Pick<WorkedPartsExample, 'statement' | 'graph'>
 
 /** As read on screen: a true minus, ±, ∞, ≤, √, |x| and raised powers. A hyphen in a word ("y-axis") stays one. */
@@ -279,11 +279,11 @@ function piecewiseParts(ans: Piecewise, cards: readonly RuleCard[]): WorkedPartI
   }))
 }
 
-function piecewiseShown(ans: Piecewise): Shown {
+function piecewiseShown(sibling: ProblemInstance, ans: Piecewise): Shown {
   if (ans.question === 'graph') return { statement: `Read the graph: find ${(ans.asks ?? []).map((a) => `f(${show(a.x)})`).join(' and ')}.`, ...(ans.sketch ? { graph: ans.sketch } : {}) }
   if (ans.question === 'write') return { statement: 'Write the piecewise function shown in the graph.', ...(ans.sketch ? { graph: ans.sketch } : {}) }
   if (ans.question === 'domain' || ans.question === 'continuous') return { statement: piecesLine(ans) }
-  return {}
+  return { statement: show(sibling.statementText) }
 }
 
 /** The Unit 1 sibling as parts, or null when the problem is not one of these types. */
@@ -304,7 +304,7 @@ export function unit1Parts(sibling: ProblemInstance, cards: readonly RuleCard[])
       return parts && made(parts, {}, 'Is f one-to-one? If it is not, show two inputs with the same output, then find the inverse of one half of the graph.')
     }
     case 'transformations':
-      return made([transformationPart(ans, cards)])
+      return made([transformationPart(ans, cards)], { statement: show(sibling.statementText) })
     case 'composition':
       return made([compositionPart(sibling, ans, cards)])
     case 'functionOps':
@@ -313,7 +313,7 @@ export function unit1Parts(sibling: ProblemInstance, cards: readonly RuleCard[])
         ans.question === 'graph' ? { statement: ans.prompt, ...drawn(sibling.graph) } : {},
       )
     case 'piecewiseRate': {
-      const shown = piecewiseShown(ans)
+      const shown = piecewiseShown(sibling, ans)
       return made(piecewiseParts(ans, cards), shown, ans.question === 'domain' || ans.question === 'continuous' ? ans.prompt : undefined)
     }
     default:

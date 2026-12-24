@@ -6,6 +6,7 @@ import {
   buildWorkedExample,
   COVERED_PARTS_TEMPLATES,
   COVERED_STEP_TEMPLATES,
+  exampleStatement,
   offersExample,
   problemKey,
   recordExampleViewed,
@@ -179,6 +180,26 @@ describe('workedExample coverage and honesty rules', () => {
     expect(steppedEx.sibling.seed).not.toBe(colliding.seed)
     expect(steppedEx.sibling.statementText.trim()).not.toBe(colliding.statementText.trim())
   })
+
+  it('a sentence on top of an example is never drawn as one long formula', () => {
+    const names = /(?<![A-Za-z])(?:sqrt|cbrt|abs|log|ln|sin|cos|tan|sec|csc|cot|arcsin|arccos|arctan|pi|inf)(?![A-Za-z])/g
+    const run: string[] = []
+    for (const mod of MODULES)
+      for (const t of mod.templates)
+        for (let seed = 1; seed <= 4; seed++) {
+          const ex = buildWorkedExample(generateProblem(mod.id, t.id, seed * 57 + 1))
+          if (!ex || ex.sibling.answer.type === 'parts') continue
+          const { text, math } = exampleStatement(ex)
+          if (math && /[A-Za-z]{3,}/.test(text.replace(names, ''))) run.push(`${t.id}: ${text}`)
+        }
+    expect(run).toEqual([])
+    // A formula alone is still drawn as one.
+    const formula = buildWorkedExample(generateProblem('inequalities', 'ineq.linear', 17))!
+    expect(exampleStatement(formula).math).toBe(true)
+    for (const statementText of ['f(x) = -2sqrt(x + 4) + 1', 'g(x) = 3 / (x - 2)', '2 sin(x) + 1 = 0', '4log_5(x) - log_5(3) + 2']) {
+      expect(exampleStatement({ ...formula, sibling: { ...formula.sibling, statementText } }).math, statementText).toBe(true)
+    }
+  }, 120_000)
 
   it('excludes uncovered templates and own-problem instances', () => {
     const uncovered: [ModuleId, string][] = [

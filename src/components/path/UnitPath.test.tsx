@@ -20,6 +20,7 @@ import { emptyRewards, resetStoreForTests, useStore, type Ev } from '@/store'
 import { Home } from '@/pages/Home'
 import { PATH_STORAGE_KEY, readPathMemory } from './pathMemory'
 import { setStart, unitPath } from './pathModel'
+import { UnitPath } from './UnitPath'
 
 const PAGE_TIMEOUT = 120_000
 const DAY = 86_400_000
@@ -355,8 +356,14 @@ describe('the end of the path', () => {
   })
 
   it('a unit with no review ends with a finish flag that counts the solid types', { timeout: PAGE_TIMEOUT }, () => {
-    // One module: too little for a mixed review.
-    renderHome('/c/precalc/unit7')
+    // One module: too little for a mixed review. Made up here, because the real units keep getting lessons.
+    const course = getCourse('precalc')!
+    const unit = { ...course.units[0]!, id: 'one-lesson', moduleIds: ['vectors'], reviewId: undefined }
+    render(
+      <MemoryRouter>
+        <UnitPath course={{ ...course, units: [unit] }} unit={unit} phone onShowUnit={() => {}} />
+      </MemoryRouter>,
+    )
     const items = within(pathList()).getAllByRole('listitem')
     const flag = items.at(-1)!
     expect(flag.querySelector('[data-path-flag]')).toBeTruthy()

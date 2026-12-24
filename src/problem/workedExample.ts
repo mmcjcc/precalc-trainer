@@ -352,7 +352,7 @@ export interface WorkedPartsExample {
   kind: 'parts'
   sibling: ProblemInstance
   prompt?: string
-  /** Shown in place of the sibling's statement, when the statement alone does not say the problem (a picture). */
+  /** Shown in place of the sibling's statement, as text: what to read in a picture, or a sentence with math in it. */
   statement?: string
   /** The picture the problem is read from. */
   graph?: GraphSpec
@@ -365,6 +365,17 @@ export interface WorkedPartsExample {
 }
 
 export type WorkedExample = WorkedStepsExample | WorkedPartsExample
+
+/**
+ * The line on top of the example, and whether it is drawn as a formula. Sentences are not: word problems, chemistry
+ * prompts, "f(x) = x³ (cubing). g is f after: …", a measurement with its units. "f(x) = 2/(x + 3)" is.
+ */
+export function exampleStatement(example: WorkedExample): { text: string; math: boolean } {
+  if (example.kind === 'parts' && example.statement !== undefined) return { text: example.statement, math: false }
+  const { statementText: text, moduleId } = example.sibling
+  const words = /[A-Za-z]{4,}/.test(text.replace(/^\s*[fgh]\(x\)\s*=/, '').replace(/(?<![A-Za-z])(?:sqrt|cbrt|arcsin|arccos|arctan)(?![A-Za-z])/g, ''))
+  return { text, math: moduleId !== 'sigFigs' && !(text.includes(' ') && words) }
+}
 
 /**
  * Whether this problem instance offers the "Example — see one like it" button.

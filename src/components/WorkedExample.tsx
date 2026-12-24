@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import type { AnswerSpec, ProblemInstance } from '@/content/types'
 import { toLatex } from '@/notation'
-import { buildWorkedExample, type WorkedExample as WorkedExampleData } from '@/problem/workedExample'
+import { buildWorkedExample, exampleStatement, type WorkedExample as WorkedExampleData } from '@/problem/workedExample'
 import { PartsFigureView } from './figures/PartsFigureView'
 import { GeoFigure } from './GeoFigure'
 import { GraphPanel } from './GraphPanel'
@@ -45,11 +45,6 @@ function safeTex(text: string): string {
   }
 }
 
-function isProseStatement(text: string): boolean {
-  // Word problems and chemistry prompts are prose sentences rather than bare algebra expressions.
-  return text.includes(' ') && /[A-Za-z]{4,}/.test(text) && !/^[fgh]\(x\)\s*=/.test(text.trim())
-}
-
 type Props = {
   instance: ProblemInstance
 }
@@ -73,10 +68,8 @@ export function WorkedExample({ instance }: Props) {
   if (!example) return null
 
   const { sibling } = example
-  // A problem read from a picture says what to read; its bare statement would only repeat the answer.
-  const statement = (example.kind === 'parts' ? example.statement : undefined) ?? sibling.statementText
-  const prose = statement !== sibling.statementText || isProseStatement(statement)
-  const statementTex = prose ? '' : safeTex(statement)
+  const { text: statement, math } = exampleStatement(example)
+  const statementTex = math ? safeTex(statement) : ''
 
   const revealNextLine = () => {
     if (example.kind !== 'steps') return
