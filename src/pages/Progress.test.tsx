@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
-import { render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ERROR_PATTERNS } from '@/engine'
+import { registerFileSaver } from '@/session/saveFile'
 import {
   emptyWeeklySkill,
   isoWeekKey,
@@ -145,5 +146,51 @@ describe('Progress grouped by class', () => {
       .getAllByRole('heading', { level: 3 })
       .map((h) => h.textContent)
     expect(ringHeadings).toEqual(['Honors Precalculus', 'Chemistry', 'Honors Geometry', 'SAT Reading & Writing'])
+  })
+})
+
+describe('the backup file', () => {
+  let forget = () => {}
+  afterEach(() => {
+    forget()
+    vi.restoreAllMocks()
+  })
+  const open = () => render(<MemoryRouter><ProgressPage /></MemoryRouter>)
+  const press = () => act(async () => void fireEvent.click(screen.getByRole('button', { name: /backup \(\.json\)/ })))
+  const lastBackup = () => useStore.getState().meta.lastBackupAt
+
+  it('in the phone app goes to the page that saves it, and counts as a backup once it is saved', async () => {
+    const saver = vi.fn().mockResolvedValueOnce('cancelled').mockResolvedValueOnce('saved')
+    forget = registerFileSaver(saver)
+    open()
+    await press()
+    expect(saver.mock.calls[0]![0]).toMatch(/^math-science-trainer-backup-\d{4}-\d\d-\d\d\.json$/)
+    expect(JSON.parse(saver.mock.calls[0]![1] as string)).toHaveProperty('events')
+    // She closed that page without saving.
+    expect(lastBackup()).toBeUndefined()
+    expect(screen.getByText('No backup from this device yet.')).toBeTruthy()
+    await press()
+    expect(lastBackup()).toBeTruthy()
+    expect(screen.getByText(/Keep it somewhere safe/)).toBeTruthy()
+  })
+
+  it('shows the text when the file cannot be saved', async () => {
+    forget = registerFileSaver(() => Promise.reject(new Error('no such page')))
+    open()
+    await press()
+    expect((screen.getByLabelText('Backup text') as HTMLTextAreaElement).value).toContain('"events"')
+    expect(lastBackup()).toBeTruthy()
+  })
+
+  it('in a browser is a download', async () => {
+    URL.createObjectURL = vi.fn(() => 'blob:x')
+    URL.revokeObjectURL = vi.fn()
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    open()
+    await press()
+    expect(click).toHaveBeenCalledOnce()
+    expect(document.querySelector('a[download]')).toBeNull()
+    expect(screen.getByText(/Backup file downloaded/)).toBeTruthy()
+    cleanup()
   })
 })

@@ -263,7 +263,9 @@ interface Actions {
   noteStudyRound: (setId: string, mode: 'flash' | 'learn' | 'match' | 'test', now?: number) => void
   // maintenance
   resetProgress: () => void
-  exportJson: () => string
+  /** `kept: false`: the text is not saved anywhere yet, so "Last backup" waits for `noteBackup`. */
+  exportJson: (opts?: { kept?: boolean }) => string
+  noteBackup: () => void
   /** `unsaved`: the import is in this tab, but this device had no room to save it. */
   importJson: (text: string, mode: ImportMode) => { ok: true; added: number; unsaved?: true } | { ok: false; error: string }
   /**
@@ -882,14 +884,19 @@ export const useStore = create<StoreState>()(
         })
       },
 
-      exportJson: () => {
+      exportJson: ({ kept = true } = {}) => {
         const s = get()
         // The saved slices are newer than this build can read: they go out exactly as they are.
         if (s.outdated) return rescueText()
         const now = Date.now()
         const json = JSON.stringify(buildBackup(s, now), null, 2)
-        set({ meta: { ...s.meta, lastBackupAt: iso(now) } })
+        if (kept) s.noteBackup()
         return json
+      },
+
+      noteBackup: () => {
+        const s = get()
+        if (!s.outdated) set({ meta: { ...s.meta, lastBackupAt: iso(Date.now()) } })
       },
 
       importJson: (text, mode) => {

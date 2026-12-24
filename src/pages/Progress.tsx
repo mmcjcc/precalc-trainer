@@ -4,12 +4,14 @@ import { Link } from 'react-router-dom'
 import { allTemplates, COURSES, courseOfModule, courseOfSkill, modulesInUnit, retiredTemplate, unitsWithModules } from '@/content'
 import { STORE } from '@/edition'
 import { mistakeTitle as patternTitle } from '@/engine/matchers/mistakeNames'
+import { isNativeApp } from '@/components/nativeApp'
 import { MistakeCardList } from '@/components/rewards/MistakeCards'
 import { SkillRing } from '@/components/rewards/Rings'
 import { RING_WORD } from '@/components/rewards/words'
 import { SatProgress } from '@/components/sat/SatProgress'
 import { SaveNotice } from '@/components/SaveNotice'
 import { useBreakpoint } from '@/components/useBreakpoint'
+import { saveFile } from '@/session/saveFile'
 import {
   dayKey,
   firstTryRate,
@@ -499,8 +501,10 @@ type Result = { ok: boolean; message: string }
 
 function BackupSection() {
   const exportJson = useStore((s) => s.exportJson)
+  const noteBackup = useStore((s) => s.noteBackup)
   const importJson = useStore((s) => s.importJson)
   const lastBackupAt = useStore((s) => s.meta.lastBackupAt)
+  const native = isNativeApp()
   const [exportText, setExportText] = useState<string | null>(null)
   const [exportStatus, setExportStatus] = useState<string | null>(null)
   const [importText, setImportText] = useState('')
@@ -515,22 +519,18 @@ function BackupSection() {
   const lastMs = lastBackupAt ? Date.parse(lastBackupAt) : Number.NaN
   const lastLine = Number.isFinite(lastMs) ? `Last backup: ${relativeDays(lastMs)}` : 'No backup from this device yet.'
 
-  function download() {
-    const json = exportJson()
+  async function save() {
+    const json = exportJson({ kept: false })
+    setExportStatus(null)
     try {
-      const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }))
-      const a = document.createElement('a')
-      a.href = url
-      a.download = `${STORE ? 'math' : 'math-science'}-trainer-backup-${dayKey(Date.now())}.json`
-      document.body.appendChild(a)
-      a.click()
-      a.remove()
-      setTimeout(() => URL.revokeObjectURL(url), 1000)
-      setExportStatus('Backup file downloaded. Keep it somewhere safe, or import it on your other device.')
+      const outcome = await saveFile(`${STORE ? 'math' : 'math-science'}-trainer-backup-${dayKey(Date.now())}.json`, json)
+      if (outcome === 'cancelled') return
+      setExportStatus(`Backup file ${native ? 'saved' : 'downloaded'}. Keep it somewhere safe, or import it on your other device.`)
     } catch {
       setExportText(json)
-      setExportStatus('This browser blocked the download, so the backup text is below. Copy it somewhere safe.')
+      setExportStatus(`${native ? 'This phone could not save the file' : 'This browser blocked the download'}, so the backup text is below. Copy it somewhere safe.`)
     }
+    noteBackup()
   }
 
   function showText() {
@@ -614,10 +614,10 @@ function BackupSection() {
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
-            onClick={download}
+            onClick={() => void save()}
             className="min-h-11 rounded-xl bg-navy px-4 text-sm font-semibold text-white hover:bg-navy-600"
           >
-            Download backup (.json)
+            {native ? 'Save' : 'Download'} backup (.json)
           </button>
           <button
             type="button"
