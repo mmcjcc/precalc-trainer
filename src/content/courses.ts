@@ -104,6 +104,18 @@ export const COURSES: readonly CourseDef[] = [
         title: 'Applications of trigonometry',
         moduleIds: ['obliqueTriangles', 'vectors'],
       },
+      {
+        id: 'unit8',
+        label: 'Unit 8',
+        title: 'Systems of equations and matrices',
+        moduleIds: ['linearSystems', 'partialFractions', 'matrices'],
+      },
+      {
+        id: 'unit10',
+        label: 'Unit 10',
+        title: 'Sequences and series',
+        moduleIds: ['sequences', 'binomialThm'],
+      },
     ],
   },
   {
