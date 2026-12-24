@@ -166,6 +166,7 @@ describe.each([WINDOWS.wide, WINDOWS.landscape])('the tablet layout at %i x %i',
     'a geometry problem: the figure stays in view on the left while she works on the right',
     () => {
       const p = generateProblem('geoAngles', 'ga.bisector', 1)
+      if (p.answer.type !== 'geometry') throw new Error('ga.bisector')
       renderAt(problemPath('geoAngles', 'ga.bisector', 1))
       expectTwoPanes(p.title)
       expect(left().querySelector('[data-problem-card] [role="img"]')).toBeTruthy()
@@ -173,9 +174,9 @@ describe.each([WINDOWS.wide, WINDOWS.landscape])('the tablet layout at %i x %i',
       const x = within(workArea()).getByRole('textbox', { name: 'x' })
       tapBox(x)
       expectDockedKeypad()
-      fireEvent.change(x, { target: { value: '5' } })
+      fireEvent.change(x, { target: { value: p.answer.stages[0]!.answerText } })
       tap('check')
-      expect(document.activeElement).toBe(within(workArea()).getByRole('textbox', { name: 'm∠ABC' }))
+      expect(document.activeElement).toBe(within(workArea()).getByRole('textbox', { name: p.answer.stages[1]!.label }))
     },
     FLOW_TIMEOUT,
   )

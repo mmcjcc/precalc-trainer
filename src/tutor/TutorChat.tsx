@@ -6,6 +6,12 @@ import { loadThread, saveThread, type StoredTurn } from './threadStorage'
 const NOTE =
   "This is an AI tutor. It helps you think it through, but it can make mistakes, so check with your teacher when unsure. Don't type personal information."
 
+/**
+ * Said right where she types. True of every question: the server logs each one with its answer (server/src/log.ts), and
+ * the accounts in PARENT_USERS can read that log (GET /api/tutor/log, the Tutor log page).
+ */
+export const SAVED_NOTE = 'Your questions and the answers are saved, and a parent can read them.'
+
 export function questionsLeftText(n: number): string {
   return `${n} ${n === 1 ? 'question' : 'questions'} left today`
 }
@@ -243,8 +249,12 @@ export function TutorChatPanel({
         <label htmlFor={fieldId} className="block text-sm font-semibold text-navy">
           Your question
         </label>
+        <p id={`${fieldId}-saved`} className="text-sm text-navy/80">
+          {SAVED_NOTE}
+        </p>
         <textarea
           id={fieldId}
+          aria-describedby={`${fieldId}-saved`}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={onKeyDown}

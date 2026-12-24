@@ -1,15 +1,15 @@
-# CI: typecheck, tests and a production build on every pull request and push to main, plus Docker
-# builds of the web image (checked by deploy/smoke.sh) and of the tutor sidecar image (checked by
-# deploy/smoke-tutor.sh, alone and behind the web image's nginx). Docker is not installed on the dev
-# box, so this job is where the Dockerfiles / nginx.conf / entrypoint contract actually run. Tools
-# are called through node directly, the same forms as CLAUDE.md, not npm scripts. The tutor runs
-# with its mock provider here: no API key is ever needed or used in CI.
+# CI: typecheck, tests, a production build and the Docker builds (the web image checked by deploy/smoke.sh, the
+# tutor sidecar image by deploy/smoke-tutor.sh, alone and behind the web image's nginx) on every pull request,
+# or by hand on any branch: `gh workflow run ci --ref <branch>`. A push to main runs deploy.yml instead, which
+# makes the same checks before it publishes, so a commit is tested once. Docker is not installed on the dev box,
+# so the workflows are where the Dockerfiles / nginx.conf / entrypoint contract actually run. Tools are called
+# through node directly, the same forms as CLAUDE.md, not npm scripts. The tutor runs with its mock provider
+# here: no API key is ever needed or used in CI.
 name: ci
 
 on:
   pull_request:
-  push:
-    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read

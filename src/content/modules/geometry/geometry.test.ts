@@ -64,7 +64,7 @@ describe.each(TEMPLATES)('$module/$template over 300 seeds', ({ module, template
       const p = generateProblem(module, template, seed)
       expect(generateProblem(module, template, seed)).toEqual(p)
       expect(() => JSON.stringify(p)).not.toThrow()
-      expect(p.id).toBe(`${module}/${template}@1/${seed.toString(36)}`)
+      expect(p.id).toBe(`${module}/${template}@2/${seed.toString(36)}`)
       expect(p.kind).toBe('geometry')
       expect(p.moduleId).toBe(module)
       expect(p.graph).toEqual({ kind: 'none' })

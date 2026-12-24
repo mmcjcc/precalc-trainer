@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AppShell } from '@/App'
+import { returningStudent } from '@/session/firstRunTesting'
 import { resetStoreForTests } from '@/store'
 import type { TutorStatus, TutorStreamEvent } from '@/shared/tutor'
 import { AskAnythingPage } from './AskAnything'
@@ -45,6 +46,7 @@ function answer(text: string, id: string, remaining: number): Response {
 
 beforeEach(() => {
   resetStoreForTests()
+  returningStudent()
   localStorage.clear()
   delete window.__PRECALC_CONFIG__
 })
@@ -75,6 +77,9 @@ describe('Ask about any problem', () => {
       'SAT Reading & Writing',
       'Other math or science',
     ])
+    // Said at the box itself, before anything is typed, and read out with it.
+    const kept = screen.getByText(/this problem and your class are saved too, and a parent can read them/)
+    expect(screen.getByLabelText('Problem').getAttribute('aria-describedby')).toBe(kept.id)
     expect((screen.getByRole('button', { name: 'Start' }) as HTMLButtonElement).disabled).toBe(true)
     fireEvent.click(screen.getByRole('button', { name: 'square root' }))
     expect((screen.getByLabelText('Problem') as HTMLTextAreaElement).value).toContain('sqrt()')

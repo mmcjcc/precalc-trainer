@@ -9,6 +9,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AppShell } from '@/App'
 import { problemPath } from '@/problem/url'
+import { returningStudent } from '@/session/firstRunTesting'
 import { resetStoreForTests } from '@/store'
 import { resetWindowSize, setWindowSize, WINDOWS } from './layoutTesting'
 
@@ -36,6 +37,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
   resetStoreForTests()
+  returningStudent()
   localStorage.clear()
   window.scrollTo = () => {}
 })
@@ -46,15 +48,15 @@ afterEach(() => {
 
 describe('the tablet layout: the rail', () => {
   it.each([WINDOWS.wide, WINDOWS.landscape])(
-    '%i x %i: Home, Study, then the other destinations (then the Sandbox), icons and labels, the current one marked',
+    '%i x %i: Home, Study, then the other destinations, icons and labels, the current one marked',
     (width, height) => {
       setWindowSize(width, height)
       renderAt('/progress')
       expect(tabBar()).toBeNull()
       const nav = within(rail()!).getByRole('navigation', { name: 'Main' })
       const links = within(nav).getAllByRole('link')
-      expect(links.map((a) => a.textContent)).toEqual(['Home', 'Study', 'Monsters', 'Graph', 'Progress', 'Settings', 'Sandbox'])
-      expect(links.map((a) => a.getAttribute('href'))).toEqual(['/', '/study', '/monsters', '/graph', '/progress', '/settings', '/sandbox'])
+      expect(links.map((a) => a.textContent)).toEqual(['Home', 'Study', 'Monsters', 'Graph', 'Progress', 'Settings'])
+      expect(links.map((a) => a.getAttribute('href'))).toEqual(['/', '/study', '/monsters', '/graph', '/progress', '/settings'])
       for (const a of links) {
         expect(a.className).toContain('min-h-14')
         expect(a.querySelector('svg')).toBeTruthy()

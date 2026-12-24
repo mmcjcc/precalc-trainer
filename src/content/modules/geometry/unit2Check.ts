@@ -332,9 +332,17 @@ function checkPerp(prompt: string, rows: Row[], errors: string[]) {
 }
 
 /** What is wrong with this two-column proof, read again from the prompt. Empty means it holds. */
-export function auditTwoColumn(skeleton: string, prompt: string, answer: GeometryAnswer): string[] {
-  const rows = rowsOf(answer)
+export function auditTwoColumn(skeleton: string, givenPrompt: string, answer: GeometryAnswer): string[] {
   const errors: string[] = []
+  // Each prompt names its angles first, second, third. The checks below are written about angles 1, 2, and 3.
+  const order = angleOrder(givenPrompt)
+  const plain = (text: string) => text.replace(/\b(angle) (\d)\b/gi, (_, word: string, n: string) => `${word} ${order.includes(n) ? order.indexOf(n) + 1 : `#${n}`}`)
+  const prompt = plain(givenPrompt)
+  const rows = rowsOf(answer).map((row) => ({ ...row, statement: plain(row.statement) }))
+  if (new Set(order).size !== order.length) errors.push('two angles share a number')
+  const drawn = (answer.figure.angles ?? []).map((angle) => angle.label ?? '').filter(Boolean)
+  if (new Set(drawn).size !== drawn.length) errors.push('the figure numbers two angles alike')
+  for (const n of order) if (!drawn.includes(n)) errors.push(`angle ${n} is not in the figure`)
   switch (skeleton) {
     case 'midpoint-algebra':
       checkMidpoint(prompt, rows, errors)
@@ -376,6 +384,11 @@ export function auditTwoColumn(skeleton: string, prompt: string, answer: Geometr
   return errors
 }
 
+/** The numbers of the angles a sentence names, in the order it first names them. */
+function angleOrder(text: string): string[] {
+  return [...new Set([...text.matchAll(/\bangle (\d)\b/gi)].map((m) => m[1]!))]
+}
+
 function coeff(n: number): string {
   return n === 1 ? 'x' : `${n}x`
 }
@@ -391,28 +404,36 @@ export function auditAlgebra(skeleton: string, lines: readonly string[], reasons
     const x = solve({ a: 0, b: total }, { a: n, b: 0 })
     if (x === null || n === 0) return ['sym-div does not have exactly one solution']
     if (x === 4) errors.push('x = 4')
-    same([...lines], [`${total} = ${n}x`, `${n}x = ${total}`, `x = ${x}`], 'sym-div lines', errors)
-    same([...reasons], ['given', 'eq-sym', 'eq-div'], 'sym-div reasons', errors)
+    // The sides trade places right away, or after the division.
+    const early = lines[1] === `${n}x = ${total}`
+    same([...lines], [`${total} = ${n}x`, early ? `${n}x = ${total}` : `${x} = x`, `x = ${x}`], 'sym-div lines', errors)
+    same([...reasons], early ? ['given', 'eq-sym', 'eq-div'] : ['given', 'eq-div', 'eq-sym'], 'sym-div reasons', errors)
     return errors
   }
   if (skeleton === 'distribute') {
-    const m = /^(\d+) = (\d+)\(x \+ (\d+)\)$/.exec(lines[0] ?? '')
+    const m = /^(\d+) = (\d+)\(x ([+−]) (\d+)\)$/.exec(lines[0] ?? '')
     if (!m || lines.length !== 5) return [`unread distribute: ${lines.join(' | ')}`]
     const total = Number(m[1])
     const n = Number(m[2])
-    const b = Number(m[3])
+    const b = Number(m[4]) * (m[3] === '+' ? 1 : -1)
     if (n === 0 || total % n !== 0) return ['distribute does not have exactly one solution']
     const x = total / n - b
     if (!Number.isInteger(x)) return ['distribute solution is not an integer']
     if (x === 4) errors.push('x = 4')
     if (n * (x + b) !== total) errors.push('distribute does not recover the total')
+    const factored = `${n}(${formatLin(lin(1, b))})`
+    const spread = formatLin(lin(n, n * b))
+    // The sides trade places right away, or at the end.
+    const early = lines[1] === `${factored} = ${total}`
     same(
       [...lines],
-      [`${total} = ${n}(x + ${b})`, `${n}(x + ${b}) = ${total}`, `${formatLin(lin(n, n * b))} = ${total}`, `${n}x = ${n * x}`, `x = ${x}`],
+      early
+        ? [`${total} = ${factored}`, `${factored} = ${total}`, `${spread} = ${total}`, `${n}x = ${n * x}`, `x = ${x}`]
+        : [`${total} = ${factored}`, `${total} = ${spread}`, `${n * x} = ${n}x`, `${x} = x`, `x = ${x}`],
       'distribute lines',
       errors,
     )
-    same([...reasons], ['given', 'eq-sym', 'eq-dist', 'eq-sub', 'eq-div'], 'distribute reasons', errors)
+    same([...reasons], early ? ['given', 'eq-sym', 'eq-dist', constantMove(b), 'eq-div'] : ['given', 'eq-dist', constantMove(b), 'eq-div', 'eq-sym'], 'distribute reasons', errors)
     return errors
   }
   if (skeleton === 'chain') {
@@ -469,16 +490,20 @@ export function auditReasonLine(statement: string): string | null {
   if (m) return m[1] === m[4] && m[2] === m[3] && m[1] !== m[2] ? 'eq-sym' : null
   m = /^([A-Z])M = M([A-Z]) because M is the midpoint of \1\2\.$/.exec(statement)
   if (m) return 'def-midpoint'
-  if (statement === 'The measures of angle 1 and angle 2 add to 180 because the two angles form a linear pair.') return 'post-linear-pair'
+  m = /^The measures of angle (\d) and angle (\d) add to 180 because the two angles form a linear pair\.$/.exec(statement)
+  if (m) return m[1] !== m[2] ? 'post-linear-pair' : null
   m = /^([A-Z])([A-Z]) \+ \2([A-Z]) = \1\3 because \2 is between \1 and \3\.$/.exec(statement)
   if (m) return 'post-seg-add'
-  m = /^The measures of angle 1 and angle 2 add to the measure of angle ([A-Z]{3}) because ray ([A-Z]{2}) is inside that angle\.$/.exec(statement)
-  if (m) return m[2]![0] === m[1]![1] ? 'post-ang-add' : null
-  if (statement === 'Angle 1 is congruent to angle 2 because the two angles are vertical angles.') return 'thm-vertical'
+  m = /^The measures of angle (\d) and angle (\d) add to the measure of angle ([A-Z]{3}) because ray ([A-Z]{2}) is inside that angle\.$/.exec(statement)
+  if (m) return m[1] !== m[2] && m[4]![0] === m[3]![1] ? 'post-ang-add' : null
+  m = /^Angle (\d) is congruent to angle (\d) because the two angles are vertical angles\.$/.exec(statement)
+  if (m) return m[1] !== m[2] ? 'thm-vertical' : null
   m = /^([A-Z]{2}) = ([A-Z]{2}) because \1 = ([A-Z]{2}) and \3 = \2\.$/.exec(statement)
   if (m) return m[1] !== m[3] && m[2] !== m[3] ? 'eq-trans' : null
-  if (statement === 'Angle 1 is congruent to angle 3 because angle 1 is congruent to angle 2 and angle 2 is congruent to angle 3.') return 'cong-trans'
-  if (statement === 'Angle 2 is congruent to angle 1 because angle 1 is congruent to angle 2.') return 'cong-sym'
+  m = /^Angle (\d) is congruent to angle (\d) because angle \1 is congruent to angle (\d) and angle \3 is congruent to angle \2\.$/.exec(statement)
+  if (m) return new Set([m[1], m[2], m[3]]).size === 3 ? 'cong-trans' : null
+  m = /^Angle (\d) is congruent to angle (\d) because angle \2 is congruent to angle \1\.$/.exec(statement)
+  if (m) return m[1] !== m[2] ? 'cong-sym' : null
   return null
 }
 
@@ -495,12 +520,89 @@ function onlyChoice(answer: GeometryAnswer, index: number, text: string, errors:
   if (hits.length !== 1 || hits[0]!.id !== stage?.answerText) errors.push(`${where}: “${text}” is not the one correct choice`)
 }
 
+/** One name for each of the bank's own letters: what this problem calls A, B, C, … */
+type Names = ReadonlyMap<string, string>
+
+/**
+ * The renaming that turns the bank's sentence into the shown one, or null when they are different sentences. Only
+ * point names (runs of one to three capitals) may differ, each letter always becomes the same letter, and two
+ * letters never become one. M is always the midpoint.
+ */
+function renamingOf(bank: string, shown: string, known: Names = new Map()): Names | null {
+  const parts = (text: string) => text.split(/\b([A-Z]{1,3})\b/)
+  const from = parts(bank)
+  const to = parts(shown)
+  if (from.length !== to.length) return null
+  const names = new Map(known)
+  for (let i = 0; i < from.length; i++) {
+    const a = from[i]!
+    const b = to[i]!
+    if (i % 2 === 0) {
+      if (a !== b) return null
+      continue
+    }
+    if (a.length !== b.length) return null
+    for (let j = 0; j < a.length; j++) {
+      const old = names.get(a[j]!)
+      if (old !== undefined && old !== b[j]) return null
+      if (old === undefined && [...names.values()].includes(b[j]!)) return null
+      if ((a[j] === 'M') !== (b[j] === 'M')) return null
+      names.set(a[j]!, b[j]!)
+    }
+  }
+  return names
+}
+
 function quoted(prompt: string): string[] {
   return [...prompt.matchAll(/"([^"]+)"/g)].map((match) => match[1]!)
 }
 
 function entryForConditional(sentence: string): BankEntry | undefined {
-  return STATEMENT_BANK.find((entry) => statementOf(entry, 'conditional') === sentence)
+  for (const entry of STATEMENT_BANK) {
+    const names = renamingOf(statementOf(entry, 'conditional'), sentence)
+    if (names) return renamedEntry(entry, names)
+  }
+  return undefined
+}
+
+/** The bank entry about this problem's points. A letter the sentence does not use keeps its own name. */
+function renamedEntry(entry: BankEntry, names: Names): BankEntry {
+  const t = (text: string) => renamed(text, names)
+  const move = (situation: Situation): Situation => ({ ...situation, text: t(situation.text) })
+  return {
+    ...entry,
+    p: t(entry.p),
+    q: t(entry.q),
+    notP: t(entry.notP),
+    notQ: t(entry.notQ),
+    counterexamples: Object.fromEntries(Object.entries(entry.counterexamples).map(([form, situation]) => [form, move(situation)])),
+    situations: entry.situations.map(move),
+  }
+}
+
+function renamed(text: string, names: Names): string {
+  return text
+    .split(/\b([A-Z]{1,3})\b/)
+    .map((part, i) => (i % 2 === 1 ? [...part].map((c) => names.get(c) ?? c).join('') : part))
+    .join('')
+}
+
+const FORMS = ['conditional', 'converse', 'inverse', 'contrapositive'] as const
+
+/** Every bank row that says this sentence, about this problem's points, with the situations the problem offers. */
+function rowsSaying(sentence: string, offered: readonly string[]): BankEntry[] {
+  const out: BankEntry[] = []
+  for (const entry of STATEMENT_BANK) {
+    for (const said of [...FORMS.map((form) => statementOf(entry, form)), biconditionalOf(entry)]) {
+      let names = renamingOf(said, sentence)
+      if (!names) continue
+      const texts = [...entry.situations, ...Object.values(entry.counterexamples)].map((situation) => situation.text)
+      for (const text of offered) names = names && (texts.map((own) => renamingOf(own, text, names!)).find(Boolean) ?? null)
+      if (names) out.push(renamedEntry(entry, names))
+      break
+    }
+  }
+  return out
 }
 
 function classify(entry: BankEntry, sentence: string): 'converse' | 'inverse' | 'contra' | 'half' | 'conditional' {
@@ -542,9 +644,8 @@ export function auditLogic(question: string, prompt: string, answer: GeometryAns
     const sentence = quoted(prompt)[0] ?? ''
     // Two bank rows can word one sentence the same way (one row's inverse is its mirror row's
     // contrapositive), so take the row whose situations are the ones on offer.
-    const matches = STATEMENT_BANK.filter((item) => (['conditional', 'converse', 'inverse', 'contrapositive'] as const).some((form) => statementOf(item, form) === sentence) || biconditionalOf(item) === sentence)
     const offered = (answer.stages[1]?.choices ?? []).map((choice) => choice.text).filter((text) => text !== 'No counterexample: the statement holds.')
-    const entry = matches.find((item) => offered.every((text) => findSituation(item, text))) ?? matches[0]
+    const entry = rowsSaying(sentence, offered)[0]
     if (!entry) return [`truth prompt is not a bank sentence: ${sentence}`]
     const iff = biconditionalOf(entry) === sentence
     const form = (['conditional', 'converse', 'inverse', 'contrapositive'] as const).find((item) => statementOf(entry, item) === sentence)
@@ -605,10 +706,30 @@ function cap(text: string): string {
 
 function lawAnswer(p1: string, p2: string): { text: string; trap: string; trapText: string } | null {
   for (const chain of LAW_CHAINS) {
-    const hit = lawPattern(chain, p1, p2)
+    const opening = renamingOf(ifThen(chain.p, chain.q), p1)
+    if (!opening) continue
+    const seconds = [cap(factOf(chain, 'q')), cap(factOf(chain, 'notP')), ifThen(chain.q, chain.r), ifThen(chain.alt, chain.q), cap(factOf(chain, 'p'))]
+    const names = seconds.map((text) => renamingOf(text, p2, opening)).find(Boolean)
+    const hit = names ? lawPattern(renamedChain(chain, names), p1, p2) : null
     if (hit) return hit
   }
   return null
+}
+
+function renamedChain(chain: LawChain, names: Names): LawChain {
+  const t = (text: string) => renamed(text, names)
+  const facts = chain.facts
+  return {
+    ...chain,
+    p: t(chain.p),
+    q: t(chain.q),
+    r: t(chain.r),
+    notP: t(chain.notP),
+    notQ: t(chain.notQ),
+    notR: t(chain.notR),
+    alt: t(chain.alt),
+    ...(facts ? { facts: { p: t(facts.p), q: t(facts.q), r: t(facts.r), notP: t(facts.notP), notQ: t(facts.notQ) } } : {}),
+  }
 }
 
 function lawPattern(chain: LawChain, p1: string, p2: string): { text: string; trap: string; trapText: string } | null {

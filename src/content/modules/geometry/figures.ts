@@ -53,6 +53,10 @@ export function angleFan(opts: {
   const d = polar(opts.toD)
   const c = polar(opts.toC)
   const mark = opts.congruent ? (1 as const) : undefined
+  const first = arcFor(opts.toD, opts.abd)
+  const second = arcFor(opts.toC - opts.toD, opts.dbc)
+  // Matching arcs are drawn the same size, so they read as a pair.
+  const parts = opts.congruent ? [Math.max(first, second), Math.max(first, second)] : [first, second]
   return {
     ariaLabel: opts.aria,
     points: [
@@ -67,11 +71,23 @@ export function angleFan(opts: {
       { from: 'B', through: 'C' },
     ],
     angles: [
-      { vertex: 'B', from: 'A', to: 'D', ...(opts.abd ? { label: opts.abd } : {}), ...(mark ? { marks: mark } : {}), radius: 22 },
-      { vertex: 'B', from: 'D', to: 'C', ...(opts.dbc ? { label: opts.dbc } : {}), ...(mark ? { marks: mark } : {}), radius: 22 },
-      { vertex: 'B', from: 'A', to: 'C', ...(opts.abc ? { label: opts.abc } : {}), radius: 40 },
+      { vertex: 'B', from: 'A', to: 'D', ...(opts.abd ? { label: opts.abd } : {}), ...(mark ? { marks: mark } : {}), radius: parts[0] },
+      { vertex: 'B', from: 'D', to: 'C', ...(opts.dbc ? { label: opts.dbc } : {}), ...(mark ? { marks: mark } : {}), radius: parts[1] },
+      // The whole angle's arc is the small one by the vertex, so it never runs through a part's label.
+      ...(opts.abc ? [{ vertex: 'B', from: 'A', to: 'C', label: opts.abc, radius: 18 }] : []),
     ],
   }
+}
+
+/**
+ * The radius of an angle's arc. The label sits 16 px past the arc, so a narrow angle needs a larger arc for the
+ * label to fit between its sides.
+ */
+function arcFor(deg: number, label: string | undefined): number {
+  if (!label) return 32
+  const half = (label.length * 7.3 + 4) / 2
+  const needed = half + 13 / Math.tan((Math.min(deg, 170) * Math.PI) / 360) - 16
+  return Math.round(Math.min(120, Math.max(32, needed)))
 }
 
 function polar(deg: number, r = 5): { x: number; y: number } {
@@ -83,7 +99,7 @@ function round1(n: number): number {
   return Math.round(n * 1000) / 1000
 }
 
-/** Two given points on a grid. The answer point is not drawn. */
+/** Two given points on a grid that shows both axes. The answer point is not drawn. */
 export function gridFigure(opts: {
   points: { id: string; x: number; y: number }[]
   segments?: { from: string; to: string }[]
@@ -91,10 +107,10 @@ export function gridFigure(opts: {
 }): GeoFigureSpec {
   const xs = opts.points.map((p) => p.x)
   const ys = opts.points.map((p) => p.y)
-  const xMin = Math.min(...xs) - 1
-  const xMax = Math.max(...xs) + 1
-  const yMin = Math.min(...ys) - 1
-  const yMax = Math.max(...ys) + 1
+  const xMin = Math.min(0, ...xs) - 1
+  const xMax = Math.max(0, ...xs) + 1
+  const yMin = Math.min(0, ...ys) - 1
+  const yMax = Math.max(0, ...ys) + 1
   return {
     ariaLabel: opts.aria,
     grid: { xMin, xMax, yMin, yMax },
@@ -171,7 +187,10 @@ export function complementaryFigure(deg: number, label1: string, label2: string)
   }
 }
 
-/** Supplementary, stated in words: two separate angles, not drawn as a straight line. */
+/**
+ * Supplementary, stated in words: two separate angles, not drawn as a straight line. The sides are segments: a ray
+ * from the first angle would run on through the second.
+ */
 export function separateAngles(label1: string, label2: string, deg1: number, deg2: number): GeoFigureSpec {
   const a1 = polar(deg1, 3)
   const a2 = polar(deg2, 3)
@@ -185,11 +204,11 @@ export function separateAngles(label1: string, label2: string, deg1: number, deg
       pt('D', 11, 0, 'D', 'right'),
       pt('F', 8 + a2.x, a2.y, 'F', 'above'),
     ],
-    rays: [
-      { from: 'B', through: 'A' },
-      { from: 'B', through: 'C' },
-      { from: 'E', through: 'D' },
-      { from: 'E', through: 'F' },
+    segments: [
+      { from: 'B', to: 'A' },
+      { from: 'B', to: 'C' },
+      { from: 'E', to: 'D' },
+      { from: 'E', to: 'F' },
     ],
     angles: [
       { vertex: 'B', from: 'A', to: 'C', label: '1', radius: 22 },

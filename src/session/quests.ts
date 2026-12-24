@@ -47,6 +47,7 @@ import { addDays, computeRewards, skillRings, SQUASH_AFTER, type XpAward } from 
 import { dayKey, isoWeekKey } from '@/store/time'
 import type { DailyGoal, Ev, RewardsState } from '@/store/types'
 import { classTypes, pickSetTypes } from './buildSet'
+import { defaultUnit } from './firstRun'
 
 export type QuestKind = 'xp' | 'problems' | 'firstTry' | 'noHintSet' | 'perfectSet' | 'squash' | 'unmastered' | 'pathStop' | 'own'
 
@@ -91,6 +92,8 @@ export interface QuestInput {
   courseId?: string
   /** Home's unit in each class (Settings): where her path starts when she has no problem in the class. */
   unitByCourse?: Record<string, string>
+  /** A class with no unit chosen opens on its first unit (`startsAtFirstUnit`, session/firstRun.ts). */
+  fromTheFirst: boolean
 }
 
 export const QUESTS_PER_DAY = 3
@@ -186,12 +189,11 @@ export function questCourse(before: readonly Ev[], courseId?: string): CourseDef
   return selected ?? courses[0] ?? null
 }
 
-/** The unit Home shows for a class with nothing chosen: its last unit with problems (Home's own default). */
-function homeUnit(course: CourseDef, unitByCourse?: Record<string, string>): string | null {
-  const saved = unitByCourse?.[course.id]
+/** The unit Home shows for a class: the one she chose, else Home's own default. */
+function homeUnit(course: CourseDef, input: QuestInput): string {
+  const saved = input.unitByCourse?.[course.id]
   if (saved && course.units.some((u) => u.id === saved)) return saved
-  const ready = unitsWithModules(course)
-  return ready[ready.length - 1]?.id ?? course.units[0]?.id ?? null
+  return defaultUnit(course, input.fromTheFirst).id
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -243,7 +245,7 @@ function eligibleKinds(day: string, before: readonly Ev[], input: QuestInput): {
     if (types.some((t) => !mastered.has(t.templateId))) kinds.add('unmastered')
     // The path's "You are here" when the day began: only offered when the class has a unit path of its own.
     if (unitsWithModules(course).length > 0) {
-      const first = pickSetTypes({ types, events: before, rewards: input.rewards, now: start, startUnit: homeUnit(course, input.unitByCourse) }).types[0]
+      const first = pickSetTypes({ types, events: before, rewards: input.rewards, now: start, startUnit: homeUnit(course, input) }).types[0]
       if (first) {
         skill = first.templateId
         kinds.add('pathStop')
@@ -293,7 +295,7 @@ function drawPlan(day: string, before: readonly Ev[], input: QuestInput): QuestP
 function planFor(day: string, input: QuestInput): QuestPlan {
   const start = dayStart(day)
   const before = input.events.filter((e) => e.at < start)
-  const key = [day, input.goal, input.courseId ?? '', JSON.stringify(input.unitByCourse ?? {})].join('|')
+  const key = [day, input.goal, input.courseId ?? '', JSON.stringify(input.unitByCourse ?? {}), input.fromTheFirst].join('|')
   const last = before[before.length - 1]
   const hit = planCache.find(
     (c) => c.key === key && c.prefixLength === before.length && c.prefixLast === last && c.cards === input.rewards.cards && c.mastered === input.rewards.mastered,

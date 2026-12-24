@@ -24,7 +24,7 @@ function ToastCard({ toast }: { toast: ToastItem }) {
       <button
         type="button"
         onClick={() => dismiss(toast.id)}
-        className="-m-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-navy/60 hover:bg-navy-100 hover:text-navy"
+        className="-m-2.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-navy/60 hover:bg-navy-100 hover:text-navy"
         aria-label="Dismiss"
       >
         <span aria-hidden>×</span>

@@ -148,6 +148,9 @@ describe('Ask panel', () => {
     renderProblem()
     const box = await openAsk()
     expect(screen.getByText(/This is an AI tutor/)).toBeTruthy()
+    // Said at the box itself, and read out with it.
+    const saved = screen.getByText('Your questions and the answers are saved, and a parent can read them.')
+    expect(screen.getByLabelText('Your question').getAttribute('aria-describedby')).toBe(saved.id)
     expect(screen.getByText('12 questions left today')).toBeTruthy()
     expect((screen.getByRole('button', { name: 'Send' }) as HTMLButtonElement).disabled).toBe(true)
 

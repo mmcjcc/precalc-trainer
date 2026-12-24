@@ -109,7 +109,10 @@ describe.each(TEMPLATES)('GeometryFlow %s/%s', (moduleId, templateId) => {
       const figure = screen.getByRole('img', { name: a.figure.ariaLabel })
       expect(screen.getByText(a.prompt)).toBeTruthy()
       for (const stage of a.stages) {
-        expect(figure.textContent ?? '').not.toContain(stage.answerText)
+        // The answer as a number of its own: the 18 of "7x − 18" is not an 8.
+        const labels = Array.from(figure.querySelectorAll('text'), (el) => el.textContent ?? '').join(' ')
+        const answer = stage.answerText.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+        expect(labels.replace(/−/g, '-')).not.toMatch(new RegExp(`(?<![\\d√])${answer}(?!\\d)`))
         expect(screen.queryByText(stage.reveal[0]!)).toBeNull()
       }
       expect(screen.queryByRole('button', { name: 'Show the graph' })).toBeNull()
@@ -168,13 +171,14 @@ describe('GeometryFlow parts and hints', () => {
       const view = renderAt(path)
       type('x', a.stages[0]!.answerText)
       click('Check x')
-      expect(screen.getByRole('heading', { name: 'Part 2 of 2: AB' })).toBeTruthy()
+      const part = a.stages[1]!.label
+      expect(screen.getByRole('heading', { name: `Part 2 of 2: ${part}` })).toBeTruthy()
       view.unmount()
       expect(useStore.getState().attempt?.final?.polyStage).toBe(1)
       renderAt(path)
-      expect(field('x').value).toBe('6')
-      expect(field('AB').value).toBe('')
-      expect(screen.getByRole('heading', { name: 'Part 2 of 2: AB' })).toBeTruthy()
+      expect(field('x').value).toBe(a.stages[0]!.answerText)
+      expect(field(part).value).toBe('')
+      expect(screen.getByRole('heading', { name: `Part 2 of 2: ${part}` })).toBeTruthy()
     },
     FLOW_TIMEOUT,
   )
@@ -201,19 +205,20 @@ describe('GeometryFlow parts and hints', () => {
 
 describe('a mistake card’s example is never this part’s answer', () => {
   it(
-    'seed 1 of segment addition: the slip x = 19 is named, with an example from another problem',
+    'segment addition: setting a piece equal to the whole is named, with an example from another problem',
     async () => {
       const { a, path } = load('geoSegments', 'gs.addition', 1)
-      expect(a.stages[0]!.answerText).toBe('6')
+      const right = a.stages[0]!.answerText
+      const slip = a.stages[0]!.traps.find((t) => t.id === 'geo_part_equals_whole')!.text
       const pattern = ERROR_PATTERNS.geo_part_equals_whole
       renderAt(path)
       await screen.findByRole('heading', { name: 'Part 1 of 2: x' })
-      type('x', '19')
+      type('x', slip)
       click('Check x')
       expect(await screen.findByText(pattern.title, { exact: false })).toBeTruthy()
-      // The example is shown, and nothing on the page states x = 6.
+      // The example is shown, and nothing on the page states her x.
       expect(document.body.textContent).toContain('35/6')
-      expect(document.body.textContent).not.toMatch(/x\s*=\s*6(?![\d/])/)
+      expect(document.body.textContent).not.toMatch(new RegExp(`x\\s*=\\s*${right}(?![\\d/])`))
     },
     FLOW_TIMEOUT,
   )

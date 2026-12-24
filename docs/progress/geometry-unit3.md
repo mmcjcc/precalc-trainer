@@ -1,5 +1,7 @@
 # Honors Geometry, Unit 3 (parallel and perpendicular lines)
 
+The numbers, letters and seeds described below were replaced: every choice now comes from the seed. See `geo-foundations-refresh.md`.
+
 Course `geometry`, unit `g3`, title "Parallel and perpendicular lines". Two modules, both on the existing geometry screen (`GeometryFlow`): parts one at a time, three hint rungs, entries kept across a reload, and the figure on screen before she answers. Units 1 and 2 are unchanged.
 
 `Problem.tsx` already sends every `geometry` problem to `GeometryFlow`, and the tutor already describes a geometry problem from its prompt, figure, and parts. No new problem kind was added. The tutor test covers a Unit 3 problem.

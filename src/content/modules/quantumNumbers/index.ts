@@ -21,7 +21,7 @@ export const quantumNumbersModule: ModuleDef = {
   id: 'quantumNumbers',
   subject: 'Chemistry',
   title: 'Quantum numbers and orbitals',
-  blurb: 'What each quantum number tells you, which sets can belong to an electron, counting orbitals and electrons, and the shapes of s, p and d orbitals. Chapter 5.',
+  blurb: 'What each quantum number tells you, which sets can belong to an electron, counting orbitals and electrons, and the shapes of s, p and d orbitals.',
   order: 8.2,
   templates: [...QN_TEMPLATES],
   ruleCards: [...QN_RULES, pauli],

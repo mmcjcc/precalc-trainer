@@ -20,7 +20,7 @@ export const electronsModule: ModuleDef = {
   id: EL_MODULE_ID,
   subject: 'Chemistry',
   title: 'Electrons and light',
-  blurb: 'Frequency, wavelength and photon energy, the order of the spectrum, and electron configurations: aufbau order, orbital diagrams, noble-gas shorthand, valence electrons and ions. Chapter 5.',
+  blurb: 'Frequency, wavelength and photon energy, the order of the spectrum, and electron configurations: aufbau order, orbital diagrams, noble-gas shorthand, valence electrons and ions.',
   order: 8,
   templates: [freqTemplate, wavelengthTemplate, energyTemplate, spectrumTemplate, fullTemplate, shorthandTemplate, ionTemplate, identifyTemplate, valenceTemplate, diagramTemplate],
   ruleCards: [...LT_RULES, ...EC_RULES],

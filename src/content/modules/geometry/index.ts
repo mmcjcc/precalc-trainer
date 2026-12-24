@@ -72,20 +72,25 @@ export { GEO_RULE_FOR, GEO_RULE_IDS } from './rules'
 
 const PROGRESS = () => ({ stage: 0, total: 1, label: 'give the answer', anchorIndex: -1 as const, path: 'none' as const })
 
+/**
+ * `version` goes up when a seed starts to give a different problem. It is part of the problem's id, so an attempt
+ * saved on the old problem starts fresh instead of being checked against the new one.
+ */
 function geoTemplate(
   moduleId: ModuleId,
   id: string,
   title: string,
   description: string,
   draw: (seed: number) => GeoBuilt,
+  version = 1,
 ): TemplateDef {
   return {
     id,
     title,
     description,
-    version: 1,
+    version,
     knobs: [],
-    generate: (seed: number, knobs: DifficultyKnobs) => geoInstance(moduleId, id, 1, seed, knobs, draw(seed)),
+    generate: (seed: number, knobs: DifficultyKnobs) => geoInstance(moduleId, id, version, seed, knobs, draw(seed)),
   }
 }
 
@@ -100,9 +105,9 @@ export const geoSegmentsModule: ModuleDef = {
   blurb: 'Add pieces of a segment, use a midpoint, and find a midpoint or a distance in the coordinate plane.',
   order: 9,
   templates: [
-    geoTemplate('geoSegments', 'gs.addition', 'Segment addition', 'B is between A and C. Find x, then a length.', drawSegmentAddition),
-    geoTemplate('geoSegments', 'gs.midpoint', 'Midpoint of a segment', 'M is the midpoint of AB. Find x, then a length.', drawMidpoint),
-    geoTemplate('geoSegments', 'gs.coord', 'Midpoint and distance', 'Two points in the plane: a midpoint, the other endpoint, or the distance.', drawCoordinate),
+    geoTemplate('geoSegments', 'gs.addition', 'Segment addition', 'B is between A and C. Find x, then a length.', drawSegmentAddition, 2),
+    geoTemplate('geoSegments', 'gs.midpoint', 'Midpoint of a segment', 'M is the midpoint of AB. Find x, then a length.', drawMidpoint, 2),
+    geoTemplate('geoSegments', 'gs.coord', 'Midpoint and distance', 'Two points in the plane: a midpoint, the other endpoint, or the distance.', drawCoordinate, 2),
   ],
   ruleCards: SEGMENT_RULES,
   progress: PROGRESS,
@@ -120,10 +125,10 @@ export const geoAnglesModule: ModuleDef = {
   blurb: 'Add pieces of an angle, use a bisector, and solve complementary, supplementary, vertical, and linear pairs.',
   order: 10,
   templates: [
-    geoTemplate('geoAngles', 'ga.addition', 'Angle addition', 'D is inside ∠ABC. Find x, then an angle measure.', drawAngleAddition),
-    geoTemplate('geoAngles', 'ga.bisector', 'Angle bisector', 'BD bisects ∠ABC. Find x, then an angle measure.', drawBisector),
-    geoTemplate('geoAngles', 'ga.pairs', 'Angle pairs', 'Two angles are complementary, supplementary, vertical, or a linear pair.', drawPairs),
-    geoTemplate('geoAngles', 'ga.words', 'Angle word problems', 'An angle is described from its complement or its supplement. Find the angle.', drawWords),
+    geoTemplate('geoAngles', 'ga.addition', 'Angle addition', 'D is inside ∠ABC. Find x, then an angle measure.', drawAngleAddition, 2),
+    geoTemplate('geoAngles', 'ga.bisector', 'Angle bisector', 'BD bisects ∠ABC. Find x, then an angle measure.', drawBisector, 2),
+    geoTemplate('geoAngles', 'ga.pairs', 'Angle pairs', 'Two angles are complementary, supplementary, vertical, or a linear pair.', drawPairs, 2),
+    geoTemplate('geoAngles', 'ga.words', 'Angle word problems', 'An angle is described from its complement or its supplement. Find the angle.', drawWords, 2),
   ],
   ruleCards: ANGLE_RULES,
   progress: PROGRESS,
@@ -147,6 +152,7 @@ export const geoLogicModule: ModuleDef = {
       'Related conditionals',
       'From one if-then, pick the swapped sentence, the negated sentence, and the sentence that does both, or name which of those a new sentence is.',
       drawRelated,
+      2,
     ),
     geoTemplate(
       'geoLogic',
@@ -154,6 +160,7 @@ export const geoLogicModule: ModuleDef = {
       'True or false',
       'Decide whether an if-then, a related sentence, or an if-and-only-if holds. When it fails, pick the situation that knocks it down.',
       drawTruth,
+      2,
     ),
     geoTemplate(
       'geoLogic',
@@ -161,6 +168,7 @@ export const geoLogicModule: ModuleDef = {
       'Laws of logic',
       'Two premises. Pick the conclusion they allow, or say that nothing follows.',
       drawLaws,
+      2,
     ),
   ],
   ruleCards: LOGIC_RULES,
@@ -179,13 +187,14 @@ export const geoProofModule: ModuleDef = {
   blurb: 'Pick the reason a line is legal, finish an algebraic proof, and fill a two-column proof.',
   order: 12,
   templates: [
-    geoTemplate('geoProof', 'gp.reason', 'Name the reason', 'One line of a proof. Pick the reason that makes it legal.', drawReason),
+    geoTemplate('geoProof', 'gp.reason', 'Name the reason', 'One line of a proof. Pick the reason that makes it legal.', drawReason, 2),
     geoTemplate(
       'geoProof',
       'gp.algebraic',
       'Algebraic proof',
       'An equation is solved in a few lines. Pick the reason for each line, in order.',
       drawAlgebraic,
+      2,
     ),
     geoTemplate(
       'geoProof',
@@ -193,6 +202,7 @@ export const geoProofModule: ModuleDef = {
       'Two-column proof',
       'A proof from Unit 1 or Unit 2. Most rows need a reason; one or two rows need the missing statement.',
       drawTwoColumn,
+      2,
     ),
   ],
   ruleCards: PROOF_RULES,
@@ -211,10 +221,10 @@ export const geoParallelModule: ModuleDef = {
   blurb: 'Name an angle pair, solve with parallel lines, decide whether two lines are parallel, and use slopes.',
   order: 13,
   templates: [
-    geoTemplate('geoParallel', 'gl3.pairs', 'Angle pairs', 'Two lines are cut by a transversal. Name the relationship of two numbered angles.', drawTransversalPairs),
-    geoTemplate('geoParallel', 'gl3.solve', 'Parallel lines', 'The two lines are parallel. Two angles are expressions in x. Find x, then a measure.', drawParallelSolve),
-    geoTemplate('geoParallel', 'gl3.converse', 'Are the lines parallel?', 'Two angles are given. Decide whether they show the lines are parallel, show they are not, or cannot tell, and name what decides it.', drawParallelConverse),
-    geoTemplate('geoParallel', 'gl3.slopes', 'Slopes and equations', 'A slope, a comparison, or the equation of a parallel or perpendicular line.', drawLineSlopes),
+    geoTemplate('geoParallel', 'gl3.pairs', 'Angle pairs', 'Two lines are cut by a transversal. Name the relationship of two numbered angles.', drawTransversalPairs, 2),
+    geoTemplate('geoParallel', 'gl3.solve', 'Parallel lines', 'The two lines are parallel. Two angles are expressions in x. Find x, then a measure.', drawParallelSolve, 2),
+    geoTemplate('geoParallel', 'gl3.converse', 'Are the lines parallel?', 'Two angles are given. Decide whether they show the lines are parallel, show they are not, or cannot tell, and name what decides it.', drawParallelConverse, 2),
+    geoTemplate('geoParallel', 'gl3.slopes', 'Slopes and equations', 'A slope, a comparison, or the equation of a parallel or perpendicular line.', drawLineSlopes, 2),
   ],
   ruleCards: PARALLEL_RULES,
   progress: PROGRESS,
@@ -233,7 +243,7 @@ export const geoPolygonAnglesModule: ModuleDef = {
   order: 14,
   templates: [
     geoTemplate('geoPolygonAngles', 'gpa.triangle', 'Triangle angles', 'A triangle with expressions in x. Find x, then an angle measure.', drawTriangleAngles),
-    geoTemplate('geoPolygonAngles', 'gpa.polygon', 'Polygon angles', 'An interior or exterior angle of a convex polygon, or the number of sides.', drawPolygonAngles),
+    geoTemplate('geoPolygonAngles', 'gpa.polygon', 'Polygon angles', 'An interior or exterior angle of a convex polygon, or the number of sides.', drawPolygonAngles, 2),
   ],
   ruleCards: POLYGON_RULES,
   progress: PROGRESS,

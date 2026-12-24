@@ -1566,7 +1566,7 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
   geo_counterexample_hypothesis: {
     id: 'geo_counterexample_hypothesis',
     title: 'A counterexample has to fit the hypothesis',
-    lesson: 'A counterexample makes the hypothesis true and the conclusion false. A situation that misses the hypothesis does not test the statement, so it cannot knock the statement down.',
+    lesson: 'A counterexample makes the hypothesis true and the conclusion false. A situation that misses the hypothesis does not test the statement, so it cannot knock the statement down. An “if and only if” statement has no single hypothesis: it fails when one part is true and the other is false.',
     example: 'If it is a square, then it has four sides. A triangle ✗ → a rectangle, which has four sides and is not a square',
   },
   geo_affirm_conclusion: {

@@ -1,9 +1,13 @@
 // @vitest-environment jsdom
-/** The store app's first run: which class, then which unit; Home opens on the choice. */
+/**
+ * The store app's first run: which calculator, which class, then which unit; Home opens on the choice. The live site's
+ * is WelcomeFamily.test.tsx.
+ */
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { getCourse, unitsWithModules } from '@/content'
+import { CALC_LABEL } from '@/shared/types'
 import { resetStoreForTests, useStore } from '@/store'
 import { Home } from './Home'
 import { courseBlurb } from './Welcome'
@@ -22,29 +26,37 @@ beforeEach(() => {
 function renderHome(path = '/') {
   return render(
     <MemoryRouter initialEntries={[path]}>
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/c/:courseId" element={<Home />} />
-      </Routes>
+      <main id="main">
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/c/:courseId" element={<Home />} />
+        </Routes>
+      </main>
     </MemoryRouter>,
   )
 }
 
 describe('the store app’s first run', () => {
-  it('asks for the class, then the unit, and Home opens on that choice', { timeout: 120_000 }, () => {
+  it('asks for the calculator and the class, then the unit, and Home opens on that choice', { timeout: 120_000 }, () => {
     renderHome()
     expect(screen.getByRole('heading', { level: 1, name: 'Welcome to Math Trainer' })).toBeTruthy()
+    // No focus is taken on the first load.
+    expect(document.activeElement).toBe(document.body)
+    // A calculator alone does not end the picker.
+    fireEvent.click(screen.getByRole('radio', { name: CALC_LABEL.nspire }))
     fireEvent.click(screen.getByRole('button', { name: /^Geometry/ }))
-    expect(screen.getByRole('heading', { level: 1, name: 'Which unit is your class on?' })).toBeTruthy()
+    expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1, name: 'Which unit is your class on?' }))
     const geometry = getCourse('geometry')!
     const third = unitsWithModules(geometry)[2]!
     fireEvent.click(screen.getByRole('button', { name: `${third.label}: ${third.title}` }))
     const settings = useStore.getState().settings
     expect(settings.courseId).toBe('geometry')
     expect(settings.unitByCourse?.geometry).toBe(third.id)
-    // Home itself now, on that class.
+    expect(settings.calculator).toBe('nspire')
+    // Home itself now, on that class, with focus on its heading.
     expect(screen.queryByRole('heading', { name: 'Welcome to Math Trainer' })).toBeNull()
     expect(screen.getByRole('button', { name: /Start a set/ })).toBeTruthy()
+    expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1, name: 'Math Trainer' }))
   })
 
   it('offers SAT Math Prep in the Welcome picker and opens Home on the SAT tab when picked', { timeout: 120_000 }, () => {
@@ -59,7 +71,7 @@ describe('the store app’s first run', () => {
     expect(settings.courseId).toBe('sat')
     expect(settings.unitByCourse?.sat).toBe('sat-algebra')
     expect(screen.queryByRole('heading', { name: 'Welcome to Math Trainer' })).toBeNull()
-    expect(screen.getByRole('tab', { name: 'SAT Math Prep', selected: true })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'SAT Math Prep', pressed: true })).toBeTruthy()
     expect(screen.getByRole('heading', { name: 'SAT practice set' })).toBeTruthy()
   })
 

@@ -22,6 +22,7 @@ import { saveActiveSet, type ActiveSet } from '@/session/activeSet'
 import { registerSetEndBreak } from '@/session/breaks'
 import { questSpecs, resetQuestCacheForTests, type QuestSpec } from '@/session/quests'
 import { busyDay, cleanProblem, dayTime, openCardBefore, questInput } from '@/session/questTesting'
+import { returningStudent } from '@/session/firstRunTesting'
 import { THEME_CHANCE, THEMES, addDays, chestRoll, dayKey, resetStoreForTests, useStore, type Ev } from '@/store'
 import { CHEST_SHAKE_MS, rewardWords } from './Chest'
 import { QuestNewsBlock, resetQuestCuesForTests } from './Quests'
@@ -105,6 +106,7 @@ const wait = (ms: number) =>
 
 beforeEach(() => {
   resetStoreForTests()
+  returningStudent()
   localStorage.clear()
   resetQuestCacheForTests()
   resetQuestCuesForTests()

@@ -7,6 +7,7 @@ import { canVibrate } from '@/components/rewards/haptics'
 import { CardColumns } from '@/components/CardColumns'
 import { isIosSafari, isStandalone, useLayout } from '@/components/useBreakpoint'
 import { useCoarsePointer } from '@/components/useMathKeypad'
+import { STORE } from '@/edition'
 import { clearActiveSet } from '@/session/activeSet'
 import { CALC_LABEL, type CalcId } from '@/shared/types'
 import {
@@ -182,7 +183,7 @@ export function SettingsPage() {
           <h2 id="settings-calc" className="font-semibold text-navy">
             Calculator
           </h2>
-          <p className="mt-0.5 text-sm text-navy/80">Calculator steps on every problem use the keys of this model.</p>
+          <p className="mt-0.5 text-sm text-navy/80">Where a problem shows calculator steps, they use the keys of this model.</p>
           <fieldset className="mt-3">
             <legend className="sr-only">Calculator model</legend>
             <div className="inline-flex flex-wrap rounded-xl border border-navy-100 bg-white p-0.5">
@@ -314,12 +315,23 @@ export function SettingsPage() {
             Your progress lives on this device
           </h2>
           <p className="text-sm text-navy/80">
-            Mastery, error patterns and your streak are saved on this device only — nothing is sent to a server. Using a
-            phone and a computer? Export a backup on one and import it on the other from the{' '}
+            Mastery, error patterns and your streak are saved on this device only: the app does not send them anywhere. Using
+            a phone and a computer? Export a backup on one and import it on the other from the{' '}
             <Link to="/progress" className="font-semibold text-navy underline">
               Progress page
             </Link>
             .
+          </p>
+          {!STORE && (
+            <p className="text-sm text-navy/80">
+              What you ask the tutor is different: it is sent and saved, and a parent can read it. The page about this app
+              says exactly what.
+            </p>
+          )}
+          <p>
+            <Link to="/about" className="inline-flex min-h-11 items-center font-semibold text-navy underline">
+              About this app
+            </Link>
           </p>
           {!storageOk && (
             <p role="alert" className="text-sm font-semibold text-bad">

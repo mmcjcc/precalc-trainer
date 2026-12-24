@@ -10,6 +10,7 @@ import { useJuice } from '@/components/juice/useJuice'
 import { useMonsterCatches } from '@/components/monsters/catchMoment'
 import { NavRail } from '@/components/NavRail'
 import { navItems, tabItems } from '@/components/navItems'
+import { PageAnnouncer } from '@/components/PageAnnouncer'
 import { useAppliedTheme } from '@/components/quests/theme'
 import { useRewardTicks } from '@/components/rewards/haptics'
 import { TabBar } from '@/components/TabBar'
@@ -44,6 +45,7 @@ const OwnBuilderPage = lazyRetry(() => import('./pages/OwnBuilder'), 'OwnBuilder
 const OwnProblemPage = lazyRetry(() => import('./pages/OwnProblem'), 'OwnProblem')
 const SandboxPage = lazyRetry(() => import('./pages/Sandbox'), 'Sandbox')
 const AskPage = lazyRetry(() => import('./pages/AskAnything'), 'AskAnything')
+const AboutPage = lazyRetry(() => import('./pages/About'), 'About')
 
 /** SHA-256 hex from public/config.js (regenerated from APP_PIN in the container). Empty = no gate. */
 function configuredPinHash(): string {
@@ -146,7 +148,7 @@ function Effects() {
 /**
  * The unlocked app: navigation, routes, keypad, toasts. The layout follows the window's width (components/useBreakpoint):
  * - the tablet layout (840 px and more: a tablet on its side, a large tablet, a computer): the navigation rail down the
- *   left on every screen (Home, Monsters, Graph, Progress, Settings, then Ask and the Sandbox where the app has them);
+ *   left on every screen (Home, Monsters, Graph, Progress, Settings, then Ask where the app has it);
  * - the phone layout (below 840 px): a bottom tab bar on menu screens (the five, the class and module pages, the drill,
  *   Ask...), and a problem screen or a running set has none: it is full screen with its own compact header. From 600 px
  *   (a tablet held upright, a phone on its side) the page is a wider reading column (42rem), still one column.
@@ -169,6 +171,8 @@ function UnlockedShell() {
   return (
     <>
       <ScrollToTopOnNavigate />
+      {/* The tab's title, and focus on a new page's heading. */}
+      <PageAnnouncer />
       <SkipLink />
       {!phone && (
         <Layer fallback={<PlainNav />}>
@@ -208,6 +212,7 @@ function UnlockedShell() {
             <Route path="/graph" element={<GrapherPage />} />
             <Route path="/progress" element={<ProgressPage />} />
             <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/about" element={<AboutPage />} />
             <Route path="/ask" element={<AskPage />} />
             <Route path="/tutor-log" element={<TutorLogPage />} />
             <Route path="/sandbox" element={<SandboxPage />} />

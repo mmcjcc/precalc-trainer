@@ -187,7 +187,7 @@ describe('GeoFigure', () => {
 describe('Unit 3 transversal figures', () => {
   const TRANSVERSAL = ['gl3.pairs', 'gl3.solve', 'gl3.converse'] as const
 
-  it('number the eight angles without arcs and name lines m, n, and t', () => {
+  it('number the eight angles without arcs and name both lines and t', () => {
     for (const template of TRANSVERSAL) {
       for (const seed of [1, 2, 3, 4, 8]) {
         const spec = figureOf('geoParallel', template, seed)
@@ -203,9 +203,11 @@ describe('Unit 3 transversal figures', () => {
         expect(container.querySelector('[data-geo="arc"]'), where).toBeNull()
         expect(container.querySelector('[data-geo="leader"]'), where).toBeNull()
         const names = [...container.querySelectorAll('[data-geo="line-label"]')].map((el) => el.textContent)
-        expect(names, where).toEqual(['m', 'n', 't'])
+        const [upper, lower] = (spec.lines ?? []).map((line) => line.label)
+        expect(upper && lower && upper !== lower, where).toBe(true)
+        expect(names, where).toEqual([upper, lower, 't'])
         const svg = container.querySelector('svg')!
-        expect(svg.getAttribute('aria-label'), where).toMatch(/line m \(the upper line\) and line n \(the lower line\)/i)
+        expect(svg.getAttribute('aria-label'), where).toContain(`Line ${upper} (the upper line) and line ${lower} (the lower line)`)
         expect(svg.getAttribute('aria-label'), where).toContain('transversal t')
         // The viewBox scales with the container, so at 375 px every label inside it stays on screen.
         expect(svg.getAttribute('width')).toBe('100%')
@@ -230,9 +232,15 @@ describe('Unit 3 transversal figures', () => {
 
   // gpa.triangle used to fail here (seeds 28, 90, 118, 168, 258): B's long label had no room inside its
   // narrow angle and fell back onto side BC. A label with no room inside now goes just outside the angle.
-  it('the slope, triangle and polygon figures keep their labels apart too', () => {
+  it('the Unit 1 figures and the slope, triangle and polygon figures keep their labels apart too', () => {
     const problems: string[] = []
     for (const [module, template] of [
+      ['geoSegments', 'gs.addition'],
+      ['geoSegments', 'gs.midpoint'],
+      ['geoSegments', 'gs.coord'],
+      ['geoAngles', 'ga.addition'],
+      ['geoAngles', 'ga.bisector'],
+      ['geoAngles', 'ga.pairs'],
       ['geoParallel', 'gl3.slopes'],
       ['geoPolygonAngles', 'gpa.triangle'],
       ['geoPolygonAngles', 'gpa.polygon'],

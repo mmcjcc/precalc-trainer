@@ -107,7 +107,8 @@ function workSegmentAddition(p: string): Worked {
         (v): v is Q => v !== null,
       ),
       geo_answered_x: x!,
-      geo_half_for_whole: value(whole),
+      // The whole when a piece is asked, and the first piece when the whole is asked.
+      geo_half_for_whole: value(asked === whole ? halfA : whole),
     },
     lengths: [value(halfA), value(halfB), value(whole)],
   }
@@ -137,7 +138,7 @@ function workAngleAddition(p: string): Worked {
         (v): v is Q => v !== null,
       ),
       geo_answered_x: x!,
-      geo_half_for_whole: value(whole),
+      geo_half_for_whole: value(asked === whole ? halfA : whole),
     },
     angles: [value(halfA), value(halfB), value(whole)],
   }

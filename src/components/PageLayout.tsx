@@ -293,7 +293,7 @@ export function PageLayout({
                   type="button"
                   onClick={() => setScratchDocked(false)}
                   aria-label="Close scratch pad"
-                  className="min-h-9 rounded-lg border border-navy-100 px-2.5 text-xs font-semibold text-navy hover:bg-navy-50"
+                  className="min-h-11 rounded-lg border border-navy-100 px-3 text-xs font-semibold text-navy hover:bg-navy-50"
                 >
                   Close
                 </button>
@@ -315,7 +315,7 @@ export function PageLayout({
                   type="button"
                   onClick={() => setExampleDocked(false)}
                   aria-label="Close example"
-                  className="min-h-9 rounded-lg border border-navy-100 px-2.5 text-xs font-semibold text-navy hover:bg-navy-50"
+                  className="min-h-11 rounded-lg border border-navy-100 px-3 text-xs font-semibold text-navy hover:bg-navy-50"
                 >
                   Close
                 </button>
@@ -394,7 +394,7 @@ export function PageLayout({
                         type="button"
                         onClick={() => setExampleDocked(false)}
                         aria-label="Close example"
-                        className="min-h-9 rounded-lg border border-navy-100 px-2.5 text-xs font-semibold text-navy hover:bg-navy-50"
+                        className="min-h-11 rounded-lg border border-navy-100 px-3 text-xs font-semibold text-navy hover:bg-navy-50"
                       >
                         Close
                       </button>
@@ -440,7 +440,7 @@ export function PageLayout({
                         type="button"
                         onClick={() => setExampleDocked(false)}
                         aria-label="Close example"
-                        className="min-h-9 rounded-lg border border-navy-100 px-2.5 text-xs font-semibold text-navy hover:bg-navy-50"
+                        className="min-h-11 rounded-lg border border-navy-100 px-3 text-xs font-semibold text-navy hover:bg-navy-50"
                       >
                         Close
                       </button>

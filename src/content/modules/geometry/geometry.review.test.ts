@@ -2,7 +2,9 @@
 import { describe, expect, it } from 'vitest'
 import { generateProblem } from '@/content'
 import type { GeometryAnswer } from '@/content/types'
+import { lin } from './expr'
 import { gradeGeoStage } from './grade'
+import { handAddition, handDistance, handMidpoint, handPair, handWord } from './make'
 
 const problem = (module: string, template: string, seed: number) =>
   generateProblem(module as never, template, seed).answer as GeometryAnswer
@@ -14,15 +16,15 @@ const said = (a: GeometryAnswer, stage: 'x' | 'result', text: string) => {
 
 describe('geometry answers, after review', () => {
   // B is between A and C, AB = 2x + 3, BC = 5x − 4, AC = 41: x = 6, AB = 15.
-  const segment = problem('geoSegments', 'gs.addition', 1)
+  const segment = handAddition('segment', { x: 6, left: lin(2, 3), right: lin(5, -4), whole: lin(0, 41), ask: 'left' }).answer
   // Distance from (0, 0) to (3, 6): 3√5.
-  const distance = problem('geoSegments', 'gs.coord', 42)
+  const distance = handDistance([0, 0], [3, 6]).answer
   // Midpoint of (2, 4) and (8, 10): (5, 7).
-  const midpoint = problem('geoSegments', 'gs.coord', 1)
+  const midpoint = handMidpoint([2, 4], [8, 10]).answer
   // Complementary, m∠1 = 4x + 2 and m∠2 = 5x + 34: x = 6, m∠1 = 26.
-  const pair = problem('geoAngles', 'ga.pairs', 1)
+  const pair = handPair('comp', 6, lin(4, 2), lin(5, 34), 'left').answer
   // 12 more than twice its complement: 64.
-  const words = problem('geoAngles', 'ga.words', 1)
+  const words = handWord({ kind: 'comp', rel: 'more', k: 2, n: 12 }).answer
 
   it('the problems are the ones these cases were written for', () => {
     expect(segment.stages.map((s) => s.answerText)).toEqual(['6', '15'])
@@ -87,7 +89,7 @@ describe('geometry answers, after review', () => {
 
   it('a format example under the box is never this part’s answer', () => {
     // x = 7 here, so the example is not 7.
-    const seven = problem('geoSegments', 'gs.addition', 2)
+    const seven = handAddition('segment', { x: 7, left: lin(2, 3), right: lin(5, -4), whole: lin(0, 48), ask: 'left' }).answer
     expect(seven.stages[0]!.answerText).toBe('7')
     expect(seven.stages[0]!.hint).not.toMatch(/\b7\b/)
     expect(distance.stages[0]!.hint).not.toMatch(/3√5/)
@@ -99,8 +101,11 @@ describe('geometry answers, after review', () => {
       ['geoAngles', 'ga.bisector'],
     ] as const) {
       // Seed 4 used to be "AM = x + 20 and AB = 2x + 40", true for every x.
-      const a = problem(module, template, 4)
-      expect(a.prompt, `${template}/4`).not.toMatch(/= x \+ 20 and .* = 2x \+ 40/)
+      for (let seed = 1; seed <= 300; seed++) {
+        const a = problem(module, template, seed)
+        const m = /(?:AM|m∠ABD) = (\d*)x.* and (?:AB|m∠ABC) = (\d*)x/.exec(a.prompt)
+        if (m) expect(Number(m[2] || 1), `${template}/${seed}: ${a.prompt}`).not.toBe(2 * Number(m[1] || 1))
+      }
     }
   })
 })

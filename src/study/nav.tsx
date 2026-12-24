@@ -1,6 +1,6 @@
 import type { NavItem } from '@/components/navItems'
 
-/** Study sits with the main destinations, after Home. Ask and the Sandbox stay at the end of the rail. */
+/** Study sits with the main destinations, after Home. Ask stays at the end of the rail. */
 export function withStudy(items: readonly NavItem[]): NavItem[] {
   if (items.some((item) => item.to === '/study')) return [...items]
   const study: NavItem = { to: '/study', label: 'Study', icon: 'home' }

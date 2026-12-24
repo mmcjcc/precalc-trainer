@@ -4,12 +4,12 @@ import { sha256hex } from '@/sha256'
 import { saveReturnTo, takeReturnTo, useStore } from '@/store'
 
 type Props = {
-  /** Lower-case SHA-256 hex of the family PIN. */
+  /** Lower-case SHA-256 hex of the site's PIN. */
   expected: string
 }
 
 /**
- * Family PIN gate (UX-19). Asks once per device: success sets `auth.ok` in localStorage.
+ * The PIN gate (UX-19). Asks once per device: success sets `auth.ok` in localStorage.
  * Labelled numeric input with show/hide, error in role="alert", submit on Enter, no lockout.
  * The deep link she opened is kept in sessionStorage (`returnTo`, UX-13) and restored after unlock.
  */
@@ -35,7 +35,7 @@ export function PinPage({ expected }: Props) {
     if (busy) return
     const entered = pin.trim()
     if (!entered) {
-      setError('Type the family PIN first.')
+      setError('Type the PIN first.')
       inputRef.current?.focus()
       return
     }
@@ -63,11 +63,11 @@ export function PinPage({ expected }: Props) {
       <div className="w-full max-w-sm rounded-2xl border border-navy-100 bg-white p-6 shadow-sm">
         <h1 className="text-2xl font-semibold text-navy">Math & Science Trainer</h1>
         <p className="mt-1 text-sm text-navy/80">
-          Enter the family PIN. This device remembers it, so you only need to do this once.
+          Enter the PIN you were given for this site. This device remembers it, so you only need to do this once.
         </p>
         <form onSubmit={submit} className="mt-5 space-y-3" noValidate>
           <label htmlFor={inputId} className="block text-sm font-semibold text-navy">
-            Family PIN
+            PIN
           </label>
           <div className="flex gap-2">
             <input
