@@ -16,6 +16,7 @@ import {
   validateSigFigTask,
 } from '@/engine'
 import { elementBySymbol, elementByZ, NATURAL_ISOTOPES, NOTABLE_ISOTOPES } from '@/engine/chem/elements'
+import { isLessonId } from '@/shared/lessons'
 import type { ErrorPatternId } from '@/shared/types'
 
 const TEMPLATES = ['atom.particles', 'atom.notation', 'atom.avgmass', 'atom.abundance'] as const
@@ -69,7 +70,8 @@ describe('atoms module registration', () => {
     const m = getModule('atoms')
     expect(m.subject).toBe('Chemistry')
     expect(m.title).toBe('Atomic structure')
-    const ids = MODULES.map((x) => x.id)
+    // The parts-kit lessons come in by rule, not by name: content/lessons/lessons.test.ts.
+    const ids = MODULES.map((x) => x.id).filter((id) => !isLessonId(id))
     expect(ids.indexOf('atoms')).toBe(ids.indexOf('sigFigs') + 1)
     expect(m.templates.map((t) => t.id)).toEqual(TEMPLATES)
     expect(m.progress(generateProblem('atoms', 'atom.particles', 1), null, false)).toMatchObject({ stage: 0, total: 1 })
