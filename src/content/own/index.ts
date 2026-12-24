@@ -2,7 +2,7 @@
  * "Check my own problem": which modules can take her own problem, and their constructors (one per module, beside
  * the module's templates: src/content/modules/<module>/own.ts). See docs/progress/own-problem.md.
  */
-import type { ModuleId } from '@/shared/types'
+
 import { ownInequalities } from '../modules/inequalities/own'
 import { ownInverses } from '../modules/inverses/own'
 import { ownExpLogEquations } from '../modules/expLogEquations/own'
@@ -11,22 +11,19 @@ import { ownQuadratics } from '../modules/quadratics/own'
 import { ownDiffQuotient } from '../modules/diffQuotient/own'
 import { fail, ownFlags, ownOptionsFromFlags, ownStatement, type OwnConstructor, type OwnOptions, type OwnResult } from './core'
 
-export * from './core'
 
-const CONSTRUCTORS: readonly OwnConstructor[] = [ownInequalities, ownInverses, ownExpLogEquations, ownLogProperties, ownQuadratics, ownDiffQuotient]
+export * from './core'
+export { hasOwnProblems, OWN_MODULES } from './modules'
+
+/** One for each of OWN_MODULES (modules.ts, which the first screen reads without any of this). */
+export const CONSTRUCTORS: readonly OwnConstructor[] = [ownInequalities, ownInverses, ownExpLogEquations, ownLogProperties, ownQuadratics, ownDiffQuotient]
 
 const BY_MODULE = new Map<string, OwnConstructor>(CONSTRUCTORS.map((c) => [c.moduleId, c]))
-
-/** The modules that offer "Check my own problem", in this order. */
-export const OWN_MODULES: readonly ModuleId[] = CONSTRUCTORS.map((c) => c.moduleId)
 
 export function ownConstructor(moduleId: string | undefined): OwnConstructor | null {
   return (moduleId && BY_MODULE.get(moduleId)) || null
 }
 
-export function hasOwnProblems(moduleId: string | undefined): boolean {
-  return ownConstructor(moduleId) !== null
-}
 
 /**
  * Her text as a problem of `kindId` in the module, or why not. Never throws. The options (her answer rounded) reach

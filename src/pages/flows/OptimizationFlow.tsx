@@ -19,7 +19,7 @@ import { displayNode, finalRoute, readOptEquation, readOptNumber, type OptVar } 
 import { nodeToLatex } from '@/notation'
 import type { ProgressLine } from '@/problem/stepEngine'
 import { safeLatex } from '@/problem/stepEngine'
-import { verdictFromOptPart } from '@/problem/tutorContext'
+import { verdictFromOptPart } from '@/problem/tutorVerdict'
 import { useStore } from '@/store'
 import { NotAnAttemptNotice, useHintLadder, type LadderRung } from './hintLadder'
 import { PolyTextBox, savePolyEntries } from './polyUi'

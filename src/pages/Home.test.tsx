@@ -89,11 +89,11 @@ const unit7Titles = [
   'The tangent, sine and cosine ratios',
   'Angles of elevation and depression',
 ]
-const unit8Titles = ['Tangents, arcs and chords', 'Inscribed and other angles', 'Segment lengths and circle equations']
+const unit8Titles = ['Tangents, arcs and chords', 'Inscribed and other angles', 'Segment lengths and circle equations', 'Loci and constructions']
 const unit9Titles = ['Areas of polygons', 'Circles: circumference, area, arcs and sectors', 'Area ratios, shaded regions and probability']
-const unit10Titles = ['Prisms and pyramids']
-const unit11Titles = ['Coordinate geometry']
-const unit12Titles = ['Transformations in the plane']
+const unit10Titles = ['Prisms and pyramids', 'Cylinders, cones and spheres', 'Composite and similar solids']
+const unit11Titles = ['Coordinate geometry', 'Coordinate proofs']
+const unit12Titles = ['Transformations in the plane', 'Symmetry and combined motions']
 
 function done(at: number, moduleId: string, skill: string): Ev {
   return {
@@ -242,7 +242,7 @@ describe('Home: classes and units', () => {
     fireEvent.click(unit3)
     expect(moduleTitles()).toEqual(['Parallel lines and transversals', 'Angles of triangles and polygons'])
     fireEvent.click(unit4)
-    expect(moduleTitles()).toEqual(['Congruent triangles', 'Isosceles and equilateral triangles', 'Proving triangles congruent'])
+    expect(moduleTitles()).toEqual(['Congruent triangles', 'Isosceles and equilateral triangles', 'Proving triangles congruent', 'Medians, altitudes and centers', 'Inequalities in triangles'])
     fireEvent.click(unit5)
     expect(moduleTitles()).toEqual(unit5Titles)
     fireEvent.click(unit6)

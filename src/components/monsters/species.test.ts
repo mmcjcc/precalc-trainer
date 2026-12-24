@@ -6,6 +6,8 @@
 import { describe, expect, it } from 'vitest'
 import { ERROR_PATTERNS, lessonPatterns } from '@/engine'
 import '@/content/lessons'
+import '@/content/modules/satrw/mistakes'
+import '@/content/sat/slips'
 import { lessonSubject } from '@/content/parts/define'
 import { NOT_MONSTERS, RARE, SPECIES, isMonster, speciesForEdition, speciesOf, variantIndex } from './species'
 

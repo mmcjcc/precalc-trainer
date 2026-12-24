@@ -19,290 +19,12 @@ import { mathWords } from '@/shared/mathText'
 import { detectInverseCompletion } from '@/problem/inverse'
 import { buildStepContext, classifyStep } from '@/problem/stepEngine'
 import type { GraphSpec } from '@/shared/types'
-import { useStore } from '@/store'
+import { COVERED_STEP_TEMPLATES, offersExample } from './exampleOffer'
 import { show, unit1Parts, vertexFormSteps } from './workedExampleUnit1'
 
-/**
- * Line-by-line problem templates where walking `mod.nextStep` from the starting line reaches completion
- * and every walked line passes that module's own step checker.
- */
-export const COVERED_STEP_TEMPLATES = [
-  'ineq.linear',
-  'ineq.distribute',
-  'ineq.fraction',
-  'ineq.compound',
-  'inv.linear',
-  'inv.cbrt-shift',
-  'inv.frac-linear',
-  'inv.rational',
-  'inv.mobius',
-  'dq.linear',
-  'dq.quadratic',
-  'dq.rational',
-  'dq.radical',
-  'lp.expand',
-  'lp.condense',
-  'ee.exponential',
-  'ee.logarithmic',
-  'ee.quadratic',
-  'ti.simplify',
-  'ti.verify',
-  'cs.form',
-] as const
-
-/**
- * Answer / parts templates where the sibling statement is distinct from hers and each part renders
- * cleanly with its answer and the module's own hint/rule wording as the reason.
- */
-export const COVERED_PARTS_TEMPLATES = [
-  // Precalc Unit 1 (workedExampleUnit1.ts).
-  'nl.read',
-  'gf.features',
-  'comp.expr',
-  'comp.value',
-  'comp.domain',
-  'comp.decompose',
-  'ops.table',
-  'ops.graph',
-  'ops.formula',
-  'tr.describe',
-  'tr.formula',
-  'tr.point',
-  'tr.equation',
-  'tr.steps',
-  'pw.evaluate',
-  'pw.graph',
-  'pw.domain',
-  'pw.continuous',
-  'pw.write',
-  'arc.rate',
-  'evenOdd.poly',
-  'evenOdd.special',
-  'inv.quadratic-not',
-  'cs.vertex',
-  'opt.wall',
-  'opt.pens',
-  'opt.numbers',
-  'opt.revenue',
-  'sd.table',
-  'sd.value',
-  'sd.factor',
-  'ld.long',
-  'pz.zeros',
-  'pz.end',
-  'pz.build',
-  'pz.rational',
-  'fa.gcf',
-  'fa.squares',
-  'fa.cubes',
-  'fa.trinomial',
-  'fa.grouping',
-  'fa.complete',
-  'rf.features',
-  'rf.asymptote',
-  'rf.equation',
-  'sc.poly',
-  'sc.rational',
-  'sc.chart',
-  'cx.arith',
-  'cx.divide',
-  'cx.powers',
-  'cx.quadratic',
-  'cx.zeros',
-  'eg.features',
-  'eg.inverse',
-  'em.interest',
-  'em.halflife',
-  'em.growth',
-  'lf.value',
-  'lf.convert',
-  'lf.decimal',
-  'dr.domain',
-  'dr.range',
-  'pt.locate',
-  'pt.valence',
-  'pt.trends',
-  'pt.ions',
-  'pt.why',
-  'nm.ion',
-  'nm.ionicFormula',
-  'nm.ionicName',
-  'nm.ionicFromName',
-  'nm.molecular',
-  'nm.acid',
-  'nm.hydrate',
-  'nm.classify',
-  'ti.express',
-  // Geometry. ga.words, gl3.pairs and gc.which are left off: see docs/progress/examples-parity.md.
-  'gs.addition',
-  'gs.midpoint',
-  'gs.coord',
-  'ga.addition',
-  'ga.bisector',
-  'ga.pairs',
-  'gl.related',
-  'gl.truth',
-  'gl.laws',
-  'gp.reason',
-  'gp.algebraic',
-  'gp.twocolumn',
-  'gl3.solve',
-  'gl3.converse',
-  'gl3.slopes',
-  'gpa.triangle',
-  'gpa.polygon',
-  'gc.parts',
-  'gc.solve',
-  'gi.solve',
-  'gt.twocolumn',
-  'gq.props',
-  'gq.prove',
-  'gq.coords',
-  'gs.props',
-  'gs.classify',
-  'gz.midseg',
-  'gz.isosceles',
-  'gr.proportion',
-  'gr.polygons',
-  'gt.prove',
-  'gt.solve',
-  'gp.splitter',
-  'gp.bisector',
-  'rs.mean',
-  'rs.altitude',
-  'py.side',
-  'py.classify',
-  'py.apply',
-  'sp.special',
-  'tr.ratio',
-  'tr.side',
-  'tr.angle',
-  'el.story',
-  'el.two',
-  'tc.tangent',
-  'tc.arcs',
-  'tc.chords',
-  'ia.inscribed',
-  'ia.inside',
-  'ia.outside',
-  'cm.lengths',
-  'cm.equation',
-  'ar.basic',
-  'ar.special',
-  'ar.regular',
-  'ca.circle',
-  'ca.sector',
-  'ca.segment',
-  'ra.shared',
-  'ra.similar',
-  'ra.shaded',
-  'ra.chance',
-  'sv.prism',
-  'sv.pyramid',
-  'sv.reverse',
-  'cg.partition',
-  'cg.vector',
-  'cg.figure',
-  'cg.classify',
-  'tf.reflect',
-  'tf.translate',
-  'tf.rotate',
-  'tf.dilate',
-  'tf.compose',
-  'gpf.triangles',
-  'gpf.quads',
-  'gpf.similar',
-  // Precalc trig, Units 4–5.
-  'am.convert',
-  'am.coterminal',
-  'am.reference',
-  'am.arc',
-  'rt.ratios',
-  'rt.special',
-  'rt.side',
-  'rt.angle',
-  'uc.exact',
-  'uc.point',
-  'uc.given',
-  'uc.solve',
-  'sg.features',
-  'sg.equation',
-  'sg.model',
-  'og.features',
-  'og.match',
-  'it.evaluate',
-  'it.compose',
-  // Chemistry chapters 3–5.
-  'sf.count',
-  'sf.round',
-  'sf.muldiv',
-  'sf.addsub',
-  'sf.mixed',
-  'sf.sci',
-  'atom.particles',
-  'atom.notation',
-  'atom.avgmass',
-  'atom.abundance',
-  'light.freq',
-  'light.wavelength',
-  'light.energy',
-  'light.spectrum',
-  'ec.full',
-  'ec.shorthand',
-  'ec.ion',
-  'ec.identify',
-  'ec.valence',
-  'ec.diagram',
-  'qn.meaning',
-  'qn.allowed',
-  'qn.count',
-  'qn.name',
-  'qn.shapes',
-  'qn.pauli',
-  // Precalc trig, Unit 6 part 2.
-  'ta.sumdiff',
-  'ta.double',
-  'ta.half',
-  'te.linear',
-  'te.factor',
-  // Precalc trig, Unit 7 (oblique triangles).
-  'ot.sines',
-  'ot.ambiguous',
-  'ot.cosines',
-  'ot.area',
-  'ot.choose',
-  // Chemistry chapter 8 (ionic and metallic bonding).
-  'ib.valence',
-  'ib.dots',
-  'ib.transfer',
-  'ib.props',
-  'mb.sea',
-  // Chemistry chapter 9 (covalent bonding).
-  'cb.electrons',
-  'cb.dots',
-  'cb.shape',
-  'cb.polarity',
-  'cb.forces',
-  // Chemistry chapter 10 (the mole; percent composition and formulas).
-  'mo.particles',
-  'mo.molarMass',
-  'mo.mass',
-  'mo.gas',
-  'cf.percent',
-  'cf.empirical',
-  'cf.molecular',
-  // Chemistry chapter 11 (chemical reactions).
-  'rx.count',
-  'rx.balance',
-  'rx.types',
-  'rx.predict',
-  'rx.word',
-] as const
+export * from './exampleOffer'
 
 const STEP_SET = new Set<string>(COVERED_STEP_TEMPLATES)
-const PARTS_SET = new Set<string>(COVERED_PARTS_TEMPLATES)
-
-export const COVERED_TEMPLATES = [...COVERED_STEP_TEMPLATES, ...COVERED_PARTS_TEMPLATES] as const
 
 export interface WorkedStepLine {
   /** 1-based step number in the walk. */
@@ -388,27 +110,6 @@ export function exampleStatement(example: WorkedExample): { text: string; math: 
   const { statementText: text, moduleId } = example.sibling
   const words = /[A-Za-z]{4,}/.test(text.replace(/^\s*[fgh]\(x\)\s*=/, '').replace(/(?<![A-Za-z])(?:sqrt|cbrt|arcsin|arccos|arctan)(?![A-Za-z])/g, ''))
   return { text, math: moduleId !== 'sigFigs' && !(text.includes(' ') && words) }
-}
-
-/**
- * Whether this problem instance offers the "Example — see one like it" button.
- * Never offered on her own typed problem (`instance.own`) or on uncovered templates.
- */
-export function offersExample(instance: ProblemInstance): boolean {
-  if (instance.own) return false
-  // Every parts-kit lesson: its parts carry their own worked lines.
-  if (instance.answer.type === 'parts') return true
-  return STEP_SET.has(instance.templateId) || PARTS_SET.has(instance.templateId)
-}
-
-/**
- * Append an `example_viewed` event to the store's event log without touching the active attempt's
- * `firstTry`, `revealed`, `hintsUsed`, or `steps`.
- */
-export function recordExampleViewed(skill: string, moduleId: string, now = Date.now()): void {
-  useStore.setState((s) => ({
-    events: [...s.events, { t: 'example_viewed', skill, moduleId, at: now }],
-  }))
 }
 
 function findRule(cards: readonly RuleCard[], id: string | undefined): RuleCard | undefined {
@@ -1510,9 +1211,14 @@ function buildPartsExample(sibling: ProblemInstance): WorkedPartsExample | null 
   return out
 }
 
+/** The things a problem lists: "1. propane" on a line of the prompt, "Change 2: ..." among its formulas. */
+const LISTED = /^(?:\d+\.|change \d+:)\s+(.*)$/i
+/** Digits that only say which one is meant, the same on every seed: "2." in a list, "chain 1", "Change 2". */
+const POINTERS = /^\d+\.\s|\b(?:chain|change) \d+\b/gim
+
 /** Every number a parts-kit problem prints, sorted: two problems with the same ones are the same problem to her. */
 function printedNumbers(a: PartsAnswer): string {
-  const texts = [a.prompt, ...(a.display ?? []), ...a.parts.map((p) => p.ask ?? '')].map(mathWords)
+  const texts = [a.prompt, ...(a.display ?? []), ...a.parts.map((p) => p.ask ?? '')].map((t) => mathWords(t.replace(POINTERS, ' ')))
   return texts.flatMap((t) => t.match(/\d+(?:[.,]\d+)*/g) ?? []).sort().join(' ')
 }
 
@@ -1526,10 +1232,22 @@ function kitFace(a: PartsAnswer): { words: string; numbers: string; figures: str
   }
 }
 
-/** The parts whose typed answer is hers too: the example would hand it to her. A word answer is a button on every seed. */
+const listed = (a: PartsAnswer): string[] => [...a.prompt.split('\n'), ...(a.display ?? [])].flatMap((line) => LISTED.exec(line.trim())?.[1] ?? [])
+
+/** The two problems list the same thing: the example would work out her propane. */
+function sharesListed(a: PartsAnswer, hers: PartsAnswer): boolean {
+  const lines = listed(hers)
+  return listed(a).some((line) => lines.includes(line))
+}
+
+/**
+ * The parts whose typed answer is hers too: the example would hand it to her. A name she has to type is hers in whichever
+ * part it stands; other answers without a digit are the same few on every seed.
+ */
 function sharesTyped(a: PartsAnswer, hers: PartsAnswer): boolean {
   return a.parts.some((part) => {
     if (part.kind === 'choice' || part.kind === 'multi' || part.kind === 'order') return false
+    if (part.kind === 'custom' && part.input === 'text') return hers.parts.some((p) => p.kind === 'custom' && p.checker === part.checker && answerWords(p) === answerWords(part))
     const own = hers.parts.find((p) => p.id === part.id && p.kind === part.kind)
     if (!own) return false
     const answer = answerWords(part)
@@ -1545,14 +1263,15 @@ const KIT_MOST_TRIES = 120
  * A sibling for a parts-kit problem. The best one is the same variant (`params.variant`) and shares neither her numbers,
  * nor her picture, nor the answer she has to type in any part. A lesson may have a picture that never changes (a
  * solubility chart) or only a few possible answers, so when no sibling has it all, the one that has most will do; not
- * telling her an answer counts most, then the variant. A sibling that only looks like her problem never does.
+ * telling her an answer counts most, then the variant, then that it is about other things than the ones her problem lists
+ * (the same clue may stand in every problem of a kind). A sibling that only looks like her problem never does.
  */
 function buildKitExample(instance: ProblemInstance, hers: PartsAnswer, offset: number): WorkedPartsExample | null {
   const face = kitFace(hers)
-  const best = 15
+  const best = 31
   let found: { example: WorkedPartsExample; score: number } | null = null
   for (let tries = 0; tries < KIT_MOST_TRIES; tries++) {
-    if (tries >= KIT_TRIES && found && found.score >= 12) break
+    if (tries >= KIT_TRIES && found && found.score >= 24) break
     const seed = candidateSeed(instance.seed, Math.max(1, offset) + tries)
     let sibling: ProblemInstance
     try {
@@ -1567,7 +1286,11 @@ function buildKitExample(instance: ProblemInstance, hers: PartsAnswer, offset: n
     // Numbers she has already: the same problem in other words. Without any numbers, the words or the picture decide.
     if (other.numbers !== '' ? other.numbers === face.numbers && !(newFigures && face.figures !== '') : other.words === face.words && other.figures === face.figures) continue
     const score =
-      (sharesTyped(a, hers) ? 0 : 8) + (sibling.params?.variant === instance.params?.variant ? 4 : 0) + (a.expectedDisplay !== hers.expectedDisplay ? 2 : 0) + (newFigures && other.numbers !== face.numbers ? 1 : 0)
+      (sharesTyped(a, hers) ? 0 : 16) +
+      (sibling.params?.variant === instance.params?.variant ? 8 : 0) +
+      (sharesListed(a, hers) ? 0 : 4) +
+      (a.expectedDisplay !== hers.expectedDisplay ? 2 : 0) +
+      (newFigures && (other.numbers !== face.numbers || face.numbers === '') ? 1 : 0)
     if (found && score <= found.score) continue
     const example = buildPartsExample(sibling)
     if (example?.kind !== 'parts') continue

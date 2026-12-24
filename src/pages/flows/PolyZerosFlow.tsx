@@ -22,7 +22,7 @@ import {
 import { getModule } from '@/content/registry'
 import type { RuleCard } from '@/content/types'
 import { liveParseError, safeLatex, type ProgressLine } from '@/problem/stepEngine'
-import { verdictFromPoly } from '@/problem/tutorContext'
+import { verdictFromPoly } from '@/problem/tutorVerdict'
 import type { VarName } from '@/shared/types'
 import { useStore } from '@/store'
 import { ProblemFrame } from './ProblemFrame'

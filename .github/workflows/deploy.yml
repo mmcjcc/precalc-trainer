@@ -33,7 +33,7 @@ concurrency:
 
 jobs:
   check:
-    name: typecheck
+    name: typecheck / size
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -51,6 +51,13 @@ jobs:
           node node_modules/typescript/bin/tsc -p tsconfig.app.json --noEmit
           node node_modules/typescript/bin/tsc -p tsconfig.node.json --noEmit
           node node_modules/typescript/bin/tsc -p server/tsconfig.json --noEmit
+
+      # Only to measure it: the image makes its own build.
+      - name: Build
+        run: node node_modules/vite/bin/vite.js build
+
+      - name: Size budget (what a phone fetches before the first screen)
+        run: node scripts/size-budget.mjs
 
   # The whole suite, split over parallel machines by vitest (every file runs in exactly one shard). One machine
   # took 22 minutes; the longest single file takes about four.

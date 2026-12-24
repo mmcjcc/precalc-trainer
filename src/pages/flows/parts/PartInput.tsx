@@ -174,25 +174,22 @@ function MeasuredInput({ part, entries, onChange, onSubmit, checkLabel, invalid 
   // What she typed stays in the box she typed it in; after a reload the stored text is split again.
   const shown = composeSigFigText(typed.coefficient, typed.power) === stored ? typed : splitMeasured(stored)
   return (
-    <div className="space-y-2">
-      <SigFigNumeralInput
-        coefficient={shown.coefficient}
-        power={shown.power}
-        onChange={(next) => {
-          setTyped(next)
-          onChange({ [part.id]: composeSigFigText(next.coefficient, next.power) })
-        }}
-        onSubmit={onSubmit}
-        unit={part.unit ?? ''}
-        submitLabel="Check"
-        submitName={checkLabel}
-        label={part.label}
-        signed={part.signed === true}
-        describedBy={`part-${part.id}-hint`}
-        invalid={invalid}
-      />
-      <Hint id={`part-${part.id}-hint`} text={part.hint} />
-    </div>
+    <SigFigNumeralInput
+      coefficient={shown.coefficient}
+      power={shown.power}
+      onChange={(next) => {
+        setTyped(next)
+        onChange({ [part.id]: composeSigFigText(next.coefficient, next.power) })
+      }}
+      onSubmit={onSubmit}
+      unit={part.unit ?? ''}
+      submitLabel="Check"
+      submitName={checkLabel}
+      label={part.label}
+      signed={part.signed === true}
+      help={part.hint}
+      invalid={invalid}
+    />
   )
 }
 

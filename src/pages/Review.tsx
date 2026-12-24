@@ -11,6 +11,7 @@ import {
 import { seedToBase36 } from '@/content/rng'
 import { satOpen } from '@/content/sat/gate'
 import { useFullScreenPage } from '@/components/appChrome'
+import { ProblemGate } from '@/components/ContentGate'
 import { SatNotice } from '@/components/sat/SatNotice'
 import { lazyRetry } from '@/lazyRetry'
 import { useAttempt, useEvents, useSettings, useStore, type Attempt } from '@/store'
@@ -357,12 +358,14 @@ function InProgress({
       {shown.current.live ? (
         <ReviewChromeProvider value={chrome}>
           <Suspense fallback={<p role="status" className="py-6 text-center text-navy/70">Loading…</p>}>
-            <ProblemView
-              key={`${index}:${problem.moduleId}/${problem.templateId}/${problem.seed}`}
-              moduleId={problem.moduleId}
-              templateId={problem.templateId}
-              seed={seedToBase36(problem.seed)}
-            />
+            <ProblemGate modules={[problem.moduleId]}>
+              <ProblemView
+                key={`${index}:${problem.moduleId}/${problem.templateId}/${problem.seed}`}
+                moduleId={problem.moduleId}
+                templateId={problem.templateId}
+                seed={seedToBase36(problem.seed)}
+              />
+            </ProblemGate>
           </Suspense>
         </ReviewChromeProvider>
       ) : (

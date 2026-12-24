@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { generateProblem, getModule } from '@/content'
+import { ContentNotLoaded } from './outline'
 import { redraw } from './registry'
 import { mixSeed } from './rng'
 
@@ -50,5 +51,17 @@ describe('a problem that its own type refuses', () => {
     quiet()
     refusing(() => true)
     expect(() => generateProblem(...TYPE, 419)).toThrow('refused 419')
+  })
+
+  it('is not looked for again when only the files of the lesson are missing', () => {
+    const template = getModule(TYPE[0]).templates.find((t) => t.id === TYPE[1])!
+    const made = vi.spyOn(template, 'generate').mockImplementation(() => {
+      throw new ContentNotLoaded(TYPE[0])
+    })
+    redraw.on = true
+    const log = quiet()
+    expect(() => generateProblem(...TYPE, 419)).toThrow(ContentNotLoaded)
+    expect(made).toHaveBeenCalledTimes(1)
+    expect(log).not.toHaveBeenCalled()
   })
 })

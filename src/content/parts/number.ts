@@ -3,7 +3,7 @@
  * Every kind of part that holds a number goes through here, so "3√2", "(3√2, 5)" and a box of a matrix are judged alike.
  */
 import { parseSigFigNumeral } from '@/engine'
-import { ratAbs, ratCmp, ratEq, ratFirstPlace, ratFromDec, ratSub, rat, roundRatToPlace, type Rat } from '@/engine/sigfigs/decimal'
+import { ratAbs, ratCmp, ratEq, ratFirstPlace, ratFromDec, ratMul, ratSub, rat, roundRatToPlace, type Rat } from '@/engine/sigfigs/decimal'
 import { sigFigDec } from '@/engine/sigfigs/parse'
 import { approxValue, geoQty, geoSum, readGeoAnswer, sameGeoValue, type GeoQty, type GeoValue } from '../modules/geometry/answer'
 import { plainSigns } from './expr'
@@ -14,8 +14,8 @@ import type { AnswerWord } from './types'
 // What stands around a number: a name, a unit, a dollar sign, thousands commas
 // ---------------------------------------------------------------------------
 
-/** "x =", "m∠A =", "|v| =", "f(3) =", "a_1 =", "sin(A) =", "Δx ≈". Never "2x =": that is an equation, not a name. */
-const NAME = /^\s*(?:(?:m\s*)?∠\s*[A-Za-z0-9]{1,3}|\|{1,2}\s*[A-Za-zα-ωΔ]{1,3}\s*\|{1,2}|[A-Za-zα-ωΑ-ΩΔ][A-Za-z0-9_'′₀-₉]{0,8}(?:\s*\([A-Za-zα-ω0-9°\s]{1,6}\))?)\s*[=≈]\s*/
+/** "x =", "m∠A =", "|v| =", "f(3) =", "f(−2) =", "a_1 =", "sin(A) =", "Δx ≈". Never "2x =": that is an equation, not a name. */
+const NAME = /^\s*(?:(?:m\s*)?∠\s*[A-Za-z0-9]{1,3}|\|{1,2}\s*[A-Za-zα-ωΔ]{1,3}\s*\|{1,2}|[A-Za-zα-ωΑ-ΩΔ][A-Za-z0-9_'′″₀-₉]{0,8}(?:\s*\(\s*[-−–]?[A-Za-zα-ω0-9°\s]{1,6}\))?)\s*[=≈]\s*/
 
 /** The value after a name; a name with nothing after it is left as "". */
 export function dropName(text: string): string {
@@ -46,6 +46,11 @@ const unitKey = (u: string): string =>
     .replace(/\p{L}+/gu, symbolOf)
     .replace(/[\s().*^°]/g, '')
 
+const SHORT_FORMS: Readonly<Record<string, RegExp>> = {
+  'mol/l': /^(.*[^\p{L}\s])\s*(?:M|molar)$/u,
+  times: /^(.*[^\p{L}\s])\s*(?:x|×|times)(?:\s+(?:as\s+(?:large|big|much|many|high|great)|larger|bigger|more|higher|greater))?$/iu,
+}
+
 /** The part's own unit typed after the number. It is printed beside the box, so she need not type it, but may. */
 export function dropUnit(text: string, unit: string | undefined): string {
   // Phones have two look-alikes of the degree sign, and one of them counts as a letter.
@@ -53,6 +58,9 @@ export function dropUnit(text: string, unit: string | undefined): string {
   if (!unit) return t
   const wanted = unitKey(unit)
   if (!wanted) return t
+  // The two short ways a unit is written that share no letter with it: 0.43 M is 0.43 mol/L, and 43x is 43 times.
+  const short = SHORT_FORMS[wanted]?.exec(t)
+  if (short) return short[1]!.trim()
   // The key of °C is that of C, so the search below stops at the letter: the degree sign in front of it goes here.
   const bare = (s: string): string => (unit.startsWith('°') ? s.trim().replace(/\s*(?:°|deg(?:rees?)?\.?)$/i, '') : s.trim())
   // Try every place where the number could end, longest number first, so "5 m" and "5m" both lose the m.
@@ -173,6 +181,7 @@ export interface ExactOptions {
   unit?: string
 }
 
+const POWER_LEFT = 'That is still a power. Multiply it out, and write the number with all its digits.'
 export const ONE_NUMBER = 'Type one number: a whole number, a fraction, a decimal, or a simplest radical.'
 
 /** The geometry reader speaks of lengths and of x; here the number may be anything. */
@@ -229,6 +238,7 @@ export function readExact(raw: string, opts: ExactOptions = {}): ExactParse {
 
   const g = readGeoAnswer(s, { sum: opts.sum === true, ratio: opts.ratio === true })
   if (!g.ok) {
+    if (/^[-+]?\d+(?:\.\d+)?\s*\^\s*\(?\s*[-+]?\d+\s*\)?$/.test(s)) return { ok: false, message: POWER_LEFT }
     const withUnit = opts.unit !== undefined && /can’t read/.test(g.message) && /^[-+]?[\d.]/.test(s)
     return { ok: false, message: withUnit ? 'Type only the number. Its unit is already printed after the box.' : friendly(g.message) }
   }
@@ -469,7 +479,9 @@ export function judgeDecimal(hers: DecimalRead, target: DecimalTarget, traps: re
   const slack = target.slack ?? 0
   const honest = [target.value, ...(target.alt ?? [])].map(ratOfNumber)
   const her = hers.value
-  const atPlace = rounded(her, place)
+  // Two figures of 9.5e-6 end one place below those of 1.0e-5: rounded at the answer's place, it would pass for that.
+  const ownPlace = target.figs === undefined || her.n === 0n ? place : Math.min(place, ratFirstPlace(her) - target.figs + 1)
+  const atPlace = rounded(her, ownPlace)
 
   const roundsTheAnswer = (at: number): boolean => honest.some((exact) => ratEq(her, rounded(exact, at)))
   const zero = her.n === 0n
@@ -552,7 +564,11 @@ export function judgeDecimal(hers: DecimalRead, target: DecimalTarget, traps: re
   return { is: 'wrong' }
 }
 
-/** Whether a slip gives what she typed, compared the way the right answer is. */
+/**
+ * Whether a slip gives what she typed, compared the way the right answer is. A slip far smaller than the answer has nothing
+ * left at the answer's last place, and neither has most of what she may type: it is compared at its own first two figures,
+ * and the slack becomes as small as it is.
+ */
 export function matchesSlip(hers: DecimalRead, trap: DecimalTrapValue, place: number, allow: Rat): boolean {
   const typed = parseSigFigNumeral(trap.text)
   const text = typed.ok ? ratFromDec(sigFigDec(typed.numeral)) : null
@@ -561,11 +577,14 @@ export function matchesSlip(hers: DecimalRead, trap: DecimalTrapValue, place: nu
   const exact = trap.value === undefined ? text! : ratOfNumber(trap.value)
   if (exact.n === 0n) return hers.value.n === 0n
   if (hers.value.n === 0n) return false
-  // At the places she typed, but never on one figure alone: a single digit agrees with too many numbers.
-  const coarsest = ratFirstPlace(exact) - 1
-  const at = Math.min(hers.place, Math.max(coarsest, place))
-  if (within(rounded(exact, at), hers.value, allow)) return true
-  return hers.place < place && within(rounded(exact, place), rounded(hers.value, place), allow)
+  // At the places she typed, but never on one figure alone: a single digit agrees with too many numbers. (Rounded the way it
+  // was asked, the slip is the text above.)
+  const twoFigures = (r: Rat): number => ratFirstPlace(r) - 1
+  const least = Math.min(place, twoFigures(exact))
+  const give = least < place ? ratMul(allow, unitAt(least - place)) : allow
+  if (within(rounded(exact, Math.min(hers.place, twoFigures(exact))), hers.value, give)) return true
+  // More digits than were asked for are rounded first, hers and the slip's, each with two figures or more.
+  return hers.place < least && within(rounded(exact, least), rounded(hers.value, Math.min(least, twoFigures(hers.value))), give)
 }
 
 function offByPowerOfTen(a: Rat, b: Rat): boolean {

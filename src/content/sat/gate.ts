@@ -3,7 +3,7 @@
  * (items/math/<skill id>.items.ts); until the last one is there, Home, the reviews and the Monsters page show what they
  * showed before, and nothing of the new feature. Everything asks here and nowhere else.
  */
-import { SAT_SLIPS } from './slips'
+import { SAT_MISTAKE_IDS } from './slipNames'
 import { SAT_RW_SKILLS, SAT_SKILLS } from './skills'
 
 // Only the names are read here, and from a bank how many rows passed: the questions themselves load with registry.ts.
@@ -45,7 +45,7 @@ export function setSatGateForTests(open: boolean | null): void {
   forced = open
 }
 
-const FROM_ITEMS = new Set(SAT_SLIPS.map((s) => s.id))
+const FROM_ITEMS = new Set<string>(SAT_MISTAKE_IDS)
 
 /**
  * Can she meet this mistake at all? The ones only SAT questions name wait for the gate, and the reading ones until every

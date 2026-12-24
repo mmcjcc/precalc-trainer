@@ -1,0 +1,24 @@
+import type { LessonMistake } from '@/content/parts/types'
+
+/** The Arrow Juggler's family, like the mistakes of chemical equilibrium. */
+const species = 'reactions'
+
+/** In this order they join the species, so only ever add to the end. */
+export const MISTAKES: Record<string, LessonMistake> = {
+  ks_ion_ratio_missing: { title: 'One solid, more than one ion', lesson: 'The solubility counts formula units. When a formula unit holds two ions of one kind, that ion has twice the concentration.', example: 'SrF₂: [F⁻] = s ✗ → [F⁻] = 2s', species, card: 'ks-ksp' },
+  ks_ions_added: { title: 'A product, not a sum', lesson: 'The p in Ksp stands for product. The ion concentrations are multiplied, each with its exponent.', example: 'CuI: [Cu⁺] + [I⁻] ✗ → [Cu⁺][I⁻]', species, card: 'ks-ksp' },
+  ks_no_powers: { title: 'The exponent went missing', lesson: 'An ion that comes two to a formula unit is a factor two times. Its concentration is squared in Ksp and in Q.', example: 'SrF₂: [Sr²⁺][F⁻] ✗ → [Sr²⁺][F⁻]²', species, card: 'ks-ksp' },
+  ks_coefficient_outside: { title: 'The two gets squared too', lesson: 'The concentration of the doubled ion is all of 2s. The exponent works on the whole of it, on the two as well as on the s.', example: 'SrF₂: s × 2s² ✗ → s × (2s)²', species, card: 'ks-ksp' },
+  ks_halved: { title: 'Undo a product with a root', lesson: 'Ksp comes from multiplying concentrations that all contain s, so it holds a power of s. A root undoes a power. A division would undo a sum.', example: 'CuI: s = Ksp/2 ✗ → s = √Ksp', species, card: 'ks-solubility' },
+  ks_square_root_always: { title: 'Which root is it?', lesson: 'The root depends on how many ions a formula unit gives. Write Ksp with s in it and read off the power of s.', example: 'SrF₂: s = √(Ksp/4) ✗ → s³ = Ksp/4', species, card: 'ks-solubility' },
+  ks_four_forgotten: { title: 'Divide before the root', lesson: 'One ion has the concentration 2s, and that is squared. So a number stands in front of s³, and it has to go before you take the root.', example: 'SrF₂: s³ = Ksp ✗ → 4s³ = Ksp', species, card: 'ks-solubility' },
+  ks_common_ion_ignored: { title: 'Look at what is in the water', lesson: 'The formula for pure water holds only when the solid is the one source of both ions. An ion that is there already changes the count.', example: 'CuI beside I⁻: s = √Ksp ✗ → s = Ksp/[I⁻]', species, card: 'ks-common' },
+  ks_no_dilution: { title: 'Mixing thins both out', lesson: 'After you pour two solutions together, each ion has more liquid around it than before. The number on the bottle is only the start.', example: 'M ✗ → M × own volume/total volume', species, card: 'ks-dilution' },
+  ks_compare_backwards: { title: 'Which number is larger?', lesson: 'Ksp is the most that can stay dissolved. When Q is above it, the extra ions leave as a solid. When Q is below it, there is room for more.', example: 'Q above Ksp: no solid ✗ → Q above Ksp: a solid forms; Q below Ksp: no solid', species, card: 'ks-precipitate' },
+  ks_charge_as_exponent: { title: 'Exponents count ions', lesson: 'The exponent of an ion in Ksp is how many of it one formula unit holds. The charge of an ion only explains why the formula has those numbers.', example: 'SrF₂: [Sr²⁺]²[F⁻] ✗ → [Sr²⁺][F⁻]²', species, card: 'ks-ksp' },
+  ks_ion_halved: { title: 'More ions than solid', lesson: 'When a formula unit falls apart into two ions of one kind, there are more of those ions than there were formula units.', example: 'SrF₂: [F⁻] = s/2 ✗ → [F⁻] = 2s', species, card: 'ks-ksp' },
+  ks_four_outside_root: { title: 'The number belongs inside the root', lesson: 'The number stands in front of s³, not in front of s. Divide by it while s is still cubed, and take the cube root of the result.', example: 'SrF₂: s = ∛Ksp/4 ✗ → s = ∛(Ksp/4)', species, card: 'ks-solubility' },
+  ks_known_ion_doubled: { title: 'Known is known', lesson: 'Only the ions that come from the dissolving solid are counted with s and 2s. A concentration that is given, or that you worked out by dilution, already counts every ion of that kind. It is squared, but not doubled.', example: 'SrF₂ beside F⁻: Ksp = s(2[F⁻])² ✗ → Ksp = s[F⁻]²', species, card: 'ks-common' },
+  ks_no_shared_ion: { title: 'It has to share an ion', lesson: 'A dissolved compound holds a solid back when it brings one of the ions that the solid gives. Two compounds with no ion in common hardly notice each other.', example: 'CuI held back by any dissolved compound ✗ → CuI held back by Cu⁺ or I⁻', species, card: 'ks-common' },
+  ks_wrong_volume: { title: 'Own volume over total volume', lesson: 'The amount of an ion comes from the volume it was in. It then spreads through the whole mixture, so the total volume goes on the bottom.', example: 'M × own volume/other volume ✗ → M × own volume/total volume', species, card: 'ks-dilution' },
+}

@@ -12,6 +12,9 @@ const NOTE =
  */
 export const SAVED_NOTE = 'Your questions and the answers are saved, and a parent can read them.'
 
+/** The part that reads her work did not load: no connection, or a new release of the app. */
+const NOT_LOADED = 'The tutor could not be loaded. Check the connection, reload the page and ask again. Your work is saved.'
+
 export function questionsLeftText(n: number): string {
   return `${n} ${n === 1 ? 'question' : 'questions'} left today`
 }
@@ -27,7 +30,7 @@ type Props = {
   threadId: string | null
   status: TutorStatus
   /** Built at send time, so the context is whatever is on screen now. */
-  makeBody: (question: string) => TutorAskRequest
+  makeBody: (question: string) => TutorAskRequest | Promise<TutorAskRequest>
   /** The problem page marks a finished attempt's thread so a later attempt can drop it. */
   finished?: boolean
   placeholder?: string
@@ -94,7 +97,7 @@ export function TutorChatPanel({
   const streaming = pending !== null
   const canSend = Boolean(threadId) && trimmed.length > 0 && !over && !streaming && remaining > 0
 
-  async function run(id: string, question: string, body: TutorAskRequest) {
+  async function run(id: string, question: string, making: TutorAskRequest | Promise<TutorAskRequest>) {
     setFlagError(null)
     setPending({ question, text: '' })
     const ac = new AbortController()
@@ -120,7 +123,14 @@ export function TutorChatPanel({
       setBucket((prev) => ({ id, turns: [...(prev?.id === id ? prev.turns : []), turn] }))
       setPending(null)
     }
-    await askTutor(body, apply, ac.signal)
+    let body: TutorAskRequest | null = null
+    try {
+      body = making instanceof Promise ? await making : making
+    } catch {
+      apply({ type: 'error', code: 'unavailable', message: NOT_LOADED })
+    }
+    if (ac.signal.aborted) return
+    if (body) await askTutor(body, apply, ac.signal)
     if (!mounted.current || ac.signal.aborted) return
     if (!settled) {
       const turn: StoredTurn = {

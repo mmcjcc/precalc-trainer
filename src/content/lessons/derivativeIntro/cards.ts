@@ -1,0 +1,13 @@
+import type { RuleCard } from '@/content/types'
+
+/** Letters and words only: a number on a card could be some problem's answer. */
+export const CARDS: RuleCard[] = [
+  { id: 'dv-secant', title: 'The slope between two points of a curve', body: 'A line through two points of a curve is called a secant. Its slope is the change in height over the change in x. When the second point is h to the right of a, its height is f(a + h): put a + h in place of every x.', example: 'slope of the secant = (f(a + h) − f(a))/h' },
+  { id: 'dv-limit', title: 'Slide the second point in', body: 'Let h shrink, so that the second point slides along the curve toward the first one. The secants turn toward one line, the tangent. The slope of the curve at the point is the limit of the secant slopes as h goes to zero.', example: 'slope at a = lim (f(a + h) − f(a))/h as h → 0' },
+  { id: 'dv-order', title: 'Simplify first, let h go to zero last', body: 'With h equal to zero at the start, the quotient is zero over zero and tells you nothing. So subtract f(a), bring out the h that every term on top has, cancel it with the h below, and only then let h be zero. With fractions, combine them into one first. With roots, multiply by the conjugate first.', example: 'h(m + kh)/h = m + kh, and m + kh → m' },
+  { id: 'dv-definition', title: 'The derivative', body: 'The derivative f′(x) is the limit of (f(x + h) − f(x))/h as h goes to zero. It is a formula: put any x into it, and it gives the slope of the curve at that x.', example: 'f′(x) = lim (f(x + h) − f(x))/h as h → 0' },
+  { id: 'dv-meaning', title: 'Height and steepness', body: 'f(a) is a height: how far the point is above or below the x-axis. f′(a) is a steepness: how fast the curve rises or falls right there. A curve can be high and nearly flat, or low and steep.', example: 'f(a): how high; f′(a): how steep' },
+  { id: 'dv-tangent', title: 'The tangent line', body: 'The tangent at x = a goes through the point (a, f(a)) and has the slope f′(a). Put the point and the slope into the point-slope form. Both coordinates are subtracted, so a negative one turns into a plus.', example: 'y − f(a) = f′(a)(x − a)' },
+  { id: 'dv-average', title: 'Average velocity', body: 'Average velocity is the change in position divided by the change in time. Subtract in the same order on the top and on the bottom: later minus earlier.', example: '(s(b) − s(a))/(b − a)' },
+  { id: 'dv-instant', title: 'Velocity at an instant', body: 'Velocity at one instant is the derivative of position, v(t) = s′(t). At rest the velocity is zero. A thrown object has velocity zero for one instant, at its highest point, where it stops rising and starts to fall.', example: 'v(t) = lim (s(t + h) − s(t))/h as h → 0' },
+]

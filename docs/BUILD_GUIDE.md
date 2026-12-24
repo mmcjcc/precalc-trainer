@@ -73,7 +73,7 @@ src/
     sets/compare.ts               NEW compareAnswerSet / crossCheck
   content/                        CONTENT agents (one per module) + CALC agent
     types.ts index.ts rng.ts      ARCHITECT. Fixed.
-    modules/index.ts              registers every module (ARCHITECT wires it)
+    modules/packs/*.ts            registers every module, by class (docs/progress/content-on-demand.md)
     calc/                         CALC agent: extend families; `calcPanels(instance)` helper
     modules/numberLine/           CONTENT-NUMBERLINE agent
     modules/inequalities/         CONTENT-INEQ agent

@@ -1,8 +1,11 @@
 import { useMemo } from 'react'
 import { Navigate, useParams, useSearchParams } from 'react-router-dom'
+import { ProblemGate } from '@/components/ContentGate'
 import { getTemplate, hasModule } from '@/content'
 import { hasOwnProblems, ownCanonicalFlags, ownConstructor, ownOptionsFromFlags, ownProblemFromRoute } from '@/content/own'
+import { attemptResolves } from '@/problem/attemptResolves'
 import { ownBuilderPath, ownProblemPath } from '@/problem/ownUrl'
+import { useStore } from '@/store'
 import type { OwnBuilderState } from './OwnBuilder'
 import { ProblemBody } from './Problem'
 import { ProblemBoundary } from './flows/ProblemGuard'
@@ -16,6 +19,15 @@ import { ProblemBoundary } from './flows/ProblemGuard'
  * builder, which says why; flags the module does not write are corrected.
  */
 export function OwnProblemPage() {
+  const { moduleId } = useParams()
+  return (
+    <ProblemGate modules={[moduleId]}>
+      <OwnProblem />
+    </ProblemGate>
+  )
+}
+
+function OwnProblem() {
   const { moduleId, templateId, statement } = useParams()
   const [search] = useSearchParams()
   const given = search.get('d') ?? ''
@@ -24,6 +36,9 @@ export function OwnProblemPage() {
   if (!moduleId || !hasModule(moduleId)) return <Navigate to="/" replace />
   if (!hasOwnProblems(moduleId)) return <Navigate to={`/m/${moduleId}`} replace />
   if (!result.ok) {
+    // "Continue" on Home may have led here: a saved problem that cannot be made is not offered again.
+    const saved = useStore.getState().attempt
+    if (saved) attemptResolves(saved)
     const kind = templateId ? (ownConstructor(moduleId)?.kindOfTemplate(templateId) ?? undefined) : undefined
     const places = ownOptionsFromFlags(flags)?.places
     const state: OwnBuilderState = { text: statement ?? '', check: true, ...(kind ? { kind } : {}), ...(places ? { places } : {}) }

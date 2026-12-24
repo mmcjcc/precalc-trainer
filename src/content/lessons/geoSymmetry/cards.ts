@@ -1,0 +1,13 @@
+import type { RuleCard } from '@/content/types'
+
+/** Letters only: a number on a card could be some problem's answer. */
+export const CARDS: RuleCard[] = [
+  { id: 'gsy-line', title: 'Lines of symmetry', body: 'Fold the figure along the line. The line is a line of symmetry when the two halves match exactly. Congruent halves are not enough: along a diagonal of a long rectangle they are congruent, but the fold does not match.', example: 'fold in your mind: does every vertex land on a vertex?' },
+  { id: 'gsy-turn', title: 'Rotational symmetry', body: 'Turn a copy of the figure on top of the original. The turn works when every vertex lands on a vertex and every side on a side. Going all the way around always works, so look for something smaller first. A figure that has a smaller turn that works has rotational symmetry, and its smallest one is called the angle of rotation.' },
+  { id: 'gsy-regular', title: 'Regular polygons', body: 'A regular polygon has as many lines of symmetry as it has sides. Its smallest turn is a full turn shared equally by its sides.', example: 'n sides: n lines, and the smallest turn is 360°/n' },
+  { id: 'gsy-steps', title: 'Turning from vertex to vertex', body: 'Find the turn that carries one vertex to the next: a full turn shared by the vertices. Divide the turn you are given by it to get the number of steps. Then count that many steps in the direction asked. Clockwise is the way the hands of a clock go.', example: 'steps = given turn ÷ turn from one vertex to the next' },
+  { id: 'gsy-mirror', title: 'Reflecting a point in a vertical or horizontal line', body: 'The image is as far behind the line as the point is in front of it. Only the coordinate that is measured across the line changes.', example: '(j, k) across x = a: (2a − j, k); across y = b: (j, 2b − k)' },
+  { id: 'gsy-two-lines', title: 'Two reflections in a row', body: 'Reflect in two parallel lines, and the figure slides straight across them, twice as far as the lines are apart. Reflect in two lines that cross, and the figure turns around the crossing point, by twice the angle between the lines.', example: 'lines d apart: slide by 2d; lines at an angle θ: turn by 2θ' },
+  { id: 'gsy-glide', title: 'Glide reflection', body: 'Slide the point along a line, then flip it over that same line. Do both steps.', example: 'h along the x-axis, then over it: (j, k) → (j + h, −k)' },
+  { id: 'gsy-three-lines', title: 'Three lines in a row', body: 'Take the first two lines together: they make a slide or a turn. Then see what the third line does to the result. Count the flips as well. Each one turns a figure into its mirror image or back again.', example: 'flip, flip, flip: mirror image, as it was, mirror image' },
+]

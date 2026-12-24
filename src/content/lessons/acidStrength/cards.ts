@@ -1,0 +1,10 @@
+import type { RuleCard } from '@/content/types'
+
+/** The examples use HBrO and 0.77 mol/L, which are in no problem of the lesson. */
+export const CARDS: RuleCard[] = [
+  { id: 'ka-define', title: 'What Ka says', body: 'A weak acid splits only in part: HA ⇌ H⁺ + A⁻. Its constant is Ka = [H⁺][A⁻]/[HA], the two pieces on top and the whole acid below. If only HA was dissolved, every molecule that splits makes one H⁺ and one A⁻. So both have the same concentration, x, and C − x of the acid is left.', example: 'HBrO ⇌ H⁺ + BrO⁻, so Ka = [H⁺][BrO⁻]/[HBrO]' },
+  { id: 'ka-percent', title: 'Percent ionized is a share', body: 'It tells you how much of the acid has split, out of all the acid that was dissolved. Divide [H⁺] by the molarity of the acid. Then multiply by 100 to turn the share into a percent.', example: 'x mol/L of H⁺ from C mol/L of acid: x ÷ C, then times 100' },
+  { id: 'ka-small', title: 'When x is too small to matter', body: 'If K is tiny next to the molarity C, hardly any of it splits, and C − x is as good as C. Then K = x²/C, which gives x² = K × C. The last step is a square root. For an acid, x is [H⁺]. For a weak base with its Kb, x is [OH⁻].', example: '0.77 M HBrO: x² = Ka × 0.77, and x is the square root of that' },
+  { id: 'ka-ph', title: 'Between pH and concentration', body: 'pH = −log [H⁺], and to go back, [H⁺] is ten to the minus pH. A base gives you [OH⁻] instead. Its log leads to the pOH, and pH + pOH = 14.00 at 25 °C takes you to the pH.', example: '[H⁺] = 0.77 mol/L: pH = −log 0.77 ≈ 0.11' },
+  { id: 'ka-compare', title: 'A larger Ka is a stronger acid', body: 'Look at the powers of ten first: the one closer to zero belongs to the larger number. At the same molarity, the acid with the larger Ka makes more H⁺, and more H⁺ means a lower pH. An acid that lets go of its proton easily leaves a partner that hardly wants it back. So the stronger the acid, the weaker its conjugate base.', example: 'HX has a larger Ka than HBrO: HX is the stronger acid, and BrO⁻ is a stronger base than X⁻' },
+]

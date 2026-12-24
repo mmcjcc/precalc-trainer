@@ -10,7 +10,9 @@
 import { registerLessonPatterns } from '@/engine'
 import { lessonEntry, lessonOrder } from '@/shared/lessons'
 import type { ErrorPatternId, ModuleId } from '@/shared/types'
-import { getModule, problemId, registerModule } from '../registry'
+import { throwIfNotLoaded } from '../outline'
+import { notePartsType } from '../partsTypes'
+import { getModule, loadedModule, problemId, registerModule } from '../registry'
 import { makeRng, mixSeed } from '../rng'
 import type { ModuleDef, ProblemInstance, TemplateDef } from '../types'
 import { cardForMistake, issuesOf, type LessonWords } from './check'
@@ -30,6 +32,11 @@ const lessons = new Map<string, LessonDef>()
 const extensions = new Map<string, Map<ModuleId, ModuleExtension>>()
 /** What each parts template's problems may open and name, and the folder it belongs to. */
 const owners = new Map<string, { id: string; words: LessonWords }>()
+
+function own(t: PartsTemplate, id: string, words: LessonWords): void {
+  owners.set(t.id, { id, words })
+  notePartsType(t.id)
+}
 
 /** The slip this seed promises: the first wanted one the draw has, else any of the draw's slips, each as often. */
 function promiseOf(draft: PartsDraft, seed: number): { part: Part; trap: PartTrap } | null {
@@ -104,6 +111,7 @@ export function drawLesson(template: PartsTemplate, def: LessonWords, seed: numb
       if (!issue) return { drawn: { draft, answer }, refusals }
       refusals.push({ ...issue, params: draft.params })
     } catch (e) {
+      throwIfNotLoaded(e)
       // A student should get the next draw rather than an error page; the lesson's tests fail on it.
       refusals.push({ text: `the draw threw: ${e instanceof Error ? e.message : String(e)}`, lesson: true, params: draft?.params })
     }
@@ -206,7 +214,7 @@ export function defineLesson(def: LessonDef): ModuleDef {
   // The catalog goes first: it refuses an id that is taken, and then nothing of the lesson is registered.
   registerLessonPatterns(def.id, def.mistakes)
   lessons.set(def.id, def)
-  for (const t of def.templates) owners.set(t.id, { id: def.id, words: def })
+  for (const t of def.templates) own(t, def.id, def)
   registerModule(module)
   return module
 }
@@ -221,7 +229,7 @@ const extended = new Map<ModuleId, { base: ModuleDef; now: ModuleDef }>()
 export function extendModule(def: ModuleExtension): ModuleDef {
   const entry = lessonEntry(def.id)
   if (entry && !entry.extends?.includes(def.module)) throw new Error(`Lesson ${def.id}: shared/lessons.ts does not say that it extends ${def.module}`)
-  const current = getModule(def.module)
+  const current = loadedModule(def.module)
   const was = extended.get(def.module)
   // A module registered anew since (hot reload, a test) starts over from its own templates.
   const base = was && was.now === current ? was.base : current
@@ -241,7 +249,7 @@ export function extendModule(def: ModuleExtension): ModuleDef {
     templates: [...base.templates, ...all.flatMap((x) => x.templates.map((t) => templateOf(t, extensionWords(x, base), def.module)))],
     ruleCards: [...base.ruleCards, ...all.flatMap((x) => x.cards)],
   }
-  for (const t of def.templates) owners.set(t.id, { id: def.id, words: extensionWords(def, base) })
+  for (const t of def.templates) own(t, def.id, extensionWords(def, base))
   extended.set(def.module, { base, now })
   registerModule(now)
   return now

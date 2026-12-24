@@ -1,13 +1,17 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { problemPath } from '@/problem/url'
 import { resetStoreForTests, useStore } from '@/store'
 import type { TutorStatus, TutorStreamEvent } from '@/shared/tutor'
 import ProblemPage from '@/pages/Problem'
+import { buildTutorContext } from '@/problem/tutorContext'
+import { tutorContext } from './contextLater'
 
 vi.mock('@/components/Graph', () => ({ Graph: () => <div data-testid="graph-stub" /> }))
+// There at once, except where a test says otherwise.
+vi.mock('./contextLater', () => ({ loadTutorContext: vi.fn(async () => buildTutorContext), tutorContext: vi.fn(() => buildTutorContext) }))
 
 function status(over: Partial<TutorStatus> = {}): TutorStatus {
   return {
@@ -93,6 +97,47 @@ afterEach(() => {
 })
 
 describe('Ask panel', () => {
+  it('the part that reads her work is slow: the question is on the screen, and goes out with the work she had when she sent it', async () => {
+    let arrive: () => void = () => {}
+    vi.mocked(tutorContext).mockReturnValueOnce(new Promise((resolve) => (arrive = () => resolve(buildTutorContext))))
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      void init
+      return String(input).includes('/api/tutor/ask')
+        ? sse([frame({ type: 'delta', text: 'Look at the sign.' }), frame({ type: 'done', id: 'a1', remaining: 11, limit: 30 })])
+        : json(status())
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    renderProblem()
+    fireEvent.change(await openAsk(), { target: { value: 'Why?' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }))
+    expect(screen.getByText('Why?')).toBeTruthy()
+    const asked = () => fetchMock.mock.calls.filter(([url]) => String(url).includes('/api/tutor/ask'))
+    expect(asked()).toHaveLength(0)
+    await act(async () => useStore.getState().acceptStep({ text: 'written afterwards' }))
+    arrive()
+    expect(await screen.findByText('Look at the sign.')).toBeTruthy()
+    const body = String(asked()[0]![1]?.body)
+    expect(JSON.parse(body)).toMatchObject({ question: 'Why?', context: { moduleId: 'inequalities' } })
+    expect(body).not.toContain('written afterwards')
+  })
+
+  it('that part does not load: she is told, her question stays, and the next one goes out', async () => {
+    vi.mocked(tutorContext).mockRejectedValueOnce(new Error('gone'))
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) =>
+      String(input).includes('/api/tutor/ask') ? sse([frame({ type: 'delta', text: 'Look again.' }), frame({ type: 'done', id: 'a1', remaining: 11, limit: 30 })]) : json(status()),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    renderProblem()
+    const box = await openAsk()
+    fireEvent.change(box, { target: { value: 'Why?' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }))
+    expect(await screen.findByText(/^The tutor could not be loaded/)).toBeTruthy()
+    expect(screen.getByText('Why?')).toBeTruthy()
+    fireEvent.change(box, { target: { value: 'And now?' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }))
+    expect(await screen.findByText('Look again.')).toBeTruthy()
+  })
+
   it('stays hidden when status fails, returns 503, or is not configured', async () => {
     const fetchMock = vi.fn(async () => {
       throw new Error('offline')
