@@ -1,0 +1,11 @@
+import type { RuleCard } from '@/content/types'
+
+/** Letters only: a number on a card could be some problem's answer. */
+export const CARDS: RuleCard[] = [
+  { id: 'gcp-place', title: 'Placing a figure', body: 'Put one vertex at the origin and one side on the x-axis. The zeros make the work short. The first coordinate of a point says how far across it is, and the second one says how far up.', example: 'j across and k up: (j, k)' },
+  { id: 'gcp-letters', title: 'As few letters as the figure allows', body: 'Use the letters the figure forces and no more. Two points at the same height have the same second coordinate. Two congruent sides get the same letter. A point that may be anywhere gets new letters for both coordinates.', example: 'points at the same height: (j, k) and (r, k)' },
+  { id: 'gcp-length', title: 'Horizontal and vertical sides', body: 'The length of a horizontal side is the difference of the first coordinates of its ends, right end minus left end. The length of a vertical side is the difference of the second coordinates, top minus bottom.', example: 'from (j, k) to (r, k), with r to the right of j: r − j' },
+  { id: 'gcp-formula', title: 'Midpoint, slope and distance', body: 'A midpoint is halfway across and halfway up: add, then halve, in both coordinates. A slope is the change up divided by the change across. A distance comes from the Pythagorean theorem: square both changes, add the squares, and take the square root.', example: 'from (p, q) to (r, s): midpoint ((p + r)/2, (q + s)/2), slope (s − q)/(r − p), distance √((r − p)² + (s − q)²)' },
+  { id: 'gcp-every', title: 'Why letters?', body: 'A proof with letters covers every figure of that kind, because each letter may be any positive number. The same work with numbers covers one figure only.' },
+  { id: 'gcp-shown', title: 'What do the results tell you?', body: 'Each kind of result answers one kind of question. Midpoints say where the middles are, and whether two segments share one. Lengths say which segments are equally long. Slopes say which way a line runs, and whether two lines run the same way or meet at a right angle. Ask which question your results answer, and leave the others open.' },
+]

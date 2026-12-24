@@ -261,7 +261,7 @@ export function readTuple(raw: string, as: 'point' | 'vector' | 'polar', count: 
   // "(x, y) = (3, 4)" and "v = ⟨3, 4⟩", but not "x = 3, y = 4", where each name belongs to its own number.
   t = t.replace(/^[(⟨]\s*[a-zθ]\w*(?:\s*,\s*[a-zθ]\w*)+\s*[)⟩]\s*=\s*/i, '')
   if (topLevel(t).length === 1) t = dropName(t)
-  if (as !== 'vector') t = t.replace(/^[A-Z]['′]*\s*(?=\()/, '')
+  if (as !== 'vector') t = t.replace(/^[A-Z]['′″]*\s*(?=\()/, '')
   if (t === '') return { ok: false, message: 'Type the numbers after the equals sign.' }
 
   const missing = unmatched(t)
