@@ -120,6 +120,53 @@ table('exact -7/3', part({ kind: 'exact', answer: '-7/3', traps: [trap('t_sign',
   ['7/3', 't_sign'],
 ])
 
+// Two spaces on a phone type a full stop.
+table('exact 5/2 with a full stop', part({ kind: 'exact', answer: '5/2' }), [
+  ['5/2.', 'right'],
+  ['x = 5/2.', 'right'],
+  ['5 / 2 .', 'right'],
+  ['2.5.', 'right'],
+  ['5∕2', 'right'],
+  ['5/2..', 'note'],
+])
+table('decimal 12.3 with a full stop', part({ kind: 'decimal', answer: '12.3', value: 12.287, places: 1, unit: 'cm' }), [
+  ['12.3.', 'right'],
+  ['12.3 cm.', 'right'],
+  ['x ~ 12.3', 'right'],
+  ['12.', 'note'],
+  ['13.', 'wrong'],
+])
+table('decimal 10 with two figures, where the point counts', part({ kind: 'decimal', answer: '10.', value: 9.96, figs: 2 }), [
+  ['10.', 'right'],
+  ['x = 10.', 'right'],
+])
+table('formula with a full stop', part({ kind: 'formula', answer: 'Ca(OH)2' }), [
+  ['Ca(OH)2.', 'right'],
+  ['CaOH2.', 'wrong'],
+])
+table('interval with a full stop', part({ kind: 'interval', answer: '(-2, 5]' }), [
+  ['(-2, 5].', 'right'],
+  ['(-2, 5).', 'wrong'],
+])
+table('complex with a full stop', part({ kind: 'complex', answer: ['3 - 2i'] }), [
+  ['3 − 2i.', 'right'],
+])
+
+// A power typed as a plain digit is a slip of the keyboard.
+table('expression, powers without ^', part({ kind: 'expression', answer: '(x + 3)^2', vars: ['x'] }), [
+  ['(x + 3)2', 'note', /\^/],
+  ['(x + 3)3', 'wrong'],
+  ['(x + 3)^2.', 'right'],
+])
+table('expression, a number that does multiply', part({ kind: 'expression', answer: '2(x + 3)', vars: ['x'] }), [
+  ['(x + 3)2', 'right'],
+])
+table('equation of a circle, powers without ^', part({ kind: 'equation', answer: '(x - 2)^2 + (y + 3)^2 = 25', vars: ['x', 'y'] }), [
+  ['(x-2)2+(y+3)2=25', 'note', /\^/],
+  ['(x-2)2+(y+3)2=5', 'wrong'],
+  ['(x-2)²+(y+3)²=25.', 'right'],
+])
+
 // The fraction a phone writes as one character. 4½ is one number, never 4 times ½.
 table('exact 9/2, typed with ½', part({ kind: 'exact', answer: '9/2', unit: 'cm', traps: [trap('t_double', '9')] }), [
   ['4½', 'right'],
