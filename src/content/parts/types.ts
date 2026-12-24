@@ -210,7 +210,8 @@ export type Part = PartBase &
     | { kind: 'formula'; answer: string; ion?: boolean; accept?: string[] }
     /**
      * A product of powers over a product of powers, built by saying for each species whether it goes on top, on the bottom
-     * or is left out, and its exponent (an equilibrium expression; with `topOnly` a rate law). Written "N2=b1;H2=b3;NH3=t2;C=o".
+     * or is left out, and its exponent (an equilibrium expression; with `topOnly` a rate law, whose k
+     * the kit writes itself). Written "N2=b1;H2=b3;NH3=t2;C=o".
      */
     | { kind: 'fraction'; answer: string; species: { id: string; text: string }[]; symbol: string; topOnly?: boolean }
     /** Put the cards in order. `answer` is the ids in order; a trap joins ids with commas. */

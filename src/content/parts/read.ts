@@ -197,6 +197,7 @@ function showFraction(part: PartOf<'fraction'>, text: string): string {
       return [`${mathWords(s.text)}${e === '' || e === '1' ? '' : pretty(`^(${e})`)}`]
     })
   const top = side('t').join('')
+  if (part.topOnly) return `${mathWords(part.symbol)} = k${top}`
   const bottom = side('b')
   const under = bottom.join('')
   return `${mathWords(part.symbol)} = ${top || '1'}${under === '' ? '' : ` / ${bottom.length > 1 ? `(${under})` : under}`}`
