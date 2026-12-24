@@ -1798,7 +1798,7 @@ export const MODULE_OUTLINES: readonly ModuleOutline[] = [
     pack: "readingWriting",
     ruleCount: 1,
     templates: [
-      { id: "rt.pick", title: "Choosing the transition", description: "Decide whether a new sentence turns against, results from, illustrates, adds to, repeats, or follows the one before it.", version: 2 },
+      { id: "rt.pick", title: "Choosing the transition", description: "Decide whether a new sentence turns against, results from, illustrates, adds to, repeats, or follows the one before it.", version: 3 },
     ],
   },
   {
@@ -1810,8 +1810,8 @@ export const MODULE_OUTLINES: readonly ModuleOutline[] = [
     pack: "readingWriting",
     ruleCount: 2,
     templates: [
-      { id: "rb.join", title: "Joining the parts of a sentence", description: "Choose the period, semicolon, comma, or colon that belongs between two parts, and avoid comma splices, run-ons, and fragments.", version: 2 },
-      { id: "rb.inside", title: "Marks inside a sentence", description: "Close extra information with the mark that opened it, and keep single commas away from the subject and its verb.", version: 2 },
+      { id: "rb.join", title: "Joining the parts of a sentence", description: "Choose the period, semicolon, comma, or colon that belongs between two parts, and avoid comma splices, run-ons, and fragments.", version: 3 },
+      { id: "rb.inside", title: "Marks inside a sentence", description: "Close extra information with the mark that opened it, and keep single commas away from the subject and its verb.", version: 3 },
     ],
   },
   {
@@ -1823,8 +1823,8 @@ export const MODULE_OUTLINES: readonly ModuleOutline[] = [
     pack: "readingWriting",
     ruleCount: 2,
     templates: [
-      { id: "rf.agree", title: "The main verb: number and time", description: "Match the main verb to its real subject and not to a closer noun, and keep it in the time that the text sets.", version: 2 },
-      { id: "rf.pronoun", title: "Pronouns and owners", description: "Choose its or their by the noun behind it, and place apostrophes by the number of owners.", version: 2 },
+      { id: "rf.agree", title: "The main verb: number and time", description: "Match the main verb to its real subject and not to a closer noun, and keep it in the time that the text sets.", version: 3 },
+      { id: "rf.pronoun", title: "Pronouns and owners", description: "Choose its or their by the noun behind it, and place apostrophes by the number of owners.", version: 3 },
     ],
   },
 ]
