@@ -25,6 +25,7 @@ import {
   satCoverageSummary,
   skillsInDomain,
   skillStatus,
+  shownUnits,
   unitsWithModules,
   type CourseDef,
   type ModuleDef,
@@ -106,7 +107,7 @@ function visibleCourses(): CourseDef[] {
 /** Last unit that already has modules — where a first visit to this class lands (or the first unit when units own no modules). */
 function defaultUnit(course: CourseDef): UnitDef {
   const ready = unitsWithModules(course)
-  return ready[ready.length - 1] ?? course.units[0]!
+  return ready[ready.length - 1] ?? shownUnits(course)[0] ?? course.units[0]!
 }
 
 function eventCourseId(event: Ev): string | null {
@@ -148,9 +149,9 @@ function resolveSelection(input: {
   const routeCourse = input.routeCourseId ? courses.find((c) => c.id === input.routeCourseId) : undefined
   const savedCourse = input.courseId ? courses.find((c) => c.id === input.courseId) : undefined
   const course = routeCourse ?? savedCourse ?? courseFromEvents(input.events, courses) ?? courses[0]!
-  const routeUnit = routeCourse && input.routeUnitId ? course.units.find((u) => u.id === input.routeUnitId) : undefined
+  const routeUnit = routeCourse && input.routeUnitId ? shownUnits(course).find((u) => u.id === input.routeUnitId) : undefined
   const savedUnitId = input.unitByCourse?.[course.id]
-  const savedUnit = savedUnitId ? course.units.find((u) => u.id === savedUnitId) : undefined
+  const savedUnit = savedUnitId ? shownUnits(course).find((u) => u.id === savedUnitId) : undefined
   // A deep link's unit wins. An unknown unit id is ignored and the saved (or default) unit is used.
   const unit = routeUnit ?? savedUnit ?? defaultUnit(course)
   return { course, unit }
@@ -672,7 +673,7 @@ function HomeScreen() {
     const next = courses.find((c) => c.id === id)
     if (!next) return
     const saved = useStore.getState().settings.unitByCourse?.[id]
-    const nextUnit = next.units.find((u) => u.id === saved) ?? defaultUnit(next)
+    const nextUnit = shownUnits(next).find((u) => u.id === saved) ?? defaultUnit(next)
     remember(next.id, nextUnit.id)
     if (routeCourseId !== undefined && (routeCourseId !== next.id || routeUnitId !== nextUnit.id)) {
       navigate(`/c/${next.id}/${nextUnit.id}`, { replace: true })
@@ -813,7 +814,7 @@ function HomeScreen() {
           aria-label={`${course.title} units`}
           className="flex flex-nowrap gap-2 overflow-x-auto py-1 @4xl:flex-wrap @4xl:overflow-x-visible"
         >
-          {course.units.map((u) => {
+          {shownUnits(course).map((u) => {
             const pressed = u.id === unit.id
             const empty = modulesInUnit(u).length === 0 && !getSatDomainByUnit(u.id)
             return (

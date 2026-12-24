@@ -6,6 +6,7 @@ import { checkParity, evalExpr as evalParity } from '@/engine/parity'
 import { exprEquivalent } from '@/engine/samples'
 import { verifyStep } from '@/engine/verify'
 import { parseInterval, parseSetBuilder, setFromRelation, setsEqual } from '@/notation'
+import { isLessonId } from '@/shared/lessons'
 import type { ModuleId } from '@/shared/types'
 
 const TEMPLATES: { module: ModuleId; template: string }[] = [
@@ -37,9 +38,11 @@ function sameExpr(a: string, b: string): boolean {
 }
 
 describe('module registry', () => {
-  it('registers all seventy-nine modules in display order', () => {
-    expect(MODULES).toHaveLength(79)
-    expect(MODULES.map((m) => m.id)).toEqual([
+  // The parts-kit lessons come in by rule, not by name: content/lessons/lessons.test.ts.
+  it('registers the seventy-nine modules from before the parts kit, in display order', () => {
+    const ids = MODULES.map((m) => m.id).filter((id) => !isLessonId(id))
+    expect(ids).toHaveLength(79)
+    expect(ids).toEqual([
       'numberLine',
       'graphFeatures',
       'domainRange',

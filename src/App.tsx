@@ -40,6 +40,8 @@ const OwnBuilderPage = lazy(() => import('./pages/OwnBuilder'))
 const OwnProblemPage = lazy(() => import('./pages/OwnProblem'))
 const SandboxPage = lazy(() => import('./pages/Sandbox'))
 const AskPage = lazy(() => import('./pages/AskAnything'))
+// Every kind of lesson figure on one page. Development builds only: the published app leaves the page and its code out.
+const FigureGallery = import.meta.env.DEV ? lazy(() => import('./components/figures/FigureGallery')) : null
 
 /** SHA-256 hex from public/config.js (regenerated from APP_PIN in the container). Empty = no gate. */
 function configuredPinHash(): string {
@@ -150,6 +152,7 @@ function UnlockedShell() {
             <Route path="/ask" element={<AskPage />} />
             <Route path="/tutor-log" element={<TutorLogPage />} />
             <Route path="/sandbox" element={<SandboxPage />} />
+            {FigureGallery && <Route path="/dev/figures" element={<FigureGallery />} />}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Suspense>
