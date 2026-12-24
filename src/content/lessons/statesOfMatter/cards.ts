@@ -1,0 +1,10 @@
+import type { RuleCard } from '@/content/types'
+
+/** Rules in words. The numbers on them (273, 760, 101.3) are the rules themselves. */
+export const CARDS: RuleCard[] = [
+  { id: 'sm-temperature', title: 'Temperature is average kinetic energy', body: 'The average kinetic energy of the particles grows in step with the temperature in kelvins. Which gas it is and how much of it there is do not matter. So before you compare or multiply, write every temperature in kelvins.', example: 'K = °C + 273' },
+  { id: 'sm-speed', title: 'Same energy, different speed', body: 'Kinetic energy depends on mass and on speed. When two gases have the same temperature, their particles have the same average energy, so light particles have to move faster and heavy ones slower. When a gas is heated, its own particles speed up.', example: 'KE = ½mv²' },
+  { id: 'sm-pressure', title: 'Units of pressure', body: 'One atmosphere, 760 mmHg and 101.3 kPa are three names for the same push. Write the conversion as a fraction with the unit you want on top and the unit you have on the bottom, so that the old unit cancels.', example: 'x mmHg × (1 atm / 760 mmHg)' },
+  { id: 'sm-manometer', title: 'A mercury tube open to the air', body: 'The gas pushes on one side of the mercury and the air on the other. Whichever side is pushed down has the greater pressure, and the difference in heights, in millimeters, is the difference between the two pressures in mmHg.', example: 'higher on the open side: P(gas) = P(air) + h; higher on the gas side: P(gas) = P(air) − h' },
+  { id: 'sm-solids', title: 'Four kinds of crystal', body: 'Ask what sits at the lattice points. Ionic: ions of both charges, held by their attraction; hard and brittle, melts high, conducts only when melted or dissolved. Molecular: whole molecules with weak attractions between them; soft, melts low, does not conduct. Covalent network: atoms joined by shared pairs from end to end; very hard, melts very high, does not conduct in most cases. Metallic: positive centers in a sea of electrons; bends, and conducts as a solid.' },
+]
