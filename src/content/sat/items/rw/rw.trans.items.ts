@@ -1,7 +1,7 @@
 /** Transitions: the word that shows how two ideas connect. The passages and their tags are in rw.trans.frames.ts. */
 import { defineSatItems } from '../../define'
 import type { SatLevel, SatTemplate } from '../../types'
-import { frameDraft, pickFrame, TRANSITIONS_QUESTION } from './language'
+import { frameDraft, pickByKey, TRANSITIONS_QUESTION } from './language'
 import { TRANSITION_FRAMES, transitionQuestion } from './rw.trans.frames'
 
 function template(kind: 'pick' | 'link', title: string, levels: SatLevel[], version: number, practiceOnly?: true): SatTemplate {
@@ -13,14 +13,15 @@ function template(kind: 'pick' | 'link', title: string, levels: SatLevel[], vers
     levels,
     formats: ['mc'],
     ...(practiceOnly && { practiceOnly }),
-    make: (rng, level, _format, pool) => frameDraft(transitionQuestion(pickFrame(mine, rng, level, pool), rng), TRANSITIONS_QUESTION),
+    // By key, so that a list that grows later leaves saved questions alone.
+    make: (rng, level, _format, pool) => frameDraft(transitionQuestion(pickByKey(mine.filter((f) => f.pool === pool && f.level === level), rng), rng), TRANSITIONS_QUESTION),
   }
 }
 
 export default defineSatItems({
   skill: 'rw.trans',
   templates: [
-    template('pick', 'The transition between two sentences', [1, 2], 2, true),
-    template('link', 'The transition in a longer text', [1, 2, 3], 1),
+    template('pick', 'The transition between two sentences', [1, 2], 3, true),
+    template('link', 'The transition in a longer text', [1, 2, 3], 2),
   ],
 })

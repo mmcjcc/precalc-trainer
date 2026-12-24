@@ -389,12 +389,16 @@
       }
     ],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 2,
-      "waitsFor": "a second clean reader of this version (hard items need two)",
       "blind": [
         {
           "reader": "batch 2, second reader",
+          "answer": "turned soft in the rain until no writing was left.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 3, second reader",
           "answer": "turned soft in the rain until no writing was left.",
           "alsoDefensible": []
         }

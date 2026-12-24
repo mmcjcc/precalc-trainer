@@ -35,10 +35,9 @@ const rowOf = (card: RsCard, goal: RsGoal, set: readonly string[]): BankRow => (
 })
 
 describe('the fact cards', () => {
-  it('are as many as the launch and the second batch need, by pool and level', () => {
+  it('are as many as four full tests and the practice need, by pool and level', () => {
     const count = (pool: string, level: number) => RS_CARDS.filter((c) => c.pool === pool && c.level === level).length
-    // The second batch wrote one more hard card for the test pool; it waits for its second reader.
-    expect([1, 2, 3].map((l) => count('test', l))).toEqual([5, 7, 4])
+    expect([1, 2, 3].map((l) => count('test', l))).toEqual([8, 9, 5])
     expect([1, 2, 3].map((l) => count('practice', l))).toEqual([4, 4, 2])
     expect(new Set(ALL.map((c) => c.id)).size).toBe(ALL.length)
   })

@@ -16,8 +16,8 @@ import { SCENARIOS } from './rw.coe-data.scenarios'
 import { RS_CARDS } from './rw.rs.cards'
 import { TRANSITION_FRAMES, transitionQuestion, wrongWords } from './rw.trans.frames'
 
-/** One question for each passage and draw: the transitions change their words with the seed. */
-const drawn = (n: number) => TRANSITION_FRAMES.flatMap((f) => Array.from({ length: n }, (_, i) => transitionQuestion(f, makeRng(i * 7919 + 1))))
+/** One question for each passage and draw: the transitions change their words with the seed. `first` starts another set of seeds. */
+const drawn = (n: number, first = 0) => TRANSITION_FRAMES.flatMap((f) => Array.from({ length: n }, (_, i) => transitionQuestion(f, makeRng((first + i) * 7919 + 1))))
 const written: readonly LanguageFrame[] = [...BOUNDARY_FRAMES, ...FORM_FRAMES]
 const everything: readonly LanguageFrame[] = [...written, ...drawn(1)]
 const reviews: FrameReviews = { ...boundaryReviews, ...formReviews, ...transitionReviews }
@@ -141,7 +141,7 @@ describe('the choices give nothing away', () => {
    * Someone who never reads the text, but remembers from all the practice questions which answer was right for each set of
    * four choices, takes the test questions. Chance is 25 in 100. Modifiers stay out: the opening phrase settles them.
    */
-  it('a guesser who has seen all of the practice and reads only the choices gets at most 45 in 100 on the test', () => {
+  it('a guesser who has seen all of the practice and reads only the choices gets at most 45 in 100 on the test (boundaries, form)', () => {
     const rates: Record<string, number> = {}
     for (const [name, frames] of Object.entries({ boundaries: BOUNDARY_FRAMES, form: FORM_FRAMES })) {
       const shaped = frames.filter((f) => f.shape.all.length > 0)
@@ -154,14 +154,29 @@ describe('the choices give nothing away', () => {
       })
       rates[name] = scores.reduce((a, b) => a + b, 0) / scores.length
     }
-    // Transitions: take the relation that was right most often when it was offered.
-    const questions = drawn(40)
-    const offered = count(questions.filter((q) => q.pool === 'practice').flatMap((q) => q.shape.all))
-    const right = count(questions.filter((q) => q.pool === 'practice').map((q) => q.shape.right))
-    const rate = (r: string) => (right.get(r) ?? 0) / (offered.get(r) ?? 1)
-    const test = questions.filter((q) => q.pool === 'test')
-    rates.transitions = test.filter((q) => [...q.shape.all].sort((a, b) => rate(b) - rate(a))[0] === q.shape.right).length / test.length
-    if (process.env.SAT_FRAMES) console.log(rates, [...offered.keys()].map((r) => `${r} ${rate(r).toFixed(2)}`).join(', '))
+    if (process.env.SAT_FRAMES) console.log(rates)
     expect(Object.entries(rates).filter(([, r]) => r > 0.45)).toEqual([])
   })
+
+  /**
+   * Transitions: the guesser takes the relation that was right most often when it was offered. Two sets of seeds, because
+   * one alone can hide the fault: two relations with nearly the same rate change places from one set to the next.
+   */
+  for (const first of [0, 5000]) {
+    it(`a guesser who knows how often each relation is right gets at most 42 in 100 of the transitions (seeds from ${first})`, () => {
+      const questions = drawn(100, first)
+      const rates = (pool: string) => {
+        const mine = questions.filter((q) => q.pool === pool)
+        const right = count(mine.map((q) => q.shape.right))
+        return new Map([...count(mine.flatMap((q) => q.shape.all))].map(([r, offered]) => [r, (right.get(r) ?? 0) / offered]))
+      }
+      const learned = rates('practice')
+      const test = questions.filter((q) => q.pool === 'test')
+      const got = test.filter((q) => [...q.shape.all].sort((a, b) => learned.get(b)! - learned.get(a)!)[0] === q.shape.right).length / test.length
+      if (process.env.SAT_FRAMES) console.log(got, learned, rates('test'))
+      expect(got).toBeLessThanOrEqual(0.42)
+      // No relation that is nearly always right when it is offered, and none that is hardly ever right.
+      for (const pool of ['practice', 'test']) expect([...rates(pool)].filter(([, r]) => r > 0.6 || r < 0.12), pool).toEqual([])
+    })
+  }
 })

@@ -18,11 +18,10 @@ describe('the scenarios', () => {
   it('make up the launch set together with the rows of the bank', () => {
     const levels = [...SCENARIOS.map((s) => `${s.pool} ${s.level}`), ...bank.map((r) => `${r.pool} ${r.difficulty}`)]
     const count = (key: string) => levels.filter((l) => l === key).length
-    // The launch had 3, 3 and 3; the second batch adds one of each.
+    // The launch had 3, 3 and 3; the second batch added one of each.
     expect([1, 2, 3].map((l) => count(`test ${l}`))).toEqual([4, 4, 4])
-    // The launch asks for 2, 2 and 1. The generator needs a medium one of its own in practice, beside the two rows. The second batch adds 2 and 2;
-    // its hard one waits for a second reader.
-    expect([1, 2, 3].map((l) => count(`practice ${l}`))).toEqual([4, 5, 1])
+    // The launch asks for 2, 2 and 1. The generator needs a medium one of its own in practice, beside the two rows. The second batch adds 2, 2 and 1.
+    expect([1, 2, 3].map((l) => count(`practice ${l}`))).toEqual([4, 5, 2])
     const ids = [...ALL.map((s) => s.id), ...bank.map((r) => r.id)]
     const keys = [...ALL.map((s) => s.key), ...bank.map((r) => r.topicKey)]
     expect(new Set(ids).size).toBe(ids.length)

@@ -579,12 +579,16 @@
     ],
     "facts": [],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 2,
-      "waitsFor": "a second clean reader of this version (hard items need two)",
       "blind": [
         {
           "reader": "batch 2, second reader",
+          "answer": "\"They hold the deed to thirty numbered acres. / I still hold Candle Field, Long Tom, and Quail.\"",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 3, second reader",
           "answer": "\"They hold the deed to thirty numbered acres. / I still hold Candle Field, Long Tom, and Quail.\"",
           "alsoDefensible": []
         }
@@ -640,12 +644,16 @@
     ],
     "facts": [],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 2,
-      "waitsFor": "a second clean reader of this version (hard items need two)",
       "blind": [
         {
           "reader": "batch 2, second reader",
+          "answer": "Potters who had small kilns of their own cut no signs into the pots that they sold at the town's markets.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 3, second reader",
           "answer": "Potters who had small kilns of their own cut no signs into the pots that they sold at the town's markets.",
           "alsoDefensible": []
         }
@@ -701,12 +709,16 @@
     ],
     "facts": [],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 2,
-      "waitsFor": "a second clean reader of this version (hard items need two)",
       "blind": [
         {
           "reader": "batch 2, second reader",
+          "answer": "When the volunteers counted by eye again last summer, they got about the same number as in the early years.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 3, second reader",
           "answer": "When the volunteers counted by eye again last summer, they got about the same number as in the early years.",
           "alsoDefensible": []
         }
@@ -1002,12 +1014,16 @@
     ],
     "facts": [],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 2,
-      "waitsFor": "a second clean reader of this version (hard items need two)",
       "blind": [
         {
           "reader": "batch 2, second reader",
+          "answer": "\"No statue, gentlemen, I beg you,\" said Mr. Pell, and he inquired how soon the newspaper might be told that he had declined.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 3, second reader",
           "answer": "\"No statue, gentlemen, I beg you,\" said Mr. Pell, and he inquired how soon the newspaper might be told that he had declined.",
           "alsoDefensible": []
         }
@@ -1063,12 +1079,16 @@
     ],
     "facts": [],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 2,
-      "waitsFor": "a second clean reader of this version (hard items need two)",
       "blind": [
         {
           "reader": "batch 2, second reader",
+          "answer": "In a letter of 1889, a visitor to the town wrote that she could read her map by the lamps at the doors of its main streets.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 3, second reader",
           "answer": "In a letter of 1889, a visitor to the town wrote that she could read her map by the lamps at the doors of its main streets.",
           "alsoDefensible": []
         }

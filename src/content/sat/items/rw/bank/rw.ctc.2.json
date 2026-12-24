@@ -189,12 +189,16 @@
     ],
     "facts": [],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 2,
-      "waitsFor": "a second clean reader of this version (hard items need two)",
       "blind": [
         {
           "reader": "batch 2, second reader",
+          "answer": "By replying that an opinion comes in when somebody picks which picture to print",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 3, second reader",
           "answer": "By replying that an opinion comes in when somebody picks which picture to print",
           "alsoDefensible": []
         }
@@ -870,12 +874,16 @@
     ],
     "facts": [],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 2,
-      "waitsFor": "a second clean reader of this version (hard items need two)",
       "blind": [
         {
           "reader": "batch 2, second reader",
+          "answer": "By replying that such a forecast can be proved wrong, but only by a record kept over a great many days",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 3, second reader",
           "answer": "By replying that such a forecast can be proved wrong, but only by a record kept over a great many days",
           "alsoDefensible": []
         }
@@ -940,12 +948,16 @@
     ],
     "facts": [],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 2,
-      "waitsFor": "a second clean reader of this version (hard items need two)",
       "blind": [
         {
           "reader": "batch 2, second reader",
+          "answer": "By replying that a play can make people sense a thought that is never spoken, even if the playwright could not say what it is",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 3, second reader",
           "answer": "By replying that a play can make people sense a thought that is never spoken, even if the playwright could not say what it is",
           "alsoDefensible": []
         }
@@ -1008,12 +1020,16 @@
     ],
     "facts": [],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 2,
-      "waitsFor": "a second clean reader of this version (hard items need two)",
       "blind": [
         {
           "reader": "batch 2, second reader",
+          "answer": "By replying that walkers who think only of themselves can show other people where the walks should go",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 3, second reader",
           "answer": "By replying that walkers who think only of themselves can show other people where the walks should go",
           "alsoDefensible": []
         }

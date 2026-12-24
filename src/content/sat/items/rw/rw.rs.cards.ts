@@ -1938,13 +1938,6 @@ export const RS_CARDS: readonly RsCard[] = [
       },
     ],
   },
-]
-
-/**
- * Written, and not yet passed by enough readers (a hard one needs two clean ones). Nothing draws from this list; the tests look it
- * over. When the review file says "passed" for the version that stands here, move the entry up.
- */
-export const RS_CARDS_WAITING: readonly RsCard[] = [
   {
     id: 'rw-rs-0027',
     key: 'ceres-and-pluto',
@@ -2021,4 +2014,353 @@ export const RS_CARDS_WAITING: readonly RsCard[] = [
       },
     ],
   },
+  {
+    id: 'rw-rs-0028',
+    key: 'cedar-and-ridge-trails',
+    v: 1,
+    pool: 'test',
+    level: 1,
+    notes: [
+      'Cedar Trail and Ridge Trail start at the same parking lot and come out at the same lake.',
+      'Cedar Trail is two miles long and shaded by tall trees, and a stream runs beside it.',
+      'Ridge Trail is three miles long and crosses open ground near the top of a hill.',
+      'For a week or two each spring, the stream covers the path on Cedar Trail.',
+      'Ridge Trail is never under water, but in winter the wind is strong there.',
+    ],
+    sentences: {
+      flood: 'For a week or two each spring, water from the stream covers the path on Cedar Trail.',
+      wind: 'In winter, there is a strong wind on the open ground that Ridge Trail crosses.',
+      dry: 'No matter what the season is, the path on Ridge Trail is never under water.',
+      shade: 'On the way to the lake, tall trees give shade to people who take Cedar Trail.',
+      start: 'People who take Cedar Trail and people who take Ridge Trail start at the same parking lot.',
+      end: 'People who take Cedar Trail and people who take Ridge Trail come out at the same lake.',
+    },
+    goals: [
+      {
+        kind: 'argue',
+        ask: 'warn hikers about a problem on the shorter trail',
+        right: 'flood',
+        wrong: {
+          // The only one with this slip, so that every question has a second sentence that warns of something.
+          wind: half('This is a warning, but it is about Ridge Trail, which is the longer one.'),
+          shade: misses('This is about the shorter trail, but it names something good about it and not a problem.'),
+          dry: misses('This tells something good about the longer trail.'),
+          start: misses('This tells where both trails begin and names no problem.'),
+          end: misses('This tells where both trails end and names no problem.'),
+        },
+        solution: ['The notes tell which trail is shorter: Cedar Trail is two miles long, and Ridge Trail is three.', 'The problem on Cedar Trail is the stream, which covers the path for a week or two each spring.'],
+      },
+      {
+        kind: 'argue',
+        ask: 'give hikers a reason to choose the longer trail',
+        right: 'dry',
+        // A problem on one trail can be read as a reason to take the other.
+        near: ['flood'],
+        wrong: {
+          shade: half('This is a reason to choose a trail, but Cedar Trail is the shorter one.'),
+          wind: misses('This is about the longer trail, but a strong wind in winter is no reason to choose it.'),
+          start: misses('Both trails start at the same place, so this is no reason to choose either of them.'),
+          end: misses('Both trails end at the same place, so this is no reason to choose either of them.'),
+        },
+        solution: ['The notes tell which trail is longer: Ridge Trail is three miles long, and Cedar Trail is two.', 'One sentence names something good about Ridge Trail: its path is never under water.'],
+      },
+      {
+        kind: 'similarity',
+        ask: 'assure two friends who want to take different trails that they can meet again when they have finished',
+        right: 'end',
+        wrong: {
+          start: half('This names something that the two trails share, but it is the place where the friends would part.'),
+          flood: misses('This is about one of the trails and tells nothing about a place to meet.'),
+          wind: misses('This is about one of the trails and tells nothing about a place to meet.'),
+          dry: misses('This is about one of the trails and tells nothing about a place to meet.'),
+          shade: misses('This mentions the lake, but it does not say that the other trail leads there too.'),
+        },
+        solution: ['The friends need one place that both trails lead to.', 'In the notes, both trails come out at the same lake, and one sentence says so.'],
+      },
+    ],
+  },
+  {
+    id: 'rw-rs-0029',
+    key: 'two-and-three-toed-sloths',
+    v: 1,
+    pool: 'test',
+    level: 1,
+    notes: [
+      'Sloths live in the treetops of Central and South America.',
+      'Two-toed sloths have two claws on each front foot, and three-toed sloths have three.',
+      'Both kinds have three claws on each back foot.',
+      'Two-toed sloths are active at night, while three-toed sloths can be active by day as well.',
+      'Extra bones in the neck let three-toed sloths turn their heads very far.',
+    ],
+    sentences: {
+      back: 'Two-toed sloths and three-toed sloths have three claws on each of their back feet.',
+      front: 'Two-toed sloths have two claws on each front foot, while three-toed sloths have three.',
+      threes: 'Three-toed sloths have three claws on each front foot and three on each back foot.',
+      active: 'Two-toed sloths are active at night, while three-toed sloths can be active by day as well.',
+      home: 'Two-toed sloths and three-toed sloths live in the treetops of Central and South America.',
+      neck: 'Because of extra bones in the neck, three-toed sloths can turn their heads very far.',
+    },
+    goals: [
+      {
+        kind: 'argue',
+        ask: 'show that the name "two-toed" does not fit all four feet of the animal',
+        right: 'back',
+        wrong: {
+          front: half('This is about claws, but it names the two feet that the name does fit.'),
+          threes: half('This is about claws on all four feet, but they are the feet of the three-toed sloth.'),
+          active: misses('This tells when the animals are active and says nothing about their feet.'),
+          home: misses('This tells where the animals live and says nothing about their feet.'),
+          neck: misses('This is about the neck of the other kind of sloth.'),
+        },
+        solution: ['Look for feet of a two-toed sloth that do not have two claws.', 'In the notes, both kinds have three claws on each back foot, and one sentence says so.'],
+      },
+      {
+        kind: 'difference',
+        ask: 'tell visitors which kind of sloth they are more likely to see moving around at noon',
+        right: 'active',
+        wrong: {
+          front: half('This sets the two kinds side by side, but it is about their claws and not about when they move around.'),
+          home: misses('This tells where both kinds live, so it does not help to choose between them.'),
+          back: misses('This tells what the feet of both kinds have in common.'),
+          threes: misses('This is about the claws of one kind and not about when it moves around.'),
+          neck: misses('This tells how one kind can move its head but not at what time of day it is active.'),
+        },
+        solution: ['Noon is in the middle of the day, so the time when each kind is active decides.', 'One sentence tells this of both kinds: only three-toed sloths can be active by day.'],
+      },
+      {
+        kind: 'similarity',
+        ask: 'point out something other than their feet that the two kinds have in common',
+        right: 'home',
+        wrong: {
+          back: half('This is something that the two kinds have in common, but it is about their feet.'),
+          active: misses('This tells how the two kinds differ.'),
+          front: misses('This tells how the two kinds differ, and it is about their feet.'),
+          threes: misses('This is about one of the two kinds, and it is about its feet.'),
+          neck: misses('This is about one of the two kinds and leaves the other out.'),
+        },
+        solution: ['The sentence has to be true of both kinds, and it must not be about feet.', 'In the notes, all sloths live in the treetops of Central and South America, and one sentence says this of both kinds.'],
+      },
+    ],
+  },
+  {
+    id: 'rw-rs-0030',
+    key: 'blue-and-green-airplanes',
+    v: 1,
+    pool: 'test',
+    level: 1,
+    notes: [
+      'A class folded paper airplanes from sheets of one size: blue ones with narrow wings and green ones with wide wings.',
+      'In the gym, the blue airplanes flew 40 feet on average, and the green ones flew 25.',
+      'The green ones stayed in the air for four seconds on average, and the blue ones for two.',
+      'It took ten minutes to fold a green airplane and three to fold a blue one.',
+      'Outdoors, on a windy day, hardly any airplane of either kind flew straight.',
+    ],
+    sentences: {
+      far: 'In the gym, the blue airplanes flew 40 feet on average, while the green ones flew only 25.',
+      long: 'In the gym, the green airplanes stayed in the air for four seconds, and the blue ones for two.',
+      fold: 'It took three minutes to fold a blue airplane, while it took ten minutes to fold a green one.',
+      wind: 'On a windy day outdoors, hardly any of the blue or the green airplanes flew straight.',
+      paper: 'The blue airplanes and the green airplanes were folded from sheets of the same size.',
+      wings: 'The blue airplanes had narrow wings, while the green airplanes had wide ones.',
+    },
+    goals: [
+      {
+        kind: 'argue',
+        ask: 'show that wide wings were an advantage in the gym',
+        right: 'long',
+        wrong: {
+          far: half('This compares the two kinds in the gym, but here the ones with narrow wings did better.'),
+          fold: half('This compares the two kinds, but it is an advantage of the ones with narrow wings.'),
+          wings: misses('This tells which airplanes had wide wings but not what good the wings did.'),
+          wind: misses('This is about flying outdoors, where neither kind did well.'),
+          paper: misses('This tells what the two kinds had in common before they flew.'),
+        },
+        solution: ['The notes tell which airplanes had wide wings: the green ones.', 'So look for something that the green airplanes did better in the gym: they stayed in the air for four seconds, and the blue ones for two.'],
+      },
+      {
+        kind: 'argue',
+        ask: 'point out an advantage of the narrow-winged airplanes that has nothing to do with how they fly',
+        right: 'fold',
+        wrong: {
+          far: half('This is an advantage of the airplanes with narrow wings, but it is about how far they fly.'),
+          long: half('This compares the two kinds, but the ones with wide wings do better, and it is about flying.'),
+          wings: misses('This tells how the airplanes looked but not what was better about either kind.'),
+          paper: misses('This has nothing to do with flying, but it is the same for both kinds, so it is no advantage.'),
+          wind: misses('This is about how the airplanes fly, and it is the same for both kinds.'),
+        },
+        solution: ['The notes tell which airplanes had narrow wings: the blue ones.', 'Apart from flying, one thing was better about them: they took three minutes to fold and not ten.'],
+      },
+      {
+        kind: 'similarity',
+        ask: 'point out a flight result that was the same for wide wings and for narrow ones',
+        right: 'wind',
+        wrong: {
+          paper: half('This is the same for both kinds, but it is about the paper and not a result of a flight.'),
+          far: misses('This is a result of a flight, but the two kinds did not do equally well.'),
+          long: misses('This is a result of a flight, but the two kinds did not do equally well.'),
+          fold: misses('This is a difference between the two kinds, and it is not about flying.'),
+          wings: misses('This tells how the two kinds differed.'),
+        },
+        solution: ['Two things decide: it has to be about flying, and it has to be the same for both kinds.', 'In the notes, hardly any airplane of either kind flew straight on a windy day.'],
+      },
+    ],
+  },
+  {
+    id: 'rw-rs-0031',
+    key: 'one-play-two-schools',
+    v: 1,
+    pool: 'test',
+    level: 2,
+    notes: [
+      '"Low Tide" is a short play written for this app about a captain and his grown daughter, Mina.',
+      'Two schools put it on. At Hill School, the stage was bare except for one lamp, and at Bay School it showed a painted harbor.',
+      'At Hill School, the captain shouted his last words, "Then go." At Bay School, he whispered them.',
+      'Afterward, most people at Hill School called the captain angry, and most at Bay School called him sad.',
+      'Both schools left out the final scene, in which Mina comes back.',
+    ],
+    sentences: {
+      set: 'At Hill School, the stage was bare except for one lamp, while at Bay School it showed a painted harbor.',
+      line: 'At Hill School, the captain shouted his last words, "Then go," while at Bay School he whispered them.',
+      mood: 'Most people at Hill School called the captain angry, while most people at Bay School called him sad.',
+      cause: 'Where the captain shouted his last words, most people called him angry, and where he whispered them, sad.',
+      cut: 'Neither at Hill School nor at Bay School did people see the final scene, in which Mina comes back.',
+      story: 'Both at Hill School and at Bay School, people saw a play about a captain and his grown daughter.',
+    },
+    goals: [
+      {
+        kind: 'generalize',
+        ask: 'show that the way in which a line is spoken can change how people see a character',
+        right: 'cause',
+        wrong: {
+          line: close(half('This tells how differently the line was spoken, but not what that did to the way people saw the captain.')),
+          mood: close(half('This tells how differently people saw the captain, but not that his last words had been spoken differently.')),
+          set: misses('This contrasts the two stages and not the ways in which a line was spoken.'),
+          cut: misses('This tells which scene was left out at both schools.'),
+          story: misses('This tells what the play is about and what the two schools had in common.'),
+        },
+        solution: [
+          'The goal has two parts: how the line was spoken, and how people saw the character.',
+          'The notes give both for each school: shouted and angry at one, whispered and sad at the other.',
+          'One sentence joins the two parts, and the others give one of them at most.',
+        ],
+      },
+      {
+        kind: 'difference',
+        ask: 'contrast how much of the place each school left to the imagination',
+        right: 'set',
+        wrong: {
+          line: close(half('This contrasts the two schools, but it is about the way in which a line was spoken and not about the place.')),
+          mood: close(half('This contrasts what people thought of the captain and not what they saw of the place.')),
+          cut: close(half('This tells what people had to imagine, but it is a scene and not the place, and it was the same at both schools.')),
+          cause: misses('This tells what the voice of the captain did to the way people saw him.'),
+          story: misses('This tells what the two schools had in common.'),
+        },
+        solution: [
+          'What people see of a place in a play is what the stage shows.',
+          'On a bare stage with one lamp, people have to imagine the harbor. On the other stage, it was painted for them.',
+          'One sentence sets the two stages side by side.',
+        ],
+      },
+      {
+        kind: 'similarity',
+        ask: 'point out a change to the play as it was written that the two schools had in common',
+        right: 'cut',
+        wrong: {
+          // The only close one, so that every question has a second sentence about something that the schools share.
+          story: close(half('This is something that the two schools had in common, but it is the play as it was written and not a change to it.')),
+          set: misses('This tells how the two schools differed.'),
+          line: misses('This tells how the two schools differed.'),
+          mood: misses('This tells how the people at the two schools differed in what they thought of the captain.'),
+          cause: misses('This tells what came of a difference between the two schools.'),
+        },
+        solution: [
+          'Two things decide: both schools did it, and it changed the play.',
+          'In the notes, both schools left out the final scene, in which Mina comes back.',
+          'One sentence says that people at neither school saw that scene.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'rw-rs-0032',
+    key: 'grass-bridge-root-bridges',
+    v: 1,
+    pool: 'test',
+    level: 2,
+    notes: [
+      "The Q'eswachaka bridge in Peru hangs from ropes of twisted grass, and people from four communities replace it every year.",
+      'Making the new bridge takes about three days.',
+      'In northeastern India, Khasi people guide the roots of living fig trees across streams to form bridges.',
+      'It may take 15 years or more before people can walk on such a bridge.',
+      'While its tree is healthy, a root bridge grows stronger with age, and some are more than 100 years old.',
+    ],
+    sentences: {
+      age: 'The grass bridge in Peru is replaced every year, while a root bridge in India grows stronger with age.',
+      build: 'The grass bridge in Peru is made in about three days, while a root bridge in India may take 15 years or more.',
+      stuff: 'The bridge in Peru hangs from ropes of twisted grass, while the bridges in India are formed from living roots.',
+      plants: 'Both the bridge in Peru and the bridges in India are made from plants: the one from grass, the others from trees.',
+      peru: 'In Peru, people from four communities twist grass into ropes and hang a new bridge from them every year.',
+      india: 'In India, Khasi people guide the roots of living fig trees across a stream until they form a bridge.',
+    },
+    goals: [
+      {
+        kind: 'difference',
+        ask: 'contrast what the passing years do to a bridge of each kind once it is in use',
+        right: 'age',
+        wrong: {
+          build: close(half('This is a contrast, and it is about time, but it tells how long it takes to make a bridge and not what happens to it later.')),
+          stuff: close(half('This is a contrast, but it is about what the bridges are made from and not about the passing years.')),
+          peru: half('This tells how often one bridge is made again and leaves the root bridges out.'),
+          india: half('This tells how one kind of bridge is made and leaves the grass bridge out.'),
+          plants: misses('This tells what the bridges have in common.'),
+        },
+        solution: [
+          'The words that decide are "once it is in use": the time before a bridge is finished does not count.',
+          'In the notes, the grass bridge has to be replaced every year, and a root bridge grows stronger with age.',
+          'One sentence sets these two facts side by side.',
+        ],
+      },
+      {
+        kind: 'difference',
+        ask: 'contrast how patient the builders have to be before anybody can cross',
+        right: 'build',
+        wrong: {
+          age: close(half('This is a contrast, and it is about time, but it tells what happens to the bridges after people have begun to cross them.')),
+          stuff: close(half('This is a contrast, but it is about what the bridges are made from and not about how long the builders wait.')),
+          peru: half('This is about the builders in Peru and leaves the ones in India out.'),
+          india: half('This is about the builders in India and leaves the ones in Peru out.'),
+          plants: misses('This tells what the bridges have in common.'),
+        },
+        solution: [
+          'Patience before anybody can cross means the time from the start of the work to the first walk over the bridge.',
+          'In the notes, this is about three days for the grass bridge and 15 years or more for a root bridge.',
+          'One sentence gives both times.',
+        ],
+      },
+      {
+        kind: 'explain',
+        ask: 'explain to readers who have never heard of a living bridge how people make one',
+        right: 'india',
+        // It says "formed from living roots", which some would take for an explanation.
+        near: ['stuff'],
+        wrong: {
+          peru: close(half('This explains how a bridge is made, but it is the one made of grass that has been twisted into ropes.')),
+          plants: close(half('This says that all of the bridges are made from plants, but it does not explain how any of them is formed.')),
+          age: misses('This tells what becomes of the bridges over the years and not how they are formed.'),
+          build: misses('This tells how long it takes to make the bridges and not how it is done.'),
+        },
+        solution: [
+          'A living bridge has to be formed by something that goes on growing.',
+          'In the notes, the roots of living fig trees are guided across a stream.',
+          'One sentence explains this: the living roots themselves form the bridge.',
+        ],
+      },
+    ],
+  },
 ]
+
+/**
+ * Written, and not yet passed by enough readers (a hard one needs two clean ones). Nothing draws from this list; the tests look it
+ * over. When the review file says "passed" for the version that stands here, move the entry up.
+ */
+export const RS_CARDS_WAITING: readonly RsCard[] = []

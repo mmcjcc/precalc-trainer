@@ -894,9 +894,8 @@
     "date": "2026-12-24"
   },
   "ceres-and-pluto": {
-    "status": "waiting",
+    "status": "passed",
     "v": 2,
-    "waitsFor": "a second clean reader of this version (hard items need two)",
     "topic": "science",
     "truth": "fact",
     "facts": [
@@ -926,6 +925,11 @@
         "reader": "batch 2, second reader",
         "answer": "as the key",
         "alsoDefensible": []
+      },
+      {
+        "reader": "round 3, second reader",
+        "answer": "as the key",
+        "alsoDefensible": []
       }
     ],
     "factCheck": "confirmed by the fact checker of batch 2 and the second reader, partly in search summaries",
@@ -933,5 +937,138 @@
     "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
     "date": "2026-12-24",
     "corrected": "after the last read, in the explanations only: one reason for a wrong choice, the one that the second reader could not pass"
+  },
+  "cedar-and-ridge-trails": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "round 3, reader of the fourth test",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the readers found nothing false taught",
+    "choicesOnly": "the round 3 guesser, who saw no notes, found the answer to every goal and was sure (the goal stands in the question)",
+    "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "two-and-three-toed-sloths": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "Sloths live in the treetops of Central and South America.",
+        "source": "discoverwildlife.com/animal-facts/mammals/facts-about-sloths (page opened); en.wikipedia.org/wiki/Three-toed_sloth (search summary)",
+        "status": "checked 2026-12-24"
+      },
+      {
+        "claim": "Two-toed sloths have two claws on each front foot and three-toed sloths have three; both have three on each back foot.",
+        "source": "nationalzoo.si.edu/node/11358; discoverwildlife.com/animal-facts/mammals/facts-about-sloths; ielc.libguides.com/sdzg/factsheets/twotoedsloths/characteristics",
+        "status": "pages opened 2026-12-24"
+      },
+      {
+        "claim": "Two-toed sloths are active at night; three-toed sloths can be active by day as well.",
+        "source": "discoverwildlife.com/animal-facts/mammals/facts-about-sloths (page opened); sandiegozoowildlifealliance.org/story-hub/zoonooz/life-in-the-slow-lane (search summary)",
+        "status": "checked 2026-12-24"
+      },
+      {
+        "claim": "Three-toed sloths have extra bones in the neck and can turn their heads very far (about 270 degrees).",
+        "source": "ielc.libguides.com/sdzg/factsheets/twotoedsloths/characteristics (page opened); nationalgeographic.com/animals/mammals/facts/three-toed-sloths (search summary)",
+        "status": "checked 2026-12-24"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "round 3, reader of the fourth test",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the round 3 reader of the fourth test (search summaries of the San Diego Zoo, National Geographic and Wikipedia), beside the pages that the author opened",
+    "choicesOnly": "the round 3 guesser, who saw no notes, found the answer to every goal and was sure (the goal stands in the question)",
+    "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "blue-and-green-airplanes": {
+    "status": "passed",
+    "v": 1,
+    "topic": "science",
+    "truth": "invented-study",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "round 3, reader of the fourth test",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the readers found nothing false taught",
+    "choicesOnly": "the round 3 guesser, who saw no notes, found the answer to every goal and was sure (the goal stands in the question)",
+    "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "one-play-two-schools": {
+    "status": "passed",
+    "v": 1,
+    "topic": "literature",
+    "truth": "fiction",
+    "facts": [],
+    "blind": [
+      {
+        "reader": "round 3, reader of the fourth test",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "nothing to look up: invented; the readers found nothing false taught",
+    "choicesOnly": "the round 3 guesser, who saw no notes, found the answer to every goal and was sure (the goal stands in the question)",
+    "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+    "date": "2026-12-24"
+  },
+  "grass-bridge-root-bridges": {
+    "status": "passed",
+    "v": 1,
+    "topic": "history",
+    "truth": "fact",
+    "facts": [
+      {
+        "claim": "The Q'eswachaka bridge in Peru hangs from ropes twisted from grass; four communities renew it every year, and the work takes three days.",
+        "source": "ich.unesco.org/en/RL/knowledge-skills-and-rituals-related-to-the-annual-renewal-of-the-qeswachaka-bridge-00594 (page opened); festival.si.edu, The Spirit of the Inka Survives in the Qeswachaka Bridge; nationalgeographic.com/travel/article/inca-grass-rope-bridge-qeswachaka-unesco (search summaries)",
+        "status": "checked 2026-12-24"
+      },
+      {
+        "claim": "Khasi people in Meghalaya, in northeastern India, guide the aerial roots of living rubber figs across streams to form bridges.",
+        "source": "en.wikipedia.org/wiki/Living_root_bridge (page opened); npr.org/sections/goatsandsoda/2020/08/01/892983791 (search summary)",
+        "status": "checked 2026-12-24"
+      },
+      {
+        "claim": "It may take 15 years or more before such a bridge can be used.",
+        "source": "en.wikipedia.org/wiki/Living_root_bridge (up to 15 years for one method; page opened); undp.org/india/stories/conserving-living-root-bridges-meghalaya (20 to 25 years; search summary); another summary gives 15 to 30. \"May take 15 years or more\" fits all of them.",
+        "status": "checked 2026-12-24"
+      },
+      {
+        "claim": "Root bridges grow stronger with age while the tree is healthy, and some are more than 100 years old.",
+        "source": "nature.com/articles/s41598-019-48652-w (bridges from 15 to 700 years old by local estimates); npr.org/sections/goatsandsoda/2020/08/01/892983791 (one is 150 years old) (search summaries); en.wikipedia.org/wiki/Living_root_bridge (page opened)",
+        "status": "checked 2026-12-24"
+      }
+    ],
+    "blind": [
+      {
+        "reader": "round 3, reader of the fourth test",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "confirmed by the round 3 reader of the fourth test, who opened the UNESCO and Wikipedia pages. Sources give 15 to 30 years until a root bridge can be used, and \"may take 15 years or more\" covers them",
+    "choicesOnly": "the round 3 guesser, who saw no notes, found the answer to every goal and was sure (the goal stands in the question)",
+    "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+    "date": "2026-12-24",
+    "corrected": "after the last read, in the explanations only: one reason for a wrong choice"
   }
 }

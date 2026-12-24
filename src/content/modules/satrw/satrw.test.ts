@@ -93,7 +93,7 @@ describe('SAT Reading & Writing modules (rwBoundaries, rwFormSense, rwTransition
   describe('the sentences', () => {
     // Every practice sentence of the frame files that a lesson teaches; a test sentence must never turn up in a lesson.
     const HELD = new Set([...BOUNDARY_FRAMES, ...FORM_FRAMES, ...TRANSITION_FRAMES].filter((f) => f.pool === 'test').map((f) => f.key))
-    const wanted: Record<string, number> = { 'rb.join': 25, 'rb.inside': 20, 'rf.agree': 20, 'rf.pronoun': 10, 'rt.pick': 40 }
+    const wanted: Record<string, number> = { 'rb.join': 25, 'rb.inside': 20, 'rf.agree': 20, 'rf.pronoun': 10, 'rt.pick': 47 }
     for (const { moduleId, templateId } of TEMPLATES) {
       it(`${templateId}: goes through ${wanted[templateId]} different ones, and none is kept for the tests`, () => {
         const keys = new Set<string>()

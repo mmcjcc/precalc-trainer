@@ -288,12 +288,16 @@
     ],
     "facts": [],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 2,
-      "waitsFor": "a second clean reader of this version (hard items need two)",
       "blind": [
         {
           "reader": "batch 2, second reader",
+          "answer": "Mrs. Okoro's advice is useful because people find out, by turning it down, what they would rather do.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 3, second reader",
           "answer": "Mrs. Okoro's advice is useful because people find out, by turning it down, what they would rather do.",
           "alsoDefensible": []
         }
@@ -366,8 +370,8 @@
       },
       {
         "claim": "Her songs and arrangements went on being performed and she was not simply forgotten, above all among Black musicians.",
-        "source": "music.unc.edu/module-2-prices-art-songs (\"never really disappeared\"); classicalalternative.substack.com/p/what-i-wish-everyone-knew-about-florence; pages.stolaf.edu/americanmusic/2021/12/15/6360",
-        "status": "seen in search results by the author 2026-12-24; see review"
+        "source": "lapl.org/node/47989; africlassical.blogspot.com/2013/02/wqxr-price-of-admission-musical.html; udiscovermusic.com/classical-features/rediscover-composer-florence-price",
+        "status": "first page opened by the round 3 second reader and the settler, the others by the second reader, 2026-12-24"
       },
       {
         "claim": "Price died in 1953.",
@@ -376,17 +380,21 @@
       }
     ],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 2,
-      "waitsFor": "a second clean reader of this version (hard items need two), and the source named under facts",
       "blind": [
         {
           "reader": "batch 2, second reader",
           "answer": "The find mattered most for Price's orchestral music, which had been heard far less than her songs.",
           "alsoDefensible": []
+        },
+        {
+          "reader": "round 3, second reader",
+          "answer": "The find mattered most for Price's orchestral music, which had been heard far less than her songs.",
+          "alsoDefensible": []
         }
       ],
-      "facts": "NOT settled. The find, the works, the date of the first performance and the program of 1939 are confirmed. That singers \"had gone on performing her songs\" after 1953, which decides the answer, is not: the UNC page refused to open (403) for the settler too, and other summaries name few singers (Anderson, Leontyne Price) and speak of neglect. Read that page before the item is passed, or write \"a few singers\"",
+      "facts": "confirmed. That singers \"had gone on performing her songs\" after 1953, which decides the answer: the page of the Los Angeles Public Library (lapl.org/node/47989), opened by the round 3 second reader and by the settler, says that her songs and spirituals kept more of a place in the repertoire after her death than her other music did. The second reader found the same in a WQXR text of 2013 and in uDiscover Music. The find, the works, the date of the first performance and the program of 1939 were confirmed before",
       "choicesOnly": "the last guesser, who saw no text, found the answer and was sure",
       "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
       "date": "2026-12-24"
@@ -1074,12 +1082,16 @@
     ],
     "facts": [],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 2,
-      "waitsFor": "a second clean reader of this version (hard items need two)",
       "blind": [
         {
           "reader": "batch 2, second reader",
+          "answer": "The film shows things that the score leaves out, but not all of them were meant to be in the dance.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 3, second reader",
           "answer": "The film shows things that the score leaves out, but not all of them were meant to be in the dance.",
           "alsoDefensible": []
         }
@@ -1135,12 +1147,16 @@
     ],
     "facts": [],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 2,
-      "waitsFor": "a second clean reader of this version (hard items need two)",
       "blind": [
         {
           "reader": "batch 2, second reader",
+          "answer": "The recipe books say most about dishes that were made too seldom to be known by heart.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 3, second reader",
           "answer": "The recipe books say most about dishes that were made too seldom to be known by heart.",
           "alsoDefensible": []
         }

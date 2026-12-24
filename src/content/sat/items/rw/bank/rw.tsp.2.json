@@ -330,12 +330,16 @@
       }
     ],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 2,
-      "waitsFor": "a second clean reader of this version (hard items need two)",
       "blind": [
         {
           "reader": "batch 2, second reader",
+          "answer": "It gives the rule by which the network arose, which the text then connects with the interest of engineers.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 3, second reader",
           "answer": "It gives the rule by which the network arose, which the text then connects with the interest of engineers.",
           "alsoDefensible": []
         }
@@ -1029,12 +1033,16 @@
     ],
     "facts": [],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 2,
-      "waitsFor": "a second clean reader of this version (hard items need two)",
       "blind": [
         {
           "reader": "batch 2, second reader",
+          "answer": "Arguing that the words on the card were meant for a cook who already knew how the dough should feel",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 3, second reader",
           "answer": "Arguing that the words on the card were meant for a cook who already knew how the dough should feel",
           "alsoDefensible": []
         }
@@ -1101,12 +1109,16 @@
       }
     ],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 2,
-      "waitsFor": "a second clean reader of this version (hard items need two)",
       "blind": [
         {
           "reader": "batch 2, second reader",
+          "answer": "It says that measurements do not support the usual idea of why the bones of birds are hollow.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 3, second reader",
           "answer": "It says that measurements do not support the usual idea of why the bones of birds are hollow.",
           "alsoDefensible": []
         }
@@ -1161,12 +1173,16 @@
     ],
     "facts": [],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 2,
-      "waitsFor": "a second clean reader of this version (hard items need two)",
       "blind": [
         {
           "reader": "batch 2, second reader",
+          "answer": "Showing how people who are selling a house leave undecided what should become of a small thing lying in it",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 3, second reader",
           "answer": "Showing how people who are selling a house leave undecided what should become of a small thing lying in it",
           "alsoDefensible": []
         }
