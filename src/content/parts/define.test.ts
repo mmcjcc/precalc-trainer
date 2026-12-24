@@ -55,7 +55,7 @@ describe('a problem', () => {
     const p = make(VECTOR, 12)
     const a = p.answer as PartsAnswer
     expect(p).toMatchObject({ id: 'kitFixture/fx.vector@1/c', kind: 'parts', skill: 'fx.vector', title: 'A vector between two points', start: null, canonical: [], graph: { kind: 'none' } })
-    expect(p.instructions).toBe('Answer one part at a time. Each part is checked on its own.')
+    expect(p.instructions).toBe('Answer one part at a time.')
     expect(p.statementText).toBe(a.prompt)
     expect(p.params).toMatchObject({ variant: 'points', trap: a.trap })
     expect(a.expectedDisplay).toMatch(/^Component form: ⟨−?\d+, −?\d+⟩; Magnitude: /)
