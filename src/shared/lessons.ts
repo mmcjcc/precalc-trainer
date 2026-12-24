@@ -15,6 +15,16 @@ export const LESSONS = [
   { id: 'polar', prefix: 'po' },
   { id: 'conics', prefix: 'cn' },
   { id: 'precalcGaps', prefix: 'gap', extends: ['polyZeros', 'expModels', 'angleMeasure', 'obliqueTriangles'] },
+  { id: 'stoichiometry', prefix: 'sto' },
+  { id: 'limitingReactants', prefix: 'lr' },
+  { id: 'gasLaws', prefix: 'gas' },
+  { id: 'idealGas', prefix: 'ig' },
+  { id: 'aqueous', prefix: 'aq' },
+  { id: 'solutions', prefix: 'sn' },
+  { id: 'colligative', prefix: 'co' },
+  { id: 'netIonic', prefix: 'ni' },
+  { id: 'heatFlow', prefix: 'th' },
+  { id: 'enthalpy', prefix: 'he' },
 ] as const satisfies readonly LessonEntry[]
 
 export interface LessonEntry {
