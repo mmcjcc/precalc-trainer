@@ -360,6 +360,21 @@ table('decimal 3.49485, places 2 (chem-kit-2 3)', part({ kind: 'decimal', answer
   ['3.51', 'note', /Very close/],
 ])
 
+table('decimal, a difference of table values that is exact as it stands', part({ kind: 'decimal', answer: '1.94', value: 1.94, places: 2, exact: true }), [
+  ['1.94', 'right', /^$/],
+  ['1.940', 'right'],
+  ...['1.92', '1.93', '1.95', '1.96', '1.941', '1.936'].map((t): [string, string, RegExp] => [t, 'wrong', new RegExp(WRONG_NOTE)]),
+  ['1.9', 'note', /rounded too far/],
+  ['-1.94', 'wrong', /sign/],
+  ['19.4', 'wrong', /power of ten/],
+])
+
+table('decimal, an exact value that ends in zeros', part({ kind: 'decimal', answer: '2.00', value: 2, places: 2, exact: true }), [
+  ['2', 'right', /^$|zero/],
+  ['2.00', 'right', /^$/],
+  ['2.01', 'wrong', new RegExp(WRONG_NOTE)],
+])
+
 table('decimal 3.49485, places 2, slack 1 (chem-kit-2 3)', part({ kind: 'decimal', answer: '3.49', value: 3.49485, places: 2, slack: 1 }), [
   ['3.49', 'right'],
   ['3.50', 'right'],

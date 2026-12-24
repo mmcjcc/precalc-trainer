@@ -405,6 +405,8 @@ export interface DecimalTarget {
   alt?: readonly number[]
   slack?: 0 | 1
   early?: readonly number[]
+  /** The value ends at the place asked, so nothing is rounded. */
+  exact?: boolean
 }
 
 export interface DecimalTrapValue {
@@ -480,8 +482,8 @@ export function judgeDecimal(hers: DecimalRead, target: DecimalTarget, traps: re
     return index < 0 ? null : { is: 'trap', index }
   }
 
-  /** The answer is a whole number and a whole number was asked for, so no rounding can explain a miss. */
-  const isWhole = (exact: Rat): boolean => place === 0 && ratEq(exact, rounded(exact, 0))
+  /** The answer ends at the place asked (a whole number, or a value the lesson calls exact), so no rounding can explain a miss. */
+  const isWhole = (exact: Rat): boolean => (place === 0 || target.exact === true) && ratEq(exact, rounded(exact, place))
   let invented = false
   for (const exact of honest) {
     const want = rounded(exact, place)
