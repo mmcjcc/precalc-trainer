@@ -30,7 +30,7 @@ const AXES = [
   { id: 'vertical', text: 'The vertical axis' },
 ]
 
-const INSTRUCTIONS = 'Answer one part at a time. Each part is checked on its own.'
+const INSTRUCTIONS = 'Answer one part at a time.'
 
 function namePart(answer: Shape, reveal: string[]): Part {
   return makePart(
