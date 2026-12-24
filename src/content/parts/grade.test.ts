@@ -470,6 +470,23 @@ table('decimal with slips, early rounding and another method', part({ kind: 'dec
   ['twelve', 'note'],
 ])
 
+table('decimal, exact at the place asked: a sum of tenths', part({ kind: 'decimal', answer: '216.6', value: 216.6, places: 1, unrounded: true, wrongNote: 'Check the adding.' }), [
+  ['216.6', 'right', /^$/],
+  ['216.60', 'right'],
+  ['216.7', 'wrong', /^Check the adding/],
+  ['216.4', 'wrong', /^Check the adding/],
+  ['217', 'note', /rounded too far/],
+  ['-216.6', 'wrong', /sign/],
+])
+
+table('decimal, exact at the place asked, beside another constant', part({ kind: 'decimal', answer: '673', value: 673, places: 0, alt: [673.15], unrounded: true, wrongNote: 'Check the adding.' }), [
+  ['673', 'right', /^$/],
+  ['673.15', 'right'],
+  ['672', 'wrong', /^Check the adding/],
+  ['674', 'wrong', /^Check the adding/],
+  ['675', 'wrong', /^Check the adding/],
+])
+
 table('decimal, whole numbers', part({ kind: 'decimal', answer: '3', value: 3.2, places: 0 }), [
   ['3', 'right'],
   ['3.2', 'right'],

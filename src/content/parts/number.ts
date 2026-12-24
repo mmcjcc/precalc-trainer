@@ -405,6 +405,8 @@ export interface DecimalTarget {
   alt?: readonly number[]
   slack?: 0 | 1
   early?: readonly number[]
+  /** Nothing is rounded on the way to the value, so rounding explains no miss. */
+  unrounded?: true
 }
 
 export interface DecimalTrapValue {
@@ -529,7 +531,7 @@ export function judgeDecimal(hers: DecimalRead, target: DecimalTarget, traps: re
     return { is: 'note', message: `Right so far, but that is rounded too far. Round ${askedPhrase(target)}.` }
   }
 
-  if (!zero && honest.some((exact) => exact.n !== 0n && !isWhole(exact) && within(atPlace, rounded(exact, place), times(unit, 2)) && within(her, exact, times(ratAbs(exact), 0.05)))) {
+  if (!zero && !target.unrounded && honest.some((exact) => exact.n !== 0n && !isWhole(exact) && within(atPlace, rounded(exact, place), times(unit, 2)) && within(her, exact, times(ratAbs(exact), 0.05)))) {
     return { is: 'note', message: VERY_CLOSE }
   }
 
