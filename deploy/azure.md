@@ -21,7 +21,7 @@ Files involved:
 | `deploy/tutor-spec.mjs` | adds the tutor container and its log volume to the app's spec (used by `azure-setup.sh tutor`) |
 | `deploy/smoke.sh` | boots the image and checks the whole contract, allowlist included (run by CI) |
 | `deploy/smoke-tutor.sh` | boots the tutor image (mock provider), alone and behind nginx (run by CI) |
-| `.github/workflows/ci.yml` | typecheck, tests, build, Docker builds + smoke on every PR/push |
+| `.github/workflows/ci.yml` | typecheck, tests, build, Docker builds + smoke on every PR (main: deploy.yml) |
 | `.github/workflows/deploy.yml` | on push to `main`: build → smoke → push to GHCR → roll out (once `ci` is set up) |
 
 ## How access works
