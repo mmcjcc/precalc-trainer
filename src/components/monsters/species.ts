@@ -500,7 +500,7 @@ const COURSE_SPECIES: readonly Species[] = [
     id: 'shifty',
     name: 'Shifty',
     personality: 'Slides graphs the wrong way when nobody’s looking.',
-    family: 'Transformation slips: shifts, stretches and reflections the wrong way, the wrong size or in the wrong order, a trig graph’s period, phase shift, midline and starting point, and coordinate-plane reflections, translations, rotations, dilations and compositions.',
+    family: 'Transformation slips: shifts, stretches and reflections the wrong way, the wrong size or in the wrong order, a trig graph’s period, phase shift, midline and starting point, and coordinate-plane reflections, translations, rotations, dilations and compositions, a curve’s parameter, and conic sections: centers, axes, foci and asymptotes.',
     subject: 'math',
     look: { body: 'blob', hue: 176, sat: 56, light: 46, accent: 12, top: 'mohawk', eyes: 'side', mouth: 'smirk', feet: 'stubs', arms: 'none', mark: 'speed' },
     variants: [
@@ -908,7 +908,7 @@ const COURSE_SPECIES: readonly Species[] = [
     id: 'spin',
     name: 'The Spinner',
     personality: 'Spins angles the wrong way around the circle.',
-    family: 'Trig slips: radians and degrees, coterminal and reference angles, the unit circle’s values, arcs and sectors, special triangles, the calculator’s mode, which trig function a graph is, the laws of sines and cosines, and vectors.',
+    family: 'Trig slips: radians and degrees, coterminal and reference angles, the unit circle’s values, arcs and sectors, special triangles, the calculator’s mode, which trig function a graph is, the laws of sines and cosines, vectors, and polar coordinates.',
     subject: 'math',
     look: { body: 'round', hue: 186, sat: 50, light: 40, accent: 52, top: 'antennae', eyes: 'wide', mouth: 'o', feet: 'stubs', arms: 'stubs', mark: 'swirl', face: 'high' },
     variants: [

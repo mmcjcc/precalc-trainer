@@ -176,6 +176,7 @@ export type Part = PartBase &
     /**
      * A set of real numbers: interval notation, an inequality or set-builder, in any one letter. Endpoints must be whole
      * numbers, fractions or decimals: the set reader knows no radicals and no π, so such a set takes another kind of part.
+     * A trap may have π in it ("[0, 2π]", the interval of the angle).
      */
     | { kind: 'interval'; answer: string }
     /**

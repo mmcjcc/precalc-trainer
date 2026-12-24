@@ -702,6 +702,44 @@ table('expr r, θ (pre-kit)', part({ kind: 'expression', answer: '4cos(θ)', var
   ['4cos x', 'note', /θ/],
 ])
 
+// "rsin θ" is r times a sine, not the name of a formula.
+table('expr r = 3csc θ, equations not solved for r', part({ kind: 'expression', answer: 'r = 3csc(θ)', vars: ['θ'], traps: [trap('t_sine', 'r = 3sin(θ)')] }), [
+  ['r = 3/sin θ', 'right'],
+  ['r(θ) = 3 csc θ', 'right'],
+  ['r(theta) = 3 csc theta', 'right'],
+  ['3 csc θ = r', 'right'],
+  ['3 csc θ', 'right'],
+  ['r = 3 sin θ', 't_sine'],
+  ['rsinθ=3', 'note', /solved for r/],
+  ['rsin(θ)=3', 'note', /solved for r/],
+  ['r sin(θ) = 3', 'note', /solved for r/],
+  ['rsintheta=3', 'note', /solved for r/],
+  ['3=rsinθ', 'note', /solved for r/],
+  ['rsinθ=3cscθ', 'note', /solved for r/],
+  ['r(sinθ)=3', 'note', /solved for r/],
+  ['r^2 = 3r csc θ', 'note', /solved for r/],
+  ['r^-1 = sin(θ)/3', 'note', /solved for r/],
+])
+
+table('expr r of a slanted line, not solved for r', part({ kind: 'expression', answer: 'r = -3/(cos(θ) + 3sin(θ))', vars: ['θ'] }), [
+  ['r = -3/(cosθ+3sinθ)', 'right'],
+  ['r(cosθ+3sinθ)=-3', 'note', /solved for r/],
+  ['r (cosθ+3sinθ) = -3', 'note', /solved for r/],
+  ['rcosθ+3rsinθ=-3', 'note', /solved for r/],
+])
+
+table('expr whose answer has no name, with a product on the left', part({ kind: 'expression', answer: '6sec(θ)', vars: ['θ'] }), [
+  ['rcos(θ)=6', 'note'],
+  ['rcosθ=6secθ', 'note'],
+  ['r = 6 sec θ', 'right'],
+])
+
+table('expr with a longer name in front', part({ kind: 'expression', answer: '5t', vars: ['t'] }), [
+  ['distance(t) = 5t', 'right'],
+  ['cost = 5t', 'right'],
+  ['f(g(t)) = 5t', 'right'],
+])
+
 table('expr factored', part({ kind: 'expression', answer: '(x - 3)(x + 3)', vars: ['x'], form: 'factored' }), [
   ['(x+3)(x-3)', 'right'],
   ['x^2 - 9', 'note', /factor/],
@@ -842,6 +880,25 @@ table('interval [0, ∞) (pre-kit)', part({ kind: 'interval', answer: '[0, ∞)'
   ['(-∞, 0]', 'wrong'],
   ['[0, ∞', 'note'],
   ['zero and up', 'note'],
+])
+
+// She copies the interval of the angle, π and all: a set like any other.
+table('interval [-6, 6], with a slip that has π in it', part({ kind: 'interval', answer: '[-6, 6]', traps: [trap('t_turn', '[0, 2π]')] }), [
+  ['[-6, 6]', 'right'],
+  ['|x| <= 6', 'right'],
+  ['|x| ≤ 6', 'right'],
+  ['|x| < 6', 'wrong'],
+  ['|x| <= 2', 'wrong'],
+  ['|x - 1| <= 6', 'note', /Write it like/],
+  ['[0,2π]', 't_turn'],
+  ['[0, 2pi]', 't_turn'],
+  ['[0, 2 π]', 't_turn'],
+  ['[0, 2*pi]', 't_turn'],
+  ['0≤t≤2π', 't_turn'],
+  ['0 <= x <= 2pi', 't_turn'],
+  ['[-π, π]', 'wrong'],
+  ['[0, 3π/2]', 'wrong'],
+  ['[0, 2π)', 'wrong'],
 ])
 
 table('list ordered 2, 5, 8, 11 (pre-kit)', part({ kind: 'values', answer: ['2', '5', '8', '11'], what: 'terms', ordered: true }), [
