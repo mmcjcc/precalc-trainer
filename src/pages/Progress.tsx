@@ -8,6 +8,7 @@ import type { ErrorPatternId } from '@/shared/types'
 import { MistakeCardList } from '@/components/rewards/MistakeCards'
 import { SkillRing } from '@/components/rewards/Rings'
 import { RING_WORD } from '@/components/rewards/words'
+import { SatProgress } from '@/components/sat/SatProgress'
 import { SaveNotice } from '@/components/SaveNotice'
 import { useBreakpoint } from '@/components/useBreakpoint'
 import {
@@ -786,6 +787,8 @@ export function ProgressPage() {
           note={drill.denominator === 0 ? 'not tried yet' : `${drill.numerator} of ${drill.denominator} right`}
         />
       </div>
+
+      <SatProgress />
 
       {/* The mistake collection first: it is short and each card has a Practice button; the rings can be long. */}
       {rewards && (

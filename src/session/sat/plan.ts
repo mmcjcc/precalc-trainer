@@ -1,9 +1,9 @@
 /**
- * What goes into a practice run: how many questions of each domain, at which levels, and how many are typed. Pure.
- * The counts of the practice tests join this file with the tests themselves.
+ * What goes into a run: how many questions of each domain or skill, at which levels, and how many are typed. First the
+ * practice runs, then the modules of a test. Pure.
  */
 import type { Rng } from '@/content/rng'
-import type { SatLevel, SatSection } from '@/content/sat/types'
+import type { SatLevel, SatSection, SatSkillId } from '@/content/sat/types'
 
 /** Questions in a practice run (a "missed" run has up to this many). */
 export const PRACTICE_COUNT = 10
@@ -89,4 +89,101 @@ export function groupQuotas(rng: Rng, groups: readonly { weight: number }[], cou
     sum -= 1
   }
   return quota
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// The tests
+// ---------------------------------------------------------------------------------------------------------------
+
+export type TestKind = 'full' | 'section'
+export type SatRoute = 'easier' | 'harder'
+
+/** The break between the two sections of a full test. */
+export const BREAK_SECS = 10 * 60
+/** The bar says so once when this much of a module is left. */
+export const WARN_SECS = 5 * 60
+
+/**
+ * The second module is the harder one from this share of the first, right and in time. The real rule is not published:
+ * this one is ours, and the result says so.
+ */
+const HARDER_FROM_PERCENT = 60
+
+/** `counted` leaves out questions that were changed under her. Whole numbers, so that 60 percent is 60 percent. */
+export function routeFor(right: number, counted: number): SatRoute {
+  return counted > 0 && right * 100 >= counted * HARDER_FROM_PERCENT ? 'harder' : 'easier'
+}
+
+export interface ModulePlan {
+  section: SatSection
+  stage: 1 | 2
+  limitSecs: number
+  count: number
+  levels: Record<SatLevel, number>
+  /** How many have a typed answer. */
+  typed: number
+  /** Who gets how many: skills in reading, domains in math, where the skills of a domain take turns. */
+  parts: readonly { id: string; count: number }[]
+}
+
+type Pair = readonly [number, number]
+
+/**
+ * Questions in the first and in the second module. The sections' sizes, times and domain shares are the test's; the split
+ * by skill is ours (the College Board publishes none). Reading stands in the order in which it is asked.
+ */
+const PARTS: Record<SatSection, readonly (readonly [string, Pair])[]> = {
+  rw: [
+    ['rw.wic', [5, 4]],
+    ['rw.tsp', [2, 2]],
+    ['rw.ctc', [1, 1]],
+    ['rw.cid', [2, 2]],
+    ['rw.coe-text', [2, 2]],
+    ['rw.coe-data', [1, 2]],
+    ['rw.inf', [2, 1]],
+    ['rw.boundaries', [4, 3]],
+    ['rw.form', [3, 4]],
+    ['rw.trans', [3, 3]],
+    ['rw.rs', [2, 3]],
+  ],
+  math: [
+    ['algebra', [8, 7]],
+    ['advanced-math', [8, 7]],
+    ['data-analysis', [3, 4]],
+    ['geometry-trig', [3, 4]],
+  ],
+}
+
+const LIMIT_SECS: Record<SatSection, number> = { rw: 32 * 60, math: 35 * 60 }
+const TYPED: Record<SatSection, Pair> = { rw: [0, 0], math: [5, 6] }
+/** Easy, medium, hard. */
+const LEVELS: Record<SatSection, Record<'first' | SatRoute, readonly [number, number, number]>> = {
+  rw: { first: [8, 12, 7], easier: [12, 11, 4], harder: [3, 10, 14] },
+  math: { first: [7, 9, 6], easier: [11, 9, 2], harder: [2, 9, 11] },
+}
+
+/** The first module of a section (no `route`), or its second. */
+export function modulePlan(section: SatSection, route?: SatRoute): ModulePlan {
+  const at = route ? 1 : 0
+  const parts = PARTS[section].map(([id, counts]) => ({ id, count: counts[at] }))
+  const [easy, medium, hard] = LEVELS[section][route ?? 'first']
+  return {
+    section,
+    stage: route ? 2 : 1,
+    limitSecs: LIMIT_SECS[section],
+    count: parts.reduce((n, p) => n + p.count, 0),
+    levels: { 1: easy, 2: medium, 3: hard },
+    typed: TYPED[section][at],
+    parts,
+  }
+}
+
+/** Boundaries and form come mixed: one stretch of the module. Every other skill of reading is a stretch of its own. */
+export function stretchOf(skill: SatSkillId): string {
+  return skill === 'rw.form' ? 'rw.boundaries' : skill
+}
+
+/** The sections of a test, in order. Each has two modules, and a break stands between two sections. */
+export function testSections(kind: TestKind, section: SatSection = 'math'): readonly SatSection[] {
+  return kind === 'full' ? SECTION_ORDER : [section]
 }

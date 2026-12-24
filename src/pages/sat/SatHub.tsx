@@ -1,46 +1,25 @@
 /**
- * The SAT class on Home: a quick set, what to work on next, what she missed, every skill, and her last results. The set
- * she left open stands above it (components/sat/ContinueCard, on Home whichever class is chosen).
+ * The SAT class on Home: a quick set, what to work on next, the practice tests, what she missed, every skill, and her
+ * last results. What she left open stands above it (components/sat/ContinueCard, on Home whichever class is chosen).
  */
 import { useEffect, useId, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ItemsGate } from '@/components/sat/ItemsGate'
 import { skillLessons } from '@/components/sat/Explain'
+import { ResultLink } from '@/components/sat/ResultLink'
+import { TestCard } from '@/components/sat/TestCard'
 import { useStartRun } from '@/components/sat/useStartRun'
-import { minutesText, runTitle, scoreText, SECTION_TITLE } from '@/components/sat/words'
+import { lastText, minutesText, redoText, SECTION_TITLE } from '@/components/sat/words'
 import { getSatSkill } from '@/content/sat/skills'
 import type { SatSection, SatSkillId } from '@/content/sat/types'
 import { APP_ITEMS, openMisses, practiceSkills } from '@/session/sat/assemble'
 import { PACE_SECS, PRACTICE_COUNT } from '@/session/sat/plan'
 import { settleRun } from '@/session/sat/run'
 import { ALL_DOMAINS, domainOfSkill, nextSkills, skillStats, type SkillStat } from '@/session/sat/stats'
-import { relativeDays, useStore, type SatResult } from '@/store'
+import { isShown, useStore } from '@/store'
 
 const outlined = 'inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl border border-navy-100 bg-white px-4 font-semibold text-navy hover:bg-navy-50'
 const card = 'space-y-3 rounded-2xl border border-navy-100 bg-white p-4'
-
-/** "7 of last 12", "2 of 3 so far", "Not tried yet". */
-export function lastText(s: Pick<SkillStat, 'asked' | 'right'>): string {
-  if (s.asked === 0) return 'Not tried yet'
-  return s.asked < 4 ? `${s.right} of ${s.asked} so far` : `${s.right} of last ${s.asked}`
-}
-
-/** One result as a link: what it was, how it went, when. */
-export function ResultLink({ result }: { result: SatResult }) {
-  return (
-    <Link to={`/sat/result/${result.id}`} className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-navy-100 bg-white px-4 py-2 text-navy hover:bg-navy-50">
-      <span className="min-w-0">
-        <span className="block font-semibold">{runTitle(result, result.rows?.[0]?.k)}</span>
-        <span className="block text-sm text-navy/80">
-          {scoreText(result)} · {relativeDays(result.endedAt)}
-        </span>
-      </span>
-      <span aria-hidden className="text-lg">
-        ›
-      </span>
-    </Link>
-  )
-}
 
 export default function SatHub({ section = 'both' }: { section?: SatSection | 'both' }) {
   return <ItemsGate>{() => <Hub asked={section} />}</ItemsGate>
@@ -67,7 +46,7 @@ function Hub({ asked }: { asked: SatSection | 'both' }) {
   }, [])
 
   const pace = section === 'both' ? (PACE_SECS.math + PACE_SECS.rw) / 2 : PACE_SECS[section]
-  const recent = [...results].sort((a, b) => b.endedAt - a.endedAt).slice(0, 5)
+  const recent = results.filter(isShown).sort((a, b) => b.endedAt - a.endedAt).slice(0, 5)
 
   return (
     <div className="space-y-4" data-sat-hub="">
@@ -129,9 +108,11 @@ function Hub({ asked }: { asked: SatSection | 'both' }) {
         </section>
       )}
 
+      <TestCard results={results} start={start} />
+
       {missed > 0 && (
         <button type="button" onClick={() => start('missed')} className={`${outlined} min-h-14 w-full justify-between`} data-sat-redo="">
-          <span>Redo what I missed ({missed})</span>
+          <span>{redoText(missed)}</span>
           <span aria-hidden className="text-lg">
             ›
           </span>

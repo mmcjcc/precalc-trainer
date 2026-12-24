@@ -4,7 +4,7 @@ import { Link, Navigate, useParams } from 'react-router-dom'
 import { ItemsGate } from '@/components/sat/ItemsGate'
 import { SatNotice } from '@/components/sat/SatNotice'
 import { useStartRun } from '@/components/sat/useStartRun'
-import { LEVEL_WORD, questionsText, SECTION_TITLE } from '@/components/sat/words'
+import { lastText, LEVEL_WORD, questionsText, SECTION_TITLE } from '@/components/sat/words'
 import { randomSeed } from '@/content/rng'
 import { satOpen } from '@/content/sat/gate'
 import { getSatSkill, satSkillIds } from '@/content/sat/skills'
@@ -12,7 +12,7 @@ import type { SatSkillId } from '@/content/sat/types'
 import { assemble } from '@/session/sat/assemble'
 import { domainOfSkill, LAST_ANSWERS, skillAnswers, skillStats } from '@/session/sat/stats'
 import { useStore } from '@/store'
-import { LessonLinks, lastText } from './SatHub'
+import { LessonLinks } from './SatHub'
 
 export default function SatSkillPage() {
   const { skillId = '' } = useParams()

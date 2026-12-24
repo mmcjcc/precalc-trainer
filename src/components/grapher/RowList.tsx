@@ -1,5 +1,4 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
-import { BottomSheet } from '@/components/BottomSheet'
 import { Katex } from '@/components/Katex'
 import { KEYPAD_SETS } from '@/components/keypadKeys'
 import { MathTextInput } from '@/components/MathTextInput'
@@ -9,6 +8,7 @@ import type { GraphModel, ModelRow } from '@/grapher/model'
 import { planTex } from '@/grapher/preview'
 import type { GraphRowState, SliderState } from '@/grapher/state'
 import { DEFAULT_SLIDER } from '@/grapher/state'
+import { GraphSheet } from './GraphSheet'
 import { useGraphStore } from './graphStore'
 
 const NEXT = { label: 'Next', name: 'next row' }
@@ -288,9 +288,9 @@ export function RowList({ model, current, names }: { model: GraphModel; current:
           )
         })}
       </ol>
-      <BottomSheet open={open !== null} onClose={() => setOptions(null)} title={open ? `Row ${openIndex + 1}` : ''}>
+      <GraphSheet open={open !== null} onClose={() => setOptions(null)} title={open ? `Row ${openIndex + 1}` : ''}>
         {open && <RowOptions row={open} n={openIndex + 1} total={rows.length} canTable={tableable(byId.get(open.id))} onClose={() => setOptions(null)} />}
-      </BottomSheet>
+      </GraphSheet>
     </>
   )
 }

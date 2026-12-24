@@ -9,8 +9,9 @@ import { Explain, RightAnswer } from '@/components/sat/Explain'
 import { ItemsGate } from '@/components/sat/ItemsGate'
 import { ItemView } from '@/components/sat/ItemView'
 import { SatNotice } from '@/components/sat/SatNotice'
+import { NamedMistakes, TestSummary } from '@/components/sat/TestSummary'
 import { useStartRun } from '@/components/sat/useStartRun'
-import { clockText, minutesText, runTitle, scoreText, SECTION_TITLE, totals } from '@/components/sat/words'
+import { clockText, lastText, minutesText, redoText, runTitle, scoreText, SECTION_TITLE, totals } from '@/components/sat/words'
 import { satOpen } from '@/content/sat/gate'
 import { getSatSkill, SAT_DOMAINS } from '@/content/sat/skills'
 import type { SatSkillId } from '@/content/sat/types'
@@ -18,8 +19,7 @@ import { openMisses, practiceSkills } from '@/session/sat/assemble'
 import { PACE_SECS } from '@/session/sat/plan'
 import { slotItem } from '@/session/sat/run'
 import { ALL_DOMAINS, domainOfSkill, meanSecs, nextSkills } from '@/session/sat/stats'
-import { relativeDays, rewardsViewOf, useRewardsOn, useStore, type SatResult, type SatResultRow } from '@/store'
-import { lastText } from './SatHub'
+import { isShown, relativeDays, rewardsViewOf, useRewardsOn, useStore, type SatResult, type SatResultModule, type SatResultRow } from '@/store'
 
 const card = 'space-y-3 rounded-2xl border border-navy-100 bg-white p-4'
 const outlined = 'inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl border border-navy-100 bg-white px-4 font-semibold text-navy hover:bg-navy-50'
@@ -27,12 +27,13 @@ const outlined = 'inline-flex min-h-11 shrink-0 items-center justify-center roun
 export default function SatResultPage() {
   const { id = '' } = useParams()
   const result = useStore((s) => s.satResults.find((r) => r.id === id))
-  if (!satOpen() || !result) return <Navigate to="/c/sat" replace />
+  if (!satOpen() || !result || !isShown(result)) return <Navigate to="/c/sat" replace />
   return <ResultScreen key={id} result={result} />
 }
 
 function ResultScreen({ result }: { result: SatResult }) {
   const { blank } = totals(result)
+  const test = result.mode === 'test'
   const used = result.modules.reduce((n, m) => n + m.usedSecs, 0)
   return (
     <div className="mx-auto max-w-3xl space-y-4" data-sat-result={result.kind}>
@@ -44,27 +45,31 @@ function ResultScreen({ result }: { result: SatResult }) {
           {runTitle(result, result.rows?.[0]?.k)} · {relativeDays(result.endedAt)}
         </p>
         <h1 className="text-3xl font-semibold text-navy">{scoreText(result)}</h1>
-        {result.modules.length > 1 && (
+        {!test && result.modules.length > 1 && (
           <p className="text-navy">{result.modules.map((m) => `${SECTION_TITLE[m.section]}: ${m.right} of ${m.asked}`).join(' · ')}</p>
         )}
-        <p className="text-sm text-navy/80">
-          {[
-            used > 0 ? `${minutesText(used)} of work` : '',
-            blank > 0 ? `${blank} left blank` : '',
-            result.seenBefore > 0 ? `${result.seenBefore} of these you had seen before` : '',
-          ]
-            .filter(Boolean)
-            .join(' · ')}
-        </p>
+        {!test && (
+          <p className="text-sm text-navy/80">
+            {[
+              used > 0 ? `${minutesText(used)} of work` : '',
+              blank > 0 ? `${blank} left blank` : '',
+              result.seenBefore > 0 ? `${result.seenBefore} of these you had seen before` : '',
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </p>
+        )}
         <XpLine id={result.id} />
       </header>
 
+      {test && <TestSummary result={result} />}
       {result.kind === 'earlier' ? <EarlierDomains result={result} /> : <SkillTable rows={result.rows ?? []} />}
       <ItemsGate>
         {() => (
           <>
             <NextUp />
-            {result.rows && <Questions rows={result.rows} />}
+            {test && <NamedMistakes rows={result.rows ?? []} />}
+            {result.rows && <Questions rows={result.rows} modules={test ? result.modules : null} />}
           </>
         )}
       </ItemsGate>
@@ -119,13 +124,14 @@ function SkillTable({ rows }: { rows: readonly SatResultRow[] }) {
   const one = (k: SatSkillId, pace: number) => {
     const mine = counted.filter((r) => r.k === k)
     const right = mine.filter((r) => r.ok).length
-    const secs = meanSecs(mine) ?? 0
+    // A question of a test that she never opened says nothing about her pace.
+    const secs = meanSecs(mine.filter((r) => r.s > 0 || r.a !== null))
     return (
       <li key={k} className="space-y-1">
         <div className="flex flex-wrap justify-between gap-x-3 text-ink">
           <span className="font-semibold text-navy">{getSatSkill(k)?.title}</span>
           <span>
-            {right} of {mine.length} · {secs} s each{secs > pace ? ', over the pace' : ''}
+            {right} of {mine.length} · {secs === null ? 'not reached' : `${secs} s each${secs > pace ? ', over the pace' : ''}`}
           </span>
         </div>
         <div aria-hidden className="h-2 overflow-hidden rounded-full bg-navy-50">
@@ -166,7 +172,7 @@ function NextUp() {
       </h2>
       {missed > 0 && (
         <button type="button" onClick={() => start('missed')} data-primary-action="" className="min-h-12 w-full rounded-xl bg-navy px-4 font-semibold text-white hover:bg-navy-600">
-          {missed === 1 ? 'Redo the one I missed' : `Redo the ${missed} I missed`}
+          {redoText(missed)}
         </button>
       )}
       <ul className="space-y-2">
@@ -192,14 +198,20 @@ function NextUp() {
 
 type Filter = 'all' | 'missed' | 'marked'
 
-function Questions({ rows }: { rows: readonly SatResultRow[] }) {
+/** Not right in the end either: what "Redo what I missed" brings back. */
+const missedRow = (row: SatResultRow) => !(row.okLate ?? row.ok) && !row.void
+
+/** `modules`: of a test, whose questions stand under their module with the numbers they had in it. */
+function Questions({ rows, modules }: { rows: readonly SatResultRow[]; modules: readonly SatResultModule[] | null }) {
   const titleId = useId()
   const [filter, setFilter] = useState<Filter>('all')
-  const [open, setOpen] = useState<number | null>(null)
-  const numbered = rows.map((row, i) => ({ row, n: i + 1 }))
+  // Any number may stand open: closing the one above would pull the one she taps off the screen.
+  const [open, setOpen] = useState<ReadonlySet<number>>(new Set())
+  const toggle = (i: number) => setOpen((had) => new Set(had.has(i) ? [...had].filter((x) => x !== i) : [...had, i]))
+  const numbered = rows.map((row, i) => ({ row, i, n: modules ? rows.slice(0, i + 1).filter((r) => r.m === row.m).length : i + 1 }))
   const of: Record<Filter, typeof numbered> = {
     all: numbered,
-    missed: numbered.filter(({ row }) => !row.ok && !row.void),
+    missed: numbered.filter(({ row }) => missedRow(row)),
     marked: numbered.filter(({ row }) => row.flag),
   }
   const words: Record<Filter, string> = { all: 'All', missed: 'Missed', marked: 'Marked' }
@@ -221,44 +233,80 @@ function Questions({ rows }: { rows: readonly SatResultRow[] }) {
           </button>
         ))}
       </div>
-      <ul className="space-y-2">
-        {of[filter].map(({ row, n }) => (
-          <QuestionRow key={n} row={row} n={n} open={open === n} onToggle={() => setOpen((o) => (o === n ? null : n))} />
-        ))}
-      </ul>
+      {(modules ?? [null]).map((module, m) => {
+        const mine = of[filter].filter(({ row }) => module === null || row.m === m)
+        if (mine.length === 0) return null
+        return (
+          <div key={m} className="space-y-2">
+            {module && (
+              <h3 className="pt-1 font-semibold text-navy">
+                {SECTION_TITLE[module.section]}, module {module.stage}
+                {module.partial && <span className="font-normal text-navy/80"> (the ones you answered)</span>}
+              </h3>
+            )}
+            <ul className="space-y-2">
+              {mine.map(({ row, i, n }) => (
+                <QuestionRow key={i} row={row} name={module?.partial ? `Answer ${n}` : `Question ${n}`} open={open.has(i)} onToggle={() => toggle(i)} />
+              ))}
+            </ul>
+          </div>
+        )
+      })}
       {of[filter].length === 0 && <p className="text-navy/80">{filter === 'missed' ? 'Nothing missed here.' : 'You marked none.'}</p>}
     </section>
   )
 }
 
-function QuestionRow({ row, n, open, onToggle }: { row: SatResultRow; n: number; open: boolean; onToggle: () => void }) {
+function QuestionRow({ row, name, open, onToggle }: { row: SatResultRow; name: string; open: boolean; onToggle: () => void }) {
   const bodyId = useId()
-  const item = row.void ? null : slotItem({ ref: row.r, sig: row.g })
-  const state = row.void ? 'does not count' : row.ok ? 'right' : row.a === null ? 'blank' : 'wrong'
+  // Made only when she opens it: a full test has 98.
+  const item = row.void || !open ? null : slotItem({ ref: row.r, sig: row.g })
+  const late = !row.void && !row.ok && row.okLate === true
+  /** Right when the time was up, and spoiled after it: right in the count, and still something to redo. */
+  const spoiled = !row.void && row.ok && row.okLate === false
+  const state = row.void
+    ? 'does not count'
+    : spoiled
+      ? `right in time, changed to ${row.a === null ? 'blank' : 'a wrong answer'} in extra time`
+      : row.ok
+        ? 'right'
+        : late
+          ? 'right in extra time'
+          : row.a === null
+            ? 'blank'
+            : 'wrong'
+  const written = (a: string | null) => (a === null ? 'blank' : a.replace('-', '−'))
+  const given = row.t !== undefined && row.t !== row.a ? `${written(row.t)}, then ${written(row.a)}` : written(row.a)
   return (
     <li className="rounded-xl border border-navy-100" data-sat-row={state}>
-      <button type="button" aria-expanded={open} aria-controls={bodyId} onClick={onToggle} className="flex min-h-12 w-full items-center gap-3 px-3 py-2 text-left hover:bg-navy-50">
-        <span aria-hidden className={`w-5 shrink-0 text-center font-bold ${row.ok ? 'text-ok' : 'text-bad'}`}>
-          {row.void ? '·' : row.ok ? '✓' : '✗'}
+      <button type="button" aria-expanded={open} aria-controls={bodyId} onClick={onToggle} className="flex min-h-12 w-full flex-wrap items-center gap-x-3 px-3 py-2 text-left hover:bg-navy-50">
+        <span aria-hidden className={`w-5 shrink-0 text-center font-bold ${spoiled ? 'text-xs text-bad' : row.ok || late ? 'text-ok' : 'text-bad'}`}>
+          {row.void ? '·' : spoiled ? '✓✗' : row.ok || late ? '✓' : '✗'}
         </span>
-        <span className="min-w-0 flex-1">
+        <span className="min-w-0 flex-1 basis-28">
           <span className="block font-semibold text-navy">
-            Question {n}
+            {name}
             <span className="sr-only">, {state}</span>
             {row.flag ? ' · marked' : ''}
           </span>
           <span className="block text-sm text-navy/80">
             {getSatSkill(row.k)?.title} · {clockText(row.s)}
+            {late && ' · in extra time'}
+            {spoiled && ' · right in time, changed in extra time'}
           </span>
         </span>
         {!row.void && (
-          <span className="shrink-0 text-sm text-navy">
-            {row.a === null ? 'Blank' : row.a.replace('-', '−')}
-          </span>
+          <span className="ml-auto text-sm text-navy first-letter:uppercase">{given}</span>
         )}
       </button>
       {open && (
         <div id={bodyId} className="space-y-4 border-t border-navy-100 p-3">
+          {!row.void && row.t !== undefined && row.t !== row.a && (
+            <p className="text-navy/80">
+              When the time was up: {written(row.t)}. After that, in extra time: {written(row.a)}.
+              {spoiled && ' Your answer in time was right, and it is the one that counts above.'}
+            </p>
+          )}
           {item ? (
             <ItemView item={item}>
               {(questionId) => (
@@ -278,7 +326,7 @@ function QuestionRow({ row, n, open, onToggle }: { row: SatResultRow; n: number;
               )}
             </ItemView>
           ) : (
-            <p className="text-navy">{row.void ? 'This question was updated while you were in the set, so it does not count.' : 'This question has been updated since, so its text is not shown.'}</p>
+            <p className="text-navy">{row.void ? 'This question was updated while you were working, so it does not count.' : 'This question has been updated since, so its text is not shown.'}</p>
           )}
         </div>
       )}
