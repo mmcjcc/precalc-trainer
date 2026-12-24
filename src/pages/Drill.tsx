@@ -167,15 +167,12 @@ function DrillRun() {
               ? 'Every call right — those properties are sticking.'
               : 'Each miss showed the rule that decides it. Another set gives those rules another run.'}
           </p>
-          <button
-            type="button"
-            onClick={more}
-            autoFocus
-            className="mt-3 min-h-11 rounded-xl bg-navy px-4 font-semibold text-white hover:bg-navy-600"
-          >
-            10 more
-          </button>
-          <DoneButton onDone={() => navigate('/')} />
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <button type="button" onClick={more} autoFocus className="min-h-11 rounded-xl bg-navy px-4 font-semibold text-white hover:bg-navy-600">
+              10 more
+            </button>
+            <DoneButton beside onDone={() => navigate('/')} />
+          </div>
         </section>
       ) : (
         <section aria-labelledby="drill-question" className="space-y-4">

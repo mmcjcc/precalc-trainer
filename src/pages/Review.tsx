@@ -518,10 +518,12 @@ function SummaryScreen({
         </ul>
       )}
 
-      <button type="button" onClick={onAgain} className="min-h-11 rounded-xl bg-navy px-4 font-semibold text-white hover:bg-navy-600">
-        Start another set
-      </button>
-      <DoneButton onDone={() => navigate('/')} timed={session.timed} />
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" onClick={onAgain} className="min-h-11 rounded-xl bg-navy px-4 font-semibold text-white hover:bg-navy-600">
+          Start another set
+        </button>
+        <DoneButton beside onDone={() => navigate('/')} timed={session.timed} />
+      </div>
       {review.satKind && <SatNotice />}
     </div>
   )

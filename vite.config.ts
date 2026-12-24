@@ -97,6 +97,8 @@ export default defineConfig({
     alias: { ...(process.env.VITEST ? TEST_TWINS : {}), '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
   server: {
+    // The store app's copy of this project holds the Android project: thousands of build files that no page uses.
+    watch: { ignored: ['**/android/**', '**/ios/**'] },
     port: 5173,
     host: true,
     proxy: {

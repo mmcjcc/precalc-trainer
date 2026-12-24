@@ -6,28 +6,50 @@ import { useId, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useResultsBreak } from './useResultsBreak'
 
-function Note({ id, children }: { id: string; children: string }) {
+function Note({ id, className, children }: { id: string; className: string; children: string }) {
   return (
-    <p id={id} className="text-center text-sm text-navy/80">
+    <p id={id} className={`text-sm text-navy/80 ${className}`}>
       {children}
     </p>
   )
 }
 
-export function DoneButton({ onDone, timed = false }: { onDone: () => void; timed?: boolean }) {
+/**
+ * `beside`: it stands beside the page's main button, in a row that wraps (the words take a line of their own below).
+ * Otherwise it is as wide as the column, centered under the main button.
+ */
+export function DoneButton({ onDone, timed = false, beside = false }: { onDone: () => void; timed?: boolean; beside?: boolean }) {
   const id = useId()
   const { notice, leave } = useResultsBreak({ timed })
+  const button = (
+    <button
+      type="button"
+      onClick={() => leave(onDone)}
+      aria-describedby={notice ? id : undefined}
+      className={`rounded-xl px-4 font-semibold text-navy underline hover:bg-navy-50 ${beside ? 'min-h-11' : 'min-h-12 w-full'}`}
+    >
+      Done
+    </button>
+  )
+  if (beside)
+    return (
+      <>
+        {button}
+        {notice && (
+          <Note id={id} className="basis-full">
+            {notice}
+          </Note>
+        )}
+      </>
+    )
   return (
     <div>
-      <button
-        type="button"
-        onClick={() => leave(onDone)}
-        aria-describedby={notice ? id : undefined}
-        className="min-h-12 w-full rounded-xl px-4 font-semibold text-navy underline hover:bg-navy-50"
-      >
-        Done
-      </button>
-      {notice && <Note id={id}>{notice}</Note>}
+      {button}
+      {notice && (
+        <Note id={id} className="text-center">
+          {notice}
+        </Note>
+      )}
     </div>
   )
 }
@@ -51,7 +73,11 @@ export function DoneLink({ to, offered, className, children }: { to: string; off
       >
         {children}
       </Link>
-      {notice && <Note id={id}>{notice}</Note>}
+      {notice && (
+        <Note id={id} className="text-center">
+          {notice}
+        </Note>
+      )}
     </div>
   )
 }
