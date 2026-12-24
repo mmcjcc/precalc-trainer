@@ -147,11 +147,12 @@ export function ruleMistakes(analysis: SigFigAnalysis): NumericMistake[] {
   if (exactTerms.length > 0) {
     const asMeasured = tryAnalyse(stripExact(task))
     if (asMeasured) {
-      const names = exactTerms.map((t) => `${t.numeral.display}${t.term.note ? ` (${t.term.note})` : ''}`)
+      // Once each: two steps may both divide by the same 1000.
+      const names = [...new Set(exactTerms.map((t) => `${t.numeral.display}${t.term.note ? ` (${t.term.note})` : ''}`))]
       push(
         'sf_exact_limited',
         asMeasured.rounded,
-        `${joinList(names)} ${exactTerms.length === 1 ? 'is an exact number' : 'are exact numbers'}, with unlimited significant figures. Only the measured numbers can limit the answer.`,
+        `${joinList(names)} ${names.length === 1 ? 'is an exact number' : 'are exact numbers'}, with unlimited significant figures. Only the measured numbers can limit the answer.`,
       )
     }
   }

@@ -997,7 +997,7 @@ export const SPECIES: readonly Species[] = [
     id: 'units',
     name: 'The Unit Smuggler',
     personality: 'Smuggles numbers through without their units.',
-    family: 'Light and unit slips: nanometers to meters, which way the formula goes, c and h in the right places, and gases: Celsius smuggled into a gas law, a proportion set up the wrong way, the wrong R, water vapor counted as gas.',
+    family: 'Light and unit slips: nanometers to meters, which way the formula goes, c and h in the right places, and gases: Celsius smuggled into a gas law, a proportion set up the wrong way, the wrong R, water vapor counted as gas; and heat: a sign lost, joules added to kilojoules, a temperature used where its change belongs, an equation turned around without turning the sign of its heat.',
     subject: 'chemistry',
     look: { body: 'bean', hue: 32, sat: 30, light: 44, accent: 196, top: 'none', eyes: 'half', mouth: 'smirk', feet: 'stubs', arms: 'none', mark: 'case' },
     variants: [

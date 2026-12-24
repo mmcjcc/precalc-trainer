@@ -155,6 +155,8 @@ function gradeValue(analysis: SigFigAnalysis, answer: string): SigFigGrade {
 
   // Exactly what a rule-level mistake produces.
   for (const c of ruleMistakes(analysis)) {
+    // "10" for 10.0 is a zero left off, also where the one figure of an exact 1000 would have given the same digits.
+    if (c.id === 'sf_exact_limited' && valueEqual && !zeroExpected && s.lastSigPlace > rounded.place) break
     const cVal = ratFromDec({ int: c.m, exp: c.place })
     const cPlaceOk = c.m === 0n ? s.lastSigPlace === Math.min(c.place, 0) : s.lastSigPlace === c.place
     if (ratEq(sVal, cVal) && cPlaceOk) return named(c.id, c.witness, s)

@@ -408,6 +408,7 @@ export interface DecimalTarget {
   alt?: readonly number[]
   slack?: 0 | 1
   early?: readonly number[]
+  exactSum?: boolean
 }
 
 export interface DecimalTrapValue {
@@ -438,6 +439,8 @@ const times = (r: Rat, n: number): Rat => rat(r.n * BigInt(Math.round(n * 100)),
 export const TOO_EARLY =
   'Close, but not quite: that is what comes out when a number is rounded partway through. Keep every digit on the calculator and round only at the end.'
 export const VERY_CLOSE = 'Very close, but not quite. Keep full precision on the calculator until the end, then round once.'
+/** Where nothing was ever rounded, a last digit that is off is a slip in the arithmetic. */
+export const VERY_CLOSE_SUM = 'Very close. Nothing here has to be rounded, so check your arithmetic once more.'
 const POWER_OF_TEN = 'The digits are right, but the size is off by a power of ten. Check where the decimal point goes.'
 const SIGN = 'The size is right, but the sign is not. Check whether it should be positive or negative.'
 const EXTRA = 'More digits than the question asked for, and they are right.'
@@ -523,7 +526,7 @@ export function judgeDecimal(hers: DecimalRead, target: DecimalTarget, traps: re
   }
 
   // 3.50 for 3.49: the zero claims a place that was rounded away, so this is a wrong last digit, not a short answer.
-  if (!zero && place < 0 && hers.place <= place && roundsTheAnswer(place + 1)) return { is: 'wrong' }
+  if (!zero && place < 0 && hers.place <= place && roundsTheAnswer(place + 1)) return target.exactSum ? { is: 'wrong', message: VERY_CLOSE_SUM } : { is: 'wrong' }
   // Rounded too far (12.4 for 12.37), or cut off there (12.3).
   const cutOff = hers.place > place && hers.figs >= 2 && honest.some((exact) => ratEq(her, cut(exact, hers.place)))
   if (!zero && ((hers.countedPlace > place && roundsTheAnswer(hers.countedPlace)) || cutOff)) {
@@ -531,7 +534,7 @@ export function judgeDecimal(hers: DecimalRead, target: DecimalTarget, traps: re
   }
 
   if (!zero && honest.some((exact) => exact.n !== 0n && !isWhole(exact) && within(atPlace, rounded(exact, place), times(unit, 2)) && within(her, exact, times(ratAbs(exact), 0.05)))) {
-    return { is: 'note', message: VERY_CLOSE }
+    return target.exactSum ? { is: 'wrong', message: VERY_CLOSE_SUM } : { is: 'note', message: VERY_CLOSE }
   }
 
   if (!zero) {

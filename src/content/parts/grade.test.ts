@@ -352,6 +352,21 @@ table('decimal −32.7662, places 1 (chem-kit-2 2)', part({ kind: 'decimal', ans
   ['-328', 'wrong', /power of ten/],
 ])
 
+// A sum of tabulated tenths is exact: a last digit that is off comes from the arithmetic, never from rounding.
+table('decimal −2057.6 with nothing to round', part({ kind: 'decimal', answer: '-2057.6', value: -2057.6, places: 1, exactSum: true }), [
+  ['-2057.6', 'right', /^$/],
+  ['-2057.5', 'wrong', /^Very close.*arithmetic/],
+  ['-2057.7', 'wrong', /^Very close.*arithmetic/],
+  ['-2058', 'note', /rounded too far/],
+  ['2057.6', 'wrong', /sign/],
+  ['-2050.0', 'wrong', /^Look again at the setup/],
+])
+
+table('decimal −877.1 with nothing to round', part({ kind: 'decimal', answer: '-877.1', value: -877.1, places: 1, exactSum: true }), [
+  ['-877.0', 'wrong', /^Very close.*arithmetic/],
+  ['-877', 'note', /rounded too far/],
+])
+
 table('decimal 3.49485, places 2 (chem-kit-2 3)', part({ kind: 'decimal', answer: '3.49', value: 3.49485, places: 2 }), [
   ['3.49', 'right'],
   ['3.495', 'right'],
