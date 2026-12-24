@@ -1,6 +1,6 @@
 # pre9-conics: conic sections
 
-One lesson on the parts kit, Precalculus Unit 9: `src/content/lessons/conics/` (module `conics`, order 5.99988). Built from `pre9-conics.md` (spec).
+One lesson on the parts kit, Precalculus Unit 9: `src/content/lessons/conics/` (module `conics`, order 5.99982). Built from `pre9-conics.md` (spec).
 
 ## What she gets
 
@@ -27,7 +27,7 @@ given points first and the curve at the end. TI-84 and TI-Nspire steps for each 
 
 ## Decisions
 
-- **The course list (`courses.ts`) puts conics after parametric and polar**; the spec had it first, with order 5.99982. The registry wins, so the order is 5.99988.
+- **Conics come first in Unit 9** (order 5.99982), before parametric equations and polar coordinates, as in the class.
 - **`cn.write` from center and axis lengths has no center part.** The center is printed in the problem, so the parts are a², b², equation.
 - **a² = 4 with b² = 12 is only a hand-worked case.** There c² would be 16 and c = 4 = a², so the slip "used a² for a" gives the right foci. Other radical pairs are drawn,
   and (8, 6) was added to the whole-number ones.

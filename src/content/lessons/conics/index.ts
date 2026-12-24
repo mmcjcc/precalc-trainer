@@ -13,7 +13,7 @@ export const CONICS: LessonDef = {
   id: 'conics',
   title: 'Conic sections',
   blurb: 'Parabolas, ellipses, hyperbolas and circles: read the vertices, foci, directrix and asymptotes, complete the square to standard form, and write the equation.',
-  order: 5.99988,
+  order: 5.99982,
   templates: [PARABOLA, ELLIPSE, HYPERBOLA, STANDARD, WRITE],
   cards: CARDS,
   mistakes: MISTAKES,
