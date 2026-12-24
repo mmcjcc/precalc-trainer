@@ -176,6 +176,10 @@ function checkGrades(a: GeometryAnswer, where: string) {
   expect(g.verdict === 'mistake' && g.mistake, `${where} trap ${a.trap}=${a.trapAnswer}`).toBe(a.trap)
 }
 
+/** The number of sides in "octagon" or "15-gon", as a student reads it. */
+const SIDES_IN: Record<string, number> = { pentagon: 5, hexagon: 6, octagon: 8, decagon: 10, dodecagon: 12 }
+const sidesIn = (name: string): number => SIDES_IN[name] ?? Number(name.replace('-gon', ''))
+
 describe('unit 3, solved again from the wording', () => {
   it('angle pairs: the named relationship is the one the positions give', () => {
     for (let seed = 1; seed <= SEEDS; seed++) {
@@ -363,14 +367,14 @@ describe('unit 3, solved again from the wording', () => {
       let want: Q
       let n: number
       let m: RegExpExecArray | null
-      if ((m = /^What is the sum of the interior angles of a convex (\d+)-gon\?$/.exec(p))) {
-        n = Number(m[1])
+      if ((m = /^What is the sum of the interior angles of a convex ([a-z]+|\d+-gon)\?$/.exec(p))) {
+        n = sidesIn(m[1]!)
         want = q((n - 2) * 180)
-      } else if ((m = /^What is each interior angle of a regular (\d+)-gon\?$/.exec(p))) {
-        n = Number(m[1])
+      } else if ((m = /^What is each interior angle of a regular ([a-z]+|\d+-gon)\?$/.exec(p))) {
+        n = sidesIn(m[1]!)
         want = q((n - 2) * 180, n)
-      } else if ((m = /^What is each exterior angle of a regular (\d+)-gon\?$/.exec(p))) {
-        n = Number(m[1])
+      } else if ((m = /^What is each exterior angle of a regular ([a-z]+|\d+-gon)\?$/.exec(p))) {
+        n = sidesIn(m[1]!)
         want = q(360, n)
       } else if ((m = /^Each interior angle of a regular polygon measures (\d+(?:\/\d+)?)°\. How many sides does it have\?$/.exec(p))) {
         const angle = readQ(m[1]!)
@@ -383,8 +387,8 @@ describe('unit 3, solved again from the wording', () => {
         expect(sides.d, `${where} whole number of sides`).toBe(1n)
         n = Number(sides.n)
         want = sides
-      } else if ((m = /^What is the sum of the exterior angles of a convex (\d+)-gon, one at each vertex\?$/.exec(p))) {
-        n = Number(m[1])
+      } else if ((m = /^What is the sum of the exterior angles of a convex ([a-z]+|\d+-gon), one at each vertex\?$/.exec(p))) {
+        n = sidesIn(m[1]!)
         want = q(360)
       } else {
         throw new Error(`unread: ${where}`)

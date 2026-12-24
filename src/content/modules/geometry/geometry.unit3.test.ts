@@ -460,7 +460,7 @@ describe('hand-worked unit 3', () => {
   it('polygon: each interior angle of a regular octagon is 135, not 1080', () => {
     const a = handPolygon(8, 'each-int').answer
     // (8 − 2) × 180 = 1080, and 1080 / 8 = 135.
-    expect(a.prompt).toContain('regular 8-gon')
+    expect(a.prompt).toContain('regular octagon')
     expect(text(a, 'result')).toBe('135')
     expect(trapText(a, 'geo_interior_not_divided')).toBe('1080')
     expect(gradeGeoStage(a, 'result', '1080')).toMatchObject({ verdict: 'mistake', mistake: 'geo_interior_not_divided' })
@@ -469,7 +469,7 @@ describe('hand-worked unit 3', () => {
   it('polygon: each exterior angle of a regular hexagon is 60, not 30', () => {
     const a = handPolygon(6, 'each-ext').answer
     // 360 / 6 = 60. A straight angle shared out is 180 / 6 = 30.
-    expect(a.prompt).toContain('regular 6-gon')
+    expect(a.prompt).toContain('regular hexagon')
     expect(text(a, 'result')).toBe('60')
     expect(trapText(a, 'geo_exterior_180_over_n')).toBe('30')
     expect(gradeGeoStage(a, 'result', '30')).toMatchObject({ verdict: 'mistake', mistake: 'geo_exterior_180_over_n' })
@@ -491,7 +491,7 @@ describe('hand-worked unit 3', () => {
   it('polygon: the exterior angles of a convex decagon sum to 360, not 1440', () => {
     const a = handPolygon(10, 'ext-sum').answer
     // (10 − 2) × 180 = 1440 is the interior sum. The exterior sum is 360.
-    expect(a.prompt).toContain('convex 10-gon')
+    expect(a.prompt).toContain('convex decagon')
     expect(text(a, 'result')).toBe('360')
     expect(trapText(a, 'geo_exterior_sum_as_interior')).toBe('1440')
     expect(gradeGeoStage(a, 'result', '1440')).toMatchObject({ verdict: 'mistake', mistake: 'geo_exterior_sum_as_interior' })

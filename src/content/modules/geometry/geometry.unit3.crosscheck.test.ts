@@ -534,16 +534,20 @@ function auditPolygonX(answer: GeometryAnswer) {
   expect(stageText(answer, kind === 'interior' ? `m∠${top}` : `Exterior angle at ${top}`)).toBe(String(Math.max(...measures)))
 }
 
+/** The number of sides in "octagon" or "15-gon", as a student reads it. */
+const SIDES_IN: Record<string, number> = { pentagon: 5, hexagon: 6, octagon: 8, decagon: 10, dodecagon: 12 }
+const sidesIn = (name: string): number => SIDES_IN[name] ?? Number(name.replace('-gon', ''))
+
 function auditPolygon(answer: GeometryAnswer) {
   if (answer.prompt.includes('Find x')) return auditPolygonX(answer)
-  const sum = /^What is the sum of the interior angles of a convex (\d+)-gon\?$/.exec(answer.prompt)
-  const eachInt = /^What is each interior angle of a regular (\d+)-gon\?$/.exec(answer.prompt)
-  const eachExt = /^What is each exterior angle of a regular (\d+)-gon\?$/.exec(answer.prompt)
-  const extSum = /^What is the sum of the exterior angles of a convex (\d+)-gon, one at each vertex\?$/.exec(answer.prompt)
+  const sum = /^What is the sum of the interior angles of a convex ([a-z]+|\d+-gon)\?$/.exec(answer.prompt)
+  const eachInt = /^What is each interior angle of a regular ([a-z]+|\d+-gon)\?$/.exec(answer.prompt)
+  const eachExt = /^What is each exterior angle of a regular ([a-z]+|\d+-gon)\?$/.exec(answer.prompt)
+  const extSum = /^What is the sum of the exterior angles of a convex ([a-z]+|\d+-gon), one at each vertex\?$/.exec(answer.prompt)
   const sidesExt = /^Each exterior angle of a regular polygon measures (\d+)°\. How many sides does it have\?$/.exec(answer.prompt)
   const sidesInt = /^Each interior angle of a regular polygon measures (\d+)°\. How many sides does it have\?$/.exec(answer.prompt)
   const nOf = (raw: string) => {
-    const n = Number(raw)
+    const n = sidesIn(raw)
     expect(n >= 5 && n <= 36, answer.prompt).toBe(true)
     expect(convexCount(answer.figure), answer.prompt).toBe(n)
     return n

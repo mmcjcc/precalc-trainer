@@ -1685,24 +1685,28 @@ function polygonReveal(n: number, which: PolygonAsk, answer: string): string[] {
   return ['One exterior angle at each vertex makes a full turn, however many sides there are, so the sum is 360°.']
 }
 
+/** What a question calls a polygon: the names her class uses, else "15-gon". */
+const ASKED_AS: Record<number, string> = { 5: 'pentagon', 6: 'hexagon', 8: 'octagon', 10: 'decagon', 12: 'dodecagon' }
+
 function finishPolygonAsk(n: number, which: PolygonAsk, seed: number): GeoBuilt {
   const solved = intAnswer(n, which)
   const regular = which === 'each-int' || which === 'each-ext'
   const noun = regular ? 'regular' : 'convex'
+  const name = ASKED_AS[n] ?? `${n}-gon`
   const what =
     which === 'sum'
-      ? `What is the sum of the interior angles of a convex ${n}-gon?`
+      ? `What is the sum of the interior angles of a convex ${name}?`
       : which === 'each-int'
-        ? `What is each interior angle of a regular ${n}-gon?`
+        ? `What is each interior angle of a regular ${name}?`
         : which === 'each-ext'
-          ? `What is each exterior angle of a regular ${n}-gon?`
-          : `What is the sum of the exterior angles of a convex ${n}-gon, one at each vertex?`
+          ? `What is each exterior angle of a regular ${name}?`
+          : `What is the sum of the exterior angles of a convex ${name}, one at each vertex?`
   const label = which === 'sum' || which === 'ext-sum' ? 'The sum' : 'Each angle'
   const card = which === 'ext-sum' || which === 'each-ext' ? UNIT3_RULE_IDS.exterior : UNIT3_RULE_IDS.polygon
   const stage = numberStage('result', label, DEG_HINT, solved.text, POLYGON_NUDGE[which], card, polygonReveal(n, which, solved.text), [
     { id: solved.id, stage: 'result', text: solved.trap, witness: POLYGON_WITNESS[solved.id] },
   ])
-  const figure = polygonFigure(n, `A ${noun} ${n}-gon.`)
+  const figure = polygonFigure(n, `A ${noun} ${name}.`)
   return pack('polygonAngles', what, figure, [stage], solved.angles, stage.reveal, seed, 'Polygon angles', TYPE, POLYGON_RULES, { n, which })
 }
 
