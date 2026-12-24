@@ -7,6 +7,8 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { getModule } from '@/content/registry'
 import '@/content/modules'
+import { lessonOf } from '@/content/parts/define'
+import type { TemplateDef } from '@/content/types'
 import { ERROR_PATTERNS } from '@/engine'
 import { plain } from '../trig/text'
 import { OT_RESERVED_ANGLES, OT_RULES } from './rules'
@@ -20,11 +22,14 @@ const sweep = (id: string) => {
   return results.get(id)!
 }
 
+/** Without the problem types that a lesson folder adds to the module (content/lessons). */
+const own = (templates: readonly TemplateDef[]) => templates.filter((t) => !lessonOf(t.id))
+
 describe('the module', () => {
   it('registers five templates and nine rule cards with catalog entries for every slip', () => {
     const mod = getModule('obliqueTriangles')
-    expect(mod.templates.map((t) => t.id)).toEqual([...TEMPLATES])
-    expect(mod.ruleCards).toHaveLength(OT_RULES.length)
+    expect(own(mod.templates).map((t) => t.id)).toEqual([...TEMPLATES])
+    expect(mod.ruleCards.slice(0, OT_RULES.length)).toEqual(OT_RULES)
     expect(new Set(OT_RULES.map((c) => c.id)).size).toBe(OT_RULES.length)
   })
 })

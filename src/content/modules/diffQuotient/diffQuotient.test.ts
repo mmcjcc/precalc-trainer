@@ -135,13 +135,39 @@ describe('what the templates cover', () => {
     expect(ps.some((p) => Number(p.params.a) < 0)).toBe(true)
     const plain = ps.find((p) => p.params.c === 0 && p.params.a === 3)
     expect(plain && dqAnswer(plain).simplified).toBe('-3/(x(x + h))')
+    // A number in front of x, never one that it shares with the number after it.
+    expect(new Set(ps.map((p) => p.params.m))).toEqual(new Set([1, 2, 3]))
+    expect(ps.filter((p) => p.params.m !== 1).every((p) => Number(p.params.c) % Number(p.params.m) !== 0)).toBe(true)
+    expect(new Set(ps.map((p) => p.statementText)).size).toBeGreaterThanOrEqual(60)
   })
 
   it('radical: sqrt(x) and sqrt(x + c); the answer is 1/(sqrt(x + h) + sqrt(x))', () => {
     const ps = all('dq.radical')
-    const plain = ps.find((p) => p.params.c === 0)
+    const plain = ps.find((p) => p.statementText === 'f(x) = sqrt(x)')
     expect(plain && dqAnswer(plain).simplified).toBe('1/(sqrt(x + h) + sqrt(x))')
     expect(ps.some((p) => p.params.c !== 0)).toBe(true)
+  })
+
+  it('radical: at least 60 different problems, with k√x and √(ax + c) worked out by hand', () => {
+    const ps = all('dq.radical')
+    expect(new Set(ps.map((p) => p.statementText)).size).toBeGreaterThanOrEqual(60)
+    const lines = (f: string) => ps.find((p) => dqAnswer(p).f === f)?.canonical.map((s) => s.text)
+    expect(lines('3sqrt(x)')).toEqual([
+      '3sqrt(x + h)',
+      '3(sqrt(x + h) - sqrt(x))/h',
+      '3(sqrt(x + h) - sqrt(x))(sqrt(x + h) + sqrt(x))/(h(sqrt(x + h) + sqrt(x)))',
+      '3(x + h - x)/(h(sqrt(x + h) + sqrt(x)))',
+      '3h/(h(sqrt(x + h) + sqrt(x)))',
+      '3/(sqrt(x + h) + sqrt(x))',
+    ])
+    expect(lines('sqrt(2x - 5)')).toEqual([
+      'sqrt(2(x + h) - 5)',
+      '(sqrt(2(x + h) - 5) - sqrt(2x - 5))(sqrt(2(x + h) - 5) + sqrt(2x - 5))/(h(sqrt(2(x + h) - 5) + sqrt(2x - 5)))',
+      '(2(x + h) - 5 - (2x - 5))/(h(sqrt(2(x + h) - 5) + sqrt(2x - 5)))',
+      '(2x + 2h - 5 - 2x + 5)/(h(sqrt(2(x + h) - 5) + sqrt(2x - 5)))',
+      '2h/(h(sqrt(2(x + h) - 5) + sqrt(2x - 5)))',
+      '2/(sqrt(2(x + h) - 5) + sqrt(2x - 5))',
+    ])
   })
 
   it('the negativeLead knob forces the negative forms', () => {
@@ -201,16 +227,19 @@ describe('named mistakes over seeds: realistic wrong lines get their name, right
     for (const p of all('dq.rational').slice(0, 100)) {
       const a = Number(p.params.a)
       const c = Number(p.params.c)
-      const d0 = c === 0 ? 'x' : `(x ${c > 0 ? '+' : '-'} ${Math.abs(c)})`
+      const m = Number(p.params.m)
+      const d0 = c === 0 ? 'x' : `(${mono(m, 1)} ${c > 0 ? '+' : '-'} ${Math.abs(c)})`
       const combined = stageLine(p, 'like terms combined')
-      expect(gradeDqStep(p, combined, `${-a}/${d0}^2`).pattern?.id, p.id).toBe('dq_set_h_zero')
+      expect(gradeDqStep(p, combined, `${-a * m}/${d0}^2`).pattern?.id, p.id).toBe('dq_set_h_zero')
       const den = combined.slice(combined.indexOf('/(') + 1, combined.lastIndexOf(')/h'))
-      expect(gradeDqStep(p, combined, `${mono(-a, 0, 1)}/${den}`).pattern?.id, p.id).toBe('dq_forgot_divide')
+      expect(gradeDqStep(p, combined, `${mono(-a * m, 0, 1)}/${den}`).pattern?.id, p.id).toBe('dq_forgot_divide')
     }
     for (const p of all('dq.radical').slice(0, 100)) {
       const f = dqAnswer(p).f
       const cleared = stageLine(p, 'like terms combined')
-      expect(gradeDqStep(p, cleared, `1/(2${f})`).pattern?.id, p.id).toBe('dq_set_h_zero')
+      const root = f.slice(f.indexOf('sqrt'))
+      // (k√x)' = k/(2√x) and (√(mx + c))' = m/(2√(mx + c)).
+      expect(gradeDqStep(p, cleared, `${Number(p.params.k) * Number(p.params.m)}/(2${root})`).pattern?.id, p.id).toBe('dq_set_h_zero')
       expect(gradeFxh(p, `${f} + h`).pattern?.id, p.id).toBe('dq_fx_plus_h')
     }
   })

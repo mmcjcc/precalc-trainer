@@ -135,8 +135,8 @@ const printTi84 = makePrinter({
     return name.toUpperCase()
   },
   neg: '(-)',
-  // Implied multiplication reads naturally ("2X", "3(X+1)") except before a digit: X*2.
-  mulSep: (next) => (/^[0-9.]/.test(next) ? '*' : ''),
+  // Implied multiplication reads naturally ("2X", "3(X+1)") except before a digit, X*2, and before ³√, where 4³√(X) looks like 4³ times √(X).
+  mulSep: (next) => (/^[0-9.³]/.test(next) ? '*' : ''),
   wrapQuotientFactor: true,
   fn: (name, p, raw) => {
     if (name === 'cbrt') return `³√(${p[0] ?? ''})`
