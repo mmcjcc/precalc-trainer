@@ -46,6 +46,11 @@ const unitKey = (u: string): string =>
     .replace(/\p{L}+/gu, symbolOf)
     .replace(/[\s().*^°]/g, '')
 
+const SHORT_FORMS: Readonly<Record<string, RegExp>> = {
+  'mol/l': /^(.*[^\p{L}\s])\s*(?:M|molar)$/u,
+  times: /^(.*[^\p{L}\s])\s*(?:x|×|times)(?:\s+(?:as\s+(?:large|big|much|many|high|great)|larger|bigger|more|higher|greater))?$/iu,
+}
+
 /** The part's own unit typed after the number. It is printed beside the box, so she need not type it, but may. */
 export function dropUnit(text: string, unit: string | undefined): string {
   // Phones have two look-alikes of the degree sign, and one of them counts as a letter.
@@ -53,6 +58,9 @@ export function dropUnit(text: string, unit: string | undefined): string {
   if (!unit) return t
   const wanted = unitKey(unit)
   if (!wanted) return t
+  // The two short ways a unit is written that share no letter with it: 0.43 M is 0.43 mol/L, and 43x is 43 times.
+  const short = SHORT_FORMS[wanted]?.exec(t)
+  if (short) return short[1]!.trim()
   // The key of °C is that of C, so the search below stops at the letter: the degree sign in front of it goes here.
   const bare = (s: string): string => (unit.startsWith('°') ? s.trim().replace(/\s*(?:°|deg(?:rees?)?\.?)$/i, '') : s.trim())
   // Try every place where the number could end, longest number first, so "5 m" and "5m" both lose the m.
@@ -173,6 +181,7 @@ export interface ExactOptions {
   unit?: string
 }
 
+const POWER_LEFT = 'That is still a power. Multiply it out, and write the number with all its digits.'
 export const ONE_NUMBER = 'Type one number: a whole number, a fraction, a decimal, or a simplest radical.'
 
 /** The geometry reader speaks of lengths and of x; here the number may be anything. */
@@ -229,6 +238,7 @@ export function readExact(raw: string, opts: ExactOptions = {}): ExactParse {
 
   const g = readGeoAnswer(s, { sum: opts.sum === true, ratio: opts.ratio === true })
   if (!g.ok) {
+    if (/^[-+]?\d+(?:\.\d+)?\s*\^\s*\(?\s*[-+]?\d+\s*\)?$/.test(s)) return { ok: false, message: POWER_LEFT }
     const withUnit = opts.unit !== undefined && /can’t read/.test(g.message) && /^[-+]?[\d.]/.test(s)
     return { ok: false, message: withUnit ? 'Type only the number. Its unit is already printed after the box.' : friendly(g.message) }
   }
@@ -479,7 +489,7 @@ export function judgeDecimal(hers: DecimalRead, target: DecimalTarget, traps: re
       const exact = roundsTheAnswer(hers.place) ? -1 : traps.findIndex((trap) => trap.value !== undefined && ratEq(her, ratOfNumber(trap.value)))
       return exact < 0 ? null : { is: 'trap', index: exact }
     }
-    const index = traps.findIndex((trap) => matchesSlip(hers, trap, place, times(unit, slack)))
+    const index = traps.findIndex((trap) => matchesSlip(hers, trap, place, times(unit, slack), target.figs))
     return index < 0 ? null : { is: 'trap', index }
   }
 
@@ -546,8 +556,12 @@ export function judgeDecimal(hers: DecimalRead, target: DecimalTarget, traps: re
   return { is: 'wrong' }
 }
 
-/** Whether a slip gives what she typed, compared the way the right answer is. */
-export function matchesSlip(hers: DecimalRead, trap: DecimalTrapValue, place: number, allow: Rat): boolean {
+/**
+ * Whether a slip gives what she typed, compared the way the right answer is. A slip far smaller than the answer has nothing
+ * left at the answer's last place, and neither has most of what she may type. So it is compared at its own size: its own
+ * significant figures where those are asked for, and with the slack made as small as it is.
+ */
+export function matchesSlip(hers: DecimalRead, trap: DecimalTrapValue, place: number, allow: Rat, figs?: number): boolean {
   const typed = parseSigFigNumeral(trap.text)
   const text = typed.ok ? ratFromDec(sigFigDec(typed.numeral)) : null
   if (text && ratEq(hers.value, text)) return true
@@ -557,9 +571,14 @@ export function matchesSlip(hers: DecimalRead, trap: DecimalTrapValue, place: nu
   if (hers.value.n === 0n) return false
   // At the places she typed, but never on one figure alone: a single digit agrees with too many numbers.
   const coarsest = ratFirstPlace(exact) - 1
-  const at = Math.min(hers.place, Math.max(coarsest, place))
-  if (within(rounded(exact, at), hers.value, allow)) return true
-  return hers.place < place && within(rounded(exact, place), rounded(hers.value, place), allow)
+  const small = coarsest < place
+  const by = small ? rat(allow.n, allow.d * 10n ** BigInt(place - coarsest)) : allow
+  const last = small && figs !== undefined ? Math.min(place, ratFirstPlace(exact) - figs + 1) : place
+  const at = Math.min(hers.place, Math.max(coarsest, last))
+  if (within(rounded(exact, at), hers.value, by)) return true
+  // Two numbers that are both nothing at the asked place are not one slip.
+  const [slip, her] = [rounded(exact, last), rounded(hers.value, last)]
+  return hers.place < last && slip.n !== 0n && her.n !== 0n && within(slip, her, by)
 }
 
 function offByPowerOfTen(a: Rat, b: Rat): boolean {
