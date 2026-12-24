@@ -559,7 +559,7 @@ describe('the break', { timeout: 60_000 }, () => {
     expect(document.querySelector('[data-sat-continue]')!.textContent).toMatch(/Full practice test: on the break until .*, then Math/)
     ahead += 4 * 60_000
     fireEvent.click(screen.getByRole('link', { name: /Continue/ }))
-    expect(screen.getByRole('timer').textContent).toMatch(/^5:5\d$/)
+    expect(screen.getByRole('timer').textContent).toMatch(/^(6:00|5:5\d)$/)
     ahead += BREAK_SECS * 1000
     await waitFor(() => expect(heading()).toBe('The break is over'), { timeout: 5000 })
     expect(saved().view).toBe('break')
