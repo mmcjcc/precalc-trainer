@@ -194,6 +194,23 @@ describe('named mistakes: the wrong rule', () => {
     expectCorrect(conversion, '2.546')
     expectPattern(conversion, '3', 'sf_exact_limited')
   })
+  it('a dropped last zero is told as that, also where one figure of an exact number would give the same digits', () => {
+    const KJ: SigFigTerm = { text: '1000', exact: true, note: 'defined: 1 kJ = 1000 J' }
+    const heat = (mass: string, c: string, dT: string): SigFigTask => ({ kind: 'muldiv', terms: [t(mass), t(c), t(dT), KJ], ops: ['*', '*', '/'] })
+    expectCorrect(heat('50.0', '4.00', '50.0'), '10.0')
+    expect(expectPattern(heat('50.0', '4.00', '50.0'), '10', 'sf_dropped_zero').message).toMatch(/^10 has the right value/)
+    expectCorrect(heat('50.0', '4.00', '-450.'), '-90.0')
+    expect(expectPattern(heat('50.0', '4.00', '-450.'), '-90', 'sf_dropped_zero').message).toMatch(/^−90 has the right value/)
+    // Another value altogether still names the exact number.
+    expectPattern(heat('52.0', '4.00', '50.0'), '10', 'sf_exact_limited')
+  })
+  it('names an exact number once, however often it is used', () => {
+    const KJ: SigFigTerm = { text: '1000', exact: true, note: 'defined: 1 kJ = 1000 J' }
+    const joules = (a: string) => ({ terms: [t(a), KJ], ops: ['/' as const] })
+    const task: SigFigTask = { kind: 'mixed', operands: [joules('4120'), joules('5290')], ops: ['+'] }
+    const g = expectPattern(task, '9', 'sf_exact_limited')
+    expect(g.message).toMatch(/^1000 \(defined: 1 kJ = 1000 J\) is an exact number,/)
+  })
 })
 
 describe('named mistakes: rounding and writing the answer', () => {

@@ -125,8 +125,8 @@ export type Part = PartBase &
      * significant figures (exactly one of the two; the part's words say which). `alt` lists other honest values (another
      * accepted constant or method). `slack` 1 also takes one unit of the last place either way, for a part that carries a
      * rounded number from an earlier part. `early` lists what rounding too soon gives: a note, not a wrong answer.
-     * `exact` says that `value` ends at the place asked (a difference of two table values): nothing is rounded, so a near
-     * miss is a wrong answer and gets no advice about rounding.
+     * `exact` says that `value` ends at the place asked (a sum or a difference of table values): nothing is rounded, so a
+     * last digit that is off is a wrong answer with a word about the arithmetic, not a note about rounding.
      */
     | {
         kind: 'decimal'
@@ -137,7 +137,7 @@ export type Part = PartBase &
         alt?: number[]
         slack?: 0 | 1
         early?: number[]
-        exact?: true
+        exact?: boolean
         angle?: 'deg' | 'rad'
         /** With `angle`: the same direction a whole number of turns away is a note, not a wrong answer. */
         oneTurn?: boolean

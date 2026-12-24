@@ -352,6 +352,21 @@ table('decimal −32.7662, places 1 (chem-kit-2 2)', part({ kind: 'decimal', ans
   ['-328', 'wrong', /power of ten/],
 ])
 
+// A sum of tabulated tenths is exact: a last digit that is off comes from the arithmetic, never from rounding.
+table('decimal −2057.6 with nothing to round', part({ kind: 'decimal', answer: '-2057.6', value: -2057.6, places: 1, exact: true }), [
+  ['-2057.6', 'right', /^$/],
+  ['-2057.5', 'wrong', /^Very close.*arithmetic/],
+  ['-2057.7', 'wrong', /^Very close.*arithmetic/],
+  ['-2058', 'note', /rounded too far/],
+  ['2057.6', 'wrong', /sign/],
+  ['-2050.0', 'wrong', /^Look again at the setup/],
+])
+
+table('decimal −877.1 with nothing to round', part({ kind: 'decimal', answer: '-877.1', value: -877.1, places: 1, exact: true }), [
+  ['-877.0', 'wrong', /^Very close.*arithmetic/],
+  ['-877', 'note', /rounded too far/],
+])
+
 table('decimal 3.49485, places 2 (chem-kit-2 3)', part({ kind: 'decimal', answer: '3.49', value: 3.49485, places: 2 }), [
   ['3.49', 'right'],
   ['3.495', 'right'],
@@ -363,7 +378,8 @@ table('decimal 3.49485, places 2 (chem-kit-2 3)', part({ kind: 'decimal', answer
 table('decimal, a difference of table values that is exact as it stands', part({ kind: 'decimal', answer: '1.94', value: 1.94, places: 2, exact: true }), [
   ['1.94', 'right', /^$/],
   ['1.940', 'right'],
-  ...['1.92', '1.93', '1.95', '1.96', '1.941', '1.936'].map((t): [string, string, RegExp] => [t, 'wrong', new RegExp(WRONG_NOTE)]),
+  ...['1.90', '1.92', '1.93', '1.95', '1.96'].map((t): [string, string, RegExp] => [t, 'wrong', /^Very close.*arithmetic/]),
+  ...['1.941', '1.936'].map((t): [string, string, RegExp] => [t, 'wrong', new RegExp(WRONG_NOTE)]),
   ['1.9', 'note', /rounded too far/],
   ['-1.94', 'wrong', /sign/],
   ['19.4', 'wrong', /power of ten/],
@@ -372,7 +388,7 @@ table('decimal, a difference of table values that is exact as it stands', part({
 table('decimal, an exact value that ends in zeros', part({ kind: 'decimal', answer: '2.00', value: 2, places: 2, exact: true }), [
   ['2', 'right', /^$|zero/],
   ['2.00', 'right', /^$/],
-  ['2.01', 'wrong', new RegExp(WRONG_NOTE)],
+  ['2.01', 'wrong', /^Very close.*arithmetic/],
 ])
 
 table('decimal 3.49485, places 2, slack 1 (chem-kit-2 3)', part({ kind: 'decimal', answer: '3.49', value: 3.49485, places: 2, slack: 1 }), [
