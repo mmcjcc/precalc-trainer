@@ -1,6 +1,7 @@
 import { defineSatItems } from '../../define'
 import { isWhole, lin, mathTemplate, num, paren, range, rat, ratNeg, ratToNumber, say, terms, toRat } from '../../math/kit'
 import { divided, over, plus, times } from './algebra.helpers'
+import { finish } from './data.helpers'
 
 const twoPoints = mathTemplate({
   id: 'st.lf-twopoints',
@@ -195,4 +196,4 @@ const step = mathTemplate({
   },
 })
 
-export default defineSatItems({ skill: 'alg.linear-functions', templates: [meaning, table, twoPoints, model, step] })
+export default defineSatItems({ skill: 'alg.linear-functions', templates: [meaning, table, twoPoints, model, step].map(finish) })

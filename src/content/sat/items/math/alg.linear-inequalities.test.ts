@@ -54,6 +54,17 @@ describe('by another way than the template took', () => {
     }
   })
 
+  it('st.in-solve: each of two symbols with each of two numbers, so that nothing stands out', () => {
+    for (const item of mcItems(def, 'st.in-solve', 200)) {
+      const parts = item.choices.map((c) => /^x ([<≤>≥]) (−?\d+)$/.exec(richToPlain(c.text))!)
+      for (const k of [1, 2]) {
+        const seen = parts.map((m) => m[k]!)
+        expect(seen.filter((x) => x === seen[0]).length, item.ref).toBe(2)
+        expect(new Set(seen).size, item.ref).toBe(2)
+      }
+    }
+  })
+
   it('st.in-solve: the answer has each symbol about as often, and now and then the symbol stays', () => {
     const count: Record<string, number> = { '<': 0, '≤': 0, '>': 0, '≥': 0 }
     let stays = 0
