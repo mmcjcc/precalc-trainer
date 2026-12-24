@@ -107,16 +107,16 @@ export const COURSES: readonly CourseDef[] = [
         moduleIds: ['obliqueTriangles', 'vectors', 'trigComplex'],
       },
       {
-        id: 'unit9',
-        label: 'Unit 9',
-        title: 'Analytic geometry',
-        moduleIds: ['parametric', 'polar', 'conics'],
-      },
-      {
         id: 'unit8',
         label: 'Unit 8',
         title: 'Systems of equations and matrices',
         moduleIds: ['linearSystems', 'partialFractions', 'matrices'],
+      },
+      {
+        id: 'unit9',
+        label: 'Unit 9',
+        title: 'Analytic geometry',
+        moduleIds: ['conics', 'parametric', 'polar'],
       },
       {
         id: 'unit10',

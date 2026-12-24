@@ -192,6 +192,15 @@ describe('course registry', () => {
     expect(precalcUnits[4]!.reviewId).toBeUndefined()
   })
 
+  it('lists the units of a class in class order', () => {
+    // Two batches of lessons can each bring a new unit, and a merge joins them in either order.
+    for (const id of ['precalc', 'chemistry', 'geometry']) {
+      const numbers = getCourse(id)!.units.map((u) => Number(/^(?:Unit|Chapter) (\d+)$/.exec(u.label)![1]))
+      expect(numbers, id).toEqual([...numbers].sort((a, b) => a - b))
+      expect(new Set(numbers).size, id).toBe(numbers.length)
+    }
+  })
+
   it('hides a unit whose lessons are still being written, and only that', () => {
     const unit = (id: string, moduleIds: string[]): UnitDef => ({ id, label: id, title: id, moduleIds })
     const written = MODULES[0]!.id
