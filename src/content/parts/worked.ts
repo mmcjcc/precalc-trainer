@@ -288,6 +288,8 @@ export function workOut(text: string): Worked {
     }
     const [a, b] = [valueOfSide(left), valueOfSide(right)]
     if (!a || !b) return
+    // "i = 3" counts the particles of a salt: that i is a letter, not √−1.
+    if ((left.length === 1 && isMark(left[0], 'i') && b.im === 0) || (right.length === 1 && isMark(right[0], 'i') && a.im === 0)) return
     // "1 mol = 18.02 g" says what goes with what.
     const [one, other] = [left[0]!, right[0]!]
     if (left.length === 1 && right.length === 1 && one.t === 'number' && other.t === 'number' && one.unit && other.unit && one.unit !== other.unit) return
