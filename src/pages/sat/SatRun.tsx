@@ -7,6 +7,7 @@ import { Navigate, useNavigate } from 'react-router-dom'
 import { useDockedComposer, useFullScreenPage } from '@/components/appChrome'
 import { BottomSheet } from '@/components/BottomSheet'
 import type { GraphFromState } from '@/components/grapher/GraphItButton'
+import { useKeypadStore } from '@/components/keypadStore'
 import { Choices } from '@/components/sat/Choices'
 import { Explain } from '@/components/sat/Explain'
 import { ItemsGate } from '@/components/sat/ItemsGate'
@@ -84,6 +85,8 @@ function RunScreen({ opened }: { opened: SatRunState }) {
   const phone = useLayout() === 'phone'
   useFullScreenPage()
   useDockedComposer(phone)
+  // The keypad has a Check of its own, and the row of buttons would cover the box she types in.
+  const typing = useKeypadStore((s) => s.target !== null)
   const { run, update, latest, elsewhere, takeOver, close } = useRun(opened)
   const [sheet, setSheet] = useState<'more' | 'formulas' | 'scratch' | null>(null)
   const [nudge, setNudge] = useState<string | null>(null)
@@ -242,7 +245,7 @@ function RunScreen({ opened }: { opened: SatRunState }) {
                     Your answer: <strong className="font-mono text-lg">{slot.answer?.replace('-', '−')}</strong>
                   </p>
                 ) : (
-                  <TypedBox labelledBy={questionId} value={slot.answer ?? ''} onChange={answer} onEnter={check} enter={{ label: 'Check', name: 'check' }} />
+                  <TypedBox labelledBy={questionId} value={slot.answer ?? ''} onChange={answer} onEnter={check} enter={{ label: 'Check', name: 'check' }} note={typing ? nudge : null} />
                 )}
                 {shown && (
                   <div ref={explainRef} className="scroll-mb-24">
@@ -259,13 +262,13 @@ function RunScreen({ opened }: { opened: SatRunState }) {
         )}
       </div>
       <div
-        className={`composer-sticky sticky z-20 mt-auto border-t border-navy-100 bg-white pt-2 ${phone ? '-mx-4 px-4' : ''}`}
+        className={typing ? 'sr-only' : `composer-sticky sticky z-20 mt-auto border-t border-navy-100 bg-white pt-2 ${phone ? '-mx-4 px-4' : ''}`}
         data-sat-actions=""
       >
-        <p role="status" aria-live="polite" className={nudge ? 'pb-2 font-semibold text-navy' : 'sr-only'}>
-          {nudge ?? ''}
+        <p role="status" aria-live="polite" className={nudge && !typing ? 'pb-2 font-semibold text-navy' : 'sr-only'}>
+          {typing ? '' : (nudge ?? '')}
         </p>
-        <div className="flex gap-2">
+        <div className={typing ? 'hidden' : 'flex gap-2'}>
           {item && (
             <button
               type="button"

@@ -67,7 +67,7 @@ export function Choices({
               <span aria-hidden className="flex min-w-0 flex-1 flex-wrap items-center gap-x-[12px]">
                 <span className={`min-w-0 flex-1 basis-40 text-ink ${out ? 'line-through opacity-50' : ''}`}>
                   <ScrollLine>
-                    <RichText rich={c.text} />
+                    <RichText rich={c.text} tall />
                   </ScrollLine>
                 </span>
                 {mark && (

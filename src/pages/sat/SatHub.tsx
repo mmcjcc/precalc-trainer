@@ -17,6 +17,7 @@ import { ALL_DOMAINS, domainOfSkill, nextSkills, skillStats, type SkillStat } fr
 import { relativeDays, useStore, type SatResult } from '@/store'
 
 const outlined = 'inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl border border-navy-100 bg-white px-4 font-semibold text-navy hover:bg-navy-50'
+const outlinedRow = 'flex min-h-14 w-full items-center justify-between gap-3 rounded-xl border border-navy-100 bg-white px-4 text-left font-semibold text-navy hover:bg-navy-50'
 const card = 'space-y-3 rounded-2xl border border-navy-100 bg-white p-4'
 
 /** "7 of last 12", "2 of 3 so far", "Not tried yet". */
@@ -130,7 +131,7 @@ function Hub({ asked }: { asked: SatSection | 'both' }) {
       )}
 
       {missed > 0 && (
-        <button type="button" onClick={() => start('missed')} className={`${outlined} min-h-14 w-full justify-between`} data-sat-redo="">
+        <button type="button" onClick={() => start('missed')} className={outlinedRow} data-sat-redo="">
           <span>Redo what I missed ({missed})</span>
           <span aria-hidden className="text-lg">
             ›

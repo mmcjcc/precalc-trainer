@@ -15,7 +15,7 @@ import { satOpen } from '@/content/sat/gate'
 import { getSatSkill, SAT_DOMAINS } from '@/content/sat/skills'
 import type { SatSkillId } from '@/content/sat/types'
 import { openMisses, practiceSkills } from '@/session/sat/assemble'
-import { PACE_SECS } from '@/session/sat/plan'
+import { PACE_SECS, PRACTICE_COUNT } from '@/session/sat/plan'
 import { slotItem } from '@/session/sat/run'
 import { ALL_DOMAINS, domainOfSkill, meanSecs, nextSkills } from '@/session/sat/stats'
 import { relativeDays, rewardsViewOf, useRewardsOn, useStore, type SatResult, type SatResultRow } from '@/store'
@@ -166,7 +166,7 @@ function NextUp() {
       </h2>
       {missed > 0 && (
         <button type="button" onClick={() => start('missed')} data-primary-action="" className="min-h-12 w-full rounded-xl bg-navy px-4 font-semibold text-white hover:bg-navy-600">
-          {missed === 1 ? 'Redo the one I missed' : `Redo the ${missed} I missed`}
+          {missed === 1 ? 'Redo the one I missed' : missed > PRACTICE_COUNT ? `Redo the last ${PRACTICE_COUNT} I missed` : `Redo the ${missed} I missed`}
         </button>
       )}
       <ul className="space-y-2">

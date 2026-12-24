@@ -18,7 +18,7 @@
   function progressText() {
     var out = { app: 'math-science-trainer', schemaVersion: 1, exportedAt: new Date().toISOString() }
     var unreadable = {}
-    var names = ['meta', 'settings', 'events', 'weekly', 'streak', 'rewards', 'studySets']
+    var names = ['meta', 'settings', 'events', 'weekly', 'streak', 'rewards', 'studySets', 'satResults']
     for (var i = 0; i < names.length; i++) {
       var bad = window.localStorage.getItem('pct.bad.' + names[i])
       if (bad !== null) unreadable['pct.bad.' + names[i]] = bad
