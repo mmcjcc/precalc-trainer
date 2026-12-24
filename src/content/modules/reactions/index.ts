@@ -31,7 +31,7 @@ export const reactionsModule: ModuleDef = {
   id: 'reactions',
   subject: 'Chemistry',
   title: 'Chemical reactions',
-  blurb: 'Counting atoms, balancing equations, the five kinds of reaction, predicting products with the activity series, and word equations. Chapter 11.',
+  blurb: 'Counting atoms, balancing equations, the five kinds of reaction, predicting products with the activity series, and word equations.',
   order: 8.95,
   templates: [...RX_TEMPLATES],
   ruleCards: [...RX_RULES],

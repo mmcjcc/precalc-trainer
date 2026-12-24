@@ -8,6 +8,9 @@
  * Timing on a shared machine: the whole suite runs three test files at a time, and a busy moment can double a time.
  * A string over 50 ms is timed again, up to four more times, and its best time counts; a first time over 250 ms
  * fails outright, so a real blowup (a log inside a log took 1.4 s) can never hide behind a retry or a cache.
+ *
+ * The budget counts on CI only. On a dev box that other programs keep busy the same strings took 60 to 275 ms on code
+ * that had not changed, so there only a string that takes three seconds fails.
  */
 import { describe, expect, it } from 'vitest'
 import { GRID_KEYS } from '@/components/keypadKeys'
@@ -17,9 +20,10 @@ import { buildOwnProblem, ownConstructor, OWN_MODULES, type OwnOptions, type Own
 import { ownKeysFor } from './ownDraft'
 
 const COUNT = 2000
-const BUDGET_MS = 50
+const ON_CI = Boolean(process.env.CI)
+const BUDGET_MS = ON_CI ? 50 : Number.POSITIVE_INFINITY
 /** A first time past this fails without a retry. */
-const CEILING_MS = 250
+const CEILING_MS = ON_CI ? 250 : 3000
 const RETRIES = 4
 /** The ids the tutor's server accepts (`ID` in server/src/validate.ts). */
 const TUTOR_ID = /^[A-Za-z0-9_.:@/#?=&+-]{1,200}$/

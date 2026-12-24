@@ -93,7 +93,7 @@ export function OneToOneCard({ answer, f, seed, done = false, onResult }: OneToO
         <fieldset className="space-y-1">
           <legend className="text-sm font-semibold text-navy">Why not?</legend>
           {ONE_TO_ONE_REASONS.map((r) => (
-            <label key={r.id} className="flex min-h-10 cursor-pointer items-start gap-2 text-sm text-navy">
+            <label key={r.id} className="flex min-h-11 cursor-pointer items-start gap-2 text-sm text-navy">
               <input type="radio" name={`${id}-reason`} value={r.id} checked={reason === r.id} disabled={done} onChange={() => { setReason(r.id); setGrade(null) }} className="mt-1" />
               <span>{r.label}</span>
             </label>
@@ -349,7 +349,7 @@ export function ParityVerdictCard({ answer, enabled, done = false, onResult }: P
         <fieldset className="space-y-1">
           <legend className="text-sm font-semibold text-navy">Why neither?</legend>
           {PARITY_REASONS.map((r) => (
-            <label key={r.id} className="flex min-h-10 cursor-pointer items-start gap-2 text-sm text-navy">
+            <label key={r.id} className="flex min-h-11 cursor-pointer items-start gap-2 text-sm text-navy">
               <input type="radio" name={`${id}-reason`} value={r.id} checked={reason === r.id} disabled={done} onChange={() => { setReason(r.id); setGrade(null) }} className="mt-1" />
               <span>{r.label}</span>
             </label>

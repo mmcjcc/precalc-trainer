@@ -28,6 +28,9 @@ ENV CI=true
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY . .
+# The commit this image is built from, shown as the version on the About page (src/appInfo.ts reads
+# VITE_COMMIT at build time). Not passed: the page says "local build".
+ARG VITE_COMMIT=""
 # Vite is invoked through node on purpose: the repo's npm scripts are unreliable on the dev
 # box (see CLAUDE.md) and `npm run build` would also repeat the typecheck that CI runs.
 RUN node node_modules/vite/bin/vite.js build

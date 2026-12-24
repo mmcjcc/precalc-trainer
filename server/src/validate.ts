@@ -214,10 +214,10 @@ export function parseCardsRequest(body: unknown): TutorCardsRequest {
 
 /**
  * Removes the two kinds of personal detail a student might type into a question without thinking:
- * email addresses and formatted phone numbers. Math never looks like either.
+ * email addresses and formatted phone numbers. Math never looks like either: digits that belong to a decimal are left alone.
  */
 export function redactPersonal(text: string): string {
   return text
     .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[email removed]')
-    .replace(/(?<![\w.])(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}(?![\w.])/g, '[phone removed]')
+    .replace(/(?<!\w|\d\.)(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}(?!\w|\.\d)/g, '[phone removed]')
 }
