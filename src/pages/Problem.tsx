@@ -11,7 +11,7 @@ import { useActiveClock } from '@/problem/useIdleNudge'
 import { flowFileOf, flowOf } from '@/problem/flowFiles'
 import { assertGeometryQuestion } from '@/problem/geometryQuestions'
 import { knobsFromFlags, parseSeedParam } from '@/problem/url'
-import { loadFlow } from '@/session/loadContent'
+import { untilFlow } from '@/session/loadContent'
 import { LeaveProblemSheet } from './flows/LeaveProblemSheet'
 import { ProblemBoundary, ProblemGuard, ProblemSnag, useBadLinkToast } from './flows/ProblemGuard'
 import { useReviewChrome } from './review/chrome'
@@ -127,10 +127,10 @@ function Flow(props: FlowProps): ReactNode {
   const file = flowFileOf(kind)
   if (file === null) return <Navigate to="/" replace />
   if (answer.type === 'geometry') assertGeometryQuestion(answer.question)
-  const flow = flowOf(kind)
   // The gate has waited for it, except when a module's outline does not tell that it needs this one.
-  if (flow === null) use(loadFlow(file))
-  return createElement((flow ?? flowOf(kind))!, props)
+  const load = untilFlow(file)
+  if (load) use(load)
+  return createElement(flowOf(kind)!, props)
 }
 
 export default ProblemPage

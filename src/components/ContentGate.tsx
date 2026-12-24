@@ -6,7 +6,7 @@
  */
 import { Suspense, use, useEffect, type ReactNode } from 'react'
 import { useParams } from 'react-router-dom'
-import { contentLoaded, goesWithout, loadContent, loadOrGoWithout, loadProblems, problemsLoaded } from '@/session/loadContent'
+import { contentLoaded, loadContent, loadProblems, problemsLoaded, untilContent, untilContentOrWithout, untilProblems } from '@/session/loadContent'
 import { useStore } from '@/store'
 
 export function Loading() {
@@ -22,9 +22,8 @@ type Ids = readonly (string | null | undefined)[]
 const known = (ids: Ids) => ids.filter((id): id is string => Boolean(id))
 
 function Gate({ ids, problems, children }: { ids: readonly string[]; problems: boolean; children: ReactNode }) {
-  if (problems) {
-    if (!ids.every(problemsLoaded)) use(loadProblems(ids))
-  } else if (!ids.every(contentLoaded)) use(loadContent(ids))
+  const load = problems ? untilProblems(ids) : untilContent(ids)
+  if (load) use(load)
   return children
 }
 
@@ -60,7 +59,8 @@ export function ProblemGate({ modules, children }: { modules: Ids; children: Rea
 }
 
 function OpenProblemGate({ moduleId, children }: { moduleId: string | undefined; children: ReactNode }) {
-  if (moduleId && !contentLoaded(moduleId) && !goesWithout(moduleId)) use(loadOrGoWithout(moduleId))
+  const load = moduleId ? untilContentOrWithout(moduleId) : null
+  if (load) use(load)
   return children
 }
 
