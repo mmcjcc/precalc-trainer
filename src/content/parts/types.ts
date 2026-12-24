@@ -180,9 +180,10 @@ export type Part = PartBase &
     | { kind: 'interval'; answer: string }
     /**
      * Several exact values, or points written "(a, b)", in any order unless `ordered`. `what` names them in the notes
-     * ("solutions", "terms"). An empty list is "no solution". "a ± b" is read as two values.
+     * ("solutions", "terms"). An empty list is "no solution". "a ± b" is read as two values. With `angle` and `oneTurn`, a
+     * list whose angles are all right up to whole turns is a note, not a wrong answer.
      */
-    | { kind: 'values'; answer: ExactText[]; what: string; ordered?: boolean; angle?: 'deg' | 'rad'; words?: AnswerWord[] }
+    | { kind: 'values'; answer: ExactText[]; what: string; ordered?: boolean; angle?: 'deg' | 'rad'; oneTurn?: boolean; words?: AnswerWord[] }
     /** One complex number, or several in any order: "2√3 + 2i". */
     | { kind: 'complex'; answer: string[] }
     /** One choice. The traps of the wrong choices use the choice's id. `accept` lists other ids that are right too. */

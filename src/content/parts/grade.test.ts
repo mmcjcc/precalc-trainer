@@ -858,6 +858,42 @@ table('list rad π/6, 5π/6 (pre-kit)', part({ kind: 'values', answer: ['π/6', 
   ['0.52, 2.62', 'note', /exact/],
 ])
 
+table('list deg 45, 135, 225, 315: the degree sign ends a number', part({ kind: 'values', answer: ['45', '135', '225', '315'], what: 'arguments', angle: 'deg' }), [
+  ['45°, 135°, 225°, 315°', 'right'],
+  ['45 135 225 315', 'note', /comma/],
+  ['45° 135° 225° 315°', 'note', /comma/],
+  ['45°\n135°\n225°\n315°', 'note', /comma/],
+  ['45°135°225°315°', 'note', /comma/],
+  ['45 deg 135 deg 225 deg 315 deg', 'note', /comma/],
+  ['45º, 135º 225º, 315º', 'note', /comma/],
+  ['45° -45°', 'note', /comma/],
+  ['45°, 135°, -135°, -45°', 'wrong'],
+])
+
+table('list deg oneTurn 30, 150, 270', part({ kind: 'values', answer: ['30', '150', '270'], what: 'arguments', angle: 'deg', oneTurn: true, traps: [trap('t_one', '30'), trap('t_half', '30, 90, 150')] }), [
+  ['270, 30, 150', 'right'],
+  ['30, 150, -90', 'note', /range/],
+  ['30°, 150°, -90°', 'note', /range/],
+  ['390, 510, 630', 'note', /range/],
+  ['30, -90', 'note', /range/],
+  ['-330', 'note', /range/],
+  // The same direction twice, or a direction that is none of them.
+  ['30, 390, 150', 'wrong', /setup/],
+  ['30, 150, 270, -90', 'wrong', /setup/],
+  ['30, 150, -80', 'wrong', /setup/],
+  ['30, 150', 'wrong', /more arguments/],
+  ['30', 't_one'],
+  ['30, 90, 150', 't_half'],
+  ['π/6, 5π/6, 3π/2', 'note', /radians/],
+  ['π/6, 5π/6, -π/2', 'note', /radians/],
+])
+
+table('list rad oneTurn π/6, 5π/6', part({ kind: 'values', answer: ['π/6', '5π/6'], what: 'solutions', angle: 'rad', oneTurn: true }), [
+  ['π/6, -7π/6', 'note', /range/],
+  ['30, 150', 'note', /radians/],
+  ['π/6, 7π/6', 'wrong'],
+])
+
 table('points (3 ± √5, −2) (pre-kit)', part({ kind: 'values', answer: ['(3 + √5, -2)', '(3 - √5, -2)'], what: 'points' }), [
   ['(3 ± √5, -2)', 'right'],
   ['(3 +- sqrt(5), -2)', 'right'],
