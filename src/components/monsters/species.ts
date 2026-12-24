@@ -1219,7 +1219,7 @@ const COURSE_SPECIES: readonly Species[] = [
     id: 'covalent',
     name: 'The Pair Poacher',
     personality: 'Grabs both electrons of every shared pair for one atom, then bends the molecule into whatever shape it fancies.',
-    family: 'Covalent bonding slips: sharing read as a hand-over, hydrogen crowded past its duet, bonding and lone pairs swapped, shapes named after electron groups, wrong-shape angles, backwards electronegativity bands, symmetric molecules called polar, and hydrogen bonding claimed on sight of an H.',
+    family: 'Covalent bonding slips: sharing read as a hand-over, hydrogen crowded past its duet, bonding and lone pairs swapped, shapes named after electron groups, wrong-shape angles, backwards electronegativity bands, symmetric molecules called polar, and hydrogen bonding claimed on sight of an H; and the states of matter: kelvins forgotten when the energy doubles, attractions between particles mixed up with bonds inside them, and curves and phase diagrams read off the wrong line.',
     subject: 'chemistry',
     look: { body: 'pear', hue: 268, sat: 54, light: 58, accent: 92, top: 'antennae', eyes: 'side', mouth: 'grin', feet: 'stubs', arms: 'brackets', mark: 'orbiters' },
     variants: [

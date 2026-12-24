@@ -1,0 +1,10 @@
+import type { RuleCard } from '@/content/types'
+
+/** Rules in words only: any number on a card could be some problem's answer. */
+export const CARDS: RuleCard[] = [
+  { id: 'phc-boiling', title: 'When a liquid boils', body: 'A liquid boils at the temperature where its vapor pressure is as large as the pressure of the air above it. The normal boiling point is the one at normal air pressure, one atmosphere. High on a mountain there is less air pressure, so every liquid boils at a lower temperature there.', example: 'boiling: vapor pressure = air pressure' },
+  { id: 'phc-attractions', title: 'Attractions and vapor pressure', body: 'Particles that attract each other strongly rarely escape from the liquid. So strong attractions go with a low vapor pressure and a high boiling point, and weak attractions with a high vapor pressure and a low boiling point.' },
+  { id: 'phc-heating-curve', title: 'Reading a heating curve', body: 'On a slope there is only one state, and its particles speed up as the temperature rises. On a level stretch two states share one temperature while the heat overcomes attractions between the particles. The lower level stretch is melting, the upper one is boiling. A cooling curve is the same story told backwards.', example: 'solid, melting, liquid, boiling, gas' },
+  { id: 'phc-changes', title: 'Six changes in three pairs', body: 'Between solid and liquid: melting and freezing. Between liquid and gas: vaporization and condensation. Between solid and gas, with no liquid on the way: sublimation and deposition.', example: 'solid → liquid: melting; liquid → solid: freezing' },
+  { id: 'phc-diagram', title: 'Reading a phase diagram', body: 'Solid is at low temperature and high pressure, gas is at high temperature and low pressure, and liquid is between them. On a curve two states exist together. At the triple point, where the curves meet, there are all three. Past the critical point, where the curve between liquid and gas ends, squeezing never makes a liquid. The diagrams of water and carbon dioxide have the same three regions.' },
+]
