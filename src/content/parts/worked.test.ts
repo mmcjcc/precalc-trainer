@@ -54,6 +54,8 @@ const LEFT_ALONE = [
   '$60 = 10A$',
   '1 mol = 18.02 g and 1 kJ = 1000 J',
   '40% of 50 = 20',
+  'Mn + 4(−2) = −1, so Mn is +7.',
+  'Cl + (+1) + 4(−2) = 0, and Cr − 2 = 4',
   'A = 37 = 17 protons + 20 neutrons',
   '$\\tan\\theta = \\frac{3\\sqrt{2}}{-3\\sqrt{2}}$',
   'Two adult tickets at $12 each, and 3 at $7',

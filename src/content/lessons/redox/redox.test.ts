@@ -202,22 +202,22 @@ describe('ox.balance, by hand', () => {
   it('the worked answer shows what cancels, with the numbers', () => {
     const lines = (r: Change, o: Change, base = false) => balanceDraft(r, o, { base }).parts[2]!.reveal
     expect(lines(MN, FE)).toEqual(['Take the reduction once and the oxidation 5 times, so that 5 electrons are gained and 5 are lost.', 'The electrons cancel, which leaves: MnO₄⁻ + 5Fe²⁺ + 8H⁺ → Mn²⁺ + 5Fe³⁺ + 4H₂O'])
-    expect(lines(MN, change('H2S', 'S')).slice(1)).toEqual(['The halves bring 16 H⁺ on the left and 10 on the right. After cancelling, 6 H⁺ stay on the left.', 'The electrons cancel, which leaves: 2MnO₄⁻ + 5H₂S + 6H⁺ → 2Mn²⁺ + 5S + 8H₂O'])
+    expect(lines(MN, change('H2S', 'S')).slice(1)).toEqual(['The halves bring 16 H⁺ on the left and 10 on the right. After canceling, 6 H⁺ stay on the left.', 'The electrons cancel, which leaves: 2MnO₄⁻ + 5H₂S + 6H⁺ → 2Mn²⁺ + 5S + 8H₂O'])
     expect(lines(MN, change('SO2', 'SO4^2-')).slice(1)).toEqual([
-      'The halves bring 16 H⁺ on the left and 20 on the right. After cancelling, 4 H⁺ stay on the right.',
-      'The halves bring 10 H₂O on the left and 8 on the right. After cancelling, 2 H₂O stay on the left.',
+      'The halves bring 16 H⁺ on the left and 20 on the right. After canceling, 4 H⁺ stay on the right.',
+      'The halves bring 10 H₂O on the left and 8 on the right. After canceling, 2 H₂O stay on the left.',
       'The electrons cancel, which leaves: 2MnO₄⁻ + 5SO₂ + 2H₂O → 2Mn²⁺ + 5SO₄²⁻ + 4H⁺',
     ])
     expect(lines(BASE_REDUCTION, I, true).slice(1)).toEqual([
       'There are 8 H⁺ on the left. Add 8 OH⁻ to both sides: that makes 8 H₂O on the left, and 8 OH⁻ stay on the right.',
-      'Now there are 8 H₂O on the left and 4 on the right. After cancelling, 4 H₂O stay on the left.',
+      'Now there are 8 H₂O on the left and 4 on the right. After canceling, 4 H₂O stay on the left.',
       'The electrons cancel, which leaves: 2MnO₄⁻ + 6I⁻ + 4H₂O → 2MnO₂ + 3I₂ + 8OH⁻',
     ])
     expect(lines(BASE_REDUCTION, BASE_OXIDATIONS[1]!, true).slice(1)).toEqual([
-      'The halves bring 8 H⁺ on the left and 6 on the right. After cancelling, 2 H⁺ stay on the left.',
-      'The halves bring 3 H₂O on the left and 4 on the right. After cancelling, 1 H₂O stays on the right.',
+      'The halves bring 8 H⁺ on the left and 6 on the right. After canceling, 2 H⁺ stay on the left.',
+      'The halves bring 3 H₂O on the left and 4 on the right. After canceling, 1 H₂O stays on the right.',
       'There are 2 H⁺ on the left. Add 2 OH⁻ to both sides: that makes 2 H₂O on the left, and 2 OH⁻ stay on the right.',
-      'Now there are 2 H₂O on the left and 1 on the right. After cancelling, 1 H₂O stays on the left.',
+      'Now there are 2 H₂O on the left and 1 on the right. After canceling, 1 H₂O stays on the left.',
       'The electrons cancel, which leaves: 2MnO₄⁻ + 3SO₃²⁻ + H₂O → 2MnO₂ + 3SO₄²⁻ + 2OH⁻',
     ])
   })

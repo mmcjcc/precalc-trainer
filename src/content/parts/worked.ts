@@ -227,6 +227,10 @@ const TIED = /^(?:of|twice|half|double|triple|minus|plus|times|over|squared|cube
 const outside = (t: Token | undefined): boolean =>
   t === undefined || (t.t === 'word' && t.s.length > 1 && !TIED.test(t.s)) || (t.t === 'mark' && (/^[:;,.!?“”"→⇒)(]$/.test(t.s) || RELATION.test(t.s)))
 
+/** "Mn + 4(−2) = −1": the sum starts at the symbol, not at the plus. A minus is taken so only behind a symbol: "that gives −6 + 2 = −4". */
+const goesOn = (word: Token | undefined, first: Token | undefined): boolean =>
+  word?.t === 'word' && first?.t === 'mark' && (/^[+·×÷/^]$/.test(first.s) || (first.s === '-' && /^[A-Z][a-z]?[₀-₉]*$/.test(word.s)))
+
 /** The part of a side behind a bracket that stays open ("(2² = 4)"), counting from the equals sign. */
 function insideBracket(side: Token[], from: 'left' | 'right'): Token[] {
   const [open, shut] = from === 'right' ? [/^[([]$/, /^[)\]]$/] : [/^[)\]]$/, /^[([]$/]
@@ -275,7 +279,7 @@ export function workOut(text: string): Worked {
     while (inMath(all[to])) to++
     const left = insideBracket(all.slice(from, at), 'left')
     const right = insideBracket(all.slice(at + 1, to), 'right')
-    if (left.length === at - from && !outside(all[from - 1])) return
+    if (left.length === at - from && (!outside(all[from - 1]) || goesOn(all[from - 1], left[0]))) return
     if (right.length === to - at - 1) {
       if (!outside(all[to])) return
       // "37 = 17 protons + 20 neutrons": the sum goes on past the word.

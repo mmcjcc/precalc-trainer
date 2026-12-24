@@ -28,7 +28,7 @@ function cancelling(red: Half, oxi: Half, r: number, o: number, base: boolean): 
   const cancel = (start: string, species: string, left: number, right: number): string[] => {
     if (left === 0 || right === 0) return []
     const net = Math.abs(left - right)
-    return [`${start} ${left} ${species} on the left and ${right} on the right. After cancelling, ${net === 0 ? `no ${species} is left` : `${net} ${species} ${net === 1 ? 'stays' : 'stay'} on the ${left > right ? 'left' : 'right'}`}.`]
+    return [`${start} ${left} ${species} on the left and ${right} on the right. After canceling, ${net === 0 ? `no ${species} is left` : `${net} ${species} ${net === 1 ? 'stays' : 'stay'} on the ${left > right ? 'left' : 'right'}`}.`]
   }
   const lines = [...cancel('The halves bring', 'H⁺', acidLeft, acidRight), ...cancel('The halves bring', 'H₂O', waterLeft, waterRight)]
   if (!base) return lines
