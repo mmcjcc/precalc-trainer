@@ -135,8 +135,8 @@ const RESULT: readonly TransitionFrame[] = [
     'When the volcano Tambora erupted in 1815, it threw huge amounts of sulfur gas high into the air. There the gas formed a thin haze that weakened the sunlight for many months. ______ the summer of 1816 was unusually cold in New England and western Europe.'),
   // sat-rw.md 3.6: "Later" and "Subsequently" could be defended here, so no word of time or addition is offered.
   cause('trn-late-fees', 'link', 'test', 1, 'the sentence with the blank tells what happened because the fees were gone',
-    'A small fee can keep people away. Many families had stayed away from the city library for fear of its late fees. Last autumn the library stopped charging them on children\'s books. ______ children borrowed a third more books over the next six months.',
-    { right: ['As a result,', 'Consequently,'] }),
+    'A small fee can keep people away. Many families had stayed away from the city library for fear of its late fees. Last fall the library stopped charging them on children\'s books. ______ children borrowed a third more books over the next six months.',
+    { v: 2, right: ['As a result,', 'Consequently,'] }),
   cause('trn-cordgrass', 'link', 'test', 2, 'the sentence with the blank tells what the glands make possible',
     'Few plants can live at the edge of the sea. Salt water kills most grasses, because it draws the water out of them. Cordgrass, however, has tiny glands in its leaves that push the extra salt out. ______ it can grow in marshes that the sea floods twice a day.',
     { right: ['As a result,', 'Consequently,', 'Therefore,', 'Thus,'] }),

@@ -858,7 +858,7 @@
   },
   {
     "id": "rw-cid-0013",
-    "v": 3,
+    "v": 4,
     "section": "rw",
     "domain": "info",
     "skill": "rw.cid",
@@ -870,7 +870,7 @@
     "truth": "fact",
     "stimulus": {
       "kind": "text",
-      "text": "In Trinidad in the 1930s and 1940s, young musicians made instruments out of metal containers that had been thrown away, such as biscuit tins and dustbins. They found that different dents in the metal gave different notes. In time they learned to hammer the end of an oil drum into the shape of a bowl, with many small raised areas, each tuned to its own note. The steelpan, as it is called, could play a melody and not only a beat. In 1992 it was declared the national instrument of Trinidad and Tobago."
+      "text": "In Trinidad in the 1930s and 1940s, young musicians made instruments out of metal containers that had been thrown away, such as cookie tins and trash cans. They found that different dents in the metal gave different notes. In time they learned to hammer the end of an oil drum into the shape of a bowl, with many small raised areas, each tuned to its own note. The steelpan, as it is called, could play a melody and not only a beat. In 1992 it was declared the national instrument of Trinidad and Tobago."
     },
     "question": "What does the text say about the notes that the thrown-away containers gave?",
     "choices": [
@@ -881,7 +881,7 @@
       {
         "text": "They changed with the size of the container.",
         "slip": "rw_overreach",
-        "why": "The text names both biscuit tins and dustbins, but it never compares the notes of small and large ones."
+        "why": "The text names both cookie tins and trash cans, but it never compares the notes of small and large ones."
       },
       {
         "text": "They changed with the thickness of the metal.",
@@ -895,7 +895,7 @@
       }
     ],
     "solution": [
-      "Look for the word \"notes\" in the first half of the text, where the containers are still tins and dustbins.",
+      "Look for the word \"notes\" in the first half of the text, where the containers are still tins and trash cans.",
       "The musicians \"found that different dents in the metal gave different notes\".",
       "Other causes may sound likely, but the text does not name them."
     ],
@@ -923,7 +923,7 @@
     ],
     "review": {
       "status": "passed",
-      "v": 3,
+      "v": 4,
       "blind": [
         {
           "reader": "round 1, reader 1",
@@ -938,6 +938,7 @@
       ],
       "facts": "confirmed by the fact checker in an earlier version; the text has not changed since, only the choices",
       "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "wording": "wording only, 2026-12-24: British words made American, same sense",
       "date": "2026-12-24"
     }
   },

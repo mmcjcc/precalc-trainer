@@ -491,7 +491,7 @@ export const SCENARIOS: readonly Scenario[] = [
   {
     id: 'rw-coeq-0008',
     key: 'bus-timetable-districts',
-    v: 1,
+    v: 2,
     pool: 'test',
     level: 2,
     picture: {
@@ -503,7 +503,7 @@ export const SCENARIOS: readonly Scenario[] = [
       columns: ['Before the change', 'After the change'],
       y: { min: 0, max: 200, step: 20 },
     },
-    text: 'A town drew up a new bus timetable in the hope of filling its buses. Riders were counted on one weekday morning before the change and on another a month after it. More people rode in most districts, but a member of the town council concluded that the new timetable had not suited everyone. For example, ______',
+    text: 'A town drew up a new bus schedule in the hope of filling its buses. Riders were counted on one weekday morning before the change and on another a month after it. More people rode in most districts, but a member of the town council concluded that the new schedule had not suited everyone. For example, ______',
     draw: (rng) => [
       [steps(rng, 40, 60, 20), 100],
       [rng.pick([170, 190]), rng.pick([90, 110])],
@@ -528,7 +528,7 @@ export const SCENARIOS: readonly Scenario[] = [
         slip: 'rw_true_not_relevant',
         text: `the number of riders in Hillcrest went from ${c[0]![0]} before the change to ${c[0]![1]} after it.`,
         cites: [at(c, 0, 0), at(c, 0, 1)],
-        why: 'This is true, but the riders in Hillcrest increased, so it does not show a district that the timetable failed to suit.',
+        why: 'This is true, but the riders in Hillcrest increased, so it does not show a district that the schedule failed to suit.',
       },
       {
         as: 'misread',
