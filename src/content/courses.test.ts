@@ -163,7 +163,7 @@ describe('course registry', () => {
       ['g1', 'Unit 1', 'Tools of geometry', ['geoSegments', 'geoAngles']],
       ['g2', 'Unit 2', 'Reasoning and proof', ['geoLogic', 'geoProof']],
       ['g3', 'Unit 3', 'Parallel and perpendicular lines', ['geoParallel', 'geoPolygonAngles']],
-      ['g4', 'Unit 4', 'Congruent triangles', ['geoCongruence', 'geoIsosceles', 'geoTriangleProofs']],
+      ['g4', 'Unit 4', 'Triangles', ['geoCongruence', 'geoIsosceles', 'geoTriangleProofs']],
       ['g5', 'Unit 5', 'Quadrilaterals', ['geoParallelograms', 'geoSpecialQuads', 'geoTrapezoids', 'geoQuadProofs']],
       ['g6', 'Unit 6', 'Similarity', ['geoRatios', 'geoSimilarTriangles', 'geoProportionalParts', 'geoSimilarProofs']],
       ['g7', 'Unit 7', 'Right triangles', ['geoRightSimilar', 'geoPythagorean', 'geoSpecialRight', 'geoTrigRatios', 'geoElevDepress']],

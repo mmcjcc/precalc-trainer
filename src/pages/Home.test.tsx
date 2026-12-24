@@ -225,7 +225,7 @@ describe('Home: classes and units', () => {
     expect(unit1.textContent).toMatch(/Tools of geometry/)
     expect(unit2.textContent).toMatch(/Reasoning and proof/)
     expect(unit3.textContent).toMatch(/Parallel and perpendicular lines/)
-    expect(unit4.textContent).toMatch(/Congruent triangles/)
+    expect(unit4.textContent).toMatch(/Unit 4 · Triangles/)
     expect(unit5.textContent).toMatch(/Quadrilaterals/)
     expect(unit6.textContent).toMatch(/Similarity/)
     expect(unit7.textContent).toMatch(/Right triangles/)
