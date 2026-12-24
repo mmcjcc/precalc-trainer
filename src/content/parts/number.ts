@@ -3,7 +3,7 @@
  * Every kind of part that holds a number goes through here, so "3√2", "(3√2, 5)" and a box of a matrix are judged alike.
  */
 import { parseSigFigNumeral } from '@/engine'
-import { ratAbs, ratCmp, ratEq, ratFirstPlace, ratFromDec, ratSub, rat, roundRatToPlace, type Rat } from '@/engine/sigfigs/decimal'
+import { ratAbs, ratCmp, ratEq, ratFirstPlace, ratFromDec, ratMul, ratSub, rat, roundRatToPlace, type Rat } from '@/engine/sigfigs/decimal'
 import { sigFigDec } from '@/engine/sigfigs/parse'
 import { approxValue, geoQty, geoSum, readGeoAnswer, sameGeoValue, type GeoQty, type GeoValue } from '../modules/geometry/answer'
 import { plainSigns } from './expr'
@@ -469,7 +469,9 @@ export function judgeDecimal(hers: DecimalRead, target: DecimalTarget, traps: re
   const slack = target.slack ?? 0
   const honest = [target.value, ...(target.alt ?? [])].map(ratOfNumber)
   const her = hers.value
-  const atPlace = rounded(her, place)
+  // Two figures of 9.5e-6 end one place below those of 1.0e-5: rounded at the answer's place, it would pass for that.
+  const ownPlace = target.figs === undefined || her.n === 0n ? place : Math.min(place, ratFirstPlace(her) - target.figs + 1)
+  const atPlace = rounded(her, ownPlace)
 
   const roundsTheAnswer = (at: number): boolean => honest.some((exact) => ratEq(her, rounded(exact, at)))
   const zero = her.n === 0n
@@ -561,11 +563,14 @@ export function matchesSlip(hers: DecimalRead, trap: DecimalTrapValue, place: nu
   const exact = trap.value === undefined ? text! : ratOfNumber(trap.value)
   if (exact.n === 0n) return hers.value.n === 0n
   if (hers.value.n === 0n) return false
-  // At the places she typed, but never on one figure alone: a single digit agrees with too many numbers.
-  const coarsest = ratFirstPlace(exact) - 1
-  const at = Math.min(hers.place, Math.max(coarsest, place))
-  if (within(rounded(exact, at), hers.value, allow)) return true
-  return hers.place < place && within(rounded(exact, place), rounded(hers.value, place), allow)
+  // At the places she typed, but never on one figure alone: a single digit agrees with too many numbers. (Rounded the way it
+  // was asked, the slip is the text above.)
+  const twoFigures = (r: Rat): number => ratFirstPlace(r) - 1
+  const least = Math.min(place, twoFigures(exact))
+  const give = least < place ? ratMul(allow, unitAt(least - place)) : allow
+  if (within(rounded(exact, Math.min(hers.place, twoFigures(exact))), hers.value, give)) return true
+  // More digits than were asked for are rounded first, hers and the slip's, each with two figures or more.
+  return hers.place < least && within(rounded(exact, least), rounded(hers.value, Math.min(least, twoFigures(hers.value))), give)
 }
 
 function offByPowerOfTen(a: Rat, b: Rat): boolean {
