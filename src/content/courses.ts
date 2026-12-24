@@ -112,6 +112,18 @@ export const COURSES: readonly CourseDef[] = [
         title: 'Analytic geometry',
         moduleIds: ['parametric', 'polar', 'conics'],
       },
+      {
+        id: 'unit8',
+        label: 'Unit 8',
+        title: 'Systems of equations and matrices',
+        moduleIds: ['linearSystems', 'partialFractions', 'matrices'],
+      },
+      {
+        id: 'unit10',
+        label: 'Unit 10',
+        title: 'Sequences and series',
+        moduleIds: ['sequences', 'binomialThm'],
+      },
     ],
   },
   {

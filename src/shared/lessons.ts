@@ -32,6 +32,12 @@ export const LESSONS = [
   { id: 'reactionRates', prefix: 'kr' },
   { id: 'redox', prefix: 'ox' },
   { id: 'electrochem', prefix: 'vc' },
+  { id: 'linearSystems', prefix: 'sy' },
+  { id: 'partialFractions', prefix: 'pf' },
+  { id: 'matrices', prefix: 'mx' },
+  { id: 'sequences', prefix: 'sq' },
+  { id: 'binomialThm', prefix: 'bn' },
+  { id: 'trigMore', prefix: 'tm', extends: ['trigEquations', 'trigFormulas'] },
 ] as const satisfies readonly LessonEntry[]
 
 export interface LessonEntry {

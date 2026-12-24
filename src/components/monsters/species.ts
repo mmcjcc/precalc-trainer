@@ -275,7 +275,7 @@ const COURSE_SPECIES: readonly Species[] = [
     id: 'balance',
     name: 'The Scale Tipper',
     personality: 'Does something to one side of the equation and wanders off.',
-    family: 'Equation-move slips: a both-sides move done to one side, out of order, or undone with the wrong operation.',
+    family: 'Equation-move slips: a both-sides move done to one side, out of order, or undone with the wrong operation, and systems of equations combined or read wrongly.',
     subject: 'math',
     look: { body: 'lean', hue: 262, sat: 48, light: 62, accent: 44, top: 'beam', eyes: 'round', mouth: 'o', feet: 'stubs', arms: 'up', mark: 'scales' },
     variants: [
@@ -602,7 +602,7 @@ const COURSE_SPECIES: readonly Species[] = [
     id: 'crunch',
     name: 'The Coefficient Cruncher',
     personality: 'Chews up coefficients and spits out the wrong polynomial.',
-    family: 'Polynomial procedure slips: completing the square, the vertex formula, synthetic division, zeros and factors, rational roots.',
+    family: 'Polynomial procedure slips: completing the square, the vertex formula, synthetic division, zeros and factors, rational roots, partial fractions.',
     subject: 'math',
     look: { body: 'hex', hue: 214, sat: 10, light: 66, accent: 28, top: 'bulb', eyes: 'round', mouth: 'teeth', feet: 'stubs', arms: 'stubs', mark: 'bolts' },
     variants: [
