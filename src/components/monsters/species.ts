@@ -664,7 +664,7 @@ export const SPECIES: readonly Species[] = [
     id: 'imag',
     name: 'The Imaginary Friend',
     personality: 'Insists i² is +1. Nobody else believes it.',
-    family: 'Complex number slips: i², conjugates, a + bi form, powers of i, roots of negatives.',
+    family: 'Complex number slips: i², conjugates, a + bi form, powers of i, roots of negatives, and the trigonometric form with its powers and roots.',
     subject: 'math',
     look: { body: 'cloud', hue: 226, sat: 62, light: 70, accent: 320, top: 'none', eyes: 'wide', mouth: 'grin', feet: 'none', arms: 'none', mark: 'dashed' },
     variants: [

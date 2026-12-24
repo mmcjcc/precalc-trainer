@@ -784,10 +784,15 @@ function gradeInterval(part: PartOf<'interval'>, text: string): PartGrade {
 type Item = ExactRead[]
 type ListRead = { ok: true; items: Item[] } | { ok: false; message: string }
 
+const COMMA_BETWEEN = 'Put a comma between the numbers.'
+/** "45° 135°" and "45° -45°": the degree sign ends a number, so the next one is another item. "90° - 45°" stays a difference. */
+const SECOND_ANGLE = /(?:[°º˚]|deg(?:rees?)?)(?:\s*|\s+[-−+])[\d.√π]/i
+
 /** `size` is how many coordinates an item has: 1 for plain numbers. */
 function readList(text: string, size: number, unit?: string): ListRead {
   const items: Item[] = []
   for (const item of readItems(text, size > 1)) {
+    if (size === 1 && SECOND_ANGLE.test(item)) return { ok: false, message: COMMA_BETWEEN }
     let texts = [item]
     if (size > 1) {
       const tuple = readTuple(item, 'point', size)
@@ -795,7 +800,7 @@ function readList(text: string, size: number, unit?: string): ListRead {
       texts = tuple.items
     } else if (isPoint(item)) return { ok: false, message: 'Type plain numbers here, not points.' }
     const all = readAll(texts, unit)
-    if (!all.ok) return { ok: false, message: /space inside/.test(all.message) ? 'Put a comma between the numbers.' : all.message }
+    if (!all.ok) return { ok: false, message: /space inside/.test(all.message) ? COMMA_BETWEEN : all.message }
     items.push(all.reads)
   }
   return items.length === 0 ? { ok: false, message: EMPTY } : { ok: true, items }
@@ -842,6 +847,8 @@ function pairUp(hers: readonly Item[], answers: readonly Item[], ordered: boolea
   return { paired: pairs.length, worst: pairs.includes('rounded') ? 'rounded' : pairs.includes('form') ? 'form' : 'same' }
 }
 
+const EACH_IN_RANGE = 'Same directions, but give every angle in the range asked.'
+
 function gradeValues(part: PartOf<'values'>, typed: string): PartGrade {
   if (typed === '') return invalid(EMPTY)
   const inUnit = inAskedUnit(typed, part.angle)
@@ -882,7 +889,15 @@ function gradeValues(part: PartOf<'values'>, typed: string): PartGrade {
   if (part.angle && size === 1 && answers.length > 0) {
     const asked = part.angle
     const other = asked === 'deg' ? ASKED_DEG : ASKED_RAD
-    if (hers.every((h) => answers.some((a) => angleNote(h[0]!, a[0]!.value, asked, false) === other))) return invalid(other)
+    const oneTurn = part.oneTurn === true
+    if (hers.every((h) => answers.some((a) => angleNote(h[0]!, a[0]!.value, asked, oneTurn) === other))) return invalid(other)
+    // -90° for 270°, as a calculator shows it. Every angle needs an answer of its own: 30° and 390° are one direction.
+    const left = [...answers]
+    const turned = hers.every((h) => {
+      const at = left.findIndex((a) => equal(h, a) || angleNote(h[0]!, a[0]!.value, asked, oneTurn) === IN_RANGE)
+      return at >= 0 && left.splice(at, 1).length > 0
+    })
+    if (oneTurn && turned && !nothingWrong) return invalid(hers.length === 1 ? IN_RANGE : EACH_IN_RANGE)
   }
   if (nothingWrong) return wrong(`Right so far, but there are more ${part.what} to find.`)
   if (ordered && hers.length === answers.length && pairUp(hers, answers, false).paired === answers.length) return wrong(`Those are the right ${part.what}, but not in the right order.`)
