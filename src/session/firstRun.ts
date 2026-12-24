@@ -6,7 +6,7 @@
  * record is older than that rule and who has chosen or done anything keeps what she had: no picker, and a class she
  * never chose a unit in opens where it always did for her: on what was then its last unit.
  */
-import { unitsWithModules, type CourseDef, type UnitDef } from '@/content'
+import { shownUnits, unitsWithModules, type CourseDef, type UnitDef } from '@/content'
 import type { PersistedState } from '@/store/types'
 
 /** Records begun from this moment on start a class at its first unit. */
@@ -53,6 +53,8 @@ const LAST_UNIT_THEN: Readonly<Record<string, string>> = { precalc: 'unit7', che
 /** Where a class with no unit chosen opens: its first unit that has modules (for an older student the last one she knew), else its first unit. */
 export function defaultUnit(course: CourseDef, fromTheFirst: boolean): UnitDef {
   const ready = unitsWithModules(course)
-  if (fromTheFirst) return ready[0] ?? course.units[0]!
-  return ready.find((u) => u.id === LAST_UNIT_THEN[course.id]) ?? ready[ready.length - 1] ?? course.units[0]!
+  // A class without a module shows its first unit; a unit that only waits for a lesson is hidden (courses.ts).
+  const none = shownUnits(course)[0] ?? course.units[0]!
+  if (fromTheFirst) return ready[0] ?? none
+  return ready.find((u) => u.id === LAST_UNIT_THEN[course.id]) ?? ready[ready.length - 1] ?? none
 }

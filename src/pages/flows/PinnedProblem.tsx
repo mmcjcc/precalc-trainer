@@ -1,5 +1,7 @@
 import { useEffect, useState, type MouseEvent, type PointerEvent, type RefObject } from 'react'
 import { normalizeInput, parseExpression, parseStatement } from '@/engine'
+import type { ProblemInstance } from '@/content/types'
+import { statementTex, statementWords } from '@/problem/parts'
 import { safeLatex } from '@/problem/stepEngine'
 import { firstSentence } from '@/components/ComposerVerdict'
 import { Katex } from '@/components/Katex'
@@ -54,6 +56,14 @@ export function pinnedSummary(statementText: string, vars: readonly string[]): P
   const texs = pieces.map((p) => pieceTex(p, all))
   if (pieces.length > 0 && texs.every((t) => t)) return { tex: texs.join(',\\;\\; '), text }
   return { tex: null, text: firstSentence(text) ?? text }
+}
+
+/** The strip's line for a problem of any kind. */
+export function problemSummary(instance: ProblemInstance): PinnedSummary {
+  if (instance.answer.type !== 'parts') return pinnedSummary(instance.statementText, instance.vars)
+  const words = statementWords(instance)
+  const tex = statementTex(instance)
+  return tex !== null ? { tex, text: words } : { tex: null, text: firstSentence(words) ?? words }
 }
 
 /** The page's top safe-area inset in px (the root's padding: env(safe-area-inset-top)); 0 in a browser tab. */

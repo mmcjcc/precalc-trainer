@@ -38,6 +38,7 @@ import { IonicBondingFlow } from './flows/IonicBondingFlow'
 import { CovalentBondingFlow } from './flows/CovalentBondingFlow'
 import { MoleFlow } from './flows/MoleFlow'
 import { ReactionsFlow } from './flows/ReactionsFlow'
+import { PartsFlow } from './flows/PartsFlow'
 import { QuadraticsFlow } from './flows/QuadraticsFlow'
 import { TransformationFlow } from './flows/TransformationFlow'
 import { GraphFeaturesFlow } from './flows/GraphFeaturesFlow'
@@ -234,6 +235,8 @@ function Flow(props: FlowProps): ReactNode {
       return <MoleFlow {...props} />
     case 'reactions':
       return <ReactionsFlow {...props} />
+    case 'parts':
+      return <PartsFlow {...props} />
     default:
       return <Navigate to="/" replace />
   }

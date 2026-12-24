@@ -2,7 +2,8 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { getCourse, modulesInUnit } from '@/content'
+import { getCourse, modulesInUnit, type CourseDef, type UnitDef } from '@/content'
+import { defaultUnit } from '@/session/firstRun'
 import { returningStudent } from '@/session/firstRunTesting'
 import { resetStoreForTests, STORAGE_KEYS, useStore, type Ev } from '@/store'
 import { Home } from './Home'
@@ -47,6 +48,25 @@ function signposts(): string[] {
 }
 
 const precalc = getCourse('precalc')!
+const chemistry = getCourse('chemistry')!
+const geometry = getCourse('geometry')!
+
+/** Where a returning student with no unit chosen lands in a class (session/firstRun.ts, which has its own tests). */
+function landing(course: CourseDef): UnitDef {
+  return defaultUnit(course, false)
+}
+
+function titlesOf(unit: UnitDef): string[] {
+  return modulesInUnit(unit).map((module) => module.title)
+}
+
+/** The landing unit's button is the pressed one. */
+function expectLanding(course: CourseDef) {
+  const unit = landing(course)
+  expect(screen.getByRole('button', { name: (name) => name === `${unit.label} · ${unit.title}`, pressed: true })).toBeTruthy()
+  expect(moduleTitles()).toEqual(titlesOf(unit))
+}
+
 const unit1Titles = modulesInUnit(precalc.units[0]!).map((module) => module.title)
 const unit2Titles = modulesInUnit(precalc.units[1]!).map((module) => module.title)
 const ch7Titles = ['Ions and ionic compounds', 'Molecular compounds, acids, and hydrates']
@@ -171,8 +191,7 @@ describe('Home: classes and units', () => {
   it('shows Honors Geometry Units 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, and 12', () => {
     renderHome('/c/geometry')
     expect(screen.getByRole('button', { name: 'Honors Geometry', pressed: true })).toBeTruthy()
-    // A returning student with no unit chosen lands on the last one that has modules: Unit 12.
-    expect(moduleTitles()).toEqual(unit12Titles)
+    expectLanding(geometry)
     const unit1 = screen.getByRole('button', { name: /Unit 1\b/ })
     const unit2 = screen.getByRole('button', { name: /Unit 2/ })
     const unit3 = screen.getByRole('button', { name: /Unit 3/ })
@@ -197,7 +216,6 @@ describe('Home: classes and units', () => {
     expect(unit10.textContent).not.toMatch(/Coming soon/)
     expect(unit11.textContent).not.toMatch(/Coming soon/)
     expect(unit12.textContent).not.toMatch(/Coming soon/)
-    expect(unit12.getAttribute('aria-pressed')).toBe('true')
     expect(unit10.getAttribute('aria-pressed')).toBe('false')
     expect(unit11.getAttribute('aria-pressed')).toBe('false')
     expect(unit9.getAttribute('aria-pressed')).toBe('false')
@@ -242,9 +260,10 @@ describe('Home: classes and units', () => {
 
   it('shows only the selected unit, with the review card on precalc Unit 1 only', () => {
     renderHome()
-    // A returning student with no unit chosen lands on the last one that has modules (Unit 7). Unit 1 is one press away.
+    // A returning student with no unit chosen lands on the last one she knew (Unit 7). Unit 1 is one press away.
+    expectLanding(precalc)
     expect(moduleTitles()).toEqual(precalcUnit7Titles)
-    expect(moduleTitles()).toEqual(['Laws of sines and cosines'])
+    expect(moduleTitles()[0]).toBe('Laws of sines and cosines')
     expect(screen.getByRole('button', { name: /Unit 7/, pressed: true }).textContent).toMatch(/Applications of trigonometry/)
     fireEvent.click(screen.getByRole('button', { name: /Unit 6/ }))
     expect(moduleTitles()).toEqual(precalcUnit6Titles)
@@ -278,6 +297,8 @@ describe('Home: classes and units', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Chemistry' }))
     expect(screen.queryByRole('heading', { name: 'Unit 1 review' })).toBeNull()
     expect(screen.queryByRole('heading', { name: 'Difference quotient' })).toBeNull()
+    expectLanding(chemistry)
+    fireEvent.click(screen.getByRole('button', { name: /Chapter 11/ }))
     expect(moduleTitles()).toEqual(ch11Titles)
     expect(signposts()).toEqual(ch11Titles)
     expect(moduleLinks()).toEqual(['/m/reactions'])
@@ -380,8 +401,7 @@ describe('Home: classes and units', () => {
     })
     renderHome()
     expect(screen.getByRole('button', { name: 'Chemistry', pressed: true })).toBeTruthy()
-    expect(screen.getByRole('button', { name: /Chapter 11/, pressed: true })).toBeTruthy()
-    expect(moduleTitles()).toEqual(ch11Titles)
+    expectLanding(chemistry)
     // The computed default is not written until she picks a class or opens a real deep link.
     expect(useStore.getState().settings.courseId).toBeUndefined()
   })
@@ -417,8 +437,8 @@ describe('Home: classes and units', () => {
     returningStudent()
     renderHome('/c/chemistry/missing')
     expect(screen.getByRole('button', { name: 'Chemistry', pressed: true })).toBeTruthy()
-    expect(screen.getByRole('button', { name: /Chapter 11/, pressed: true })).toBeTruthy()
-    expect(useStore.getState().settings.unitByCourse?.chemistry).toBe('ch11')
+    expectLanding(chemistry)
+    expect(useStore.getState().settings.unitByCourse?.chemistry).toBe(landing(chemistry).id)
   })
 
   it('keeps Continue above the tabs, weak spots under them, and draws weak spots only from the selected class', () => {

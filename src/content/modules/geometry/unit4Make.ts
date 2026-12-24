@@ -181,7 +181,7 @@ function choiceAnswer(
     if (rawLeaks(choice.trap, choice.witness, display)) throw new Error(`${choice.trap} leaks ${display}`)
   }
   const traps = shuffled
-    .filter((c): c is ChoiceDraft & { trap: ErrorPatternId } => Boolean(c.trap))
+    .filter((c): c is ChoiceDraft & { trap: string } => Boolean(c.trap))
     .map((c) => ({ id: c.trap, text: c.id, witness: c.witness ?? 'That choice does not answer this part.' }))
   const stage: GeometryAnswer['stages'][number] = {
     id: 'a',

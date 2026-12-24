@@ -11,6 +11,7 @@ import { comboOf, comboScope, COMBO_SHOWS_AT } from '@/session/combo'
 import { ComboPill } from '@/components/juice/ComboPill'
 import { burstConfetti } from '@/components/juice/Confetti'
 import type { TutorVerdict } from '@/shared/tutor'
+import { statementWords } from '@/problem/parts'
 import { problemPath } from '@/problem/url'
 import { ownBuilderPath, ownProblemPath } from '@/problem/ownUrl'
 import { useReviewChrome } from '@/pages/review/chrome'
@@ -48,7 +49,7 @@ import { TutorAskPanel } from '@/tutor/TutorPanel'
 import { dropFinishedThreads, markThreadFinished } from '@/tutor/threadStorage'
 import { useTutorStatus } from '@/tutor/useTutorStatus'
 import { PhoneHeader } from './PhoneHeader'
-import { PinnedProblemStrip, pinnedSummary, useScrolledPast } from './PinnedProblem'
+import { PinnedProblemStrip, problemSummary, useScrolledPast } from './PinnedProblem'
 import { revealVerdictAboveKeypad, VERDICT_REVEAL_MS } from './verdictReveal'
 
 export interface FrameKeymap {
@@ -112,6 +113,12 @@ const GRAPH_NOTE: Record<string, string> = {
   default: 'The graph shows the answer. Try the problem first, then use it to check.',
 }
 
+/** What "Copy expression" copies. A parts-kit problem is posed in words, so it offers its function, once it is done. */
+function copyText(instance: ProblemInstance, done: boolean): string | undefined {
+  if (instance.answer.type === 'parts') return done ? instance.answer.graphIt : undefined
+  return instance.graph.f ?? instance.statementText
+}
+
 /** Hides spoiler content behind a button until the student asks for it. */
 function RevealGate({ open, note, label, onReveal, children }: { open: boolean; note: string; label: string; onReveal: () => void; children: ReactNode }) {
   if (open) return <>{children}</>
@@ -141,9 +148,9 @@ function useElapsed(startedAt: string | undefined, running: boolean): string {
   return `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`
 }
 
-/** A figure or a graph in the problem card (every figure in the app is an img role: GeoFigure, graphs, number lines). */
+/** A figure or a graph in the problem card (an img role: GeoFigure, graphs, number lines), or a parts-kit lesson's table of data. */
 function holdsFigure(card: HTMLElement | null): boolean {
-  return card?.querySelector('[role="img"], img, canvas') != null
+  return card?.querySelector('[role="img"], img, canvas, [data-table-figure]') != null
 }
 
 /**
@@ -210,7 +217,7 @@ export function ProblemFrame({ instance, attempt, flags, templateTitle, progress
         >
           <CalcPanel
             panels={instance.calc}
-            expression={instance.graph.f ?? instance.statementText}
+            expression={copyText(instance, Boolean(completion))}
             footer={CALC_FOOTER}
             collapsible={bp === 'mobile'}
             graphIt={graphIt ? <GraphItButton request={graphIt} /> : undefined}
@@ -330,7 +337,7 @@ export function ProblemFrame({ instance, attempt, flags, templateTitle, progress
     { chipsActive: Boolean(keymap?.chipsActive), enabled: !completion },
   )
 
-  const stepsToGo = progress ? Math.max(0, progress.total - progress.stage) : null
+  const stepsToGo = progress && !progress.open ? Math.max(0, progress.total - progress.stage) : null
   useIdleNudge({
     active: Boolean(attempt) && !attempt?.nudged && !completion,
     onNudge: () => {
@@ -354,7 +361,7 @@ export function ProblemFrame({ instance, attempt, flags, templateTitle, progress
   const stripRef = useRef<HTMLDivElement>(null)
   const pinnedOn = phone && !review
   const scrolledPast = useScrolledPast(cardRef, pinnedOn)
-  const summary = useMemo(() => pinnedSummary(instance.statementText, instance.vars), [instance])
+  const summary = useMemo(() => problemSummary(instance), [instance])
   const [figure, setFigure] = useState(false)
   useEffect(() => {
     if (scrolledPast) setFigure(holdsFigure(cardRef.current))
@@ -448,7 +455,7 @@ export function ProblemFrame({ instance, attempt, flags, templateTitle, progress
     const url = `${window.location.origin}${window.location.pathname}#${route}`
     try {
       if (typeof navigator.share === 'function') {
-        await navigator.share({ title: `${instance.title}: ${instance.statementText}`, url })
+        await navigator.share({ title: `${instance.title}: ${statementWords(instance)}`, url })
         setCopied('ok')
         return
       }
@@ -552,7 +559,7 @@ export function ProblemFrame({ instance, attempt, flags, templateTitle, progress
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-navy/70" aria-live="polite">
         {progress && (
           <span>
-            stage {progress.stage} of {progress.total} · {progress.label}
+            {progress.open ? `part ${progress.stage + 1}` : `stage ${progress.stage} of ${progress.total}`} · {progress.label}
           </span>
         )}
         {attempt?.mode === 'timed' && <span className="font-mono">test mode · {elapsed}</span>}

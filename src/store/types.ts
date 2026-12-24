@@ -201,6 +201,8 @@ export interface AttemptFinal {
    * remainder): how many parts have been checked right. Restored after a reload.
    */
   polyStage?: number
+  /** Problems of the parts kit: the part and the answer checked last, so that checking it again after a reload is no second attempt. */
+  partsChecked?: string
 }
 
 export interface Attempt {

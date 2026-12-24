@@ -4,19 +4,24 @@
  * A new mistake in the catalog fails here until it is placed.
  */
 import { describe, expect, it } from 'vitest'
-import { ERROR_PATTERNS } from '@/engine'
+import { ERROR_PATTERNS, lessonPatterns } from '@/engine'
+import '@/content/lessons'
+import { lessonSubject } from '@/content/parts/define'
 import { NOT_MONSTERS, RARE, SPECIES, isMonster, speciesForEdition, speciesOf, variantIndex } from './species'
 
 const CATALOG = Object.keys(ERROR_PATTERNS)
 /** The chemistry modules' mistakes: significant figures, atoms, light, configurations, quantum numbers, the table, nomenclature, bonding (ionic and covalent), the mole, reactions. */
 const CHEMISTRY = /^(sf|at|lt|ec|pt|nm|qn|ib|mb|cb|mo|rx)_/
+/** A parts-kit lesson's mistakes are of its own subject, whatever their prefix. */
+const LESSON_SUBJECT = new Map(lessonPatterns().map((p): [string, boolean] => [p.id, lessonSubject(p.lessonId) === 'Chemistry']))
+const isChemistry = (id: string) => LESSON_SUBJECT.get(id) ?? CHEMISTRY.test(id)
 
 describe('the species table', () => {
   it('places every catalog id in exactly one species, or lists it as not a mistake', () => {
     const placed = new Map<string, string[]>()
     for (const s of SPECIES) for (const id of s.variants) placed.set(id, [...(placed.get(id) ?? []), s.id])
     const unplaced = CATALOG.filter((id) => !placed.has(id) && !(id in NOT_MONSTERS))
-    expect(unplaced, 'catalog ids with no species: place each one in species.ts').toEqual([])
+    expect(unplaced, 'catalog ids with no species: place each one in species.ts (a lesson names an existing species in its own mistakes)').toEqual([])
     const twice = [...placed].filter(([, where]) => where.length > 1)
     expect(twice, 'ids placed in two species').toEqual([])
     const unknown = [...placed.keys()].filter((id) => !(id in ERROR_PATTERNS))
@@ -64,7 +69,7 @@ describe('the species table', () => {
 describe('the editions', () => {
   it('chemistry mistakes are chemistry species, and every other mistake is a math species', () => {
     for (const s of SPECIES) {
-      for (const id of s.variants) expect(CHEMISTRY.test(id) ? 'chemistry' : 'math', `${id} in ${s.id}`).toBe(s.subject)
+      for (const id of s.variants) expect(isChemistry(id) ? 'chemistry' : 'math', `${id} in ${s.id}`).toBe(s.subject)
     }
   })
 
@@ -72,7 +77,7 @@ describe('the editions', () => {
     const shown = speciesForEdition(true)
     expect(shown.every((s) => s.subject === 'math')).toBe(true)
     const ids = new Set(shown.flatMap((s) => s.variants))
-    const math = CATALOG.filter((id) => !CHEMISTRY.test(id) && !(id in NOT_MONSTERS))
+    const math = CATALOG.filter((id) => !isChemistry(id) && !(id in NOT_MONSTERS))
     expect(math.filter((id) => !ids.has(id))).toEqual([])
     expect(math.length).toBe(ids.size)
   })

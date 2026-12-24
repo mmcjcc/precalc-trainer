@@ -441,7 +441,7 @@ function finish(built: Built, seed: number): GeoBuilt {
     if (correct.length !== 1) throw new Error(`${built.id}: row ${index + 1} does not have one copy of its statement`)
     displays.push(row.statement)
     const traps = choices
-      .filter((choice): choice is Choice & { trap: ErrorPatternId } => Boolean(choice.trap))
+      .filter((choice): choice is Choice & { trap: string } => Boolean(choice.trap))
       .map((choice) => ({ id: choice.trap, text: choice.id, witness: choice.witness ?? 'That statement belongs on a different row.' }))
     return {
       id: stageIdAt(index),

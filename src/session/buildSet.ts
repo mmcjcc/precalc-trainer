@@ -20,7 +20,7 @@
 import { domainTypeRefs, getModule, getSatDomainByUnit, hasModule, modulesInUnit, type CourseDef } from '@/content'
 import { mixSeed } from '@/content/rng'
 import { includesSubject } from '@/edition'
-import { stepByStepModule } from '@/problem/solveStyle'
+import { stepByStepType } from '@/problem/solveStyle'
 import { defaultKnobs, flagsFromKnobs } from '@/problem/url'
 import { computeRewards, DEFAULT_DAILY_GOAL, openCards, REVIEW_AFTER_MS, skillRings, type RingLevel } from '@/store/rewards'
 import { withoutOwn } from '@/store/selectors'
@@ -71,7 +71,7 @@ export function classTypes(course: CourseDef): ClassType[] {
             moduleId: module.id,
             templateId: template.id,
             flags: flagsFromKnobs(defaultKnobs(template.knobs)),
-            ...(stepByStepModule(module.id) ? { steps: true } : {}),
+            ...(stepByStepType(module.id, template.id) ? { steps: true } : {}),
           })
         }
       }
@@ -91,7 +91,7 @@ export function classTypes(course: CourseDef): ClassType[] {
             moduleId: module.id,
             templateId: template.id,
             flags: flagsFromKnobs(defaultKnobs(template.knobs)),
-            ...(stepByStepModule(module.id) ? { steps: true } : {}),
+            ...(stepByStepType(module.id, template.id) ? { steps: true } : {}),
           })
         }
       }

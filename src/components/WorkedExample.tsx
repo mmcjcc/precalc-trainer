@@ -2,10 +2,13 @@ import { useMemo, useState, type ReactNode } from 'react'
 import type { AnswerSpec, ProblemInstance } from '@/content/types'
 import { toLatex } from '@/notation'
 import { buildWorkedExample, type WorkedExample as WorkedExampleData } from '@/problem/workedExample'
+import { PartsFigureView } from './figures/PartsFigureView'
 import { GeoFigure } from './GeoFigure'
 import { Katex } from './Katex'
+import { MathText } from './MathText'
 import { OptFigure } from './OptFigure'
 import { OrbitalFigure } from './OrbitalFigure'
+import { PartsStatement } from './PartsStatement'
 import { TrigFigure } from './TrigFigure'
 
 /** The sibling's figure as the problem first shows it: nothing revealed. */
@@ -84,6 +87,8 @@ export function WorkedExample({ instance }: Props) {
   }
 
   const figure = exampleFigure(sibling.answer)
+  // A parts-kit lesson poses its problem with formulas and figures of its own.
+  const kit = sibling.answer.type === 'parts' ? sibling.answer : null
 
   return (
     <div data-worked-example="" data-example-kind={example.kind} className="space-y-3 text-navy">
@@ -106,7 +111,11 @@ export function WorkedExample({ instance }: Props) {
         className="rounded-xl bg-gold-100 px-3.5 py-2.5 text-navy"
       >
         <p className="text-xs font-semibold uppercase tracking-wide text-gold-text">{sibling.title}</p>
-        {statementTex ? (
+        {kit ? (
+          <div className="mt-1" data-example-statement-text="">
+            <PartsStatement answer={kit} />
+          </div>
+        ) : statementTex ? (
           <div className="mt-1">
             <Katex tex={statementTex} display />
             <span className="sr-only" data-example-statement-text="">
@@ -248,7 +257,12 @@ export function WorkedExample({ instance }: Props) {
                   {part.answer}
                 </span>
               </div>
-              {part.ask && <p className="text-xs text-navy/80">{part.ask}</p>}
+              {part.ask && <p className="text-xs text-navy/80">{part.math?.ask ? <MathText text={part.math.ask} /> : part.ask}</p>}
+              {part.math?.figure && (
+                <div className="max-w-56">
+                  <PartsFigureView figure={part.math.figure} small />
+                </div>
+              )}
               <div
                 data-example-part-why=""
                 className="rounded-lg bg-navy-50 px-2.5 py-1.5 text-xs text-navy/90"
@@ -256,6 +270,15 @@ export function WorkedExample({ instance }: Props) {
                 {part.ruleTitle && <span className="font-semibold text-navy">{part.ruleTitle}: </span>}
                 <span>{part.why}</span>
               </div>
+              {part.math && part.math.lines.length > 0 && (
+                <ol className="space-y-1 overflow-x-auto text-sm text-navy" data-example-part-lines="">
+                  {part.math.lines.map((line, i) => (
+                    <li key={i}>
+                      <MathText text={line} />
+                    </li>
+                  ))}
+                </ol>
+              )}
             </li>
           ))}
         </ol>

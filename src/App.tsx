@@ -46,6 +46,8 @@ const OwnProblemPage = lazyRetry(() => import('./pages/OwnProblem'), 'OwnProblem
 const SandboxPage = lazyRetry(() => import('./pages/Sandbox'), 'Sandbox')
 const AskPage = lazyRetry(() => import('./pages/AskAnything'), 'AskAnything')
 const AboutPage = lazyRetry(() => import('./pages/About'), 'About')
+// Every kind of lesson figure on one page. Development builds only: the published app leaves the page and its code out.
+const FigureGallery = import.meta.env.DEV ? lazyRetry(() => import('./components/figures/FigureGallery'), 'FigureGallery') : null
 
 /** SHA-256 hex from public/config.js (regenerated from APP_PIN in the container). Empty = no gate. */
 function configuredPinHash(): string {
@@ -216,6 +218,7 @@ function UnlockedShell() {
             <Route path="/ask" element={<AskPage />} />
             <Route path="/tutor-log" element={<TutorLogPage />} />
             <Route path="/sandbox" element={<SandboxPage />} />
+            {FigureGallery && <Route path="/dev/figures" element={<FigureGallery />} />}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Suspense>
