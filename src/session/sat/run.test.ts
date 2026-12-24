@@ -162,6 +162,52 @@ describe('saving', () => {
   })
 })
 
+describe('two windows, after a save that failed in one of them', () => {
+  /** Another window saves the run, beside this one. */
+  const theirs = (run: SatRunState) => localStorage.setItem(SAT_RUN_KEY, JSON.stringify(run))
+  /** This window's save failed once: it goes on in memory. */
+  function failed(run: SatRunState): SatRunState {
+    const full = noRoomFor(SAT_RUN_KEY)
+    const out = saveRun(run, NOW)
+    full.mockRestore()
+    if (out.how !== 'memory') throw new Error(out.how)
+    return out.run
+  }
+  it('the newer answers of the other window win over the old copy in memory', () => {
+    const run = fresh()
+    const mine = failed(toggleMarked(run))
+    theirs({ ...setAnswer(run, 'D'), rev: run.rev + 20 })
+    expect(saveRun(mine, NOW)).toEqual({ how: 'elsewhere' })
+    expect(slotAt(loadRun()!).answer).toBe('D')
+    // What a screen does with "Use it here": it goes on from there, and it can save.
+    expect(saveRun(toggleMarked(loadRun()!), NOW).how).toBe('saved')
+    expect(slotAt(loadRun()!)).toMatchObject({ answer: 'D', marked: true })
+  })
+  it('also when both are as many saves old, and when the other window finished or put it away', () => {
+    const run = fresh()
+    const mine = failed(setAnswer(run, 'A'))
+    theirs({ ...setAnswer(run, 'D'), rev: mine.rev })
+    expect(slotAt(loadRun()!).answer).toBe('D')
+    const again = failed(setAnswer(loadRun()!, 'B'))
+    theirs({ ...run, rev: 1, finishedAt: NOW })
+    expect(saveRun(again, NOW)).toEqual({ how: 'elsewhere' })
+    expect(loadRun()!.finishedAt).toBe(NOW)
+    failed(loadRun()!)
+    localStorage.removeItem(SAT_RUN_KEY)
+    expect(loadRun()).toBeNull()
+  })
+  it('a window that went further in memory is asked first, and then keeps what it has', () => {
+    const run = fresh()
+    let mine = failed(setAnswer(run, 'A'))
+    for (let i = 0; i < 3; i++) mine = failed(toggleMarked(mine))
+    // The other one only opened it.
+    theirs({ ...run, rev: run.rev + 1 })
+    expect(saveRun(mine, NOW)).toEqual({ how: 'elsewhere' })
+    expect(slotAt(loadRun()!).answer).toBe('A')
+    expect(saveRun(loadRun()!, NOW).how).toBe('saved')
+  })
+})
+
 describe('the end', () => {
   const s = () => useStore.getState()
 

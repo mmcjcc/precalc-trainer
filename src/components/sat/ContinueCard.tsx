@@ -1,13 +1,25 @@
 import { useId, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { satOpen } from '@/content/sat/gate'
-import { loadRun, runPosition, type SatRunState } from '@/session/sat/run'
-import { runTitle } from './words'
+import { loadRun, runPosition, timeLeft, timeUp, type SatRunState } from '@/session/sat/run'
+import { clockText, runTitle, SECTION_TITLE } from './words'
 
-/** "Quick 10, Math · question 4 of 10": where she is in a run. */
-export function whereText(run: SatRunState): string {
+/** "Quick 10, Math, question 4 of 10", "Full practice test: Math, module 1, question 9 of 22, 21:40 left": where she is in a run. */
+export function whereText(run: SatRunState, now = Date.now()): string {
   const { number, total } = runPosition(run)
-  return `${runTitle(run, run.modules[0]?.slots[0]?.skill)}, question ${number} of ${total}`
+  const title = runTitle(run, run.modules[0]?.slots[0]?.skill)
+  if (run.mode !== 'test') return `${title}, question ${number} of ${total}`
+  const module = run.modules[run.at.module]!
+  const section = SECTION_TITLE[module.section]
+  const test = run.kind === 'full' ? `${title}: ${section}` : title
+  if (run.view === 'between') return `${test}, module 1 is in and module ${module.stage} is next`
+  if (run.view === 'break') {
+    const ends = run.breakEndsAt ?? 0
+    const at = new Date(ends).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+    return ends > now ? `${title}: on the break until ${at}, then ${section}` : `${title}: the break is over and ${section} is next`
+  }
+  if (timeUp(run)) return `${test}, module ${module.stage}: the time is up`
+  return `${test}, module ${module.stage}, question ${number} of ${total}, ${module.overtime ? 'in extra time' : `${clockText(Math.ceil(timeLeft(run) ?? 0))} left`}`
 }
 
 /** The SAT set she left open: on Home, whichever class is chosen (so the hub, which is on Home, has it on top too). */

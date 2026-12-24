@@ -6,7 +6,7 @@
 import { parseRef } from '@/content/sat/build'
 import { getSatSkill, SAT_DOMAINS, SAT_RW_DOMAINS } from '@/content/sat/skills'
 import type { SatLevel, SatSection, SatSkillId } from '@/content/sat/types'
-import type { SatResult, SatResultRow } from '@/store/satResults'
+import { metKey, type SatResult, type SatResultRow } from '@/store/satResults'
 
 /** Answers behind the "7 of last 12" and her weak spots. */
 export const LAST_ANSWERS = 12
@@ -42,9 +42,14 @@ export function meanSecs(rows: readonly { s: number }[]): number | null {
   return rows.length > 0 ? Math.round(rows.reduce((sum, r) => sum + r.s, 0) / rows.length) : null
 }
 
-/** Every question that counts, oldest first. */
+/**
+ * Every question that counts, oldest first. One she got right in extra time counts as right here, as it does in the log:
+ * she can do it. Only the test's own count asks for right in time.
+ */
 function countedRows(results: readonly SatResult[]): SatResultRow[] {
-  return [...results].sort((a, b) => a.endedAt - b.endedAt).flatMap((r) => (r.rows ?? []).filter((row) => !row.void))
+  return [...results]
+    .sort((a, b) => a.endedAt - b.endedAt)
+    .flatMap((r) => (r.rows ?? []).filter((row) => !row.void).map((row) => (row.okLate === undefined ? row : { ...row, ok: row.okLate })))
 }
 
 /** Her answers in a skill, oldest first; a blank is not an answer. */
@@ -161,14 +166,18 @@ export function missedList(results: readonly SatResult[]): Miss[] {
   return [...open.values()].reverse()
 }
 
-/** Every bank item she has met, with when she met it last. */
-export function seenBankItems(results: readonly SatResult[]): Map<string, number> {
-  const seen = new Map<string, number>()
+/** Every reading question she has met (`metKey`), with when she met it last. */
+export function metQuestions(results: readonly SatResult[]): Map<string, number> {
+  const met = new Map<string, number>()
   for (const result of results) {
-    for (const row of result.rows ?? []) {
-      const r = parseRef(row.r)
-      if (r?.kind === 'bank') seen.set(r.id, Math.max(seen.get(r.id) ?? 0, result.endedAt))
+    for (const key of [...(result.rows ?? []).map(metKey), ...(result.met ?? [])]) {
+      if (key !== null) met.set(key, Math.max(met.get(key) ?? 0, result.endedAt))
     }
   }
-  return seen
+  return met
+}
+
+/** Every bank item she has met, by its id, with when she met it last. */
+export function seenBankItems(results: readonly SatResult[]): Map<string, number> {
+  return new Map([...metQuestions(results)].flatMap(([key, at]) => (key.startsWith('b/') ? [[key.slice(2), at] as const] : [])))
 }

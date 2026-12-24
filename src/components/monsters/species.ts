@@ -11,8 +11,8 @@ import { satVariants } from '@/content/sat/slips'
 
 import { lessonPatterns, onLessonPatterns } from '@/engine'
 
-/** Which classes a species comes from: the store app (math only) shows the math species. */
-export type MonsterSubject = 'math' | 'chemistry'
+/** Which classes a species comes from: the store app (math only) shows the math species. 'english' is SAT reading and writing. */
+export type MonsterSubject = 'math' | 'chemistry' | 'english'
 
 export type BodyShape =
   | 'blob'
@@ -1176,7 +1176,7 @@ const COURSE_SPECIES: readonly Species[] = [
     name: 'The Clause Splicer',
     personality: 'Stitches two sentences together with a lone comma and points every verb at the nearest noun.',
     family: 'Reading and language slips: comma splices, run-ons and fragments, marks that do not belong or do not match, verbs and pronouns that agree with the wrong noun, transitions from the wrong logical family, and choices that say more, less or something else than the text does.',
-    subject: 'math',
+    subject: 'english',
     look: { body: 'bean', hue: 218, sat: 44, light: 48, accent: 42, top: 'ears', eyes: 'round', mouth: 'smirk', feet: 'stubs', arms: 'stubs', mark: 'stitches', face: 'high' },
     variants: [
       'rw_comma_splice',
@@ -1339,7 +1339,7 @@ export function isRare(patternId: string): boolean {
   return RARE.has(patternId)
 }
 
-/** The species an edition shows: the store app (math only) leaves out the chemistry species. */
+/** The species an edition shows: the store app (math only) leaves out the chemistry and the language species. */
 export function speciesForEdition(store: boolean): Species[] {
   return SPECIES.filter((s) => !store || s.subject === 'math')
 }

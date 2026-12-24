@@ -31,6 +31,7 @@ import {
   habits,
   hintRate,
   mastery,
+  mergeStreak,
   moduleMastery,
   normalizeStreak,
   patternCounts,
@@ -81,7 +82,7 @@ export * from './catches'
 export * from './chest'
 export * from './dash'
 export * from './themes'
-export type { SatResult, SatResultModule, SatResultRow, SatRunKind } from './satResults'
+export { isShown, type SatResult, type SatResultModule, type SatResultRow, type SatRunKind } from './satResults'
 export { compact, keptForGood } from './compaction'
 export { STORAGE_KEYS, saveReturnTo, takeReturnTo, type ClosedElsewhere } from './storage'
 export { relativeDays, daysAgo, dayKey, isoWeekKey, startOfIsoWeek } from './time'
@@ -815,11 +816,11 @@ export const useStore = create<StoreState>()(
               secs: Math.round(r.secs),
             },
           ])
-          // A run from an earlier day that is put away only now: the streak has gone on since. (A last day that is still to
-          // come is a clock that ran ahead once: that one starts over.)
+          // Answers from an earlier day that come in only now: that day joins the streak that has gone on since. (A last day
+          // that is still to come is a clock that ran ahead once: that one starts over.)
           const day = dayKey(now)
           const past = day < s.streak.lastDay && s.streak.lastDay <= dayKey(Date.now())
-          return { ...logged(s, ...evs), streak: past ? s.streak : bumpStreak(s.streak, day) }
+          return { ...logged(s, ...evs), streak: past ? mergeStreak(s.streak, { lastDay: day, count: 1 }) : bumpStreak(s.streak, day) }
         }),
       addSatResult: (result) =>
         set((s) => {

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /** SAT practice in the store app: math only, with the notice, and nothing of reading anywhere. */
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import { getCourse } from '@/content'
@@ -39,6 +39,10 @@ it('has a hub with math alone', async () => {
   expect(await screen.findByRole('heading', { name: 'Quick 10' }, { timeout: 20_000 })).toBeTruthy()
   expect(screen.queryByRole('radiogroup', { name: 'Which section' })).toBeNull()
   expect(document.querySelector('[data-sat-hub]')!.textContent).not.toMatch(/Reading and Writing|Words in Context|Transitions|Boundaries/)
+  // Math is the one test there, and nothing says that others are missing.
+  await waitFor(() => expect(document.querySelector('[data-sat-test]')).toBeTruthy(), { timeout: 20_000 })
+  expect([...document.querySelectorAll('[data-sat-test]')].map((t) => t.getAttribute('data-sat-test'))).toEqual(['math'])
+  expect(document.querySelector('[data-sat-hub]')!.textContent).not.toMatch(/Reading and Writing|Both sections/)
   expect(screen.getAllByText(/SAT is a trademark/)).toHaveLength(1)
   expect(getCourse('sat')!.title).toBe('SAT Math Prep')
   expect(assemble('quick', {}, [], 3).modules.map((m) => [m.section, m.slots.length])).toEqual([['math', 10]])

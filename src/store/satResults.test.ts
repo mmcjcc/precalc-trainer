@@ -63,6 +63,35 @@ describe('the slice', () => {
   })
 })
 
+describe('a test', () => {
+  const test = (id: string, endedAt: number): SatResult =>
+    result(id, endedAt, {
+      kind: 'section',
+      mode: 'test',
+      modules: [{ section: 'rw', stage: 2, route: 'harder', limitSecs: 1920, usedSecs: 1950, asked: 3, right: 1, rightLate: 2, blank: 1, filled: 2, partial: true }],
+      rows: [
+        { r: 'b/rw-wic-0003.2/k1', g: 'g', f: 'kites', k: 'rw.wic', l: 2, a: 'A', ok: false, okLate: true, t: null, m: 0, s: 60 },
+        { r: 't/rw.form.agree.1/2/1/m/t', g: 'h', f: 'frm-galileo', k: 'rw.form', l: 1, a: 'B', ok: true, m: 0, s: 40 },
+        { r: 't/st.x.1/2/1/m/t', g: 'i', k: 'geo.circles', l: 1, a: 'B', ok: true, m: 0, s: 40 },
+      ],
+      met: ['f/frm-mars'],
+    })
+  it('comes back from storage with all it says', () => {
+    expect(normalizeSatResults(JSON.parse(JSON.stringify([test('t', 5)])))).toEqual([test('t', 5)])
+    expect(normalizeSatResults([{ ...test('t', 5), met: ['f/a', 7, null] }])[0]!.met).toEqual(['f/a'])
+  })
+  it('still knows which passages she met when its questions are gone', () => {
+    const later = Array.from({ length: SAT_ROWS_KEPT }, (_, i) => result(`r${i}`, i + 10))
+    const [old, next] = mergeSatResults([test('t', 5)], later)
+    expect(old!.rows).toBeUndefined()
+    expect(old!.met).toEqual(['f/frm-mars', 'b/rw-wic-0003', 'f/frm-galileo'])
+    expect(next!.met).toBeUndefined()
+    // Joined again with a copy from before, it is the same.
+    expect(mergeSatResults([old!, ...later], [test('t', 5)])[0]).toEqual(old)
+    expect(normalizeSatResults(JSON.parse(JSON.stringify([old])))).toEqual([old])
+  })
+})
+
 describe('on the device and in a backup', () => {
   it('is saved, read back, and cleared by a reset', async () => {
     useStore.getState().addSatResult(result('a', 5))

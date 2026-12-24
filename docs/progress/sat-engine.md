@@ -628,3 +628,228 @@ second module in each combination). A third test is out of reach: it needs 27 wo
 
 Not done: a reading of the whole bank for tone, a person's reading (a tenth of each batch and the hard items of the first), the whole
 suite.
+
+## Sitting C, the engine of the tests (2026-12-24)
+
+No screen yet. New in `src/session/sat/`: `deal.ts` (which skill gives which levels), `drawTest.ts` (`canRun`, drawing a module),
+`testRun.ts` (start, hand in, break, extra time), `clock.ts` (the clock apart from any screen). `plan.ts` has the blueprints.
+
+### For the screens
+
+Load the questions first (`fetchSatItems`). Everything below is pure: save what comes back (`saveNewRun`, then `useRun`'s `update`).
+
+| Screen | Use |
+|---|---|
+| Hub, start dialog | `canRun('full' \| 'section', section, results)`: `exists` (false: show nothing, the store app has no reading), `ok`, `reason` (why not, in words), `questions`, `limitSecs`, `seen`, `seenText` ("You have met 14 of these 98 questions before ..."). The first call counts the pool, about half a second on a computer under load: call it after the first paint. |
+| Start | `startTest(kind, section, results, { seed, now })`, null when it cannot; then `saveNewRun`. Ask first when a run is open, as `useStartRun` does (`checkedCount` counts the answers of a test). |
+| Which screen | `testPhase(run, now)`: `question`, `time-up`, `between`, `break`, `break-over`, `finished`. |
+| Question | `setAnswer`, `toggleStruck`, `toggleMarked`, `goTo(run, i)`, `nextQuestion` (null after the last of the module), `runPosition` ("9 of 22"), `timeLeft` (seconds), `WARN_SECS` in `plan.ts`. In extra time `timeLeft` is 0 and `module.overtime` is set. |
+| Grid, "Hand it in?" | `moduleOverview(run)`: every question (answered, marked, current, unreadable) and `blank`, `marked`, `unreadable` (typed, but no number: counts as wrong). |
+| Hand in | `handIn(run, results, Date.now())`. After the last module the run has `finishedAt`: save it, stop the clock (`close`), then `finishRun`. |
+| Time up | `handIn`, or `takeExtraTime(run)`. |
+| Between two modules | The one handed in is `run.modules[run.at.module - 1]`, the next `run.modules[run.at.module]`. `startNextModule(run, Date.now())`. **Do not show `route`** before the result. |
+| Break | `breakLeft(run, now)`, `mendBreak(run, now)` once a second (save when another run comes back), `startNextModule`. |
+| End it early | `finishRun(run)`: null when there is no answer and no module handed in (`leavesResult` says so before). |
+| Result | Per module: `route`, `right` of `asked` (in time), `rightLate` (only with extra time), `blank` (at the time), `filled` (questions of another level than planned), `partial` (ended in it: leave it out of the headline). Fewer modules than planned: ended early. Per row: `ok` in time, `okLate` and `t` (answer in time) only with extra time, `a` the last answer. |
+
+- **Clock.** Use `clock.ts` in place of the time sums in `useRun`: `startClock` after `wakeRun`, `tick` every second **and before every
+  change and save** (else an answer tapped just after the limit still counts), `hide` and `show` with the page. It works for practice as well.
+- No ad: `setEndBreak` stays with practice.
+- `markChecked` and `logChecked` do nothing on a test.
+
+### Rules, and where they differ from the spec
+
+- **Pool.** A generated reading question counts as many as it has passages in the test pool (found by drawing, checked against the
+  files). New questions first, then the next level of the same skill, then met ones, the oldest first. Another skill never stands in (the spec
+  allowed two). `canRun` refuses only when a skill has fewer passages than a whole section asks.
+- **"Seen"** is exact before the start, whichever second modules she gets. The rows of single questions are kept for 60 results only, which
+  daily practice fills in weeks, and then the app would have called an old test new. So a result keeps the passages in `met` when its rows go,
+  and also the ones she looked at and left in a test she ended. A reading test ended without one answer leaves a line without
+  modules that holds only those passages; no list shows it (`isShown`).
+- **The device's clock** has no say in a module: `performance.now()` counts. It has one in the break and in "time away". Set back during the break,
+  the break starts over; set forward, it is over and the jump shows as time away.
+- **Extra time.** The count and the second module use the answers in time. Skills, the missed list and the log use the last answer, or going on would
+  cost her: a blank she then gets right would have counted as a wrong answer.
+- Blanks are not logged as problems. A test's answers are logged once, at its end, also when it was open for more than 60 days.
+- If a new version takes questions away in the middle of a test and the next module cannot be drawn, the test ends with what she handed in.
+
+### Edits in practice files
+
+- `assemble.ts`: `seeder` and `seedModule` exported; `Draft` has `test`, `family`, `group` (never set in practice); header comment.
+- `run.ts`: `isRun` takes tests; `newRun` sets the mode by kind; `setAnswer`, `toggleStruck`, `toggleMarked`, `addWork`, `addAway` stand still
+  when a test's module is shut; `resultOf`, `endedEarly`, `checkedCount`, `runPosition`, `finishRun` have a test branch.
+- `stats.ts`: `metQuestions`; `seenBankItems` reads it; a row with `okLate` counts by it. `store/satResults.ts`: `met`, `filled`, `metKey`.
+- `useRun.ts` and the pages: not touched.
+
+## Sitting C, the calculator beside the question (2026-12-24)
+
+- `components/grapher/GrapherView.tsx` (`height`, `stacked`, `tools?`) is everything the Graph page had below its header; the page keeps the
+  header, its height and "Back to the problem". `ModeSwitch.tsx` is RADIAN / DEGREE. `GraphSheet.tsx`: in the panel the grapher's own sheets go on
+  the body, because the panel has a layer of its own.
+- `components/sat/CalculatorPanel.tsx`: `number`, `clock` (any element; shown on a phone only, where the panel covers the page's clock),
+  `onClose`, `under?` (what stands in its place on a wide window, "Table": gives a tab back to it; without it a Close button).
+
+**For the run's screens** (`SatRun` still opens `/graph`; nothing uses the panel yet):
+
+- Mount it while open: `{calc && <CalculatorPanel … onClose={() => setCalc(false)} />}`. On a phone it covers the screen, wherever it stands.
+  From 840 px put it in the left column, in place of the stimulus; with no stimulus make two columns. It takes its height by itself: down to
+  `[data-sat-actions]`, or to that row on the keypad. Do not wrap it in a scrolling pane.
+- Import it plainly: it fetches the grapher itself with `importWithRetry`, and a failure stays in the panel, not a `PageScreen`. Call
+  `loadCalculator()` when a math run opens, so that it also opens without a connection (catch the rejection).
+- Keys typed in it, and on a phone every key while it is open, do not reach the run's `keydown` listener.
+
+Decisions: on a phone the angle mode stands beside "+ Add a row" (the head has no room). In the panel a value ("= 42") scrolls into view over the
+keypad; on the Graph page it can still lie under it, as before. The line about test day shows on the first opening (`pct.sat.calcHint`, this device only).
+
+Monsters: `'english'` is a `MonsterSubject`, the Clause Splicer has it, and the store edition does not show it. No look changed.
+
+Runs after the last edit of code (`V="node node_modules/vitest/vitest.mjs run"`, `--maxWorkers=2`):
+
+- `npm run typecheck`: exit 0.
+- `$V src/components/sat/CalculatorPanel src/components/grapher src/grapher src/components/monsters
+  src/components/{MathKeypad,BottomSheet,TabBar}.test.tsx src/pages/{Grapher,Monsters,StoreMonsters,Dash}.test.tsx src/pages/flows/GraphIt.test.tsx
+  src/content/sat/gate.test.ts`: 28 files, 327 tests pass; `grapher/graphIt.test.ts` did not start (another run had Vitest's cache file open).
+- `$V src/grapher/graphIt.test.ts src/problem/parts.test.tsx src/components/rewards/StoreEdition.test.tsx src/pages/sat/Sat.test.tsx`: 4 files, 321 tests, all pass.
+- `GrapherPage.saved.test.tsx`: what the page saved was written down from the page before the split; phone and wide are the same after it.
+- Looked at in headless Edge on a made-up page with the real panel: 320 x 568, 375 x 667, 667 x 375, 840 x 600, 1024 x 768, 1440 x 900, keypad up and
+  down, 200% text at 375. Not looked at: the real run page, a real phone, the phone's own keyboard.
+
+### Runs after the last edit of code
+
+- `npm run typecheck`: exit 0.
+- `node node_modules/vitest/vitest.mjs run src/session/sat src/store src/pages/sat --maxWorkers=2 --reporter=default`: 27 files, 401 tests, all pass.
+- In it, 300 full tests from the app's own pool (29,400 questions, first and second modules in every combination): domain, skill, level and typed
+  counts as planned, no question or passage twice, 0 questions a level off, the second module by the rule (counted by hand in the test), 32 and 35
+  minutes, right answers 6455 / 6471 / 6632 / 6542, never more than three in a row. Every reading question went through `checkSatItem`
+  (length of the passage too), the math ones of every tenth test. This test takes about two and a half minutes.
+- Ten students, four tests in a row each: two without a repeat; from the third on as many known questions as `canRun` had said, none from the test before.
+  In the one printed, 3 and 2 questions of the third and fourth test were a level off.
+- Not done: the whole suite, a build, a browser, a phone.
+
+## Sitting C, the screens of the tests (2026-12-24)
+
+| File | Holds |
+|---|---|
+| `pages/sat/SatTest.tsx` | `TestScreen`: which screen of a test she sees (`testPhase`), handing in, ending, the way to the result |
+| `components/sat/TestQuestion.tsx` | a question of a test: bar, clock, Back / Mark / Next, keys, the sheets |
+| `components/sat/QuestionGrid.tsx` | all questions of the module, "Hand in module 1" |
+| `components/sat/TestPauses.tsx` | time up, between two modules, the break, "End the test here?" |
+| `components/sat/TestCard.tsx` | "Practice test" on the hub, and what she reads before the start (the notice too) |
+| `components/sat/TestSummary.tsx` | on a result: each module, the route in words, extra time, pauses, questions met before; "Mistakes caught" |
+| `components/sat/SatProgress.tsx` | "SAT practice" on Progress |
+| `components/sat/useCalculator.tsx` | the calculator panel, in its place on a phone and on a wide window; practice uses it too |
+| `components/sat/useNotTooSoon.ts` | a button that cannot be undone does nothing in its first 0.6 s |
+
+### Decisions
+
+- **`useRun` stands on `clock.ts` now**, for practice as well: the clock comes first with every change and save, so an answer tapped after the
+  time is not taken, even when the page has not noticed yet (tested; the test fails without it).
+- **Time up is a page, not a dialog**: the question goes away, and so does any open sheet or calculator. It may come under a finger on its way to
+  an answer, hence the 0.6 s.
+- **Left and right move to another question also while the focus is in the choices.** The browser's own rule would turn C into D when she presses
+  an arrow after picking C. Up, down and A to D choose.
+- The clock turns into "5 min left" for 12 seconds, hidden or not, and the same is read out once. In extra time it counts up, "+3:12".
+- "Next" on the last question is called "All questions" and opens the grid.
+- A test can be ended from "More", from between two modules and from the break, always with a question first that says that × is enough for a pause.
+- On a result a module she ended in is out of the count; its answers stand below as "Answer 1, 2 ...", because the numbers they had are not kept.
+  "Missed" leaves out what she got right in extra time, as "Redo what I missed" does.
+- "This test has 2 of its 4 modules" is said the same way when she ended it and when the app could not draw the next one: the result cannot tell.
+- Progress gives counts, never "up" or "down". Only the skills her answers call weak stand there.
+
+### What the page tells during a test, and to whom
+
+Nothing on the screen, in the title, in the attributes or in the log says what is right, how hard a question is, or which second module she got.
+A student with the developer tools can still find: in storage (`pct.sat.run`) each question's skill and level and the module's `route`; in memory
+(React's own data) the whole question with its key; and the questions with their keys in the app's files. Hiding that would need a server.
+
+### Edits in practice files, for the later merge
+
+- `useRun.ts`: the clock (above). `RunBar.tsx`: the clock is `RunClock`, handed in as `clock`; `onPosition`; `pressed` on a tool.
+- `ItemView.tsx`: `id` (in place of a `key` on it) and `beside`; `stimulusWord`.
+- `useStartRun.tsx`: starts tests too, `start` returns a promise, words for an open test. `ContinueCard.tsx`: `whereText` for a test.
+- `words.ts`: `lastText` (was in SatHub), `limitText`; `totals` leaves out a `partial` module (practice has none).
+- `SatRun.tsx`: tests go to `TestScreen`; `Elsewhere` moved out; the calculator is the panel, no longer `/graph`; `clockHidden`.
+- `SatHub.tsx`: `TestCard`; `ResultLink` moved out. `SatSkill.tsx`: an import. `SatResult.tsx`: the test parts; a question is made only when its row is
+  opened; a question never opened is left out of the seconds. `Progress.tsx`: one line. Home and App: nothing.
+- `Sat.test.tsx`: Calculator opens the panel. `SatStore.test.tsx`: the store has the Math test alone.
+
+### Looked at
+
+A production build in headless Edge at 375 x 667, 320 x 568, 768 x 1024, 1440 x 900, and with 200% text at 375 and at 900: hub, dialog, all 98 questions of
+one full test, grid, hand-in, between, break, time up, extra time, calculator, result with every question opened (375 only), Progress. No SAT page wider than the
+screen, no control cut off or under 44 px (the sheets' own × is 41 to 43 px wide at 320 px and at 200% beside a long title). One test module by keyboard
+alone, with a reload and the browser's Back in it. Starting took 0.3 to 0.5 s here.
+
+**Not SAT**: Progress is wider than a phone (574 px at 375), from the "By problem type" tables, also without a result.
+
+Not looked at: a real phone, a screen reader, the phone's own keyboard, Safari.
+
+### Runs after the last edit of code
+
+- `npm run typecheck`: exit 0 (second of four).
+- `node node_modules/vitest/vitest.mjs run src/pages/sat src/components/sat src/session/sat/{run,testRun,stats}.test.ts
+  src/pages/{Home,HomeToday,Progress,Review,MenuLayout,Safety}.test.tsx src/pages/flows/SatRwFlow.test.tsx
+  src/components/rewards/StoreEdition.test.tsx src/App.test.tsx --maxWorkers=2 --reporter=default`: 17 files, 229 tests, all pass.
+- Not run: the whole suite, the 300 drawn tests (`drawTest.test.ts`; no engine file was touched).
+
+## Sitting C, fixes after the attack on the tests (2026-12-24)
+
+All 20 findings were real. Eighteen have a test that failed before the fix. The two that are layout were measured in
+headless Edge: the box behind the buttons (its test was written after the fix) and the focus ring (no test).
+
+### Saving, time, streak
+
+- **Two windows after a failed save** (`run.ts`): the copy in memory remembers what was saved beside it (`beside`). If something else is there
+  now, another window saved since: `saveRun` says "elsewhere", and `loadRun` takes the saved run, unless the copy in memory has more saves of
+  the same run and the other window did not finish it.
+- **Ending a test** is decided in one place, `finishRun`, from the hub and from inside. A module handed in blank is a result (all blank), and both
+  dialogs say so. A reading test without a result leaves the passages she looked at as `{ modules: [], met }` among the results. **Whoever lists
+  `satResults` filters with `isShown`** (hub, Progress and the result page do). The next test then avoids those passages while there are enough
+  others. When she ends such a test to start another, the dialog says how many she would know in the new one, if any.
+- **Time away**: a save while the page is hidden carries the time it was hidden, so a tab closed in the background counts from then, as one pause.
+  A laptop that slept between two modules is away on every kind of device.
+- **Streak**: `SatModuleState.doneAt`. A module handed in on an earlier day goes into the log with that time (one never handed in: when she
+  left it), everything else with the end of the test, so the finish is still one moment for sounds and today's goal. `recordSatAnswers` joins
+  an earlier day to the streak (`mergeStreak`) in place of leaving it out: homework after midnight, before the test ends, does not lose the evening.
+
+### On the screen
+
+- Keys do nothing to a question behind any open dialog (`aria-modal`). A second tap on Next or Back within 350 ms is the same tap; the arrows are free.
+- Phone, in a test: the bar stays at the top. On a window under 480 px high and over the keypad it does not (it would take the room of the
+  question); there "5 min left" stands in the row of buttons.
+- **Typed answers** (`useKeypadRoom.ts`, practice too): the row of buttons counts as covered space, so the box and the line under it come above it.
+  Where that does not fit, the buttons go until the keypad closes; the keypad has its own Next or Check.
+- A question changed by an update is "updated, does not count" in the grid, not blank, and the hand-in does not send her there (`gone`, `total`).
+- Time up closes "End the test here?", and the heading has the focus. The "open in another window" page takes the focus too.
+- Result: any number of questions may stand open; right in time and spoiled later has its own mark, words and both letters ("B, then A"); "not
+  reached" in place of "0 s each"; hours and days for long pauses; "Redo 10 of the 80 I missed", on the hub as well.
+- The ring of a choice is whole on a wide window.
+
+### Edits in practice files, for the later merge
+
+`run.ts` (the copy in memory, `addWork`, `finishRun`), `useRun.ts` (one save time), `useStartRun.tsx`, `Elsewhere.tsx` (focus), `ItemView.tsx` (4 classes),
+`TypedBox.tsx` (a `data-keypad-region` around box and line, `useKeypadRoom`), `RunBar.tsx` (`sticky`, off in practice), `words.ts` (`minutesText`,
+`redoText`), `SatRun.tsx` (the classes of the button row), `SatHub.tsx`, `SatResult.tsx`, `store/index.ts` (`isShown`, one line of `recordSatAnswers`).
+
+### Looked at
+
+A production build in headless Edge: typed box with the keypad up at 375 x 667, 320 x 568, 667 x 375 at 100% and 200%, 844 x 390 and 414 x 896 at
+100%, 360 x 640 at 150%: box and line in sight every time. The warning while scrolled (375 x 667, 667 x 375), focus going back under the bar, two taps, grid with a
+changed question, blank module, opening the next question (it does not move), result rows at 320 x 568 with 200% text, the ring at 1440 x 900.
+Not looked at: the practice screen's typed box (the same hook), a real phone, a screen reader, the phone's own keyboard, Safari.
+
+### Left as it is
+
+- With 200% text on a small phone the bar has two rows: bar and buttons take 245 px of 568.
+- She ends a test whose passages she only looked at while storage is full: they are remembered until the app closes.
+
+### Runs after the last edit of code
+
+`V="node node_modules/vitest/vitest.mjs run"`, each with `--maxWorkers=2 --reporter=default`, one at a time:
+
+- `npm run typecheck`: exit 0 (second of four).
+- `$V src/session src/store src/pages/sat src/components/sat`: 39 files, 532 tests, all pass (the 300 drawn tests are in it).
+- `$V src/components/{grapher,monsters,juice,rewards} src/grapher src/components/{MathKeypad,BottomSheet}.test.tsx src/components/keypadKeys.test.ts
+  src/content/sat/gate.test.ts src/pages/{Home,HomeToday,Progress,Review,Grapher,Monsters,StoreMonsters,Dash,MenuLayout,Safety}.test.tsx
+  src/pages/flows/{SatRwFlow,GraphIt,PhoneComposer}.test.tsx src/App.test.tsx`: 44 files, 775 tests, all pass.
+- Not run: the whole suite.

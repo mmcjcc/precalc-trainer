@@ -3,6 +3,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { installFakeCanvas } from '@/components/grapher/canvasTesting'
 import { useKeypadStore } from '@/components/keypadStore'
 import { resetWindowSize, setWindowSize, WINDOWS } from '@/components/layoutTesting'
 import { setSatGateForTests } from '@/content/sat/gate'
@@ -46,7 +47,6 @@ function open(at: string) {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/c/:courseId" element={<Home />} />
-        <Route path="/graph" element={<p>grapher</p>} />
         <Route path="/review/:reviewId" element={<ReviewPage />} />
         <Route path="/sat" element={<p>sat</p>} />
         <Route path="/sat/run" element={<SatRunPage />} />
@@ -248,10 +248,23 @@ describe('the run', () => {
     fireEvent.click(link)
     expect((await screen.findByRole<HTMLInputElement>('radio', { name: /^C: / })).checked).toBe(true)
     expect(loadRun()!.id).toBe(run.id)
-    // The calculator is the grapher's own page: the answer waits.
-    press('Calculator')
-    expect(path()).toBe('/graph')
-    expect(slotAt(loadRun()!).answer).toBe('C')
+  })
+
+  it('has the calculator beside the question, and the answer waits', { timeout: 60_000 }, async () => {
+    const canvas = installFakeCanvas()
+    try {
+      openRun()
+      open('/sat/run')
+      fireEvent.click(await screen.findByRole('radio', { name: /^C: / }))
+      press('Calculator')
+      const panel = screen.getByRole('region', { name: 'Calculator' })
+      expect(await within(panel).findByLabelText('Row 1', {}, { timeout: 50_000 })).toBeTruthy()
+      expect(path()).toBe('/sat/run')
+      expect(radio('C').checked).toBe(true)
+      expect(screen.getByRole('button', { name: 'Calculator', pressed: true })).toBeTruthy()
+    } finally {
+      canvas.restore()
+    }
   })
 
   it('counts the seconds she works, and a tap hides the clock', async () => {
@@ -444,7 +457,7 @@ describe('the hub', () => {
     expect(screen.queryByText(/Redo what I missed/)).toBeNull()
     expect(screen.getAllByText(/SAT is a trademark/)).toHaveLength(1)
     // A skill with questions has a button, one without has none and says nothing about it.
-    expect(screen.getAllByRole('button', { name: 'Practise Percentages', hidden: true }).length).toBeGreaterThan(0)
+    expect(screen.getAllByRole('button', { name: 'Practice Percentages', hidden: true }).length).toBeGreaterThan(0)
     expect(screen.queryByText(/coming/i)).toBeNull()
   })
 
