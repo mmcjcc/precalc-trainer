@@ -219,7 +219,7 @@ function circle(given: Given, label: string): PartsFigure {
       ],
       circles: [{ center: 'O', r: 10 }],
       segments: [{ from: across ? 'Q' : 'O', to: 'P', label, labelSide: 'above' }],
-      ariaLabel: across ? `A circle with a line straight across it through the center, labelled ${label}.` : `A circle with a line from its center to its edge, labeled ${label}.`,
+      ariaLabel: across ? `A circle with a line straight across it through the center, labeled ${label}.` : `A circle with a line from its center to its edge, labeled ${label}.`,
     },
   }
 }

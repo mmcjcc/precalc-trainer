@@ -4,7 +4,7 @@
  */
 import { all, create } from 'mathjs'
 import { beforeAll, expect, it, vi } from 'vitest'
-import { math as small } from './numberMath'
+import { math as small, realPow } from './numberMath'
 
 const whole = create(all, { predictable: true })
 
@@ -16,7 +16,9 @@ beforeAll(async () => {
   const load = async (): Promise<Reader> => ({ m: await import('./math'), p: await import('./parse') })
   ours = await load()
   vi.resetModules()
-  vi.doMock('./numberMath', () => ({ math: create(all, { predictable: true }) }))
+  // The app's own rule for powers in both: the whole library takes some exponents that are no fraction at all, the square
+  // root of 7 for one, for a fraction with an odd bottom of millions, and then a negative number has such a power.
+  vi.doMock('./numberMath', () => ({ math: create(all, { predictable: true }), realPow }))
   full = await load()
   vi.doUnmock('./numberMath')
   vi.resetModules()
@@ -57,7 +59,16 @@ it('arithmetic with plain numbers', () => {
   for (const fn of one) for (const x of xs) compare(fn, [x])
   // The whole library needs seconds for a tiny power of a negative number, so not each of them.
   const slow = (fn: string, x: number, y: number) => x < 0 && y !== 0 && Math.abs(y) < 1e-6 && fn.toLowerCase().endsWith('pow')
-  for (const fn of pair) for (const x of xs) for (const y of xs) if (!slow(fn, x, y)) compare(fn, [x, y])
+  // The square root of -Infinity is Infinity there. Here it has none, like that of any other negative number.
+  const noRoot = (fn: string, x: number, y: number) => x === -Infinity && fn.toLowerCase().endsWith('pow') && Number.isNaN(call(small, fn, [-2, y]))
+  for (const fn of pair) {
+    for (const x of xs) {
+      for (const y of xs) {
+        if (noRoot(fn, x, y)) expect(call(small, fn, [x, y]), `${fn}(${x}, ${y})`).toBeNaN()
+        else if (!slow(fn, x, y)) compare(fn, [x, y])
+      }
+    }
+  }
   // Every small fraction as an exponent, a decimal of it cut short too.
   for (let d = 2; d <= 40; d++) for (let n = -20; n <= 20; n++) for (const y of [n / d, Number((n / d).toFixed(6))]) compare('pow', [-2, y])
   expect(differ).toEqual([])
