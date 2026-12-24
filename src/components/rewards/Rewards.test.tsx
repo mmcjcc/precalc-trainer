@@ -333,13 +333,13 @@ describe('Progress', () => {
     expect(itemsOf(within(mistakes).getByRole('list', { name: 'Caught' }))[0]).toContain('2 of 3')
     expect(screen.queryByRole('region', { name: 'By problem type' })).toBeNull()
     expect(screen.queryByRole('region', { name: 'Error patterns' })).toBeNull()
-    // The short, actionable collection comes before the rings; a unit she has worked in is open, the rest are one line.
+    // The short, actionable collection comes before the rings; only the unit she has worked in is there, open.
     expect(mistakes.compareDocumentPosition(rings) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     const linear = within(rings).getByRole('img', { name: `${LINEAR_TITLE}: Solid: 3 of the last 5 went well` }).closest('details')!
     expect(linear.open).toBe(true)
     const units = [...rings.querySelectorAll('details')]
-    expect(units.filter((d) => d.open)).toEqual([linear])
-    expect(units.length).toBeGreaterThan(5)
+    expect(units).toEqual([linear])
+    expect(within(rings).getByText(/^\d+ units not started yet\.$/)).toBeTruthy()
   })
 
   it('rewards on (wide screen): the rings, and the tables below them', { timeout: PAGE_TIMEOUT }, () => {
@@ -353,13 +353,20 @@ describe('Progress', () => {
     expect(screen.getByText(/days in a row you met your daily goal/)).toBeTruthy()
   })
 
-  it('rewards off (phone): the tables as they were, no rings, no collection', { timeout: PAGE_TIMEOUT }, () => {
+  it('rewards off (phone): the numbers as a list, no rings, no collection', { timeout: PAGE_TIMEOUT }, () => {
     installPointer(true)
     seedProgress()
     renderProgress()
     expect(screen.queryByRole('region', { name: 'Problem types' })).toBeNull()
     expect(screen.queryByRole('region', { name: 'Mistake collection' })).toBeNull()
-    expect(screen.getByRole('region', { name: 'By problem type' })).toBeTruthy()
+    const types = screen.getByRole('region', { name: 'By problem type' })
+    // Seven columns do not fit on a phone: each type is a line with its mastery, and the other numbers under it.
+    expect(within(types).queryByRole('table')).toBeNull()
+    const linear = types.querySelector('[data-skill="ineq.linear"]')!
+    expect(linear.textContent).toMatch(new RegExp(`^${LINEAR_TITLE} mastery 88%4 of 5 problems · yesterday$`))
+    expect(types.querySelector('[data-skill="ineq.distribute"]')!.textContent).toMatch(/ not tried yet$/)
+    // Her mistakes come first, as in the collection.
+    expect(screen.getByRole('region', { name: 'Error patterns' }).compareDocumentPosition(types) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(screen.getByRole('region', { name: 'Error patterns' })).toBeTruthy()
     expect(screen.getByText('days in a row with a finished problem')).toBeTruthy()
   })

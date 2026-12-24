@@ -307,7 +307,7 @@ function ReviewCard({ reviewId, unitLabel, primary }: { reviewId: string; unitLa
         One mixed set from the unit. Every topic that fits comes up, then extra problems lean toward the ones that have
         been giving you trouble.
       </p>
-      <Link to={`/review/${review.id}`} className={`mt-3 inline-flex min-h-11 items-center rounded-xl px-4 font-semibold ${actionLook(primary)}`}>
+      <Link to={`/review/${review.id}`} className={`mt-3 inline-flex min-h-11 items-center gap-1 rounded-xl px-4 font-semibold ${actionLook(primary)}`}>
         {label} <span aria-hidden>→</span>
       </Link>
     </section>
