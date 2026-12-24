@@ -160,7 +160,7 @@ export function quadraticDraft({ trade, fn, factors, scale = 1, layout = 'solved
         nudge: trade === 'double' ? 'Cosine of the double angle has three forms. Which one fits the other function in the equation?' : 'Which identity links the squared function to the other function in the equation?',
         card: trade === 'double' ? 'tm-double' : 'tm-identity',
         reveal: [`Use ${identity}: ${openedLine}.`, `Move everything to one side: ${options[0]!.tex}.`],
-        wrongNote: 'Write the identity down on its own first. Then replace the whole term, with brackets around the new expression, and watch every sign.',
+        wrongNote: 'Write the identity down on its own first. Then replace the whole term, with parentheses around the new expression, and watch every sign.',
       }),
       makePart(
         {

@@ -6,7 +6,7 @@ export { q, qAbs, qAdd, qDiv, qEq, qIsInt, qMul, qNeg, qNum, qSub, qText, type Q
 
 /** What every exact answer here may look like. */
 export const NUMBER_HINT = 'Type a whole number or a fraction like 43/2, with its minus sign if it has one.'
-export const FORMULA_HINT = 'Type a formula in n. It does not have to be multiplied out. Use ^ for a power and brackets around its exponent.'
+export const FORMULA_HINT = 'Type a formula in n. It does not have to be multiplied out. Use ^ for a power and parentheses around its exponent.'
 
 export function qPow(r: Q, k: number): Q {
   let out: Q = Q1

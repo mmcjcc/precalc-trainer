@@ -167,7 +167,7 @@ export const arrowPicture = (at: XY, deg: number, unit: Unit): PartsFigure => pl
 export function rayPicture(r: Surd, deg: number, unit: Unit): PartsFigure {
   return plane(
     [arc(deg, angleLabel(deg, unit)), arrow(pointAt(10, deg), `r = ${typed(r)}`)],
-    'The complex plane without numbers on the axes. An arrow from zero shows z, labelled with its modulus, and an arc shows its argument.',
+    'The complex plane without numbers on the axes. An arrow from zero shows z, labeled with its modulus, and an arc shows its argument.',
     [pointAt(10, deg)],
     { x: [-13, 13], y: [-13, 13], step: undefined, grid: 'none' },
   )

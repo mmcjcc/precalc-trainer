@@ -86,7 +86,7 @@ export function SampledGraph({ spec }: { spec: GraphSpec }) {
         {gTag && <LetterTag box={gTag} fill={PALETTE.coral700} />}
       </svg>
       <figcaption className="text-xs text-navy/70">
-        {two ? `${fName} is the navy curve and ${gName} is the coral curve. The letter at the end of each curve is its name.` : 'navy: the function · labelled points are the turning points'}
+        {two ? `${fName} is the navy curve and ${gName} is the coral curve. The letter at the end of each curve is its name.` : 'navy: the function · labeled points are the turning points'}
       </figcaption>
     </figure>
   )

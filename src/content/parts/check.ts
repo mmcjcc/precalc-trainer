@@ -138,6 +138,23 @@ const MANY = new RegExp(`(?<![\\d.,/^_-])1 (?:${ONE_MANY.replace(/s\?/g, 's')})\
 /** `undefined` is a word of algebra ("the slope is undefined"), and also what a broken template prints. */
 const UNDEFINED_AS_A_WORD = /(?:\b(?:is|are|be|was|were|becomes?|leaves?|left|makes?|stays?|remains?|or|an|the|called|say|write|type|it|slope|expression|function)|["“'‘(,])\s+$|["“'‘(]$|^$/i
 
+/** The students are American: "labelled" and "neighbour" look like slips to them. */
+const BRITISH = new RegExp(
+  `\\b(?:${[
+    '(?:col|fav|neighb|behavi|vap|lab|od|hum|harb)our\\w*',
+    'centre[sd]?|(?:kilo|centi|milli|nano)?metres?|(?:kilo|milli)?litres?|fibres?|theatres?',
+    'practis(?:e|es|ed|ing)|(?:licen|defen|offen)ce',
+    '(?:label|cancel|travel|model|level|fuel)l(?:ed|ing|ers?)',
+    'grey|maths|learnt|whilst|per cent|anticlockwise|analys(?:e|es|ed|ing)|catalogues?|programmes?',
+    '(?:ion|oxid|crystall|neutral|vapor|minim|maxim|recogn|organ|real|summar|general|normal|emphas|standard|util)is(?:e|es|ed|ing|ation)',
+    'sulph\\w+|aluminium|caesium',
+  ].join('|')})\\b`,
+  'i',
+)
+/** ( ) are parentheses. Brackets are the square ones, and the pointed ones of a vector. */
+const ROUND_BRACKETS = /\bbrackets?\b/i
+const REAL_BRACKETS = /\b(?:square|pointed|curly)\b|[[\]⟨⟩]|\\[lr]angle/i
+
 /** What is wrong with a sentence (math text), or null. */
 export function englishIssue(text: string): string | null {
   if (!text.trim()) return 'an empty text'
@@ -152,6 +169,9 @@ export function englishIssue(text: string): string | null {
     if (!piece.tex && / {2}/.test(piece.text)) return `two spaces in a row: “${text}”`
     if (piece.tex && /(?<![\d.,_^/{A-Za-z])1[xyntrθ](?![A-Za-z])/.test(piece.text)) return `a coefficient of 1 written out: “${text}”`
   }
+  const british = BRITISH.exec(text)
+  if (british) return `British spelling, “${british[0]}”: “${text}”`
+  if (ROUND_BRACKETS.test(text) && !REAL_BRACKETS.test(text)) return `( ) are called parentheses: “${text}”`
   const s = flat(text)
   // A capital A inside a sentence is a point or a matrix: "point A 8 units away".
   if (/(?<![A-Za-z^_])a (?:8|1[18](?!\d))|(?:^|[.?!] )A (?:8|1[18](?!\d))/.test(s)) return `“a” before a number that starts with a vowel sound: “${text}”`
@@ -515,7 +535,7 @@ export function issuesOf(answer: PartsAnswer, def: LessonWords, options: { first
   const texts = [...textsOf(answer), ...[options.around?.title, options.around?.instructions].filter((t) => t !== undefined)]
   for (const text of texts) {
     const issue = englishIssue(text)
-    if (issue) out.push({ text: issue, lesson: /^(?:broken text|an empty text|a dollar sign)/.test(issue) })
+    if (issue) out.push({ text: issue, lesson: /^(?:broken text|an empty text|a dollar sign|British|\( \) are)/.test(issue) })
     if (done()) return out
   }
 

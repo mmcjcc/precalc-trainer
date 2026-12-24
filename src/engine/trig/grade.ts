@@ -148,7 +148,7 @@ export function gradeTrigAnswer(spec: TrigSpec, typed: string, candidates: reado
   const read = readTrigAnswer(typed, { units: spec.kind === 'angle' ? [] : spec.units })
   if (!read.ok) return invalid('unreadable', read.message)
   if (spec.kind === 'value' && spec.fn && read.fn && read.fn !== spec.fn) {
-    return invalid('wrong_label', `This box is for ${spec.fn}. Your answer is labelled ${read.fn}.`)
+    return invalid('wrong_label', `This box is for ${spec.fn}. Your answer is labeled ${read.fn}.`)
   }
   if (spec.kind === 'angle') {
     if (read.kind === 'undefined') return invalid('unreadable', 'An angle has a size: give it in degrees or in radians.')

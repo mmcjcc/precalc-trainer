@@ -24,7 +24,7 @@ function equationOf(kind: TwoSided, center: Pair, axis: Axis, a2: number, b2: nu
   return axis === 'x' ? ellipseText(center, a2, b2) : ellipseText(center, b2, a2)
 }
 
-const SIGNS_WRITTEN = (name: 'center' | 'vertex'): string => `You wrote the ${name}’s coordinates with their own signs. The brackets take them away: x − h and y − k.`
+const SIGNS_WRITTEN = (name: 'center' | 'vertex'): string => `You wrote the ${name}’s coordinates with their own signs. The equation takes them away: x − h and y − k.`
 const COPIED_ROOT = (name: 'a' | 'b'): string => `You gave ${name} itself, the distance. The question asks for its square.`
 
 interface Given {
@@ -64,13 +64,13 @@ function twoSidedDraft(kind: TwoSided, center: Pair, axis: Axis, a2: number, b2:
         vars: ['x', 'y'],
         answer,
         hint: 'Type the whole equation, with an equals sign. Use ^ for a power and / for a fraction. Any correct form counts.',
-        nudge: kind === 'ellipse' ? 'Put the center into the two squared brackets. Then decide which letter stands above a².' : 'Put the center into the two squared brackets. Then decide which of the two squares is positive.',
+        nudge: kind === 'ellipse' ? 'Put the center inside the two sets of parentheses. Then decide which letter stands above a².' : 'Put the center inside the two sets of parentheses. Then decide which of the two squares is positive.',
         ruleCard: kind === 'ellipse' ? 'cn-ellipse-axis' : 'cn-hyperbola-axis',
         reveal: [
           `The ${kind === 'ellipse' ? 'major axis' : 'line through the vertices'} is ${across(axis)}, so $a^2 = ${a2}$ goes under $${tex(squareOf(axis, axis === 'x' ? h : k))}$${kind === 'ellipse' ? '' : ', the positive square'}.`,
           `$${tex(answer)}$`,
         ],
-        wrongNote: kind === 'ellipse' ? 'Check three things: the signs inside the brackets, which letter stands above a², and the one on the right side.' : 'Check three things: the signs inside the brackets, which square comes first with a² under it, and the minus sign between the two fractions.',
+        wrongNote: kind === 'ellipse' ? 'Check three things: the signs inside the parentheses, which letter stands above a², and the one on the right side.' : 'Check three things: the signs inside the parentheses, which square comes first with a² under it, and the minus sign between the two fractions.',
         figureAfter: plane([curveItem(conic, window), dot(center, 'C')], `${kind === 'ellipse' ? 'An ellipse' : 'A hyperbola'} with its center C marked.`, window),
       },
       [
@@ -238,11 +238,11 @@ export function fromDirectrixDraft(vertex: Pair, axis: Axis, p: number): PartsDr
         nudge: 'The directrix crosses the axis of symmetry. So along which axis does the curve open, and which letter carries the square?',
         ruleCard: 'cn-parabola',
         reveal: [`The directrix is ${axis === 'y' ? 'horizontal' : 'vertical'}, so ${otherAxis(axis)} is squared: $${form}$.`, `$4p = 4 \\cdot ${inBrackets(p)} = ${4 * p}$, so $${tex(answer)}$.`],
-        wrongNote: 'Check three things: which letter is squared, the signs inside the brackets, and the number in front, which is 4p.',
+        wrongNote: 'Check three things: which letter is squared, the signs inside the parentheses, and the number in front, which is 4p.',
         figureAfter: plane([curveItem(conic, window), ...given, dot(vertex, 'V')], 'A parabola with its vertex V, its focus F and its dashed directrix.', window),
       },
       [
-        { id: 'cn_four_dropped', answer: parabolaText(vertex, axis, p), witness: `You put p itself, ${pretty(String(p))}, in front of the bracket.` },
+        { id: 'cn_four_dropped', answer: parabolaText(vertex, axis, p), witness: `You put p itself, ${pretty(String(p))}, in front of the parentheses.` },
         p < 0 && { id: 'cn_opens_sign_missed', answer: parabolaText(vertex, axis, -4 * p), witness: 'You left out the minus sign of p. That parabola opens the other way.' },
         { id: 'cn_square_wrong_letter', answer: parabolaText(vertex, otherAxis(axis), 4 * p), witness: 'You squared the other letter. That parabola opens along the other axis.' },
         { id: 'geo_center_signs_flipped', answer: parabolaText([0 - h, 0 - k], axis, 4 * p), witness: SIGNS_WRITTEN('vertex') },

@@ -81,14 +81,14 @@ describe('reading a formula', () => {
 
   it.each([
     ['2x +', /too early/],
-    ['(x + 1', /bracket/],
+    ['(x + 1', /parenthesis/],
     ['x + 1)', /extra closing/],
     ['2 3', /between 2 and 3/],
     ['x2', /in front of the letter|\^/],
     ['3..2', /number/],
     ['q + 1', /letter x, not q/],
     ['x ± 1', /±/],
-    ['sin', /brackets/],
+    ['sin', /parentheses/],
     ['ln()', /nothing inside/],
     ['', /Type/],
     ['x < 3', /inequality/],

@@ -577,7 +577,7 @@ table('tuple (3, −1, 2) (pre-kit)', part({ kind: 'point', answer: ['3', '-1', 
   ['(3, -1)', 'note', /three numbers/],
   ['(3, -1, )', 'note'],
   ['⟨3, -1, 2⟩', 'note', /vector/],
-  ['(3, -1, 2', 'note', /bracket/],
+  ['(3, -1, 2', 'note', /parenthesis/],
   ['(3, -1, two)', 'note'],
 ])
 

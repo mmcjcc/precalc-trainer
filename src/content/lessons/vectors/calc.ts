@@ -34,7 +34,7 @@ function size(a: number, b: number, shown?: Shown): [CalcStep, CalcStep] {
   const [x, y] = shown ? shown.map((t) => (/[-√]/.test(t) ? `(${tiText(t)}) x²` : `${t} x²`)) : [tiSquared(a), tiSquared(b)]
   const [p, q] = shown ? shown.map(nsText) : [ns(a), ns(b)]
   const why = `It shows about ${about(Math.hypot(a, b))}. ${LAST}`
-  const caution = a < 0 || b < 0 ? 'Without the brackets, a negative number is squared first and made negative afterwards.' : undefined
+  const caution = a < 0 || b < 0 ? 'Without the parentheses, a negative number is squared first and made negative afterwards.' : undefined
   return [
     { title: 'The magnitude', keys: `2nd x² (√) ${x} + ${y} ) → ENTER`, why, ...(caution ? { caution } : {}) },
     { title: 'The magnitude', keys: `√(${p}²+${q}²) → ctrl enter`, why, ...(caution ? { caution } : {}) },
@@ -124,7 +124,7 @@ export function boatCalc(s: number, c: number, w: number): CalcPanels {
 /** The angle between two vectors from their dot product. */
 export function betweenCalc(product: number, uu: number, vv: number, value: number): CalcPanels {
   const why = `It shows about ${about(value)}, the angle in degrees. ${LAST}`
-  const caution = 'Bracket the whole bottom, or the calculator divides by the first root and multiplies by the second.'
+  const caution = 'Put the whole bottom in parentheses, or the calculator divides by the first root and multiplies by the second.'
   return panels(
     [{ title: 'The angle', keys: `2nd COS (COS⁻¹) ${ti(product)} ÷ ( 2nd x² (√) ${uu} ) × 2nd x² (√) ${vv} ) ) ) → ENTER`, why, caution }],
     [{ title: 'The angle', keys: `cos⁻¹(${ns(product)}/(√(${uu})·√(${vv}))) → ctrl enter`, why, caution }],

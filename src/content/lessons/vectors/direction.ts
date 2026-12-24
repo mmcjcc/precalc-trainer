@@ -43,7 +43,7 @@ export function angleDraft(a: Surd, b: Surd): PartsDraft {
   const lone = (c: Surd): string => radical(Math.abs(c[0]), c[1])
   // Two whole numbers, or two multiples of one root, add up to one number.
   const added = a[1] === b[1] ? radical(Math.abs(a[0]) + Math.abs(b[0]), a[1]) : `${lone(a)} + ${lone(b)}`
-  const words = 'A coordinate plane with an arrow from the origin, labelled v.'
+  const words = 'A coordinate plane with an arrow from the origin, labeled v.'
   return {
     title: 'Magnitude and direction angle',
     prompt: `Let $\\vec{v} = ${vecTex([typed(a), typed(b)])}$.`,
@@ -124,7 +124,7 @@ export function componentsDraft(r: number, theta: number): PartsDraft {
     figures: [
       plane(
         [{ kind: 'angle', at: ORIGIN, fromDeg: 0, toDeg: theta, label: `${theta}°` }, arrow([10 * c, 10 * s], 'v', 'coral')],
-        'An arrow from the origin, labelled v. An arc marks its direction angle, counterclockwise from the positive x-axis.',
+        'An arrow from the origin, labeled v. An arc marks its direction angle, counterclockwise from the positive x-axis.',
         [],
         { x: [-12, 12], y: [-12, 12], grid: 'none' },
       ),

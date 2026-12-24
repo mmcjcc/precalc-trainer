@@ -252,10 +252,10 @@ export function slantedDraft(a: number, b: number, c: number): PartsDraft {
     [
       toPolar({
         answer,
-        reveal: [`Put $r\\cos\\theta$ in place of $x$ and $r\\sin\\theta$ in place of $y$: $${tex(`${term(a, 'r')}`)}\\cos\\theta ${b < 0 ? '-' : '+'} ${tex(term(Math.abs(b), 'r'))}\\sin\\theta = ${c}$.`, `Take $r$ out: $r\\left(${underTex}\\right) = ${c}$. Divide by the bracket: $${tex(answer)}$.`],
+        reveal: [`Put $r\\cos\\theta$ in place of $x$ and $r\\sin\\theta$ in place of $y$: $${tex(`${term(a, 'r')}`)}\\cos\\theta ${b < 0 ? '-' : '+'} ${tex(term(Math.abs(b), 'r'))}\\sin\\theta = ${c}$.`, `Take $r$ out: $r\\left(${underTex}\\right) = ${c}$. Divide by the expression in parentheses: $${tex(answer)}$.`],
         slips: [
           { id: 'po_xy_swapped', answer: `r = ${c}/(${sum([[a, 'sin(θ)'], [b, 'cos(θ)']])})`, witness: SWAPPED },
-          { id: 'po_line_multiplied', answer: `r = ${inBrackets(c)}(${under(a, b)})`, witness: 'You multiplied by the bracket. It stands beside r, so getting r alone takes a division.' },
+          { id: 'po_line_multiplied', answer: `r = ${inBrackets(c)}(${under(a, b)})`, witness: 'You multiplied by the expression in parentheses. It stands beside r, so getting r alone takes a division.' },
         ],
         figure: linePicture(a, b, c, 'A coordinate plane with a slanted line.'),
       }),

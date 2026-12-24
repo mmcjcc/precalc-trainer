@@ -323,7 +323,7 @@ function TriangleFigure({ spec, answered }: { spec: TrigFigureSpec; answered: Re
   const tri = spec.triangle!
   const lay = triangleLayout(tri, (after) => !after || answered.has(after))
   const found = tri.sides.filter((sd) => sd.after && answered.has(sd.after))
-  const ariaLabel = found.length ? `${spec.ariaLabel} ${found.map((sd) => `The side you found is now labelled ${sd.label}.`).join(' ')}` : spec.ariaLabel
+  const ariaLabel = found.length ? `${spec.ariaLabel} ${found.map((sd) => `The side you found is now labeled ${sd.label}.`).join(' ')}` : spec.ariaLabel
   return (
     <div className="mx-auto w-full max-w-[320px] overflow-hidden">
       <svg role="img" aria-label={ariaLabel} viewBox={`0 0 ${lay.width} ${lay.height}`} width="100%" className="block h-auto max-w-full">
@@ -432,7 +432,7 @@ export function TrigFigure({ spec, showReference = false, showAngle = true, answ
   const ariaLabel = hidden
     ? `The unit circle and its axes. The angle ${spec.label} is drawn once you have said where its terminal side lies.`
     : spec.kind === 'point' && spec.legs && !waiting
-      ? `Axes with the angle θ and its reference triangle: the terminal side, the drop to the x-axis, and the sides labelled ${legWords.join(', ')}.`
+      ? `Axes with the angle θ and its reference triangle: the terminal side, the drop to the x-axis, and the sides labeled ${legWords.join(', ')}.`
       : spec.kind === 'point' && spec.waitFor && !waiting
       ? `Axes with the point ${spec.point!.label} and the terminal side of the angle θ, drawn from the origin through the point.`
       : spec.kind === 'solve' && done

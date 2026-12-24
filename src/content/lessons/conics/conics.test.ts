@@ -323,15 +323,15 @@ describe('a second look', () => {
   it('speaks of one sign when only one is printed', () => {
     for (const d of [parabolaDraft([0, 6], 'y', -16), ellipseDraft([0, 6], 25, 9), hyperbolaDraft([6, 0], 'x', 9, 16)]) {
       const typed = d.params!.h === 0 ? '(0, -6)' : '(-6, 0)'
-      expect(note(d, 'a', typed)).toBe('geo_center_signs_flipped: You copied the sign inside the bracket as it stands. The bracket takes the number away, so its sign turns around.')
+      expect(note(d, 'a', typed)).toBe('geo_center_signs_flipped: You copied the sign inside the parentheses as it stands. The equation takes that number away, so its sign turns around.')
     }
     expect(note(ellipseDraft([1, -2], 25, 9), 'a', '(-1, 2)')).toMatch(/both signs turn around/)
   })
 
   it('reads a plain square as good English', () => {
     expect(worked(hyperbolaDraft([0, 0], 'x', 16, 9), 'a')).toMatch(/^Nothing is taken away from x or from y, which means h ?= ?0 and k ?= ?0\./)
-    expect(worked(parabolaDraft([0, 6], 'y', -16), 'a')).toMatch(/^Nothing is taken away from x, which means h ?= ?0\. The bracket \(y ?- ?6\) is zero at y ?= ?6\./)
-    expect(worked(ellipseDraft([-3, 0], 25, 9), 'a')).toMatch(/^The bracket \(x ?\+ ?3\) is zero at x ?= ?-3\. Nothing is taken away from y, which means k ?= ?0\./)
+    expect(worked(parabolaDraft([0, 6], 'y', -16), 'a')).toMatch(/^Nothing is taken away from x, which means h ?= ?0\. The part \(y ?- ?6\) is zero at y ?= ?6\./)
+    expect(worked(ellipseDraft([-3, 0], 25, 9), 'a')).toMatch(/^The part \(x ?\+ ?3\) is zero at x ?= ?-3\. Nothing is taken away from y, which means k ?= ?0\./)
     expect(worked(fromDirectrixDraft([3, -2], 'y', 3), 'a')).toContain('The other coordinate is the same as the focus’s.')
     const slip = (front: number): string => partOf(oneSquareDraft([3, -2], 'y', 4, front), 'b').traps.find((t) => t.id === 'poly_cs_constant_not_scaled')!.witness
     expect(slip(2)).toMatch(/so it counts twice\.$/)

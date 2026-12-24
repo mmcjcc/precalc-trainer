@@ -37,7 +37,7 @@ export const featuresTemplate: TemplateDef = {
 export const equationTemplate: TemplateDef = {
   id: 'sg.equation',
   title: 'An equation for a sinusoid',
-  description: 'An equation from a graph with its highest and lowest points labelled, or from a description; any equivalent equation is right.',
+  description: 'An equation from a graph with its highest and lowest points labeled, or from a description; any equivalent equation is right.',
   version: VERSION,
   knobs: [],
   generate: generate5<SinusoidsAnswer>(SG_MODULE, 'sinusoids', 'sg.equation', 502, drawEquation),

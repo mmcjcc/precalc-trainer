@@ -105,7 +105,7 @@ export function polynomialDraft(a: number, b: number, c: number, power: 1 | 2, l
       nudge: 'One of the two equations is easy to solve for t. Use it to replace t in the other one.',
       ruleCard: 'pa-eliminate',
       reveal: [`$${tex(`x = ${xText}`)}$ gives $${tex(`t = ${shift('x', a)}`)}$.`, square ? `Put that in place of $t$: $${tex(equation(a))}$.` : `Put that in place of $t$: $${tex(`y = ${inBetween}`)} = ${tex(poly([b, c - a * b]))}$.`],
-      wrongNote: 'Solve the equation for x to get t alone, then put all of that, in brackets, where t stands in the other equation.',
+      wrongNote: 'Solve the equation for x to get t alone, then put all of that, in parentheses, where t stands in the other equation.',
       slips: [{ id: 'pa_solve_sign', answer: equation(-a), witness: `You solved ${pretty(`x = ${xText}`)} as ${pretty(`t = ${shift('x', -a)}`)}. Moving the number to the other side changes its sign.` }],
     },
     {

@@ -364,7 +364,7 @@ rows('a vector typed another way', [
   [vector('2', '8'), '<2, 8', 'note', /closing bracket is missing/],
   [vector('2', '8'), '⟨2, 8', 'note', /closing bracket is missing/],
   [vector('2', '8'), '2, 8>', 'note', /opening bracket is missing/],
-  [vector('2', '8'), '(2, 8)i', 'note', /after the closing bracket/],
+  [vector('2', '8'), '(2, 8)i', 'note', /after the closing parenthesis/],
   [vector('3', '4'), '⟨1, 2⟩ + ⟨2, 2⟩', 'note'],
   [vector('2', '-3'), '2i - 3j', 'right'],
 ])

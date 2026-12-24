@@ -473,7 +473,7 @@ function analyseSingle(task: Extract<SigFigTask, { kind: 'count' | 'round' | 'co
   }
 
   // convert
-  if (n.isZero) throw new SigFigTaskError('zero has no scientific notation worth practising')
+  if (n.isZero) throw new SigFigTaskError('zero has no scientific notation worth practicing')
   const digits = BigInt(n.sigDigits)
   const m = n.negative ? -digits : digits
   const rounded = roundRatToPlace(info.value, n.lastSigPlace)

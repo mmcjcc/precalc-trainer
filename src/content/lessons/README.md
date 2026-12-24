@@ -115,6 +115,8 @@ Unicode (√3, x², V₁), never KaTeX. `ariaLabel` says what is drawn, never an
   or in the unit, box labels or choices of an earlier part. Nothing sits on a rounding edge.
 - At least 40 different problems in 60 seeds; no typed answer over 10 %, no choice (or position of it) over 60 %.
 - Every declared mistake is promised somewhere; KaTeX draws; English is clean; figures fit a 375 px phone.
+- American English: labeled, canceled, center, color, neighbor, meter, liter, vapor, gray, practice, percent, oxidize, sulfur. ( ) are PARENTHESES;
+  brackets are [ ] or a vector's ⟨ ⟩. American words too: store, trash, apartment, sidewalk, fall, soccer, math; prices in dollars.
 
 A rule that cannot hold gets an exception WITH A REASON: `lessonContract(L, { repeats: { 'vec.project/b': { max: 0.35, reason: '...' } } })`; also `fewer`, `cardNumbers`,
 `unpromised`. An answer that must stand in the prompt (the median of a printed list) gets `printed: 'why'` on its part. A prompt that says 3/8 or 3 ÷ 8 and asks for the same

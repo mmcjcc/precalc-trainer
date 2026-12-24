@@ -193,7 +193,7 @@ function Licences() {
       <details onToggle={(e) => setOpen(e.currentTarget.open)}>
         <summary className="flex min-h-11 cursor-pointer items-center font-semibold underline">Read the full notices</summary>
         {text !== null ? (
-          <pre tabIndex={0} aria-label="Licence notices" className="max-h-96 overflow-auto whitespace-pre-wrap rounded-xl bg-navy-50 p-3 text-xs">
+          <pre tabIndex={0} aria-label="License notices" className="max-h-96 overflow-auto whitespace-pre-wrap rounded-xl bg-navy-50 p-3 text-xs">
             {text}
           </pre>
         ) : (

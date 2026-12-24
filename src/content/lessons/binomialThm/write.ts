@@ -49,7 +49,7 @@ export function rowCalc({ n, y, ...rest }: Power): CalcPanels {
 /** One coefficient in one line. */
 export function termCalc({ a, b, n }: Power, r: number): CalcPanels {
   const why = 'The three factors are the number from Pascal’s triangle and the two inner numbers, each raised to its own power.'
-  const caution = b < 0 ? 'Put the negative number in brackets, or its sign is not raised with it.' : undefined
+  const caution = b < 0 ? 'Put the negative number in parentheses, or its sign is not raised with it.' : undefined
   const factors = (write: (x: number) => string, times: string): string => [...(a === 1 ? [] : [`${a}^${n - r}`]), ...(b === 1 ? [] : [`${write(b)}^${r}`])].map((f) => `${times}${f}`).join('')
   return {
     ti84: [{ title: 'The coefficient', keys: `${n} ${TI_CHOOSE} ${r}${factors(ti, ' × ')} → ENTER`, why, ...(caution ? { caution } : {}) }],

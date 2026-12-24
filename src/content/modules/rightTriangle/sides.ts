@@ -99,8 +99,8 @@ export function sideProblem(o: SideInput): Drafted {
   const triangle = triangleSpec(shape, { sides: { [known.role]: { text: knownText }, [asked]: { text: 'x' } }, angle: `${deg}°` })
   const angleWords = story ? `${cap(ANGLE_WORDS[scene])} is marked ${deg}°.` : `The angle at ${cornerWords(shape, shape.mark.at)} is marked ${deg}°.`
   const sideWords = story
-    ? `${cap(names[known.role])} is labelled ${knownText}, and ${names[asked]} is labelled x.`
-    : `${cap(roleWords(known.role, `the ${deg}° angle`))} is labelled ${knownText}, and ${roleWords(asked, `the ${deg}° angle`)} is labelled x.`
+    ? `${cap(names[known.role])} is labeled ${knownText}, and ${names[asked]} is labeled x.`
+    : `${cap(roleWords(known.role, `the ${deg}° angle`))} is labeled ${knownText}, and ${roleWords(asked, `the ${deg}° angle`)} is labeled x.`
   const ariaLabel = `${story ? `${story.picture}.` : 'A right triangle with its right angle marked.'} ${angleWords} ${sideWords}${shape.toScale ? '' : ' Not drawn to scale.'}`
 
   const prompt = sideCase

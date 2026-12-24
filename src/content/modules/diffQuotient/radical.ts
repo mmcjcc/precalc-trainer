@@ -32,7 +32,7 @@ export const dqRadicalTemplate: TemplateDef = {
         'roots cleared on top',
       ),
       step(`h/(h(${conj}))`, 'combine_like', 'Combine like terms on top: only h is left.', 'combine-like', 'like terms combined'),
-      step(`1/(${conj})`, 'simplify', 'Cancel the h on top with the h underneath (h ≠ 0).', 'factor-h', 'h cancelled'),
+      step(`1/(${conj})`, 'simplify', 'Cancel the h on top with the h underneath (h ≠ 0).', 'factor-h', 'h canceled'),
     ]
     const edge = -c
     return buildInstance({

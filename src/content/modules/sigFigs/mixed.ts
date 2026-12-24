@@ -155,7 +155,7 @@ function drawPercentError(rng: Rng): SigFigDraft {
   const a = fromInteger(target.accepted, target.places)
   const { what, unit } = target
   return mixed(
-    [{ quantities: [q(m, unit, 'measured value'), q(a, unit, 'accepted value')], ops: ['-'] }, q(a, unit, 'accepted value'), q('100', '%', 'per cent', { note: 'defined: per cent means per 100' })],
+    [{ quantities: [q(m, unit, 'measured value'), q(a, unit, 'accepted value')], ops: ['-'] }, q(a, unit, 'accepted value'), q('100', '%', 'percent', { note: 'defined: percent means per 100' })],
     ['/', '*'],
     '%',
     `A student measures ${what} as ${m} ${unit}; the accepted value is ${a} ${unit}. What is the percent error, (measured − accepted) ÷ accepted × 100?`,

@@ -89,8 +89,8 @@ export function angleProblem(o: AngleInput): Drafted {
   const triangle = triangleSpec(shape, { sides: { [o.a.role]: { text: text(o.a.value) }, [o.b.role]: { text: text(o.b.value) } }, angle: 'θ' })
   const angleWords = story ? `${cap(ANGLE_WORDS[scene])} is marked θ.` : `The angle θ is at ${cornerWords(shape, shape.mark.at)}.`
   const sideWords = story
-    ? `${cap(names[o.a.role])} is labelled ${text(o.a.value)}, and ${names[o.b.role]} is labelled ${text(o.b.value)}.`
-    : `${cap(roleWords(o.a.role, 'θ'))} is labelled ${text(o.a.value)}, and ${roleWords(o.b.role, 'θ')} is labelled ${text(o.b.value)}.`
+    ? `${cap(names[o.a.role])} is labeled ${text(o.a.value)}, and ${names[o.b.role]} is labeled ${text(o.b.value)}.`
+    : `${cap(roleWords(o.a.role, 'θ'))} is labeled ${text(o.a.value)}, and ${roleWords(o.b.role, 'θ')} is labeled ${text(o.b.value)}.`
   const ariaLabel = `${story ? `${story.picture}.` : 'A right triangle with its right angle marked.'} ${angleWords} ${sideWords}${shape.toScale ? '' : ' Not drawn to scale.'}`
 
   const prompt = angleCase

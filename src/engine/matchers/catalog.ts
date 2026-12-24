@@ -509,7 +509,7 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
     id: 'gf_not_turning_point',
     title: 'Only the turning points',
     lesson:
-      'A local max or min is a labelled turning point, where the graph changes from climbing to falling or back. A point that is not a turn does not count.',
+      'A local max or min is a labeled turning point, where the graph changes from climbing to falling or back. A point that is not a turn does not count.',
     example: 'local max (0, 0) ✗ → (2, 3.25)',
   },
   gf_swapped_coordinates: {
@@ -2500,7 +2500,7 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
   cb_transfer_share: {
     id: 'cb_transfer_share',
     title: 'Who keeps the electrons depends on who is pulling',
-    lesson: 'Two nonmetals pull on the same electrons almost equally hard, so neither can take them: the pair sits between the atoms and belongs to both. Only a metal beside a nonmetal lets its electrons go outright. Match the behaviour to the atoms in front of you.',
+    lesson: 'Two nonmetals pull on the same electrons almost equally hard, so neither can take them: the pair sits between the atoms and belongs to both. Only a metal beside a nonmetal lets its electrons go outright. Match the behavior to the atoms in front of you.',
     example: 'PH₃ pictured as ions after a hand-over ✗ → phosphorus and hydrogen hold the pairs together',
   },
   cb_h_octet: {
@@ -4180,7 +4180,7 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
   ot_cosines_order: {
     id: 'ot_cosines_order',
     title: 'Multiply before you subtract',
-    lesson: 'In a² + b² − 2ab cos C, the 2ab multiplies cos C first, and that product is subtracted. Typed as (a² + b² − 2ab) cos C, the calculator subtracts first. Enter 2ab cos C as one product, or close no bracket before cos.',
+    lesson: 'In a² + b² − 2ab cos C, the 2ab multiplies cos C first, and that product is subtracted. Typed as (a² + b² − 2ab) cos C, the calculator subtracts first. Enter 2ab cos C as one product: do not close a parenthesis before cos.',
     example: '(a² + b² − 2ab) · cos C ✗ → a² + b² − (2ab · cos C)',
   },
   ot_cosines_wrong_side: {
@@ -4272,7 +4272,7 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
   opt_pen_long_short: {
     id: 'opt_pen_long_short',
     title: 'Count the long sides on both edges',
-    lesson: 'Each pen in the row has a side on the top edge and another on the bottom edge, and neighbours do not share those. A row of n pens has 2n of them, unless a wall takes the place of one edge.',
+    lesson: 'Each pen in the row has a side on the top edge and another on the bottom edge, and neighbors do not share those. A row of n pens has 2n of them, unless a wall takes the place of one edge.',
     example: 'n pens: n·w ✗ → 2n·w',
   },
   opt_coefficients_swapped: {

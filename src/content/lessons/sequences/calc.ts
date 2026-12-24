@@ -21,7 +21,7 @@ const FRAC: CalcStep = { title: 'See a decimal as a fraction', keys: 'MATH → 1
 /** The terms from one number to another, as a list. */
 export function listCalc(formula: string, letter: 'n' | 'k', from: number, to: number, fractions = false): CalcPanels {
   const why = 'It lists the terms one after the other.'
-  const caution = /\(-1\)/.test(formula) ? 'Keep the brackets around −1, or the sign will not change from term to term.' : undefined
+  const caution = /\(-1\)/.test(formula) ? 'Keep the parentheses around −1, or the sign will not change from term to term.' : undefined
   return {
     ti84: [{ title: 'List the terms', keys: `2nd STAT (LIST) → ► OPS → 5:seq( ${ti(formula)} , X , ${from} , ${to} , 1 ) → ENTER`, why, ...(caution ? { caution } : {}) }, ...(fractions ? [FRAC] : [])],
     nspire: [{ title: 'List the terms', keys: `seq(${ns(formula)},${letter},${from},${to}) → enter`, why, ...(caution ? { caution } : {}) }],
@@ -98,7 +98,7 @@ export function partialSumsCalc(formula: string, from: number): CalcPanels {
 
 /** Factorials, typed as one quotient. */
 export function factorialCalc(top: number, bottom: readonly number[]): CalcPanels {
-  const why = 'The brackets keep the whole bottom together.'
+  const why = 'The parentheses keep the whole bottom together.'
   return {
     ti84: [{ title: 'Type the factorials', keys: `${top} → MATH → ►►► PROB → 4:! → ÷ ( ${bottom.map((b) => `${b} → MATH → ►►► PROB → 4:!`).join(' × ')} ) → ENTER`, why }],
     nspire: [{ title: 'Type the factorials', keys: `${top}!/(${bottom.map((b) => `${b}!`).join('·')}) → enter`, why: `The ! is under menu → 5:Probability → 1:Factorial. ${why}` }],
@@ -107,7 +107,7 @@ export function factorialCalc(top: number, bottom: readonly number[]): CalcPanel
 
 /** One quotient on the home screen, shown as a fraction. */
 export function quotientCalc(top: string, bottom: string, before = ''): CalcPanels {
-  const why = 'The brackets keep the whole bottom together.'
+  const why = 'The parentheses keep the whole bottom together.'
   return {
     ti84: [{ title: 'Work out the sum', keys: `${before ? `${ti(before)} + ` : ''}( ${ti(top)} ) ÷ ( ${ti(bottom)} ) → MATH → 1:▸Frac → ENTER`, why }],
     nspire: [{ title: 'Work out the sum', keys: `${before ? `${ns(before)}+` : ''}(${ns(top)})/(${ns(bottom)}) → enter`, why }],

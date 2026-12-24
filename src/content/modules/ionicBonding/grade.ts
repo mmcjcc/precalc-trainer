@@ -396,7 +396,7 @@ export function trapsForIb(check: IbCheck): IbTrap[] {
     case 'props':
       addTrap(out, answerText, 'ib_props_electrons', PROPS_WRONG.electrons, 'You gave the metal story. In an ionic solid the transferred electrons sit on the anions and stay put; nothing drifts through the crystal.')
       addTrap(out, answerText, 'ib_props_molecules', PROPS_WRONG.molecules, 'You pictured separate molecules. An ionic compound is one continuous lattice of ions, with no little molecule to point at.')
-      addTrap(out, answerText, 'ib_props_weak', PROPS_WRONG.weak, 'You called the attractions feeble. They pull hard in every direction — the crystal’s behaviour comes from the lattice, not from weakness.')
+      addTrap(out, answerText, 'ib_props_weak', PROPS_WRONG.weak, 'You called the attractions feeble. They pull hard in every direction — the crystal’s behavior comes from the lattice, not from weakness.')
       break
     case 'sea':
       addTrap(out, answerText, 'mb_fixed_electrons', SEA_WRONG.fixed, 'You kept every electron at home. In a metal the outer electrons belong to the whole piece and drift between the positive centers.')

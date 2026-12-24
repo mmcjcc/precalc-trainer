@@ -220,7 +220,7 @@ export function layoutChart(spec: ChartSpec, { small = false }: LayoutOptions = 
       const each = wide / Math.max(1, b.values.length)
       if (each < 4) notes.push('the bars are too thin to read')
       if (s.series && s.series.length !== b.values.length) notes.push(`the bars of "${b.label}" do not match the names of the series`)
-      if (!s.series && b.values.length > 1) notes.push('grouped bars need a name for each colour')
+      if (!s.series && b.values.length > 1) notes.push('grouped bars need a name for each color')
       b.values.forEach((v, k) => {
         if (!on(v, s.y)) {
           notes.push(`the bar "${b.label}" is off the axis`)

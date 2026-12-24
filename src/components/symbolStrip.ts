@@ -41,7 +41,7 @@ export const STRIP_KEYS: readonly StripKey[] = [
 
 const stripKey = (label: string): StripKey => {
   const k = STRIP_KEYS.find((key) => key.label === label)
-  if (!k) throw new Error(`no strip key labelled ${label}`)
+  if (!k) throw new Error(`no strip key labeled ${label}`)
   return k
 }
 

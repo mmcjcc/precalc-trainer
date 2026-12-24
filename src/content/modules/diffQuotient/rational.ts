@@ -32,7 +32,7 @@ export const dqRationalTemplate: TemplateDef = {
       step(`((${top2})/(${den}))/h`, 'distribute', 'Distribute on top, and let the minus reach every term.', 'minus-parens', 'numerator expanded'),
       step(`(${mono(-a, 0, 1)}/(${den}))/h`, 'combine_like', 'Combine like terms on top: only the h term survives.', 'combine-like', 'like terms combined'),
       step(`${mono(-a, 0, 1)}/(h${den})`, 'rewrite_fraction', 'Dividing by h is multiplying by 1/h: the h joins the denominator.', 'common-denominator', 'divided by h'),
-      step(answer, 'simplify', 'Cancel the h on top with the h underneath (h ≠ 0). Leave the denominator factored.', 'factor-h', 'h cancelled'),
+      step(answer, 'simplify', 'Cancel the h on top with the h underneath (h ≠ 0). Leave the denominator factored.', 'factor-h', 'h canceled'),
     ]
     const excluded = -c
     return buildInstance({

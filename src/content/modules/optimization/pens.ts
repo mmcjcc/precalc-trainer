@@ -60,8 +60,8 @@ export function pensDraft(o: PensOptions): OptDraft {
   const capitalAllOf = allOf[0]!.toUpperCase() + allOf.slice(1)
   const betweenWords = N === 2 ? 'the two ends and the one between them' : `the two ends and the ones between ${nounN}`
   const opening = o.wall
-    ? `${ctx.who} has ${m(String(o.P))} ${u.short} of fencing to build ${countWord(N)} identical rectangular ${nounN} side by side along a ${ctx.wall}. The ${ctx.wall} is the back of every ${ctx.noun}, so it needs no fence, and neighbours share the fence between them.`
-    : `${ctx.who} has ${m(String(o.P))} ${u.short} of fencing to build ${countWord(N)} identical rectangular ${nounN} side by side in a row, sharing the fences between neighbours.`
+    ? `${ctx.who} has ${m(String(o.P))} ${u.short} of fencing to build ${countWord(N)} identical rectangular ${nounN} side by side along a ${ctx.wall}. The ${ctx.wall} is the back of every ${ctx.noun}, so it needs no fence, and neighbors share the fence between them.`
+    : `${ctx.who} has ${m(String(o.P))} ${u.short} of fencing to build ${countWord(N)} identical rectangular ${nounN} side by side in a row, sharing the fences between neighbors.`
   const lettering = o.wall
     ? `In the figure, $${o.across}$ is each fence across the row, from the ${ctx.wall} to the front (${betweenWords}), and $${along}$ is the front side of each ${ctx.noun}.`
     : `In the figure, $${o.across}$ is each fence across the row (${betweenWords}) and $${along}$ is the length of each ${ctx.noun} along the row.`
@@ -72,7 +72,7 @@ export function pensDraft(o: PensOptions): OptDraft {
     {
       id: 'opt_pen_ends_short',
       line: lineOf(N, alongCount),
-      witness: `Your equation has ${countWord(N)} fences across the row, one for each ${ctx.noun}. Count them in the figure: the two ends, and one between each pair of neighbours.`,
+      witness: `Your equation has ${countWord(N)} fences across the row, one for each ${ctx.noun}. Count them in the figure: the two ends, and one between each pair of neighbors.`,
       why: `The fences across the row are one more than the number of ${nounN}.`,
       promise: true,
     },
@@ -149,8 +149,8 @@ export function pensDraft(o: PensOptions): OptDraft {
     secondary: {
       ask: `Write the secondary equation: how the ${m(String(o.P))} ${u.short} of fencing is used, in terms of $x$ and $y$.`,
       nudge: o.wall
-        ? `Count the fences in the figure: the ones across the row (the two ends and the ones between neighbours) and the ones along the front of every ${ctx.noun}. The ${ctx.wall} needs none. Then add them up.`
-        : `Count the fences in the figure: the ones across the row (the two ends and the ones between neighbours) and the ones along it (the top and the bottom of every ${ctx.noun}). Then add them up.`,
+        ? `Count the fences in the figure: the ones across the row (the two ends and the ones between neighbors) and the ones along the front of every ${ctx.noun}. The ${ctx.wall} needs none. Then add them up.`
+        : `Count the fences in the figure: the ones across the row (the two ends and the ones between neighbors) and the ones along it (the top and the bottom of every ${ctx.noun}). Then add them up.`,
       reveal: [
         `Across the row: ${countWord(N + 1)} fences of length $${o.across}$, the two ends and ${countWord(between)} between. Along it: ${countWord(alongCount)} of length $${along}$, ${o.wall ? `one at the front of each ${ctx.noun}` : `the top and the bottom of each ${ctx.noun}`}. So $${right.tex}$.`,
       ],

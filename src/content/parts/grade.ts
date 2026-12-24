@@ -595,7 +595,7 @@ function polarTargets(hers: readonly DecimalRead[], [r, angle]: [number, number]
 // ---------------------------------------------------------------------------
 
 const AMBIGUOUS =
-  'That can be read in two ways. Put brackets around what belongs together: the whole bottom of a fraction, the whole exponent, or everything a function covers.'
+  'That can be read in two ways. Put parentheses around what belongs together: the whole bottom of a fraction, the whole exponent, or everything a function covers.'
 const ROUNDED_NUMBERS = 'That is a rounded version of a right answer. Write it with the numbers the problem gives.'
 const EXACT_NUMBERS = 'That is very close to a right answer, but it has a rounded decimal in it. Use exact numbers, like a fraction or a root.'
 

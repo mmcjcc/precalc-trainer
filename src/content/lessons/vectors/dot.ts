@@ -44,7 +44,7 @@ export function betweenDraft(u: Pair, v: Pair): PartsDraft {
   return {
     title: 'The angle between two vectors',
     prompt: pairPrompt(u, v),
-    figures: [plane([arrow(u, 'u'), arrow(v, 'v', 'teal')], 'A coordinate plane with two arrows from the origin, one labelled u and one labelled v.', [u, v])],
+    figures: [plane([arrow(u, 'u'), arrow(v, 'v', 'teal')], 'A coordinate plane with two arrows from the origin, one labeled u and one labeled v.', [u, v])],
     parts: [
       dotPart(u, v),
       makePart(
@@ -183,7 +183,7 @@ export function relationDraft(u: Pair, v: Pair): PartsDraft {
               ? ['The dot product is zero, so the vectors are perpendicular.']
               : [`The dot product is not zero. Going from $\\vec{u}$ to $\\vec{v}$, the first component is multiplied by $${ratio(0)}$ and the second by $${ratio(1)}$.`, is === 'parallel' ? 'Those are the same number, so the vectors are parallel.' : 'Those are different numbers, so the vectors are neither parallel nor perpendicular.'],
           wrongNote: 'Use both tests: is the dot product zero, and are the components in the same ratio?',
-          figureAfter: plane([arrow(u, 'u'), arrow(v, 'v', 'teal')], 'A coordinate plane with two arrows from the origin, one labelled u and one labelled v.', [u, v]),
+          figureAfter: plane([arrow(u, 'u'), arrow(v, 'v', 'teal')], 'A coordinate plane with two arrows from the origin, one labeled u and one labeled v.', [u, v]),
         },
         [
           is === 'perpendicular' && { id: 'vec_perp_as_parallel', answer: 'parallel', witness: 'You mixed up the two tests. A dot product of zero means one of them, and the same ratio means the other.' },

@@ -44,7 +44,7 @@ import {
 export type AverageMassQuestion = Extract<AtomQuestion, { kind: 'avgmass' }>
 
 /** Why the 100 is exact, shown by the sig-fig explanation. */
-export const PERCENT_NOTE = 'per cent: out of 100'
+export const PERCENT_NOTE = 'percent: out of 100'
 
 /** The weighted average as a sig-fig task: Σ (mass × abundance ÷ 100), the 100 exact. */
 export function averageMassTask(rows: readonly AtomIsotopeRow[]): SigFigTask {
@@ -165,7 +165,7 @@ export function gradeAverageMass(q: AverageMassQuestion, answer: string): SigFig
   }
   if (g.pattern?.id === 'sf_exact_limited') {
     // Same slip, told in this problem's words (the generic witness lists "100" once per isotope).
-    const witness = `${g.parsed?.display ?? answer.trim()} u lets the 100 limit the answer. The 100 that turns a percent into a decimal is exact (per cent means out of 100), so only the measured masses and abundances limit the figures.`
+    const witness = `${g.parsed?.display ?? answer.trim()} u lets the 100 limit the answer. The 100 that turns a percent into a decimal is exact (percent means out of 100), so only the measured masses and abundances limit the figures.`
     return { ...g, message: witness, pattern: patternHit('sf_exact_limited', witness) }
   }
   if (g.pattern || !g.parsed) return g

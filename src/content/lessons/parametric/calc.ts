@@ -54,7 +54,7 @@ export function motionCalc(v: number, deg: number, h: number, at: number, across
   const why = (n: number): string => `It shows about ${about(n)}. ${last}`
   const [c, s] = [`${v} × COS( ${deg} )`, `${v} × SIN( ${deg} )`]
   const [nc, ns] = [`${v}·cos(${deg})`, `${v}·sin(${deg})`]
-  const caution = 'Keep the whole top in brackets, or only its last piece is divided.'
+  const caution = 'Keep the whole top in parentheses, or only its last piece is divided.'
   return {
     ti84: [
       tiMode('deg'),

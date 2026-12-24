@@ -406,7 +406,7 @@ export function rangeSlips(w: Wave): WaveRangeSlip[] {
     out.push({
       id: 'trig_range_ignores_d',
       text: waveRangeText(centred),
-      witness: 'Your range is centred on zero. The vertical shift moves every height up or down by the same amount, so the range is centred on the midline y = D.',
+      witness: 'Your range is centered on zero. The vertical shift moves every height up or down by the same amount, so the range is centered on the midline y = D.',
     })
   }
   if (!isSinusoid(w.fn)) {

@@ -32,7 +32,7 @@ export function componentDraft(P: Pair, Q: Pair): PartsDraft {
   return {
     title: 'A vector between two points',
     prompt: `The vector $\\vec{v}$ starts at $P(${P.join(', ')})$ and ends at $Q(${Q.join(', ')})$.`,
-    figures: [plane([{ kind: 'vector', from: P, to: Q, color: 'coral', label: 'v' }, ...points], 'A coordinate plane with an arrow, labelled v, from the point P to the point Q.', [], window)],
+    figures: [plane([{ kind: 'vector', from: P, to: Q, color: 'coral', label: 'v' }, ...points], 'A coordinate plane with an arrow, labeled v, from the point P to the point Q.', [], window)],
     parts: [
       makePart(
         {

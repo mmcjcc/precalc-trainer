@@ -126,7 +126,7 @@ export function ambiguousProblem(o: AmbiguousInput): Drafted {
   }
 
   const drawing = { A: o.A, a: o.a, b: o.b, aLabel: `a = ${a}`, bLabel: `b = ${b}`, angleLabel: `${o.A}°` }
-  const ariaLabel = `Angle A, marked ${o.A}°, opens between side b, labelled ${b}, and a ray along the base where side c lies. Side a, ${a} long, starts at C; it is not drawn, because where it can reach the ray is the question.`
+  const ariaLabel = `Angle A, marked ${o.A}°, opens between side b, labeled ${b}, and a ray along the base where side c lies. Side a, ${a} long, starts at C; it is not drawn, because where it can reach the ray is the question.`
   const afterAria: Record<SsaCount, string> = {
     none: `${ariaLabel.replace(/; it is not drawn.*$/, '.')} The height h from C to the ray is dashed, with its right angle: side a is too short to reach the ray.`,
     one: `${ariaLabel.replace(/; it is not drawn.*$/, '.')} Side a is drawn from C to the one place it meets the ray, B.`,

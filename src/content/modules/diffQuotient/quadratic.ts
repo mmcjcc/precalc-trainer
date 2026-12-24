@@ -65,7 +65,7 @@ export const dqQuadraticTemplate: TemplateDef = {
         'like terms combined',
       ),
       step(`h(${answer})/h`, 'factor', 'Every term on top has an h. Factor it out.', 'factor-h', 'h factored out'),
-      step(answer, 'simplify', 'Cancel the h on top with the h underneath (h ≠ 0).', 'factor-h', 'h cancelled'),
+      step(answer, 'simplify', 'Cancel the h on top with the h underneath (h ≠ 0).', 'factor-h', 'h canceled'),
     )
     // Secant on one side of the vertex, so its slope is clearly not zero.
     const x0 = Math.round(-b / (2 * a)) + 1

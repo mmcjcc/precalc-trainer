@@ -199,7 +199,7 @@ function RowOptions({ row, n, total, canTable, onClose }: { row: GraphRowState; 
   return (
     <div className="space-y-4">
       <fieldset>
-        <legend className="mb-2 text-sm font-semibold text-navy">Colour</legend>
+        <legend className="mb-2 text-sm font-semibold text-navy">Color</legend>
         <div className="flex flex-wrap gap-2">
           {COLOR_ORDER.map((c) => (
             <button

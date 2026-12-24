@@ -33,7 +33,7 @@ const FORMULA = 'Percent error = (measured − accepted) ÷ accepted × 100'
 
 const errorTask = (measured: string, accepted: string, over: string): SigFigTask => ({
   kind: 'mixed',
-  operands: [{ terms: [{ text: measured }, { text: accepted }], ops: ['-'] }, { text: over }, exact('100', 'defined: per cent means per 100')],
+  operands: [{ terms: [{ text: measured }, { text: accepted }], ops: ['-'] }, { text: over }, exact('100', 'defined: percent means per 100')],
   ops: ['/', '*'],
 })
 

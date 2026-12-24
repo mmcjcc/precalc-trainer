@@ -234,7 +234,7 @@ describe('Home: classes and units', () => {
     expect(unit10.textContent).toMatch(/Surface area and volume/)
     expect(unit11.textContent).toMatch(/Coordinate geometry/)
     expect(unit12.textContent).toMatch(/Transformations/)
-    expect(screen.queryByText(/Nothing to practise here yet/)).toBeNull()
+    expect(screen.queryByText(/Nothing to practice here yet/)).toBeNull()
     fireEvent.click(unit1)
     expect(moduleTitles()).toEqual(['Segments, midpoints and distance', 'Angles and angle pairs'])
     fireEvent.click(unit2)
@@ -343,7 +343,7 @@ describe('Home: classes and units', () => {
     fireEvent.click(screen.getByRole('button', { name: /Unit 2/ }))
     expect(moduleTitles()).toEqual(unit2Titles)
     expect(moduleTitles()).toContain('Completing the square')
-    expect(screen.queryByText('Nothing to practise here yet: this unit is being built.')).toBeNull()
+    expect(screen.queryByText('Nothing to practice here yet: this unit is being built.')).toBeNull()
     expect(moduleLinks()).toContain('/m/quadratics')
     // The factoring review comes first in Unit 2, before completing the square.
     expect(moduleLinks()[0]).toBe('/m/factoring')

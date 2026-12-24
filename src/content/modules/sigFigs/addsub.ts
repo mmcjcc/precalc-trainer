@@ -142,7 +142,7 @@ function drawTrailingPoint(rng: Rng): SigFigDraft {
     [q(String(a), 'mL', 'first volume'), q(String(b), 'mL', 'second volume')],
     ['+'],
     'mL',
-    `${a} mL of water from one beaker is poured together with ${b} mL from another, both read to the nearest millilitre. What is the total volume?`,
+    `${a} mL of water from one beaker is poured together with ${b} mL from another, both read to the nearest milliliter. What is the total volume?`,
     'needs-trailing-point',
     [R('showFigures'), R('addsub')],
     {

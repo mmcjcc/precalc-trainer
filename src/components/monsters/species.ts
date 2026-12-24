@@ -131,7 +131,7 @@ export interface Species {
  * rejections and wrong checks that name a pattern).
  */
 export const NOT_MONSTERS: Readonly<Record<string, string>> = {
-  abandoned: 'a behaviour (a problem left half-done), never named as a mistake',
+  abandoned: 'a behavior (a problem left half-done), never named as a mistake',
   squaring_caveat: 'a note on a legal line (squaring can add answers), never a mistake',
   log_check_answers: 'a note on a legal line (a log step can let in answers), never a mistake',
 }
@@ -294,7 +294,7 @@ const COURSE_SPECIES: readonly Species[] = [
     id: 'radical',
     name: 'The Radical',
     personality: 'Totally radical. Totally wrong about roots and fractions.',
-    family: 'Radical and rational slips: square roots and their ±, roots with a domain, fractions split or cancelled.',
+    family: 'Radical and rational slips: square roots and their ±, roots with a domain, fractions split or canceled.',
     subject: 'math',
     look: { body: 'bean', hue: 318, sat: 58, light: 60, accent: 178, top: 'radical', eyes: 'half', mouth: 'tongue', feet: 'stubs', arms: 'none', mark: 'none' },
     variants: [

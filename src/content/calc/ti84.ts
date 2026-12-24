@@ -139,7 +139,7 @@ export function ti84Steps(inst: CalcInstance): CalcStep[] {
           testWhy: `1 (true) means x = ${fmtNum(k)} makes every part true, so it belongs in your answer; 0 (false) means it does not. The and / or reads exactly like your set-builder form.`,
           restWhy: between
             ? '1 appears only between the lines. At an endpoint itself, 1 means that endpoint is included (closed dot, ≤) and 0 means it is left out (open dot, <).'
-            : 'At an endpoint itself, 1 means it is included (closed dot) and 0 means it is left out (open dot); the neighbours show which side is shaded.',
+            : 'At an endpoint itself, 1 means it is included (closed dot) and 0 means it is left out (open dot); the neighbors show which side is shaded.',
         }),
       )
       return steps
@@ -205,7 +205,7 @@ export function ti84Steps(inst: CalcInstance): CalcStep[] {
 
   const yEqualsX: CalcStep = {
     title: 'Draw y = x',
-    keys: 'Y2 = X. ◄ until the colour/line box left of Y2 is highlighted, ENTER. ► to the line-style field, pick Dotted-Thin, ▼ to OK, ENTER. Optionally set colour to Gray.',
+    keys: 'Y2 = X. ◄ until the color/line box left of Y2 is highlighted, ENTER. ► to the line-style field, pick Dotted-Thin, ▼ to OK, ENTER. Optionally set color to Gray.',
     why: 'On the CE, ENTER on the icon opens a Color/Line spinner — it is not the old monochrome “cycle styles” key.',
   }
 
@@ -214,7 +214,7 @@ export function ti84Steps(inst: CalcInstance): CalcStep[] {
       ? [
           {
             title: 'DrawInv (from HOME, after the window)',
-            keys: '2nd MODE (QUIT) to home. 2nd PRGM → 8:DrawInv. VARS → Y-VARS → 1:Function → 1:Y1 (or ALPHA TRACE 1). Optional: , then a colour. ENTER.',
+            keys: '2nd MODE (QUIT) to home. 2nd PRGM → 8:DrawInv. VARS → Y-VARS → 1:Function → 1:Y1 (or ALPHA TRACE 1). Optional: , then a color. ENTER.',
             why: 'DrawInv must be issued from the home screen, and Y1 must be pasted — typing the letters Y 1 fails. Any later ZOOM / window / Y= change erases the drawing.',
             caution: 'If you change the window afterwards, the inverse disappears — repeat DrawInv. 2nd PRGM → 1:ClrDraw to clear. DrawInv draws the reflected relation, including extra branches when it fails the vertical line test.',
           },

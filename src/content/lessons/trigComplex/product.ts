@@ -56,7 +56,7 @@ export function productDraft(op: Operation, z: Factor, w: Factor, unit: Unit): P
         nudge: 'The modulus is a distance from zero. What does the operation do to the two distances?',
         ruleCard: times ? 'zt-product' : 'zt-quotient',
         reveal: [`$${z.r} ${times ? '\\cdot' : '\\div'} ${w.r} = ${size}$`],
-        wrongNote: 'Use the two numbers in front of the brackets, and the same operation as in the question.',
+        wrongNote: 'Use the two numbers in front of the parentheses, and the same operation as in the question.',
       },
       [{ id: 'zt_moduli_added', answer: String(times ? z.r + w.r : z.r - w.r), witness: times ? 'You added the two moduli.' : 'You subtracted the two moduli.' }],
     ),

@@ -265,14 +265,17 @@ export function readTuple(raw: string, as: 'point' | 'vector' | 'polar', count: 
   if (t === '') return { ok: false, message: 'Type the numbers after the equals sign.' }
 
   const missing = unmatched(t)
-  if (missing) return { ok: false, message: `${missing === 'closing' ? 'A closing' : 'An opening'} bracket is missing.` }
+  // ⟨ ⟩ are brackets, ( ) are parentheses.
+  const pointed = /[⟨⟩]/.test(t)
+  const one = pointed ? 'bracket' : 'parenthesis'
+  if (missing) return { ok: false, message: `${missing === 'closing' ? 'A closing' : 'An opening'} ${one} is missing.` }
   const list = bracketedList(t)
   // v⟨3, 4⟩: its name.
   if (list && /^[A-Za-z]$/.test(list.before)) t = t.slice(t.indexOf(list.before) + 1).trim()
   else if (list && list.several) return { ok: false, message: `Finish the arithmetic, so that one ${as === 'vector' ? 'vector' : 'point'} is left.` }
   else if (list && (list.before !== '' || /^[*/·×÷]/.test(list.after))) {
-    return { ok: false, message: `Multiply the number in front into each component, then type the ${as === 'vector' ? 'vector' : 'point'}.`.replace('in front', list.before === '' ? 'behind the brackets' : 'in front') }
-  } else if (list && list.after !== '') return { ok: false, message: 'There is something after the closing bracket. Take it out.' }
+    return { ok: false, message: `Multiply the number in front into each component, then type the ${as === 'vector' ? 'vector' : 'point'}.`.replace('in front', list.before === '' ? `behind the ${pointed ? 'brackets' : 'parentheses'}` : 'in front') }
+  } else if (list && list.after !== '') return { ok: false, message: `There is something after the closing ${one}. Take it out.` }
 
   if (as === 'vector' && !list && topLevel(t).length === 1 && /[ijk]/i.test(t.replace(/pi/gi, ''))) return readUnitVectors(t, count)
 

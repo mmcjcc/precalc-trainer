@@ -38,7 +38,7 @@ describe('the store app', () => {
         <SettingsPage />
       </MemoryRouter>,
     )
-    const themes = screen.getByRole('group', { name: 'Colour theme' })
+    const themes = screen.getByRole('group', { name: 'Color theme' })
     expect(within(themes).getAllByRole('radio').map((r) => (r as HTMLInputElement).value)).toEqual(['navy'])
   })
 })

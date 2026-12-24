@@ -22,13 +22,13 @@ export const OG_RULES: RuleCard[] = [
   {
     id: OG_RULE_IDS.asymptotes,
     title: 'Vertical asymptotes',
-    body: 'tan = sin/cos and sec = one over cos have no value where cos is zero; cot = cos/sin and csc = one over sin have none where sin is zero. Set the inside, Bx − C, equal to the angles where that function is zero and solve for x. They repeat, so write them all as a family x = a + kp, with k any integer and p the distance between neighbours.',
+    body: 'tan = sin/cos and sec = one over cos have no value where cos is zero; cot = cos/sin and csc = one over sin have none where sin is zero. Set the inside, Bx − C, equal to the angles where that function is zero and solve for x. They repeat, so write them all as a family x = a + kp, with k any integer and p the distance between neighbors.',
     example: 'x = a + kp, k an integer',
   },
   {
     id: OG_RULE_IDS.zeros,
     title: 'Zeros of tan and cot',
-    body: 'With no vertical shift, tan is zero where sin of the inside is zero, and cot where cos of the inside is zero: halfway between neighbouring asymptotes.',
+    body: 'With no vertical shift, tan is zero where sin of the inside is zero, and cot where cos of the inside is zero: halfway between neighboring asymptotes.',
     example: 'a zero halfway between two asymptotes',
   },
   {
@@ -40,7 +40,7 @@ export const OG_RULES: RuleCard[] = [
   {
     id: OG_RULE_IDS.match,
     title: 'Which graph is it?',
-    body: 'Check one thing at a time: the period (the distance between neighbouring asymptotes, or one full wave), where a cycle starts (the shift, and its direction), which way the graph goes there (the sign of A), and the vertical shift. Each wrong graph gets one of them wrong.',
+    body: 'Check one thing at a time: the period (the distance between neighboring asymptotes, or one full wave), where a cycle starts (the shift, and its direction), which way the graph goes there (the sign of A), and the vertical shift. Each wrong graph gets one of them wrong.',
     example: 'period, then shift, then the sign of A, then the vertical shift',
   },
 ]

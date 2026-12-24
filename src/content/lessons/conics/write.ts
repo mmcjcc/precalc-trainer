@@ -55,14 +55,14 @@ export const plusTex = (m: number, d: string, total: string): string => `${m} + 
 export function readZeros([h, k]: Pair): string {
   if (h === 0 && k === 0) return 'Nothing is taken away from $x$ or from $y$, which means $h = 0$ and $k = 0$.'
   if (h !== 0 && k !== 0) return `$${shift('x', h)}$ is zero at $x = ${h}$, and $${shift('y', k)}$ is zero at $y = ${k}$.`
-  const one = (v: Axis, by: number): string => (by === 0 ? `Nothing is taken away from $${v}$, which means $${v === 'x' ? 'h' : 'k'} = 0$.` : `The bracket $(${shift(v, by)})$ is zero at $${v} = ${by}$.`)
+  const one = (v: Axis, by: number): string => (by === 0 ? `Nothing is taken away from $${v}$, which means $${v === 'x' ? 'h' : 'k'} = 0$.` : `The part $(${shift(v, by)})$ is zero at $${v} = ${by}$.`)
   return `${one('x', h)} ${one('y', k)}`
 }
 /** What she did when she read (−h, −k). With h or k zero, only one sign is printed. */
 export const signsFlipped = ([h, k]: Pair): string =>
   h !== 0 && k !== 0
-    ? 'You copied the signs beside x and y as they stand. The brackets take h and k away, so both signs turn around.'
-    : 'You copied the sign inside the bracket as it stands. The bracket takes the number away, so its sign turns around.'
+    ? 'You copied the signs beside x and y as they stand. The equation takes h and k away, so both signs turn around.'
+    : 'You copied the sign inside the parentheses as it stands. The equation takes that number away, so its sign turns around.'
 
 // --- equations, typed ---------------------------------------------------------------------------------------------
 

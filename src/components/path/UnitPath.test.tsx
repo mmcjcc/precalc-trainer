@@ -190,7 +190,7 @@ describe('the stops', () => {
               expect(setStart(course, [], emptyRewards(), Date.now(), unit.id)).toBeNull()
               expect(screen.getByRole('heading', { name: 'SAT practice set' })).toBeTruthy()
             } else {
-              expect(screen.getByText('Nothing to practise here yet: this unit is being built.')).toBeTruthy()
+              expect(screen.getByText('Nothing to practice here yet: this unit is being built.')).toBeTruthy()
             }
             expect(screen.queryByRole('list', { name: /^Path through / })).toBeNull()
           } else {

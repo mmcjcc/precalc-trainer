@@ -837,7 +837,7 @@ function HomeScreen() {
         </>
       ) : (
         <p className="rounded-2xl border border-navy-100 bg-white p-4 text-navy/80">
-          Nothing to practise here yet: this unit is being built.
+          Nothing to practice here yet: this unit is being built.
         </p>
       )}
 

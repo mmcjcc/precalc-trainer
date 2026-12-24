@@ -95,11 +95,11 @@ function ThemePicker() {
   const left = EARNED_THEMES.length - owned.length
   return (
     <fieldset className="py-3" data-theme-picker="">
-      <legend className="font-semibold text-navy">Colour theme</legend>
+      <legend className="font-semibold text-navy">Color theme</legend>
       <p className="mt-0.5 text-sm text-navy/80">
         {left > 0
-          ? `Navy is always yours. A daily chest gives a new colour now and then (${left} more to find).`
-          : 'You have found every colour. Navy is always here too.'}
+          ? `Navy is always yours. A daily chest gives a new color now and then (${left} more to find).`
+          : 'You have found every color. Navy is always here too.'}
       </p>
       <div className="mt-2 grid max-w-md grid-cols-2 gap-1 sm:grid-cols-4">
         {options.map((id) => {

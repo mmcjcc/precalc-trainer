@@ -216,7 +216,7 @@ export function vertexCalc(m: CompletedSquare): CalcPanels {
       {
         title: `Find the ${tool}`,
         keys: `menu → Analyze Graph → ${tool === 'minimum' ? 'Minimum' : 'Maximum'}. Click left of the turn for the lower bound, then right of it for the upper bound.`,
-        why: `The point is labelled with its coordinates (h, k). k is the ${tool} value: compare them with your vertex.`,
+        why: `The point is labeled with its coordinates (h, k). k is the ${tool} value: compare them with your vertex.`,
         caution: numeric,
       },
     ],

@@ -211,11 +211,11 @@ function GraphFeaturesBody({ instance, attempt, flags, templateTitle, completion
       progress={progress}
       completion={completion}
       tutorVerdict={tutorVerdict}
-      nudgeText="Still here? Read the labelled turns, then fill in the six boxes — the hint button is right there."
-      graphCaption="the function, with its turning points labelled"
+      nudgeText="Still here? Read the labeled turns, then fill in the six boxes — the hint button is right there."
+      graphCaption="the function, with its turning points labeled"
       statement={
         <div className="space-y-1">
-          <GraphPanel spec={instance.graph} caption="the function, with its turning points labelled" />
+          <GraphPanel spec={instance.graph} caption="the function, with its turning points labeled" />
         </div>
       }
       hints={<HintLadder rung={hint.rung} nudge={answer.nudge} card={card} explanation={answer.reveal} onAdvance={hint.advance} disabled={done} />}

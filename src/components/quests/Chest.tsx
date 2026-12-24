@@ -40,7 +40,7 @@ export function ChestArt({ size = 56, phase, motion }: { size?: number; phase: P
 export function rewardWords(reward: ChestReward): string {
   if (reward.kind === 'xp') return `+${reward.xp} XP`
   if (reward.kind === 'rest') return 'An extra rest day for your streak'
-  return `A new colour theme: ${THEMES[reward.theme].name}`
+  return `A new color theme: ${THEMES[reward.theme].name}`
 }
 
 function RewardDetail({ reward }: { reward: ChestReward }) {

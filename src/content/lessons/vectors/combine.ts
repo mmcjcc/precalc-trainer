@@ -25,7 +25,7 @@ export function combineDraft(u: Pair, v: Pair, m: number, n: number, form: 'brac
   return {
     title: 'Combine two vectors',
     prompt: `Let $\\vec{u} = ${show(u)}$ and $\\vec{v} = ${show(v)}$. Find $${whole}$.`,
-    figures: [plane([arrow(u, 'u'), arrow(v, 'v', 'teal')], 'A coordinate plane with two arrows from the origin, one labelled u and one labelled v.', [u, v])],
+    figures: [plane([arrow(u, 'u'), arrow(v, 'v', 'teal')], 'A coordinate plane with two arrows from the origin, one labeled u and one labeled v.', [u, v])],
     parts: [
       makePart(
         {

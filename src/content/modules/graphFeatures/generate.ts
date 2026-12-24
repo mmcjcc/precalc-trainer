@@ -19,7 +19,7 @@ export const GF_TEMPLATE_ID = 'gf.features'
 const NO_CALC: CalcPanels = { ti84: [], nspire: [] }
 
 const NUDGE =
-  'Trace the curve left to right. Where it climbs, those x-values are increasing; where it falls, decreasing. Parentheses at each labelled turn, and ∞ always gets a parenthesis.'
+  'Trace the curve left to right. Where it climbs, those x-values are increasing; where it falls, decreasing. Parentheses at each labeled turn, and ∞ always gets a parenthesis.'
 
 /** Her worksheet: both ends up, turns (-2.5, -5.5), (2, 3.25), (7.25, -9.25). */
 export const WORKSHEET_TURNS: Turn[] = [
@@ -212,7 +212,7 @@ function generateTurns(rng: Rng): Turn[] {
 export const graphFeaturesTemplate: TemplateDef = {
   id: GF_TEMPLATE_ID,
   title: 'Turning points',
-  description: 'A graph with its turning points labelled. Increasing, decreasing, and the global and local max and min.',
+  description: 'A graph with its turning points labeled. Increasing, decreasing, and the global and local max and min.',
   version: 1,
   knobs: [],
   generate(seed, knobs: DifficultyKnobs = {}): ProblemInstance {

@@ -5,7 +5,7 @@ const species = 'imag'
 
 /** In this order they join the species, so only ever add to the end. */
 export const MISTAKES: Record<string, LessonMistake> = {
-  zt_r_one_part: { title: 'The modulus multiplies both parts', lesson: 'The modulus stands in front of the whole bracket, so it multiplies the sine as well as the cosine.', example: 'r(cos θ + i sin θ) = r cos θ + (sin θ)i ✗ → r cos θ + (r sin θ)i', species },
+  zt_r_one_part: { title: 'The modulus multiplies both parts', lesson: 'The modulus stands in front of the parentheses, so it multiplies the sine as well as the cosine.', example: 'r(cos θ + i sin θ) = r cos θ + (sin θ)i ✗ → r cos θ + (r sin θ)i', species },
   zt_moduli_added: { title: 'Moduli multiply or divide', lesson: 'The product of two numbers is as far from zero as the product of the two distances, and a quotient as far as their quotient. Only the angles are added or subtracted.', example: '|zw| = r + s ✗ → rs; |z/w| = r − s ✗ → r/s', species },
   zt_angles_multiplied: { title: 'Angles add in a product', lesson: 'Multiplying by a number turns by its angle. Two turns, one after the other, add up.', example: 'argument of zw: α · β ✗ → α + β', species },
   zt_quotient_angles_added: { title: 'Dividing turns back', lesson: 'Multiplying adds the angles. Dividing undoes that, so it takes the angle of the bottom away.', example: 'argument of z/w: α + β ✗ → α − β', species },

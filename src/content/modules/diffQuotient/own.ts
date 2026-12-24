@@ -114,7 +114,7 @@ function linearShape(a: number, b: number): Shape {
       'minus distributed',
     ),
     step(`${mono(a, 0, 1)}/h`, 'combine_like', 'Combine like terms on top: the x terms cancel, and so do the numbers.', 'combine-like', 'like terms combined'),
-    step(String(a), 'simplify', 'Cancel the h on top with the h underneath (h ≠ 0).', 'factor-h', 'h cancelled'),
+    step(String(a), 'simplify', 'Cancel the h on top with the h underneath (h ≠ 0).', 'factor-h', 'h canceled'),
   )
   return {
     templateId: 'dq.linear',
@@ -152,7 +152,7 @@ function quadraticShape(a: number, b: number, c: number): Shape {
     step(`(${sum([...expanded, mono(-a, 2), mono(-b, 1), mono(-c)])})/h`, 'distribute', 'Distribute the minus in front of (f(x)): every term of f(x) changes sign.', 'minus-parens', 'minus distributed'),
     step(`(${sum([mono(2 * a, 1, 1), mono(a, 0, 2), mono(b, 0, 1)])})/h`, 'combine_like', 'Combine like terms on top: everything without an h cancels.', 'combine-like', 'like terms combined'),
     step(`h(${answer})/h`, 'factor', 'Every term on top has an h. Factor it out.', 'factor-h', 'h factored out'),
-    step(answer, 'simplify', 'Cancel the h on top with the h underneath (h ≠ 0).', 'factor-h', 'h cancelled'),
+    step(answer, 'simplify', 'Cancel the h on top with the h underneath (h ≠ 0).', 'factor-h', 'h canceled'),
   )
   const x0 = Math.round(-b / (2 * a)) + 1
   return {
@@ -182,7 +182,7 @@ function rationalShape(k: number, m: number, c: number): Shape {
     step(`((${top2})/(${den}))/h`, 'distribute', 'Distribute on top, and let the minus reach every term.', 'minus-parens', 'numerator expanded'),
     step(`(${mono(-k * m, 0, 1)}/(${den}))/h`, 'combine_like', 'Combine like terms on top: only the h term survives.', 'combine-like', 'like terms combined'),
     step(`${mono(-k * m, 0, 1)}/(h${den})`, 'rewrite_fraction', 'Dividing by h is multiplying by 1/h: the h joins the denominator.', 'common-denominator', 'divided by h'),
-    step(answer, 'simplify', 'Cancel the h on top with the h underneath (h ≠ 0). Leave the denominator factored.', 'factor-h', 'h cancelled'),
+    step(answer, 'simplify', 'Cancel the h on top with the h underneath (h ≠ 0). Leave the denominator factored.', 'factor-h', 'h canceled'),
   ]
   const shown = ratToString(rat(-c, m))
   const near = Math.ceil(-c / m)

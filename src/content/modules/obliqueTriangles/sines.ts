@@ -121,7 +121,7 @@ export function sinesSidePart(o: SinesInput, thirdFirst: boolean): { part: TrigP
 export function sinesFigure(o: SinesInput, t: Tri & { third: V }, extra = '') {
   const kn = lengthText(o.knownLen)
   const givens = VERTICES.filter((v) => v !== t.third)
-  const ariaLabel = `Triangle ABC drawn to its true shape.${extra} Angle ${givens[0]} is marked ${t.angles[givens[0]!]}° and angle ${givens[1]} is marked ${t.angles[givens[1]!]}°; angle ${t.third} has an arc and no number. Side ${lower(o.known)} is labelled ${kn}, and side ${lower(o.asked)} is labelled with its letter only.`
+  const ariaLabel = `Triangle ABC drawn to its true shape.${extra} Angle ${givens[0]} is marked ${t.angles[givens[0]!]}° and angle ${givens[1]} is marked ${t.angles[givens[1]!]}°; angle ${t.third} has an arc and no number. Side ${lower(o.known)} is labeled ${kn}, and side ${lower(o.asked)} is labeled with its letter only.`
   const spec = triangleFigure(t, {
     sides: { [o.known]: `${lower(o.known)} = ${kn}`, [o.asked]: lower(o.asked) },
     angles: { [givens[0]!]: `${t.angles[givens[0]!]}°`, [givens[1]!]: `${t.angles[givens[1]!]}°`, [t.third]: null },

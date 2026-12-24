@@ -41,7 +41,7 @@ export const dqLinearTemplate: TemplateDef = {
         'minus distributed',
       ),
       step(`${mono(a, 0, 1)}/h`, 'combine_like', 'Combine like terms on top: the x terms cancel, and so do the numbers.', 'combine-like', 'like terms combined'),
-      step(String(a), 'simplify', 'Cancel the h on top with the h underneath (h ≠ 0).', 'factor-h', 'h cancelled'),
+      step(String(a), 'simplify', 'Cancel the h on top with the h underneath (h ≠ 0).', 'factor-h', 'h canceled'),
     )
     return buildInstance({
       templateId: 'dq.linear',

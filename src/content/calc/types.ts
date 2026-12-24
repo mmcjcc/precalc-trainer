@@ -85,5 +85,5 @@ export type CalcInstance = {
 
 export const CALC_FOOTER =
   'Written for TI-84 Plus CE OS 5.x and TI-Nspire CX II OS 5/6 (non-CAS). ' +
-  'TI-84: MATH/DRAW/ZOOM numbering is stable across OS 5.x; the Y= Color/Line dialog, the DrawInv colour argument and FORMAT → Detect Asymptotes (OS 5.2+) are CE-only — a monochrome TI-84 Plus cycles line styles with ENTER instead. ' +
+  'TI-84: MATH/DRAW/ZOOM numbering is stable across OS 5.x; the Y= Color/Line dialog, the DrawInv color argument and FORMAT → Detect Asymptotes (OS 5.2+) are CE-only — a monochrome TI-84 Plus cycles line styles with ENTER instead. ' +
   'Nspire: Relation graphing (x=f1(y)) needs OS 4.0+, which every CX II has; on an old CX (non-II) below OS 4 use the parametric fallback x1(t)=f1(t), y1(t)=t with tmin/tmax set by hand. Keep Real or Complex on Real so cube roots of negatives graph.'

@@ -117,7 +117,7 @@ export function geometricDraft(first: Q, r: Q, given: Given, n: number): PartsDr
       },
       [
         { id: 'sq_power_n', answer: qText(at(n + 1)), witness: 'That is the term after it. You used as many factors of the ratio as the number of the term, and one of them is too many.' },
-        r.n < 0 && { id: 'sq_ratio_sign_lost', answer: qText(qMul(q(-1), at(n))), witness: 'The size is right, but the sign is turned around. Keep the minus sign inside the brackets when you raise the ratio to its power.' },
+        r.n < 0 && { id: 'sq_ratio_sign_lost', answer: qText(qMul(q(-1), at(n))), witness: 'The size is right, but the sign is turned around. Keep the minus sign inside the parentheses when you raise the ratio to its power.' },
       ],
     ),
   )

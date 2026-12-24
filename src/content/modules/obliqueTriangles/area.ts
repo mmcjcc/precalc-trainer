@@ -43,7 +43,7 @@ export function sasAreaProblem(o: SasInput): Drafted {
     formatHint: OT_AREA_HINT,
   })
   const tri = sasTriangle(o)
-  const ariaLabel = `Triangle ABC drawn to its true shape. Side ${p} is labelled ${x}, side ${q} is labelled ${y}, and the angle between them, ${o.at}, is marked ${o.C}°.`
+  const ariaLabel = `Triangle ABC drawn to its true shape. Side ${p} is labeled ${x}, side ${q} is labeled ${y}, and the angle between them, ${o.at}, is marked ${o.C}°.`
   const spec = triangleFigure(tri, { sides: { [P]: `${p} = ${x}`, [Q]: `${q} = ${y}` }, angles: { [o.at]: `${o.C}°` }, mirror: o.mirror, ariaLabel })
   return {
     question: 'area',
@@ -99,7 +99,7 @@ export function heronProblem(o: HeronInput): Drafted {
     formatHint: OT_AREA_HINT,
   })
   const tri = { sides: o.sides, angles: anglesRecord(o.sides) }
-  const ariaLabel = `Triangle ABC drawn to its true shape. Side a is labelled ${a}, side b ${b} and side c ${c}. No angle is marked.`
+  const ariaLabel = `Triangle ABC drawn to its true shape. Side a is labeled ${a}, side b ${b} and side c ${c}. No angle is marked.`
   const spec = triangleFigure(tri, { sides: Object.fromEntries(VERTICES.map((v) => [v, `${lower(v)} = ${lengthText(o.sides[v])}`])), angles: {}, mirror: o.mirror, ariaLabel })
   return {
     question: 'area',
