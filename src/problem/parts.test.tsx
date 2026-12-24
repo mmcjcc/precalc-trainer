@@ -145,6 +145,51 @@ describe('the worked example of a parts problem', () => {
     expect(buildWorkedExample(problem('sameNumbers'))).toBeNull()
   })
 
+  it('tells two numbered lists of words apart, and never works out a line of hers', () => {
+    const lines = (p: ProblemInstance) => kit(p).prompt.split('\n').slice(1).map((l) => l.slice(3))
+    for (let seed = 1; seed <= 40; seed++) {
+      const p = problem('list', seed)
+      const ex = buildWorkedExample(p)
+      if (ex?.kind !== 'parts') throw new Error(`seed ${seed}: no example`)
+      // Wherever it stands in the list.
+      expect(lines(ex.sibling).filter((l) => lines(p).includes(l)), `seed ${seed}`).toEqual([])
+    }
+  })
+
+  it('never types out a word she has to type, in whichever part', () => {
+    for (let seed = 1; seed <= 40; seed++) {
+      const p = problem('words', seed)
+      const ex = buildWorkedExample(p)
+      if (ex?.kind !== 'parts') throw new Error(`seed ${seed}: no example`)
+      const hers = kit(p).parts.map(answerWords)
+      expect(ex.parts.map((part) => part.answer).filter((a) => hers.includes(a)), `seed ${seed}`).toEqual([])
+    }
+  })
+
+  // Lessons whose problems are names and formulas, without a number of their own. A lesson's own test cannot load '@/content'.
+  it.each([
+    ['hydrocarbons', 'hc.formula'],
+    ['hydrocarbons', 'hc.name'],
+    ['hydrocarbons', 'hc.groups'],
+    ['matter', 'mt.classify'],
+    ['matter', 'mt.change'],
+    ['redox', 'ox.half'],
+  ] as const)('%s, %s: there is always one, about other things than hers', (moduleId, templateId) => {
+    const things = (a: PartsAnswer) => [
+      ...a.prompt.split('\n').filter((l) => /^\d\. /.test(l)).map((l) => l.slice(3)),
+      ...(a.display ?? []).map((l) => l.replace(/^Change \d: /, '')),
+      ...a.parts.flatMap((p) => (p.kind === 'custom' ? [p.answer] : [])),
+    ]
+    for (let seed = 1; seed <= 40; seed++) {
+      const p = generateProblem(moduleId, templateId, seed)
+      const ex = buildWorkedExample(p)
+      if (ex?.kind !== 'parts') throw new Error(`seed ${seed}: no example`)
+      const hers = things(kit(p))
+      expect(hers.length).toBeGreaterThan(1)
+      expect(things(kit(ex.sibling)).filter((x) => hers.includes(x)), `seed ${seed}`).toEqual([])
+    }
+  }, 60_000)
+
   it('is not offered on her own problem', () => {
     expect(offersExample({ ...problem('three'), own: 'x' })).toBe(false)
   })
