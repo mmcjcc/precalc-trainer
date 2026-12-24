@@ -99,8 +99,8 @@ function Hub({ asked }: { asked: SatSection | 'both' }) {
                     </Link>
                     <span className="block text-sm text-navy/80">{lastText(n)}</span>
                   </span>
-                  <button type="button" onClick={() => start('skill', { skill: n.skill })} aria-label={`Practise ${title}`} className={outlined}>
-                    Practise
+                  <button type="button" onClick={() => start('skill', { skill: n.skill })} aria-label={`Practice ${title}`} className={outlined}>
+                    Practice
                   </button>
                 </li>
               )
@@ -180,8 +180,8 @@ function SkillRow({ skill, stat, onStart }: { skill: SatSkillId; stat: SkillStat
           {onStart && <span className="block text-sm text-navy/80">{lastText(stat)}</span>}
         </span>
         {onStart && (
-          <button type="button" onClick={onStart} aria-label={`Practise ${title}`} className={outlined}>
-            Practise
+          <button type="button" onClick={onStart} aria-label={`Practice ${title}`} className={outlined}>
+            Practice
           </button>
         )}
       </div>

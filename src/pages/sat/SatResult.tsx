@@ -75,7 +75,7 @@ function ResultScreen({ result }: { result: SatResult }) {
       </ItemsGate>
 
       <p className="text-navy/80">
-        This is not a score. For one, take a free official practice test in the College Board's own app, then come back and practise what you missed.
+        This is not a score. For one, take a free official practice test in the College Board's own app, then come back and practice what you missed.
       </p>
       <SatNotice />
     </div>
@@ -184,8 +184,8 @@ function NextUp() {
                 <span className="block font-semibold text-navy">{title}</span>
                 <span className="block text-sm text-navy/80">{lastText(n)}</span>
               </span>
-              <button type="button" onClick={() => start('skill', { skill: n.skill })} aria-label={`Practise ${title}`} className={outlined}>
-                Practise
+              <button type="button" onClick={() => start('skill', { skill: n.skill })} aria-label={`Practice ${title}`} className={outlined}>
+                Practice
               </button>
             </li>
           )

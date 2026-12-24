@@ -457,7 +457,7 @@ describe('the hub', () => {
     expect(screen.queryByText(/Redo what I missed/)).toBeNull()
     expect(screen.getAllByText(/SAT is a trademark/)).toHaveLength(1)
     // A skill with questions has a button, one without has none and says nothing about it.
-    expect(screen.getAllByRole('button', { name: 'Practise Percentages', hidden: true }).length).toBeGreaterThan(0)
+    expect(screen.getAllByRole('button', { name: 'Practice Percentages', hidden: true }).length).toBeGreaterThan(0)
     expect(screen.queryByText(/coming/i)).toBeNull()
   })
 
