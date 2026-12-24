@@ -498,7 +498,8 @@ describe('the clock', { timeout: 60_000 }, () => {
     ahead += 3000
     await waitFor(() => expect(heading()).toMatch(/^Time\./), { timeout: 5000 })
     expect(screen.queryByRole('dialog')).toBeNull()
-    expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1 }))
+    // The focus moves in an effect, a moment after the heading is there.
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1 })))
     // It does not come back by itself in extra time.
     press('Keep going in extra time')
     expect(screen.queryByRole('dialog')).toBeNull()

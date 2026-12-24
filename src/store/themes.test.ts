@@ -37,7 +37,9 @@ function over(fg: RGB, alpha: number, bg: RGB): RGB {
 
 const WHITE: RGB = [255, 255, 255]
 /** The stylesheet's other light panels: gold, coral, green and red, each at its lightest step. */
-const PANELS: RGB[] = [...readFileSync(join(process.cwd(), 'src', 'index.css'), 'utf8').matchAll(/--color-(?:gold|coral|ok|bad)-100:\s*(#[0-9a-fA-F]{6});/g)].map((m) => rgb(m[1]!))
+const STYLES = readFileSync(join(process.cwd(), 'src', 'index.css'), 'utf8')
+const CORAL = rgb(/--color-coral:\s*(#[0-9a-fA-F]{6});/.exec(STYLES)![1]!)
+const PANELS: RGB[] = [...STYLES.matchAll(/--color-(?:gold|coral|ok|bad)-100:\s*(#[0-9a-fA-F]{6});/g)].map((m) => rgb(m[1]!))
 /** The opacities the app writes navy text with: 80% is the first step that passes 4.5:1 on every light panel. Below that only marks. */
 const TEXT_ALPHAS = [1, 0.9, 0.8]
 const MARK_ALPHAS = [0.7, 0.6, 0.5, 0.4]
@@ -85,6 +87,9 @@ describe('the themes', () => {
       expect(ratio(P, WHITE)).toBeGreaterThanOrEqual(4.5)
       expect(ratio(rgb(t['navy-600']), WHITE)).toBeGreaterThanOrEqual(4.5)
       expect(ratio(rgb(t['navy-800']), WHITE)).toBeGreaterThanOrEqual(4.5)
+      // "Check answer" is written in the darkest step on coral, at rest and under the pointer.
+      expect(ratio(rgb(t['navy-800']), CORAL)).toBeGreaterThanOrEqual(4.5)
+      expect(ratio(rgb(t['navy-800']), over(CORAL, 0.8, WHITE))).toBeGreaterThanOrEqual(4.5)
       // Text on the light panels and chips.
       expect(ratio(P, rgb(t['navy-50']))).toBeGreaterThanOrEqual(4.5)
       expect(ratio(P, rgb(t['navy-100']))).toBeGreaterThanOrEqual(4.5)
