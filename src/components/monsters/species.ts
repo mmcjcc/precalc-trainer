@@ -574,7 +574,7 @@ const COURSE_SPECIES: readonly Species[] = [
     id: 'slope',
     name: 'The Slope Slider',
     personality: 'Skates down every slope backwards.',
-    family: 'Slope and rate slips: rise over run, dividing by the change, parallel and perpendicular slopes, the h in a difference quotient.',
+    family: 'Slope and rate slips: rise over run, dividing by the change, parallel and perpendicular slopes, the h in a difference quotient, tangent lines and speed at an instant.',
     subject: 'math',
     look: { body: 'lean', hue: 204, sat: 66, light: 56, accent: 18, top: 'tuft', eyes: 'half', mouth: 'grin', feet: 'skate', arms: 'up', mark: 'none' },
     variants: [
@@ -646,7 +646,7 @@ const COURSE_SPECIES: readonly Species[] = [
     id: 'hole',
     name: 'The Hole Digger',
     personality: 'Digs holes where the asymptotes go, and the other way round.',
-    family: 'Rational function slips: holes or asymptotes, the degree rule, intercepts at a hole, and where tan, cot, sec and csc have their asymptotes.',
+    family: 'Rational function slips: holes or asymptotes, the degree rule, intercepts at a hole, where tan, cot, sec and csc have their asymptotes, limits read or worked out wrong, and one kind of break taken for another.',
     subject: 'math',
     look: { body: 'blob', hue: 30, sat: 40, light: 54, accent: 46, top: 'hardhat', eyes: 'sleepy', mouth: 'buck', feet: 'none', arms: 'stubs', mark: 'hole' },
     variants: [
