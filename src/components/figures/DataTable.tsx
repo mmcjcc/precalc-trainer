@@ -18,7 +18,8 @@ export function DataTable({ spec }: { spec: TableSpec }) {
   const side = (c: number) => `${numeric[c] ? 'text-right' : 'text-left'} ${c === 0 ? 'pl-3' : ''}`
   return (
     <div className={`mx-auto w-full ${columns <= 2 ? 'max-w-[280px]' : 'max-w-[560px]'} overflow-x-auto rounded-xl border border-navy-100 bg-white`} tabIndex={columns > 4 ? 0 : undefined} role={columns > 4 ? 'group' : undefined} aria-label={columns > 4 ? (caption ?? 'Table') : undefined}>
-      <table data-table-figure="" className="w-full border-collapse text-navy">
+      {/* A column is at least one word wide: the page breaks long words anywhere, which made "Trial" two lines. */}
+      <table data-table-figure="" className="w-full border-collapse text-navy [overflow-wrap:normal]">
         {caption && <caption className="px-3 pt-2 pb-1 text-left text-sm font-semibold text-navy/80">{caption}</caption>}
         {head.some((h) => h.trim()) && (
           <thead>
