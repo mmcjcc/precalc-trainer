@@ -5,6 +5,7 @@ import { canonicalEntries as rationalFnsCanonicalEntries, RF_KEYS } from '@/cont
 import { canonicalEntries as signChartsCanonicalEntries, SC_KEYS } from '@/content/modules/signCharts'
 import type { AnswerSpec, ProblemInstance, RuleCard, TrigAnswerFields } from '@/content/types'
 import { checkLogRewrite, checkLogStep, gradeLogEquation } from '@/engine'
+import { formulaDisplay } from '@/engine/nomenclature'
 import { verifyTrigStep } from '@/engine/trig'
 import { expLogStepContext, trigIdentitiesStepContext } from '@/problem/cardSources'
 import { stageDisplay } from '@/content/modules/geometry/grade'
@@ -368,6 +369,15 @@ export interface WorkedPartsExample {
 }
 
 export type WorkedExample = WorkedStepsExample | WorkedPartsExample
+
+/** A typed chemistry answer as the app prints it: NaNO3 → NaNO₃, Mg^2+ → Mg²⁺, "Al3+, F-" → "Al³⁺, F⁻". Numbers and words stay. */
+export function formulasShown(text: string): string {
+  const shown = (part: string) => {
+    if (/^[A-Z][a-z]?\d?[+-]$/.test(part)) return formulaDisplay(part.replace(/\d?[+-]$/, '^$&'))
+    return /^[A-Z(][A-Za-z0-9()·]*(?:\^\d?[+-])?$/.test(part) ? formulaDisplay(part) : part
+  }
+  return text.split(', ').map(shown).join(', ')
+}
 
 /**
  * The line on top of the example, and whether it is drawn as a formula. Sentences are not: word problems, chemistry
@@ -1168,10 +1178,10 @@ function buildPartsForAnswer(sibling: ProblemInstance, ans: AnswerSpec, cards: r
           return {
             id: stage.id,
             label: stage.label,
-            answer: choiceText ?? stage.answerText,
+            answer: choiceText ?? formulasShown(stage.answerText),
             why: stage.nudge,
             ...(rule ? { ruleTitle: rule.title, ruleBody: rule.body } : {}),
-            details: stage.reveal,
+            details: stage.reveal.map((line) => (choiceText ? line : line.replace(stage.answerText, formulasShown))),
           }
         }),
       }
@@ -1189,10 +1199,10 @@ function buildPartsForAnswer(sibling: ProblemInstance, ans: AnswerSpec, cards: r
           return {
             id: stage.id,
             label: stage.label,
-            answer: choiceText ?? stage.answerText,
+            answer: choiceText ?? formulasShown(stage.answerText),
             why: stage.nudge,
             ...(rule ? { ruleTitle: rule.title, ruleBody: rule.body } : {}),
-            details: stage.reveal,
+            details: stage.reveal.map((line) => (choiceText ? line : line.replace(stage.answerText, formulasShown))),
           }
         }),
       }
@@ -1210,10 +1220,10 @@ function buildPartsForAnswer(sibling: ProblemInstance, ans: AnswerSpec, cards: r
           return {
             id: stage.id,
             label: stage.label,
-            answer: choiceText ?? stage.answerText,
+            answer: choiceText ?? formulasShown(stage.answerText),
             why: stage.nudge,
             ...(rule ? { ruleTitle: rule.title, ruleBody: rule.body } : {}),
-            details: stage.reveal,
+            details: stage.reveal.map((line) => (choiceText ? line : line.replace(stage.answerText, formulasShown))),
           }
         }),
       }
@@ -1251,10 +1261,10 @@ function buildPartsForAnswer(sibling: ProblemInstance, ans: AnswerSpec, cards: r
           return {
             id: stage.id,
             label: stage.label,
-            answer: choiceText ?? stage.answerText,
+            answer: choiceText ?? formulasShown(stage.answerText),
             why: stage.nudge,
             ...(rule ? { ruleTitle: rule.title, ruleBody: rule.body } : {}),
-            details: stage.reveal,
+            details: stage.reveal.map((line) => (choiceText ? line : line.replace(stage.answerText, formulasShown))),
           }
         }),
       }
@@ -1458,10 +1468,10 @@ function buildPartsForAnswer(sibling: ProblemInstance, ans: AnswerSpec, cards: r
             id: stage.id,
             label: stage.label,
             ...(ask ? { ask } : {}),
-            answer: choiceText ?? stage.answerText,
+            answer: choiceText ?? formulasShown(stage.answerText),
             why: stage.nudge,
             ...(rule ? { ruleTitle: rule.title, ruleBody: rule.body } : {}),
-            details: stage.reveal,
+            details: stage.reveal.map((line) => (choiceText ? line : line.replace(stage.answerText, formulasShown))),
           }
         }),
       }

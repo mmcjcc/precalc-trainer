@@ -14,7 +14,7 @@ export const GIGA_TEXT = '1e9'
 
 const C: SigFigTerm = { text: C_TEXT }
 const H: SigFigTerm = { text: H_TEXT }
-const NM: SigFigTerm = { text: NM_TEXT, exact: true, note: 'defined: 1 nm = 10^-9 m' }
+const NM: SigFigTerm = { text: NM_TEXT, exact: true, note: 'defined: 1 nm = 10⁻⁹ m' }
 /** 10^9 used where 10^-9 belongs. Exact, so it does not change the figure count. */
 const GIGA: SigFigTerm = { text: GIGA_TEXT, exact: true, note: 'defined power of ten' }
 

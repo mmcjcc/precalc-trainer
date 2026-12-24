@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { generateProblem, MODULES } from '@/content'
+import { generateProblem, getCourse, MODULES, modulesInUnit } from '@/content'
 import { falseEqualities } from '@/content/arithmetic'
 import type { ModuleId } from '@/shared/types'
 import {
@@ -7,6 +7,7 @@ import {
   COVERED_PARTS_TEMPLATES,
   COVERED_STEP_TEMPLATES,
   exampleStatement,
+  formulasShown,
   offersExample,
   problemKey,
   recordExampleViewed,
@@ -200,6 +201,22 @@ describe('workedExample coverage and honesty rules', () => {
       expect(exampleStatement({ ...formula, sibling: { ...formula.sibling, statementText } }).math, statementText).toBe(true)
     }
   }, 120_000)
+
+  it('chemistry answers are printed with their subscripts and charges', () => {
+    expect(['NaNO3', 'Ca(OH)2', 'CuSO4·5H2O', 'Mg^2+', 'F^-', 'Al3+, Mg2+, F-'].map(formulasShown)).toEqual(['NaNO₃', 'Ca(OH)₂', 'CuSO₄·5H₂O', 'Mg²⁺', 'F⁻', 'Al³⁺, Mg²⁺, F⁻'])
+    expect(['Te, Sn, In', '2 6 2 3', '3:2', '109.5', 'No reaction', '[Ne]', 'I₂: the bigger one', '14'].map(formulasShown)).toEqual(['Te, Sn, In', '2 6 2 3', '3:2', '109.5', 'No reaction', '[Ne]', 'I₂: the bigger one', '14'])
+    // A letter right before a plain digit, or a caret, is a formula that was not set.
+    const raw: string[] = []
+    for (const mod of getCourse('chemistry')!.units.flatMap(modulesInUnit))
+      for (const t of mod.templates)
+        for (let seed = 1; seed <= 12; seed++) {
+          const ex = buildWorkedExample(generateProblem(mod.id, t.id, seed * 31 + 5))
+          if (ex?.kind !== 'parts' || ex.sibling.answer.type === 'parts') continue
+          for (const p of ex.parts)
+            for (const text of [p.answer, p.why, ...(p.details ?? [])]) if (/[A-Za-z)]\d|\^/.test(text ?? '')) raw.push(`${t.id}: ${text}`)
+        }
+    expect(raw).toEqual([])
+  }, 60_000)
 
   it('excludes uncovered templates and own-problem instances', () => {
     const uncovered: [ModuleId, string][] = [

@@ -173,7 +173,7 @@ describe('book worked answers', () => {
     const q = findLight((x) => x.formula === 'freq' && x.wavelengthText === '620')
     expect(q.task).toEqual({
       kind: 'muldiv',
-      terms: [{ text: '3.00e8' }, { text: '620' }, { text: '1e-9', exact: true, note: 'defined: 1 nm = 10^-9 m' }],
+      terms: [{ text: '3.00e8' }, { text: '620' }, { text: '1e-9', exact: true, note: 'defined: 1 nm = 10⁻⁹ m' }],
       ops: ['/', '/'],
     } satisfies SigFigTask)
     expect(gradeLightAnswer(q, '4.8e14').status).toBe('correct')
@@ -202,7 +202,7 @@ describe('book worked answers', () => {
         { text: '6.626e-34' },
         { text: '3.00e8' },
         { text: '700.' },
-        { text: '1e-9', exact: true, note: 'defined: 1 nm = 10^-9 m' },
+        { text: '1e-9', exact: true, note: 'defined: 1 nm = 10⁻⁹ m' },
       ],
       ops: ['*', '/', '/'],
     })
