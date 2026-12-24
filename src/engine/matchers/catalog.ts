@@ -3088,7 +3088,7 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
   geo_half_not_taken: {
     id: 'geo_half_not_taken',
     title: 'The right triangle inside has half of it',
-    lesson: 'The altitude to the base of an isosceles triangle cuts the base in half, the diagonals of a rhombus cut each other in half, and an altitude of an equilateral triangle cuts a side in half. The right triangle inside the figure has the half as a leg, not the whole length.',
+    lesson: 'The altitude to the base of an isosceles triangle cuts the base in half, the diagonals of a rhombus cut each other in half, an altitude of an equilateral triangle cuts a side in half, and the perpendicular from the center of a circle cuts a chord in half. The right triangle inside the figure has the half as a leg, not the whole length.',
     example: 'base j: a leg of j ✗ → a leg of half of j',
   },
   geo_distances_combined: {
