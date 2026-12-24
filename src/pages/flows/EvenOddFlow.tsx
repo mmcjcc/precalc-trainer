@@ -15,7 +15,7 @@ import {
   type SlotOutcome,
 } from '@/problem/evenOdd'
 import { liveParseError, safeLatex, type HintView, type ProgressLine, type SubmitOutcome } from '@/problem/stepEngine'
-import { verdictFromStep, verdictFromYesNo } from '@/problem/tutorContext'
+import { verdictFromStep, verdictFromYesNo } from '@/problem/tutorVerdict'
 import type { TutorVerdict } from '@/shared/tutor'
 import { useStepEngine, type StepEngine } from '@/problem/useStepEngine'
 import { useGuidedCards } from '@/problem/useGuidedCards'

@@ -3,8 +3,7 @@
  * this only remembers which attempts belonged to the set, plus where she is in it.
  */
 import { getReview, getTemplate, hasModule, randomSeed, resolveReview, SAT_DOMAINS, type SatDomainId } from '@/content'
-import { ERROR_PATTERNS } from '@/engine'
-import type { ErrorPatternId } from '@/shared/types'
+import { mistakeTitle as catalogTitle } from '@/engine/matchers/mistakeNames'
 import { useStore } from '@/store'
 import type { Ev } from '@/store/types'
 import { safeRead, safeRemove, safeWrite } from '@/store/storage'
@@ -175,9 +174,6 @@ export interface TopicSummaryLine {
   practice: boolean
 }
 
-function catalogTitle(id: string): string {
-  return id in ERROR_PATTERNS ? ERROR_PATTERNS[id as ErrorPatternId].title : id.replace(/_/g, ' ')
-}
 
 /** One attempt's events (none without an attempt). The set summary (session/summary.ts) reads them too. */
 export function slotEvents(events: readonly Ev[], attemptId: string | null): Ev[] {

@@ -130,13 +130,8 @@ function HomeLink({ reset }: { reset?: () => void }) {
   )
 }
 
-/**
- * A part of the app did not load: a new version, an expired sign-in, or no connection. It is on the screen only when she
- * is waiting for that part, so this is the place for the one reload the app does by itself.
- */
-export function ChunkScreen({ error, reset }: { error: ChunkError; reset?: () => void }) {
-  const saved = workIsSaved()
-  const { reload, note } = useReload()
+/** The one reload the app does by itself for a part that did not load. True while it is on its way. */
+function useOneReload(error: ChunkError): boolean {
   const [trying, setTrying] = useState(() => mayReloadFor(error))
   useEffect(() => {
     let shown = true
@@ -152,13 +147,25 @@ export function ChunkScreen({ error, reset }: { error: ChunkError; reset?: () =>
       clearTimeout(stuck)
     }
   }, [error])
-  if (trying) {
-    return (
-      <p role="status" className="py-10 text-center text-navy/70">
-        Loading…
-      </p>
-    )
-  }
+  return trying
+}
+
+function StillLoading() {
+  return (
+    <p role="status" className="py-10 text-center text-navy/70">
+      Loading…
+    </p>
+  )
+}
+
+/**
+ * A part of the app did not load: a new version, an expired sign-in, or no connection. It is on the screen only when she
+ * is waiting for that part, so this is the place for the one reload the app does by itself.
+ */
+export function ChunkScreen({ error, reset }: { error: ChunkError; reset?: () => void }) {
+  const saved = workIsSaved()
+  const { reload, note } = useReload()
+  if (useOneReload(error)) return <StillLoading />
   const offline = navigator.onLine === false
   return (
     <section className="mx-auto max-w-xl space-y-3 rounded-2xl border border-navy-100 bg-white p-4">
@@ -167,8 +174,8 @@ export function ChunkScreen({ error, reset }: { error: ChunkError; reset?: () =>
       </FailureHeading>
       <p className="text-navy">
         {offline
-          ? 'You are offline. Home, Study and Progress still work. Try this page again when you are back online.'
-          : 'Check the connection, then try again. Home, Study and Progress still work.'}
+          ? 'You are offline. Home still works. Try this page again when you are back online.'
+          : 'Check the connection, then try again. Home still works.'}
       </p>
       <div className="flex flex-wrap items-start gap-2">
         <button type="button" onClick={() => reload()} className={MAIN}>
@@ -179,6 +186,23 @@ export function ChunkScreen({ error, reset }: { error: ChunkError; reset?: () =>
       </div>
       {note}
     </section>
+  )
+}
+
+/** The same inside a page that is fine itself: a line where the missing part would be. `what`: "The rule cards". */
+export function ChunkLine({ error, what }: { error: ChunkError; what: string }) {
+  const { reload, note } = useReload()
+  if (useOneReload(error)) return <StillLoading />
+  return (
+    <div className="mt-2 space-y-2">
+      <p role="alert" className="text-navy">
+        {what} could not be loaded. {navigator.onLine === false ? 'You are offline: try again when you are back online.' : 'Check the connection, then try again.'}
+      </p>
+      <button type="button" onClick={() => reload()} className={SECOND}>
+        Try again
+      </button>
+      {note}
+    </div>
   )
 }
 

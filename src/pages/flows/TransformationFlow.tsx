@@ -24,7 +24,7 @@ import {
 } from '@/engine'
 import { ratToString, type Rational } from '@/notation'
 import { safeLatex, type ProgressLine } from '@/problem/stepEngine'
-import { verdictFromTransform } from '@/problem/tutorContext'
+import { verdictFromTransform } from '@/problem/tutorVerdict'
 import type { ErrorPatternId } from '@/shared/types'
 import { ProblemFrame } from './ProblemFrame'
 import { FnHintLadder, saveFnEntries, useFnHint } from './fnUi'

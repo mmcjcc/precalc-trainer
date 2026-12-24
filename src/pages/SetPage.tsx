@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { ProblemGate } from '@/components/ContentGate'
 import { getCourse } from '@/content'
 import { seedToBase36 } from '@/content/rng'
 import {
@@ -68,8 +69,12 @@ export function SetPage() {
 
   if (!set) return <Navigate to="/" replace />
 
+  // The gate is in here and not around the page: "Another set" may bring problems of a lesson that is not loaded yet.
+  const modules = set.problems.map((p) => p.moduleId)
+
   if (setFinished(set)) {
     return (
+      <ProblemGate modules={modules}>
       <SetResults
         set={set}
         onAnother={() => {
@@ -89,10 +94,15 @@ export function SetPage() {
           navigate('/')
         }}
       />
+      </ProblemGate>
     )
   }
 
-  return <SetRun key={set.id} set={set} onSet={commit} />
+  return (
+    <ProblemGate modules={modules}>
+      <SetRun key={set.id} set={set} onSet={commit} />
+    </ProblemGate>
+  )
 }
 
 function SetRun({ set, onSet }: { set: ActiveSet; onSet: (next: ActiveSet) => void }) {

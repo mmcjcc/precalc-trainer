@@ -1,7 +1,9 @@
 import { useCallback, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { generateProblem, getModule, getTemplate, hasModule } from '@/content'
+import { throwIfNotLoaded } from '@/content/outline'
 import { ownProblemFromRoute } from '@/content/own'
+import { goesWithout } from '@/session/loadContent'
 import type { Attempt } from '@/store'
 import type { LeaveQuestion } from '@/problem/useAttempt'
 import { knobsFromFlags, parseSeedParam } from '@/problem/url'
@@ -45,8 +47,9 @@ function describe(attempt: Attempt): OtherProblem {
         summary = problemSummary(instance)
       }
     }
-  } catch {
-    /* a template that no longer exists: the sentence alone */
+  } catch (error) {
+    if (!goesWithout(attempt.moduleId)) throwIfNotLoaded(error)
+    /* a template that no longer exists, or files that cannot be had: the sentence alone */
   }
   return { where, title, summary }
 }

@@ -28,7 +28,7 @@ import {
 import { trigIdentitiesStepContext } from '@/problem/cardSources'
 import type { LineCard } from '@/problem/lineCards'
 import { hintView, type ProgressLine } from '@/problem/stepEngine'
-import { verdictFromTrigPart, verdictFromTrigStep } from '@/problem/tutorContext'
+import { verdictFromTrigPart, verdictFromTrigStep } from '@/problem/tutorVerdict'
 import { useGuidedCards } from '@/problem/useGuidedCards'
 import { useStore } from '@/store'
 import { ProblemFrame } from './ProblemFrame'

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { verdictFromSetAnswer } from '@/problem/tutorContext'
+import { verdictFromSetAnswer } from '@/problem/tutorVerdict'
 import type { TutorVerdict } from '@/shared/tutor'
 import { getModule } from '@/content/registry'
 import type { HintView, ProgressLine } from '@/problem/stepEngine'

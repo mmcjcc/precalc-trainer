@@ -4,7 +4,7 @@ import { coefficientText, exampleShowsAnswer, gradeRxStage, RX_KEYS, RX_RULE_FOR
 import type { ReactionsAnswer, RuleCard, RxStageId } from '@/content/types'
 import { patternHit } from '@/engine'
 import { type ProgressLine } from '@/problem/stepEngine'
-import { verdictFromRx } from '@/problem/tutorContext'
+import { verdictFromRx } from '@/problem/tutorVerdict'
 import { useStore } from '@/store'
 import { getModule } from '@/content/registry'
 import { HintLadder, NotAnAttemptNotice, useHintLadder } from './hintLadder'

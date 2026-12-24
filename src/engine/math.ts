@@ -1,7 +1,7 @@
-import { create, all, type MathNode } from 'mathjs'
+import type { MathNode } from 'mathjs'
+import { math, realPow } from './numberMath'
 
-/** `predictable: true` keeps sqrt(-4) = NaN (not Complex) and (-8)^(1/3) = -2. */
-export const math = create(all, { predictable: true })
+export { math, realPow }
 export type { MathNode }
 
 /**
@@ -17,39 +17,6 @@ export function logBase(x: number, b: number): number {
   return v
 }
 
-/** The top of `v` (> 0) as a fraction in lowest terms with an odd bottom, or null: 1/3 gives 1, 0.4 gives 2, 0.3 null. */
-function topOverOdd(v: number): number | null {
-  let [p0, q0, p, q] = [1, 0, Math.floor(v), 1]
-  let rest = v - p
-  // Each step at least doubles q every second time, so this ends after a few dozen at the most.
-  while (Math.abs(v - p / q) >= 1e-14 * v) {
-    const next = 1 / rest
-    const whole = Math.floor(next)
-    rest = next - whole
-    ;[p0, q0, p, q] = [p, q, whole * p + p0, whole * q + q0]
-    if (!(q <= 1e5)) return null
-  }
-  return q % 2 === 1 ? p : null
-}
-
-/**
- * x^y for real numbers, with the rule of `predictable: true`: a negative number has a power for a whole exponent and for
- * a fraction with an odd bottom, (-8)^(1/3) = -2, and none for any other. math.js looks for that fraction with up to ten
- * million steps for a single number: n·log(10n² − 11) written as one log held the page for a minute. It also "finds" one,
- * with a bottom of millions, for some exponents that are no fraction at all.
- */
-export function realPow(x: number, y: number): number {
-  if (x < 0 && Number.isFinite(y) && !Number.isInteger(y)) {
-    const top = topOverOdd(Math.abs(y))
-    return top === null ? Number.NaN : (top % 2 === 0 ? 1 : -1) * Math.pow(-x, y)
-  }
-  if ((x < -1 && y === Infinity) || (x > -1 && x < 0 && y === -Infinity)) return Number.NaN
-  if ((x * x < 1 && y === Infinity) || (x * x > 1 && y === -Infinity)) return 0
-  return Math.pow(x, y)
-}
-
-const libraryPow = math.pow as unknown as (x: unknown, y: unknown) => unknown
-
 /**
  * The app's logarithms (her course and her TI-84): log(x) is base 10, ln(x) is base e, log(x, b) is base
  * b. math.js on its own has no `ln` and reads a one-argument `log` as the NATURAL log, so both are
@@ -58,7 +25,6 @@ const libraryPow = math.pow as unknown as (x: unknown, y: unknown) => unknown
  */
 math.import(
   {
-    pow: (x: unknown, y: unknown) => (typeof x === 'number' && typeof y === 'number' ? realPow(x, y) : libraryPow(x, y)),
     ln: math.typed('ln', { number: (x: number) => (x > 0 ? Math.log(x) : Number.NaN) }),
     log: math.typed('log', {
       number: (x: number) => (x > 0 ? Math.log10(x) : Number.NaN),

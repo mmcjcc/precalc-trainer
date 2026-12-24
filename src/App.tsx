@@ -1,6 +1,7 @@
-import { Suspense, useEffect, type ReactNode } from 'react'
-import { HashRouter, Link, Navigate, Route, Routes, useLocation, useNavigationType, useParams } from 'react-router-dom'
+import { useEffect, type ReactNode } from 'react'
+import { HashRouter, Link, Navigate, Route, useLocation, useNavigationType, useParams } from 'react-router-dom'
 import { isFullScreenPath, useDockedComposerShown, useFullScreenPageShown } from '@/components/appChrome'
+import { ProblemRoute } from '@/components/ContentGate'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { PageScreen } from '@/components/ErrorScreens'
 import { MathKeypad } from '@/components/MathKeypad'
@@ -11,6 +12,7 @@ import { useMonsterCatches } from '@/components/monsters/catchMoment'
 import { NavRail } from '@/components/NavRail'
 import { navItems, tabItems } from '@/components/navItems'
 import { PageAnnouncer } from '@/components/PageAnnouncer'
+import { PageRoutes } from '@/components/PageRoutes'
 import { useAppliedTheme } from '@/components/quests/theme'
 import { useRewardTicks } from '@/components/rewards/haptics'
 import { TabBar } from '@/components/TabBar'
@@ -18,18 +20,22 @@ import { Toasts } from '@/components/Toast'
 import { useLayout } from '@/components/useBreakpoint'
 import { lazyRetry } from '@/lazyRetry'
 import { Home } from '@/pages/Home'
-import { StudyPage } from '@/pages/Study'
-import { StudyFlashPage } from '@/pages/StudyFlash'
-import { StudyImportPage } from '@/pages/StudyImport'
-import { StudyLearnPage } from '@/pages/StudyLearn'
-import { StudyMatchPage } from '@/pages/StudyMatch'
-import { StudySetPage } from '@/pages/StudySet'
-import { StudyTestPage } from '@/pages/StudyTest'
+import {
+  ProgressPage,
+  SettingsPage,
+  StudyFlashPage,
+  StudyImportPage,
+  StudyLearnPage,
+  StudyMatchPage,
+  StudyPage,
+  StudySetPage,
+  StudyTestPage,
+  TutorLogPage,
+} from '@/pages/lazyPages'
 import { ModulePage } from '@/pages/Module'
 import { PinPage } from '@/pages/Pin'
-import { ProgressPage } from '@/pages/Progress'
-import { SettingsPage } from '@/pages/Settings'
-import { TutorLogPage } from '@/pages/TutorLog'
+
+import { loadActiveSet } from '@/session/activeSet'
 import { useStore } from '@/store'
 import { useTutorStatus } from '@/tutor/useTutorStatus'
 
@@ -38,7 +44,11 @@ const ProblemPage = lazyRetry(() => import('./pages/Problem'), 'Problem')
 const ReviewPage = lazyRetry(() => import('./pages/Review'), 'Review')
 const SetPage = lazyRetry(() => import('./pages/SetPage'), 'SetPage')
 const DrillPage = lazyRetry(() => import('./pages/Drill'), 'Drill')
-const MonstersPage = lazyRetry(() => import('./pages/Monsters'), 'Monsters')
+// Any monster's card can be opened there, so the texts of all mistakes come with it.
+const MonstersPage = lazyRetry(async () => {
+  const [page] = await Promise.all([import('./pages/Monsters'), import('./content/mistakeTexts').then((m) => m.loadMistakeTexts())])
+  return page
+}, 'Monsters')
 const DashPage = lazyRetry(() => import('./pages/Dash'), 'Dash')
 const GrapherPage = lazyRetry(() => import('./pages/Grapher'), 'Grapher')
 const OwnBuilderPage = lazyRetry(() => import('./pages/OwnBuilder'), 'OwnBuilder')
@@ -70,13 +80,8 @@ function SkipLink() {
   )
 }
 
-function Loading() {
-  return (
-    <p role="status" className="py-10 text-center text-navy/70">
-      Loading…
-    </p>
-  )
-}
+/** The lessons of the set she has open, for its route: the address does not name them. */
+const setModules = () => loadActiveSet()?.problems.map((p) => p.moduleId) ?? []
 
 /** Old spike links (`/g/...`) keep working: same module/template/seed, same query string. */
 function LegacyGeneratedRedirect() {
@@ -192,18 +197,17 @@ function UnlockedShell() {
       >
         {/* A page that fails takes only itself down: the navigation stays, and going anywhere else clears it. */}
         <ErrorBoundary resetKey={pathname} fallback={(error, reset) => <PageScreen error={error} reset={reset} />}>
-        <Suspense fallback={<Loading />}>
-          <Routes>
+          <PageRoutes>
             <Route path="/" element={<Home />} />
             <Route path="/c/:courseId/:unitId" element={<Home />} />
             <Route path="/c/:courseId" element={<Home />} />
             <Route path="/m/:moduleId" element={<ModulePage />} />
-            <Route path="/p/:moduleId/:templateId/:seed" element={<ProblemPage />} />
+            <Route path="/p/:moduleId/:templateId/:seed" element={<ProblemRoute key="p"><ProblemPage /></ProblemRoute>} />
             <Route path="/g/:moduleId/:templateId/:seed" element={<LegacyGeneratedRedirect />} />
             <Route path="/own/:moduleId" element={<OwnBuilderPage />} />
-            <Route path="/own/:moduleId/:templateId/:statement" element={<OwnProblemPage />} />
+            <Route path="/own/:moduleId/:templateId/:statement" element={<ProblemRoute key="own"><OwnProblemPage /></ProblemRoute>} />
             <Route path="/review/:reviewId" element={<ReviewPage />} />
-            <Route path="/set" element={<SetPage />} />
+            <Route path="/set" element={<ProblemRoute key="set" modules={setModules}><SetPage /></ProblemRoute>} />
             <Route path="/sat" element={<Navigate to="/c/sat" replace />} />
             <Route path="/sat/run" element={<SatRunPage />} />
             <Route path="/sat/skill/:skillId" element={<SatSkillPage />} />
@@ -215,7 +219,7 @@ function UnlockedShell() {
             <Route path="/study/:setId/learn" element={<StudyLearnPage />} />
             <Route path="/study/:setId/match" element={<StudyMatchPage />} />
             <Route path="/study/:setId/test" element={<StudyTestPage />} />
-            <Route path="/drill" element={<DrillPage />} />
+            <Route path="/drill" element={<ProblemRoute key="drill" modules={() => ['propertiesDrill']}><DrillPage /></ProblemRoute>} />
             <Route path="/monsters" element={<MonstersPage />} />
             <Route path="/dash" element={<DashPage />} />
             <Route path="/graph" element={<GrapherPage />} />
@@ -227,8 +231,7 @@ function UnlockedShell() {
             <Route path="/sandbox" element={<SandboxPage />} />
             {FigureGallery && <Route path="/dev/figures" element={<FigureGallery />} />}
             <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </Suspense>
+          </PageRoutes>
         </ErrorBoundary>
       </main>
       {tabs && (

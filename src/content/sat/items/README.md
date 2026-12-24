@@ -105,7 +105,7 @@ export default defineSatSlips({ wave: 1, slips: [
 ] })
 ```
 
-`st_` in math, `rw_` in reading. `species` is a monster that exists (`SatSpeciesId` in `../types.ts`); reading is always `clause`. `wave: 1` until the first release is out.
+`st_` in math, `rw_` in reading. `species` is a monster that exists (`SatSpeciesId` in `../types.ts`); reading is always `clause`. `wave: 1` until the first release is out. Then write the app's catalog again and commit it: `UPDATE_CATALOG=1 node node_modules/vitest/vitest.mjs run src/content/catalog.test.ts` (docs/progress/content-on-demand.md).
 
 ## Ten likely mistakes
 

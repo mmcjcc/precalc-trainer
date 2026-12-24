@@ -15,7 +15,7 @@ import { checkSquareLine, gradeAxisOfSymmetry, gradeVertex, normalizeInput, type
 import { liveParseError, safeLatex, type ProgressLine } from '@/problem/stepEngine'
 import { useGuidedCards } from '@/problem/useGuidedCards'
 import type { LineCard } from '@/problem/lineCards'
-import { verdictFromPoly } from '@/problem/tutorContext'
+import { verdictFromPoly } from '@/problem/tutorVerdict'
 import type { ModuleId, VarName } from '@/shared/types'
 import { useStore } from '@/store'
 import { ProblemFrame } from './ProblemFrame'

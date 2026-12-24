@@ -3,8 +3,7 @@ import { CardColumns } from '@/components/CardColumns'
 import { Link } from 'react-router-dom'
 import { allTemplates, COURSES, courseOfModule, courseOfSkill, modulesInUnit, retiredTemplate, unitsWithModules } from '@/content'
 import { STORE } from '@/edition'
-import { ERROR_PATTERNS } from '@/engine'
-import type { ErrorPatternId } from '@/shared/types'
+import { mistakeTitle as patternTitle } from '@/engine/matchers/mistakeNames'
 import { MistakeCardList } from '@/components/rewards/MistakeCards'
 import { SkillRing } from '@/components/rewards/Rings'
 import { RING_WORD } from '@/components/rewards/words'
@@ -36,9 +35,6 @@ import {
   type Weekly,
 } from '@/store'
 
-function patternTitle(id: string): string {
-  return id in ERROR_PATTERNS ? ERROR_PATTERNS[id as ErrorPatternId].title : id.replace(/_/g, ' ')
-}
 
 function NoData() {
   return (

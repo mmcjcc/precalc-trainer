@@ -50,8 +50,9 @@ import {
   saveReview,
 } from '@/pages/review/session'
 import { lazyRetry } from '@/lazyRetry'
+import { prefetchAround, prefetchClass } from '@/pages/prefetch'
 import { startSet } from '@/pages/set/startSet'
-import { attemptResolves } from '@/problem/attemptResolves'
+import { attemptListed } from '@/problem/attemptListed'
 import { attemptPath } from '@/problem/ownUrl'
 import { stepByStepModule } from '@/problem/solveStyle'
 import { defaultKnobs, flagsFromKnobs, problemPath } from '@/problem/url'
@@ -593,6 +594,10 @@ export function Home() {
     if (before.current && !welcome) focusPageHeading(true)
     before.current = welcome
   }, [welcome])
+  // She has no class yet: the small pages. HomeScreen asks for the class it shows.
+  useEffect(() => {
+    if (welcome) prefetchAround(undefined)
+  }, [welcome])
   return welcome ? <Welcome /> : <HomeScreen />
 }
 
@@ -649,6 +654,11 @@ function HomeScreen() {
     events,
     fromTheFirst,
   })
+
+  const shownClass = selection?.course.id
+  useEffect(() => {
+    if (shownClass) prefetchClass(shownClass)
+  }, [shownClass])
 
   const classRow = useSelectedChipInView(selection?.course.id)
   const unitRow = useSelectedChipInView(selection?.unit.id)
@@ -746,8 +756,8 @@ function HomeScreen() {
       {activeSet && resumed && (
         <ResumeSetCard position={resumePosition(activeSet)} total={activeSet.problems.length} status={resumed.status} primary={!phone} />
       )}
-      {/* A saved attempt this build cannot open (a retired module or template) is not offered (attemptResolves.ts). */}
-      {attempt && !attemptInSet && attemptResolves(attempt) && <ContinueCard attempt={attempt} primary={!phone} />}
+      {/* A saved attempt this build cannot open (a retired module or template) is not offered (attemptListed.ts). */}
+      {attempt && !attemptInSet && attemptListed(attempt) && <ContinueCard attempt={attempt} primary={!phone} />}
       {/* An installed phone app has no "add to home screen" step. */}
       {!STORE && <A2HSCard quiet={phone} />}
     </>

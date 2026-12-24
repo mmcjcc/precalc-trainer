@@ -5,7 +5,7 @@ import { chargeText, composeSigFigText, gradeAbundance, gradeAverageMass, gradeN
 import type { AtomBox, AtomGrade, PatternHit, SigFigGrade } from '@/shared/types'
 import { useStore, type Attempt, type AttemptFinal } from '@/store'
 import type { ProgressLine } from '@/problem/stepEngine'
-import { verdictFromAtom, verdictFromSigFig } from '@/problem/tutorContext'
+import { verdictFromAtom, verdictFromSigFig } from '@/problem/tutorVerdict'
 import { AtomRejection, BoxMark } from '@/components/AtomFeedback'
 import { RuleCardView } from '@/components/HintPanel'
 import { IsotopeTable, PeriodicTiles } from '@/components/IsotopeTable'

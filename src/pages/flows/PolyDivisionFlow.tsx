@@ -9,7 +9,7 @@ import { LD_ROUND, SD_FIRST_KEY, SD_KEYS, gradeDivisionStage, sdRuleIdFor, type 
 import { getModule } from '@/content/registry'
 import type { RuleCard } from '@/content/types'
 import { liveParseError, safeLatex, type ProgressLine } from '@/problem/stepEngine'
-import { verdictFromPoly } from '@/problem/tutorContext'
+import { verdictFromPoly } from '@/problem/tutorVerdict'
 import { useStore } from '@/store'
 import { ProblemFrame } from './ProblemFrame'
 import { HintLadder, PolyChoice, PolyGradeList, PolyTextBox, polyAllCorrect, polyBlocked, savePolyEntries, useHintLadder, type PolyPart } from './polyUi'

@@ -5,10 +5,8 @@
 import { includesSubject } from '@/edition'
 import { bankItem, bankRef, parseRef, templateItem, templateRef } from './build'
 import { readBank } from './bankJson'
-import { SAT_SLIP_CLASHES } from './slips'
 import type { SatBankItem, SatItem, SatItemsDef, SatLevel, SatFormat, SatPool, SatSkillId, SatTemplate } from './types'
-// The language mistakes the class lessons already have (rw_comma_splice and its kin).
-import '../modules/satrw/mistakes'
+
 
 type Load<T> = Record<string, () => Promise<T>>
 
@@ -35,6 +33,10 @@ export function skillOfFile(path: string): string {
 }
 
 async function read(drafts: boolean): Promise<Loaded> {
+  // The mistakes' texts come with the questions; Home, which reads a saved run through this file, needs neither. First
+  // the language mistakes the class lessons already have (rw_comma_splice and its kin).
+  await import('../modules/satrw/mistakes')
+  const { SAT_SLIP_CLASHES } = await import('./slips')
   const out: Loaded = { templates: new Map(), bank: new Map(), problems: [...SAT_SLIP_CLASHES] }
   const reading = includesSubject('English')
   const all = async <T,>(files: Load<T>) => Promise.all(Object.entries(files).map(async ([path, load]) => [path, await load()] as const))

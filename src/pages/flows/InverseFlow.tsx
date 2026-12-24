@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { verdictFromChecked, verdictFromStep, verdictFromYesNo } from '@/problem/tutorContext'
+import { verdictFromChecked, verdictFromStep, verdictFromYesNo } from '@/problem/tutorVerdict'
 import type { TutorVerdict } from '@/shared/tutor'
 import type { OneToOneReason } from '@/content/types'
 import { useStore } from '@/store'
