@@ -1,0 +1,1081 @@
+[
+  {
+    "id": "rw-coet-0017",
+    "v": 1,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.coe-text",
+    "difficulty": 1,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "science",
+    "topicKey": "damp-patch-wall",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "A damp patch appeared on the wall of a classroom, and the class talked about where the water could be coming from. There had been heavy rain that week. The pipes for the heating run inside the same wall. In the art room, just above, there is a large sink where students wash their brushes. One student, Priya, proposed that the water was coming from the sink."
+    },
+    "question": "Which result would give the strongest support to Priya's proposal?",
+    "choices": [
+      {
+        "text": "Over the next month, the patch grew only on the days when the students upstairs had painted.",
+        "right": true
+      },
+      {
+        "text": "Over the next month, the patch grew only on the days when the rain had lasted for hours.",
+        "slip": "rw_weakens",
+        "why": "This would point to the rain and not to the sink, which is the place that Priya named."
+      },
+      {
+        "text": "Over the next month, the patch grew only on the days when the heating had been turned up.",
+        "slip": "rw_weakens",
+        "why": "This would point to the heating pipes inside the wall and not to the sink upstairs."
+      },
+      {
+        "text": "Over the next month, the patch grew only on the days when the windows had been kept shut.",
+        "slip": "rw_not_stated",
+        "why": "This would point to the air in the classroom itself, and nobody in the text speaks of the windows."
+      }
+    ],
+    "solution": [
+      "Priya's idea is in the last sentence: the water comes from the sink in the art room.",
+      "The text says what the sink is for: it is \"where students wash their brushes.\"",
+      "So the patch should grow on the days when students paint, and not on the days that point to the rain or to the heating."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "Over the next month, the patch grew only on the days when the students upstairs had painted.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-coet-0018",
+    "v": 1,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.coe-text",
+    "difficulty": 1,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "literature",
+    "topicKey": "story-green-truck",
+    "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from an essay written for this app. It discusses \"The Green Truck,\" a short story also written for this app.",
+      "text": "Every morning, Rosa's father drives her to school in a truck that is older than she is. It is loud, one of its doors does not open, and people turn to look when it comes around the corner. The writer of this essay claims that Rosa likes to be seen in it."
+    },
+    "question": "Which line from the story would give the strongest support to the claim in the text?",
+    "choices": [
+      {
+        "text": "Rosa rolled her window all the way down and waved at everyone she knew as the truck rattled up to the gate.",
+        "right": true
+      },
+      {
+        "text": "Rosa asked her father to let her out at the corner, and she walked the rest of the way to the gate by herself.",
+        "slip": "rw_weakens",
+        "why": "She gets out before the truck reaches the school, so it seems that she does not want to be seen in it."
+      },
+      {
+        "text": "Rosa held on to the broken door with one hand and counted the turns until the truck came to a stop at the gate.",
+        "slip": "rw_off_claim",
+        "why": "This shows that the ride makes her uneasy, and it tells nothing about how she feels when people look."
+      },
+      {
+        "text": "Rosa ran a hand along the old seat and thought of the summer when she and her mother had sewn its cover.",
+        "slip": "rw_off_claim",
+        "why": "This shows that she is fond of the truck, but nobody is watching her here."
+      }
+    ],
+    "solution": [
+      "The claim is not only that Rosa likes the truck but that she likes \"to be seen in it.\"",
+      "So the line has to show other people, and Rosa enjoying it when they look.",
+      "An open window and a wave at everyone she knows show both."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "Rosa rolled her window all the way down and waved at everyone she knew as the truck rattled up to the gate.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-coet-0019",
+    "v": 1,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.coe-text",
+    "difficulty": 1,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "history",
+    "topicKey": "sisters-letters-stop",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "Two sisters, Anna and Clara, grew up in one village and later moved to different towns. For eleven years, they wrote to each other every month. Then, in the spring of 1907, the letters stop. Some readers have guessed that the sisters had quarreled. A local historian has another idea. She proposes that they stopped writing because they had come to live close to each other."
+    },
+    "question": "Which result would give the strongest support to the historian's proposal?",
+    "choices": [
+      {
+        "text": "In a town directory printed in 1908, the two sisters are listed at houses on the same street.",
+        "right": true
+      },
+      {
+        "text": "In a diary kept in 1908, a cousin writes that the two sisters have not spoken since the winter.",
+        "slip": "rw_weakens",
+        "why": "This would fit the guess that the sisters had quarreled, and the historian does not share it."
+      },
+      {
+        "text": "In a list of passengers printed in 1907, one of the two sisters is on a ship going overseas.",
+        "slip": "rw_weakens",
+        "why": "This would put the two sisters much farther apart, and the historian thinks that they had moved closer."
+      },
+      {
+        "text": "In a newspaper printed in 1907, the mail train between the two towns is said to have stopped.",
+        "slip": "rw_off_claim",
+        "why": "This gives a different reason for the end of the letters, and it does not bring the sisters closer to each other."
+      }
+    ],
+    "solution": [
+      "The historian's idea is in the last sentence: the sisters \"had come to live close to each other.\"",
+      "So the result has to tell where the two of them lived after the spring of 1907.",
+      "Two houses on the same street are close, and sisters who live there have no need to write."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "In a town directory printed in 1908, the two sisters are listed at houses on the same street.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-coet-0020",
+    "v": 1,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.coe-text",
+    "difficulty": 1,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "history",
+    "topicKey": "benches-by-pond",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "A path runs around the pond in a city park. Along the path stand twenty benches. Ten of them face the water, and ten face the path itself, where people walk, run, and push strollers by. A student who was drawing a map of the park proposed that visitors would sooner look at other people than at the water."
+    },
+    "question": "Which result would give the strongest support to the student's proposal?",
+    "choices": [
+      {
+        "text": "On most afternoons, the benches facing the path filled up before the benches facing the pond.",
+        "right": true
+      },
+      {
+        "text": "On most afternoons, the benches facing the pond filled up before the benches facing the path.",
+        "slip": "rw_weakens",
+        "why": "Here visitors take the view of the water, and the student thinks that they would sooner watch people."
+      },
+      {
+        "text": "On most afternoons, the benches standing in the sun filled up before the benches in the shade.",
+        "slip": "rw_off_claim",
+        "why": "This is about warmth and light, and it does not tell which view the visitors chose."
+      },
+      {
+        "text": "On most afternoons, the benches standing in the shade filled up before the benches in the sun.",
+        "slip": "rw_off_claim",
+        "why": "This is about keeping cool, and it does not tell which view the visitors chose."
+      }
+    ],
+    "solution": [
+      "The student's idea compares two views: visitors would \"sooner look at other people than at the water.\"",
+      "The text tells which benches give each view: people go by on the path, and the water is in the pond.",
+      "So the benches that face the path should be the ones that visitors take first."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "On most afternoons, the benches facing the path filled up before the benches facing the pond.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-coet-0021",
+    "v": 2,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.coe-text",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "science",
+    "topicKey": "slow-dough-bakery",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "A bakery changed to a new brand of flour in the same week in which its oven room was closed for repairs, so that the dough had to rise in a cold hall. That week, it took nearly twice as long as before. The owner blamed the new flour. One of the bakers proposed instead that the flour had nothing to do with it and that the whole delay came from the cold."
+    },
+    "question": "Which result would give the strongest support to the baker's proposal?",
+    "choices": [
+      {
+        "text": "Left in the cold hall, dough made with the old flour rose just as slowly as dough made with the new flour.",
+        "right": true
+      },
+      {
+        "text": "Left in the cold hall, dough made with the old flour rose much faster than dough made with the new flour.",
+        "slip": "rw_weakens",
+        "why": "In the same cold, the new flour was slower, so the flour did have something to do with the delay."
+      },
+      {
+        "text": "Back in the warm oven room, dough made with the old flour rose just as fast as it had before the repairs.",
+        "slip": "rw_off_claim",
+        "why": "This shows that the oven room works as well as before, but the new flour, which the owner blames, is not in it."
+      },
+      {
+        "text": "Back in the warm oven room, dough made with the new flour rose faster than in the hall but slower than dough made with the old flour.",
+        "slip": "rw_off_claim",
+        "why": "This shows that the cold did some harm, but the new flour is still slower, so the whole delay did not come from the cold."
+      }
+    ],
+    "solution": [
+      "The baker says two things: the flour \"had nothing to do with it,\" and \"the whole delay\" came from the cold.",
+      "The word \"whole\" matters: a result in which the flour does part of the harm does not fit.",
+      "If both kinds of flour are equally slow in the cold, then the flour made no difference."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 2,
+      "blind": [
+        {
+          "reader": "batch 2, second reader",
+          "answer": "Left in the cold hall, dough made with the old flour rose just as slowly as dough made with the new flour.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "choicesOnly": "the last guesser, who saw no text, found the answer and was sure",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-coet-0022",
+    "v": 1,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.coe-text",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "humanities",
+    "topicKey": "sand-under-the-paint",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "A painter was admired for the storms at sea in her pictures. She told reporters that she painted them from memory, beside the stove in her city studio. A museum worker who has cleaned several of the pictures doubts this. He proposes that she painted them out on the shore, with the waves in front of her."
+    },
+    "question": "Which result would give the strongest support to the museum worker's proposal?",
+    "choices": [
+      {
+        "text": "In most of the pictures, grains of beach sand are caught between the bottom layer of paint and the top one.",
+        "right": true
+      },
+      {
+        "text": "In most of the pictures, grains of beach sand are caught between the back of the canvas and its wooden frame.",
+        "slip": "rw_off_claim",
+        "why": "Sand could have come there at any time after the picture was framed, so it does not tell where she painted."
+      },
+      {
+        "text": "In most of the pictures, specks of soot from a stove are caught between the bottom layer of paint and the top one.",
+        "slip": "rw_weakens",
+        "why": "Soot between the layers would mean that a stove was near while she painted, which is what she told the reporters."
+      },
+      {
+        "text": "In most of the pictures, specks of soot from a stove are caught between the back of the canvas and its wooden frame.",
+        "slip": "rw_off_claim",
+        "why": "Soot behind a frame tells about a room where the picture was kept, and not about the place where it was painted."
+      }
+    ],
+    "solution": [
+      "The proposal is about the place where she painted: \"out on the shore.\"",
+      "So look for a sign of the shore that must have come there while she was painting.",
+      "Sand between two layers of paint came there after she began the picture and before she finished it."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "In most of the pictures, grains of beach sand are caught between the bottom layer of paint and the top one.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-coet-0023",
+    "v": 1,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.coe-text",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "history",
+    "topicKey": "recipe-book-three-hands",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "A library owns a handwritten book of about two hundred recipes. The name Edith Marsh stands inside the cover, and visitors are told that the book is hers. A librarian who has looked at it more closely proposes that it was the work of a family over many years: Edith Marsh began it, and then her daughter, and after her a granddaughter, went on with it."
+    },
+    "question": "Which result would give the strongest support to the librarian's proposal?",
+    "choices": [
+      {
+        "text": "The recipes are in three handwritings, and each one starts about twenty years later than the one before.",
+        "right": true
+      },
+      {
+        "text": "The recipes are in three handwritings, and all three are found on pages from the same few months.",
+        "slip": "rw_off_claim",
+        "why": "Three people wrote in the book, but they did it at the same time and not one after another over many years."
+      },
+      {
+        "text": "The recipes are in one handwriting, and it becomes larger and less steady over the last forty pages.",
+        "slip": "rw_weakens",
+        "why": "This would fit one woman who wrote in the book until she was old, with no daughter or granddaughter after her."
+      },
+      {
+        "text": "The recipes are in one handwriting, and the names of three other women stand beside most of them.",
+        "slip": "rw_weakens",
+        "why": "This would mean that one person wrote down recipes from others, and not that others went on with the book."
+      }
+    ],
+    "solution": [
+      "The proposal has two parts: more than one person wrote in the book, and they did so one after another, \"over many years.\"",
+      "Two results show three writers, so look at the dates.",
+      "Handwritings that start about twenty years apart fit a mother, a daughter, and a granddaughter."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "The recipes are in three handwritings, and each one starts about twenty years later than the one before.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-coet-0024",
+    "v": 2,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.coe-text",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "humanities",
+    "topicKey": "cafe-slow-music",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "The owner of a small café plays slow music every afternoon and none in the morning. She has noticed that her afternoon guests stay much longer than her morning guests, and she claims that the music is the reason. Her nephew, who serves the tables, is not so sure. The guests who come in the afternoon, he points out, have usually finished their work for the day."
+    },
+    "question": "Which result would count most against the owner's claim?",
+    "choices": [
+      {
+        "text": "On afternoons when the speakers were broken, guests stayed just as long as they did on other afternoons.",
+        "right": true
+      },
+      {
+        "text": "On mornings when the speakers were broken, guests stayed just as long as they did on other mornings.",
+        "slip": "rw_off_claim",
+        "why": "No music is played in the morning anyway, so broken speakers change nothing then and cannot test her claim."
+      },
+      {
+        "text": "On afternoons when fast music was played, guests left much sooner than they did on other afternoons.",
+        "slip": "rw_opposite",
+        "why": "Without their slow music, the afternoon guests did not stay, which is just what the owner would expect."
+      },
+      {
+        "text": "On mornings when slow music was played, guests left much later than they did on other mornings.",
+        "slip": "rw_opposite",
+        "why": "This helps the owner, since the slow music kept even the morning guests in their seats."
+      }
+    ],
+    "solution": [
+      "The owner says that slow music is the reason why the afternoon guests stay.",
+      "If she is right, guests should stay for a shorter time on an afternoon without the music. A morning cannot show this, because she plays \"none in the morning.\"",
+      "With the speakers broken, the afternoon guests stayed just as long, so something other than the music keeps them there."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 2,
+      "blind": [
+        {
+          "reader": "batch 2, second reader",
+          "answer": "On afternoons when the speakers were broken, guests stayed just as long as they did on other afternoons.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-coet-0025",
+    "v": 1,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.coe-text",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "literature",
+    "topicKey": "play-town-clock",
+    "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from an essay written for this app. It discusses \"The Town Clock,\" a play also written for this app.",
+      "text": "A town has to decide whether to repair its old clock or to buy a new one. For three acts, people bring their reasons to Mayor Lindqvist, who listens to all of them with great patience. Some viewers have admired her fairness. The writer of this essay claims that what looks like fairness is really a way of putting off a decision that the mayor does not dare to make."
+    },
+    "question": "Which line from the play would give the strongest support to the claim in the text?",
+    "choices": [
+      {
+        "text": "\"You are both right,\" says the mayor, and without looking up she writes a later date for the vote in her book.",
+        "right": true
+      },
+      {
+        "text": "\"You are both right,\" says the mayor, and she reads out a plan that takes something from each of the two sides.",
+        "slip": "rw_weakens",
+        "why": "Here she weighs both sides and then decides, so her fairness is real."
+      },
+      {
+        "text": "\"You are both wrong,\" says the mayor, and she signs the order for the new clock before anyone can answer.",
+        "slip": "rw_weakens",
+        "why": "Here she decides at once and alone, which is the reverse of putting a decision off."
+      },
+      {
+        "text": "\"You have both been heard,\" says the mayor, and she turns a page of the novel that she has been reading under the desk.",
+        "slip": "rw_off_claim",
+        "why": "This shows that she was not listening, but it does not show that she is afraid to decide or that she puts the decision off."
+      }
+    ],
+    "solution": [
+      "The claim is that the mayor is \"putting off a decision.\"",
+      "Her words sound fair in more than one line, so look at what she does.",
+      "When she writes down a later date for the vote, the decision has been put off once more."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "\"You are both right,\" says the mayor, and without looking up she writes a later date for the vote in her book.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-coet-0026",
+    "v": 2,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.coe-text",
+    "difficulty": 3,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "literature",
+    "topicKey": "poem-names-of-fields",
+    "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from an essay written for this app. It discusses \"The Names of the Fields,\" a poem also written for this app.",
+      "text": "The speaker of this poem has sold the family farm, and it is easy to hear in it only sorrow over what is gone. Its attention, however, is elsewhere. The new owners have the deed, the fences, and the key to the gate. What they do not have, because the speaker has not told them, is what each field was called at home. In this poem, land belongs to the one who can name it, whatever the law may say."
+    },
+    "question": "Which line from the poem would give the strongest support to the claim in the text?",
+    "choices": [
+      {
+        "text": "\"They hold the deed to thirty numbered acres. / I still hold Candle Field, Long Tom, and Quail.\"",
+        "right": true
+      },
+      {
+        "text": "\"They own the slope I used to walk at evening. / I still can smell the rain on it from here.\"",
+        "slip": "rw_off_claim",
+        "why": "The speaker does keep something here, but it is a smell that is remembered, which is the sorrow that the text sets aside."
+      },
+      {
+        "text": "\"They call it Candle Field, because I told them. / I still can hear my father call it so.\"",
+        "slip": "rw_weakens",
+        "why": "The new owners know the name here, and the text says that the speaker has not told them the names."
+      },
+      {
+        "text": "\"They paid me fairly for Long Tom and Quail. / I still would shake their hands on what we signed.\"",
+        "slip": "rw_weakens",
+        "why": "Here a fair price and a signature have settled everything, which lets the law decide who owns the land."
+      }
+    ],
+    "solution": [
+      "Put the claim in one line: the speaker still owns the fields in a way, by knowing what they are called.",
+      "Names of fields stand in more than one line, so check two phrases: \"because the speaker has not told them\" and \"whatever the law may say.\"",
+      "In one line, the new owners have only the deed and numbers, and the speaker has kept the names."
+    ],
+    "facts": [],
+    "review": {
+      "status": "waiting",
+      "v": 2,
+      "waitsFor": "a second clean reader of this version (hard items need two)",
+      "blind": [
+        {
+          "reader": "batch 2, second reader",
+          "answer": "\"They hold the deed to thirty numbered acres. / I still hold Candle Field, Long Tom, and Quail.\"",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "choicesOnly": "the last guesser, who saw no text, found the answer and was sure",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-coet-0027",
+    "v": 2,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.coe-text",
+    "difficulty": 3,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "history",
+    "topicKey": "potters-marks-kiln",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "The pots of a certain hill town have small signs cut into their bases: a star, a ladder, two crossed lines. These were long taken for signatures, by which a potter let buyers know whose work they were getting. One archaeologist is not convinced. Most of the town's potters, she points out, shared a single large kiln. In her view, the signs were never meant for buyers; they were there so that each potter could find her own pots again when a firing was over."
+    },
+    "question": "Which result would give the strongest support to the archaeologist's view?",
+    "choices": [
+      {
+        "text": "Potters who had small kilns of their own cut no signs into the pots that they sold at the town's markets.",
+        "right": true
+      },
+      {
+        "text": "Potters who used the shared kiln cut no signs into their pots in the two years when the town's markets were closed.",
+        "slip": "rw_weakens",
+        "why": "The pots still had to be sorted after a firing in those years, so signs that stop with the markets seem to be meant for buyers."
+      },
+      {
+        "text": "Potters who had small kilns of their own cut signs into pots for buyers in other towns but not into pots for their neighbors.",
+        "slip": "rw_weakens",
+        "why": "These potters had no shared firing to sort out, and their signs went to strangers who bought from them, so the signs seem to be meant for buyers."
+      },
+      {
+        "text": "Potters who used the shared kiln cut the same signs into their pots that their mothers had cut into theirs.",
+        "slip": "rw_off_claim",
+        "why": "This tells where a potter got her sign, and a family sign could serve buyers as well as a potter who sorts her pots."
+      }
+    ],
+    "solution": [
+      "Her view sets two purposes against each other: \"never meant for buyers,\" but for sorting pots after a shared firing.",
+      "So look for potters who had buyers but did not share a kiln: by her view, they needed no signs.",
+      "Pots that went to the town's markets without signs show that buyers were not the reason for them."
+    ],
+    "facts": [],
+    "review": {
+      "status": "waiting",
+      "v": 2,
+      "waitsFor": "a second clean reader of this version (hard items need two)",
+      "blind": [
+        {
+          "reader": "batch 2, second reader",
+          "answer": "Potters who had small kilns of their own cut no signs into the pots that they sold at the town's markets.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "choicesOnly": "the last guesser, who saw no text, found the answer and was sure",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-coet-0028",
+    "v": 2,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.coe-text",
+    "difficulty": 3,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "science",
+    "topicKey": "bat-counts-devices",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "Every summer for twenty years, volunteers have counted the bats that hunt over a certain lake. For the first ten years, they counted by eye; since then, they have used devices that pick up the calls of the bats. The count jumped in the year when the devices came and has stayed high, and a newspaper wrote that the number of bats had doubled. The volunteer who keeps the records argues that it has hardly changed: the devices, she says, find bats that people miss."
+    },
+    "question": "Which result would give the strongest support to the volunteer's argument?",
+    "choices": [
+      {
+        "text": "When the volunteers counted by eye again last summer, they got about the same number as in the early years.",
+        "right": true
+      },
+      {
+        "text": "When the volunteers counted by eye at another lake last summer, they got about the same number as their devices did there.",
+        "slip": "rw_weakens",
+        "why": "Here the devices find no more bats than people do, so they cannot be the reason why the count jumped."
+      },
+      {
+        "text": "When the volunteers set out a second kind of device last summer, they got about the same number as with the first.",
+        "slip": "rw_off_claim",
+        "why": "This shows that the two devices agree, but both would do so whether the bats had doubled or not."
+      },
+      {
+        "text": "When the volunteers used the devices at another lake last summer, they got about twice the number of the first lake.",
+        "slip": "rw_off_claim",
+        "why": "This compares two lakes in one summer, and the argument is about one lake in the past and today."
+      }
+    ],
+    "solution": [
+      "Her argument is that the way of counting changed and the number of bats did not.",
+      "To test it, the old way of counting has to be used again at the same lake, so that the years can be compared.",
+      "If people count about as many bats as they did in the early years, then the devices made the count jump, and not the bats."
+    ],
+    "facts": [],
+    "review": {
+      "status": "waiting",
+      "v": 2,
+      "waitsFor": "a second clean reader of this version (hard items need two)",
+      "blind": [
+        {
+          "reader": "batch 2, second reader",
+          "answer": "When the volunteers counted by eye again last summer, they got about the same number as in the early years.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "choicesOnly": "the last guesser, who saw no text, found the answer and was sure",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-coet-0029",
+    "v": 1,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.coe-text",
+    "difficulty": 1,
+    "format": "mc",
+    "pool": "test",
+    "topic": "science",
+    "topicKey": "gulls-school-bell",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "At one school, students eat their lunch outside. Every day, as soon as they have gone in, gulls land on the playground and eat the crumbs. The gulls always come just after the bell that ends the meal, as if they had been waiting for it. A student named Tomás proposed that it is the sound of the bell that brings them."
+    },
+    "question": "Which result would give the strongest support to Tomás's proposal?",
+    "choices": [
+      {
+        "text": "On a day when the bell rang half an hour early by mistake, the gulls landed half an hour early too.",
+        "right": true
+      },
+      {
+        "text": "On a day when the school was closed and no bell rang, the gulls landed at the same time as always.",
+        "slip": "rw_weakens",
+        "why": "The gulls came without any bell, so the sound cannot be what brought them."
+      },
+      {
+        "text": "On a day when the students ate on the sports field, the gulls landed there and not on the playground.",
+        "slip": "rw_off_claim",
+        "why": "This shows that the gulls go where the food is, and it says nothing about the bell."
+      },
+      {
+        "text": "On a day when the students left more crumbs than usual, more gulls than usual landed on the playground.",
+        "slip": "rw_off_claim",
+        "why": "This is about how much there is to eat, and the bell has no part in it."
+      }
+    ],
+    "solution": [
+      "The proposal is that \"the sound of the bell\" brings the gulls.",
+      "If that is so, the gulls should come when the bell rings, even when it rings at a different time.",
+      "Only one result changes the time of the bell, and the gulls changed their time with it."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "On a day when the bell rang half an hour early by mistake, the gulls landed half an hour early too.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-coet-0030",
+    "v": 2,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.coe-text",
+    "difficulty": 1,
+    "format": "mc",
+    "pool": "test",
+    "topic": "literature",
+    "topicKey": "story-night-ferry",
+    "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from an essay written for this app. It discusses \"The Night Ferry,\" a short story also written for this app.",
+      "text": "Captain Ruiz has run the night ferry alone for nineteen years. In June, the company sends her a helper, a quiet boy of sixteen named Minh. She shows him how to tie the ropes and how to read the lights along the shore, and she says very little else. The writer of this essay claims that by the end of the summer, the captain has come to trust Minh with her boat."
+    },
+    "question": "Which line from the story would give the strongest support to the claim in the text?",
+    "choices": [
+      {
+        "text": "In August, when the fog came in, she went below to make coffee and left the wheel to him.",
+        "right": true
+      },
+      {
+        "text": "In August, when the wind rose, she sent him to sit with the passengers and steered alone until morning.",
+        "slip": "rw_weakens",
+        "why": "She sends him away when it matters, so she does not yet trust him with the boat."
+      },
+      {
+        "text": "In August, while they waited for the last bus, she told him why she had never learned to swim.",
+        "slip": "rw_off_claim",
+        "why": "This shows that she trusts him with something about herself, but it is not about her boat."
+      },
+      {
+        "text": "In August, before she went to the dentist, she gave him her house key so that he could let the painters in.",
+        "slip": "rw_off_claim",
+        "why": "This shows that she trusts him with her house, but the claim is about her boat."
+      }
+    ],
+    "solution": [
+      "The claim is about trust, and it says what she trusts him with: \"her boat.\"",
+      "She trusts him in more than one line, so look for the one in which something important on the boat is left to him.",
+      "In the fog, when steering is hardest, she goes below and lets him steer."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 2,
+      "blind": [
+        {
+          "reader": "batch 2, second reader",
+          "answer": "In August, when the fog came in, she went below to make coffee and left the wheel to him.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "choicesOnly": "the last guesser, who saw no text, found the answer and was sure",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-coet-0031",
+    "v": 2,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.coe-text",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "test",
+    "topic": "science",
+    "topicKey": "crickets-fall-silent",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "The crickets in a meadow fall silent when somebody walks toward them, even in the dark. Two students thought about how the crickets notice. Lena supposed that they hear the footsteps, as sounds that travel through the air. Kofi did not think that sound came into it at all. He proposed that the crickets feel the steps, because each one shakes the ground a little."
+    },
+    "question": "Which result would give the strongest support to Kofi's proposal?",
+    "choices": [
+      {
+        "text": "The crickets fell silent when a padded weight was dropped on the ground without a sound but not when recorded footsteps were played in a tree.",
+        "right": true
+      },
+      {
+        "text": "The crickets fell silent when recorded footsteps were played in a tree but not when a padded weight was dropped on the ground without a sound.",
+        "slip": "rw_weakens",
+        "why": "Here the crickets notice a sound in the air and miss the shaking of the ground, which is what Lena would expect."
+      },
+      {
+        "text": "The crickets fell silent both when a padded weight was dropped on the ground without a sound and when recorded footsteps were played in a tree.",
+        "slip": "rw_off_claim",
+        "why": "This shows that they can feel the ground shake, but they notice sounds as well, and Kofi leaves no room for sound."
+      },
+      {
+        "text": "The crickets fell silent when a bright lamp was lit at the edge of the meadow but not when a fan blew across the tops of the grass.",
+        "slip": "rw_off_claim",
+        "why": "This is about light and wind, and Kofi speaks of steps that shake the ground."
+      }
+    ],
+    "solution": [
+      "Kofi's proposal has two parts: the crickets feel the ground shake, and sound does not come into it \"at all.\"",
+      "A weight that falls without a sound shakes the ground only, and footsteps played in a tree are sound only.",
+      "So the crickets should fall silent at the weight and pay no attention to the recording."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 2,
+      "blind": [
+        {
+          "reader": "batch 2, second reader",
+          "answer": "The crickets fell silent when a padded weight was dropped on the ground without a sound but not when recorded footsteps were played in a tree.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "choicesOnly": "the last guesser, who saw no text, found the answer and was sure",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-coet-0032",
+    "v": 1,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.coe-text",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "test",
+    "topic": "humanities",
+    "topicKey": "rope-pulling-song",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "An old song from a fishing harbor has a slow, heavy beat, and its words are little more than a list of towns along the coast. It has been thought that young sailors sang it in order to learn where the ports lie. A music scholar sees it differently. In her view, the words hardly mattered: what the crew needed was the beat, which told all of them when to pull on a rope together."
+    },
+    "question": "Which result would give the strongest support to the scholar's view?",
+    "choices": [
+      {
+        "text": "A retired sailor recalled that crews put in any words they liked, as long as everybody pulled in time.",
+        "right": true
+      },
+      {
+        "text": "A retired sailor recalled that crews made a singer begin again whenever he put two towns in the wrong order.",
+        "slip": "rw_weakens",
+        "why": "If the order of the towns had to be right, then the words did matter to the crews."
+      },
+      {
+        "text": "A retired sailor recalled that crews sang it at supper and that somebody counted aloud for work on the ropes.",
+        "slip": "rw_weakens",
+        "why": "If somebody counted aloud for the ropes, the crew did not need the beat of the song to pull together."
+      },
+      {
+        "text": "A retired sailor recalled that crews had taught him the song in the same week as the names of all the ropes.",
+        "slip": "rw_off_claim",
+        "why": "This tells when he learned the song, and it does not tell what the song was used for."
+      }
+    ],
+    "solution": [
+      "Her view has two halves: \"the words hardly mattered,\" and the beat told the crew when to pull.",
+      "So look for a sign that the words could be anything and that the beat had to be right.",
+      "Crews who put in any words they liked but still pulled in time show both halves."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "A retired sailor recalled that crews put in any words they liked, as long as everybody pulled in time.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-coet-0033",
+    "v": 2,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.coe-text",
+    "difficulty": 3,
+    "format": "mc",
+    "pool": "test",
+    "topic": "literature",
+    "topicKey": "novel-modest-mr-pell",
+    "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from an essay written for this app. It discusses \"The House on Carter Hill,\" a novel also written for this app.",
+      "text": "Mr. Pell, who has paid for half the public buildings in the town and will not hear a word of thanks, has generally been taken for the one humble man in the novel. He is nothing of the kind. A humble man does not care whether his good works are noticed. Mr. Pell cares so much that he has found a second thing to be admired for: he turns praise away, this essay argues, in order to be praised for turning it away."
+    },
+    "question": "Which line from the novel would give the strongest support to the claim in the text?",
+    "choices": [
+      {
+        "text": "\"No statue, gentlemen, I beg you,\" said Mr. Pell, and he inquired how soon the newspaper might be told that he had declined.",
+        "right": true
+      },
+      {
+        "text": "\"No statue, gentlemen, I beg you,\" said Mr. Pell, and he inquired why the one proposed was to stand behind the stables.",
+        "slip": "rw_off_claim",
+        "why": "He is vain here, but what he wants is the statue and a better place for it, and not to be praised for refusing it."
+      },
+      {
+        "text": "\"No statue, gentlemen, I beg you,\" said Mr. Pell, and he inquired what it would cost to mend the schoolhouse roof instead.",
+        "slip": "rw_weakens",
+        "why": "Here he thinks of the school and not of himself, which would make him the humble man that the essay says he is not."
+      },
+      {
+        "text": "\"No statue, gentlemen, I beg you,\" said Mr. Pell, and he inquired whether one was planned for Mr. Hale, who had given so much less.",
+        "slip": "rw_off_claim",
+        "why": "This shows that he is jealous of another giver, but it does not show that he wants to be praised for refusing."
+      }
+    ],
+    "solution": [
+      "The claim is more exact than \"Mr. Pell is vain\": he wants \"to be praised for turning it away.\"",
+      "He refuses the statue in all four lines, so look at what he asks about.",
+      "Only a man who wants his refusal to be admired would ask when the newspaper can be told of it."
+    ],
+    "facts": [],
+    "review": {
+      "status": "waiting",
+      "v": 2,
+      "waitsFor": "a second clean reader of this version (hard items need two)",
+      "blind": [
+        {
+          "reader": "batch 2, second reader",
+          "answer": "\"No statue, gentlemen, I beg you,\" said Mr. Pell, and he inquired how soon the newspaper might be told that he had declined.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "choicesOnly": "the last guesser, who saw no text, found the answer and was sure",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-coet-0034",
+    "v": 2,
+    "section": "rw",
+    "domain": "info",
+    "skill": "rw.coe-text",
+    "difficulty": 3,
+    "format": "mc",
+    "pool": "test",
+    "topic": "history",
+    "topicKey": "council-door-lamps",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "text",
+      "text": "In 1890, the council of a mill town passed a rule: every house on a main street was to keep a lamp burning by its door until ten at night. Histories of the town thank the council for lighting its streets. A scholar who has read the council's own papers tells the story the other way around. The members, she argues, asked for no more than they already saw on their way home; the rule did not create a custom but wrote one down."
+    },
+    "question": "Which result would give the strongest support to the scholar's argument?",
+    "choices": [
+      {
+        "text": "In a letter of 1889, a visitor to the town wrote that she could read her map by the lamps at the doors of its main streets.",
+        "right": true
+      },
+      {
+        "text": "In a letter of 1889, a council member wrote that the lamps at the doors of the next town ought to put his own town to shame.",
+        "slip": "rw_weakens",
+        "why": "If the council looked to another town for its example, then its own streets were not yet lit and the rule set out to change them."
+      },
+      {
+        "text": "In a letter of 1891, a visitor to the town wrote that the lamps at the doors of its main streets had all gone out at ten.",
+        "slip": "rw_off_claim",
+        "why": "This was written after the rule, so it shows that people kept to its hour and not what they had done before."
+      },
+      {
+        "text": "In a letter of 1891, a council member wrote that he had counted nineteen dark doors on his way home along the main streets.",
+        "slip": "rw_weakens",
+        "why": "If doors were dark even after the rule, a lamp at every door can hardly have been the custom before it."
+      }
+    ],
+    "solution": [
+      "The claim is that the custom was there before the rule: members asked for what \"they already saw.\"",
+      "So the evidence has to show lamps on the main streets of this same town before 1890.",
+      "A map that can be read by the lamps at the doors in 1889 shows that people lit them before anyone told them to."
+    ],
+    "facts": [],
+    "review": {
+      "status": "waiting",
+      "v": 2,
+      "waitsFor": "a second clean reader of this version (hard items need two)",
+      "blind": [
+        {
+          "reader": "batch 2, second reader",
+          "answer": "In a letter of 1889, a visitor to the town wrote that she could read her map by the lamps at the doors of its main streets.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  }
+]

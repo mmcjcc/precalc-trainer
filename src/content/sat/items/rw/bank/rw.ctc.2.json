@@ -1,0 +1,1027 @@
+[
+  {
+    "id": "rw-ctc-0013",
+    "v": 1,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.ctc",
+    "difficulty": 1,
+    "format": "mc",
+    "pool": "test",
+    "topic": "history",
+    "topicKey": "library-talking-tables",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "pair",
+      "texts": [
+        {
+          "label": "Text 1",
+          "text": "The library should close the talking tables on its second floor. People go to a library to read, and reading needs silence. Every voice drives a reader away."
+        },
+        {
+          "label": "Text 2",
+          "text": "I counted the people on the second floor on ten Tuesdays, five before the talking tables came and five after. Before, there were about twelve. Now there are about thirty, and at most of the tables, people have the same book open in front of them and stop to ask each other what a line means. In the silent room down the hall, there are empty chairs, as there always were."
+        }
+      ]
+    },
+    "question": "How would the author of Text 2 probably answer the claim in Text 1 that \"every voice drives a reader away\"?",
+    "choices": [
+      {
+        "text": "By saying that most of the people at the tables talk about what they are reading",
+        "right": true
+      },
+      {
+        "text": "By saying that most of the people at the tables stay for only a short time",
+        "slip": "rw_not_stated",
+        "why": "The author counts people and tells what they do, and never says how long they stay."
+      },
+      {
+        "text": "By saying that most of the people at the tables speak in a low voice",
+        "slip": "rw_not_stated",
+        "why": "Talk that hardly anyone hears would be a good reply, but Text 2 never says how loud or how quiet the tables are."
+      },
+      {
+        "text": "By saying that most of the people at the tables read in the silent room afterward",
+        "slip": "rw_opposite",
+        "why": "The silent room still has \"empty chairs, as there always were,\" and nobody is said to go there from the tables."
+      }
+    ],
+    "solution": [
+      "Text 1 sees two kinds of people, those who talk and those who read, and it says that the first drive out the second.",
+      "In Text 2 they are the same people: at most tables they \"have the same book open\" and ask each other \"what a line means.\"",
+      "So its author would say that this talk is part of reading."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "By saying that most of the people at the tables talk about what they are reading",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-ctc-0014",
+    "v": 2,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.ctc",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "test",
+    "topic": "science",
+    "topicKey": "feeder-in-the-forest",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "pair",
+      "texts": [
+        {
+          "label": "Text 1",
+          "text": "It may seem kind to hang up a bird feeder in winter, but it does the birds no good in the end. A bird that can fill up at a feeder stops looking for food of its own. Take the feeder away, and the bird no longer knows how to live."
+        },
+        {
+          "label": "Text 2",
+          "text": "In one forest, a feeder had hung every winter for twenty years. Another forest had never had one. Researchers put leg bands on twenty small birds in each and then, in January, took the feeder down. In March, about as many banded birds were alive in one forest as in the other. The researchers were not surprised. All through the fall, they had seen the birds take a few seeds from the feeder and fly off to pick insects out of the bark."
+        }
+      ]
+    },
+    "question": "How would the author of Text 2 probably answer the claim in Text 1 that without its feeder, a bird \"no longer knows how to live\"?",
+    "choices": [
+      {
+        "text": "By replying that birds go on finding food in the forest while they have a feeder",
+        "right": true
+      },
+      {
+        "text": "By replying that birds learn again to find food in the forest once their feeder is gone",
+        "slip": "rw_opposite",
+        "why": "Those birds had nothing to learn again, because they were picking insects out of the bark \"all through the fall,\" with the feeder still there."
+      },
+      {
+        "text": "By replying that birds come to a feeder only on the coldest days of the winter",
+        "slip": "rw_opposite",
+        "why": "The researchers had seen birds at the feeder \"all through the fall,\" so the birds did not wait for the cold."
+      },
+      {
+        "text": "By replying that birds have learned to find food in the forest before they first see a feeder",
+        "slip": "rw_not_stated",
+        "why": "Text 2 never says when these birds learned to look for food, and what it shows is birds that do so with a feeder nearby."
+      }
+    ],
+    "solution": [
+      "Text 1 says that a bird is lost without its feeder because it has stopped looking for food of its own.",
+      "The last sentence of Text 2 is about the fall, when the feeder was still up: they took \"a few seeds\" and flew off \"to pick insects out of the bark.\"",
+      "So they had never stopped, and that is why losing the feeder did them no harm."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 2,
+      "blind": [
+        {
+          "reader": "batch 2, second reader",
+          "answer": "By replying that birds go on finding food in the forest while they have a feeder",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-ctc-0015",
+    "v": 2,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.ctc",
+    "difficulty": 3,
+    "format": "mc",
+    "pool": "test",
+    "topic": "humanities",
+    "topicKey": "two-portraits-of-a-father",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "pair",
+      "texts": [
+        {
+          "label": "Text 1",
+          "text": "The camera is the only honest portrait maker. A painter chooses; a lens receives. Whatever stood before it is there in the picture, and nobody's opinion has come between."
+        },
+        {
+          "label": "Text 2",
+          "text": "I have two photographs of my father, taken a minute apart while he shelled peas. I had asked him for nothing, and I have altered nothing since. In the first he is laughing at something my brother has said; in the second he has stopped. A magazine to which I had sent both printed the second, with no words but his name, and strangers wrote to ask why he was so sad. He is sad about as often as other people are. Both pictures are true, he said, and theirs was the one that people would believe."
+        }
+      ]
+    },
+    "question": "How would the author of Text 2 probably answer the claim in Text 1 that in a photograph \"nobody's opinion has come between\"?",
+    "choices": [
+      {
+        "text": "By replying that an opinion comes in when somebody picks which picture to print",
+        "right": true
+      },
+      {
+        "text": "By replying that an opinion comes in when somebody picks which words to print beside a picture",
+        "slip": "rw_opposite",
+        "why": "The magazine printed the picture \"with no words but his name,\" and the strangers thought him sad all the same."
+      },
+      {
+        "text": "By replying that an opinion comes in when somebody picks which part of a picture to print",
+        "slip": "rw_not_stated",
+        "why": "The magazine is said to have printed the second of two pictures, and nothing says that it cut away any part of it."
+      },
+      {
+        "text": "By replying that an opinion comes in when somebody picks which face a sitter should make",
+        "slip": "rw_opposite",
+        "why": "The author asked the father \"for nothing\" while he shelled peas, so nobody had told him how to look."
+      }
+    ],
+    "solution": [
+      "The author shuts several doors one after another: nothing was asked of the father, nothing was altered, and no words were printed but his name.",
+      "One step is left. The magazine had both pictures and printed the second, the one in which he has stopped laughing.",
+      "\"Both pictures are true,\" and yet the one that was chosen made strangers think him sad. So the opinion came in with the choice."
+    ],
+    "facts": [],
+    "review": {
+      "status": "waiting",
+      "v": 2,
+      "waitsFor": "a second clean reader of this version (hard items need two)",
+      "blind": [
+        {
+          "reader": "batch 2, second reader",
+          "answer": "By replying that an opinion comes in when somebody picks which picture to print",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-ctc-0016",
+    "v": 1,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.ctc",
+    "difficulty": 1,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "literature",
+    "topicKey": "reluctant-donkey",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "pair",
+      "texts": [
+        {
+          "label": "Text 1",
+          "text": "A story for young children should have no hard words in it. A child who meets a word that she does not know will stop, and a child who stops will put the book down."
+        },
+        {
+          "label": "Text 2",
+          "text": "Every fall I read my first graders the same story, and every fall there is one word in it that none of them knows. \"The donkey was reluctant,\" I read, and I turn the page. There is the donkey, with all four feet planted, and three people are pushing it from behind. Nobody asks me anything. By recess, the children are telling me that they are reluctant to put on their coats."
+        }
+      ]
+    },
+    "question": "How would the author of Text 2 probably answer the claim in Text 1 that a child who meets a word that she does not know \"will stop\"?",
+    "choices": [
+      {
+        "text": "By saying that children can tell from the story what a hard word means",
+        "right": true
+      },
+      {
+        "text": "By saying that children can ask a grown-up what a hard word means",
+        "slip": "rw_opposite",
+        "why": "The teacher is right there, and \"nobody asks me anything.\""
+      },
+      {
+        "text": "By saying that children can enjoy a story and pass over a hard word in it",
+        "slip": "rw_opposite",
+        "why": "These children do not pass over the word, because by recess they are using it."
+      },
+      {
+        "text": "By saying that children can learn a hard word before the story begins",
+        "slip": "rw_not_stated",
+        "why": "Each fall the story has a word \"that none of them knows\" when the reading starts."
+      }
+    ],
+    "solution": [
+      "In Text 2 the children hear \"reluctant\" and then see the donkey \"with all four feet planted,\" so the story shows them what the word means.",
+      "\"By recess\" they use the word correctly for their coats, and nobody had to stop and explain it."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "By saying that children can tell from the story what a hard word means",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-ctc-0017",
+    "v": 1,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.ctc",
+    "difficulty": 1,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "history",
+    "topicKey": "faces-in-old-photographs",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "pair",
+      "texts": [
+        {
+          "label": "Text 1",
+          "text": "Look at the oldest photographs in our town museum. Not one person in them is smiling. Life was hard in those days, and the faces show it."
+        },
+        {
+          "label": "Text 2",
+          "text": "The man who took many of the photographs in our town museum also kept a diary, and the museum has that, too. On one page he wrote that a certain Mrs. Hale had laughed the whole time that he was setting up the camera. Then he told her what he told everyone. She was to think of nothing and not move her mouth until he had counted to six. Her photograph hangs by the door. She looks as serious as a judge."
+        }
+      ]
+    },
+    "question": "How would the author of Text 2 probably answer the claim in Text 1 that people did not smile because life was hard, \"and the faces show it\"?",
+    "choices": [
+      {
+        "text": "By saying that the people in the photographs had been told to keep their faces still",
+        "right": true
+      },
+      {
+        "text": "By saying that the people in the photographs had wanted to look important",
+        "slip": "rw_not_stated",
+        "why": "The woman does look \"as serious as a judge,\" but she had been laughing, and nothing says that she wished to look that way."
+      },
+      {
+        "text": "By saying that the people in the photographs had been nervous about the camera",
+        "slip": "rw_opposite",
+        "why": "The woman \"had laughed the whole time\" while the camera was being set up, which does not sound nervous."
+      },
+      {
+        "text": "By saying that the people in the photographs had grown tired of waiting",
+        "slip": "rw_not_stated",
+        "why": "She was laughing while she waited, and the diary never says that anyone was tired."
+      }
+    ],
+    "solution": [
+      "The diary says that Mrs. Hale was laughing just before the picture, so her serious face does not show how she felt.",
+      "The words \"not move her mouth until he had counted to six\" give the real reason, and it was \"what he told everyone.\""
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "By saying that the people in the photographs had been told to keep their faces still",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-ctc-0018",
+    "v": 2,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.ctc",
+    "difficulty": 1,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "science",
+    "topicKey": "clear-pond-green-pond",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "pair",
+      "texts": [
+        {
+          "label": "Text 1",
+          "text": "The pond in Hollis Park must be the healthiest pond in town. The water is so clear that you can count the stones on the bottom. The pond behind the school, which is green and cloudy, cannot compare with it."
+        },
+        {
+          "label": "Text 2",
+          "text": "Our science club took a jar of water from the pond behind the school and another from the pond in Hollis Park. We looked at both through a microscope, one drop at a time. In the green water, we found eleven kinds of tiny animals. In the clear water, we found one. We do not know the reason yet, and that is what we want to find out next."
+        }
+      ]
+    },
+    "question": "How would the author of Text 2 probably answer the claim in Text 1 that the pond in Hollis Park \"must be the healthiest pond in town\"?",
+    "choices": [
+      {
+        "text": "By pointing out that the clear pond has fewer kinds of life in it than the green one",
+        "right": true
+      },
+      {
+        "text": "By pointing out that the clear pond has fewer kinds of life in it than it used to have",
+        "slip": "rw_not_stated",
+        "why": "Text 2 tells what the club saw in two jars of water, and nothing about what lived in either pond before."
+      },
+      {
+        "text": "By pointing out that the clear pond has a kind of life in it that harms the other kinds",
+        "slip": "rw_not_stated",
+        "why": "The club found only one kind of animal in the clear water, and it says, \"We do not know the reason yet.\""
+      },
+      {
+        "text": "By pointing out that the clear pond has a kind of life in it that can make people sick",
+        "slip": "rw_not_stated",
+        "why": "Text 2 counts the kinds of animals in the water, and it never says that any of them is bad for people."
+      }
+    ],
+    "solution": [
+      "Text 1 goes by how the water looks, and Text 2 by what lives in it.",
+      "The words that decide are \"eleven kinds of tiny animals\" in the green water and \"one\" in the clear water."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 2,
+      "blind": [
+        {
+          "reader": "batch 2, second reader",
+          "answer": "By pointing out that the clear pond has fewer kinds of life in it than the green one",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "choicesOnly": "the last guesser, who saw no text, found the answer and was sure",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-ctc-0019",
+    "v": 1,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.ctc",
+    "difficulty": 1,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "humanities",
+    "topicKey": "band-last-page-first",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "pair",
+      "texts": [
+        {
+          "label": "Text 1",
+          "text": "A band should play a piece from beginning to end at every rehearsal. That is how the audience is going to hear it. If the players practice it in any other way, they never learn it well."
+        },
+        {
+          "label": "Text 2",
+          "text": "For five weeks, our band played the whole march at every rehearsal. The opening got better and better. The ending did not, because our hour was nearly over whenever we came to it. Then Ms. Duarte changed one thing. We opened the next rehearsal with the last page, and we did the same the week after. It was the same hour, with the same players, at the same speed. At the concert, the ending was the best part of the march."
+        }
+      ]
+    },
+    "question": "How would the author of Text 2 probably answer the claim in Text 1 that players who practice a piece in any other way \"never learn it well\"?",
+    "choices": [
+      {
+        "text": "By saying that the band learned the ending well once it practiced the last page first",
+        "right": true
+      },
+      {
+        "text": "By saying that the band learned the ending well once it practiced the last page slowly",
+        "slip": "rw_opposite",
+        "why": "The band played \"at the same speed\" as before, and the last page was no exception."
+      },
+      {
+        "text": "By saying that the band learned the ending well once it was given a longer rehearsal",
+        "slip": "rw_opposite",
+        "why": "Text 2 says that \"it was the same hour,\" so the band had no extra time."
+      },
+      {
+        "text": "By saying that the band learned the ending well once each player practiced it alone",
+        "slip": "rw_not_stated",
+        "why": "The band works on the last page together at its rehearsals, and nobody is said to practice alone."
+      }
+    ],
+    "solution": [
+      "\"Ms. Duarte changed one thing\" tells you to look for that thing, and the next sentence gives it: the band \"opened the next rehearsal with the last page.\"",
+      "The hour, the players, and the speed were \"the same,\" so only the order can have made the ending better."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "By saying that the band learned the ending well once it practiced the last page first",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-ctc-0020",
+    "v": 2,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.ctc",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "history",
+    "topicKey": "one-more-lane",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "pair",
+      "texts": [
+        {
+          "label": "Text 1",
+          "text": "At five in the afternoon, the cars on Harlan Street hardly move. The cure is simple: add a lane. When the same cars have more room, they will go faster."
+        },
+        {
+          "label": "Text 2",
+          "text": "Three years ago, our town added a lane to Bridge Street. That spring, the drive home took half as long as before, and everyone was pleased. A year later, it took as long as ever. I went back to the old counts. More than a third of the cars had not been there at that hour before the work was done. Their drivers had been taking the bus, or waiting until six, and had come back when they heard how easy the drive had become."
+        }
+      ]
+    },
+    "question": "How would the author of Text 2 probably answer the claim in Text 1 that \"when the same cars have more room, they will go faster\"?",
+    "choices": [
+      {
+        "text": "By replying that a wider street soon draws people who had been riding the bus or driving at a later hour",
+        "right": true
+      },
+      {
+        "text": "By replying that a wider street soon draws people who had been driving home by way of other streets",
+        "slip": "rw_not_stated",
+        "why": "It could happen, but the only drivers that Text 2 tells about \"had been taking the bus, or waiting until six.\""
+      },
+      {
+        "text": "By replying that a wider street soon draws people who had been living or shopping in other towns",
+        "slip": "rw_not_stated",
+        "why": "The new drivers in Text 2 had been in town all along, \"taking the bus, or waiting until six.\""
+      },
+      {
+        "text": "By replying that a wider street soon draws people who had been staying at home because of the traffic",
+        "slip": "rw_opposite",
+        "why": "The new drivers had been making the trip before, only by bus or after six o'clock."
+      }
+    ],
+    "solution": [
+      "The word to question in Text 1 is \"same\": it expects the same cars on the wider street.",
+      "Text 2 counted, and \"more than a third of the cars\" were new at that hour. Their drivers \"had been taking the bus, or waiting until six.\""
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 2,
+      "blind": [
+        {
+          "reader": "batch 2, second reader",
+          "answer": "By replying that a wider street soon draws people who had been riding the bus or driving at a later hour",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "choicesOnly": "the last guesser, who saw no text, found the answer and was sure",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-ctc-0021",
+    "v": 2,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.ctc",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "literature",
+    "topicKey": "first-sentence-of-a-novel",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "pair",
+      "texts": [
+        {
+          "label": "Text 1",
+          "text": "The first sentence is the most important one in a novel, for it has to seize the reader by the sleeve. A writer should get it exactly right before going on to the second."
+        },
+        {
+          "label": "Text 2",
+          "text": "My last novel used to begin with a storm. It was the best sentence I had ever written, and for a year I would not touch it, while one chapter after another leaned over to make room for it. The book, meanwhile, was turning into the story of a quiet man who repairs clocks. On the day I finished the last page, I took out the storm and gave him a door to open. Readers tell me that they liked him from that door on."
+        }
+      ]
+    },
+    "question": "How would the author of Text 2 probably answer the claim in Text 1 that a writer should get the first sentence \"exactly right before going on to the second\"?",
+    "choices": [
+      {
+        "text": "By replying that the first sentence is best settled when the whole book has been written",
+        "right": true
+      },
+      {
+        "text": "By replying that the first sentence is best settled when a few chapters have been written",
+        "slip": "rw_opposite",
+        "why": "The storm stayed while \"one chapter after another\" was written, and it went out only when the last page was finished."
+      },
+      {
+        "text": "By replying that the first sentence is best settled when the writer has left it alone for a year",
+        "slip": "rw_opposite",
+        "why": "The author did leave the storm alone for a year, and it still turned out to be the wrong beginning."
+      },
+      {
+        "text": "By replying that the first sentence is best settled when the writer has tried others in its place",
+        "slip": "rw_not_stated",
+        "why": "The author made one change, from the storm to the door, and never tells of trying out any other beginning."
+      }
+    ],
+    "solution": [
+      "The storm stood still while the book \"was turning into the story of a quiet man,\" so the early sentence no longer fit.",
+      "The words \"on the day I finished the last page\" say when the new beginning was written: once the whole book was there."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 2,
+      "blind": [
+        {
+          "reader": "batch 2, second reader",
+          "answer": "By replying that the first sentence is best settled when the whole book has been written",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "choicesOnly": "the last guesser, who saw no text, found the answer and was sure",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-ctc-0022",
+    "v": 2,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.ctc",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "science",
+    "topicKey": "fireflies-and-the-lamp",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "pair",
+      "texts": [
+        {
+          "label": "Text 1",
+          "text": "Fireflies used to fill the yards of our town, and now there are only a few. The lawn mower is to blame. Fireflies need tall grass, and as long as people keep cutting it, they will stay away."
+        },
+        {
+          "label": "Text 2",
+          "text": "Our two yards lie side by side, and the same mower cuts both of them every Saturday. Mine is next to a street lamp. My neighbor's is dark. For ten nights we each counted flashes from behind a board that kept the lamp out of our eyes. I saw about four an hour, and she saw about thirty. Then the lamp went out, and it was two weeks before anyone came to repair it. By the end of the second week, I was counting nineteen."
+        }
+      ]
+    },
+    "question": "How would the author of Text 2 probably answer the claim in Text 1 that fireflies \"will stay away\" as long as people keep cutting the grass?",
+    "choices": [
+      {
+        "text": "By answering that fireflies will come to short grass if there is no bright light near it",
+        "right": true
+      },
+      {
+        "text": "By answering that fireflies are there in short grass but are hard to see in a bright light",
+        "slip": "rw_opposite",
+        "why": "Both of them counted \"from behind a board that kept the lamp out of our eyes,\" so the lamp did not hide the flashes from them."
+      },
+      {
+        "text": "By answering that fireflies will come to short grass if it is not cut for a week or two",
+        "slip": "rw_opposite",
+        "why": "The same mower cut both yards \"every Saturday,\" and nothing in Text 2 says that it stopped."
+      },
+      {
+        "text": "By answering that fireflies will come to short grass if the ground under it stays damp",
+        "slip": "rw_not_stated",
+        "why": "The two yards differ in their light, and Text 2 never says how wet or dry either of them is."
+      }
+    ],
+    "solution": [
+      "The grass is cut the same way in both yards, so the mower cannot be the reason for four flashes in one and thirty in the other.",
+      "What differs is the lamp, and when \"the lamp went out,\" the count went from four to nineteen.",
+      "That is all that the two yards show. Text 2 does not say that mowing is good for fireflies, only that these came to grass that was cut every week."
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 2,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "By answering that fireflies will come to short grass if there is no bright light near it",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "batch 2, second reader",
+          "answer": "By answering that fireflies will come to short grass if there is no bright light near it",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "choicesOnly": "the last guesser, who saw no text, found the answer and was sure",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-ctc-0023",
+    "v": 2,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.ctc",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "history",
+    "topicKey": "regent-movie-theater",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "pair",
+      "texts": [
+        {
+          "label": "Text 1",
+          "text": "Television closed the Regent. Our town got its first television station in the fall of 1954, and that winter the old movie theater shut its doors. People had found something to watch at home, and that was the end of it."
+        },
+        {
+          "label": "Text 2",
+          "text": "The Regent's ticket books are in the county museum. In 1949 it sold about nine hundred tickets a week, at a quarter each. In the summer of 1954, before there was any television in town, it sold two hundred, still at a quarter. The tire factory around the corner had closed in 1950. Until then, people had gone straight from work to the movies, and afterward most of them went to work somewhere else."
+        }
+      ]
+    },
+    "question": "How would the author of Text 2 probably answer the claim in Text 1 that \"television closed the Regent\"?",
+    "choices": [
+      {
+        "text": "By pointing out that the Regent lost most of its audience earlier, when a factory nearby closed",
+        "right": true
+      },
+      {
+        "text": "By pointing out that the Regent lost most of its audience earlier, when a larger theater opened",
+        "slip": "rw_not_stated",
+        "why": "The tire factory is the only other business in Text 2, and no other theater is mentioned."
+      },
+      {
+        "text": "By pointing out that the Regent lost most of its audience earlier, when it raised its prices",
+        "slip": "rw_opposite",
+        "why": "Tickets cost a quarter in 1949 and \"still\" cost a quarter in 1954."
+      },
+      {
+        "text": "By pointing out that the Regent lost most of its audience earlier, when it stopped showing new movies",
+        "slip": "rw_not_stated",
+        "why": "Text 2 tells how many tickets were sold and what they cost, and nothing about which movies the Regent showed."
+      }
+    ],
+    "solution": [
+      "Compare the two counts in Text 2, nine hundred tickets a week in 1949 and two hundred in the summer of 1954, \"before there was any television in town.\"",
+      "Then look for what happened between them: the tire factory closed in 1950, and people no longer went \"straight from work to the movies.\""
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 2,
+      "blind": [
+        {
+          "reader": "batch 2, second reader",
+          "answer": "By pointing out that the Regent lost most of its audience earlier, when a factory nearby closed",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-ctc-0024",
+    "v": 1,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.ctc",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "humanities",
+    "topicKey": "acosta-street-mural",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "pair",
+      "texts": [
+        {
+          "label": "Text 1",
+          "text": "A mural belongs in the hands of a professional. When the people of a street paint one themselves, it may please them for a summer, but it will not last. In a few years, the wall will be a mess."
+        },
+        {
+          "label": "Text 2",
+          "text": "On Acosta Street, twenty-six neighbors painted a mural ten years ago. Across from it, a painter of some fame had made one the year before, with the same paint and on the same kind of wall. His was covered with scribbles within a year. Ours has never been scribbled on, and nobody has had to touch it up. The boys who hang around on our corner will tell you which cloud was painted by whose aunt."
+        }
+      ]
+    },
+    "question": "How would the author of Text 2 probably answer the claim in Text 1 that a mural painted by the people of a street \"will not last\"?",
+    "choices": [
+      {
+        "text": "By replying that such a mural may last because people nearby know who made it",
+        "right": true
+      },
+      {
+        "text": "By replying that such a mural may last because people nearby can repair it",
+        "slip": "rw_opposite",
+        "why": "Neighbors could do that, but \"nobody has had to touch it up\" in ten years."
+      },
+      {
+        "text": "By replying that such a mural may last because people nearby have a professional help them",
+        "slip": "rw_not_stated",
+        "why": "The famous painter made the other mural, and nobody is said to have helped the neighbors with theirs."
+      },
+      {
+        "text": "By replying that such a mural may last because people nearby paint it with better materials",
+        "slip": "rw_opposite",
+        "why": "The two murals were made \"with the same paint and on the same kind of wall.\""
+      }
+    ],
+    "solution": [
+      "The paint and the wall were the same, and only the neighbors' mural has stayed clean, so something else must protect it.",
+      "The last sentence names it: the boys on the corner can tell \"which cloud was painted by whose aunt.\""
+    ],
+    "facts": [],
+    "review": {
+      "status": "passed",
+      "v": 1,
+      "blind": [
+        {
+          "reader": "batch 2, first reader",
+          "answer": "By replying that such a mural may last because people nearby know who made it",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-ctc-0025",
+    "v": 2,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.ctc",
+    "difficulty": 3,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "science",
+    "topicKey": "seventy-percent-rain",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "pair",
+      "texts": [
+        {
+          "label": "Text 1",
+          "text": "\"A 70 percent chance of rain\" sounds like knowledge, but it can never be wrong. If it rains, the forecaster nods. If it stays dry, he nods again, for he had left himself the other thirty. A statement that nothing can prove wrong tells us nothing."
+        },
+        {
+          "label": "Text 2",
+          "text": "For any one Tuesday, I grant it. But for three years I have written down what our station said each morning and whether I then got wet. On the days for which it said 70, it rained on about seven in ten; on the days for which it said 30, on about three in ten. That need not have been so. A station that said 70 every morning, out of laziness, would be safe on each of them and would stand there in June with its number and a dry spring behind it."
+        }
+      ]
+    },
+    "question": "How would the author of Text 2 probably answer the claim in Text 1 that such a forecast \"can never be wrong\"?",
+    "choices": [
+      {
+        "text": "By replying that such a forecast can be proved wrong, but only by a record kept over a great many days",
+        "right": true
+      },
+      {
+        "text": "By replying that such a forecast can be proved wrong, but only when the number in it is 0 or 100",
+        "slip": "rw_opposite",
+        "why": "The author checked the days with a 70 and the days with a 30, and says of the result, \"That need not have been so.\""
+      },
+      {
+        "text": "By replying that such a forecast can be proved wrong, but only by a comparison with other stations",
+        "slip": "rw_not_stated",
+        "why": "The author compares what one station said with the weather itself, and never asks what other stations said."
+      },
+      {
+        "text": "By replying that such a forecast can be proved wrong, but only by someone who knows how it was made",
+        "slip": "rw_opposite",
+        "why": "The author needed only a list of what the station said each morning and \"whether I then got wet.\""
+      }
+    ],
+    "solution": [
+      "\"For any one Tuesday, I grant it\" agrees with Text 1 about a single day, and \"But for three years\" shows where the author stops agreeing.",
+      "The record could have come out otherwise (\"That need not have been so\"), and a careless station would be caught by \"a dry spring,\" so many days together can prove a forecast wrong."
+    ],
+    "facts": [],
+    "review": {
+      "status": "waiting",
+      "v": 2,
+      "waitsFor": "a second clean reader of this version (hard items need two)",
+      "blind": [
+        {
+          "reader": "batch 2, second reader",
+          "answer": "By replying that such a forecast can be proved wrong, but only by a record kept over a great many days",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "choicesOnly": "the last guesser, who saw no text, found the answer and was sure",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-ctc-0026",
+    "v": 2,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.ctc",
+    "difficulty": 3,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "literature",
+    "topicKey": "woman-folding-shirts",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "pair",
+      "texts": [
+        {
+          "label": "Text 1",
+          "text": "To know people in a story is to know what they think. A novel can tell us. A play has only what is said and done before our eyes, and so it will always know its people less well."
+        },
+        {
+          "label": "Text 2",
+          "text": "In my second play, a woman hears that her brother is alive after all, and goes on folding shirts. I had written her a speech for that moment. The actress asked for one evening without it, and I have never put it back. On that first night, when two sleeves would not meet, somebody in the third row gasped. I do not know what the woman was thinking; nor, she tells me, does the actress. But nobody in the theater doubted that there was something to know, and in the lobby each of them told me what it was, and no two agreed."
+        }
+      ]
+    },
+    "question": "How would the author of Text 2 probably answer the claim in Text 1 that a play \"will always know its people less well\"?",
+    "choices": [
+      {
+        "text": "By replying that a play can make people sense a thought that is never spoken, even if the playwright could not say what it is",
+        "right": true
+      },
+      {
+        "text": "By replying that a play can make people sense a thought that is never spoken, even if they could not say what it is",
+        "slip": "rw_opposite",
+        "why": "In the lobby \"each of them told me what it was,\" so the people who had watched could say it, each in a different way."
+      },
+      {
+        "text": "By replying that a play can make people sense a thought that is never spoken, as long as the actress knows what it is",
+        "slip": "rw_opposite",
+        "why": "The actress says that she does not know what the woman was thinking either, and somebody gasped all the same."
+      },
+      {
+        "text": "By replying that a play can make people sense a thought that is never spoken, as long as everyone takes it to be the same",
+        "slip": "rw_opposite",
+        "why": "Everyone was sure that there was a thought, and yet \"no two agreed\" on what it was."
+      }
+    ],
+    "solution": [
+      "Without the speech, the woman only folds shirts, and yet somebody gasped and \"nobody in the theater doubted that there was something to know.\"",
+      "Then see who knows what the thought is. The author writes, \"I do not know what the woman was thinking,\" and the actress does not know, either.",
+      "So the scene did not need anyone who knew the thought, and it did not need people to agree on it."
+    ],
+    "facts": [],
+    "review": {
+      "status": "waiting",
+      "v": 2,
+      "waitsFor": "a second clean reader of this version (hard items need two)",
+      "blind": [
+        {
+          "reader": "batch 2, second reader",
+          "answer": "By replying that a play can make people sense a thought that is never spoken, even if the playwright could not say what it is",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rw-ctc-0027",
+    "v": 2,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.ctc",
+    "difficulty": 3,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "history",
+    "topicKey": "paths-across-the-lawn",
+    "truth": "invented-study",
+    "stimulus": {
+      "kind": "pair",
+      "texts": [
+        {
+          "label": "Text 1",
+          "text": "A path worn across a lawn is a small act of selfishness, many times repeated. The designer laid the paved walks with the whole park in view. The walker who leaves them has only himself in mind, and he teaches the grass nothing but his own hurry."
+        },
+        {
+          "label": "Text 2",
+          "text": "When our college built its library, the gardener persuaded everyone to pave nothing until spring. By April, eleven brown lines ran across the lawn. He paved nine of them, and in thirty years I have not seen the grass worn anywhere else. It is true that no student who crossed that lawn in December had the whole of it in mind. Each was cold and late for something. It was only from the roof, when the snow had gone, that one could see what they had drawn."
+        }
+      ]
+    },
+    "question": "How would the author of Text 2 probably answer the claim in Text 1 that a worn path teaches \"nothing but\" the walker's \"own hurry\"?",
+    "choices": [
+      {
+        "text": "By replying that walkers who think only of themselves can show other people where the walks should go",
+        "right": true
+      },
+      {
+        "text": "By replying that walkers who think only of themselves can learn from one another where the walks should go",
+        "slip": "rw_opposite",
+        "why": "Each walker was only \"cold and late for something,\" and what they had drawn could be seen \"only from the roof.\""
+      },
+      {
+        "text": "By replying that walkers who think only of themselves will keep to the walks if these are easy to see",
+        "slip": "rw_not_stated",
+        "why": "The grass has not been worn since the lines were paved, and Text 2 never says that this has to do with how well the walks can be seen."
+      },
+      {
+        "text": "By replying that walkers who think only of themselves will keep to the walks once they have seen the harm they do",
+        "slip": "rw_not_stated",
+        "why": "Only from the roof could one see the lines, and nobody is said to have changed his way because of them."
+      }
+    ],
+    "solution": [
+      "\"It is true that\" gives Text 1 its point: each student was \"cold and late for something\" and did not think of the whole lawn.",
+      "Yet the gardener paved nine of the lines, and in thirty years the grass has not been \"worn anywhere else.\" So all the hurried walkers together had shown where the walks belonged."
+    ],
+    "facts": [],
+    "review": {
+      "status": "waiting",
+      "v": 2,
+      "waitsFor": "a second clean reader of this version (hard items need two)",
+      "blind": [
+        {
+          "reader": "batch 2, second reader",
+          "answer": "By replying that walkers who think only of themselves can show other people where the walks should go",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the fact checker found nothing false taught",
+      "choicesOnly": "the last guesser, who saw no text, found the answer and was sure",
+      "tone": "nothing flagged by the readers; British words looked for by a word list, none found; no separate reading of the whole bank",
+      "date": "2026-12-24"
+    }
+  }
+]

@@ -842,4 +842,514 @@ export const SCENARIOS: readonly Scenario[] = [
       `Between year 1 and year 4, the count goes from ${c[0]![0]} to ${c[3]![0]}.`,
     ],
   },
+  // -------------------------------------------------------------------------------------------------------------
+  // Second batch. All the numbers in the choices of most of these are read correctly, so that only the conclusion decides.
+  // Practice
+  // -------------------------------------------------------------------------------------------------------------
+  {
+    id: 'rw-coeq-0016',
+    key: 'lost-and-found-box',
+    v: 2,
+    pool: 'practice',
+    level: 1,
+    picture: {
+      kind: 'bar',
+      title: 'The Lost-and-Found Box in One School Year',
+      xLabel: 'Thing',
+      yLabel: 'Number of things',
+      rows: ['Sweaters', 'Water bottles', 'Umbrellas', 'Lunch boxes'],
+      columns: ['Turned in', 'Picked up again'],
+      y: { min: 0, max: 80, step: 10 },
+    },
+    text: 'A school keeps a box for the things that people find in its halls. For one year, the office counted what was turned in and how much of it the owners picked up again. The secretary concluded that students who had lost a water bottle seldom came back for it. For example, ______',
+    draw: (rng) => [
+      [40, 30],
+      [steps(rng, 65, 75, 5), steps(rng, 10, 15, 5)],
+      [steps(rng, 50, 55, 5), 45],
+      [25, 5],
+    ],
+    claim: (c) => c[1]![1]! / c[1]![0]! < 0.25,
+    needs: [[1, 0], [1, 1]],
+    right: (c) => ({
+      text: `of the ${c[1]![0]} water bottles that were turned in, ${c[1]![1]} were picked up again.`,
+      cites: [at(c, 1, 0), at(c, 1, 1)],
+    }),
+    wrong: (c) => [
+      {
+        as: 'true',
+        slip: 'rw_true_not_relevant',
+        text: `of the ${c[3]![0]} lunch boxes that were turned in, ${c[3]![1]} were picked up again.`,
+        cites: [at(c, 3, 0), at(c, 3, 1)],
+        why: 'This is true, and most of the owners stayed away here too, but it is about lunch boxes and not about water bottles.',
+      },
+      {
+        as: 'true',
+        slip: 'rw_true_not_relevant',
+        text: `of the ${c[2]![0]} umbrellas that were turned in, ${c[2]![1]} were picked up again.`,
+        cites: [at(c, 2, 0), at(c, 2, 1)],
+        why: 'This is true, but it is about umbrellas, and most of their owners did come back.',
+      },
+      {
+        as: 'true',
+        slip: 'rw_true_not_relevant',
+        text: `${c[1]![0]} water bottles were turned in that year, which is more than the ${c[2]![0]} umbrellas that were turned in.`,
+        cites: [at(c, 1, 0), at(c, 2, 0)],
+        holds: c[1]![0]! > c[2]![0]!,
+        why: 'This is true, but it tells how many bottles were found and not how many of them were picked up again.',
+      },
+    ],
+    solution: (c) => [
+      'The words that decide are "a water bottle" and "seldom came back for it."',
+      'So the example needs both bars for water bottles: how many were turned in and how many were picked up again.',
+      `Those bars stand at ${c[1]![0]} and ${c[1]![1]}, so only a few of the owners came back.`,
+    ],
+  },
+  {
+    id: 'rw-coeq-0017',
+    key: 'ways-to-school',
+    v: 1,
+    pool: 'practice',
+    level: 1,
+    picture: {
+      kind: 'bar',
+      title: 'How Students Came to One School',
+      xLabel: 'Way of coming to school',
+      yLabel: 'Number of students',
+      rows: ['On foot', 'By bicycle', 'By bus', 'By car'],
+      columns: ['Year 1', 'Year 4'],
+      y: { min: 0, max: 120, step: 10 },
+    },
+    text: 'In year 2, a school put up a roof over its bicycle racks and painted a safe path to its gate. It had asked all of its students in year 1 how they came to school, and it asked again in year 4. The principal concluded that the work had made hardly any difference to the bus. For example, ______',
+    // About the same number of students in both years: what the cars lose, the other three gain.
+    draw: (rng) => {
+      const foot = steps(rng, 55, 65, 5)
+      const more = rng.pick([10, 15])
+      const bicycle = steps(rng, 15, 20, 5)
+      const cars = steps(rng, 105, 110, 5)
+      return [
+        [foot, foot + more],
+        [bicycle, bicycle + 25],
+        [85, 90],
+        [cars, cars - more - 30],
+      ]
+    },
+    claim: (c) => c[2]![1]! - c[2]![0]! === 5 && [0, 1, 3].every((i) => Math.abs(c[i]![1]! - c[i]![0]!) >= 10),
+    needs: [[2, 0], [2, 1]],
+    right: (c) => ({
+      text: `in year 1, ${c[2]![0]} students came by bus, and in year 4, ${c[2]![1]} students came by bus.`,
+      cites: [at(c, 2, 0), at(c, 2, 1)],
+    }),
+    wrong: (c) => [
+      {
+        as: 'true',
+        slip: 'rw_true_not_relevant',
+        text: `in year 1, ${c[1]![0]} students came by bicycle, and in year 4, ${c[1]![1]} students came by bicycle.`,
+        cites: [at(c, 1, 0), at(c, 1, 1)],
+        why: 'This is true, but it shows a large change, and it is about bicycles and not about the bus.',
+      },
+      {
+        as: 'true',
+        slip: 'rw_true_not_relevant',
+        text: `in year 1, ${c[3]![0]} students came by car, and in year 4, ${c[3]![1]} students came by car.`,
+        cites: [at(c, 3, 0), at(c, 3, 1)],
+        why: 'This is true, but it shows a large change, and it is about cars and not about the bus.',
+      },
+      {
+        as: 'true',
+        slip: 'rw_true_not_relevant',
+        text: `in year 1, ${c[2]![0]} students came by bus, and in the same year, ${c[0]![0]} students came on foot.`,
+        cites: [at(c, 2, 0), at(c, 0, 0)],
+        why: 'This is true, but both numbers are from year 1, so they cannot show whether anything changed.',
+      },
+    ],
+    solution: (c) => [
+      'The words that decide are "hardly any difference to the bus."',
+      'So the example needs the number for the bus before the work and the number after it, and the two should be close.',
+      `The bars for the bus stand at ${c[2]![0]} in year 1 and at ${c[2]![1]} in year 4.`,
+    ],
+  },
+  {
+    id: 'rw-coeq-0018',
+    key: 'juggling-practice',
+    v: 1,
+    pool: 'practice',
+    level: 2,
+    picture: {
+      kind: 'line',
+      title: 'Most Catches in a Row',
+      xLabel: 'Week',
+      yLabel: 'Number of catches',
+      rows: ['1', '2', '3', '4', '5', '6'],
+      columns: ['Ben', 'Ama'],
+      y: { min: 0, max: 50, step: 5 },
+    },
+    text: 'Two friends taught themselves to juggle. Every Sunday for six weeks, they wrote down the most catches that each of them had made in a row. Both could juggle in the end, but they had not learned in the same way. Ben, they concluded, had made most of his progress early. For example, ______',
+    draw: (rng) => [
+      [5, steps(rng, 5, 10, 5)],
+      [steps(rng, 15, 20, 5), 10],
+      [30, 15],
+      [30, steps(rng, 20, 25, 5)],
+      [35, steps(rng, 30, 35, 5)],
+      [35, steps(rng, 45, 50, 5)],
+    ],
+    claim: (c) => c[2]![0]! - c[0]![0]! >= 25 && c[5]![0]! - c[2]![0]! <= 5,
+    needs: [[0, 0], [2, 0], [5, 0]],
+    repeats: true,
+    right: (c) => ({
+      text: `Ben went from ${c[0]![0]} catches in week 1 to ${c[2]![0]} in week 3 and reached ${c[5]![0]} in week 6.`,
+      cites: [at(c, 0, 0), at(c, 2, 0), at(c, 5, 0)],
+    }),
+    wrong: (c) => [
+      {
+        as: 'true',
+        slip: 'rw_true_not_relevant',
+        text: `Ama went from ${c[0]![1]} catches in week 1 to ${c[2]![1]} in week 3 and reached ${c[5]![1]} in week 6.`,
+        cites: [at(c, 0, 1), at(c, 2, 1), at(c, 5, 1)],
+        why: 'These numbers are right, but they are for Ama, and she made most of her progress late.',
+      },
+      {
+        as: 'true',
+        slip: 'rw_true_not_relevant',
+        close: true,
+        text: `Ben went from ${c[0]![0]} catches in week 1 to ${c[5]![0]} in week 6, while Ama reached ${c[5]![1]} in week 6.`,
+        cites: [at(c, 0, 0), at(c, 5, 0), at(c, 5, 1)],
+        why: 'This shows how much Ben learned in all, but with nothing from the weeks between, it cannot show that he learned it early.',
+      },
+      {
+        as: 'true',
+        slip: 'rw_true_not_relevant',
+        close: true,
+        text: `Ben made ${c[2]![0]} catches in week 3 and ${c[3]![0]} in week 4, while Ama made ${c[2]![1]} in week 3 and ${c[3]![1]} in week 4.`,
+        cites: [at(c, 2, 0), at(c, 3, 0), at(c, 2, 1), at(c, 3, 1)],
+        why: 'This shows that Ben was ahead in the middle, but not where he had started or how little he added later.',
+      },
+    ],
+    solution: (c) => [
+      'The words that decide are "Ben" and "most of his progress early."',
+      'To compare early progress with late progress, the example needs three points on his line: the start, the middle, and the end.',
+      `He gained ${c[2]![0]! - c[0]![0]!} catches between week 1 and week 3 and only ${c[5]![0]! - c[2]![0]!} more by week 6.`,
+    ],
+  },
+  {
+    id: 'rw-coeq-0019',
+    key: 'old-house-guide',
+    v: 2,
+    pool: 'practice',
+    level: 2,
+    picture: {
+      kind: 'table',
+      title: 'Average Number of Minutes in Each Part of the House',
+      corner: 'Part of the house',
+      rows: ['Kitchen', 'Library', 'Parlor', 'Garden'],
+      columns: ['Without the recording', 'With the recording'],
+    },
+    text: 'An old house is open to visitors, who walk through it at their own speed. Last spring, it began to lend them a recorded guide, which has much to say about the kitchen. The owner was afraid that people would now hurry through the parlor to get there. A student timed visits with and without the recording. She concluded that people did stay longer in the kitchen but that they gave the parlor at least as much time as before. For example, ______',
+    draw: (rng) => {
+      const kitchen = rng.int(9, 12)
+      const more = rng.int(11, 13)
+      const library = rng.int(29, 32)
+      const parlor = rng.int(15, 17)
+      const garden = rng.int(35, 38)
+      return [
+        [kitchen, kitchen + more],
+        [library, library - more - 2],
+        [parlor, parlor + 1],
+        [garden, garden + 1],
+      ]
+    },
+    claim: (c) => c[0]![1]! - c[0]![0]! >= 11 && c[2]![1]! >= c[2]![0]!,
+    needs: [[0, 0], [0, 1], [2, 0], [2, 1]],
+    right: (c) => ({
+      text: `with the recording, visitors spent ${c[0]![1]} minutes in the kitchen instead of ${c[0]![0]} and ${c[2]![1]} in the parlor instead of ${c[2]![0]}.`,
+      cites: [at(c, 0, 1), at(c, 0, 0), at(c, 2, 1), at(c, 2, 0)],
+    }),
+    // As in the river town: each part of the house stands in two choices. The two largest changes together are a wrong choice.
+    wrong: (c) => [
+      {
+        as: 'true',
+        slip: 'rw_true_not_relevant',
+        close: true,
+        text: `with the recording, visitors spent ${c[0]![1]} minutes in the kitchen instead of ${c[0]![0]} and ${c[1]![1]} in the library instead of ${c[1]![0]}.`,
+        cites: [at(c, 0, 1), at(c, 0, 0), at(c, 1, 1), at(c, 1, 0)],
+        why: 'This shows the longer time in the kitchen, but it gives no numbers for the parlor, which the conclusion speaks of too.',
+      },
+      {
+        as: 'true',
+        slip: 'rw_true_not_relevant',
+        close: true,
+        text: `with the recording, visitors spent ${c[2]![1]} minutes in the parlor instead of ${c[2]![0]} and ${c[3]![1]} in the garden instead of ${c[3]![0]}.`,
+        cites: [at(c, 2, 1), at(c, 2, 0), at(c, 3, 1), at(c, 3, 0)],
+        why: 'This shows that the parlor lost no time, but it does not show that people stayed longer in the kitchen.',
+      },
+      {
+        as: 'true',
+        slip: 'rw_true_not_relevant',
+        text: `with the recording, visitors spent ${c[1]![1]} minutes in the library instead of ${c[1]![0]} and ${c[3]![1]} in the garden instead of ${c[3]![0]}.`,
+        cites: [at(c, 1, 1), at(c, 1, 0), at(c, 3, 1), at(c, 3, 0)],
+        why: 'These numbers are right, but the conclusion is about the kitchen and the parlor, and neither of them is here.',
+      },
+    ],
+    solution: (c) => [
+      'The conclusion has two halves: people "did stay longer in the kitchen," and "they gave the parlor at least as much time as before."',
+      'So the example needs both numbers for the kitchen and both numbers for the parlor.',
+      `The kitchen goes from ${c[0]![0]} minutes to ${c[0]![1]}, and the parlor does not lose any: it goes from ${c[2]![0]} to ${c[2]![1]}.`,
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------------------------------
+  // Second batch, test, levels 1 to 3
+  // -------------------------------------------------------------------------------------------------------------
+  {
+    id: 'rw-coeq-0021',
+    key: 'kite-tails',
+    v: 1,
+    pool: 'test',
+    level: 1,
+    picture: {
+      kind: 'bar',
+      title: 'Average Time in the Air for One Kite',
+      xLabel: 'Tail',
+      yLabel: 'Time (seconds)',
+      rows: ['No tail', 'Short tail', 'Long tail'],
+      columns: ['Light wind', 'Strong wind'],
+      y: { min: 0, max: 50, step: 10 },
+    },
+    text: 'Members of a club built a paper kite. They flew it without a tail, with a short tail, and with a long one, first on a day with a light wind and then on a day with a strong wind. Each time, they wrote down how long it stayed in the air. They concluded that a tail helps this kite when the wind is strong. For example, ______',
+    draw: (rng) => [
+      [steps(rng, 35, 40, 5), steps(rng, 5, 10, 5)],
+      [30, 15],
+      [steps(rng, 20, 25, 5), steps(rng, 45, 50, 5)],
+    ],
+    claim: (c) => c[2]![1]! - c[0]![1]! >= 35 && c[1]![1]! > c[0]![1]!,
+    needs: [[0, 1], [2, 1]],
+    right: (c) => ({
+      text: `in the strong wind, the kite flew for ${c[0]![1]} seconds with no tail and for ${c[2]![1]} seconds with a long tail.`,
+      cites: [at(c, 0, 1), at(c, 2, 1)],
+    }),
+    wrong: (c) => [
+      {
+        as: 'true',
+        slip: 'rw_true_not_relevant',
+        text: `in the light wind, the kite flew for ${c[0]![0]} seconds with no tail and for ${c[2]![0]} seconds with a long tail.`,
+        cites: [at(c, 0, 0), at(c, 2, 0)],
+        why: 'This is true, but it is about the light wind, and there the kite did better without a tail.',
+      },
+      {
+        as: 'true',
+        slip: 'rw_true_not_relevant',
+        text: `in the light wind, the kite flew for ${c[1]![0]} seconds with a short tail and for ${c[2]![0]} seconds with a long tail.`,
+        cites: [at(c, 1, 0), at(c, 2, 0)],
+        why: 'This compares two tails in the light wind, and the conclusion is about the strong wind.',
+      },
+      {
+        as: 'true',
+        slip: 'rw_true_not_relevant',
+        text: `with a long tail, the kite flew for ${c[2]![0]} seconds in the light wind and for ${c[2]![1]} seconds in the strong wind.`,
+        cites: [at(c, 2, 0), at(c, 2, 1)],
+        why: 'The kite has the same tail both times here, so this cannot show what difference a tail makes.',
+      },
+    ],
+    solution: (c) => [
+      'The conclusion compares a kite with a tail to a kite without one, and only in a strong wind.',
+      'So the example has to stay with the strong wind and give one time without a tail and one time with a tail.',
+      `In the strong wind, the kite flew for ${c[0]![1]} seconds without a tail and for ${c[2]![1]} seconds with the long one.`,
+    ],
+  },
+  {
+    id: 'rw-coeq-0022',
+    key: 'lake-and-pond',
+    v: 2,
+    pool: 'test',
+    level: 2,
+    picture: {
+      kind: 'line',
+      title: 'Depth of the Water at the Deepest Point',
+      xLabel: 'Year',
+      yLabel: 'Depth (feet)',
+      rows: ['1', '2', '3', '4', '5', '6'],
+      columns: ['Lake', 'Pond'],
+      y: { min: 0, max: 24, step: 2 },
+    },
+    text: 'There is a lake on a certain farm, and there is also a pond. Every fall for six years, the farmer measured how deep the water was in each of them. Very little rain fell until the third year, and after that the weather was wetter again. The farmer concluded that the lake had recovered from the dry years and that the pond had not. For example, ______',
+    draw: (rng) => [
+      [rng.int(20, 22), rng.int(10, 11)],
+      [rng.int(14, 16), rng.int(6, 7)],
+      [rng.int(8, 9), 3],
+      [rng.int(12, 13), 3],
+      [rng.int(16, 17), 4],
+      [rng.int(19, 20), rng.int(4, 5)],
+    ],
+    claim: (c) => c[5]![0]! - c[2]![0]! >= 10 && c[5]![1]! - c[2]![1]! <= 2 && c[0]![1]! - c[5]![1]! >= 5,
+    needs: [[2, 0], [5, 0], [2, 1], [5, 1]],
+    repeats: true,
+    right: (c) => ({
+      text: `from year 3 to year 6, the lake went from ${c[2]![0]} feet to ${c[5]![0]}, while the pond went from ${c[2]![1]} feet to ${c[5]![1]}.`,
+      cites: [at(c, 2, 0), at(c, 5, 0), at(c, 2, 1), at(c, 5, 1)],
+    }),
+    wrong: (c) => [
+      {
+        as: 'true',
+        slip: 'rw_true_not_relevant',
+        text: `from year 1 to year 3, the lake went from ${c[0]![0]} feet to ${c[2]![0]}, while the pond went from ${c[0]![1]} feet to ${c[2]![1]}.`,
+        cites: [at(c, 0, 0), at(c, 2, 0), at(c, 0, 1), at(c, 2, 1)],
+        why: 'This shows what the dry years did to both, and it stops before either of them could recover.',
+      },
+      {
+        as: 'true',
+        slip: 'rw_true_not_relevant',
+        close: true,
+        text: `the lake went from ${c[2]![0]} feet in year 3 to ${c[5]![0]} in year 6, while the pond went from ${c[0]![1]} feet in year 1 to ${c[2]![1]} in year 3.`,
+        cites: [at(c, 2, 0), at(c, 5, 0), at(c, 0, 1), at(c, 2, 1)],
+        why: 'The years do not match: for the pond, this stops at the end of the dry years, so it cannot show whether the pond recovered afterward.',
+      },
+      {
+        as: 'true',
+        slip: 'rw_true_not_relevant',
+        close: true,
+        text: `in year 6, the lake was ${c[5]![0]} feet deep, while the pond was ${c[5]![1]} feet deep, and both were deeper than in year 3.`,
+        cites: [at(c, 5, 0), at(c, 5, 1)],
+        holds: [0, 1].every((j) => c[5]![j]! > c[2]![j]!),
+        why: 'This says of both that they were deeper than in year 3, but not by how much, so it cannot show that the lake recovered and the pond did not.',
+      },
+    ],
+    solution: (c) => [
+      'To recover is to come back from a low point, and the text says that the dry years ended in the third year.',
+      'So the example needs the low point of year 3 and a later year, for the lake and for the pond.',
+      `The lake climbs from ${c[2]![0]} feet to ${c[5]![0]}, almost to its old depth, and the pond only from ${c[2]![1]} to ${c[5]![1]}.`,
+    ],
+  },
+  {
+    id: 'rw-coeq-0023',
+    key: 'museum-ticket-price',
+    v: 1,
+    pool: 'test',
+    level: 3,
+    picture: {
+      kind: 'table',
+      title: 'An Average Week at the Museum',
+      corner: 'What was counted',
+      rows: ['Visitors', 'Income from tickets ($)', 'Income from the café ($)'],
+      columns: ['Before the cut', 'After the cut'],
+    },
+    text: 'A small museum cut the price of a ticket from $4 to $2.50. More people came, as the director had hoped, and at the end of the year he called the cut a success. The treasurer looked at the same table and agreed that the cut had paid for itself. Only, she added, it had not done so at the ticket desk. For example, ______',
+    // Tickets: visitors times the price, so that the table adds up.
+    draw: (rng) => {
+      const before = rng.int(156, 164)
+      const after = steps(rng, 224, 236, 2)
+      return [
+        [before, after],
+        [4 * before, (5 * after) / 2],
+        [rng.int(301, 329), rng.int(501, 539)],
+      ]
+    },
+    claim: (c) => c[1]![0]! - c[1]![1]! >= 34 && c[2]![1]! - c[2]![0]! >= 150 && c[1]![1]! - c[2]![1]! >= 15,
+    needs: [[1, 0], [1, 1], [2, 0], [2, 1]],
+    right: (c) => ({
+      text: `income from tickets went from $${c[1]![0]} to $${c[1]![1]}, while income from the café went from $${c[2]![0]} to $${c[2]![1]}.`,
+      cites: [at(c, 1, 0), at(c, 1, 1), at(c, 2, 0), at(c, 2, 1)],
+    }),
+    wrong: (c) => [
+      {
+        as: 'true',
+        slip: 'rw_true_not_relevant',
+        close: true,
+        text: `the number of visitors went from ${c[0]![0]} to ${c[0]![1]}, while income from tickets went from $${c[1]![0]} to $${c[1]![1]}.`,
+        cites: [at(c, 0, 0), at(c, 0, 1), at(c, 1, 0), at(c, 1, 1)],
+        why: 'This shows that the ticket desk took in less, but not where the money came from that made up for it.',
+      },
+      {
+        as: 'true',
+        slip: 'rw_true_not_relevant',
+        close: true,
+        text: `the number of visitors went from ${c[0]![0]} to ${c[0]![1]}, while income from the café went from $${c[2]![0]} to $${c[2]![1]}.`,
+        cites: [at(c, 0, 0), at(c, 0, 1), at(c, 2, 0), at(c, 2, 1)],
+        why: 'This shows a gain in the café, but it leaves out the ticket desk, so it cannot show that the cut did not pay for itself there.',
+      },
+      {
+        as: 'true',
+        slip: 'rw_true_not_relevant',
+        text: `after the cut, income from tickets was $${c[1]![1]}, while income from the café was $${c[2]![1]}, which is $${c[1]![1]! - c[2]![1]!} less.`,
+        cites: [at(c, 1, 1), at(c, 2, 1)],
+        other: [c[1]![1]! - c[2]![1]!],
+        why: 'Both numbers are from after the cut, so they cannot show what the cut did to either kind of income.',
+      },
+    ],
+    solution: (c) => [
+      'Her point has two halves: the cut paid for itself, and "it had not done so at the ticket desk."',
+      'So the example has to show income from tickets that did not grow and another kind of income that grew by more than the tickets lost.',
+      `Tickets lost $${c[1]![0]! - c[1]![1]!} a week, and the café gained $${c[2]![1]! - c[2]![0]!}, which more than makes up for it.`,
+    ],
+  },
+]
+
+/**
+ * Written, and not yet passed by enough readers (a hard one needs two clean ones). Nothing draws from this list; the tests look it
+ * over. When the review file says "passed" for the version that stands here, move the entry up.
+ */
+export const SCENARIOS_WAITING: readonly Scenario[] = [
+  {
+    id: 'rw-coeq-0020',
+    key: 'two-choirs',
+    v: 2,
+    pool: 'practice',
+    level: 3,
+    picture: {
+      kind: 'line',
+      title: 'Singers in Two Town Choirs',
+      xLabel: 'Year',
+      yLabel: 'Number of singers',
+      rows: ['1', '2', '3', '4', '5', '6'],
+      columns: ['East Choir', 'West Choir'],
+      y: { min: 0, max: 100, step: 10 },
+    },
+    text: 'A town has two choirs. When they began, one was far larger than the other; by year 6, they were much closer in size. The director of the West Choir was pleased that it was catching up. A singer who had kept the lists of both saw little reason for pride. The two had drawn closer, she pointed out, mainly because one of them had shrunk, not because the other had grown. For example, ______',
+    draw: (rng) => [
+      [steps(rng, 90, 95, 5), 35],
+      [85, 45],
+      [75, 50],
+      [70, 50],
+      [65, 45],
+      [steps(rng, 55, 60, 5), 40],
+    ],
+    claim: (c) => c[0]![0]! - c[5]![0]! >= 30 && c[5]![1]! - c[0]![1]! === 5,
+    needs: [[0, 0], [5, 0], [0, 1], [5, 1]],
+    repeats: true,
+    right: (c) => ({
+      text: `from year 1 to year 6, the East Choir went from ${c[0]![0]} singers to ${c[5]![0]}, while the West Choir went from ${c[0]![1]} to ${c[5]![1]}.`,
+      cites: [at(c, 0, 0), at(c, 5, 0), at(c, 0, 1), at(c, 5, 1)],
+    }),
+    wrong: (c) => [
+      {
+        as: 'true',
+        slip: 'rw_true_not_relevant',
+        close: true,
+        text: `from year 1 to year 3, the East Choir went from ${c[0]![0]} singers to ${c[2]![0]}, while the West Choir went from ${c[0]![1]} to ${c[2]![1]}.`,
+        cites: [at(c, 0, 0), at(c, 2, 0), at(c, 0, 1), at(c, 2, 1)],
+        why: 'This covers only the first half of the time, in which the West Choir really did grow, and it leaves out that most of that growth was lost again.',
+      },
+      {
+        as: 'true',
+        slip: 'rw_true_not_relevant',
+        close: true,
+        text: `the East Choir had ${c[0]![0]! - c[0]![1]!} more singers than the West Choir in year 1, but by year 6 it had only ${c[5]![0]! - c[5]![1]!} more singers than the West Choir.`,
+        cites: [],
+        other: [c[0]![0]! - c[0]![1]!, c[5]![0]! - c[5]![1]!],
+        why: 'This shows that the two choirs drew closer, but it does not tell which of them had changed, and that is her point.',
+      },
+      {
+        as: 'true',
+        slip: 'rw_true_not_relevant',
+        close: true,
+        text: `the West Choir went from ${c[0]![1]} singers in year 1 to ${c[2]![1]} in year 3, but by year 6 it had gone back to ${c[5]![1]}, still fewer than the East Choir.`,
+        cites: [at(c, 0, 1), at(c, 2, 1), at(c, 5, 1)],
+        holds: c[5]![1]! < c[5]![0]!,
+        why: 'This shows how little the West Choir had grown in the end, but the loss of singers in the East Choir is missing.',
+      },
+    ],
+    solution: (c) => [
+      'The words that decide are "mainly because one of them had shrunk, not because the other had grown."',
+      'So the example has to show what happened to each choir over the whole time, from year 1 to year 6.',
+      `The East Choir lost ${c[0]![0]! - c[5]![0]!} singers, and the West Choir gained only ${c[5]![1]! - c[0]![1]!}, so the loss did most of the work.`,
+    ],
+  },
 ]
