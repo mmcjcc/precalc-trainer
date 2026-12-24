@@ -4,7 +4,10 @@
  * every catalog id by hand, and a test fails on an id that has no place, so a new mistake must be placed here.
  * A variant's tagline is its catalog title (engine/matchers/catalog.ts); a species has a name and a one-line
  * personality. Pure data (no React): the art (art.ts) draws a species from its `look` and varies it per id.
+ * The SAT items bring their own mistakes with a species each (content/sat/items/README.md): they are added below the table.
  */
+import '@/content/modules/satrw/mistakes'
+import { satVariants } from '@/content/sat/slips'
 
 /** Which classes a species comes from: the store app (math only) shows the math species. */
 export type MonsterSubject = 'math' | 'chemistry'
@@ -177,7 +180,7 @@ export const RARE: ReadonlySet<string> = new Set([
   'nm_acid_root',
 ])
 
-export const SPECIES: readonly Species[] = [
+const COURSE_SPECIES: readonly Species[] = [
   // ------------------------------------------------------------------ math (precalculus and geometry)
   {
     id: 'sign',
@@ -1163,7 +1166,7 @@ export const SPECIES: readonly Species[] = [
     id: 'clause',
     name: 'The Clause Splicer',
     personality: 'Stitches two sentences together with a lone comma and points every verb at the nearest noun.',
-    family: 'Grammar and transition slips: comma splices and run-ons, unpaired or stray commas inside a clause, verbs that agree with a nearby noun instead of the subject, mismatched or ambiguous pronouns, and transitions from the wrong logical family.',
+    family: 'Reading and language slips: comma splices, run-ons and fragments, marks that do not belong or do not match, verbs and pronouns that agree with the wrong noun, transitions from the wrong logical family, and choices that say more, less or something else than the text does.',
     subject: 'math',
     look: { body: 'bean', hue: 218, sat: 44, light: 48, accent: 42, top: 'ears', eyes: 'round', mouth: 'smirk', feet: 'stubs', arms: 'stubs', mark: 'stitches', face: 'high' },
     variants: [
@@ -1275,6 +1278,9 @@ export const SPECIES: readonly Species[] = [
   },
 ]
 
+/** The SAT items' mistakes come after a species' own, so they never change the looks of the ones above. */
+export const SPECIES: readonly Species[] = COURSE_SPECIES.map((s) => ({ ...s, variants: [...s.variants, ...satVariants(s.id)] }))
+
 const SPECIES_BY_ID = new Map<string, Species>(SPECIES.map((s) => [s.id, s]))
 
 /** Catalog id → its species and its place among the species' variants. */
@@ -1308,4 +1314,3 @@ export function speciesForEdition(store: boolean): Species[] {
   return SPECIES.filter((s) => !store || s.subject === 'math')
 }
 
-import '@/content/modules/satrw/mistakes'

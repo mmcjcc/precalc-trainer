@@ -10,6 +10,7 @@ import {
 } from '@/content'
 import { seedToBase36 } from '@/content/rng'
 import { useFullScreenPage } from '@/components/appChrome'
+import { SatNotice } from '@/components/sat/SatNotice'
 import { useAttempt, useEvents, useSettings, useStore, type Attempt } from '@/store'
 import { ReviewChromeProvider } from './review/chrome'
 import {
@@ -58,14 +59,6 @@ export function ReviewPage() {
     setSession(review ? loadReview(review.id) : null)
   }
 
-  useEffect(() => {
-    // Only while the set is open: the summary must not switch test mode back on.
-    if (!session || session.index >= session.problems.length) return
-    if (useStore.getState().settings.testMode !== session.timed) {
-      useStore.getState().setSettings({ testMode: session.timed })
-    }
-  }, [session])
-
   if (!review) {
     return (
       <div className="mx-auto max-w-3xl space-y-3">
@@ -79,11 +72,6 @@ export function ReviewPage() {
   }
 
   function commit(next: ReviewSession | null) {
-    // The set just ended: put test mode back, so later practice counts toward mastery again.
-    const wasOpen = session !== null && session.index < session.problems.length
-    if (next && wasOpen && next.index >= next.problems.length && typeof next.testModeBefore === 'boolean') {
-      useStore.getState().setSettings({ testMode: next.testModeBefore })
-    }
     if (next) {
       const ok = saveReview(next)
       if (!ok && !warned.current) {
@@ -117,10 +105,9 @@ function StartScreen({ review, onStart }: { review: ReviewDef; onStart: (session
   const isSat = Boolean(review.satKind)
   const targetMins = satTimerMinutes(count)
 
+  // Whether this set is timed belongs to the set (ReviewChrome.timed): her Test mode setting is never written here.
   function start() {
-    const testModeBefore = useStore.getState().settings.testMode
-    useStore.getState().setSettings({ testMode: timed })
-    onStart(createReviewSession(review.id, { count, timed, testModeBefore }))
+    onStart(createReviewSession(review.id, { count, timed }))
   }
 
   return (
@@ -177,7 +164,7 @@ function StartScreen({ review, onStart }: { review: ReviewDef; onStart: (session
             <p id="review-timed-desc" className="mt-0.5 text-sm text-navy/80">
               {isSat
                 ? `${targetMins} minutes for ${count} problems${count < SAT_FULL_MODULE_COUNT ? `, scaled from the test's ${SAT_FULL_MODULE_MINUTES} minutes for ${SAT_FULL_MODULE_COUNT}` : ', as on the test'}. The timer only shows the time; it never stops you.`
-                : 'Turns on test mode for these problems: a timer you can pause, and the set stays out of your mastery bars. Same switch as Settings.'}
+                : 'A timer you can pause, and the set stays out of your mastery bars. This set only: Test mode in Settings stays as you left it.'}
             </p>
           </div>
           <button
@@ -205,6 +192,7 @@ function StartScreen({ review, onStart }: { review: ReviewDef; onStart: (session
           Start the set
         </button>
       </section>
+      {isSat && <SatNotice />}
     </div>
   )
 }
@@ -334,7 +322,8 @@ function InProgress({
     const current = prev.problems[prev.index]!
     if (live && sameProblem(live, current)) {
       next = noteAttempt(next, prev.index, live.id)
-      if (outcome === 'skipped') useStore.getState().abandonAttempt()
+      // Work in it is left as unfinished; a problem she only opened leaves no trace.
+      if (outcome === 'skipped') useStore.getState().leaveAttempt()
     }
     onSessionRef.current(advanceReview(next, outcome))
   }
@@ -423,7 +412,6 @@ function SummaryScreen({
     const next = createReviewSession(targetReviewId, {
       count: SAT_DOMAIN_REVIEW_COUNT,
       timed: false,
-      testModeBefore: useStore.getState().settings.testMode,
     })
     saveReview(next)
     if (targetReviewId === review.id) {
@@ -521,6 +509,7 @@ function SummaryScreen({
       <button type="button" onClick={onAgain} className="min-h-11 rounded-xl bg-navy px-4 font-semibold text-white hover:bg-navy-600">
         Start another set
       </button>
+      {review.satKind && <SatNotice />}
     </div>
   )
 }

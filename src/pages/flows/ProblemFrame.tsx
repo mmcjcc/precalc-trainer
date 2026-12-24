@@ -484,7 +484,8 @@ export function ProblemFrame({ instance, attempt, flags, templateTitle, progress
   const scratchKey = attempt?.id ?? null
   const scratch = scratchKey ? <ScratchPad attemptId={scratchKey} size={phone ? 'sheet' : 'pane'} /> : null
   const testMode = useStore((s) => s.settings.testMode)
-  const timedRunning = Boolean(review?.timed) || attempt?.mode === 'timed' || testMode
+  // A review decides for its own problems, whatever the setting says.
+  const timedRunning = review ? Boolean(review.timed) : attempt?.mode === 'timed' || testMode
   const canShowExample = !timedRunning && offersExample(instance)
   const example = canShowExample ? <WorkedExample key={instance.id} instance={instance} /> : null
   const chem = courseOfModule(instance.moduleId)?.course.id === 'chemistry'
@@ -510,8 +511,8 @@ export function ProblemFrame({ instance, attempt, flags, templateTitle, progress
         <PhoneHeader
           title={instance.title}
           instructions={instance.instructions}
-          closeTo={set ? '/' : `/m/${instance.moduleId}`}
-          closeLabel={set ? 'Close, back to Home. Your set is kept.' : `Close, back to ${mod.title}`}
+          closeTo={set || review ? '/' : `/m/${instance.moduleId}`}
+          closeLabel={set || review ? 'Close, back to Home. Your set is kept.' : `Close, back to ${mod.title}`}
           progress={progress}
           set={set ? { index: set.index, total: set.total, status: set.status, onSkip: skip } : undefined}
         />

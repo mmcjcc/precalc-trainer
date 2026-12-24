@@ -2,6 +2,7 @@ import { useId, useMemo, useState } from 'react'
 import { CardColumns } from '@/components/CardColumns'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { MasteryBar } from '@/components/MasteryBar'
+import { SatNotice } from '@/components/sat/SatNotice'
 import {
   courseOfModule,
   getModule,
@@ -243,6 +244,8 @@ function ModuleView({ module }: { module: ModuleDef }) {
           </ul>
         </details>
       )}
+      {/* The English lessons are the SAT Reading & Writing class. */}
+      {module.subject === 'English' && <SatNotice />}
     </div>
   )
 }

@@ -65,7 +65,7 @@ afterEach(() => {
 })
 
 describe('Unit 1 review', () => {
-  it('starts a timed set in test mode', async () => {
+  it('a timed set is timed by itself: the Test mode setting stays off, also when she leaves it half way', async () => {
     renderReview()
     fireEvent.click(screen.getByRole('switch', { name: 'Timed' }))
     fireEvent.click(screen.getByRole('button', { name: 'Start the set' }))
@@ -73,16 +73,38 @@ describe('Unit 1 review', () => {
     // The problem view is lazy. "test mode" is rendered only after that chunk mounts and the attempt starts.
     expect(await screen.findByText(/test mode/, {}, { timeout: 120000 })).toBeTruthy()
     expect(useStore.getState().attempt?.mode).toBe('timed')
-    expect(useStore.getState().settings.testMode).toBe(true)
+    expect(screen.queryByRole('button', { name: 'Example' })).toBeNull()
+    expect(useStore.getState().settings.testMode).toBe(false)
     expect(loadReview('unit1')?.timed).toBe(true)
+    // An old set wrote the setting down here to put it back later; nothing does now.
+    expect(loadReview('unit1')).not.toHaveProperty('testModeBefore')
 
-    // Test mode was off before the set, so it goes back off when the set ends.
+    // She only opened the problems she skips, so none of them is left as unfinished.
     for (let n = 1; n <= 12; n++) {
       expect(screen.getByText(`Problem ${n} of 12`)).toBeTruthy()
       fireEvent.click(within(bar()).getByRole('button', { name: 'Skip' }))
     }
     expect(screen.getByRole('button', { name: 'Start another set' })).toBeTruthy()
     expect(useStore.getState().settings.testMode).toBe(false)
+    expect(useStore.getState().events.filter((e) => e.t === 'problem_abandoned')).toEqual([])
+    // Not an SAT page.
+    expect(screen.queryByText(/SAT is a trademark/)).toBeNull()
+  }, 120000)
+
+  it('an untimed set is not timed even when she has Test mode on, and leaves it on', async () => {
+    useStore.getState().setSettings({ testMode: true })
+    renderReview()
+    // The switch starts where her setting is.
+    const timed = screen.getByRole('switch', { name: 'Timed', checked: true })
+    fireEvent.click(timed)
+    fireEvent.click(screen.getByRole('button', { name: 'Start the set' }))
+    expect(await screen.findByText('Problem 1 of 12', {}, { timeout: 120000 })).toBeTruthy()
+    await waitFor(() => expect(useStore.getState().attempt).not.toBeNull(), { timeout: 120000 })
+    expect(useStore.getState().attempt?.mode).toBe('normal')
+    expect(screen.queryByText(/test mode ·/)).toBeNull()
+    expect(useStore.getState().settings.testMode).toBe(true)
+    for (let n = 1; n <= 12; n++) fireEvent.click(within(bar()).getByRole('button', { name: 'Skip' }))
+    expect(useStore.getState().settings.testMode).toBe(true)
   }, 120000)
 
   it('drops a saved set that names a template which no longer exists', () => {
@@ -156,6 +178,7 @@ describe('SAT practice set review', () => {
   it('offers 8, 12 or 22 problems, scales the timer from 35 minutes for 22, and never stops her when time is up', async () => {
     const view = renderReview('/review/sat')
     expect(screen.getByRole('heading', { name: 'SAT practice set' })).toBeTruthy()
+    expect(screen.getByText(/SAT is a trademark/)).toBeTruthy()
     expect(screen.getByRole('radio', { name: '8' })).toBeTruthy()
     expect(screen.getByRole('radio', { name: '12' })).toBeTruthy()
     expect(screen.getByRole('radio', { name: '22', checked: true })).toBeTruthy()

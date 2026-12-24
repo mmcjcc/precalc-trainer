@@ -1,0 +1,100 @@
+[
+  {
+    "id": "rw-wic-0001",
+    "v": 1,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.wic",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "history",
+    "topicKey": "inka-khipu",
+    "truth": "fact",
+    "stimulus": {
+      "kind": "text",
+      "text": "Inka officials recorded numbers on khipus, bundles of cords tied with knots. To someone who does not know the system, a khipu may look like a simple tangle, but the placement of its knots is anything but ______: moving a cluster of knots from one position on a cord to the next could change forty into four hundred."
+    },
+    "question": "Which word or phrase fits the blank best, judging by the rest of the text?",
+    "choices": [
+      {
+        "text": "arbitrary",
+        "right": true
+      },
+      {
+        "text": "meticulous",
+        "slip": "rw_word_opposite",
+        "why": "\"Anything but meticulous\" would mean the knots were placed carelessly, which is the reverse of what the example shows."
+      },
+      {
+        "text": "conspicuous",
+        "slip": "rw_word_off_topic",
+        "why": "\"Conspicuous\" is about being easy to notice, but the example is about what a knot's position means."
+      },
+      {
+        "text": "obsolete",
+        "slip": "rw_word_off_topic",
+        "why": "\"Obsolete\" is about being out of date, and nothing in the sentence is about whether the system is still used."
+      }
+    ],
+    "solution": [
+      "The words after the colon explain the blank: moving a cluster of knots changes the number.",
+      "So the placement has a definite meaning and is not random.",
+      "\"Anything but\" flips the blank, so the word needed is one that means random: arbitrary."
+    ],
+    "facts": [
+      {
+        "claim": "Knots on Inka khipus record base-ten numbers by position, and a cluster of simple knots stands for a digit in the tens and higher places.",
+        "source": "NIST khipu exhibit; plus.maths.org, Not just knots: the secrets of khipu",
+        "status": "checked by web search 2026-12-23"
+      }
+    ]
+  },
+  {
+    "id": "rw-wic-0002",
+    "v": 1,
+    "section": "rw",
+    "domain": "craft",
+    "skill": "rw.wic",
+    "difficulty": 2,
+    "format": "mc",
+    "pool": "practice",
+    "topic": "literature",
+    "topicKey": "essay-teacher-praise",
+    "truth": "fiction",
+    "stimulus": {
+      "kind": "text",
+      "lead": "This is from a short story written for this app.",
+      "text": "Mr. Adeyemi was sparing with praise. He read Tobi's essay to the end, set it down, squared its edges against the desk, and said that the third paragraph would do. Tobi carried the sentence home as carefully as if it were made of glass.",
+      "underline": "sparing"
+    },
+    "question": "What does the word \"sparing\" mean in this text?",
+    "choices": [
+      {
+        "text": "Restrained",
+        "right": true
+      },
+      {
+        "text": "Merciful",
+        "slip": "rw_wrong_sense",
+        "why": "To spare someone can mean to show mercy, but here the word describes how much praise he gives."
+      },
+      {
+        "text": "Dishonest",
+        "slip": "rw_word_off_topic",
+        "why": "He says very little, but nothing suggests that he does not mean it."
+      },
+      {
+        "text": "Impatient",
+        "slip": "rw_word_off_topic",
+        "why": "He reads the essay to the end and squares its edges, which is the reverse of hurrying."
+      }
+    ],
+    "solution": [
+      "Look at what he does: after the whole essay, he says only that one paragraph \"would do\".",
+      "Tobi treats that small remark as something precious, so praise from him must be rare.",
+      "Someone who gives little of something is restrained with it."
+    ],
+    "facts": []
+  }
+]

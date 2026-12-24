@@ -4,6 +4,7 @@ import { A2HSCard } from '@/components/A2HSCard'
 import { includesSubject, STORE } from '@/edition'
 import { UnitPath } from '@/components/path/UnitPath'
 import { TodayCard } from '@/components/rewards/TodayCard'
+import { SatNotice } from '@/components/sat/SatNotice'
 import { ResumeSetCard, StartSetButton } from '@/components/set/TodaySet'
 import { useBreakpoint } from '@/components/useBreakpoint'
 import {
@@ -22,15 +23,12 @@ import {
   SAT_DOMAINS,
   SAT_PRACTICE_REVIEW_ID,
   SAT_REVIEW_COUNTS,
-  satCoverageSummary,
   skillsInDomain,
-  skillStatus,
   unitsWithModules,
   type CourseDef,
   type ModuleDef,
   type SatDomainDef,
   type SatReviewCount,
-  type SatSkillStatus,
   type TemplateDef,
   type UnitDef,
 } from '@/content'
@@ -301,18 +299,6 @@ function ReviewCard({ reviewId, unitLabel, primary }: { reviewId: string; unitLa
   )
 }
 
-const SKILL_STATUS_LABEL: Record<SatSkillStatus, string> = {
-  practiced: 'Practiced',
-  'not-yet': 'Not yet',
-  coming: 'Coming',
-}
-
-const SKILL_STATUS_STYLE: Record<SatSkillStatus, string> = {
-  practiced: 'bg-ok-100 text-ok font-semibold',
-  'not-yet': 'bg-navy-50 text-navy font-semibold',
-  coming: 'bg-navy-50 text-navy/60 font-medium',
-}
-
 function SatPracticeSetCard({ primary }: { primary: boolean }) {
   const navigate = useNavigate()
   const settings = useSettings()
@@ -326,9 +312,7 @@ function SatPracticeSetCard({ primary }: { primary: boolean }) {
   const inProgress = saved != null && saved.index < saved.problems.length
 
   function startMixedSet() {
-    const testModeBefore = useStore.getState().settings.testMode
-    useStore.getState().setSettings({ testMode: timed })
-    const session = createReviewSession(SAT_PRACTICE_REVIEW_ID, { count, timed, testModeBefore })
+    const session = createReviewSession(SAT_PRACTICE_REVIEW_ID, { count, timed })
     saveReview(session)
     navigate(`/review/${SAT_PRACTICE_REVIEW_ID}`)
   }
@@ -430,12 +414,10 @@ function SatPracticeSetCard({ primary }: { primary: boolean }) {
 
 function SatDomainCard({
   domain,
-  events,
   selected,
   primary,
 }: {
   domain: SatDomainDef
-  events: readonly Ev[]
   selected: boolean
   primary: boolean
 }) {
@@ -447,7 +429,6 @@ function SatDomainCard({
     const session = createReviewSession(domain.reviewId, {
       count: SAT_DOMAIN_REVIEW_COUNT,
       timed: false,
-      testModeBefore: useStore.getState().settings.testMode,
     })
     saveReview(session)
     navigate(`/review/${domain.reviewId}`)
@@ -468,22 +449,13 @@ function SatDomainCard({
       </div>
 
       <ul aria-label={`${domain.title} skills`} className="divide-y divide-navy-100">
-        {skills.map((skill) => {
-          const status = skillStatus(skill, events)
-          return (
-            <li
-              key={skill.id}
-              data-sat-skill={skill.id}
-              data-skill-status={status}
-              className="flex items-center justify-between gap-3 py-2 text-sm"
-            >
-              <span className="text-navy">{skill.title}</span>
-              <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs ${SKILL_STATUS_STYLE[status]}`}>
-                {SKILL_STATUS_LABEL[status]}
-              </span>
-            </li>
-          )
-        })}
+        {skills.map((skill) => (
+          <li key={skill.id} data-sat-skill={skill.id} className="flex items-center justify-between gap-3 py-2 text-sm">
+            <span className="text-navy">{skill.title}</span>
+            {/* These sets draw on the class lessons, and no class teaches this one. */}
+            {skill.types.length === 0 && <span className="shrink-0 text-xs text-navy/70">Not in these sets</span>}
+          </li>
+        ))}
       </ul>
 
       <button
@@ -498,9 +470,7 @@ function SatDomainCard({
 }
 
 function SatPrepSection({ selectedUnitId, primary }: { selectedUnitId: string; primary: boolean }) {
-  const events = useEvents()
   const headerId = useId()
-  const coverageLine = useMemo(() => satCoverageSummary(), [])
 
   // A container: when the class column is wide enough (a desktop window), the About and practice-set cards sit
   // side by side and the four domain cards go two by two; on a phone or a tablet everything stays one column.
@@ -518,9 +488,6 @@ function SatPrepSection({ selectedUnitId, primary }: { selectedUnitId: string; p
             (about 35%), Advanced Math (about 35%), Problem-Solving and Data Analysis (about 15%), and Geometry and
             Trigonometry (about 15%).
           </p>
-          <p className="text-sm font-semibold text-navy" data-sat-coverage="">
-            {coverageLine}.
-          </p>
         </section>
 
         <SatPracticeSetCard primary={primary} />
@@ -531,7 +498,6 @@ function SatPrepSection({ selectedUnitId, primary }: { selectedUnitId: string; p
           <SatDomainCard
             key={domain.id}
             domain={domain}
-            events={events}
             selected={domain.unitId === selectedUnitId}
             primary={primary}
           />
@@ -862,6 +828,7 @@ function HomeScreen() {
           Type an old line and a new one and see exactly what the checker says about the move.
         </span>
       </Link>
+      {(isSat || course.id === 'satrw') && <SatNotice />}
     </>
   )
   return phone ? (

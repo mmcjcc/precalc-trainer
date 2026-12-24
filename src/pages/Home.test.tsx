@@ -460,13 +460,7 @@ describe('Home: classes and units', () => {
     }
   })
 
-  it('renders SAT Math Prep header, coverage, SAT practice set above the four domain cards, and skill statuses from event logs', () => {
-    useStore.setState({
-      events: [
-        done(10, 'inequalities', 'ineq.linear'),
-        done(20, 'rightTriangle', 'rt.side'),
-      ],
-    })
+  it('renders the SAT Math Prep header, the practice set above the four domain cards, their skills, and the notice', () => {
     renderHome('/c/sat')
     expect(screen.getByRole('tab', { name: 'SAT Math Prep', selected: true })).toBeTruthy()
 
@@ -475,7 +469,6 @@ describe('Home: classes and units', () => {
     expect(header.textContent).toMatch(/Advanced Math \(about 35%\)/)
     expect(header.textContent).toMatch(/Problem-Solving and Data Analysis \(about 15%\)/)
     expect(header.textContent).toMatch(/Geometry and Trigonometry \(about 15%\)/)
-    expect(header.textContent).toMatch(/10 of 19 skills so far; more are coming/)
     expect(header.textContent).not.toMatch(/predicted score|score prediction|200.*800/i)
 
     const practiceSetHeading = screen.getByRole('heading', { name: 'SAT practice set' })
@@ -509,24 +502,31 @@ describe('Home: classes and units', () => {
     expect(geoCard.textContent).toMatch(/About 15% of the test/)
     expect(within(geoCard).getByRole('button', { name: 'Practice Geometry and Trigonometry' })).toBeTruthy()
 
-    // In Algebra:
-    // - "Linear inequalities in one or two variables" has a problem_done event on ineq.linear -> "Practiced"
-    // - "Linear functions" has mapped types with no events -> "Not yet"
-    // - "Linear equations in one variable" has no mapped types -> "Coming"
-    const ineqItem = within(algebraCard).getByText('Linear inequalities in one or two variables').closest('li')!
-    expect(ineqItem.textContent).toMatch(/Practiced/)
-    const linearFnItem = within(algebraCard).getByText('Linear functions').closest('li')!
-    expect(linearFnItem.textContent).toMatch(/Not yet/)
-    const linearEq1Item = within(algebraCard).getByText('Linear equations in one variable').closest('li')!
-    expect(linearEq1Item.textContent).toMatch(/Coming/)
+    // A skill no class teaches is not in these sets, and says so; nothing promises that it is coming.
+    const row = (card: HTMLElement, title: string) => within(card).getByText(title).closest('li')!.textContent
+    expect(row(algebraCard, 'Linear functions')).toBe('Linear functions')
+    expect(row(algebraCard, 'Linear equations in one variable')).toBe('Linear equations in one variableNot in these sets')
+    expect(row(geoCard, 'Area and volume')).toBe('Area and volume')
+    expect(document.querySelector('[data-sat-home]')!.textContent).not.toMatch(/coming/i)
 
-    // In Geometry and Trigonometry:
-    // - "Right triangles and trigonometry" has a problem_done event on rt.side -> "Practiced"
-    // - "Area and volume" has no mapped types -> "Coming"
-    const rightTrigItem = within(geoCard).getByText('Right triangles and trigonometry').closest('li')!
-    expect(rightTrigItem.textContent).toMatch(/Practiced/)
-    const areaVolumeItem = within(geoCard).getByText('Area and volume').closest('li')!
-    expect(areaVolumeItem.textContent).toMatch(/Coming/)
+    expect(screen.getByText(/SAT is a trademark registered by the College Board, which is not affiliated with/)).toBeTruthy()
+  })
+
+  it('shows the SAT notice on both SAT classes and nowhere else', () => {
+    const notice = () => screen.queryByText(/SAT is a trademark/)
+    renderHome('/c/satrw')
+    expect(notice()).toBeTruthy()
+    fireEvent.click(screen.getByRole('tab', { name: 'Chemistry' }))
+    expect(notice()).toBeNull()
+  })
+
+  it('a timed SAT set leaves the Test mode setting alone', () => {
+    renderHome('/c/sat')
+    fireEvent.click(screen.getByRole('switch', { name: 'Optional timer' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Start SAT practice set' }))
+    expect(JSON.parse(localStorage.getItem('pct.review.sat')!).timed).toBe(true)
+    expect(useStore.getState().settings.testMode).toBe(false)
+    localStorage.removeItem('pct.review.sat')
   })
 
   it('remembers SAT Math Prep and its selected domain unit across visits, without showing Coming soon on domain tabs', () => {

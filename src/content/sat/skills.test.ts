@@ -1,18 +1,18 @@
 import { describe, expect, it } from 'vitest'
 import { getModule, getTemplate, hasModule } from '@/content'
+import { COURSES } from '../courses'
 import {
   domainTemplateIds,
   domainTypeRefs,
   getSatDomain,
+  getSatSkill,
   SAT_DOMAINS,
+  SAT_RW_DOMAINS,
+  SAT_RW_SKILLS,
   SAT_SKILLS,
-  satCoverage,
-  satCoverageSummary,
+  satSkillIds,
   skillsInDomain,
-  skillStatus,
-  skillTemplateIds,
 } from './skills'
-import type { Ev } from '@/store/types'
 
 describe('SAT skill map', () => {
   it('defines the four College Board domains with their test shares', () => {
@@ -82,69 +82,58 @@ describe('SAT skill map', () => {
     }
   })
 
-  it('counts coverage per domain and overall honestly', () => {
-    const cov = satCoverage()
-    expect(cov.total).toBe(19)
-    expect(cov.covered).toBe(10)
-    expect(cov.byDomain).toEqual({
-      algebra: { covered: 3, total: 5 },
-      'advanced-math': { covered: 3, total: 3 },
-      'data-analysis': { covered: 1, total: 7 },
-      'geometry-trig': { covered: 3, total: 4 },
-    })
-    expect(satCoverageSummary()).toBe('10 of 19 skills so far; more are coming')
-
+  it('names the class lessons behind each skill', () => {
+    const lessons = (id: string) => getSatSkill(id)!.types.map((t) => `${t.moduleId}: ${t.templateIds.join(' ')}`)
+    expect(lessons('adv.equivalent-expressions')).toContain('factoring: fa.gcf fa.squares fa.cubes fa.trinomial fa.grouping fa.complete')
+    expect(lessons('geo.area-volume')).toEqual(['geoPolygonArea: ar.basic', 'geoCircleArea: ca.circle', 'geoPrismsPyramids: sv.prism sv.pyramid'])
+    expect(lessons('geo.circles')).toEqual([
+      'angleMeasure: am.convert am.arc',
+      'geoTangentChords: tc.arcs',
+      'geoCircleAngles: ia.inscribed',
+      'geoCircleMeasures: cm.equation',
+      'geoCircleArea: ca.sector',
+    ])
+    expect(lessons('geo.right-triangles-trig')).toContain('geoTrigRatios: tr.ratio tr.side tr.angle')
+    // No class teaches these; their practice is the SAT items alone.
+    expect(SAT_SKILLS.filter((k) => k.types.length === 0).map((k) => k.id)).toEqual([
+      'alg.linear-eq-1v',
+      'alg.systems-linear',
+      'psda.percentages',
+      'psda.one-var-data',
+      'psda.two-var-data',
+      'psda.probability',
+      'psda.inference',
+      'psda.claims',
+    ])
     for (const domain of SAT_DOMAINS) {
-      expect(skillsInDomain(domain.id).length).toBe(cov.byDomain[domain.id].total)
+      expect(skillsInDomain(domain.id).length).toBeGreaterThan(0)
       expect(domainTemplateIds(domain.id).length).toBeGreaterThan(0)
     }
   })
+})
 
-  it('marks each skill Practiced, Not yet, or Coming from her event log', () => {
-    const comingSkill = SAT_SKILLS.find((s) => s.id === 'alg.linear-eq-1v')!
-    const mappedSkill = SAT_SKILLS.find((s) => s.id === 'alg.linear-inequalities')!
-    expect(skillTemplateIds(comingSkill)).toEqual([])
-    expect(skillTemplateIds(mappedSkill)).toContain('ineq.linear')
+describe('the reading and writing skills', () => {
+  it('are 11, in the four domains, in test order, with real class lessons', () => {
+    expect(SAT_RW_SKILLS.map((k) => k.id)).toEqual([
+      'rw.wic', 'rw.tsp', 'rw.ctc', 'rw.cid', 'rw.coe-text', 'rw.coe-data', 'rw.inf', 'rw.boundaries', 'rw.form', 'rw.trans', 'rw.rs',
+    ])
+    expect(SAT_RW_DOMAINS.reduce((sum, d) => sum + d.share, 0)).toBeCloseTo(1, 5)
+    const order = SAT_RW_DOMAINS.map((d) => d.id)
+    const places = SAT_RW_SKILLS.map((k) => order.indexOf(k.domainId))
+    expect(places).toEqual(places.slice().sort((a, b) => a - b))
+    expect(places).not.toContain(-1)
+    for (const skill of SAT_RW_SKILLS) {
+      for (const ref of skill.types) for (const id of ref.templateIds) expect(getTemplate(ref.moduleId, id).id).toBe(id)
+    }
+    const units = COURSES.find((c) => c.id === 'satrw')!.units.map((u) => u.id)
+    for (const d of SAT_RW_DOMAINS) expect(units).toContain(d.unitId)
+  })
 
-    expect(skillStatus(comingSkill, [])).toBe('coming')
-    expect(skillStatus(mappedSkill, [])).toBe('not-yet')
-
-    const ownOnly: Ev[] = [
-      {
-        t: 'problem_done',
-        at: 1_000,
-        attemptId: 'a1',
-        moduleId: 'inequalities',
-        skill: 'ineq.linear',
-        steps: 1,
-        hints: 0,
-        mode: 'normal',
-        finalCorrect: true,
-        firstTryRate: 1,
-        secs: 10,
-        revealed: 0,
-        own: true,
-      },
-    ]
-    expect(skillStatus(mappedSkill, ownOnly)).toBe('not-yet')
-
-    const finished: Ev[] = [
-      {
-        t: 'problem_done',
-        at: 2_000,
-        attemptId: 'a2',
-        moduleId: 'inequalities',
-        skill: 'ineq.linear',
-        steps: 1,
-        hints: 0,
-        mode: 'normal',
-        finalCorrect: true,
-        firstTryRate: 1,
-        secs: 15,
-        revealed: 0,
-      },
-    ]
-    expect(skillStatus(mappedSkill, finished)).toBe('practiced')
-    expect(skillStatus(comingSkill, finished)).toBe('coming')
+  it('stay out of the math lists, and any skill can be looked up', () => {
+    expect(SAT_SKILLS.every((k) => k.section === 'math' && !k.id.startsWith('rw.'))).toBe(true)
+    expect(getSatSkill('rw.wic')?.title).toBe('Words in context')
+    expect(getSatSkill('psda.percentages')?.section).toBe('math')
+    expect(getSatSkill('nope')).toBeUndefined()
+    expect(satSkillIds()).toHaveLength(30)
   })
 })

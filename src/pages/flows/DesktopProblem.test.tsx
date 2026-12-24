@@ -209,13 +209,8 @@ describe('desktop problem layout and worked example', () => {
       expect(screen.queryByRole('button', { name: 'Example' })).toBeNull()
       unmount()
 
-      // Start a timed SAT review session and render /review/sat-practice
-      useStore.getState().setSettings({ testMode: true })
-      const session = createReviewSession(SAT_PRACTICE_REVIEW_ID, {
-        count: 10,
-        timed: true,
-        testModeBefore: false,
-      })
+      // A timed SAT set, with the Test mode setting off: the set decides.
+      const session = createReviewSession(SAT_PRACTICE_REVIEW_ID, { count: 10, timed: true })
       saveReview(session)
       renderProblemAt(`/review/${SAT_PRACTICE_REVIEW_ID}`)
       expect(screen.getByTestId('sat-timer')).toBeTruthy()
