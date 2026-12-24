@@ -435,7 +435,7 @@
     "date": "2026-12-24"
   },
   "frm-trunk-letter": {
-    "status": "waiting",
+    "status": "passed",
     "v": 1,
     "topic": "history",
     "truth": "invented-study",
@@ -446,14 +446,16 @@
         "answer": "as the key",
         "alsoDefensible": [],
         "note": "printed with its answer in sat-rw.md 3.2 to 3.6; the reader did not say whether that had been read"
+      },
+      {
+        "reader": "blind teacher reader",
+        "answer": "as the key",
+        "alsoDefensible": []
       }
     ],
     "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
     "tone": "nothing flagged by the readers; no separate reading of the whole bank",
-    "date": "2026-12-24",
-    "needs": [
-      "1 more blind read by someone who has seen neither the key nor the reports"
-    ]
+    "date": "2026-12-24"
   },
   "frm-tower-bells": {
     "status": "passed",
@@ -967,7 +969,7 @@
     "date": "2026-12-24"
   },
   "frm-teacher-diary": {
-    "status": "waiting",
+    "status": "passed",
     "v": 1,
     "topic": "history",
     "truth": "invented-study",
@@ -983,14 +985,16 @@
         "answer": "as the key",
         "alsoDefensible": [],
         "note": "not blind: the key, or a remark about the choices, had been seen in the reports"
+      },
+      {
+        "reader": "blind teacher reader",
+        "answer": "as the key",
+        "alsoDefensible": []
       }
     ],
     "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
     "tone": "nothing flagged by the readers; no separate reading of the whole bank",
-    "date": "2026-12-24",
-    "needs": [
-      "1 more blind read by someone who has seen neither the key nor the reports"
-    ]
+    "date": "2026-12-24"
   },
   "frm-timetable-note": {
     "status": "passed",
@@ -1015,7 +1019,7 @@
     "date": "2026-12-24"
   },
   "frm-galileo": {
-    "status": "waiting",
+    "status": "passed",
     "v": 1,
     "topic": "history",
     "truth": "fact",
@@ -1037,14 +1041,17 @@
         "answer": "as the key",
         "alsoDefensible": [],
         "note": "printed with its answer in sat-rw.md 3.2 to 3.6; the reader did not say whether that had been read"
+      },
+      {
+        "reader": "blind teacher reader",
+        "answer": "as the key",
+        "alsoDefensible": []
       }
     ],
     "factCheck": "confirmed by the fact checker",
     "tone": "nothing flagged by the readers; no separate reading of the whole bank",
     "date": "2026-12-24",
-    "needs": [
-      "1 more blind read by someone who has seen neither the key nor the reports"
-    ]
+    "corrected": "after the last read, in the explanations only: one reason for a wrong choice"
   },
   "frm-mauna-loa": {
     "status": "passed",
@@ -1169,7 +1176,7 @@
     "date": "2026-12-24"
   },
   "frm-tern-summers": {
-    "status": "waiting",
+    "status": "passed",
     "v": 1,
     "topic": "science",
     "truth": "fact",
@@ -1191,14 +1198,16 @@
         "answer": "as the key",
         "alsoDefensible": [],
         "note": "printed with its answer in sat-rw.md 3.2 to 3.6; the reader did not say whether that had been read"
+      },
+      {
+        "reader": "blind teacher reader",
+        "answer": "as the key",
+        "alsoDefensible": []
       }
     ],
     "factCheck": "confirmed by the fact checker",
     "tone": "nothing flagged by the readers; no separate reading of the whole bank",
-    "date": "2026-12-24",
-    "needs": [
-      "1 more blind read by someone who has seen neither the key nor the reports"
-    ]
+    "date": "2026-12-24"
   },
   "frm-potter-bowl": {
     "status": "passed",
@@ -1307,7 +1316,7 @@
     "date": "2026-12-24"
   },
   "frm-storm-barns": {
-    "status": "waiting",
+    "status": "passed",
     "v": 1,
     "topic": "history",
     "truth": "invented-study",
@@ -1318,14 +1327,16 @@
         "answer": "as the key",
         "alsoDefensible": [],
         "note": "printed with its answer in sat-rw.md 3.2 to 3.6; the reader did not say whether that had been read"
+      },
+      {
+        "reader": "blind teacher reader",
+        "answer": "as the key",
+        "alsoDefensible": []
       }
     ],
     "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
     "tone": "nothing flagged by the readers; no separate reading of the whole bank",
-    "date": "2026-12-24",
-    "needs": [
-      "1 more blind read by someone who has seen neither the key nor the reports"
-    ]
+    "date": "2026-12-24"
   },
   "frm-village-banners": {
     "status": "passed",
@@ -1428,7 +1439,7 @@
     "date": "2026-12-24"
   },
   "frm-apprentices": {
-    "status": "waiting",
+    "status": "passed",
     "v": 1,
     "topic": "humanities",
     "truth": "invented-study",
@@ -1439,14 +1450,16 @@
         "answer": "as the key",
         "alsoDefensible": [],
         "note": "printed with its answer in sat-rw.md 3.2 to 3.6; the reader did not say whether that had been read"
+      },
+      {
+        "reader": "blind teacher reader",
+        "answer": "as the key",
+        "alsoDefensible": []
       }
     ],
     "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
     "tone": "nothing flagged by the readers; no separate reading of the whole bank",
-    "date": "2026-12-24",
-    "needs": [
-      "1 more blind read by someone who has seen neither the key nor the reports"
-    ]
+    "date": "2026-12-24"
   },
   "frm-weaver-returns": {
     "status": "passed",

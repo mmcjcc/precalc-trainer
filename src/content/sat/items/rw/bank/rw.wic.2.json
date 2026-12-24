@@ -441,16 +441,23 @@
     ],
     "facts": [],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 3,
-      "blind": [],
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "economy",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "economy",
+          "alsoDefensible": []
+        }
+      ],
       "facts": "invented; the passage makes no new claim about the real world",
-      "tone": "not read since the change",
-      "date": "2026-12-24",
-      "needs": [
-        "1 blind read of this version, by someone who has seen neither the key nor the reports",
-        "a choices-only reading of this version"
-      ]
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   },
   {
@@ -586,16 +593,23 @@
       }
     ],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 2,
-      "blind": [],
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "observed",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "observed",
+          "alsoDefensible": []
+        }
+      ],
       "facts": "the claims are those of the version before, which the fact checker confirmed; only the choices and the blank are new",
-      "tone": "not read since the change",
-      "date": "2026-12-24",
-      "needs": [
-        "1 blind read of this version, by someone who has seen neither the key nor the reports",
-        "a choices-only reading of this version"
-      ]
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   },
   {
@@ -661,7 +675,7 @@
       }
     ],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 2,
       "blind": [
         {
@@ -674,14 +688,16 @@
           "answer": "product",
           "alsoDefensible": [],
           "note": "not blind: the key, or a remark about the choices, had been seen in the reports"
+        },
+        {
+          "reader": "blind teacher reader",
+          "answer": "product",
+          "alsoDefensible": []
         }
       ],
       "facts": "confirmed by the fact checker; the changed wording by blind reader 4 in pages or search summaries",
       "tone": "nothing flagged by the readers; no separate reading of the whole bank",
-      "date": "2026-12-24",
-      "needs": [
-        "1 more blind read by someone who has seen neither the key nor the reports"
-      ]
+      "date": "2026-12-24"
     }
   },
   {
@@ -711,7 +727,7 @@
       }
     ],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 2,
       "blind": [
         {
@@ -724,14 +740,16 @@
           "answer": "conditional",
           "alsoDefensible": [],
           "note": "not blind: the key, or a remark about the choices, had been seen in the reports"
+        },
+        {
+          "reader": "blind teacher reader",
+          "answer": "conditional",
+          "alsoDefensible": []
         }
       ],
       "facts": "confirmed by the fact checker",
       "tone": "nothing flagged by the readers; no separate reading of the whole bank",
-      "date": "2026-12-24",
-      "needs": [
-        "1 more blind read by someone who has seen neither the key nor the reports"
-      ]
+      "date": "2026-12-24"
     }
   },
   {
@@ -780,16 +798,23 @@
     ],
     "facts": [],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 2,
-      "blind": [],
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "entered",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "entered",
+          "alsoDefensible": []
+        }
+      ],
       "facts": "invented; the passage makes no new claim about the real world",
-      "tone": "not read since the change",
-      "date": "2026-12-24",
-      "needs": [
-        "2 blind reads of this version, by someone who has seen neither the key nor the reports",
-        "a choices-only reading of this version"
-      ]
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   },
   {
@@ -814,7 +839,7 @@
     ],
     "facts": [],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 2,
       "blind": [
         {
@@ -827,14 +852,16 @@
           "answer": "concealing",
           "alsoDefensible": [],
           "note": "not blind: the key, or a remark about the choices, had been seen in the reports"
+        },
+        {
+          "reader": "blind teacher reader",
+          "answer": "concealing",
+          "alsoDefensible": []
         }
       ],
       "facts": "nothing to look up: invented; the fact checker found nothing false taught",
       "tone": "nothing flagged by the readers; no separate reading of the whole bank",
-      "date": "2026-12-24",
-      "needs": [
-        "1 more blind read by someone who has seen neither the key nor the reports"
-      ]
+      "date": "2026-12-24"
     }
   },
   {
@@ -888,16 +915,23 @@
       }
     ],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 3,
-      "blind": [],
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "qualified",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "qualified",
+          "alsoDefensible": []
+        }
+      ],
       "facts": "the claims are those of the version before, which the fact checker confirmed; only the choices and the blank are new",
-      "tone": "not read since the change",
-      "date": "2026-12-24",
-      "needs": [
-        "2 blind reads of this version, by someone who has seen neither the key nor the reports",
-        "a choices-only reading of this version"
-      ]
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   },
   {

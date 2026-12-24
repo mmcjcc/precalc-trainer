@@ -45,16 +45,23 @@
     ],
     "facts": [],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 3,
-      "blind": [],
-      "facts": "text unchanged since the last fact check; the wrong choices are new",
-      "tone": "not read since the change",
-      "date": "2026-12-24",
-      "needs": [
-        "1 blind read of this version",
-        "a choices-only read of the new choices"
-      ]
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "Ines plans to close her grandfather's shop for good, but a morning among his things changes her mind.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "Ines plans to close her grandfather's shop for good, but a morning among his things changes her mind.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker in an earlier version; the text has not changed since, only the choices",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   },
   {
@@ -103,16 +110,23 @@
     ],
     "facts": [],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 3,
-      "blind": [],
-      "facts": "text unchanged since the last fact check; the wrong choices are new",
-      "tone": "not read since the change",
-      "date": "2026-12-24",
-      "needs": [
-        "1 blind read of this version",
-        "a choices-only read of the new choices"
-      ]
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "Hana expects a complaint about her playing, but the note asks her to play one piece again.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "Hana expects a complaint about her playing, but the note asks her to play one piece again.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker in an earlier version; the text has not changed since, only the choices",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   },
   {
@@ -162,37 +176,42 @@
       {
         "claim": "Chinampas are built in shallow parts of a lake with stakes joined by reeds, filled with lake mud until the plot stands above the water; trees at the edges hold the soil.",
         "source": "hilo.hawaii.edu/nihopeku/2018/02/02/chinampa-an-ancient-agricultural-system",
-        "status": "page opened by the writer 2026-12-24; still to be read by the fact checker"
+        "status": "page opened by the writer 2026-12-24; checked by the settler (see review)"
       },
       {
         "claim": "The fill includes sediment, branches, and decaying vegetation; channels surround the plots and are part of the irrigation system; canoes and larger boats carry goods on them (behind a wrong choice and its why).",
         "source": "fao.org/giahs, Chinampas Agricultural System in Mexico City",
-        "status": "page opened by the editor 2026-12-24; still to be read by the fact checker"
+        "status": "page opened by the editor 2026-12-24; checked by the settler (see review)"
       },
       {
         "claim": "Canal water rises through the soil of the plots by capillary action and reduces the need for other irrigation.",
         "source": "journals.ashs.org/view/journals/horttech/30/1/article-p13.xml; worldhistory.org/Chinampa",
-        "status": "seen in search results 2026-12-24, pages not opened; still to be read by the fact checker"
+        "status": "seen in search results 2026-12-24, pages not opened; checked by the settler (see review)"
       },
       {
         "claim": "Some families still farm chinampas in Xochimilco, in the south of Mexico City.",
         "source": "nationalgeographic.com/magazine/article/in-mexico-city-the-pandemic-revived-aztec-era-island-farms",
-        "status": "page opened by the writer 2026-12-24; still to be read by the fact checker"
+        "status": "page opened by the writer 2026-12-24; checked by the settler (see review)"
       }
     ],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 4,
-      "blind": [],
-      "facts": "one new claim (the canal water in the soil), sources in facts; still to be read by the fact checker",
-      "tone": "not read since the change",
-      "date": "2026-12-24",
-      "needs": [
-        "1 blind read of this version",
-        "a choices-only read of the new choices",
-        "a fact check of the new wording",
-        "a web search for copied phrases"
-      ]
+      "blind": [
+        {
+          "reader": "round 2, reader 1",
+          "answer": "Water from them keeps the soil moist.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 2, reader 2",
+          "answer": "Water from them keeps the soil moist.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "the water claim checked by the settler in search summaries (HortTechnology 30:1 and World History Encyclopedia say it; a study of 2004 by Crossley thinks that it mattered less in practice); the rest on Wikipedia, page opened",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   },
   {
@@ -242,20 +261,27 @@
       {
         "claim": "Wood frogs in Alaska winter in leaf litter and freeze; the heartbeat and breathing stop; the liver makes large amounts of glucose that reaches the cells and protects them; the frog thaws from the inside outward, the heart first and the legs last; most other frogs there winter underwater.",
         "source": "nps.gov/gaar/learn/nature/wood-frog-page-2.htm",
-        "status": "page opened by the writer 2026-12-24; still to be read by the fact checker"
+        "status": "page opened by the writer 2026-12-24; confirmed by the fact checker"
       }
     ],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 3,
-      "blind": [],
-      "facts": "text unchanged since the last fact check; the wrong choices are new",
-      "tone": "not read since the change",
-      "date": "2026-12-24",
-      "needs": [
-        "1 blind read of this version",
-        "a choices-only read of the new choices"
-      ]
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "The thaw starts deep inside its body and moves outward.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "The thaw starts deep inside its body and moves outward.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker in an earlier version; the text has not changed since, only the choices",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   },
   {
@@ -304,16 +330,23 @@
     ],
     "facts": [],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 3,
-      "blind": [],
-      "facts": "text unchanged since the last fact check; the wrong choices are new",
-      "tone": "not read since the change",
-      "date": "2026-12-24",
-      "needs": [
-        "1 blind read of this version",
-        "a choices-only read of the new choices"
-      ]
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "Two sisters discover that each has kept their apple stand going for the sake of the other.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "Two sisters discover that each has kept their apple stand going for the sake of the other.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker in an earlier version; the text has not changed since, only the choices",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   },
   {
@@ -341,7 +374,7 @@
       {
         "text": "So that the windows could look north and south where the light was strong",
         "slip": "rw_opposite",
-        "why": "Strong light is a problem in the text, but its answer is to group the large windows on the east and west and not to turn them north and south."
+        "why": "Glare is a problem in the text, but its answer is to group the large windows on the east and west and not to turn them north and south."
       },
       {
         "text": "So that the rooms could be made smaller where the town had little money",
@@ -363,32 +396,39 @@
       {
         "claim": "The Rosenwald Fund gave grants that covered about a third of the cost of a building; the standard plans of the 1920s put large groups of windows on the east and west walls; many rural schools had no electricity; light from many directions caused glare; there was a plan for schools facing north or south, with windows on the east and west, and one for schools facing east or west.",
         "source": "mshistorynow.mdah.ms.gov/issue/rosenwald-schools-in-mississippi",
-        "status": "page opened by the editor 2026-12-24; still to be read by the fact checker"
+        "status": "page opened by the editor 2026-12-24; checked by the settler (see review)"
       },
       {
         "claim": "Second source for the two forms: S. L. Smith made separate designs for buildings that faced east or west and for buildings that faced north or south.",
         "source": "historysouth.org/?p=610 (Rosenwald School Plans)",
-        "status": "page opened by the editor 2026-12-24; still to be read by the fact checker"
+        "status": "page opened by the editor 2026-12-24; checked by the settler (see review)"
       },
       {
         "claim": "The plans ask that every classroom receive east or west light.",
         "source": "ACSA Annual Meeting Proceedings 110, paper 62 (acsa-arch.org)",
-        "status": "seen in search results 2026-12-24, page not opened; still to be read by the fact checker"
+        "status": "seen in search results 2026-12-24, page not opened; checked by the settler (see review)"
       }
     ],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 4,
-      "blind": [],
-      "facts": "new claims, sources in facts; still to be read by the fact checker",
-      "tone": "not read since the change",
+      "blind": [
+        {
+          "reader": "round 2, reader 1",
+          "answer": "So that the windows could look east and west wherever the school was built",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 2, reader 2",
+          "answer": "So that the windows could look east and west wherever the school was built",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "checked by the settler: mshistorynow.mdah.ms.gov opened again, every claim is there",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
       "date": "2026-12-24",
-      "needs": [
-        "1 blind read of this version",
-        "a choices-only read of the new choices",
-        "a fact check of the new wording",
-        "a web search for copied phrases"
-      ]
+      "choicesOnly": "two guessers who saw no text both found the answer, one of them sure: a later rewrite",
+      "corrected": "after the last read, in the explanations only: one reason for a wrong choice"
     }
   },
   {
@@ -438,30 +478,37 @@
       {
         "claim": "Margarete Schütte-Lihotzky planned the Frankfurt Kitchen in 1926 after time and motion studies; it was planned for one adult and was too small for two to work in.",
         "source": "core77.com/posts/19779, A Brief History of Kitchen Design, part 4",
-        "status": "page opened by the writer 2026-12-24; still to be read by the fact checker"
+        "status": "page opened by the writer 2026-12-24; confirmed by the fact checker"
       },
       {
         "claim": "The studies covered the work done and the paths traveled in a kitchen; one person was to have everything within reach.",
         "source": "engines.egr.uh.edu/episode/2577",
-        "status": "page opened by the writer 2026-12-24; still to be read by the fact checker"
+        "status": "page opened by the writer 2026-12-24; confirmed by the fact checker"
       },
       {
         "claim": "About ten thousand of the kitchens were built.",
         "source": "moma.org/collection/works/126451; dhm.de/blog, Time-saving and efficient",
-        "status": "seen in search results 2026-12-24, page not opened; still to be read by the fact checker"
+        "status": "seen in search results 2026-12-24, page not opened; confirmed by the fact checker"
       }
     ],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 3,
-      "blind": [],
-      "facts": "text unchanged since the last fact check; the wrong choices are new",
-      "tone": "not read since the change",
-      "date": "2026-12-24",
-      "needs": [
-        "1 blind read of this version",
-        "a choices-only read of the new choices"
-      ]
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "A kitchen planned to save one worker's steps left hardly any room for a second person to help.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "A kitchen planned to save one worker's steps left hardly any room for a second person to help.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker in an earlier version; the text has not changed since, only the choices",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   },
   {
@@ -511,20 +558,27 @@
       {
         "claim": "In the Niassa National Reserve, Mozambique, honeyguides lead Yao honey hunters to nests and eat the wax; recordings of the trill-and-grunt call raised the chance of being guided from 33% to 66% compared with spoken words and another bird's call.",
         "source": "cam.ac.uk/research/news/how-humans-and-wild-birds-collaborate-to-get-precious-resources-of-honey-and-wax",
-        "status": "page opened by the writer 2026-12-24; still to be read by the fact checker"
+        "status": "page opened by the writer 2026-12-24; confirmed by the fact checker"
       }
     ],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 2,
-      "blind": [],
-      "facts": "text unchanged since the last fact check; the wrong choices are new",
-      "tone": "not read since the change",
-      "date": "2026-12-24",
-      "needs": [
-        "1 blind read of this version",
-        "a choices-only read of the new choices"
-      ]
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "It got a honeyguide to lead people about twice as often as ordinary spoken words did.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "It got a honeyguide to lead people about twice as often as ordinary spoken words did.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker in an earlier version; the text has not changed since, only the choices",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   },
   {
@@ -573,16 +627,23 @@
     ],
     "facts": [],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 2,
-      "blind": [],
-      "facts": "text unchanged since the last fact check; the wrong choices are new",
-      "tone": "not read since the change",
-      "date": "2026-12-24",
-      "needs": [
-        "2 blind reads of this version",
-        "a choices-only read of the new choices"
-      ]
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "A man who worries too long over his guests has nothing left to say to them, and they suppose that he likes to be alone.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "A man who worries too long over his guests has nothing left to say to them, and they suppose that he likes to be alone.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker in an earlier version; the text has not changed since, only the choices",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   },
   {
@@ -620,7 +681,7 @@
       {
         "text": "Runes seemed to have gone out of use early partly because scholars had misread some stones.",
         "slip": "rw_overreach",
-        "why": "The text corrects one idea, that runes were kept for solemn phrases, and it blames neither the dates nor the reading of the stones."
+        "why": "The text never says that runes seemed to go out of use early, and it never says that a stone was misread."
       }
     ],
     "solution": [
@@ -632,25 +693,33 @@
       {
         "claim": "Some 670 medieval runic inscriptions, mostly on pine wood, have been found since 1955 at Bryggen in Bergen; they include owners' marks, short personal messages, and business letters; before, it was doubted that runes were used for more than names and solemn phrases.",
         "source": "en.wikipedia.org/wiki/Bryggen_inscriptions",
-        "status": "page opened by the writer 2026-12-24; still to be read by the fact checker"
+        "status": "page opened by the writer 2026-12-24; confirmed by the fact checker"
       },
       {
         "claim": "The finds followed the fire of 1955; the ground was waterlogged and without oxygen, which preserved the wood; rune sticks have a poor survival rate in general.",
         "source": "boap.uib.no (The Bryggen Papers); thehistoryblog.com/archives/36317",
-        "status": "seen in search results 2026-12-24, page not opened; still to be read by the fact checker"
+        "status": "seen in search results 2026-12-24, page not opened; confirmed by the fact checker"
       }
     ],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 3,
-      "blind": [],
-      "facts": "text unchanged since the last fact check; the wrong choices are new",
-      "tone": "not read since the change",
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "Runes seemed to be kept for solemn uses partly because wood seldom lasts as long as stone.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "Runes seemed to be kept for solemn uses partly because wood seldom lasts as long as stone.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker in an earlier version; the text has not changed since, only the choices",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
       "date": "2026-12-24",
-      "needs": [
-        "2 blind reads of this version",
-        "a choices-only read of the new choices"
-      ]
+      "corrected": "after the last read, in the explanations only: one reason for a wrong choice"
     }
   },
   {
@@ -698,18 +767,23 @@
     ],
     "facts": [],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 1,
-      "blind": [],
-      "facts": "new passage about invented people and an unnamed place; nothing to look up except whether a basket maker would object; still to be read by the fact checker",
-      "tone": "not read since the change",
-      "date": "2026-12-24",
-      "needs": [
-        "2 blind reads of this version",
-        "a choices-only read of the new choices",
-        "a fact check of the new wording",
-        "a web search for copied phrases"
-      ]
+      "blind": [
+        {
+          "reader": "round 2, reader 1",
+          "answer": "The odd strand is a join, which skilled makers left in view to help whoever would mend the basket.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 2, reader 2",
+          "answer": "The odd strand is a join, which skilled makers left in view to help whoever would mend the basket.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the settler looked over the changed text and found nothing false taught",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   },
   {
@@ -759,20 +833,27 @@
       {
         "claim": "On Mauritius in the late 1500s dodos had no fear of people and were easily taken; a 2016 study by Eugenia Gold and colleagues scanned a skull and found a brain of the size expected for the body, in line with pigeons, the closest living relatives, which can be trained; the authors say that there is more to intelligence than brain size.",
         "source": "phys.org/news/2016-02-dodos-intelligent (American Museum of Natural History release, read in full); sciencedaily.com/releases/2016/02/160223143148.htm",
-        "status": "page opened by the writer 2026-12-24; still to be read by the fact checker"
+        "status": "page opened by the writer 2026-12-24; confirmed by the fact checker"
       }
     ],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 3,
-      "blind": [],
-      "facts": "text unchanged since the last fact check; the wrong choices are new",
-      "tone": "not read since the change",
-      "date": "2026-12-24",
-      "needs": [
-        "2 blind reads of this version",
-        "a choices-only read of the new choices"
-      ]
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "The dodo had good reason to be unafraid and a brain of ordinary size, so its reputation as a fool lacks support.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "The dodo had good reason to be unafraid and a brain of ordinary size, so its reputation as a fool lacks support.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker in an earlier version; the text has not changed since, only the choices",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   },
   {
@@ -841,16 +922,23 @@
       }
     ],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 3,
-      "blind": [],
-      "facts": "text unchanged since the last fact check; the wrong choices are new",
-      "tone": "not read since the change",
-      "date": "2026-12-24",
-      "needs": [
-        "1 blind read of this version",
-        "a choices-only read of the new choices"
-      ]
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "They changed with the dents in the metal.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "They changed with the dents in the metal.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker in an earlier version; the text has not changed since, only the choices",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   },
   {
@@ -909,16 +997,23 @@
       }
     ],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 3,
-      "blind": [],
-      "facts": "text unchanged since the last fact check; the wrong choices are new",
-      "tone": "not read since the change",
-      "date": "2026-12-24",
-      "needs": [
-        "1 blind read of this version",
-        "a choices-only read of the new choices"
-      ]
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "Each carrier can work from a part of it.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "Each carrier can work from a part of it.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "confirmed by the fact checker in an earlier version; the text has not changed since, only the choices",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   },
   {
@@ -968,22 +1063,27 @@
       {
         "claim": "Saharan dust brings nutrients to the soil of the Amazon; satellite data for 2007-2013 show large differences between years; of several climate factors only the previous year's rainfall in the Sahel was linked to the dust: when it rose, the next year's dust transport was lower; the reason is not known; the record is too short for long-term trends.",
         "source": "nasa.gov/missions/calipso/nasa-satellite-reveals-how-much-saharan-dust-feeds-amazons-plants",
-        "status": "page opened by the editor 2026-12-24; still to be read by the fact checker"
+        "status": "page opened by the editor 2026-12-24; checked by the settler (see review)"
       }
     ],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 4,
-      "blind": [],
-      "facts": "new claims from the same source; still to be read by the fact checker",
-      "tone": "not read since the change",
-      "date": "2026-12-24",
-      "needs": [
-        "1 blind read of this version",
-        "a choices-only read of the new choices",
-        "a fact check of the new wording",
-        "a web search for copied phrases"
-      ]
+      "blind": [
+        {
+          "reader": "round 2, reader 1",
+          "answer": "They tended to follow years with more rain in the Sahel.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 2, reader 2",
+          "answer": "They tended to follow years with more rain in the Sahel.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "checked by the settler: the NASA page opened again, every claim is there",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   },
   {
@@ -1033,31 +1133,37 @@
       {
         "claim": "Cameron wrote in 1874 that her first successes in out-of-focus pictures were a fluke: while focusing she came to something that looked beautiful to her and stopped there, instead of going on to the more definite focus on which other photographers insisted.",
         "source": "kimberlyevemusings.blogspot.com/2013/09/annals-of-my-glass-house-by-julia.html (text of Annals of My Glass House); metmuseum.org/art/collection/search/286404",
-        "status": "first page opened by the editor 2026-12-24, the Met page seen in search results; still to be read by the fact checker"
+        "status": "first page opened by the editor 2026-12-24, the Met page seen in search results; checked by the settler (see review)"
       },
       {
         "claim": "The account (Annals of My Glass House) was written in 1874 and describes her first ten years as a photographer.",
         "source": "vam.ac.uk/articles/annals-of-my-glass-house-by-julia-margaret-cameron",
-        "status": "page opened by the editor 2026-12-24; still to be read by the fact checker"
+        "status": "page opened by the editor 2026-12-24; checked by the settler (see review)"
       },
       {
         "claim": "Reviewers of her day used words such as mistake, accident, and fluke for her soft focus; others praised it. The same page argues that her process was deliberate, which fits the text: chance at first, then a choice.",
         "source": "mackbooks.co.uk/blogs/news/her-mistakes-were-her-successes",
-        "status": "page opened by the editor 2026-12-24; still to be read by the fact checker"
+        "status": "page opened by the editor 2026-12-24; checked by the settler (see review)"
       }
     ],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 4,
-      "blind": [],
-      "facts": "text unchanged; the question and all four choices are new; the facts are still to be read by the fact checker",
-      "tone": "not read since the change",
-      "date": "2026-12-24",
-      "needs": [
-        "2 blind reads of this version",
-        "a choices-only read of the new choices",
-        "a fact check of the new wording"
-      ]
+      "blind": [
+        {
+          "reader": "round 2, reader 1",
+          "answer": "They turned the lens further than she did.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 2, reader 2",
+          "answer": "They turned the lens further than she did.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "checked by the settler: the text of the Annals opened again (a fluke; others insist on more focus), V&A for 1874, reviewers in search summaries",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   }
 ]

@@ -69,16 +69,23 @@
     ],
     "facts": [],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 2,
-      "blind": [],
-      "facts": "nothing to look up: invented; whether the new table teaches something false has not been checked by someone else",
-      "tone": "not read again since version 1",
-      "date": "2026-12-24",
-      "needs": [
-        "1 blind read by someone who has seen neither the key nor the reports",
-        "1 reading of the choices alone"
-      ]
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "with less frequent watering, the survivors went from 28 to 15 in soil from the north garden but from 31 to 30 in soil from the east garden.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "with less frequent watering, the survivors went from 28 to 15 in soil from the north garden but from 31 to 30 in soil from the east garden.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the settler looked over the changed text and found nothing false taught",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   },
   {
@@ -160,7 +167,7 @@
     ],
     "facts": [],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 3,
       "blind": [
         {
@@ -168,14 +175,21 @@
           "answer": "radios rose from 8 in year 1 to 37 in year 5, while bicycles rose only from 40 to 43.",
           "alsoDefensible": [],
           "note": "read version 2"
+        },
+        {
+          "reader": "round 1, reader 1",
+          "answer": "radios rose from 8 in year 1 to 37 in year 5, while bicycles rose only from 40 to 43.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "radios rose from 8 in year 1 to 37 in year 5, while bicycles rose only from 40 to 43.",
+          "alsoDefensible": []
         }
       ],
       "facts": "nothing to look up: invented; the fact checker found nothing false taught",
       "tone": "nothing flagged by the readers; no separate reading of the whole bank",
-      "date": "2026-12-24",
-      "needs": [
-        "someone to confirm that version 3 differs from version 2 in one apostrophe only: version 2 was read blind and passed"
-      ]
+      "date": "2026-12-24"
     }
   }
 ]

@@ -7,13 +7,31 @@ import wic from './items/rw/bank/rw.wic.1.json'
 import coe from './items/rw/bank/rw.coe-data.1.json'
 
 const rows = (file: unknown) => structuredClone(file) as BankRow[]
+/** Two made-up rows that nobody has reviewed: the rows of the bank have their reviews. */
+const unread = (): [BankRow, BankRow] => {
+  const row = (id: string, topicKey: string, word: string): BankRow => ({
+    id, v: 1, section: 'rw', domain: 'craft', skill: 'rw.wic', difficulty: 2, format: 'mc', pool: 'practice',
+    topic: 'science', topicKey, truth: 'fact',
+    stimulus: { kind: 'text', text: `The ${word} on the shelf was ______: it had not moved in years.` },
+    question: 'Which word or phrase fits the blank best, judging by the rest of the text?',
+    choices: [
+      { text: 'still', right: true },
+      { text: 'loud', slip: 'rw_word_off_topic', why: 'The text says nothing about a sound.' },
+      { text: 'restless', slip: 'rw_word_opposite', why: 'It had not moved in years.' },
+      { text: 'heavy', slip: 'rw_word_off_topic', why: 'The text says nothing about its weight.' },
+    ],
+    solution: ['Look at what follows the colon.', 'What has not moved is still.'],
+    facts: [{ claim: 'A made-up claim.', source: 'NIST', status: 'made up' }],
+  })
+  return [row('rw-wic-9001', 'made-up-clock', 'clock'), row('rw-wic-9002', 'made-up-globe', 'globe')]
+}
 const passed = (row: BankRow, v = row.v): BankRow => ({ ...row, review: { status: 'passed', v, blind: [{ reader: 'r1' }] } })
 
 describe('readBank', () => {
   it('waits for the review, and for a new one when the row was edited after it', () => {
-    const [a, b] = rows(wic)
-    expect(readBank([a, b])).toMatchObject({ skill: 'rw.wic', items: [], waiting: ['rw-wic-0001', 'rw-wic-0002'], problems: [] })
-    expect(readBank([passed(a!), passed({ ...b!, v: 2 }, 1)]).items.map((i) => i.id)).toEqual(['rw-wic-0001'])
+    const [a, b] = unread()
+    expect(readBank([a, b])).toMatchObject({ skill: 'rw.wic', items: [], waiting: ['rw-wic-9001', 'rw-wic-9002'], problems: [] })
+    expect(readBank([passed(a), passed({ ...b, v: 2 }, 1)]).items.map((i) => i.id)).toEqual(['rw-wic-9001'])
     expect(readBank([a, b], { drafts: true }).items).toHaveLength(2)
   })
 
@@ -27,7 +45,7 @@ describe('readBank', () => {
   it('draws tables, line graphs and bar graphs, before the text about them', () => {
     const [table, line] = readBank(coe, { drafts: true }).items
     expect(table!.stimulus.map((s) => s.kind)).toEqual(['figure', 'text'])
-    expect(table!.stimulus[0]).toMatchObject({ figure: { kind: 'table', spec: { rowHeads: true, rows: [['Sand', '12', '9'], ['Clay', '28', '15'], ['Compost', '31', '30']] } } })
+    expect(table!.stimulus[0]).toMatchObject({ figure: { kind: 'table', spec: { rowHeads: true, rows: [['North garden', '28', '15'], ['South garden', '19', '17'], ['East garden', '31', '30']] } } })
     expect(line!.stimulus[0]).toMatchObject({
       figure: { kind: 'chart', spec: { kind: 'line', x: { min: 1, max: 5, step: 1 }, y: { min: 0, max: 50, step: 10 }, ariaLabel: expect.stringContaining('Radios: 1, 8; 2, 15') } },
     })
@@ -80,18 +98,19 @@ describe('bankRowProblems', () => {
 
 describe('what the build ships', () => {
   it('is only the passed rows, without facts, review, truth and topic, and they give the same items', () => {
-    const [a, b] = rows(wic)
-    const shipped = shipBank([passed(a!), b])
-    expect(shipped.map((r) => r.id)).toEqual(['rw-wic-0001'])
+    const [a, b] = unread()
+    const shipped = shipBank([passed(a), b])
+    expect(shipped.map((r) => r.id)).toEqual(['rw-wic-9001'])
     expect(JSON.stringify(shipped)).not.toMatch(/facts|review|NIST|truth|"topic"/)
-    expect(readBank(shipped).items).toEqual(readBank([passed(a!)]).items)
+    expect(readBank(shipped).items).toEqual(readBank([passed(a)]).items)
     const built = JSON.stringify(readBank(shipped).items.map((i) => bankItem('rw.wic', i, 1)))
     expect(built).not.toMatch(/facts|review|NIST/)
   })
 
   it('goes through the build plugin, which touches the bank files only', () => {
     const plugin = satBankPlugin()
-    const code = JSON.stringify([passed(rows(wic)[0]!), rows(wic)[1]])
+    const [a, b] = unread()
+    const code = JSON.stringify([passed(a), b])
     // In development and in the tests the files stay whole; how many passed rows practice can draw is there either way.
     const bank = '/x/src/content/sat/items/rw/bank/rw.wic.1.json'
     plugin.configResolved({ command: 'serve' })

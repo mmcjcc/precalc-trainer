@@ -648,7 +648,7 @@ export const SCENARIOS: readonly Scenario[] = [
       },
       {
         as: 'true',
-        slip: 'rw_weakens',
+        slip: 'rw_true_not_relevant',
         text: `from 1880 to 1920, the boatbuilders went from ${c[0]![0]} to ${c[0]![2]}, and the shoemakers went from ${c[2]![0]} to ${c[2]![2]}.`,
         cites: [at(c, 0, 0), at(c, 0, 2), at(c, 2, 0), at(c, 2, 2)],
         why: 'These are two kinds of work that the town was losing, and the conclusion is about work that the railroad had made.',

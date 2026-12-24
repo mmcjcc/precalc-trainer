@@ -44,16 +44,23 @@
     ],
     "facts": [],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 3,
-      "blind": [],
+      "blind": [
+        {
+          "reader": "round 2, reader 1",
+          "answer": "When blue and white paper flowers held the same amount of sugar water, bees visited the blue ones more often.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 2, reader 2",
+          "answer": "When blue and white paper flowers held the same amount of sugar water, bees visited the blue ones more often.",
+          "alsoDefensible": []
+        }
+      ],
       "facts": "nothing to look up: invented; the text is unchanged",
-      "tone": "not read yet in this version",
-      "date": "2026-12-24",
-      "needs": [
-        "1 blind read of version 3 by someone who has seen neither the key nor the reports",
-        "a choices-only test of version 3"
-      ]
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   },
   {
@@ -101,16 +108,23 @@
     ],
     "facts": [],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 2,
-      "blind": [],
-      "facts": "invented; the text was changed, so somebody has to see that it teaches nothing false",
-      "tone": "not read yet in this version",
-      "date": "2026-12-24",
-      "needs": [
-        "1 blind read of version 2 by someone who has seen neither the key nor the reports",
-        "a choices-only test of version 2"
-      ]
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "In a photograph taken the day before, a box stands on the floor just inside the bend.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "In a photograph taken the day before, a box stands on the floor just inside the bend.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the settler looked over the changed text and found nothing false taught",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   },
   {
@@ -158,16 +172,23 @@
     ],
     "facts": [],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 3,
-      "blind": [],
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "Students who had learned a scene while walking about recalled more of it a week later than students who had learned it sitting still.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "Students who had learned a scene while walking about recalled more of it a week later than students who had learned it sitting still.",
+          "alsoDefensible": []
+        }
+      ],
       "facts": "nothing to look up: invented; the text is unchanged",
-      "tone": "not read yet in this version",
-      "date": "2026-12-24",
-      "needs": [
-        "1 blind read of version 3 by someone who has seen neither the key nor the reports",
-        "a choices-only test of version 3"
-      ]
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   },
   {
@@ -216,16 +237,23 @@
     ],
     "facts": [],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 4,
-      "blind": [],
+      "blind": [
+        {
+          "reader": "round 2, reader 1",
+          "answer": "\"I hardly notice that he is gone,\" said Salma, and she set four plates on the table for three people.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 2, reader 2",
+          "answer": "\"I hardly notice that he is gone,\" said Salma, and she set four plates on the table for three people.",
+          "alsoDefensible": []
+        }
+      ],
       "facts": "nothing to look up: invented; only the title of the story in the lead is new",
-      "tone": "not read yet in this version",
-      "date": "2026-12-24",
-      "needs": [
-        "1 blind read of version 4 by someone who has seen neither the key nor the reports",
-        "a choices-only test of version 4"
-      ]
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   },
   {
@@ -274,16 +302,23 @@
     ],
     "facts": [],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 3,
-      "blind": [],
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "Her grandmother saw that the plank sat too low and went in to make tea, and by the time she came back, Linh had moved it.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "Her grandmother saw that the plank sat too low and went in to make tea, and by the time she came back, Linh had moved it.",
+          "alsoDefensible": []
+        }
+      ],
       "facts": "nothing to look up: invented; the text is unchanged",
-      "tone": "not read yet in this version",
-      "date": "2026-12-24",
-      "needs": [
-        "1 blind read of version 3 by someone who has seen neither the key nor the reports",
-        "a choices-only test of version 3"
-      ]
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   },
   {
@@ -331,16 +366,23 @@
     ],
     "facts": [],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 3,
-      "blind": [],
-      "facts": "invented; the text was changed, so somebody has to see that it teaches nothing false",
-      "tone": "not read yet in this version",
-      "date": "2026-12-24",
-      "needs": [
-        "1 blind read of version 3 by someone who has seen neither the key nor the reports",
-        "a choices-only test of version 3"
-      ]
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "On trees that stayed equally damp on every side, lichen still grew more thickly on the north side.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "On trees that stayed equally damp on every side, lichen still grew more thickly on the north side.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the settler looked over the changed text and found nothing false taught",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   },
   {
@@ -388,16 +430,23 @@
     ],
     "facts": [],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 2,
-      "blind": [],
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "Most of the disks lay near the old river in long curved rows, each about a hand's width from the next.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "Most of the disks lay near the old river in long curved rows, each about a hand's width from the next.",
+          "alsoDefensible": []
+        }
+      ],
       "facts": "nothing to look up: invented; the text is unchanged",
-      "tone": "not read yet in this version",
-      "date": "2026-12-24",
-      "needs": [
-        "1 blind read of version 2 by someone who has seen neither the key nor the reports",
-        "a choices-only test of version 2"
-      ]
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   },
   {
@@ -445,16 +494,23 @@
     ],
     "facts": [],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 3,
-      "blind": [],
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "When one recording was used in two scenes, most listeners heard it as a fire in the first and as rain in the second.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "When one recording was used in two scenes, most listeners heard it as a fire in the first and as rain in the second.",
+          "alsoDefensible": []
+        }
+      ],
       "facts": "nothing to look up: invented; the text is unchanged",
-      "tone": "not read yet in this version",
-      "date": "2026-12-24",
-      "needs": [
-        "1 blind read of version 3 by someone who has seen neither the key nor the reports",
-        "a choices-only test of version 3"
-      ]
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   },
   {
@@ -552,7 +608,7 @@
       {
         "text": "Birds from the city went on singing high after they had been moved to the forest, and so did the young that they raised there.",
         "slip": "rw_weakens",
-        "why": "The proposal says that a bird lowers its pitch when the noise stops, and neither these birds nor their young did."
+        "why": "The proposal says that a bird sings lower where there is no noise, and these birds and their young sang high in the forest."
       },
       {
         "text": "Birds from the city went on singing high after they had been moved to the forest, but the young that they raised there sang low.",
@@ -567,16 +623,24 @@
     ],
     "facts": [],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 3,
-      "blind": [],
+      "blind": [
+        {
+          "reader": "round 2, reader 1",
+          "answer": "Birds from the forest sang higher while traffic noise was played to them and went back to their usual pitch when it stopped.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 2, reader 2",
+          "answer": "Birds from the forest sang higher while traffic noise was played to them and went back to their usual pitch when it stopped.",
+          "alsoDefensible": []
+        }
+      ],
       "facts": "nothing to look up: invented; the text is unchanged",
-      "tone": "not read yet in this version",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
       "date": "2026-12-24",
-      "needs": [
-        "2 blind reads of version 3 by someone who has seen neither the key nor the reports",
-        "a choices-only test of version 3"
-      ]
+      "corrected": "after the last read, in the explanations only: one reason for a wrong choice"
     }
   },
   {
@@ -624,16 +688,23 @@
     ],
     "facts": [],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 3,
-      "blind": [],
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "After the toll began, many more small boats arrived than before, and the weight of goods landed each year stayed about the same.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "After the toll began, many more small boats arrived than before, and the weight of goods landed each year stayed about the same.",
+          "alsoDefensible": []
+        }
+      ],
       "facts": "nothing to look up: invented; the text is unchanged",
-      "tone": "not read yet in this version",
-      "date": "2026-12-24",
-      "needs": [
-        "2 blind reads of version 3 by someone who has seen neither the key nor the reports",
-        "a choices-only test of version 3"
-      ]
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   },
   {
@@ -681,16 +752,23 @@
     ],
     "facts": [],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 2,
-      "blind": [],
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "In the center of the carpet, in the rows beside the brown part of the border, large flowers are woven in red yarn.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "In the center of the carpet, in the rows beside the brown part of the border, large flowers are woven in red yarn.",
+          "alsoDefensible": []
+        }
+      ],
       "facts": "nothing to look up: invented; the text is unchanged",
-      "tone": "not read yet in this version",
-      "date": "2026-12-24",
-      "needs": [
-        "2 blind reads of version 2 by someone who has seen neither the key nor the reports",
-        "a choices-only test of version 2"
-      ]
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   },
   {
@@ -738,16 +816,23 @@
     ],
     "facts": [],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 3,
-      "blind": [],
-      "facts": "invented; the text was changed, so somebody has to see that it teaches nothing false",
-      "tone": "not read yet in this version",
-      "date": "2026-12-24",
-      "needs": [
-        "1 blind read of version 3 by someone who has seen neither the key nor the reports",
-        "a choices-only test of version 3"
-      ]
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "The town had about 400 people in every count up to 1884, and by 1895 it had 2,000.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "The town had about 400 people in every count up to 1884, and by 1895 it had 2,000.",
+          "alsoDefensible": []
+        }
+      ],
+      "facts": "nothing to look up: invented; the settler looked over the changed text and found nothing false taught",
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   },
   {
@@ -795,16 +880,23 @@
     ],
     "facts": [],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 3,
-      "blind": [],
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "In one month, books with their covers showing were borrowed twice as often as similar books with their spines showing.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "In one month, books with their covers showing were borrowed twice as often as similar books with their spines showing.",
+          "alsoDefensible": []
+        }
+      ],
       "facts": "nothing to look up: invented; the text is unchanged",
-      "tone": "not read yet in this version",
-      "date": "2026-12-24",
-      "needs": [
-        "1 blind read of version 3 by someone who has seen neither the key nor the reports",
-        "a choices-only test of version 3"
-      ]
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   },
   {
@@ -853,16 +945,23 @@
     ],
     "facts": [],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 3,
-      "blind": [],
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "\"You would be doing me a favor,\" he told the boy, holding out the umbrella, \"for it only takes up room in here.\"",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "\"You would be doing me a favor,\" he told the boy, holding out the umbrella, \"for it only takes up room in here.\"",
+          "alsoDefensible": []
+        }
+      ],
       "facts": "nothing to look up: invented; the text is unchanged",
-      "tone": "not read yet in this version",
-      "date": "2026-12-24",
-      "needs": [
-        "1 blind read of version 3 by someone who has seen neither the key nor the reports",
-        "a choices-only test of version 3"
-      ]
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   },
   {
@@ -910,16 +1009,23 @@
     ],
     "facts": [],
     "review": {
-      "status": "waiting",
+      "status": "passed",
       "v": 2,
-      "blind": [],
+      "blind": [
+        {
+          "reader": "round 1, reader 1",
+          "answer": "When the terraces were built, many level fields on the valley floor lay unplanted, and the valley's streams were dry for much of the year.",
+          "alsoDefensible": []
+        },
+        {
+          "reader": "round 1, reader 2",
+          "answer": "When the terraces were built, many level fields on the valley floor lay unplanted, and the valley's streams were dry for much of the year.",
+          "alsoDefensible": []
+        }
+      ],
       "facts": "nothing to look up: invented; the text is unchanged",
-      "tone": "not read yet in this version",
-      "date": "2026-12-24",
-      "needs": [
-        "2 blind reads of version 2 by someone who has seen neither the key nor the reports",
-        "a choices-only test of version 2"
-      ]
+      "tone": "nothing flagged by the readers; no separate reading of the whole bank",
+      "date": "2026-12-24"
     }
   }
 ]

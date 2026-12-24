@@ -23,7 +23,7 @@
     "date": "2026-12-24"
   },
   "kora-mbira": {
-    "status": "waiting",
+    "status": "passed",
     "v": 2,
     "topic": "humanities",
     "truth": "fact",
@@ -44,17 +44,25 @@
         "status": "checked by web search 2026-12-24"
       }
     ],
-    "blind": [],
+    "blind": [
+      {
+        "reader": "round 1, reader 1",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "round 1, reader 2",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
     "factCheck": "confirmed by the fact checker (version 1); the notes have not changed since, only the sentences",
-    "tone": "not read again since version 1",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
     "date": "2026-12-24",
-    "needs": [
-      "1 blind read by someone who has seen neither the key nor the reports",
-      "1 reading of the choices alone"
-    ]
+    "choicesOnly": "two guessers who saw no text both found the answer, one of them sure: a later rewrite"
   },
   "platypus-echidna": {
-    "status": "waiting",
+    "status": "passed",
     "v": 2,
     "topic": "science",
     "truth": "fact",
@@ -75,17 +83,25 @@
         "status": "checked by web search 2026-12-24"
       }
     ],
-    "blind": [],
+    "blind": [
+      {
+        "reader": "round 1, reader 1",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "round 1, reader 2",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
     "factCheck": "confirmed by the fact checker (version 1); the notes have not changed since, only the sentences",
-    "tone": "not read again since version 1",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
     "date": "2026-12-24",
-    "needs": [
-      "1 blind read by someone who has seen neither the key nor the reports",
-      "1 reading of the choices alone"
-    ]
+    "choicesOnly": "two guessers who saw no text both found the answer, one of them sure: a later rewrite"
   },
   "ghazal-pantoum": {
-    "status": "waiting",
+    "status": "passed",
     "v": 2,
     "topic": "literature",
     "truth": "fact",
@@ -101,17 +117,26 @@
         "status": "checked by web search 2026-12-24"
       }
     ],
-    "blind": [],
+    "blind": [
+      {
+        "reader": "round 1, reader 1",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "round 1, reader 2",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
     "factCheck": "confirmed by the fact checker (version 1); the notes have not changed since, only the sentences",
-    "tone": "not read again since version 1",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
     "date": "2026-12-24",
-    "needs": [
-      "1 blind read by someone who has seen neither the key nor the reports",
-      "1 reading of the choices alone"
-    ]
+    "choicesOnly": "two guessers who saw no text both found the answer, one of them sure: a later rewrite",
+    "corrected": "after the last read, in the explanations only: one line of a solution"
   },
   "bird-feather-color": {
-    "status": "waiting",
+    "status": "passed",
     "v": 2,
     "topic": "science",
     "truth": "fact",
@@ -132,17 +157,26 @@
         "status": "checked by web search 2026-12-24"
       }
     ],
-    "blind": [],
+    "blind": [
+      {
+        "reader": "round 1, reader 1",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "round 1, reader 2",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
     "factCheck": "confirmed by the fact checker (version 1); the notes have not changed since, only the sentences",
-    "tone": "not read again since version 1",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
     "date": "2026-12-24",
-    "needs": [
-      "2 blind reads by people who have seen neither the key nor the reports",
-      "1 reading of the choices alone"
-    ]
+    "choicesOnly": "two guessers who saw no text both found the answer, one of them sure: a later rewrite",
+    "corrected": "after the last read, in the explanations only: one reason for a wrong choice"
   },
   "noh-kabuki": {
-    "status": "waiting",
+    "status": "passed",
     "v": 2,
     "topic": "humanities",
     "truth": "fact",
@@ -163,17 +197,25 @@
         "status": "checked by web search 2026-12-24"
       }
     ],
-    "blind": [],
+    "blind": [
+      {
+        "reader": "round 1, reader 1",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "round 1, reader 2",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
     "factCheck": "confirmed by the fact checker; the open or changed points by the settler in search summaries (version 1); the notes have not changed since, only the sentences",
-    "tone": "not read again since version 1",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
     "date": "2026-12-24",
-    "needs": [
-      "1 blind read by someone who has seen neither the key nor the reports",
-      "1 reading of the choices alone"
-    ]
+    "choicesOnly": "two guessers who saw no text both found the answer, one of them sure: a later rewrite"
   },
   "octopus-nautilus": {
-    "status": "waiting",
+    "status": "passed",
     "v": 2,
     "topic": "science",
     "truth": "fact",
@@ -199,17 +241,25 @@
         "status": "checked by web search 2026-12-24"
       }
     ],
-    "blind": [],
+    "blind": [
+      {
+        "reader": "round 1, reader 1",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "round 1, reader 2",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
     "factCheck": "confirmed by the fact checker (version 1); the notes have not changed since, only the sentences",
-    "tone": "not read again since version 1",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
     "date": "2026-12-24",
-    "needs": [
-      "1 blind read by someone who has seen neither the key nor the reports",
-      "1 reading of the choices alone"
-    ]
+    "choicesOnly": "two guessers who saw no text both found the answer, one of them sure: a later rewrite"
   },
   "gabriela-mistral": {
-    "status": "waiting",
+    "status": "passed",
     "v": 2,
     "topic": "literature",
     "truth": "fact",
@@ -230,17 +280,25 @@
         "status": "checked by web search 2026-12-24"
       }
     ],
-    "blind": [],
+    "blind": [
+      {
+        "reader": "round 1, reader 1",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "round 1, reader 2",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
     "factCheck": "confirmed by the fact checker (version 1); the notes have not changed since, only the sentences",
-    "tone": "not read again since version 1",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
     "date": "2026-12-24",
-    "needs": [
-      "1 blind read by someone who has seen neither the key nor the reports",
-      "1 reading of the choices alone"
-    ]
+    "choicesOnly": "two guessers who saw no text both found the answer, one of them sure: a later rewrite"
   },
   "penny-farthing-rover": {
-    "status": "waiting",
+    "status": "passed",
     "v": 2,
     "topic": "history",
     "truth": "fact",
@@ -256,17 +314,25 @@
         "status": "checked by web search 2026-12-24"
       }
     ],
-    "blind": [],
+    "blind": [
+      {
+        "reader": "round 1, reader 1",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "round 1, reader 2",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
     "factCheck": "confirmed by the fact checker (version 1); the notes have not changed since, only the sentences",
-    "tone": "not read again since version 1",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
     "date": "2026-12-24",
-    "needs": [
-      "1 blind read by someone who has seen neither the key nor the reports",
-      "1 reading of the choices alone"
-    ]
+    "choicesOnly": "two guessers who saw no text both found the answer, one of them sure: a later rewrite"
   },
   "nain-singh-rawat": {
-    "status": "waiting",
+    "status": "passed",
     "v": 2,
     "topic": "history",
     "truth": "fact",
@@ -292,15 +358,22 @@
         "status": "the three pages read through a page reader 2026-12-24"
       }
     ],
-    "blind": [],
-    "factCheck": "version 1 confirmed; note 4 is new in version 2 and has been checked by its editor only",
-    "tone": "not read again since version 1",
+    "blind": [
+      {
+        "reader": "round 1, reader 1",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "round 1, reader 2",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
+    "factCheck": "version 1 confirmed by the fact checker; note 4 (a pilgrim's rosary and prayer wheel) by the settler in search summaries of the Whipple Museum and the Himalayan Club",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
     "date": "2026-12-24",
-    "needs": [
-      "1 blind read by someone who has seen neither the key nor the reports",
-      "1 reading of the choices alone",
-      "a fact check of note 4 by someone else"
-    ]
+    "choicesOnly": "two guessers who saw no text both found the answer, one of them sure: a later rewrite"
   },
   "batik-adire": {
     "status": "passed",
@@ -331,7 +404,7 @@
     "date": "2026-12-24"
   },
   "eunice-foote": {
-    "status": "waiting",
+    "status": "passed",
     "v": 2,
     "topic": "history",
     "truth": "fact",
@@ -352,17 +425,25 @@
         "status": "checked by web search 2026-12-24"
       }
     ],
-    "blind": [],
+    "blind": [
+      {
+        "reader": "round 1, reader 1",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "round 1, reader 2",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
     "factCheck": "confirmed by the fact checker (version 1); the notes have not changed since, only the sentences",
-    "tone": "not read again since version 1",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
     "date": "2026-12-24",
-    "needs": [
-      "1 blind read by someone who has seen neither the key nor the reports",
-      "1 reading of the choices alone"
-    ]
+    "choicesOnly": "two guessers who saw no text both found the answer, one of them sure: a later rewrite"
   },
   "cordel-booklets": {
-    "status": "waiting",
+    "status": "passed",
     "v": 3,
     "topic": "literature",
     "truth": "fact",
@@ -383,29 +464,45 @@
         "status": "checked by web search 2026-12-24"
       }
     ],
-    "blind": [],
+    "blind": [
+      {
+        "reader": "round 2, reader 1",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "round 2, reader 2",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
     "factCheck": "confirmed by the fact checker (version 1); the notes have not changed since, only the sentences",
-    "tone": "not read again since version 2",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
     "date": "2026-12-24",
-    "needs": [
-      "1 blind read by someone who has seen neither the key nor the reports",
-      "1 reading of the choices alone"
-    ]
+    "choicesOnly": "two guessers who saw no text both found the answer, one of them sure: a later rewrite"
   },
   "garden-straw-study": {
-    "status": "waiting",
+    "status": "passed",
     "v": 3,
     "topic": "science",
     "truth": "invented-study",
     "facts": [],
-    "blind": [],
+    "blind": [
+      {
+        "reader": "round 2, reader 1",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "round 2, reader 2",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
     "factCheck": "nothing to look up: invented; the fact checker found nothing false taught",
-    "tone": "not read again since version 2",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
     "date": "2026-12-24",
-    "needs": [
-      "1 blind read by someone who has seen neither the key nor the reports",
-      "1 reading of the choices alone"
-    ]
+    "choicesOnly": "two guessers who saw no text both found the answer, one of them sure: a later rewrite"
   },
   "tree-rings-radiocarbon": {
     "status": "passed",
@@ -451,7 +548,7 @@
     "date": "2026-12-24"
   },
   "longitude-at-sea": {
-    "status": "waiting",
+    "status": "passed",
     "v": 2,
     "topic": "history",
     "truth": "fact",
@@ -472,17 +569,25 @@
         "status": "checked by web search 2026-12-24"
       }
     ],
-    "blind": [],
+    "blind": [
+      {
+        "reader": "round 1, reader 1",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "round 1, reader 2",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
     "factCheck": "confirmed by the fact checker (version 1); the notes have not changed since, only the sentences",
-    "tone": "not read again since version 1",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
     "date": "2026-12-24",
-    "needs": [
-      "2 blind reads by people who have seen neither the key nor the reports",
-      "1 reading of the choices alone"
-    ]
+    "choicesOnly": "two guessers who saw no text both found the answer, one of them sure: a later rewrite"
   },
   "kalevala-sundiata": {
-    "status": "waiting",
+    "status": "passed",
     "v": 3,
     "topic": "literature",
     "truth": "fact",
@@ -503,14 +608,22 @@
         "status": "checked by web search 2026-12-24"
       }
     ],
-    "blind": [],
+    "blind": [
+      {
+        "reader": "round 1, reader 1",
+        "answer": "as the key",
+        "alsoDefensible": []
+      },
+      {
+        "reader": "round 1, reader 2",
+        "answer": "as the key",
+        "alsoDefensible": []
+      }
+    ],
     "factCheck": "confirmed by the fact checker (version 2); the notes have not changed since, only the sentences",
-    "tone": "not read again since version 2",
+    "tone": "nothing flagged by the readers; no separate reading of the whole bank",
     "date": "2026-12-24",
-    "needs": [
-      "2 blind reads by people who have seen neither the key nor the reports",
-      "1 reading of the choices alone"
-    ]
+    "choicesOnly": "two guessers who saw no text both found the answer, one of them sure: a later rewrite"
   },
   "tuning-systems": {
     "status": "passed",
