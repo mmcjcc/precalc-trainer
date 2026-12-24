@@ -1606,6 +1606,9 @@ describe('buildTutorContext', () => {
       ['geoTransform', 'tf.rotate', 'imagePoint'],
       ['geoTransform', 'tf.dilate', 'imagePoint'],
       ['geoTransform', 'tf.compose', 'imagePoint'],
+      ['geoQuadProofs', 'gpf.triangles', 'laterProof'],
+      ['geoQuadProofs', 'gpf.quads', 'laterProof'],
+      ['geoSimilarProofs', 'gpf.similar', 'laterProof'],
     ] as const
     for (const [moduleId, templateId, question] of cases) {
       const instance = generateProblem(moduleId, templateId, 1)

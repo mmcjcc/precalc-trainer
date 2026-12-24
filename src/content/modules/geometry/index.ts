@@ -61,6 +61,8 @@ import { drawCompose, drawDilate, drawReflect, drawRotate, drawTranslate } from 
 import { TRANSFORM_RULES } from './unit12TransformRules'
 import { drawClassify as drawCoordClassify, drawFigure, drawPartition, drawVector } from './unit11Coordinate'
 import { COORDINATE_RULES } from './unit11CoordinateRules'
+import { drawQuadProof, drawSimilarProof, drawTwoTriangleProof } from './laterProof'
+import { QUAD_PROOF_RULES, SIMILAR_PROOF_RULES } from './laterProofRules'
 
 export { readGeoAnswer, formatPoint, formatQty, formatValue, geoQty, sameGeoValue, sameQty, simplifyRadical } from './answer'
 export type { GeoQty, GeoRead, GeoReadOptions, GeoValue } from './answer'
@@ -1012,3 +1014,57 @@ export const geoCoordinateModule: ModuleDef = {
 }
 
 registerModule(geoCoordinateModule)
+/**
+ * Longer two-column proofs (honors geometry, end of Unit 5): overlapping triangles, two pairs of triangles, and
+ * parallelograms, as facts to use and as something to prove.
+ */
+export const geoQuadProofsModule: ModuleDef = {
+  id: 'geoQuadProofs',
+  subject: 'Geometry',
+  title: 'Longer proofs and quadrilaterals',
+  blurb: 'Fill two-column proofs with overlapping triangles, two pairs of triangles, and parallelograms.',
+  order: 20.5,
+  templates: [
+    geoTemplate(
+      'geoQuadProofs',
+      'gpf.triangles',
+      'Proofs with overlapping triangles',
+      'Two triangles that overlap, or an easier pair that leads to the one you need. Give the missing statement or reason in each row.',
+      drawTwoTriangleProof,
+    ),
+    geoTemplate(
+      'geoQuadProofs',
+      'gpf.quads',
+      'Proofs with quadrilaterals',
+      'Use the facts about parallelograms, rectangles and rhombuses, or prove that a figure is a parallelogram.',
+      drawQuadProof,
+    ),
+  ],
+  ruleCards: QUAD_PROOF_RULES,
+  progress: PROGRESS,
+  nextStep: () => null,
+}
+
+/** Two-column proofs that reach similar triangles, then a proportion, equal products, or parallel lines (end of Unit 6). */
+export const geoSimilarProofsModule: ModuleDef = {
+  id: 'geoSimilarProofs',
+  subject: 'Geometry',
+  title: 'Proofs with similar triangles',
+  blurb: 'Fill two-column proofs that end in similar triangles, a proportion, or equal products.',
+  order: 23.5,
+  templates: [
+    geoTemplate(
+      'geoSimilarProofs',
+      'gpf.similar',
+      'Proofs with similar triangles',
+      'Show that two triangles are similar, then use their sides or their angles. Give the missing statement or reason in each row.',
+      drawSimilarProof,
+    ),
+  ],
+  ruleCards: SIMILAR_PROOF_RULES,
+  progress: PROGRESS,
+  nextStep: () => null,
+}
+
+registerModule(geoQuadProofsModule)
+registerModule(geoSimilarProofsModule)

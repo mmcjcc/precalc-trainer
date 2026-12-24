@@ -59,8 +59,8 @@ const unit4Titles = modulesInUnit(precalc.units[3]!).map((module) => module.titl
 const precalcUnit5Titles = modulesInUnit(precalc.units[4]!).map((module) => module.title)
 const precalcUnit6Titles = modulesInUnit(precalc.units[5]!).map((module) => module.title)
 const precalcUnit7Titles = modulesInUnit(precalc.units[6]!).map((module) => module.title)
-const unit5Titles = ['Parallelograms', 'Rectangles, rhombuses, and squares', 'Trapezoids, kites, and midsegments']
-const unit6Titles = ['Ratio, proportion and similar polygons', 'Similar triangles', 'Proportional parts']
+const unit5Titles = ['Parallelograms', 'Rectangles, rhombuses, and squares', 'Trapezoids, kites, and midsegments', 'Longer proofs and quadrilaterals']
+const unit6Titles = ['Ratio, proportion and similar polygons', 'Similar triangles', 'Proportional parts', 'Proofs with similar triangles']
 const unit7Titles = [
   'Similarity in right triangles',
   'The Pythagorean Theorem and its converse',

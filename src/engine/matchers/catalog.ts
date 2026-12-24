@@ -2790,9 +2790,9 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
   },
   geo_shared_side_missed: {
     id: 'geo_shared_side_missed',
-    title: 'A side in both triangles still has to be named',
-    lesson: 'A side that lies in both triangles is congruent to itself. That row is not one of the facts written at the start, so the proof still has to name the side.',
-    example: 'the side treated as a starting fact ✗ → the side congruent to itself',
+    title: 'A side or an angle in both triangles still has to be named',
+    lesson: 'A side or an angle that lies in both triangles is congruent to itself. That row is not one of the facts written at the start, so the proof still has to name it.',
+    example: 'the common part treated as a starting fact ✗ → the common part congruent to itself',
   },
   geo_base_angles_wrong_vertex: {
     id: 'geo_base_angles_wrong_vertex',
@@ -3539,6 +3539,49 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
     title: 'Check both pairs of opposite sides',
     lesson: 'Find the slopes of all four sides before classifying the figure. Checking only one pair of opposite sides cannot tell whether neither pair, only one pair, or both pairs are parallel.',
     example: 'one pair of opposite slopes checked ✗ → compare both pairs of opposite slopes',
+  },
+  // --- honors geometry Units 5 and 6, the later two-column proofs. No letters: every problem draws its own.
+  geo_pf_theorem_for_converse: {
+    id: 'geo_pf_theorem_for_converse',
+    title: 'Check where the theorem starts',
+    lesson: 'A theorem and its converse run in opposite directions. One starts with parallel lines and ends with congruent angles. The other starts with the angles and ends with the lines. Pick the one that starts with what you already know.',
+    example: 'angles known, lines wanted: the reason that starts from the lines ✗ → the reason that starts from the angles',
+  },
+  geo_pf_converse_for_theorem: {
+    id: 'geo_pf_converse_for_theorem',
+    title: 'The converse runs the other way',
+    lesson: 'A converse swaps the start and the finish of a theorem. It fits only when you know the finish and want to go back to the start. Ask which of the two your proof has already, then pick the reason that begins there.',
+    example: 'the start is known: the reason that runs backward ✗ → the reason that runs forward',
+  },
+  geo_pf_property_for_test: {
+    id: 'geo_pf_property_for_test',
+    title: 'You cannot use what you are trying to prove',
+    lesson: 'Facts about parallelograms are for figures you already know are parallelograms. When that is the last line of the proof, you need a test instead: a reason that ends with a parallelogram.',
+    example: 'the figure is not named yet: a fact about parallelograms ✗ → a test that ends with one',
+  },
+  geo_pf_test_for_property: {
+    id: 'geo_pf_test_for_property',
+    title: 'The figure already has its name',
+    lesson: 'A test shows that a figure is a parallelogram. Once you know that it is one, the test has nothing left to do. Use a fact that starts from a parallelogram and tells you something about its sides, its angles or its diagonals.',
+    example: 'the figure is already named: a test that ends with the name ✗ → a fact that starts from it',
+  },
+  geo_pf_congruent_for_similar: {
+    id: 'geo_pf_congruent_for_similar',
+    title: 'Similar is not congruent',
+    lesson: 'Congruent triangles have the same shape and the same size. Similar triangles have the same shape, and one can be larger. Until you know that a pair of matching sides is congruent, nothing says that two similar triangles are congruent.',
+    example: 'same shape, sizes unknown: a reason for congruent triangles ✗ → a reason for similar triangles',
+  },
+  geo_pf_similar_too_soon: {
+    id: 'geo_pf_similar_too_soon',
+    title: 'First show that the triangles are similar',
+    lesson: 'The fact about proportional sides starts from two triangles that you already know are similar. The row that says they are similar cannot use it. That row needs a reason that ends with similar triangles.',
+    example: 'on the row that says the triangles are similar: a reason that starts from similar triangles ✗ → a reason that ends with them',
+  },
+  geo_pf_cross_skipped: {
+    id: 'geo_pf_cross_skipped',
+    title: 'Two ratios are not yet two products',
+    lesson: 'Similar triangles give you a proportion: two equal ratios. Turning it into two equal products is a separate step, so it needs its own reason.',
+    example: 'the reason for the ratios, used again for the products ✗ → the reason that turns ratios into products',
   },
   // --- precalculus Unit 4, trigonometric functions (engine/trig; content/modules/angleMeasure, unitCircle). Answers
   // there are angles, π-multiples and the special values, so examples use letters (d, k, θ, x, y, r) and numbers are

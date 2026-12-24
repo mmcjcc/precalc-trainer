@@ -177,6 +177,9 @@ export const COVERED_PARTS_TEMPLATES = [
   'tf.rotate',
   'tf.dilate',
   'tf.compose',
+  'gpf.triangles',
+  'gpf.quads',
+  'gpf.similar',
   // Precalc trig, Units 4–5.
   'am.convert',
   'am.coterminal',

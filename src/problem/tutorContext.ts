@@ -691,6 +691,7 @@ export function assertGeometryQuestion(question: GeometryQuestion): void {
     case 'congruentSolve':
     case 'isoscelesSolve':
     case 'triangleProof':
+    case 'laterProof':
     case 'parallelogramProps':
     case 'parallelogramProve':
     case 'parallelogramCoords':

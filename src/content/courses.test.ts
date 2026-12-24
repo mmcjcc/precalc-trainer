@@ -146,8 +146,8 @@ describe('course registry', () => {
       ['g2', 'Unit 2', 'Reasoning and proof', ['geoLogic', 'geoProof']],
       ['g3', 'Unit 3', 'Parallel and perpendicular lines', ['geoParallel', 'geoPolygonAngles']],
       ['g4', 'Unit 4', 'Congruent triangles', ['geoCongruence', 'geoIsosceles', 'geoTriangleProofs']],
-      ['g5', 'Unit 5', 'Quadrilaterals', ['geoParallelograms', 'geoSpecialQuads', 'geoTrapezoids']],
-      ['g6', 'Unit 6', 'Similarity', ['geoRatios', 'geoSimilarTriangles', 'geoProportionalParts']],
+      ['g5', 'Unit 5', 'Quadrilaterals', ['geoParallelograms', 'geoSpecialQuads', 'geoTrapezoids', 'geoQuadProofs']],
+      ['g6', 'Unit 6', 'Similarity', ['geoRatios', 'geoSimilarTriangles', 'geoProportionalParts', 'geoSimilarProofs']],
       ['g7', 'Unit 7', 'Right triangles', ['geoRightSimilar', 'geoPythagorean', 'geoSpecialRight', 'geoTrigRatios', 'geoElevDepress']],
       ['g8', 'Unit 8', 'Circles', ['geoTangentChords', 'geoCircleAngles', 'geoCircleMeasures']],
       ['g9', 'Unit 9', 'Areas of plane figures', ['geoPolygonArea', 'geoCircleArea', 'geoAreaRatios']],
@@ -160,8 +160,8 @@ describe('course registry', () => {
     expect(modulesInUnit(geometry!.units[1]!).map((m) => m.id)).toEqual(['geoLogic', 'geoProof'])
     expect(modulesInUnit(geometry!.units[2]!).map((m) => m.id)).toEqual(['geoParallel', 'geoPolygonAngles'])
     expect(modulesInUnit(geometry!.units[3]!).map((m) => m.id)).toEqual(['geoCongruence', 'geoIsosceles', 'geoTriangleProofs'])
-    expect(modulesInUnit(geometry!.units[4]!).map((m) => m.id)).toEqual(['geoParallelograms', 'geoSpecialQuads', 'geoTrapezoids'])
-    expect(modulesInUnit(geometry!.units[5]!).map((m) => m.id)).toEqual(['geoRatios', 'geoSimilarTriangles', 'geoProportionalParts'])
+    expect(modulesInUnit(geometry!.units[4]!).map((m) => m.id)).toEqual(['geoParallelograms', 'geoSpecialQuads', 'geoTrapezoids', 'geoQuadProofs'])
+    expect(modulesInUnit(geometry!.units[5]!).map((m) => m.id)).toEqual(['geoRatios', 'geoSimilarTriangles', 'geoProportionalParts', 'geoSimilarProofs'])
     expect(modulesInUnit(geometry!.units[6]!).map((m) => m.id)).toEqual(['geoRightSimilar', 'geoPythagorean', 'geoSpecialRight', 'geoTrigRatios', 'geoElevDepress'])
     expect(modulesInUnit(geometry!.units[7]!).map((m) => m.id)).toEqual(['geoTangentChords', 'geoCircleAngles', 'geoCircleMeasures'])
     expect(modulesInUnit(geometry!.units[8]!).map((m) => m.id)).toEqual(['geoPolygonArea', 'geoCircleArea', 'geoAreaRatios'])

@@ -197,13 +197,13 @@ export const COURSES: readonly CourseDef[] = [
         id: 'g5',
         label: 'Unit 5',
         title: 'Quadrilaterals',
-        moduleIds: ['geoParallelograms', 'geoSpecialQuads', 'geoTrapezoids'],
+        moduleIds: ['geoParallelograms', 'geoSpecialQuads', 'geoTrapezoids', 'geoQuadProofs'],
       },
       {
         id: 'g6',
         label: 'Unit 6',
         title: 'Similarity',
-        moduleIds: ['geoRatios', 'geoSimilarTriangles', 'geoProportionalParts'],
+        moduleIds: ['geoRatios', 'geoSimilarTriangles', 'geoProportionalParts', 'geoSimilarProofs'],
       },
       {
         id: 'g7',

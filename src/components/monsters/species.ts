@@ -843,7 +843,7 @@ export const SPECIES: readonly Species[] = [
     id: 'reason',
     name: 'The Reason Thief',
     personality: 'Swipes the right reason out of your proof and leaves a wrong one.',
-    family: 'Proof slips: the wrong property for a line, congruence and similarity shortcuts that prove nothing, a pair the figure gives left out, CPCTC too soon.',
+    family: 'Proof slips: the wrong property for a line, congruence and similarity shortcuts that prove nothing, a pair the figure gives left out, CPCTC too soon, a theorem run backward, a proportion written too early.',
     subject: 'math',
     look: { body: 'bean', hue: 236, sat: 34, light: 46, accent: 48, top: 'ears', eyes: 'side', mouth: 'smirk', feet: 'stubs', arms: 'stubs', mark: 'therefore', face: 'high' },
     variants: [
@@ -866,6 +866,13 @@ export const SPECIES: readonly Species[] = [
       'geo_similarity_test_missed',
       'geo_sss_two_pairs',
       'geo_aa_one_angle',
+      'geo_pf_theorem_for_converse',
+      'geo_pf_converse_for_theorem',
+      'geo_pf_property_for_test',
+      'geo_pf_test_for_property',
+      'geo_pf_congruent_for_similar',
+      'geo_pf_similar_too_soon',
+      'geo_pf_cross_skipped',
     ],
   },
   {
