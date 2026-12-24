@@ -336,7 +336,7 @@ export const SPECIES: readonly Species[] = [
     id: 'power',
     name: 'The Power Grabber',
     personality: 'Grabs exponents and drops them wherever it likes.',
-    family: 'Exponent slips: power rules, negative exponents, a square or an exponent forgotten, a radical squared without the number in front.',
+    family: 'Exponent slips: power rules, negative exponents, a square or an exponent forgotten, a radical squared without the number in front, and the powers and numbers in a binomial expansion.',
     subject: 'math',
     look: { body: 'round', hue: 14, sat: 74, light: 58, accent: 52, top: 'bulb', eyes: 'wide', mouth: 'teeth', feet: 'stubs', arms: 'up', mark: 'superscript' },
     variants: [
@@ -547,7 +547,7 @@ export const SPECIES: readonly Species[] = [
     id: 'patch',
     name: 'The Patchwork',
     personality: 'Stitches piecewise functions together from the wrong pieces.',
-    family: 'Piecewise slips: which piece, which boundary, the gaps, the domain and range, writing one from a graph.',
+    family: 'Piecewise slips: which piece, which boundary, the gaps, the domain and range, writing one from a graph; and sequences and series: which term, how many terms, what starts the list.',
     subject: 'math',
     look: { body: 'box', hue: 10, sat: 58, light: 58, accent: 48, top: 'ears', eyes: 'mismatch', mouth: 'zigzag', feet: 'stubs', arms: 'stubs', mark: 'stitches' },
     variants: [

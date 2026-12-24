@@ -149,6 +149,17 @@ export function texWords(tex: string): string {
       const root = index === '' || index === '2' ? '√' : index === '3' ? '∛' : `${raised(index)}√`
       return /^[\d.]+$|^[a-zπθ]$/.test(inner) ? `${root}${inner}` : `${root}(${inner})`
     }
+    if (name === 'sum') {
+      // \sum_{k=1}^{20}: the limits are read as words, in either order.
+      const limits: Record<string, string> = {}
+      while (/^\s*[_^]/.test(tex.slice(i))) {
+        while (tex[i] === ' ') i++
+        const mark = tex[i++]!
+        limits[mark] = argument().replace(/\s*=\s*/g, ' = ')
+      }
+      if (limits['_'] === undefined || limits['^'] === undefined) return Object.keys(limits).length === 0 ? SYMBOLS.sum! : `the sum over ${limits['_'] ?? limits['^']} of `
+      return ` the sum from ${limits['_']} to ${limits['^']} of `
+    }
     if (name === 'begin' || name === 'end') {
       const env = rawGroup()
       if (env === 'array' && name === 'begin') rawGroup()
