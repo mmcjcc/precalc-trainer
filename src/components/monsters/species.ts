@@ -646,7 +646,7 @@ const COURSE_SPECIES: readonly Species[] = [
     id: 'hole',
     name: 'The Hole Digger',
     personality: 'Digs holes where the asymptotes go, and the other way round.',
-    family: 'Rational function slips: holes or asymptotes, the degree rule, intercepts at a hole, and where tan, cot, sec and csc have their asymptotes.',
+    family: 'Rational function slips: holes or asymptotes, the degree rule, intercepts at a hole, where tan, cot, sec and csc have their asymptotes, limits read or worked out wrong, and one kind of break taken for another.',
     subject: 'math',
     look: { body: 'blob', hue: 30, sat: 40, light: 54, accent: 46, top: 'hardhat', eyes: 'sleepy', mouth: 'buck', feet: 'none', arms: 'stubs', mark: 'hole' },
     variants: [
