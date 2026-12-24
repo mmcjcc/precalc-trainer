@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { generateProblem, getCourse, MODULES, modulesInUnit } from '@/content'
 import { falseEqualities } from '@/content/arithmetic'
+import { isLessonId } from '@/shared/lessons'
 import type { ModuleId } from '@/shared/types'
 import {
   buildWorkedExample,
@@ -185,11 +186,13 @@ describe('workedExample coverage and honesty rules', () => {
   it('a sentence on top of an example is never drawn as one long formula', () => {
     const names = /(?<![A-Za-z])(?:sqrt|cbrt|abs|log|ln|sin|cos|tan|sec|csc|cot|arcsin|arccos|arctan|pi|inf)(?![A-Za-z])/g
     const run: string[] = []
-    for (const mod of MODULES)
+    // The kit's lessons (answer type 'parts') write their math as TeX and check their examples themselves.
+    for (const mod of MODULES.filter((m) => !isLessonId(m.id)))
       for (const t of mod.templates)
         for (let seed = 1; seed <= 4; seed++) {
-          const ex = buildWorkedExample(generateProblem(mod.id, t.id, seed * 57 + 1))
-          if (!ex || ex.sibling.answer.type === 'parts') continue
+          const inst = generateProblem(mod.id, t.id, seed * 57 + 1)
+          const ex = inst.answer.type === 'parts' ? null : buildWorkedExample(inst)
+          if (!ex) continue
           const { text, math } = exampleStatement(ex)
           if (math && /[A-Za-z]{3,}/.test(text.replace(names, ''))) run.push(`${t.id}: ${text}`)
         }
@@ -207,11 +210,11 @@ describe('workedExample coverage and honesty rules', () => {
     expect(['Te, Sn, In', '2 6 2 3', '3:2', '109.5', 'No reaction', '[Ne]', 'I₂: the bigger one', '14'].map(formulasShown)).toEqual(['Te, Sn, In', '2 6 2 3', '3:2', '109.5', 'No reaction', '[Ne]', 'I₂: the bigger one', '14'])
     // A letter right before a plain digit, or a caret, is a formula that was not set.
     const raw: string[] = []
-    for (const mod of getCourse('chemistry')!.units.flatMap(modulesInUnit))
+    for (const mod of getCourse('chemistry')!.units.flatMap(modulesInUnit).filter((m) => !isLessonId(m.id)))
       for (const t of mod.templates)
         for (let seed = 1; seed <= 12; seed++) {
           const ex = buildWorkedExample(generateProblem(mod.id, t.id, seed * 31 + 5))
-          if (ex?.kind !== 'parts' || ex.sibling.answer.type === 'parts') continue
+          if (ex?.kind !== 'parts') continue
           for (const p of ex.parts)
             for (const text of [p.answer, p.why, ...(p.details ?? [])]) if (/[A-Za-z)]\d|\^/.test(text ?? '')) raw.push(`${t.id}: ${text}`)
         }
