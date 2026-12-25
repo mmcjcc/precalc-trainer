@@ -50,7 +50,7 @@ export {
 } from './spec'
 export type { TransformParams } from './spec'
 export { describeAsInputs, describeTransform, gradeDescription, stepSentence } from './describe'
-export { gradeMappedPoint, mappedPointMistakes, parsePointAnswer } from './points'
+export { gradeMappedPoint, mappedPointMistakes, parsePointAnswer, plainPoint } from './points'
 export type { PointAnswerParse } from './points'
 export { equationMistakes, gradeEquation, isSameFunction } from './equation'
 export { evaluatePiecewise, gradePiecewiseValue, pieceConditionText, piecewiseProblem } from './piecewise'

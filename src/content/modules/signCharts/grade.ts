@@ -5,7 +5,7 @@
  */
 import type { ErrorPatternId, Rational, SolutionSet } from '@/shared/types'
 import { dropFullStop } from '@/engine/parse'
-import { readRow } from '@/engine/polynomials/common'
+import { eitherReading, readRow } from '@/engine/polynomials/common'
 import { parseSetAnswer } from '@/engine/functions/answer'
 import { Unsupported } from '@/engine/functions/exact'
 import { emptySet, ratCompare, ratEquals, ratToString, setsEqual } from '@/notation'
@@ -380,6 +380,10 @@ function parseCritical(text: string): { values: Rational[] } | ScGrade {
 }
 
 export function gradeCritical(p: ScProblem, text: string): ScGrade {
+  return eitherReading<ScGrade>(text, (t) => gradeCriticalList(p, t), invalid)
+}
+
+function gradeCriticalList(p: ScProblem, text: string): ScGrade {
   const parsed = parseCritical(text)
   if (!('values' in parsed)) return parsed
   const rightValues = p.chart.criticals.map((c) => c.x)

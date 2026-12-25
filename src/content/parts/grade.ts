@@ -16,6 +16,7 @@ import { rat, ratEq, ratFirstPlace, ratFromDec, roundRatToPlace, roundRatToSigFi
 import { analyseSigFigTask } from '@/engine/sigfigs/evaluate'
 import { sigFigDec } from '@/engine/sigfigs/parse'
 import { canonicalForms } from '@/engine/sigfigs/round'
+import { eitherReading, isSpacedList } from '@/engine/spacedList'
 import { setsEqual } from '@/notation'
 import { mathWords } from '@/shared/mathText'
 import type { ErrorPatternId, SigFigTask } from '@/shared/types'
@@ -914,6 +915,13 @@ function pairUp(hers: readonly Item[], answers: readonly Item[], ordered: boolea
 const EACH_IN_RANGE = 'Same directions, but give every angle in the range asked.'
 
 function gradeValues(part: PartOf<'values'>, typed: string): PartGrade {
+  // "-2 1/2" is one number, or two of the numbers asked for.
+  // "3 -1 -4" is three numbers, not a subtraction. Without a sign ("3 1") she is asked for a comma.
+  if (part.answer.length > 1 && isSpacedList(typed) && /\s[-−–+]/.test(typed.trim())) return gradeList(part, typed.trim().split(/\s+/).join(', '))
+  return part.answer.length > 1 ? eitherReading(typed, (t) => gradeList(part, t), invalid) : gradeList(part, typed)
+}
+
+function gradeList(part: PartOf<'values'>, typed: string): PartGrade {
   if (typed === '') return invalid(EMPTY)
   const inUnit = inAskedUnit(typed, part.angle)
   if (!inUnit.ok) return inUnit.note

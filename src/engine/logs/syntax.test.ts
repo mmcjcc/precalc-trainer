@@ -161,7 +161,9 @@ describe('letter runs and function names', () => {
   })
 
   it('a function name with no parentheses is a parse error instead of a value that is undefined everywhere', () => {
-    expect(parseErr('sqrtx').message).toMatch(/sqrt needs parentheses/)
+    // One letter after a root is under it: √x is read. What else belongs under it is not clear.
+    expect(evalExpr('sqrtx', { x: 9 })).toBe(3)
+    expect(parseErr('sqrt2x').message).toMatch(/sqrt needs parentheses/)
     const s = parseStatement('y = 2 + abs', ['x', 'y'])
     expect(s.ok).toBe(false)
     if (!s.ok) {

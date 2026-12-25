@@ -165,6 +165,16 @@ const FAULTS: Fault[] = [
     say: /mixed number|improper/i,
   },
   { id: 'mixed-number-in-line', right: [['geoParallel/gl3.slopes', '8', 'Equation', ['y = -1 2/5x + 6', 'y = -(1 2/5)x + 6']]], say: /mixed number|improper/i },
+  {
+    id: 'one-key fractions and names',
+    right: [
+      ['geoParallel/gl3.slopes', '1c', 'Equation', ['y = 3½x - 6', 'y = (3½)x - 6', 'y = 3 1/2 x - 6']],
+      ['geoSegments/gs.addition', '1', 'x', ['x: 16', 'x is 16']],
+      ['geoSegments/gs.coord', '2', 'B', ['(-2; 5)', 'x = -2, y = 5', 'B(-2; 5)', 'B: (-2, 5)']],
+      ['geoParallelograms/gq.coords', '9', 'Midpoint of SU', ['(-1; -1½)', '(-1, -3⁄2)']],
+    ],
+    say: /^$/,
+  },
   { id: 'rounded-slope-in-line', right: [['geoParallel/gl3.slopes', '2', 'Equation', ['y = -0.43x + 6', 'y = -0.429x + 6']]], say: /exact|fraction/i },
   {
     id: 'one-decimal-place',
@@ -253,6 +263,9 @@ const FAULTS: Fault[] = [
       ['geoSegments/gs.coord', '2', 'B', ['B(5, -2)', 'B(-2, -5).', 'B = -2, 5', '(±2, 5)']],
       ['geoSegments/gs.coord', '8', 'Distance', ['6.503124237', '41.', '±sqrt(41)', '6.4 ft']],
       ['geoParallel/gl3.slopes', 'a', 'Slope', ['0', '1/0', 'no', 'undefined 0']],
+      ['geoParallel/gl3.slopes', '1c', 'Equation', ['y = 7½x - 6', 'y = 3¼x - 6', 'y = -3½x - 6', 'y = 31/2x - 6']],
+      ['geoSegments/gs.addition', '1', 'x', ['x: 17', 'x is 61', 'x is not 16', 'y: 17']],
+      ['geoSegments/gs.coord', '2', 'B', ['(5; -2)', 'x = 5, y = -2', 'x = -2', 'B(-2; -5)', '-2; -5']],
       ['geoSegments/gs.coord', 'q', 'Distance', ['5x√4', '4x5', '4x + √5']],
       ['geoAngles/ga.addition', '1', 'm∠ABC', ['m<ABC = 144', '2x = 145', '145 = 144', '145 ft', '1,45']],
     ],

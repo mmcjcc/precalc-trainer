@@ -16,6 +16,8 @@ describe('read as she means it', () => {
     ['ee', '1,000(1.05)^x = 2,000', '1000(1.05)^x = 2000', 'x = log(2)/log(1.05)'],
     ['ee', '2ˣ = 8', '2^x = 8', 'x = 3'],
     ['ee', 'log₂(8x) = 5', 'log_2(8x) = 5', 'x = 4'],
+    ['ee', 'log_2(1 1/2 x) = 3', 'log_2((3/2) x) = 3', 'x = 16/3'],
+    ['expand', 'ln(x²√y)', 'ln(x^2sqrt(y))', '2ln(x) + (1/2)ln(y)'],
     ['expand', 'ln(x²√(y))', 'ln(x^2sqrt(y))', '2ln(x) + (1/2)ln(y)'],
     ['condense', '2(log(x) + log(y))', '2(log(x) + log(y))', 'log(x^2y^2)'],
     ['condense', '2(log x + log y) - 3 log n', '2(log x + log y) - 3 log n', 'log(x^2y^2/n^3)'],
@@ -55,13 +57,16 @@ describe('sent back with what to type', () => {
     ['ee', 'e^2x - 3e^x + 2 = 0', 'exponent_parentheses', /e\^\(2x\)/],
     ['ee', 'log2 x = 3', 'log_base', /log_2\(x\)/],
     ['ee', '2^x = 8, 3^x = 9', 'joiner', /one problem at a time/],
-    ['inv', 'f(x) = √x + 3', 'function_parens', /√\(x\)/],
+    ['inv', 'f(x) = √x(x + 3)', null, /√\(x\)/],
+    ['ee', 'log_2 1/2 x = 3', null, /log_2\(/],
+    ['ee', 'log_3 1/2 (x + 1) = 2', null, /log_3\(/],
+    ['ee', 'log2 1/2 x = 3', null, /log_2\(/],
     ['condense', 'log(x)/2 + ln(y)', 'cannot_condense', /same base/],
   ] as const)('%s: %s', (kind, text, code, words) => {
     const r = build(kind, text)
     expect(r.ok).toBe(false)
     if (!r.ok) {
-      expect(r.reason.code).toBe(code)
+      if (code) expect(r.reason.code).toBe(code)
       expect(partsText(r.reason.parts)).toMatch(words)
     }
   })

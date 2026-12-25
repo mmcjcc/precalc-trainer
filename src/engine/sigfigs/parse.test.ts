@@ -124,6 +124,9 @@ describe('powers of ten: every accepted spelling', () => {
     '1.20 × 10³',
     '1.20x10+3',
     '  1.20e3  ',
+    '1.20 EE 3',
+    '1.20EE3',
+    '1.20 ee +3',
   ]
   it.each(spellings)('%s', (text) => {
     const n = ok(text)
@@ -132,7 +135,7 @@ describe('powers of ten: every accepted spelling', () => {
     expect(n.exponent).toBe(3)
   })
 
-  const negatives = ['4.5e-4', '4.5E−4', '4.5 x 10^-4', '4.5×10^−4', '4.5 × 10⁻⁴', '4.5x10-4', '4.5 * 10^(-4)', '4.5e–4']
+  const negatives = ['4.5e-4', '4.5E−4', '4.5 x 10^-4', '4.5×10^−4', '4.5 × 10⁻⁴', '4.5x10-4', '4.5 * 10^(-4)', '4.5e–4', '4.5 EE -4', '4.5EE−4']
   it.each(negatives)('%s', (text) => {
     const n = ok(text)
     expect(n.value).toBe('0.00045')

@@ -15,6 +15,7 @@
  * a mistake. The messages here never contain a value she has not typed herself.
  */
 import { exactAdd, exactDiv, exactInt, exactMul, exactNeg, exactPow, exactQ, exactSqrt, isZero, tx, type TrigExact } from './exact'
+import { spellFractions } from '@/shared/fractionSigns'
 import { TrigOverflow, gcd, q, qFromDecimal, type Q } from './rational'
 import { cutAtSign, cutUnit, dropFinalStop, isAnswerName, mixedNumberAt } from './typed'
 import type { TrigFn } from './values'
@@ -97,7 +98,7 @@ type Tok =
   | { k: 'rp' }
 
 function normalize(raw: string): string {
-  return raw
+  return spellFractions(raw)
     .replace(/[−–—]/g, '-')
     .replace(/[×·⋅]/g, '*')
     .replace(/÷/g, '/')

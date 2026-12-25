@@ -135,7 +135,8 @@ const LETTERS_LIST = (vars: readonly string[]) =>
   vars.length === 0 ? 'only numbers' : vars.length === 1 ? `the letter ${vars[0]}` : `the letters ${vars.slice(0, -1).join(', ')} and ${vars[vars.length - 1]}`
 
 function tokenize(src: string, vars: readonly string[] | null): Tok[] {
-  const s = plainSigns(src)
+  // A phone ends an entry with a period.
+  const s = plainSigns(src).replace(/(?<!\.)\.\s*$/, '')
   const toks: Tok[] = []
   let spaced = false
   let i = 0
@@ -333,7 +334,11 @@ class Parser {
     if (!t) return false
     const before = this.toks[this.i - 1]
     if (t.k === 'num') {
-      if (before?.k === 'num') fail(`Put a sign between ${before.text} and ${t.text}.`)
+      if (before?.k === 'num') {
+        const bottom = this.isOp('/', this.i + 1) ? this.toks[this.i + 2] : undefined
+        if (bottom?.k === 'num' && t.v < bottom.v) fail(`Write the mixed number ${before.text} ${t.text}/${bottom.text} as one fraction, in parentheses.`)
+        fail(`Put a sign between ${before.text} and ${t.text}.`)
+      }
       if (before?.k === 'var' || before?.k === 'const') fail(`Put the number in front of the letter, or use ^ for a power: ${before.name}^${t.text}.`)
       return true
     }

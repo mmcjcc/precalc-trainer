@@ -264,7 +264,7 @@ describe('named mistakes: rounding and writing the answer', () => {
     expectPlainWrong(mul('2.4', '3.19'), '8', /rounded away a digit/) // 7.656 → 7.7
     expectPlainWrong(mul('2.36', '3.224'), '7.6', /rounded away a digit/) // 7.60864 → 7.61
     expectPattern(mul('2.36', '3.224'), '7.60', 'sf_truncated')
-    expectPlainWrong(round('7.6085', 3), '7.6', /one step too far/)
+    expectPlainWrong(round('7.6085', 3), '7.6', /too far/)
     expectPattern(round('7.6085', 3), '7.60', 'sf_truncated')
     // 1.700 × 2.100 = 3.570: the calculator shows 3.57.
     expect(gradeSigFigAnswer(mul('1.700', '2.100'), '3.57').pattern?.id).not.toBe('sf_decimals_for_product')

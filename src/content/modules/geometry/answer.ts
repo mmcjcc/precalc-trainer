@@ -69,8 +69,11 @@ type Tok =
   | { k: 'op'; op: '+' | '-' | '*' | '/' }
   | { k: 'lp' | 'rp' | 'comma' }
 
+const isSlash = (t: Tok | undefined) => t?.k === 'op' && t.op === '/'
 const NUMBER_HINT = 'Type an integer, a fraction, a decimal, or a simplest radical like 2√3.'
-const SIDE_BY_SIDE = 'There is a space inside that number. Take it out, or put a sign there.'
+export const SIDE_BY_SIDE = 'There is a space inside that number. Take it out, or put a sign there.'
+/** Closing the gap in "2 1/3" would make it another number, so that is not said. */
+export const MIXED_SPACE = 'There is a space inside that number. Write a mixed number as one fraction, or put a sign there.'
 /** Two numbers at once. Read sign by sign, ±6 would be −6. */
 const ONE_SIGN = 'The sign ± means two numbers, and this part has one. Write + or −.'
 const SINGLE = 'Write a single number: an integer, a fraction, or a number times one square root.'
@@ -528,7 +531,7 @@ function parseExpr(text: string): Parse {
         continue
       }
       if (startsFactor(op)) {
-        if (op?.k === 'n' && toks[i - 1]?.k === 'n') fail(SIDE_BY_SIDE)
+        if (op?.k === 'n' && toks[i - 1]?.k === 'n') fail(isSlash(toks[i + 1]) ? MIXED_SPACE : SIDE_BY_SIDE)
         left = { t: 'mul', op: '*', l: left, r: parseFactor() }
         continue
       }

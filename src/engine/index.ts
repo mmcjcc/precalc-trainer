@@ -118,6 +118,7 @@ export {
   parsePointAnswer,
   pieceConditionText,
   piecewiseProblem,
+  plainPoint,
   sameGraph,
   specDomain,
   specProblem,
