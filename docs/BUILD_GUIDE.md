@@ -98,7 +98,8 @@ deploy/, Dockerfile, nginx.conf, .github/workflows/   DEPLOY agent
 - App syntax (what the student types, what content stores): ASCII, `sqrt(u)`, `cbrt(u)`, `abs(u)`,
   `^`, `/`, implicit multiplication, relations `= < <= > >=`, `or`, `and`, chained `a < E <= b`,
   `+-E` (±). `pi` allowed. Variables: `x`, `y`, `n`, plus `h` only in problems that own it (difference quotient: `vars: ['x', 'h']`). `f^-1(x)`, `finv(x)`, `f^(-1)(x)` and
-  `f(x)` on the LEFT of `=` are aliases for `y`.
+  `f(x)` on the LEFT of `=` are aliases for `y`. A letter or `)` directly before a number (`x2`, `(x - 2)2`, `e2x`) is
+  sent back with both readings, uncounted (`checkLostCaret` in `src/engine/parse.ts`): content must not store it either.
 - Numbers shown to the student snap to integers/simple fractions when within 1e-9 (`niceNumber`).
 - Tone: coach, not grader. Every rejection names the property or shows the counterexample.
 - Palette tokens (`src/index.css`): navy, coral, coral-700 (text on white), gold, gold-text,

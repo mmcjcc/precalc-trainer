@@ -144,6 +144,10 @@ app lets her see any function she is working with, on the phone or a computer, w
   itself, or in a circle is an error on its rows. A restriction belongs on a row that graphs it, not on the definition.
 - **A space between letters is times** (`a sin(x)` is a·sin x): the engine drops spaces, which would read it as asin(x),
   the arcsine. After a function name the space is kept (`ln x` is ln(x), as the engine reads it).
+- **A formula in the letters of a class** (`s = -16t^2 + 64t`, `A = w(20 - w)`) gives its letter one number and draws
+  nothing. The row says so and offers the same formula in x and y, one tap away ("Draw y = -16x^2 + 64x"; `h(t) = …`
+  becomes `h(x) = …`): `inX` in `src/grapher/parse.ts`. Not offered while another row gives one of its letters a value.
+- **theta typed as a word** is θ, and θ is x: `y = sin(theta)` is a curve, not four sliders.
 - **Letters are not case-sensitive** (the app's parser reads them in lower case); a function's name keeps its capital in
   the preview and the list. e is Euler's number, never a slider.
 - **Rows that are not functions of x** (x² + y² = 25, x = y²) say to solve for y; an equation with no y (x² = 4) says to
