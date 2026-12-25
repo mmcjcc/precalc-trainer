@@ -14,18 +14,22 @@ on:
       seed_shift:
         description: Move every seed by this much, so the tests see problems they have never seen (0 = the usual ones). Tests that name one problem fail then; a wide test that fails has found a rare fault.
         default: '0'
+      odd_input:
+        description: Instead of the usual checks, type odd input into every box of every problem type (src/pages/flows/oddInput.sweep.tsx).
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}-${{ inputs.seed_shift || '0' }}
+  group: ci-${{ github.ref }}-${{ inputs.seed_shift || '0' }}-${{ inputs.odd_input || 'false' }}
   cancel-in-progress: true
 
 jobs:
   check:
     name: typecheck / build
-    if: ${{ (inputs.seed_shift || '0') == '0' }}
+    if: ${{ (inputs.seed_shift || '0') == '0' && !inputs.odd_input }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -60,6 +64,7 @@ jobs:
   # took 22 minutes; the longest single file takes about four.
   test:
     name: test ${{ matrix.shard }}/6
+    if: ${{ !inputs.odd_input }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -81,9 +86,33 @@ jobs:
           SEED_SHIFT: ${{ inputs.seed_shift }}
         run: node node_modules/vitest/vitest.mjs run --shard=${{ matrix.shard }}/6
 
+  odd:
+    name: odd input ${{ matrix.part }}/8
+    if: ${{ inputs.odd_input }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+
+      - name: Odd input into every box
+        env:
+          ODD_PART: ${{ matrix.part }}/8
+        run: node node_modules/vitest/vitest.mjs run --config vitest.odd.config.mjs
+
   image:
     name: docker build / smoke
-    if: ${{ (inputs.seed_shift || '0') == '0' }}
+    if: ${{ (inputs.seed_shift || '0') == '0' && !inputs.odd_input }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

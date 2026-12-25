@@ -14,6 +14,7 @@
     "test": "node node_modules/vitest/vitest.mjs run",
     "test:watch": "node node_modules/vitest/vitest.mjs",
     "test:sweep": "node node_modules/vitest/vitest.mjs run --config vitest.sweep.config.mjs",
+    "test:odd": "node node_modules/vitest/vitest.mjs run --config vitest.odd.config.mjs",
     "test:server": "node node_modules/vitest/vitest.mjs run server",
     "build:server": "node server/build.mjs",
     "tutor:mock": "node server/build.mjs && node server/dev-mock.mjs"
