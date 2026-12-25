@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, type KeyboardEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { practicePath, skillTitle } from '@/components/rewards/words'
 import { PatternLesson } from '@/components/SigFigFeedback'
+import { proseMath } from '@/components/proseMath'
 import { ERROR_PATTERNS } from '@/engine/matchers/catalog'
 import type { ErrorPatternId } from '@/shared/types'
 import { SQUASH_AFTER, XP, relativeDays } from '@/store'
@@ -148,7 +149,7 @@ export function MonsterCardDialog({
             <h2 id={titleId} className="mt-0.5 text-xl font-bold text-navy">
               {species.name}
             </h2>
-            <p className="mt-0.5 font-semibold text-navy">{monster.title}</p>
+            <p className="mt-0.5 font-semibold text-navy">{proseMath(monster.title)}</p>
           </div>
         </div>
         <button

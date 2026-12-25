@@ -50,7 +50,7 @@ function valueTex(text: string): string {
  */
 export function CompositionFlow(props: FlowProps) {
   const answer = props.instance.answer
-  if (answer.type !== 'composition') return <p className="text-navy">This problem has no functions to work with — pick another from the module page.</p>
+  if (answer.type !== 'composition') return <p className="text-navy">This problem has no functions to work with — pick another from the topic page.</p>
   return <CompositionBody {...props} answer={answer} />
 }
 

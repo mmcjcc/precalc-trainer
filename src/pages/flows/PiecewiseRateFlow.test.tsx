@@ -2,7 +2,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { raisePowers } from '@/components/powers'
+import { readMath } from '@/components/powers'
 import { generateProblem } from '@/content'
 import { ERROR_PATTERNS, averageRateMistakes, evaluatePiecewise, gradePiecewiseValue, toRational, type PiecewisePiece } from '@/engine'
 import { problemPath } from '@/problem/url'
@@ -74,7 +74,7 @@ describe('PiecewiseRateFlow', () => {
     expect(finals()).toMatchObject([{ correct: false, pattern: 'pw_piecewise_boundary', via: 'text' }])
 
     fireEvent.click(screen.getByRole('button', { name: 'Nudge me' }))
-    expect(screen.getByText(ex.nudge)).toBeTruthy()
+    expect(screen.getByText(readMath(ex.nudge))).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Show the rule' }))
     const hints = screen.getByRole('heading', { name: 'Hints' }).closest('section')!
     expect(within(hints).getByText('A boundary belongs to ≤')).toBeTruthy()
@@ -164,7 +164,7 @@ describe('PiecewiseRateFlow graph', () => {
     expect(screen.getByRole('heading', { name: 'Read a piecewise graph' })).toBeTruthy()
     expect(screen.getByText(a.prompt!)).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Show the graph' })).toBeNull()
-    expect(screen.queryByText(raisePowers(a.reveal[0]!))).toBeNull()
+    expect(screen.queryByText(readMath(a.reveal[0]!))).toBeNull()
     expectDots()
     expect((screen.getByLabelText(a.parts![0]!.label) as HTMLInputElement).value).toBe('')
 
@@ -184,7 +184,7 @@ describe('PiecewiseRateFlow graph', () => {
       clickCheck()
     }
     expect(screen.getByRole('heading', { name: /Problem finished/ })).toBeTruthy()
-    expect(screen.getByText(raisePowers(a.reveal[0]!))).toBeTruthy()
+    expect(screen.getByText(readMath(a.reveal[0]!))).toBeTruthy()
     const done = useStore.getState().events.find((e) => e.t === 'problem_done')
     expect(done).toMatchObject({ finalCorrect: false, revealed: 0 })
   }, FLOW)
@@ -201,11 +201,11 @@ describe('PiecewiseRateFlow graph', () => {
   it('the worked explanation marks the answer as shown', () => {
     const { p, a } = more('pw.graph', 4)
     renderAt(problemPath('piecewiseRate', 'pw.graph', p.seed))
-    expect(screen.queryByText(raisePowers(a.reveal[0]!))).toBeNull()
+    expect(screen.queryByText(readMath(a.reveal[0]!))).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Nudge me' }))
     fireEvent.click(screen.getByRole('button', { name: 'Show the rule' }))
     fireEvent.click(screen.getByRole('button', { name: /Explain the answer/ }))
-    expect(screen.getByText(raisePowers(a.reveal[0]!))).toBeTruthy()
+    expect(screen.getByText(readMath(a.reveal[0]!))).toBeTruthy()
     expect(useStore.getState().attempt?.final?.revealed).toBe(true)
     expect(useStore.getState().attempt?.final?.firstCorrect).toBe(false)
   }, FLOW)
@@ -281,7 +281,7 @@ describe('PiecewiseRateFlow continuity', () => {
     const trap = a.traps!.find((t) => t.id === a.trap)!
     const view = renderAt(problemPath('piecewiseRate', 'pw.continuous', p.seed))
     expect(screen.getByText(a.prompt!)).toBeTruthy()
-    expect(screen.queryByText(raisePowers(a.reveal[0]!))).toBeNull()
+    expect(screen.queryByText(readMath(a.reveal[0]!))).toBeNull()
     expect(screen.queryByRole('heading', { name: 'The graph of f' })).toBeNull()
     expect(dotKinds()).toEqual({ open: 0, closed: 0 })
 
@@ -319,7 +319,7 @@ describe('PiecewiseRateFlow write', () => {
     const trap = a.traps!.find((t) => t.id === a.trap)!
     const view = renderAt(problemPath('piecewiseRate', 'pw.write', p.seed))
     expect(screen.getByText(a.prompt!)).toBeTruthy()
-    expect(screen.queryByText(raisePowers(a.reveal[0]!))).toBeNull()
+    expect(screen.queryByText(readMath(a.reveal[0]!))).toBeNull()
     expect(screen.queryByRole('button', { name: 'Show the graph' })).toBeNull()
     expectDots()
 
@@ -336,7 +336,7 @@ describe('PiecewiseRateFlow write', () => {
     fillRows(a.rows!)
     clickCheck()
     expect(screen.getByRole('heading', { name: /Problem finished/ })).toBeTruthy()
-    expect(screen.getByText(raisePowers(a.reveal[0]!))).toBeTruthy()
+    expect(screen.getByText(readMath(a.reveal[0]!))).toBeTruthy()
     const done = useStore.getState().events.find((e) => e.t === 'problem_done')
     expect(done).toMatchObject({ finalCorrect: false, revealed: 0 })
   }, FLOW)

@@ -2,6 +2,7 @@ import { toLatex } from '@/notation'
 import type { RuleCard } from '@/content/types'
 import type { HintView } from '@/problem/stepEngine'
 import { Katex } from './Katex'
+import { proseMath } from './proseMath'
 import { useStuckRequest } from './Stuck'
 
 type Props = {
@@ -24,9 +25,9 @@ const LABEL: Record<0 | 1 | 2 | 3, string> = {
 export function RuleCardView({ card }: { card: RuleCard | { id: string; title: string; body: string; example?: string } }) {
   return (
     <div className="rounded-xl border border-navy-100 bg-white p-3">
-      <p className="font-semibold text-navy">{card.title}</p>
-      <p className="mt-1 text-sm text-navy/90">{card.body}</p>
-      {card.example && <p className="mt-1 font-mono text-xs text-navy/80">{card.example}</p>}
+      <p className="font-semibold text-navy">{proseMath(card.title)}</p>
+      <p className="mt-1 text-sm text-navy/90">{proseMath(card.body)}</p>
+      {card.example && <p className="mt-1 font-mono text-xs text-navy/80">{proseMath(card.example)}</p>}
     </div>
   )
 }
@@ -67,7 +68,7 @@ export function HintPanel({ rung, view, onAdvance, onUseLine, highlight = false,
       {rung >= 1 && (
         <div className="rounded-xl bg-navy-50 p-3 text-sm text-navy">
           <p className="text-xs font-semibold uppercase tracking-wide text-navy/80">Nudge</p>
-          <p className="mt-1">{view.nudge}</p>
+          <p className="mt-1">{proseMath(view.nudge)}</p>
         </div>
       )}
       {rung >= 2 && view.card && (

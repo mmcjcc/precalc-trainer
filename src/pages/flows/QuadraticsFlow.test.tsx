@@ -2,7 +2,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { raisePowers } from '@/components/powers'
+import { readMath } from '@/components/powers'
 import { generateProblem } from '@/content'
 import type { AnswerSpec } from '@/content/types'
 import { ERROR_PATTERNS, squareMistakes, vertexMistakes } from '@/engine'
@@ -97,7 +97,7 @@ describe('QuadraticsFlow: vertex form, line by line', () => {
       click('Check this line')
       const alert = screen.getByRole('alert')
       expect(alert.textContent).toContain(ERROR_PATTERNS.poly_cs_constant_not_scaled.title)
-      expect(alert.textContent).toContain(ERROR_PATTERNS.poly_cs_constant_not_scaled.lesson)
+      expect(alert.textContent).toContain(readMath(ERROR_PATTERNS.poly_cs_constant_not_scaled.lesson))
       expect(alert.textContent).toContain(wrong.witness)
       expect(alert.textContent).toContain('Example:')
       expect(rejected()).toMatchObject([{ pattern: 'poly_cs_constant_not_scaled', stepIdx: 1 }])
@@ -111,7 +111,7 @@ describe('QuadraticsFlow: vertex form, line by line', () => {
       expect(rejected()).toHaveLength(1)
 
       click('Nudge me')
-      expect(screen.getByText(hit.a.nudge)).toBeTruthy()
+      expect(screen.getByText(readMath(hit.a.nudge))).toBeTruthy()
       click('Show the rule')
       const hints = screen.getByRole('heading', { name: 'Hints' }).closest('section')!
       expect(within(hints).getByText('What leaves the parentheses is multiplied by a')).toBeTruthy()
@@ -126,7 +126,7 @@ describe('QuadraticsFlow: vertex form, line by line', () => {
       expect(screen.getByRole('heading', { name: /Problem complete/ })).toBeTruthy()
       expect(workedLines()).toHaveLength(3)
       expect(screen.queryByLabelText('Next line')).toBeNull()
-      for (const line of hit.a.reveal) expect(screen.getByText(raisePowers(line))).toBeTruthy()
+      for (const line of hit.a.reveal) expect(screen.getByText(readMath(line))).toBeTruthy()
       // Now, and only now, the parabola with its vertex.
       expect(graph()).toBeTruthy()
       expect(graph()!.getAttribute('aria-label')).toContain(hit.a.vertexText.replace(/-/g, '−'))
@@ -207,7 +207,7 @@ describe('QuadraticsFlow: vertex form, line by line', () => {
       click('Show the rule')
       click(/^Explain the answer/)
       const hints = screen.getByRole('heading', { name: 'Hints' }).closest('section')!
-      for (const line of hit.a.reveal) expect(within(hints).getByText(raisePowers(line))).toBeTruthy()
+      for (const line of hit.a.reveal) expect(within(hints).getByText(readMath(line))).toBeTruthy()
       expect(useStore.getState().attempt?.final).toMatchObject({ revealed: true, firstCorrect: false })
       expect(graph()).toBeNull()
 
@@ -266,7 +266,7 @@ describe('QuadraticsFlow: vertex, axis, direction, value', () => {
       expect(finals()).toHaveLength(1)
 
       click('Nudge me')
-      expect(screen.getByText(hit.a.nudge)).toBeTruthy()
+      expect(screen.getByText(readMath(hit.a.nudge))).toBeTruthy()
       click('Show the rule')
       const hints = screen.getByRole('heading', { name: 'Hints' }).closest('section')!
       expect(within(hints).getByText('Read the vertex from a(x − h)^2 + k')).toBeTruthy()
@@ -277,7 +277,7 @@ describe('QuadraticsFlow: vertex, axis, direction, value', () => {
       expect(doneEvent()).toMatchObject({ finalCorrect: false, firstTryRate: 0, revealed: 0 })
       expect(screen.getByRole('heading', { name: /Problem finished/ })).toBeTruthy()
       expect(screen.queryByRole('alert')).toBeNull()
-      for (const line of hit.a.reveal) expect(screen.getByText(raisePowers(line))).toBeTruthy()
+      for (const line of hit.a.reveal) expect(screen.getByText(readMath(line))).toBeTruthy()
       expect(field('Vertex').disabled).toBe(true)
       expect((screen.getByRole('radio', { name: hit.a.opens }) as HTMLInputElement).disabled).toBe(true)
       expect(graph()).toBeTruthy()

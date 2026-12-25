@@ -47,7 +47,7 @@ const SLOT_TEX: Record<Slot, string> = { A: 'f(-x)', B: '-f(x)' }
 /** Even/odd flow (BUILD_GUIDE §7): two slot columns — f(−x) and −f(x) — then the verdict. */
 export function EvenOddFlow(props: FlowProps) {
   const answer = props.instance.answer
-  if (answer.type !== 'parity') return <p className="text-navy">This problem has no function to test — pick another from the module page.</p>
+  if (answer.type !== 'parity') return <p className="text-navy">This problem has no function to test — pick another from the topic page.</p>
   return <EvenOddBody {...props} answer={answer} />
 }
 

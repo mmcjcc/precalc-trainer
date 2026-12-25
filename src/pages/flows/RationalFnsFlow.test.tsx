@@ -2,7 +2,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { raisePowers } from '@/components/powers'
+import { readMath } from '@/components/powers'
 import { generateProblem } from '@/content'
 import { RF_KEYS, canonicalEntries, gradeRfStage, type RationalFnsAnswer, type RfStageId } from '@/content/modules/rationalFns'
 import { ERROR_PATTERNS } from '@/engine'
@@ -75,7 +75,7 @@ function walk(a: RationalFnsAnswer) {
       const alert = screen.getByRole('alert')
       const info = ERROR_PATTERNS[a.trap]
       expect(alert.textContent).toContain(info.title)
-      expect(alert.textContent).toContain(info.lesson)
+      expect(alert.textContent).toContain(readMath(info.lesson))
       expect(alert.textContent).toContain('Example:')
       const grade = gradeRfStage(a, stage.id, a.trapAnswer)
       if (grade.verdict !== 'mistake') throw new Error(`trap graded ${grade.verdict}`)
@@ -97,7 +97,7 @@ function walk(a: RationalFnsAnswer) {
   expect(doneEvent()).toMatchObject({ finalCorrect: false, revealed: 0 })
   expect(screen.getByRole('heading', { name: /Problem finished/ })).toBeTruthy()
   expect(screen.getByRole('heading', { name: 'The answer, worked out' })).toBeTruthy()
-  for (const line of a.reveal) expect(screen.getByText(raisePowers(line))).toBeTruthy()
+  for (const line of a.reveal) expect(screen.getByText(readMath(line))).toBeTruthy()
   expect(screen.getByRole('heading', { name: 'The graph of f' })).toBeTruthy()
   expect(graph()).toBeTruthy()
   expect(screen.queryByRole('heading', { name: 'Graph it' })).toBeNull()
@@ -119,16 +119,16 @@ describe.each([
       expect(graph()).toBeNull()
       expect(screen.queryByRole('heading', { name: 'Graph it' })).toBeNull()
       expect(screen.queryByRole('heading', { name: 'The graph of f' })).toBeNull()
-      expect(screen.queryByText(raisePowers(a.reveal[0]!))).toBeNull()
+      expect(screen.queryByText(readMath(a.reveal[0]!))).toBeNull()
       expect(screen.queryByRole('region', { name: 'Worked explanation' })).toBeNull()
       if (templateId === 'rf.features') {
         expect(screen.queryByRole('heading', { name: /x-intercepts/ })).toBeNull()
         click('Nudge me')
-        expect(screen.getByText(a.stages[0]!.nudge)).toBeTruthy()
-        expect(screen.queryByText(raisePowers(a.reveal[0]!))).toBeNull()
+        expect(screen.getByText(readMath(a.stages[0]!.nudge))).toBeTruthy()
+        expect(screen.queryByText(readMath(a.reveal[0]!))).toBeNull()
         click('Show the rule')
         expect(useStore.getState().attempt?.final?.revealed).toBeUndefined()
-        expect(screen.queryByText(raisePowers(a.reveal[0]!))).toBeNull()
+        expect(screen.queryByText(readMath(a.reveal[0]!))).toBeNull()
       }
       walk(a)
     },
@@ -193,15 +193,15 @@ describe('RationalFnsFlow hints', () => {
     () => {
       const { a, path } = load('rf.asymptote', 2)
       renderAt(path)
-      expect(screen.queryByText(raisePowers(a.stages[0]!.reveal[0]!))).toBeNull()
+      expect(screen.queryByText(readMath(a.stages[0]!.reveal[0]!))).toBeNull()
       click('Nudge me')
       click('Show the rule')
       expect(useStore.getState().attempt?.final?.revealed).toBeUndefined()
-      expect(screen.queryByText(raisePowers(a.stages[0]!.reveal[0]!))).toBeNull()
+      expect(screen.queryByText(readMath(a.stages[0]!.reveal[0]!))).toBeNull()
       click(/Explain the answer/)
       expect(useStore.getState().attempt?.final?.revealed).toBe(true)
       expect(useStore.getState().attempt?.final?.firstCorrect).toBe(false)
-      for (const line of a.stages[0]!.reveal) expect(screen.getByText(raisePowers(line))).toBeTruthy()
+      for (const line of a.stages[0]!.reveal) expect(screen.getByText(readMath(line))).toBeTruthy()
       expect(graph()).toBeNull()
       expect(useStore.getState().events.filter((e) => e.t === 'final_answer')).toEqual([])
     },

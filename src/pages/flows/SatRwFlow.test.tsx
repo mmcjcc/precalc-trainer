@@ -2,6 +2,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { readMath } from '@/components/powers'
 import { generateProblem } from '@/content'
 import { setSatGateForTests } from '@/content/sat/gate'
 import type { SatRwAnswer } from '@/content/types'
@@ -46,7 +47,7 @@ describe('SatRwFlow', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Check answer' }))
 
     // Its named mistake is recorded and its student-words nudge is shown
-    expect(screen.getByText(wrongOpt.nudge!)).toBeTruthy()
+    expect(screen.getByText(readMath(wrongOpt.nudge!))).toBeTruthy()
     const eventsAfterWrong = useStore.getState().events
     expect(eventsAfterWrong).toContainEqual(
       expect.objectContaining({
@@ -62,7 +63,7 @@ describe('SatRwFlow', () => {
     const reloaded = renderAt('/p/rwBoundaries/rb.join/7')
     const restoredWrongRadio = screen.getByRole('radio', { name: new RegExp(`^${wrongOpt.id}\\.`) }) as HTMLInputElement
     expect(restoredWrongRadio.checked).toBe(true)
-    expect(screen.getByText(wrongOpt.nudge!)).toBeTruthy()
+    expect(screen.getByText(readMath(wrongOpt.nudge!))).toBeTruthy()
 
     // Now pick the right option and check
     const rightRadio = screen.getByRole('radio', { name: new RegExp(`^${rightOpt.id}\\.`) })

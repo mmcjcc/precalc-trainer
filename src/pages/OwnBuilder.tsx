@@ -34,7 +34,7 @@ export function OwnText({ parts }: { parts: readonly OwnPart[] }) {
       {parts.map((part, i) => {
         if (typeof part === 'string') return <span key={i}>{part}</span>
         if ('tex' in part) return <Katex key={i} tex={part.tex} />
-        if (!hasModule(part.module)) return <span key={i}>another module</span>
+        if (!hasModule(part.module)) return <span key={i}>another topic</span>
         return (
           <Link key={i} to={`/m/${part.module}`} className="font-semibold text-navy underline">
             {getModule(part.module).title}

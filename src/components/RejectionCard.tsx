@@ -2,11 +2,12 @@ import type { StepResult } from '@/shared/types'
 import { rejectionView, type ExampleSegment } from '@/problem/stepEngine'
 import { CaughtBanner, MistakeAvatar } from './monsters/MonsterTag'
 import { Katex } from './Katex'
+import { proseMath } from './proseMath'
 import { StuckChip } from './Stuck'
 
 function Segment({ seg }: { seg: ExampleSegment }) {
   if (seg.latex) return <Katex tex={seg.latex} />
-  return <code className="rounded bg-white px-1.5 py-0.5 font-mono text-sm text-navy ring-1 ring-navy-100">{seg.text}</code>
+  return <code className="rounded bg-white px-1.5 py-0.5 font-mono text-sm text-navy ring-1 ring-navy-100">{proseMath(seg.text)}</code>
 }
 
 /**
@@ -18,8 +19,8 @@ export function RejectionDetails({ result }: { result: StepResult }) {
   const v = rejectionView(result)
   return (
     <>
-      {v.lesson && <p className="mt-1 text-sm">{v.lesson}</p>}
-      {v.witness && <p className="mt-1 text-sm font-medium">{v.witness}</p>}
+      {v.lesson && <p className="mt-1 text-sm">{proseMath(v.lesson)}</p>}
+      {v.witness && <p className="mt-1 text-sm font-medium">{proseMath(v.witness)}</p>}
       {v.example.length > 0 && (
         <p className="mt-2 flex flex-wrap items-center gap-2 text-sm">
           <span className="text-navy/80">Example:</span>
@@ -60,7 +61,7 @@ export function RejectionCard({ result }: { result: StepResult }) {
         <p className="font-semibold">
           <MistakeAvatar pattern={pattern} className="mr-1.5" />
           <span aria-hidden>✗ </span>
-          Not accepted: {v.title}
+          Not accepted: {proseMath(v.title)}
         </p>
         <RejectionDetails result={result} />
       </div>

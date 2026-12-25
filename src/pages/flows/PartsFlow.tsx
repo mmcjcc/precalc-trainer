@@ -50,7 +50,7 @@ function GradeNote({ grade }: { grade: PartGrade }) {
 export function PartsFlow(props: FlowProps) {
   const answer = props.instance.answer
   if (answer.type === 'parts') return <Body {...props} answer={answer} />
-  return <p className="text-navy">This problem has no parts to work on. Pick another from the module page.</p>
+  return <p className="text-navy">This problem has no parts to work on. Pick another from the topic page.</p>
 }
 
 function Body({ instance, attempt, flags, templateTitle, completion, finish, answer }: FlowProps & { answer: PartsAnswer }) {

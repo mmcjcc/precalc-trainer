@@ -96,7 +96,7 @@ const gone = () => {
 const openExample = () => act(async () => void fireEvent.click(screen.getAllByRole('button', { name: /^Example/ })[0]!))
 /** Her tap on the rule cards of a module page. Awaited: what suspends inside a plain `act` may never come back. */
 async function openCards(): Promise<HTMLDetailsElement> {
-  const details = screen.getByText(/^Rule cards for this module/).closest('details')!
+  const details = screen.getByText(/^Rule cards for this topic/).closest('details')!
   await act(async () => {
     details.open = true
     fireEvent(details, new Event('toggle'))
@@ -284,7 +284,7 @@ describe('a problem', () => {
 it('the rule cards are counted at once and come when she opens them', async () => {
   const app = await start()
   app.at('/m/inequalities')
-  expect(screen.getByText(`Rule cards for this module (${app.ruleCardCount('inequalities')})`)).toBeTruthy()
+  expect(screen.getByText(`Rule cards for this topic (${app.ruleCardCount('inequalities')})`)).toBeTruthy()
   expect(document.querySelectorAll('details li')).toHaveLength(0)
   const details = await openCards()
   await vi.waitFor(() => expect(details.querySelectorAll('li').length).toBe(app.ruleCardCount('inequalities')), LAZY)
@@ -292,7 +292,7 @@ it('the rule cards are counted at once and come when she opens them', async () =
 }, LONG)
 
 describe('rule cards that do not load', () => {
-  const inTheList = () => within(screen.getByText(/^Rule cards for this module/).closest('details')!)
+  const inTheList = () => within(screen.getByText(/^Rule cards for this topic/).closest('details')!)
 
   it('after a new release the page reloads once, and the list she opened is open again', async () => {
     vi.doMock('@/content/modules/packs/math', gone)
@@ -308,12 +308,12 @@ describe('rule cards that do not load', () => {
     const again = await start()
     for (const [key, value] of Object.entries(kept)) sessionStorage.setItem(key, value as string)
     await act(async () => void again.at('/m/inequalities'))
-    expect(screen.getByText(/^Rule cards for this module/).closest('details')!.open).toBe(true)
+    expect(screen.getByText(/^Rule cards for this topic/).closest('details')!.open).toBe(true)
     expect(await inTheList().findAllByRole('listitem', {}, LAZY)).toHaveLength(again.ruleCardCount('inequalities'))
     // Only for that reload: the next visit finds the list closed, as always.
     cleanup()
     again.at('/m/inequalities')
-    expect(screen.getByText(/^Rule cards for this module/).closest('details')!.open).toBe(false)
+    expect(screen.getByText(/^Rule cards for this topic/).closest('details')!.open).toBe(false)
   }, LONG)
 
   it('without a connection: a line in the list and "Try again", and the page keeps its one heading', async () => {

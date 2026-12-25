@@ -28,7 +28,7 @@ export function GraphPanel({ spec, caption }: { spec: GraphSpec; caption?: strin
 
 /** Rule cards of the module, all open (they are short). */
 export function RuleCardsPanel({ cards }: { cards: RuleCard[] }) {
-  if (cards.length === 0) return <p className="text-sm text-navy/80">No rule cards for this module.</p>
+  if (cards.length === 0) return <p className="text-sm text-navy/80">No rule cards for this topic.</p>
   return (
     <div className="space-y-2">
       {cards.map((c) => (

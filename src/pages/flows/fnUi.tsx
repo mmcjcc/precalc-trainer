@@ -3,6 +3,7 @@ import { describeSetText, parseSetAnswer, patternHit, type FunctionGrade, type F
 import { FN_PATTERN } from '@/content/modules/domainRange/patterns'
 import type { RuleCard } from '@/content/types'
 import { RuleCardView } from '@/components/HintPanel'
+import { proseMath } from '@/components/proseMath'
 import { SigFigCorrect, SigFigExplanation, SigFigRejection } from '@/components/SigFigFeedback'
 import { useStuckRequest } from '@/components/Stuck'
 import { SymbolStrip } from '@/components/MathSymbolStrip'
@@ -72,7 +73,7 @@ export function FnHintLadder({
       {rung >= 1 && (
         <div className="rounded-xl bg-navy-50 p-3 text-sm text-navy">
           <p className="text-xs font-semibold uppercase tracking-wide text-navy/80">Nudge</p>
-          <p className="mt-1">{nudge}</p>
+          <p className="mt-1">{proseMath(nudge)}</p>
         </div>
       )}
       {rung >= 2 && card && (

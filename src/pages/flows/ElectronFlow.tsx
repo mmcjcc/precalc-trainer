@@ -129,7 +129,7 @@ function GivenValue({ given }: { given: SigFigQuantity }) {
  */
 export function ElectronFlow(props: FlowProps) {
   const answer = props.instance.answer
-  if (answer.type !== 'electrons') return <p className="text-navy">This problem has nothing to work with — pick another from the module page.</p>
+  if (answer.type !== 'electrons') return <p className="text-navy">This problem has nothing to work with — pick another from the topic page.</p>
   if (answer.question.kind === 'econfig') return <EconfigBody {...props} answer={answer} />
   return <ElectronBody {...props} answer={answer} />
 }

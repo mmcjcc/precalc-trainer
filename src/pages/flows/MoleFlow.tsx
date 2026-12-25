@@ -69,7 +69,7 @@ function partTitle(index: number, total: number, label: string): string {
 export function MoleFlow(props: FlowProps) {
   const answer = props.instance.answer
   if (answer.type === 'mole') return <Body {...props} answer={answer} />
-  return <p className="text-navy">This problem has no mole question — pick another from the module page.</p>
+  return <p className="text-navy">This problem has no mole question — pick another from the topic page.</p>
 }
 
 function Body({ instance, attempt, flags, templateTitle, completion, finish, answer }: FlowProps & { answer: MoleAnswer }) {

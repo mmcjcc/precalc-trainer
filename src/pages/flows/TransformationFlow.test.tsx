@@ -2,6 +2,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { readMath } from '@/components/powers'
 import { generateProblem } from '@/content'
 import { describeAsInputs, makeTransform, mappedPointMistakes, equationMistakes, unfactoredConstant } from '@/engine'
 import { ratToString, type Rational } from '@/notation'
@@ -103,7 +104,7 @@ describe('TransformationFlow', () => {
     expect(finals().some((e) => e.t === 'final_answer' && e.pattern === 'tr_unfactored_shift' && e.correct === false)).toBe(true)
 
     fireEvent.click(screen.getByRole('button', { name: 'Nudge me' }))
-    expect(screen.getByText(ex.nudge)).toBeTruthy()
+    expect(screen.getByText(readMath(ex.nudge))).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Show the rule' }))
     const hints = screen.getByRole('heading', { name: 'Hints' }).closest('section')!
     expect(within(hints).getByText('Factor the inside first')).toBeTruthy()

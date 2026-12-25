@@ -124,7 +124,7 @@ export function PeriodicFlow(props: FlowProps) {
   const answer = props.instance.answer
   if (answer.type === 'periodic') return <Body {...props} answer={answer} adapter={periodicAdapter(answer)} />
   if (answer.type === 'quantum') return <Body {...props} answer={answer} adapter={quantumAdapter(answer)} />
-  return <p className="text-navy">This problem has no periodic-table question — pick another from the module page.</p>
+  return <p className="text-navy">This problem has no periodic-table question — pick another from the topic page.</p>
 }
 
 function Body<G extends FlowGrade>({ instance, attempt, flags, templateTitle, completion, finish, answer, adapter }: FlowProps & { answer: PartsAnswer; adapter: Adapter<G> }) {

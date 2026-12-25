@@ -27,9 +27,9 @@ function renderHome(path = '/') {
   )
 }
 
-/** The selected unit's modules: "Modules in this unit" under the path (the path replaced the grid of module cards). */
+/** The selected unit's modules: "Topics in this unit" under the path (the path replaced the grid of module cards). */
 function moduleList(): HTMLElement | null {
-  return screen.queryByRole('region', { name: 'Modules in this unit' })
+  return screen.queryByRole('region', { name: 'Topics in this unit' })
 }
 
 function moduleTitles(): string[] {

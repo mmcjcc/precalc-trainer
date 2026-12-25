@@ -1,6 +1,6 @@
 import type { PatternHit } from '@/shared/types'
 import { CaughtBanner, MistakeAvatar } from './monsters/MonsterTag'
-import { raisePowers } from './powers'
+import { proseMath } from './proseMath'
 import { StuckChip } from './Stuck'
 
 /** Split a catalog example ("0.00450 → 6 figures ✗ → 3 figures") into arrow-joined plain segments. */
@@ -16,7 +16,7 @@ function ExampleLine({ example }: { example: string }) {
       {parts.map((seg, i) => (
         <span key={i} className="flex items-center gap-2">
           {i > 0 && <span aria-hidden>→</span>}
-          <code className="rounded bg-white px-1.5 py-0.5 font-mono text-sm text-navy ring-1 ring-navy-100">{seg}</code>
+          <code className="rounded bg-white px-1.5 py-0.5 font-mono text-sm text-navy ring-1 ring-navy-100">{proseMath(seg)}</code>
         </span>
       ))}
     </p>
@@ -36,11 +36,11 @@ export function PatternLesson({ hit, witness, heading = 'p', showTitle = true }:
       {showTitle && (
         <Title className="font-semibold">
           <MistakeAvatar pattern={hit.id} size={24} className="mr-1.5" />
-          {hit.title}
+          {proseMath(hit.title)}
         </Title>
       )}
-      {hit.lesson && <p className="mt-1 text-sm">{hit.lesson}</p>}
-      {witness && <p className="mt-1 text-sm font-medium">{witness}</p>}
+      {hit.lesson && <p className="mt-1 text-sm">{proseMath(hit.lesson)}</p>}
+      {witness && <p className="mt-1 text-sm font-medium">{proseMath(witness)}</p>}
       {hit.example && <ExampleLine example={hit.example} />}
     </div>
   )
@@ -68,12 +68,12 @@ function SigFigRejectionCard({ message, patterns }: { message: string; patterns:
       <p className="font-semibold">
         {single && <MistakeAvatar pattern={single.id} className="mr-1.5" />}
         <span aria-hidden>✗ </span>
-        {single ? `Not quite: ${single.title}` : patterns.length > 1 ? `Not quite: ${patterns.length} things to look at` : 'Not quite'}
+        {single ? <>Not quite: {proseMath(single.title)}</> : patterns.length > 1 ? `Not quite: ${patterns.length} things to look at` : 'Not quite'}
       </p>
       {single ? (
         <>
-          {single.lesson && <p className="mt-1 text-sm">{single.lesson}</p>}
-          <p className="mt-1 text-sm font-medium">{message}</p>
+          {single.lesson && <p className="mt-1 text-sm">{proseMath(single.lesson)}</p>}
+          <p className="mt-1 text-sm font-medium">{proseMath(message)}</p>
           {single.example && <ExampleLine example={single.example} />}
         </>
       ) : patterns.length > 1 ? (
@@ -83,7 +83,7 @@ function SigFigRejectionCard({ message, patterns }: { message: string; patterns:
           ))}
         </div>
       ) : (
-        <p className="mt-1 text-sm">{message}</p>
+        <p className="mt-1 text-sm">{proseMath(message)}</p>
       )}
     </div>
   )
@@ -95,9 +95,9 @@ export function SigFigCorrect({ message, note }: { message: string; note?: strin
     <div role="status" className="rounded-2xl border border-ok bg-ok-100 p-3 text-navy">
       <p className="font-semibold">
         <span aria-hidden>✓ </span>
-        {message}
+        {proseMath(message)}
       </p>
-      {note && <p className="mt-1 text-sm">{note}</p>}
+      {note && <p className="mt-1 text-sm">{proseMath(note)}</p>}
     </div>
   )
 }
@@ -110,7 +110,7 @@ export function SigFigExplanation({ steps, title = 'How it works out' }: { steps
       <p className="text-xs font-semibold uppercase tracking-wide text-navy/80">{title}</p>
       <ol className="mt-1 list-decimal space-y-1 pl-5 text-sm">
         {steps.map((s, i) => (
-          <li key={i}>{raisePowers(s)}</li>
+          <li key={i}>{proseMath(s)}</li>
         ))}
       </ol>
     </section>

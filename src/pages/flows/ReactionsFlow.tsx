@@ -127,7 +127,7 @@ function CoefficientBoxes({
 export function ReactionsFlow(props: FlowProps) {
   const answer = props.instance.answer
   if (answer.type === 'reactions') return <Body {...props} answer={answer} />
-  return <p className="text-navy">This problem has no reactions question — pick another from the module page.</p>
+  return <p className="text-navy">This problem has no reactions question — pick another from the topic page.</p>
 }
 
 function Body({ instance, attempt, flags, templateTitle, completion, finish, answer }: FlowProps & { answer: ReactionsAnswer }) {

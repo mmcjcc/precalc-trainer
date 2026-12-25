@@ -43,7 +43,7 @@ function prettyRestriction(r: string): string {
  */
 export function DiffQuotientFlow(props: FlowProps) {
   const answer = props.instance.answer
-  if (answer.type !== 'diffQuotient') return <p className="text-navy">This problem has no function to work with — pick another from the module page.</p>
+  if (answer.type !== 'diffQuotient') return <p className="text-navy">This problem has no function to work with — pick another from the topic page.</p>
   return <DqBody {...props} answer={answer} />
 }
 

@@ -37,7 +37,7 @@ export function NumberLineFlow({ instance, attempt, flags, templateTitle, comple
   }
 
   if (answer.type !== 'set') {
-    return <p className="text-navy">This problem has no set to read — pick another from the module page.</p>
+    return <p className="text-navy">This problem has no set to read — pick another from the topic page.</p>
   }
 
   return (

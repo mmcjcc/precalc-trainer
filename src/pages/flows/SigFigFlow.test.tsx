@@ -2,6 +2,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { readMath } from '@/components/powers'
 import { generateProblem } from '@/content'
 import { resetStoreForTests, useStore } from '@/store'
 import { problemPath } from '@/problem/url'
@@ -107,7 +108,7 @@ describe('SigFigFlow: typed numeral answers', () => {
 
     // After a named mistake, rung 2 shows that lesson as the rule card.
     click('Nudge me')
-    expect(screen.getByText(answer.nudge)).toBeTruthy()
+    expect(screen.getByText(readMath(answer.nudge))).toBeTruthy()
     click('Show the rule')
     const hints = screen.getByRole('heading', { name: 'Hints' }).closest('section')!
     expect(within(hints).getByText('Keep the zero that shows your precision')).toBeTruthy()
@@ -253,7 +254,7 @@ describe('SigFigFlow: hints', () => {
     const { answer } = sigFigAnswer('sf.round') // 0.075443 m to 3 → 0.0754
     renderAt(problemPath('sigFigs', 'sf.round', SEED))
     click('Nudge me')
-    expect(screen.getByText(answer.nudge)).toBeTruthy()
+    expect(screen.getByText(readMath(answer.nudge))).toBeTruthy()
     click('Show the rule')
     expect(screen.getByText('Rule')).toBeTruthy()
     expect(useStore.getState().attempt?.final?.revealed).toBeUndefined()

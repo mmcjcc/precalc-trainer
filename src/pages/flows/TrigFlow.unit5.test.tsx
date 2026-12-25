@@ -11,6 +11,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { readMath } from '@/components/powers'
 import { generateProblem } from '@/content'
 import { answerForms, gradeTrigPart } from '@/content/modules/trig/parts'
 import { pieces, plain, showsNumber } from '@/content/modules/trig/text'
@@ -95,7 +96,7 @@ describe.each(TEMPLATES)('%s %s on the screen', (module, templateId) => {
           const alert = screen.getByRole('alert')
           const info = ERROR_PATTERNS[a.trap!]
           expect(alert.textContent).toContain(info.title)
-          expect(alert.textContent).toContain(info.lesson)
+          expect(alert.textContent).toContain(readMath(info.lesson))
           const g = gradeTrigPart(part, a.trapAnswer!)
           if (g.verdict !== 'mistake') throw new Error(`trap graded ${g.verdict}`)
           expect(alert.textContent).toContain(plain(g.witness))

@@ -2,6 +2,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { readMath } from '@/components/powers'
 import { generateProblem } from '@/content'
 import { resetKeypadForTests } from '@/components/keypadStore'
 import { installPointer, keypad, removePointer, tap, tapBox, typeOnKeypad } from '@/components/keypadTesting'
@@ -95,7 +96,7 @@ describe.each(TEMPLATES)('%s %s on the screen', (module, templateId) => {
           const alert = screen.getByRole('alert')
           const info = ERROR_PATTERNS[a.trap!]
           expect(alert.textContent).toContain(info.title)
-          expect(alert.textContent).toContain(info.lesson)
+          expect(alert.textContent).toContain(readMath(info.lesson))
           expect(alert.textContent).toContain('Example:')
           const g = gradeTrigPart(part, a.trapAnswer!)
           if (g.verdict !== 'mistake') throw new Error(`trap graded ${g.verdict}`)

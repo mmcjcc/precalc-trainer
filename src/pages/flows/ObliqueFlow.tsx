@@ -168,7 +168,7 @@ function previewTex(part: TrigPart, value: string): string {
 /** Oblique triangles: the law of sines, the ambiguous case, the law of cosines, area, and which law starts. */
 export function ObliqueFlow(props: FlowProps) {
   const answer = props.instance.answer
-  if (answer.type !== 'obliqueTriangles') return <p className="text-navy">This problem has no triangle to work with — pick another from the module page.</p>
+  if (answer.type !== 'obliqueTriangles') return <p className="text-navy">This problem has no triangle to work with — pick another from the topic page.</p>
   return <ObliqueBody {...props} answer={answer} />
 }
 

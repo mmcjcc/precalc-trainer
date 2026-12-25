@@ -2,6 +2,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { readMath } from '@/components/powers'
 import { generateProblem } from '@/content'
 import type { PeriodicAnswer } from '@/content/types'
 import { PT_KEYS, gradePtStage } from '@/content/modules/periodic'
@@ -89,7 +90,7 @@ function walk(a: PeriodicAnswer) {
       const alert = screen.getByRole('alert')
       const info = ERROR_PATTERNS[a.trap]
       expect(alert.textContent).toContain(info.title)
-      expect(alert.textContent).toContain(info.lesson)
+      expect(alert.textContent).toContain(readMath(info.lesson))
       expect(alert.textContent).toContain('Example:')
       const grade = gradePtStage(a, stage.id, a.trapAnswer)
       if (grade.verdict !== 'mistake') throw new Error(`trap graded ${grade.verdict}`)

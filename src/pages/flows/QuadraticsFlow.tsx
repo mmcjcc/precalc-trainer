@@ -75,7 +75,7 @@ function FinishedGraph({ answer }: { answer: QuadraticsAnswer }) {
  */
 export function QuadraticsFlow(props: FlowProps) {
   const answer = props.instance.answer
-  if (answer.type !== 'quadratics') return <p className="text-navy">This problem has no quadratic to work with — pick another from the module page.</p>
+  if (answer.type !== 'quadratics') return <p className="text-navy">This problem has no quadratic to work with — pick another from the topic page.</p>
   return answer.question === 'form' ? <FormBody {...props} answer={answer} /> : <VertexBody {...props} answer={answer} />
 }
 
@@ -300,7 +300,7 @@ function FormBody({ instance, attempt, flags, templateTitle, completion, finish,
         {grade?.verdict === 'correct' && !grade.done && !done && (
           <p role="status" className="text-sm text-navy">
             <span aria-hidden>✓ </span>
-            {grade.message} Keep going until it reads a(x − h)^2 + k.
+            {grade.message} Keep going until it reads a(x − h)² + k.
           </p>
         )}
       </section>

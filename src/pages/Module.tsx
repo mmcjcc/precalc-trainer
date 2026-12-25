@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useState } from 'react'
 import { CardColumns } from '@/components/CardColumns'
+import { proseMath } from '@/components/proseMath'
 import { ContentGate } from '@/components/ContentGate'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { ChunkLine, PageScreen } from '@/components/ErrorScreens'
@@ -107,7 +108,7 @@ function TemplateCard({ module, template }: { module: ModuleDef; template: Templ
       <h2 id={titleId} className="text-lg font-semibold text-navy">
         {template.title}
       </h2>
-      <p className="mt-1 text-sm text-navy/80">{template.description}</p>
+      <p className="mt-1 text-sm text-navy/80">{proseMath(template.description)}</p>
       <div className="mt-3">
         <MasteryBar
           label="Mastery"
@@ -169,9 +170,9 @@ function RuleCardList({ moduleId }: { moduleId: ModuleDef['id'] }) {
     <ul className="mt-2 space-y-3">
       {getModule(moduleId).ruleCards.map((card) => (
         <li key={card.id} className="rounded-xl bg-navy-50 p-3">
-          <p className="font-semibold text-navy">{card.title}</p>
-          <p className="mt-1 text-sm text-navy">{card.body}</p>
-          {card.example && <p className="mt-1 font-mono text-sm text-navy/80">{card.example}</p>}
+          <p className="font-semibold text-navy">{proseMath(card.title)}</p>
+          <p className="mt-1 text-sm text-navy">{proseMath(card.body)}</p>
+          {card.example && <p className="mt-1 font-mono text-sm text-navy/80">{proseMath(card.example)}</p>}
         </li>
       ))}
     </ul>
@@ -200,7 +201,7 @@ function RuleCards({ moduleId }: { moduleId: ModuleDef['id'] }) {
         if (e.currentTarget.open) setWanted(true)
       }}
     >
-      <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-navy">Rule cards for this module ({count})</summary>
+      <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-navy">Rule cards for this topic ({count})</summary>
       {wanted && (
         <ErrorBoundary fallback={(error, reset) => (error instanceof ChunkError ? <ChunkLine error={error} what="The rule cards" /> : <PageScreen error={error} reset={reset} />)}>
           <ContentGate modules={[moduleId]}>
@@ -237,7 +238,7 @@ function ModuleView({ module }: { module: ModuleDef }) {
                 <span aria-hidden className="text-ok">
                   ✓{' '}
                 </span>
-                Module complete — every type mastered. Everything stays open for review.
+                Topic complete — every type mastered. Everything stays open for review.
               </>
             ) : (
               `${mm.masteredCount} of ${mm.total} types mastered so far.`

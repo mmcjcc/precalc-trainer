@@ -6,6 +6,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { readMath } from '@/components/powers'
 import { generateProblem } from '@/content'
 import { GEO_KEYS, canonicalEntries, type GeometryAnswer } from '@/content/modules/geometry'
 import { stageDisplay } from '@/content/modules/geometry/grade'
@@ -82,7 +83,7 @@ function walk(a: GeometryAnswer) {
       const alert = screen.getByRole('alert')
       const info = ERROR_PATTERNS[a.trap]
       expect(alert.textContent).toContain(info.title)
-      expect(alert.textContent).toContain(info.lesson)
+      expect(alert.textContent).toContain(readMath(info.lesson))
       expect(alert.textContent).toContain('Example:')
       expect(showsAnswer(alert.textContent ?? '', stageDisplay(stage)), stageDisplay(stage)).toBe(false)
       expect(finals()).toHaveLength(before + 1)

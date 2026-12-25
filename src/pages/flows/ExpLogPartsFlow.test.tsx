@@ -2,7 +2,8 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { raisePowers } from '@/components/powers'
+import { readMath } from '@/components/powers'
+import { asWritten } from '@/components/proseMathTesting'
 import { generateProblem } from '@/content'
 import { gradeEgPart } from '@/content/modules/expLogGraphs'
 import { gradeEmPart } from '@/content/modules/expModels'
@@ -100,7 +101,7 @@ describe.each(TEMPLATES)('%s %s on the screen', (module, templateId) => {
           const alert = screen.getByRole('alert')
           const info = ERROR_PATTERNS[a.trap]
           expect(alert.textContent).toContain(info.title)
-          expect(alert.textContent).toContain(info.lesson)
+          expect(alert.textContent).toContain(readMath(info.lesson))
           expect(alert.textContent).toContain('Example:')
           const g = grade(p, part.id, a.trapAnswer)
           if (g.verdict !== 'mistake') throw new Error(`trap graded ${g.verdict}`)
@@ -122,7 +123,7 @@ describe.each(TEMPLATES)('%s %s on the screen', (module, templateId) => {
       expect(doneEvent()).toMatchObject({ finalCorrect: false, revealed: 0 })
       expect(screen.getByRole('heading', { name: /Problem finished/ })).toBeTruthy()
       expect(screen.getByRole('heading', { name: 'The answer, worked out' })).toBeTruthy()
-      for (const line of a.reveal) expect(screen.getAllByText(raisePowers(line)).length).toBeGreaterThan(0)
+      for (const line of a.reveal) expect(screen.getAllByText(asWritten(line)).length).toBeGreaterThan(0)
       if (a.type === 'expLogGraphs' && a.question !== 'match') expect(formulaGraph().length, 'the graph of f, once she is done').toBeGreaterThan(0)
     },
     FLOW_TIMEOUT,
@@ -192,13 +193,13 @@ describe('hints on these screens', () => {
       renderAt(path)
       const hints = () => screen.getByRole('heading', { name: 'Hints' }).closest('section')!
       click('Nudge me')
-      expect(screen.getByText(part.nudge)).toBeTruthy()
+      expect(screen.getByText(readMath(part.nudge))).toBeTruthy()
       click('Show the rule')
       expect(useStore.getState().attempt?.final?.revealed).toBeUndefined()
       expect(anyShows([hints().textContent ?? ''], [part.answerText, part.answerText.replace(/,/g, '')])).toBe(false)
       click(/Explain the answer/)
       expect(useStore.getState().attempt?.final).toMatchObject({ revealed: true, firstCorrect: false })
-      for (const line of part.reveal) expect(screen.getAllByText(raisePowers(line)).length).toBeGreaterThan(0)
+      for (const line of part.reveal) expect(screen.getAllByText(asWritten(line)).length).toBeGreaterThan(0)
       expect(finals()).toEqual([])
     },
     FLOW_TIMEOUT,
@@ -210,12 +211,12 @@ describe('hints on these screens', () => {
       const { a, path } = load('expLogGraphs', 'eg.features', 2)
       renderAt(path)
       click('Nudge me')
-      expect(screen.getByText(a.stages[0]!.nudge)).toBeTruthy()
+      expect(screen.getByText(readMath(a.stages[0]!.nudge))).toBeTruthy()
       enter(a.stages[0]!, a.stages[0]!.answerText)
       click('Check')
-      expect(screen.queryByText(a.stages[0]!.nudge)).toBeNull()
+      expect(screen.queryByText(readMath(a.stages[0]!.nudge))).toBeNull()
       click('Nudge me')
-      expect(screen.getByText(a.stages[1]!.nudge)).toBeTruthy()
+      expect(screen.getByText(readMath(a.stages[1]!.nudge))).toBeTruthy()
     },
     FLOW_TIMEOUT,
   )

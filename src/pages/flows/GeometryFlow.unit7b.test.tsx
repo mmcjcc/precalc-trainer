@@ -9,6 +9,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { readMath } from '@/components/powers'
 import { generateProblem } from '@/content'
 import { GEO_KEYS, canonicalEntries, type GeometryAnswer } from '@/content/modules/geometry'
 import { stageDisplay } from '@/content/modules/geometry/grade'
@@ -121,7 +122,7 @@ function walk(a: GeometryAnswer) {
       const alert = screen.getByRole('alert')
       const info = ERROR_PATTERNS[a.trap]
       expect(alert.textContent).toContain(info.title)
-      expect(alert.textContent).toContain(info.lesson)
+      expect(alert.textContent).toContain(readMath(info.lesson))
       expect(alert.textContent).toContain('Example:')
       expect(showsAnswer(alert.textContent ?? '', stageDisplay(stage)), stageDisplay(stage)).toBe(false)
       expect(finals()).toHaveLength(before + 1)
@@ -233,12 +234,12 @@ describe('GeometryFlow unit 7b screens', () => {
       renderAt(path)
       expect(screen.queryByText(stage.reveal[0]!)).toBeNull()
       click('Nudge me')
-      expect(screen.getByText(stage.nudge)).toBeTruthy()
+      expect(screen.getByText(readMath(stage.nudge))).toBeTruthy()
       click('Show the rule')
       expect(useStore.getState().attempt?.final?.revealed).toBeUndefined()
       expect(screen.queryByText(stage.reveal[0]!)).toBeNull()
       const card = TRIG_RATIO_RULES.find((c) => c.id === stage.ruleCard)!
-      expect(screen.getAllByText(card.body).length).toBeGreaterThan(0)
+      expect(screen.getAllByText(readMath(card.body)).length).toBeGreaterThan(0)
       click(/Explain the answer/)
       expect(useStore.getState().attempt?.final?.revealed).toBe(true)
       expect(screen.getByText(stage.reveal[0]!)).toBeTruthy()

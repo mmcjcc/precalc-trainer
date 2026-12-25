@@ -35,7 +35,7 @@ const CARD_FOR: Partial<Record<ErrorPatternId, string>> = {
  */
 export function DomainRangeFlow(props: FlowProps) {
   const answer = props.instance.answer
-  if (answer.type !== 'domainRange') return <p className="text-navy">This problem has no function to work with — pick another from the module page.</p>
+  if (answer.type !== 'domainRange') return <p className="text-navy">This problem has no function to work with — pick another from the topic page.</p>
   return <DomainRangeBody {...props} answer={answer} />
 }
 

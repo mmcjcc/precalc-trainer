@@ -140,7 +140,7 @@ export function StopDialog({
           to={`/m/${stop.moduleId}`}
           className="flex min-h-12 items-center justify-center rounded-xl border border-navy-100 bg-white px-4 font-semibold text-navy hover:bg-navy-50"
         >
-          About this module
+          About this topic
         </Link>
       </div>
     </>

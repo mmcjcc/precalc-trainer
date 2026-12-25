@@ -210,7 +210,7 @@ function expressPreviewTex(value: string): string {
 export function TrigIdentitiesFlow(props: FlowProps) {
   const answer = props.instance.answer
   if (answer.type !== 'trigIdentities') {
-    return <p className="text-navy">This problem has no trig identity to work with — pick another from the module page.</p>
+    return <p className="text-navy">This problem has no trig identity to work with — pick another from the topic page.</p>
   }
   if (answer.question === 'express') {
     return <ExpressBody {...props} answer={answer} />

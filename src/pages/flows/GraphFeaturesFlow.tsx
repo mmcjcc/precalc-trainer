@@ -11,6 +11,7 @@ import { GraphPanel } from '@/components/GraphPanel'
 import { RuleCardView } from '@/components/HintPanel'
 import { KEYPAD_SETS } from '@/components/keypadKeys'
 import { MathTextInput } from '@/components/MathTextInput'
+import { proseMath } from '@/components/proseMath'
 import { SigFigCorrect, SigFigExplanation, SigFigRejection } from '@/components/SigFigFeedback'
 import { useStuckRequest } from '@/components/Stuck'
 import { ProblemFrame } from './ProblemFrame'
@@ -115,7 +116,7 @@ function HintLadder({
       {rung >= 1 && (
         <div className="rounded-xl bg-navy-50 p-3 text-sm text-navy">
           <p className="text-xs font-semibold uppercase tracking-wide text-navy/80">Nudge</p>
-          <p className="mt-1">{nudge}</p>
+          <p className="mt-1">{proseMath(nudge)}</p>
         </div>
       )}
       {rung >= 2 && card && (
@@ -140,7 +141,7 @@ function headline(patterns: PatternHit[]): PatternHit | null {
  */
 export function GraphFeaturesFlow(props: FlowProps) {
   const answer = props.instance.answer
-  if (answer.type !== 'graphFeatures') return <p className="text-navy">This problem has no graph to read — pick another from the module page.</p>
+  if (answer.type !== 'graphFeatures') return <p className="text-navy">This problem has no graph to read — pick another from the topic page.</p>
   return <GraphFeaturesBody {...props} answer={answer} />
 }
 

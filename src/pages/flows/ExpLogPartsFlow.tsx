@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { proseMath } from '@/components/proseMath'
 import { GraphPanel } from '@/components/GraphPanel'
 import { Katex } from '@/components/Katex'
 import { SymbolStrip } from '@/components/MathSymbolStrip'
@@ -96,7 +97,7 @@ function GraphsStatement({ answer }: { answer: ExpLogGraphsAnswer }) {
   if (answer.question === 'match' && answer.matchMode === 'equation') {
     return (
       <div className="space-y-3">
-        <p className="text-sm text-navy">{answer.prompt}</p>
+        <p className="text-sm text-navy">{proseMath(answer.prompt)}</p>
         <GraphPanel spec={answer.graph} />
         <ul className="grid gap-2 sm:grid-cols-2" aria-label="The four equations">
           {(answer.candidates ?? []).map((c) => (
@@ -113,7 +114,7 @@ function GraphsStatement({ answer }: { answer: ExpLogGraphsAnswer }) {
     return (
       <div className="space-y-3">
         {equation}
-        <p className="text-sm text-navy">{answer.prompt}</p>
+        <p className="text-sm text-navy">{proseMath(answer.prompt)}</p>
         <div className="grid gap-3 sm:grid-cols-2">
           {(answer.candidates ?? []).map((c) => (
             <figure key={c.letter} className="space-y-1 rounded-xl border border-navy-100 bg-white p-2">
@@ -128,7 +129,7 @@ function GraphsStatement({ answer }: { answer: ExpLogGraphsAnswer }) {
   return (
     <div className="space-y-2">
       {equation}
-      <p className="text-sm text-navy">{answer.prompt}</p>
+      <p className="text-sm text-navy">{proseMath(answer.prompt)}</p>
     </div>
   )
 }
@@ -136,7 +137,7 @@ function GraphsStatement({ answer }: { answer: ExpLogGraphsAnswer }) {
 function ModelsStatement({ answer }: { answer: ExpModelsAnswer }) {
   return (
     <div className="space-y-2">
-      <p className="text-navy">{answer.prompt}</p>
+      <p className="text-navy">{proseMath(answer.prompt)}</p>
       {answer.modelTex && (
         <div className="overflow-x-auto" aria-label="The model">
           <Katex tex={answer.modelTex} display ariaLabel={answer.modelTex} />
@@ -149,7 +150,7 @@ function ModelsStatement({ answer }: { answer: ExpModelsAnswer }) {
 /** Graphs of exponentials and logs: the features part by part, a matching pick, or an inverse. */
 export function ExpLogGraphsFlow(props: FlowProps) {
   const answer = props.instance.answer
-  if (answer.type !== 'expLogGraphs') return <p className="text-navy">This problem has no exponential or log graph to work with — pick another from the module page.</p>
+  if (answer.type !== 'expLogGraphs') return <p className="text-navy">This problem has no exponential or log graph to work with — pick another from the topic page.</p>
   const finishedGraph =
     answer.question === 'match' || answer.graph.kind !== 'function' ? null : (
       <section className="space-y-2 rounded-2xl border border-navy-100 bg-white p-4" aria-labelledby="el-graph-title">
@@ -172,7 +173,7 @@ export function ExpLogGraphsFlow(props: FlowProps) {
 /** Growth and decay word problems: each number in its own box, rounded the way the problem asks. */
 export function ExpModelsFlow(props: FlowProps) {
   const answer = props.instance.answer
-  if (answer.type !== 'expModels') return <p className="text-navy">This problem has no growth or decay model to work with — pick another from the module page.</p>
+  if (answer.type !== 'expModels') return <p className="text-navy">This problem has no growth or decay model to work with — pick another from the topic page.</p>
   return <PartsBody {...props} answer={answer} statement={<ModelsStatement answer={answer} />} grade={(id, text) => gradeEmPart(answer, id, text)} finished={null} />
 }
 

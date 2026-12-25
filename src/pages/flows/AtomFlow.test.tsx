@@ -2,6 +2,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { readMath } from '@/components/powers'
 import { generateProblem } from '@/content'
 import { resetStoreForTests, useStore } from '@/store'
 import { problemPath } from '@/problem/url'
@@ -103,7 +104,7 @@ describe('AtomFlow: count the particles', { timeout: 60_000 }, () => {
 
     // After a named mistake, rung 2 shows that lesson as the rule card.
     click('Nudge me')
-    expect(screen.getByText(answer.nudge)).toBeTruthy()
+    expect(screen.getByText(readMath(answer.nudge))).toBeTruthy()
     click('Show the rule')
     const hints = screen.getByRole('heading', { name: 'Hints' }).closest('section')!
     expect(within(hints).getByText('Neutrons = mass number − atomic number')).toBeTruthy()

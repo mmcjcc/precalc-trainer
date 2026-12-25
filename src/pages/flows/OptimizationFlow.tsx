@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Katex } from '@/components/Katex'
+import { proseMath } from '@/components/proseMath'
 import { SymbolStrip } from '@/components/MathSymbolStrip'
 import { OptFigure } from '@/components/OptFigure'
 import { RuleCardView } from '@/components/HintPanel'
@@ -68,7 +69,7 @@ function ExampleLine({ example }: { example: string }) {
       {parts.map((seg, i) => (
         <span key={i} className="flex items-center gap-2">
           {i > 0 && <span aria-hidden>→</span>}
-          <code className="rounded bg-white px-1.5 py-0.5 font-mono text-sm text-navy ring-1 ring-navy-100">{seg}</code>
+          <code className="rounded bg-white px-1.5 py-0.5 font-mono text-sm text-navy ring-1 ring-navy-100">{proseMath(seg)}</code>
         </span>
       ))}
     </p>
@@ -102,9 +103,9 @@ function GradeNote({ grade }: { grade: OptPartGrade }) {
         <p className="font-semibold">
           <MistakeAvatar pattern={caught} className="mr-1.5" />
           <span aria-hidden>✗ </span>
-          {info ? `Not quite: ${info.title}` : 'Not quite'}
+          {info ? <>Not quite: {proseMath(info.title)}</> : 'Not quite'}
         </p>
-        {info?.lesson && <p className="mt-1 text-sm">{info.lesson}</p>}
+        {info?.lesson && <p className="mt-1 text-sm">{proseMath(info.lesson)}</p>}
         <p className={`mt-1 text-sm ${info ? 'font-medium' : ''}`}>
           <OptTex text={grade.verdict === 'mistake' ? grade.witness : grade.message} />
         </p>
@@ -257,7 +258,7 @@ function keysFor(answer: OptimizationAnswer, part: OptPart): { strip: StripKey[]
  */
 export function OptimizationFlow(props: FlowProps) {
   const answer = props.instance.answer
-  if (answer.type !== 'optimization') return <p className="text-navy">This problem has no optimization question to work with — pick another from the module page.</p>
+  if (answer.type !== 'optimization') return <p className="text-navy">This problem has no optimization question to work with — pick another from the topic page.</p>
   return <OptPartsBody {...props} answer={answer} />
 }
 

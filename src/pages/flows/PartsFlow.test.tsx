@@ -6,6 +6,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { readMath } from '@/components/powers'
 import { generateProblem } from '@/content'
 import type { Part } from '@/content/parts/types'
 import { ERROR_PATTERNS } from '@/engine'
@@ -353,9 +354,9 @@ describe('a problem in three parts', () => {
   it('gives each part its own three hints, and the last one counts as shown', () => {
     open('fx.three')
     const nudge = () => fireEvent.click(screen.getAllByRole('button', { name: /Nudge me|Show the rule|Explain the answer/ })[0]!)
-    expect(document.body.textContent).not.toContain(first.nudge)
+    expect(document.body.textContent).not.toContain(readMath(first.nudge))
     nudge()
-    expect(screen.getByText(first.nudge)).toBeTruthy()
+    expect(screen.getByText(readMath(first.nudge))).toBeTruthy()
     // The rule cards panel lists the card too; the hint adds it to the hints.
     const cards = () => screen.queryAllByText('The first rule').length
     const before = cards()
@@ -370,7 +371,7 @@ describe('a problem in three parts', () => {
     check('Magnitude')
     // The next part starts with its hints closed.
     expect(screen.getAllByRole('button', { name: 'Nudge me' })[0]).toBeTruthy()
-    expect(document.body.textContent).not.toContain(second.nudge)
+    expect(document.body.textContent).not.toContain(readMath(second.nudge))
   })
 
   it('has a short Check button, whose name says which part it checks', () => {

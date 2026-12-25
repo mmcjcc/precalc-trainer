@@ -191,7 +191,7 @@ function AtomHintPanel({
  */
 export function AtomFlow(props: FlowProps) {
   const answer = props.instance.answer
-  if (answer.type !== 'atoms') return <p className="text-navy">This problem has nothing to work with — pick another from the module page.</p>
+  if (answer.type !== 'atoms') return <p className="text-navy">This problem has nothing to work with — pick another from the topic page.</p>
   return <AtomBody {...props} answer={answer} />
 }
 

@@ -2,6 +2,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { readMath } from '@/components/powers'
 import { generateProblem } from '@/content'
 import type { AnswerSpec, ElectronsEconfigQuestion } from '@/content/types'
 import { configurationMistakes, configurationText, orbitalDiagram, orbitalDiagramText, unpairedElectrons } from '@/engine'
@@ -87,7 +88,7 @@ describe('ElectronFlow: a configuration', () => {
     expect(finals()).toHaveLength(1)
 
     click('Nudge me')
-    expect(screen.getByText(hit.a.nudge)).toBeTruthy()
+    expect(screen.getByText(readMath(hit.a.nudge))).toBeTruthy()
     click('Show the rule')
     const hints = screen.getByRole('heading', { name: 'Hints' }).closest('section')!
     expect(within(hints).getByText('Subshells fill in a fixed order')).toBeTruthy()

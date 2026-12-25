@@ -2,6 +2,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { readMath } from '@/components/powers'
 import { generateProblem } from '@/content'
 import type { NmStage, NomenclatureAnswer } from '@/content/types'
 import { gradeNmStage, NM_KEYS, NM_TEMPLATES, nmShown } from '@/content/modules/nomenclature'
@@ -89,7 +90,7 @@ function walk(a: NomenclatureAnswer) {
       if (shown.kind !== 'mistake') throw new Error('the promised trap is not shown as a mistake')
       expect(alert.textContent).toContain(shown.title)
       expect(alert.textContent).toContain(shown.witness)
-      if (shown.lesson) expect(alert.textContent).toContain(shown.lesson)
+      if (shown.lesson) expect(alert.textContent).toContain(readMath(shown.lesson))
       if (shown.example) expect(alert.textContent).toContain('Example:')
       expect(finals()).toHaveLength(before + 1)
       expect(finals()[before]).toMatchObject({ correct: false, pattern: a.trap, via: 'text' })
@@ -276,7 +277,7 @@ describe('NomenclatureFlow screen', () => {
       const stage = a.stages[0]!
       for (const line of stage.reveal) expect(screen.queryByText(line)).toBeNull()
       fireEvent.click(screen.getByRole('button', { name: 'Nudge me' }))
-      expect(screen.getByText(stage.nudge)).toBeTruthy()
+      expect(screen.getByText(readMath(stage.nudge))).toBeTruthy()
       fireEvent.click(screen.getByRole('button', { name: 'Show the rule' }))
       expect(useStore.getState().attempt?.final?.revealed).toBeUndefined()
       fireEvent.click(screen.getByRole('button', { name: /Explain the answer/ }))

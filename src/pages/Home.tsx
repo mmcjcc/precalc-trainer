@@ -524,7 +524,7 @@ function SatPrepSection({ selectedUnitId, primary }: { selectedUnitId: string; p
 }
 
 /**
- * "Modules in this unit", under the path: a compact list of links to each module page, where the rule cards, every
+ * "Topics in this unit", under the path: a compact list of links to each module page, where the rule cards, every
  * type with its difficulty, and the mastery explanation stay. The properties drill (no problem types, so no stretch of
  * the path) is here too, with how the drill is going.
  */
@@ -534,7 +534,7 @@ function UnitModules({ modules }: { modules: ModuleDef[] }) {
   return (
     <section aria-labelledby={titleId} className="space-y-2" data-unit-modules="">
       <h2 id={titleId} className="text-lg font-semibold text-navy">
-        Modules in this unit
+        Topics in this unit
       </h2>
       <ul className="grid gap-2 sm:grid-cols-2">
         {modules.map((m) => {

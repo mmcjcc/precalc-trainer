@@ -3,7 +3,7 @@
  * piecewise and rate of change, even and odd, the inverse that does not exist) and for vertex form. Every answer comes
  * from the sibling problem's own answer, so nothing is worked twice; the reasons say what to do on a problem like it.
  */
-import { raisePowers } from '@/components/powers'
+import { readMath } from '@/components/powers'
 import type { AnswerSpec, ProblemInstance, RuleCard } from '@/content/types'
 import { checkSquareLine, evaluateExpr } from '@/engine'
 import { pretty } from '@/engine/functions/text'
@@ -22,7 +22,7 @@ export function show(text: string): string {
     .replace(/cbrt\(/g, '∛(')
     .replace(/abs\(([^()]*)\)/g, '|$1|')
     .replace(/\*/g, '·')
-  return raisePowers(pretty(words)).replace(/\u2010/g, '-')
+  return readMath(pretty(words)).replace(/\u2010/g, '-')
 }
 /** A capital for a word, not for a function: "shift left 1", but g(x) stays g(x). */
 const cap = (s: string) => (/^[a-z]{2,}/.test(s) ? s.charAt(0).toUpperCase() + s.slice(1) : s)
@@ -330,7 +330,7 @@ export function vertexFormSteps(sibling: ProblemInstance): WorkedStepsExample | 
     text: line.text,
     displayText: line.text,
     stage: `line-${i + 1}`,
-    nudge: raisePowers(line.reason),
+    nudge: readMath(line.reason),
     checked: checkSquareLine(ans.f, line.text).verdict === 'correct',
   }))
   if (lines.some((l) => !l.checked)) return null

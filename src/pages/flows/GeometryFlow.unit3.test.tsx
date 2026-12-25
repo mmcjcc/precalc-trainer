@@ -2,6 +2,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { readMath } from '@/components/powers'
 import { generateProblem } from '@/content'
 import { GEO_KEYS, canonicalEntries, type GeometryAnswer } from '@/content/modules/geometry'
 import { stageDisplay } from '@/content/modules/geometry/grade'
@@ -85,7 +86,7 @@ function walk(a: GeometryAnswer) {
       const alert = screen.getByRole('alert')
       const info = ERROR_PATTERNS[a.trap]
       expect(alert.textContent).toContain(info.title)
-      expect(alert.textContent).toContain(info.lesson)
+      expect(alert.textContent).toContain(readMath(info.lesson))
       expect(alert.textContent).toContain('Example:')
       expect(alert.textContent).not.toContain(stageDisplay(stage))
       expect(finals()).toHaveLength(before + 1)
@@ -225,7 +226,7 @@ describe('GeometryFlow unit 3 parts', () => {
       const alert = screen.getByRole('alert')
       const info = ERROR_PATTERNS.geo_parallel_only_when_not
       expect(alert.textContent).toContain(info.title)
-      expect(alert.textContent).toContain(info.lesson)
+      expect(alert.textContent).toContain(readMath(info.lesson))
       expect(alert.textContent).toContain('do not show that the lines meet')
       expect(finals()).toHaveLength(1)
       expect(finals()[0]).toMatchObject({ correct: false, pattern: 'geo_parallel_only_when_not', via: 'text' })
@@ -264,7 +265,7 @@ describe('GeometryFlow unit 3 parts', () => {
       renderAt(path)
       expect(screen.queryByText(a.stages[0]!.reveal[0]!)).toBeNull()
       click('Nudge me')
-      expect(screen.getByText(a.stages[0]!.nudge)).toBeTruthy()
+      expect(screen.getByText(readMath(a.stages[0]!.nudge))).toBeTruthy()
       click('Show the rule')
       expect(useStore.getState().attempt?.final?.revealed).toBeUndefined()
       expect(screen.queryByText(a.stages[0]!.reveal[0]!)).toBeNull()

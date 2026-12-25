@@ -277,7 +277,7 @@ function partTitle(index: number, total: number, label: string): string {
  */
 export function NomenclatureFlow(props: FlowProps) {
   const answer = props.instance.answer
-  if (answer.type !== 'nomenclature') return <p className="text-navy">This problem has no naming question — pick another from the module page.</p>
+  if (answer.type !== 'nomenclature') return <p className="text-navy">This problem has no naming question — pick another from the topic page.</p>
   return <Body {...props} answer={answer} />
 }
 

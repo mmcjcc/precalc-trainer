@@ -161,7 +161,7 @@ function GradeNote({ grade }: { grade: RfGrade }) {
  */
 export function RationalFnsFlow(props: FlowProps) {
   const answer = props.instance.answer
-  if (answer.type !== 'rationalFns') return <p className="text-navy">This problem has no rational function to work with — pick another from the module page.</p>
+  if (answer.type !== 'rationalFns') return <p className="text-navy">This problem has no rational function to work with — pick another from the topic page.</p>
   return <Body {...props} answer={answer} />
 }
 

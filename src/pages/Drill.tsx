@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ContentGate } from '@/components/ContentGate'
+import { proseMath } from '@/components/proseMath'
 import { Katex } from '@/components/Katex'
 import { DoneButton } from '@/components/set/Leave'
 import { useBreakpoint } from '@/components/useBreakpoint'
@@ -58,7 +59,7 @@ function Feedback({ item, answer }: { item: DrillItem; answer: Answer }) {
         </span>
         {headline}
       </p>
-      {showLesson && <p className="mt-1 text-navy">{item.lesson}</p>}
+      {showLesson && <p className="mt-1 text-navy">{proseMath(item.lesson)}</p>}
     </div>
   )
 }

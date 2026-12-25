@@ -176,7 +176,7 @@ function StageCard({ index, total, id, passed, children }: { index: number; tota
  */
 export function PolyZerosFlow(props: FlowProps) {
   const answer = props.instance.answer
-  if (answer.type !== 'polyZeros') return <p className="text-navy">This problem has no polynomial to work with — pick another from the module page.</p>
+  if (answer.type !== 'polyZeros') return <p className="text-navy">This problem has no polynomial to work with — pick another from the topic page.</p>
   return <Body {...props} answer={answer} />
 }
 

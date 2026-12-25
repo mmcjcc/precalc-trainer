@@ -257,7 +257,7 @@ function FlagIcon() {
  * Home's unit path (docs/progress/phone-path.md): the selected unit as a road she walks. Its header (the unit's name,
  * "N of M types solid", where she is), then an ordered list of stops, one per problem type in course order with a
  * signpost where each module begins, ending at the unit review's trophy (where the unit has one) or a finish flag.
- * Every stop opens a small sheet (a phone) or popover (wide) with "Practice this type" and "About this module": no
+ * Every stop opens a small sheet (a phone) or popover (wide) with "Practice this type" and "About this topic": no
  * locks. "You are here" is the type "Start a set" would start with, from the set builder itself.
  *
  * Mount it once per unit (key it by the unit): it decides on mount which stops levelled up since the path last showed

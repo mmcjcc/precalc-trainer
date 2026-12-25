@@ -1,6 +1,7 @@
 import { useId } from 'react'
 import { Link } from 'react-router-dom'
 import { CaughtBanner, MistakeAvatar } from '@/components/monsters/MonsterTag'
+import { proseMath } from '@/components/proseMath'
 import { getModule, hasModule } from '@/content/registry'
 import { richToPlain } from '@/content/sat/rich'
 import { getSatSkill } from '@/content/sat/skills'
@@ -60,7 +61,7 @@ export function Explain({ item, answer }: { item: SatItem; answer: string | null
           ) : (
             <>
               <MistakeAvatar pattern={j.slip} />
-              <span>{answer === null ? 'You left this one blank.' : pattern ? `Not quite: ${pattern.title}` : 'Not quite.'}</span>
+              <span>{answer === null ? 'You left this one blank.' : pattern ? <>Not quite: {proseMath(pattern.title)}</> : 'Not quite.'}</span>
             </>
           )}
         </h2>
@@ -135,8 +136,8 @@ export function Explain({ item, answer }: { item: SatItem; answer: string | null
         <details className="rounded-xl border border-navy-100">
           <summary className="flex min-h-11 cursor-pointer items-center px-3 font-semibold text-navy">More about this mistake</summary>
           <div className="space-y-1 px-3 pb-3 text-ink">
-            <p>{pattern.lesson}</p>
-            <p className="text-navy/80">{pattern.example}</p>
+            <p>{proseMath(pattern.lesson)}</p>
+            <p className="text-navy/80">{proseMath(pattern.example)}</p>
           </div>
         </details>
       )}

@@ -48,7 +48,7 @@ describe('App routes', () => {
     const landing = defaultUnit(getCourse('precalc')!, false)
     const path = screen.getByRole('list', { name: `Path through ${landing.label}` })
     expect(path.querySelectorAll('[data-path-stop]')).toHaveLength(modulesInUnit(landing).flatMap((m) => m.templates).length)
-    expect(within(screen.getByRole('region', { name: 'Modules in this unit' })).getAllByRole('link')).toHaveLength(modulesInUnit(landing).length)
+    expect(within(screen.getByRole('region', { name: 'Topics in this unit' })).getAllByRole('link')).toHaveLength(modulesInUnit(landing).length)
     const nav = screen.getByRole('navigation', { name: 'Main' })
     expect(within(nav).getByRole('link', { name: 'Home' }).getAttribute('aria-current')).toBe('page')
     expect(within(nav).getByRole('link', { name: 'Progress' }).getAttribute('aria-current')).toBeNull()

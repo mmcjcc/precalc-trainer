@@ -8,6 +8,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { readMath } from '@/components/powers'
 import { AppShell } from '@/App'
 import { installMotion, removeMotion } from '@/components/juice/audioTesting'
 import { installPointer, removePointer } from '@/components/keypadTesting'
@@ -186,7 +187,7 @@ describe('a monster’s card', () => {
     expect(card.textContent).toContain('On the loose')
     expect(card.textContent).toContain(ERROR_PATTERNS.no_sign_flip.title)
     expect(card.textContent).toContain(SPECIES[0]!.personality)
-    expect(card.textContent).toContain(ERROR_PATTERNS.no_sign_flip.lesson)
+    expect(card.textContent).toContain(readMath(ERROR_PATTERNS.no_sign_flip.lesson))
     expect(card.textContent).toContain('Example:')
     expect(card.textContent).toContain('1 of 3 clean problems to squash it.')
     expect(card.textContent).toContain(`Caught 3 times. Last caught in ${LINEAR}, 3 days ago.`)

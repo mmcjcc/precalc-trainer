@@ -2,6 +2,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { readMath } from '@/components/powers'
 import { generateProblem } from '@/content'
 import { domainMistakes, rangeMistakes } from '@/engine'
 import { problemPath } from '@/problem/url'
@@ -77,7 +78,7 @@ describe('DomainRangeFlow', () => {
     expect(finals()).toHaveLength(1)
 
     fireEvent.click(screen.getByRole('button', { name: 'Nudge me' }))
-    expect(screen.getByText(ex.nudge)).toBeTruthy()
+    expect(screen.getByText(readMath(ex.nudge))).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Show the rule' }))
     const hints = screen.getByRole('heading', { name: 'Hints' }).closest('section')!
     expect(within(hints).getByText('A denominator cannot be 0')).toBeTruthy()

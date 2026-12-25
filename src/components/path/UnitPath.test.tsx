@@ -2,7 +2,7 @@
 /**
  * The unit path on Home (docs/progress/phone-path.md): every type of the unit as a stop in course order with its
  * state, "You are here" on the set builder's first type, a sheet (phone) or popover (wide) with "Practice this type"
- * and "About this module", the review's trophy or the finish flag, no locks anywhere, the accessible names, the
+ * and "About this topic", the review's trophy or the finish flag, no locks anywhere, the accessible names, the
  * level-up celebration (once, never under reduced motion), and Home's other cards as they were.
  */
 import { readFileSync } from 'node:fs'
@@ -198,7 +198,7 @@ describe('the stops', () => {
             expect(stops().filter((s) => s.disabled || s.getAttribute('aria-disabled') === 'true')).toEqual([])
             // With no history the next set starts at the unit Home shows: exactly one "You are here", its first type.
             expect([...pathList().querySelectorAll<HTMLElement>('[data-here]')].map((s) => s.dataset.pathStop)).toEqual([types[0]!.id])
-            expect(within(screen.getByRole('region', { name: 'Modules in this unit' })).getAllByRole('link')).toHaveLength(modulesInUnit(unit).length)
+            expect(within(screen.getByRole('region', { name: 'Topics in this unit' })).getAllByRole('link')).toHaveLength(modulesInUnit(unit).length)
           }
           view.unmount()
         }
@@ -275,7 +275,7 @@ describe('a stop’s sheet and popover', () => {
     expect(s.getAttribute('aria-expanded')).toBe('true')
     expect(within(dialog).getByText('Properties of logarithms')).toBeTruthy()
     expect(within(dialog).getByText('Solid: 3 of the last 5 went well')).toBeTruthy()
-    expect(within(dialog).getByRole('link', { name: 'About this module' }).getAttribute('href')).toBe('/m/logProperties')
+    expect(within(dialog).getByRole('link', { name: 'About this topic' }).getAttribute('href')).toBe('/m/logProperties')
     // Nothing in it is disabled; the close button and the actions are finger-sized.
     for (const el of within(dialog).getAllByRole('button')) expect(el.hasAttribute('disabled')).toBe(false)
     expect(within(dialog).getByRole('button', { name: 'Close' }).className).toContain('h-11')
@@ -292,7 +292,7 @@ describe('a stop’s sheet and popover', () => {
     const dialog = screen.getByRole('dialog', { name: 'Evaluate a logarithm' })
     expect(document.activeElement).toBe(dialog)
     const close = within(dialog).getByRole('button', { name: 'Close' })
-    const about = within(dialog).getByRole('link', { name: 'About this module' })
+    const about = within(dialog).getByRole('link', { name: 'About this topic' })
     // Shift+Tab from the dialog itself goes to its last control; Tab from the last goes round to the first.
     fireEvent.keyDown(dialog, { key: 'Tab', shiftKey: true })
     expect(document.activeElement).toBe(about)
@@ -318,7 +318,7 @@ describe('a stop’s sheet and popover', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   })
 
-  it('a wide screen: a popover under the stop; a tap outside closes it; About this module opens the module page', { timeout: PAGE_TIMEOUT }, () => {
+  it('a wide screen: a popover under the stop; a tap outside closes it; About this topic opens the module page', { timeout: PAGE_TIMEOUT }, () => {
     installMedia({ wide: true, reduce: true })
     renderHome('/c/precalc/unit3')
     fireEvent.click(stop('ee.exponential'))
@@ -330,7 +330,7 @@ describe('a stop’s sheet and popover', () => {
     fireEvent.click(document.querySelector('[data-path-popover-backdrop]')!)
     expect(screen.queryByRole('dialog')).toBeNull()
     fireEvent.click(stop('ee.exponential'))
-    fireEvent.click(within(screen.getByRole('dialog')).getByRole('link', { name: 'About this module' }))
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('link', { name: 'About this topic' }))
     expect(where()).toBe('/m/expLogEquations')
   })
 
@@ -479,7 +479,7 @@ describe('Home around the path', () => {
       screen.getByRole('group', { name: 'Honors Precalculus units' }),
       screen.getByRole('region', { name: 'Unit 1 review' }),
       screen.getByRole('region', { name: 'Unit 1 · Functions and their graphs' }),
-      screen.getByRole('region', { name: 'Modules in this unit' }),
+      screen.getByRole('region', { name: 'Topics in this unit' }),
       screen.getByRole('link', { name: /^About this app/ }),
     ]
     for (let i = 1; i < order.length; i++) expect(follows(order[i - 1]!, order[i]!)).toBe(true)

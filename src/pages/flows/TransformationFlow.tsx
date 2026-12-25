@@ -196,7 +196,7 @@ function KeyPoints({ spec }: { spec: TransformSpec }) {
  */
 export function TransformationFlow(props: FlowProps) {
   const answer = props.instance.answer
-  if (answer.type !== 'transformations') return <p className="text-navy">This problem has no transformation to work with — pick another from the module page.</p>
+  if (answer.type !== 'transformations') return <p className="text-navy">This problem has no transformation to work with — pick another from the topic page.</p>
   return <TransformationBody {...props} answer={answer} />
 }
 

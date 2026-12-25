@@ -2,7 +2,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { raisePowers } from '@/components/powers'
+import { readMath } from '@/components/powers'
 import { generateProblem } from '@/content'
 import { FA_RULES, FA_RULE_IDS, gradeFactoringStage, type FactoringAnswer } from '@/content/modules/factoring'
 import type { ProblemInstance } from '@/content/types'
@@ -99,14 +99,14 @@ describe('FactoringFlow: sum or difference of cubes (fa.cubes)', () => {
       click('Check the cube roots')
       let alert = screen.getByRole('alert')
       expect(alert.textContent).toContain(ERROR_PATTERNS.fa_cube_root_coefficient.title)
-      expect(alert.textContent).toContain(ERROR_PATTERNS.fa_cube_root_coefficient.lesson)
+      expect(alert.textContent).toContain(readMath(ERROR_PATTERNS.fa_cube_root_coefficient.lesson))
       expect(alert.textContent).toContain(witnessOf(a, 'cubed', { cube1: `${m ** 3}x`, cube2: `${n}` }))
       expect(finals()).toMatchObject([{ correct: false, pattern: 'fa_cube_root_coefficient', via: 'text' }])
       // The same boxes again are not a second try.
       click('Check the cube roots')
       expect(finals()).toHaveLength(1)
       click('Nudge me')
-      expect(within(hintsPanel()).getByText(a.stages[0]!.nudge)).toBeTruthy()
+      expect(within(hintsPanel()).getByText(readMath(a.stages[0]!.nudge))).toBeTruthy()
       click('Show the rule')
       leadCard(cardTitle('cubeRoots'))
       expect(useStore.getState().attempt?.final?.revealed).toBeUndefined()
@@ -122,7 +122,7 @@ describe('FactoringFlow: sum or difference of cubes (fa.cubes)', () => {
       // Part 2: the factored form, with its own hint ladder.
       expect(screen.getByRole('heading', { name: 'Part 2 of 2: The factored form' })).toBeTruthy()
       expect(document.activeElement).toBe(field(PRODUCT))
-      expect(within(hintsPanel()).queryByText(a.stages[0]!.nudge)).toBeNull()
+      expect(within(hintsPanel()).queryByText(readMath(a.stages[0]!.nudge))).toBeNull()
       const sameSign = slipText(a, 'fa_cube_middle_sign', 'product')
       type(PRODUCT, sameSign)
       click('Check the answer')
@@ -146,7 +146,7 @@ describe('FactoringFlow: sum or difference of cubes (fa.cubes)', () => {
       expect(doneEvent()).toMatchObject({ finalCorrect: false, firstTryRate: 0, revealed: 0 })
       expect(screen.getByRole('heading', { name: /Problem finished/ })).toBeTruthy()
       expect(screen.getByRole('heading', { name: 'The answer, worked out' })).toBeTruthy()
-      for (const line of a.reveal) expect(screen.getByText(raisePowers(line))).toBeTruthy()
+      for (const line of a.reveal) expect(screen.getByText(readMath(line))).toBeTruthy()
       expect(field(PRODUCT).disabled).toBe(true)
     },
     FLOW_TIMEOUT,
@@ -224,7 +224,7 @@ describe('FactoringFlow: squares (fa.squares)', () => {
       expect(finals()[1]).toMatchObject({ correct: true })
       expect(doneEvent()).toMatchObject({ finalCorrect: false })
       expect(screen.getAllByText(`Correct: ${a.f.replace(/-/g, '−')} is a sum of two squares, so it does not factor over the integers.`).length).toBeGreaterThan(0)
-      for (const line of a.reveal) expect(screen.getByText(raisePowers(line))).toBeTruthy()
+      for (const line of a.reveal) expect(screen.getByText(readMath(line))).toBeTruthy()
     },
     FLOW_TIMEOUT,
   )

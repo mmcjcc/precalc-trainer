@@ -291,7 +291,7 @@ function StageCard({ index, total, id, state, children }: { index: number; total
  */
 export function PolyDivisionFlow(props: FlowProps) {
   const answer = props.instance.answer
-  if (answer.type !== 'polyDivision') return <p className="text-navy">This problem has no division to work with — pick another from the module page.</p>
+  if (answer.type !== 'polyDivision') return <p className="text-navy">This problem has no division to work with — pick another from the topic page.</p>
   return <Body {...props} answer={answer} />
 }
 

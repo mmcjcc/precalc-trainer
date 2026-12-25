@@ -2,7 +2,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { raisePowers } from '@/components/powers'
+import { readMath } from '@/components/powers'
 import { generateProblem } from '@/content'
 import type { AnswerSpec } from '@/content/types'
 import { ERROR_PATTERNS, gradeCoefficientRow, gradeIsFactor, quotientMistakes, remainderMistakes, syntheticMistakes } from '@/engine'
@@ -120,7 +120,7 @@ describe('PolyDivisionFlow: the table (sd.table)', () => {
       click('Check the row')
       let alert = screen.getByRole('alert')
       expect(alert.textContent).toContain(ERROR_PATTERNS.poly_sd_missing_placeholder.title)
-      expect(alert.textContent).toContain(ERROR_PATTERNS.poly_sd_missing_placeholder.lesson)
+      expect(alert.textContent).toContain(readMath(ERROR_PATTERNS.poly_sd_missing_placeholder.lesson))
       if (short.verdict === 'mistake') expect(alert.textContent).toContain(short.witness)
       expect(alert.textContent).toContain('Example:')
       expect(finals()).toMatchObject([{ correct: false, pattern: 'poly_sd_missing_placeholder', via: 'text' }])
@@ -134,7 +134,7 @@ describe('PolyDivisionFlow: the table (sd.table)', () => {
       expect(finals()).toHaveLength(1)
 
       click('Nudge me')
-      expect(within(hintsPanel()).getByText(a.stages[0]!.nudge)).toBeTruthy()
+      expect(within(hintsPanel()).getByText(readMath(a.stages[0]!.nudge))).toBeTruthy()
       click('Show the rule')
       leadCard('Every power gets a place in the top row')
       expect(useStore.getState().attempt?.final?.revealed).toBeUndefined()
@@ -154,7 +154,7 @@ describe('PolyDivisionFlow: the table (sd.table)', () => {
       expect(document.activeElement).toBe(field('Number in the box'))
       // Each part has its own hint ladder: the one for the table starts closed.
       expect(screen.getByRole('button', { name: 'Nudge me' })).toBeTruthy()
-      expect(within(hintsPanel()).queryByText(a.stages[0]!.nudge)).toBeNull()
+      expect(within(hintsPanel()).queryByText(readMath(a.stages[0]!.nudge))).toBeNull()
       // Tab order is the document order: the box, then column by column (product, then sum).
       const cells = within(grid).getAllByRole('textbox') as HTMLInputElement[]
       expect(cells.map((el) => el.getAttribute('aria-label'))).toEqual([
@@ -179,7 +179,7 @@ describe('PolyDivisionFlow: the table (sd.table)', () => {
       click('Check the table')
       alert = screen.getByRole('alert')
       expect(alert.textContent).toContain(ERROR_PATTERNS.poly_sd_subtracted.title)
-      expect(alert.textContent).toContain(ERROR_PATTERNS.poly_sd_subtracted.lesson)
+      expect(alert.textContent).toContain(readMath(ERROR_PATTERNS.poly_sd_subtracted.lesson))
       expect(alert.textContent).toContain('Example:')
       expect(finals()).toHaveLength(3)
       expect(finals()[2]).toMatchObject({ correct: false, pattern: 'poly_sd_subtracted' })
@@ -236,7 +236,7 @@ describe('PolyDivisionFlow: the table (sd.table)', () => {
       expect(screen.getByRole('heading', { name: /Problem finished/ })).toBeTruthy()
       expect(screen.queryByRole('alert')).toBeNull()
       expect(screen.getByRole('heading', { name: 'The whole division' })).toBeTruthy()
-      for (const line of a.reveal) expect(screen.getByText(raisePowers(line))).toBeTruthy()
+      for (const line of a.reveal) expect(screen.getByText(readMath(line))).toBeTruthy()
       expect(field('Quotient').disabled).toBe(true)
       expect(field('Remainder').disabled).toBe(true)
       expect(screen.queryByRole('button', { name: 'Check answers' })).toBeNull()
@@ -377,9 +377,9 @@ describe('PolyDivisionFlow: the table (sd.table)', () => {
       click('Nudge me')
       click('Show the rule')
       click(/^Explain the answer/)
-      for (const line of a.stages[0]!.reveal) expect(within(hintsPanel()).getByText(raisePowers(line))).toBeTruthy()
+      for (const line of a.stages[0]!.reveal) expect(within(hintsPanel()).getByText(readMath(line))).toBeTruthy()
       // The explanation of the top row does not work the table for her.
-      expect(within(hintsPanel()).queryByText(raisePowers(a.stages[1]!.reveal[2]!))).toBeNull()
+      expect(within(hintsPanel()).queryByText(readMath(a.stages[1]!.reveal[2]!))).toBeNull()
       expect(useStore.getState().attempt?.final).toMatchObject({ revealed: true, firstCorrect: false })
       expect(useStore.getState().attempt?.hintsUsed).toEqual({ '0': 3 })
 
@@ -387,7 +387,7 @@ describe('PolyDivisionFlow: the table (sd.table)', () => {
       // A new part, a new ladder.
       expect(screen.getByRole('button', { name: 'Nudge me' })).toBeTruthy()
       click('Nudge me')
-      expect(within(hintsPanel()).getByText(a.stages[1]!.nudge)).toBeTruthy()
+      expect(within(hintsPanel()).getByText(readMath(a.stages[1]!.nudge))).toBeTruthy()
       expect(useStore.getState().attempt?.hintsUsed).toEqual({ '0': 3, '1': 1 })
 
       passTable()
@@ -450,11 +450,11 @@ describe('PolyDivisionFlow: f(c) by synthetic division (sd.value)', () => {
       click('Check the value')
       alert = screen.getByRole('alert')
       expect(alert.textContent).toContain(ERROR_PATTERNS.poly_sd_remainder_last_quotient.title)
-      expect(alert.textContent).toContain(ERROR_PATTERNS.poly_sd_remainder_last_quotient.lesson)
+      expect(alert.textContent).toContain(readMath(ERROR_PATTERNS.poly_sd_remainder_last_quotient.lesson))
       expect(finals()).toHaveLength(3)
       expect(finals()[2]).toMatchObject({ correct: false, pattern: 'poly_sd_remainder_last_quotient' })
       click('Nudge me')
-      expect(within(hintsPanel()).getByText(a.stages[1]!.nudge)).toBeTruthy()
+      expect(within(hintsPanel()).getByText(readMath(a.stages[1]!.nudge))).toBeTruthy()
       click('Show the rule')
       leadCard('Read the bottom row: quotient, then remainder')
       expect(doneEvent()).toBeUndefined()
@@ -464,7 +464,7 @@ describe('PolyDivisionFlow: f(c) by synthetic division (sd.value)', () => {
       expect(finals()).toHaveLength(4)
       expect(doneEvent()).toMatchObject({ finalCorrect: false, firstTryRate: 0, revealed: 0 })
       expect(screen.getByRole('heading', { name: /Problem finished/ })).toBeTruthy()
-      for (const line of a.reveal) expect(screen.getByText(raisePowers(line))).toBeTruthy()
+      for (const line of a.reveal) expect(screen.getByText(readMath(line))).toBeTruthy()
       expect(field(valueLabel).disabled).toBe(true)
     },
     FLOW_TIMEOUT,
@@ -535,7 +535,7 @@ describe('PolyDivisionFlow: the factor theorem (sd.factor)', () => {
       click('Check the answer')
       alert = screen.getByRole('alert')
       expect(alert.textContent).toContain(ERROR_PATTERNS.poly_sd_wrong_sign_c.title)
-      expect(alert.textContent).toContain(ERROR_PATTERNS.poly_sd_wrong_sign_c.lesson)
+      expect(alert.textContent).toContain(readMath(ERROR_PATTERNS.poly_sd_wrong_sign_c.lesson))
       if (slip.verdict === 'mistake') expect(alert.textContent).toContain(slip.witness)
       expect(finals()).toMatchObject([{ correct: true }, { correct: false, pattern: 'poly_sd_wrong_sign_c' }])
       expect(screen.queryByRole('region', { name: 'How it works out' })).toBeNull()
@@ -549,7 +549,7 @@ describe('PolyDivisionFlow: the factor theorem (sd.factor)', () => {
       // The first check was right, but a later part was not: this is not a first-try problem.
       expect(doneEvent()).toMatchObject({ finalCorrect: false, firstTryRate: 0, revealed: 0 })
       expect(screen.getByRole('heading', { name: /Problem finished/ })).toBeTruthy()
-      for (const line of a.reveal) expect(screen.getByText(raisePowers(line))).toBeTruthy()
+      for (const line of a.reveal) expect(screen.getByText(readMath(line))).toBeTruthy()
       expect(radio('yes').disabled).toBe(true)
       expect(radio('yes').checked).toBe(true)
     },

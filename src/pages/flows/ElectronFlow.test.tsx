@@ -2,7 +2,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { raisePowers } from '@/components/powers'
+import { readMath } from '@/components/powers'
 import { generateProblem } from '@/content'
 import type { AnswerSpec, ElectronsOrderQuestion } from '@/content/types'
 import { resetStoreForTests, useStore } from '@/store'
@@ -107,7 +107,7 @@ describe('ElectronFlow: a light calculation', { timeout: 60_000 }, () => {
     expect(finals()).toMatchObject([{ correct: false }, { correct: true }])
     expect(doneEvent()).toMatchObject({ finalCorrect: false, firstTryRate: 0, revealed: 0 })
     expect(screen.getByRole('heading', { name: /Problem finished/ })).toBeTruthy()
-    for (const line of laser.a.reveal) expect(screen.getByText(raisePowers(line))).toBeTruthy()
+    for (const line of laser.a.reveal) expect(screen.getByText(readMath(line))).toBeTruthy()
     expect((screen.getByLabelText('Your answer') as HTMLInputElement).disabled).toBe(true)
   })
 

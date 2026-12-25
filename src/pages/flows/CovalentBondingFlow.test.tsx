@@ -2,6 +2,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { readMath } from '@/components/powers'
 import { generateProblem } from '@/content'
 import type { CovalentBondingAnswer } from '@/content/types'
 import { gradeCbStage, CB_KEYS } from '@/content/modules/covalentBonding'
@@ -97,7 +98,7 @@ function walk(a: CovalentBondingAnswer) {
       const alert = screen.getByRole('alert')
       const info = ERROR_PATTERNS[a.trap]
       expect(alert.textContent).toContain(info.title)
-      expect(alert.textContent).toContain(info.lesson)
+      expect(alert.textContent).toContain(readMath(info.lesson))
       // The card blanks a wrong → right example that would show this part's answer.
       const answers = [stage.answerText, ...(stage.accept ?? [])]
       if (answers.every((answer) => !answerLeaks(info.example, answer))) {

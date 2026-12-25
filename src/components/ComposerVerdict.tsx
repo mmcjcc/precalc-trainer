@@ -5,6 +5,7 @@ import { COMBO_SHOWS_AT } from '@/session/combo'
 import { useComposerFold } from './Composer'
 import { Flame } from './juice/Flame'
 import { CaughtBadge, CaughtBanner, MistakeAvatar } from './monsters/MonsterTag'
+import { proseMath } from './proseMath'
 import { CaveatText, RejectionDetails } from './RejectionCard'
 import { PatternLesson } from './SigFigFeedback'
 import { StuckButton, TALL_TAP } from './Stuck'
@@ -80,7 +81,7 @@ export function patternVerdict(hit: PatternHit | null, message: string): LineVer
           <PatternLesson hit={hit} witness={message} showTitle={false} />
         </div>
       ) : (
-        <p className="text-sm text-navy">{message}</p>
+        <p className="text-sm text-navy">{proseMath(message)}</p>
       ),
     },
   }
@@ -135,8 +136,8 @@ function VerdictText({ verdict, oneLine = false }: { verdict: LineVerdict; oneLi
         ✗{' '}
       </span>
       <span className="sr-only">Not kept: </span>
-      <span className="font-semibold">{verdict.title}</span>
-      {verdict.sentence && <> {verdict.sentence}</>}
+      <span className="font-semibold">{proseMath(verdict.title)}</span>
+      {verdict.sentence && <> {proseMath(verdict.sentence)}</>}
     </p>
   )
 }
@@ -218,7 +219,7 @@ export function ComposerStatus({
             {verdict ? (
               <VerdictText verdict={verdict} oneLine />
             ) : nudge ? (
-              <p className="truncate text-sm text-navy/80">{nudge}</p>
+              <p className="truncate text-sm text-navy/80">{proseMath(nudge)}</p>
             ) : null}
           </div>
           {whyButton}

@@ -128,7 +128,7 @@ export function AskAnythingPage() {
         <h1 className="text-3xl font-semibold text-navy">Ask about any problem</h1>
         <p className="text-navy">{offlineSentence(status !== null)}</p>
         <Link to="/" className="inline-flex min-h-11 items-center font-semibold text-navy underline">
-          Practice modules
+          Practice topics
         </Link>
       </div>
     )

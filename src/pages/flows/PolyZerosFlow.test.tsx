@@ -2,7 +2,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { raisePowers } from '@/components/powers'
+import { readMath } from '@/components/powers'
 import { generateProblem } from '@/content'
 import { canonicalEntries, gradeZerosStage, zerosSpec, type PolyZerosAnswer } from '@/content/modules/polyZeros'
 import type { ProblemInstance } from '@/content/types'
@@ -140,7 +140,7 @@ describe('PolyZerosFlow: zeros and multiplicity (pz.zeros)', () => {
       click('Check the zeros')
       let alert = screen.getByRole('alert')
       expect(alert.textContent).toContain(ERROR_PATTERNS.poly_zero_sign_reversed.title)
-      expect(alert.textContent).toContain(ERROR_PATTERNS.poly_zero_sign_reversed.lesson)
+      expect(alert.textContent).toContain(readMath(ERROR_PATTERNS.poly_zero_sign_reversed.lesson))
       expect(alert.textContent).toContain(witnessOf(a, 'zeros', signEntries))
       expect(alert.textContent).toContain('Example:')
       expect(finals()).toMatchObject([{ correct: false, pattern: 'poly_zero_sign_reversed', via: 'text' }])
@@ -153,7 +153,7 @@ describe('PolyZerosFlow: zeros and multiplicity (pz.zeros)', () => {
       expect(finals()).toHaveLength(1)
 
       click('Nudge me')
-      expect(within(hintsPanel()).getByText(a.stages[0]!.nudge)).toBeTruthy()
+      expect(within(hintsPanel()).getByText(readMath(a.stages[0]!.nudge))).toBeTruthy()
       click('Show the rule')
       leadCard('A zero is where a factor equals 0')
       expect(useStore.getState().attempt?.final?.revealed).toBeUndefined()
@@ -194,7 +194,7 @@ describe('PolyZerosFlow: zeros and multiplicity (pz.zeros)', () => {
       expect(document.activeElement).toBe(radio(atZero(0), CROSSES))
       // Each part has its own hint ladder: this one starts closed.
       expect(screen.getByRole('button', { name: 'Nudge me' })).toBeTruthy()
-      expect(within(hintsPanel()).queryByText(a.stages[0]!.nudge)).toBeNull()
+      expect(within(hintsPanel()).queryByText(readMath(a.stages[0]!.nudge))).toBeNull()
 
       // One zero left unanswered: not an attempt, and that choice gets the focus.
       fireEvent.click(radio(atZero(0), label(a.zeros[0]!.behavior)))
@@ -213,14 +213,14 @@ describe('PolyZerosFlow: zeros and multiplicity (pz.zeros)', () => {
       click('Check the choices')
       alert = screen.getByRole('alert')
       expect(alert.textContent).toContain(ERROR_PATTERNS.poly_cross_touch_swapped.title)
-      expect(alert.textContent).toContain(ERROR_PATTERNS.poly_cross_touch_swapped.lesson)
+      expect(alert.textContent).toContain(readMath(ERROR_PATTERNS.poly_cross_touch_swapped.lesson))
       expect(alert.textContent).toContain(witnessOf(a, 'cross', { ...right, c1: wrong }))
       expect(finals()).toHaveLength(4)
       expect(finals()[3]).toMatchObject({ correct: false, pattern: 'poly_cross_touch_swapped' })
       expect(graph()).toBeNull()
       expect(doneEvent()).toBeUndefined()
       click('Nudge me')
-      expect(within(hintsPanel()).getByText(a.stages[1]!.nudge)).toBeTruthy()
+      expect(within(hintsPanel()).getByText(readMath(a.stages[1]!.nudge))).toBeTruthy()
       click('Show the rule')
       leadCard('Odd multiplicity crosses, even multiplicity touches')
 
@@ -231,7 +231,7 @@ describe('PolyZerosFlow: zeros and multiplicity (pz.zeros)', () => {
       expect(doneEvent()).toMatchObject({ finalCorrect: false, firstTryRate: 0, revealed: 0 })
       expect(screen.getByRole('heading', { name: /Problem finished/ })).toBeTruthy()
       expect(screen.getByRole('heading', { name: 'The answer, worked out' })).toBeTruthy()
-      for (const line of a.reveal) expect(screen.getByText(raisePowers(line))).toBeTruthy()
+      for (const line of a.reveal) expect(screen.getByText(readMath(line))).toBeTruthy()
       expect(screen.getByText(/^Correct: (crosses|touches) at x = /)).toBeTruthy()
       expect(radio(atZero(1), CROSSES).disabled).toBe(true)
       expect(screen.queryByRole('button', { name: 'Check the choices' })).toBeNull()
@@ -343,7 +343,7 @@ describe('PolyZerosFlow: zeros and multiplicity (pz.zeros)', () => {
       click('Nudge me')
       click('Show the rule')
       click(/^Explain the answer/)
-      for (const line of a.stages[0]!.reveal) expect(within(hintsPanel()).getByText(raisePowers(line))).toBeTruthy()
+      for (const line of a.stages[0]!.reveal) expect(within(hintsPanel()).getByText(readMath(line))).toBeTruthy()
       expect(useStore.getState().attempt?.final).toMatchObject({ revealed: true, firstCorrect: false })
       expect(useStore.getState().attempt?.hintsUsed).toEqual({ '0': 3 })
       // Still no graph: the hint is words, the picture waits.
@@ -351,7 +351,7 @@ describe('PolyZerosFlow: zeros and multiplicity (pz.zeros)', () => {
 
       passZeros()
       click('Nudge me')
-      expect(within(hintsPanel()).getByText(a.stages[1]!.nudge)).toBeTruthy()
+      expect(within(hintsPanel()).getByText(readMath(a.stages[1]!.nudge))).toBeTruthy()
       expect(useStore.getState().attempt?.hintsUsed).toEqual({ '0': 3, '1': 1 })
       a.zeros.forEach((z, i) => fireEvent.click(radio(atZero(i), label(z.behavior))))
       click('Check the choices')
@@ -409,7 +409,7 @@ describe('PolyZerosFlow: end behavior (pz.end)', () => {
       click('Check the ends')
       alert = screen.getByRole('alert')
       expect(alert.textContent).toContain(ERROR_PATTERNS.poly_end_sign_ignored.title)
-      expect(alert.textContent).toContain(ERROR_PATTERNS.poly_end_sign_ignored.lesson)
+      expect(alert.textContent).toContain(readMath(ERROR_PATTERNS.poly_end_sign_ignored.lesson))
       expect(alert.textContent).toContain(slip.witness)
       expect(alert.textContent).toContain('Example:')
       expect(finals()).toMatchObject([{ correct: false, pattern: 'poly_end_sign_ignored', via: 'text' }])
@@ -418,7 +418,7 @@ describe('PolyZerosFlow: end behavior (pz.end)', () => {
       click('Check the ends')
       expect(finals()).toHaveLength(1)
       click('Nudge me')
-      expect(within(hintsPanel()).getByText(a.nudge)).toBeTruthy()
+      expect(within(hintsPanel()).getByText(readMath(a.nudge))).toBeTruthy()
       click('Show the rule')
       leadCard('The ends: the degree and the sign decide')
 
@@ -428,7 +428,7 @@ describe('PolyZerosFlow: end behavior (pz.end)', () => {
       expect(finals()).toMatchObject([{ correct: false }, { correct: true }])
       expect(doneEvent()).toMatchObject({ finalCorrect: false, firstTryRate: 0, revealed: 0 })
       expect(screen.getByRole('heading', { name: /Problem finished/ })).toBeTruthy()
-      for (const line of a.reveal) expect(screen.getByText(raisePowers(line))).toBeTruthy()
+      for (const line of a.reveal) expect(screen.getByText(readMath(line))).toBeTruthy()
       expect(screen.getByText(/^Correct: degree /)).toBeTruthy()
       expect(radio(LEFT, option(end.left)).disabled).toBe(true)
       expect(screen.getByRole('heading', { name: 'The graph of f' })).toBeTruthy()
@@ -512,7 +512,7 @@ describe('PolyZerosFlow: a polynomial from its zeros (pz.build)', () => {
       click('Check the formula')
       alert = screen.getByRole('alert')
       expect(alert.textContent).toContain(ERROR_PATTERNS.poly_lead_coefficient_omitted.title)
-      expect(alert.textContent).toContain(ERROR_PATTERNS.poly_lead_coefficient_omitted.lesson)
+      expect(alert.textContent).toContain(readMath(ERROR_PATTERNS.poly_lead_coefficient_omitted.lesson))
       expect(alert.textContent).toContain(omitted.witness)
       expect(alert.textContent).toContain('Example:')
       expect(finals()).toMatchObject([{ correct: false, pattern: 'poly_lead_coefficient_omitted', via: 'text' }])
@@ -537,7 +537,7 @@ describe('PolyZerosFlow: a polynomial from its zeros (pz.build)', () => {
       expect(finals()[2]).toMatchObject({ correct: true })
       expect(doneEvent()).toMatchObject({ finalCorrect: false, firstTryRate: 0, revealed: 0 })
       expect(screen.getByRole('heading', { name: /Problem finished/ })).toBeTruthy()
-      for (const line of a.reveal) expect(screen.getByText(raisePowers(line))).toBeTruthy()
+      for (const line of a.reveal) expect(screen.getByText(readMath(line))).toBeTruthy()
       expect(screen.getByText(/^Correct: f\(x\) = /)).toBeTruthy()
       expect(field(FORMULA).disabled).toBe(true)
       expect(screen.queryByRole('button', { name: 'Check the formula' })).toBeNull()
@@ -615,7 +615,7 @@ describe('PolyZerosFlow: rational root candidates (pz.rational)', () => {
       click('Check the list')
       alert = screen.getByRole('alert')
       expect(alert.textContent).toContain(ERROR_PATTERNS.poly_rrt_inverted.title)
-      expect(alert.textContent).toContain(ERROR_PATTERNS.poly_rrt_inverted.lesson)
+      expect(alert.textContent).toContain(readMath(ERROR_PATTERNS.poly_rrt_inverted.lesson))
       expect(alert.textContent).toContain(inverted.witness)
       expect(alert.textContent).toContain('Example:')
       expect(finals()).toMatchObject([{ correct: false, pattern: 'poly_rrt_inverted', via: 'text' }])
@@ -623,7 +623,7 @@ describe('PolyZerosFlow: rational root candidates (pz.rational)', () => {
       click('Check the list')
       expect(finals()).toHaveLength(1)
       click('Nudge me')
-      expect(within(hintsPanel()).getByText(a.stages[0]!.nudge)).toBeTruthy()
+      expect(within(hintsPanel()).getByText(readMath(a.stages[0]!.nudge))).toBeTruthy()
       click('Show the rule')
       leadCard('Possible rational zeros are p over q')
       expect(screen.queryByLabelText(ZEROS)).toBeNull()
@@ -654,7 +654,7 @@ describe('PolyZerosFlow: rational root candidates (pz.rational)', () => {
       expect(finals()[2]).toMatchObject({ correct: false, pattern: 'poly_zero_sign_reversed' })
       // A new part, a new ladder: its own nudge, and the card for the slip just named.
       click('Nudge me')
-      expect(within(hintsPanel()).getByText(a.stages[1]!.nudge)).toBeTruthy()
+      expect(within(hintsPanel()).getByText(readMath(a.stages[1]!.nudge))).toBeTruthy()
       click('Show the rule')
       leadCard('A zero is where a factor equals 0')
       expect(doneEvent()).toBeUndefined()
@@ -673,7 +673,7 @@ describe('PolyZerosFlow: rational root candidates (pz.rational)', () => {
       expect(finals()).toHaveLength(5)
       expect(doneEvent()).toMatchObject({ finalCorrect: false, firstTryRate: 0, revealed: 0 })
       expect(screen.getByRole('heading', { name: /Problem finished/ })).toBeTruthy()
-      for (const line of a.reveal) expect(screen.getByText(raisePowers(line))).toBeTruthy()
+      for (const line of a.reveal) expect(screen.getByText(readMath(line))).toBeTruthy()
       expect(field(ZEROS).disabled).toBe(true)
       expect(graph()).toBeNull()
     },

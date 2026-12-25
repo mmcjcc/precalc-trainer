@@ -10,7 +10,7 @@ import { MathText } from './MathText'
 import { OptFigure } from './OptFigure'
 import { OrbitalFigure } from './OrbitalFigure'
 import { PartsStatement } from './PartsStatement'
-import { raisePowers } from './powers'
+import { proseMath } from './proseMath'
 import { TrigFigure } from './TrigFigure'
 
 /** The sibling's figure as the problem first shows it: nothing revealed. */
@@ -198,8 +198,8 @@ export function WorkedExample({ instance }: Props) {
                     data-example-reason=""
                     className="rounded-lg bg-navy-50 px-2.5 py-1.5 text-xs text-navy/90"
                   >
-                    {line.ruleTitle && <span className="font-semibold text-navy">{line.ruleTitle}: </span>}
-                    <span>{line.nudge}</span>
+                    {line.ruleTitle && <span className="font-semibold text-navy">{proseMath(line.ruleTitle)}: </span>}
+                    <span>{proseMath(line.nudge)}</span>
                   </div>
                 </li>
               )
@@ -252,7 +252,7 @@ export function WorkedExample({ instance }: Props) {
                   data-example-part-answer=""
                   className="rounded-lg bg-ok-100 px-2 py-0.5 text-sm font-semibold text-navy"
                 >
-                  {raisePowers(part.answer)}
+                  {proseMath(part.answer)}
                 </span>
               </div>
               {part.ask && <p className="text-xs text-navy/80">{part.math?.ask ? <MathText text={part.math.ask} /> : part.ask}</p>}
@@ -265,8 +265,8 @@ export function WorkedExample({ instance }: Props) {
                 data-example-part-why=""
                 className="rounded-lg bg-navy-50 px-2.5 py-1.5 text-xs text-navy/90"
               >
-                {part.ruleTitle && <span className="font-semibold text-navy">{part.ruleTitle}: </span>}
-                <span>{part.why}</span>
+                {part.ruleTitle && <span className="font-semibold text-navy">{proseMath(part.ruleTitle)}: </span>}
+                <span>{proseMath(part.why)}</span>
               </div>
               {part.math && part.math.lines.length > 0 ? (
                 <ol className="space-y-1 overflow-x-auto text-sm text-navy" data-example-part-lines="">
@@ -281,7 +281,7 @@ export function WorkedExample({ instance }: Props) {
                 part.details.length > 0 && (
                   <ol data-example-part-work="" aria-label={`${part.label}, worked out`} className="list-decimal space-y-0.5 pl-5 text-sm text-navy">
                     {part.details.map((line, index) => (
-                      <li key={index}>{raisePowers(line)}</li>
+                      <li key={index}>{proseMath(line)}</li>
                     ))}
                   </ol>
                 )

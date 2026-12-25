@@ -265,56 +265,56 @@ function TrigStatement({ answer, showReference, showAngle, answered, done }: { a
 /** Angles and radian measure: conversions, coterminal angles, the quadrant and reference angle, arcs and sectors. */
 export function AngleMeasureFlow(props: FlowProps) {
   const answer = props.instance.answer
-  if (answer.type !== 'angleMeasure') return <p className="text-navy">This problem has no angle to work with — pick another from the module page.</p>
+  if (answer.type !== 'angleMeasure') return <p className="text-navy">This problem has no angle to work with — pick another from the topic page.</p>
   return <TrigPartsBody {...props} answer={answer} grade={(id, text) => gradeAmPart(answer, id, text)} />
 }
 
 /** Right triangle trigonometry: the ratios, the special triangles, sides and angles on the calculator. */
 export function RightTriangleFlow(props: FlowProps) {
   const answer = props.instance.answer
-  if (answer.type !== 'rightTriangle') return <p className="text-navy">This problem has no right triangle to work with — pick another from the module page.</p>
+  if (answer.type !== 'rightTriangle') return <p className="text-navy">This problem has no right triangle to work with — pick another from the topic page.</p>
   return <TrigPartsBody {...props} answer={answer} grade={(id, text) => gradeRtPart(answer, id, text)} />
 }
 
 /** The unit circle: exact values, a point on the terminal side, one value and the quadrant, every angle in one turn. */
 export function UnitCircleFlow(props: FlowProps) {
   const answer = props.instance.answer
-  if (answer.type !== 'unitCircle') return <p className="text-navy">This problem has no unit-circle question to work with — pick another from the module page.</p>
+  if (answer.type !== 'unitCircle') return <p className="text-navy">This problem has no unit-circle question to work with — pick another from the topic page.</p>
   return <TrigPartsBody {...props} answer={answer} grade={(id, text) => gradeUcPart(answer, id, text)} />
 }
 
 /** Graphs of sine and cosine (Unit 5): the features, an equation from a graph or a description, models. */
 export function SinusoidsFlow(props: FlowProps) {
   const answer = props.instance.answer
-  if (answer.type !== 'sinusoids') return <p className="text-navy">This problem has no sine or cosine graph to work with — pick another from the module page.</p>
+  if (answer.type !== 'sinusoids') return <p className="text-navy">This problem has no sine or cosine graph to work with — pick another from the topic page.</p>
   return <TrigPartsBody {...props} answer={answer} grade={(id, text) => gradeSgPart(answer, id, text)} />
 }
 
 /** Graphs of tan, cot, sec and csc (Unit 5): the features, and which graph is the equation. */
 export function OtherTrigGraphsFlow(props: FlowProps) {
   const answer = props.instance.answer
-  if (answer.type !== 'otherTrigGraphs') return <p className="text-navy">This problem has no tangent or secant graph to work with — pick another from the module page.</p>
+  if (answer.type !== 'otherTrigGraphs') return <p className="text-navy">This problem has no tangent or secant graph to work with — pick another from the topic page.</p>
   return <TrigPartsBody {...props} answer={answer} grade={(id, text) => gradeOgPart(answer, id, text)} />
 }
 
 /** Sum, difference, double-angle and half-angle formulas (Unit 6). The parts renderer is the unit-circle one. */
 export function TrigFormulasFlow(props: FlowProps) {
   const answer = props.instance.answer
-  if (answer.type !== 'trigFormulas') return <p className="text-navy">This problem has no formula to work with — pick another from the module page.</p>
+  if (answer.type !== 'trigFormulas') return <p className="text-navy">This problem has no formula to work with — pick another from the topic page.</p>
   return <TrigPartsBody {...props} answer={answer} grade={(id, text) => gradeTfPart(answer, id, text)} />
 }
 
 /** Trig equations on one full turn (Unit 6). The parts renderer is the unit-circle one. */
 export function TrigEquationsFlow(props: FlowProps) {
   const answer = props.instance.answer
-  if (answer.type !== 'trigEquations') return <p className="text-navy">This problem has no trig equation to work with — pick another from the module page.</p>
+  if (answer.type !== 'trigEquations') return <p className="text-navy">This problem has no trig equation to work with — pick another from the topic page.</p>
   return <TrigPartsBody {...props} answer={answer} grade={(id, text) => gradeTePart(answer, id, text)} />
 }
 
 /** Inverse trig functions (Unit 5): values, and compositions. */
 export function InverseTrigFlow(props: FlowProps) {
   const answer = props.instance.answer
-  if (answer.type !== 'inverseTrig') return <p className="text-navy">This problem has no inverse function to work with — pick another from the module page.</p>
+  if (answer.type !== 'inverseTrig') return <p className="text-navy">This problem has no inverse function to work with — pick another from the topic page.</p>
   return <TrigPartsBody {...props} answer={answer} grade={(id, text) => gradeItPart(answer, id, text)} />
 }
 

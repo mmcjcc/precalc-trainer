@@ -9,6 +9,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { readMath } from '@/components/powers'
 import { generateProblem } from '@/content'
 import { EARLY_NOTE, gradeOtPart } from '@/content/modules/obliqueTriangles'
 import { answerForms } from '@/content/modules/trig/parts'
@@ -91,7 +92,7 @@ describe.each(TEMPLATES)('%s on the screen', (templateId) => {
           const alert = screen.getByRole('alert')
           const info = ERROR_PATTERNS[a.trap!]
           expect(alert.textContent).toContain(info.title)
-          expect(alert.textContent).toContain(info.lesson)
+          expect(alert.textContent).toContain(readMath(info.lesson))
           expect(alert.textContent).toContain('Example:')
           const g = gradeOtPart(a, part.id, a.trapAnswer!)
           if (g.verdict !== 'mistake') throw new Error(`trap graded ${g.verdict}`)

@@ -85,7 +85,7 @@ describe('Home on a phone: the Today screen', () => {
     // cards) adds no primary action: its stops are nodes, not filled buttons.
     expect(screen.getByRole('group', { name: 'Classes' })).toBeTruthy()
     expect(document.querySelectorAll('[data-path-stop]').length).toBeGreaterThan(0)
-    expect(screen.getByRole('region', { name: 'Modules in this unit' })).toBeTruthy()
+    expect(screen.getByRole('region', { name: 'Topics in this unit' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Practice weak spots' })).toBeTruthy()
   })
 
@@ -146,6 +146,6 @@ describe('Home on a wide screen', () => {
     const stops = [...document.querySelectorAll<HTMLElement>('[data-path-stop]')]
     expect(stops.length).toBeGreaterThan(0)
     for (const stop of stops) expect(primary).not.toContain(stop)
-    expect(screen.getByRole('region', { name: 'Modules in this unit' })).toBeTruthy()
+    expect(screen.getByRole('region', { name: 'Topics in this unit' })).toBeTruthy()
   })
 })

@@ -1,6 +1,7 @@
 import { useCallback, type ReactNode } from 'react'
 import type { RuleCard } from '@/content/types'
 import { RuleCardView } from '@/components/HintPanel'
+import { proseMath } from '@/components/proseMath'
 import { SigFigExplanation } from '@/components/SigFigFeedback'
 import { useStuckRequest } from '@/components/Stuck'
 import { useStore, type Attempt } from '@/store'
@@ -77,7 +78,7 @@ export function HintLadder({
       {rung >= 1 && (
         <div className="rounded-xl bg-navy-50 p-3 text-sm text-navy">
           <p className="text-xs font-semibold uppercase tracking-wide text-navy/80">Nudge</p>
-          <p className="mt-1">{nudge}</p>
+          <p className="mt-1">{proseMath(nudge)}</p>
         </div>
       )}
       {rung >= 2 && card && (

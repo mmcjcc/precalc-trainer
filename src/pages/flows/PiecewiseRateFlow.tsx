@@ -53,7 +53,7 @@ function casesTex(answer: PiecewiseAnswer): string {
  */
 export function PiecewiseRateFlow(props: FlowProps) {
   const answer = props.instance.answer
-  if (answer.type !== 'piecewiseRate') return <p className="text-navy">This problem has no function to work with — pick another from the module page.</p>
+  if (answer.type !== 'piecewiseRate') return <p className="text-navy">This problem has no function to work with — pick another from the topic page.</p>
   if (answer.question === 'graph' || answer.question === 'domain' || answer.question === 'continuous' || answer.question === 'write') {
     return <PiecewiseMore {...props} answer={answer} />
   }

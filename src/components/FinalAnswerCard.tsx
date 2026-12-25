@@ -2,6 +2,7 @@ import { useId, useMemo, useRef, useState, type FormEvent, type RefObject } from
 import { parseSetBuilder, setToLatex } from '@/notation'
 import { gradeFinalAnswer, previewInterval, type FieldResult, type FinalAnswerGrade, type FinalAnswerTarget } from '@/problem/inequality'
 import { Katex } from './Katex'
+import { proseMath } from './proseMath'
 import { keysWith } from './keypadKeys'
 import { CaughtBanner, MistakeAvatar } from './monsters/MonsterTag'
 import { MathTextInput } from './MathTextInput'
@@ -230,8 +231,8 @@ export function FinalAnswerCard({ target, initial, onGrade, done = false, variab
         <p className="rounded-xl bg-bad-100 px-3 py-2 text-sm text-navy" role="alert">
           <CaughtBanner pattern={grade.mismatch.id} compact />
           <MistakeAvatar pattern={grade.mismatch.id} size={22} className="mr-1" />
-          <span className="font-semibold">{grade.mismatch.title}. </span>
-          {grade.mismatch.lesson}
+          <span className="font-semibold">{proseMath(grade.mismatch.title)}. </span>
+          {proseMath(grade.mismatch.lesson)}
         </p>
       )}
       {/* On a phone: the next hint under her thumb, under a wrong answer (not under an unreadable one). */}

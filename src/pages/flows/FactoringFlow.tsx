@@ -156,7 +156,7 @@ function StageCard({ index, total, id, passed, children }: { index: number; tota
  */
 export function FactoringFlow(props: FlowProps) {
   const answer = props.instance.answer
-  if (answer.type !== 'factoring') return <p className="text-navy">This problem has no polynomial to factor — pick another from the module page.</p>
+  if (answer.type !== 'factoring') return <p className="text-navy">This problem has no polynomial to factor — pick another from the topic page.</p>
   return <Body {...props} answer={answer} />
 }
 

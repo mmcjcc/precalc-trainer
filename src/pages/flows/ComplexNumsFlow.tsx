@@ -108,7 +108,7 @@ function GradeNote({ grade }: { grade: CxGrade }) {
  */
 export function ComplexNumsFlow(props: FlowProps) {
   const answer = props.instance.answer
-  if (answer.type !== 'complexNums') return <p className="text-navy">This problem has no complex number to work with — pick another from the module page.</p>
+  if (answer.type !== 'complexNums') return <p className="text-navy">This problem has no complex number to work with — pick another from the topic page.</p>
   return <Body {...props} answer={answer} />
 }
 

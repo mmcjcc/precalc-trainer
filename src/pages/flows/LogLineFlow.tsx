@@ -109,10 +109,10 @@ function isBlocked(result: LogStepResult): boolean {
 function LogWork(props: FlowProps & { mode: Mode }) {
   const answer = props.instance.answer
   if (props.mode === 'properties' && answer.type !== 'logProperties') {
-    return <p className="text-navy">This problem has no logarithm to expand or condense — pick another from the module page.</p>
+    return <p className="text-navy">This problem has no logarithm to expand or condense — pick another from the topic page.</p>
   }
   if (props.mode === 'equations' && answer.type !== 'expLogEquations') {
-    return <p className="text-navy">This problem has no equation to solve — pick another from the module page.</p>
+    return <p className="text-navy">This problem has no equation to solve — pick another from the topic page.</p>
   }
   return <Body {...props} />
 }

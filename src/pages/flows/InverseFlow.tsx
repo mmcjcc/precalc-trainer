@@ -30,7 +30,7 @@ import type { FlowProps } from './types'
  */
 export function InverseFlow(props: FlowProps) {
   const answer = props.instance.answer
-  if (answer.type !== 'inverse') return <p className="text-navy">This problem has no function to invert — pick another from the module page.</p>
+  if (answer.type !== 'inverse') return <p className="text-navy">This problem has no function to invert — pick another from the topic page.</p>
   return <InverseBody {...props} answer={answer} />
 }
 

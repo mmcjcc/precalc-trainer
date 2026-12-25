@@ -219,7 +219,7 @@ function SignRow({
  */
 export function SignChartsFlow(props: FlowProps) {
   const answer = props.instance.answer
-  if (answer.type !== 'signCharts') return <p className="text-navy">This problem has no inequality to solve — pick another from the module page.</p>
+  if (answer.type !== 'signCharts') return <p className="text-navy">This problem has no inequality to solve — pick another from the topic page.</p>
   return <Body {...props} answer={answer} />
 }
 

@@ -34,7 +34,7 @@ function valueTex(text: string): string {
  */
 export function FunctionOpsFlow(props: FlowProps) {
   const answer = props.instance.answer
-  if (answer.type !== 'functionOps') return <p className="text-navy">This problem has no functions to work with — pick another from the module page.</p>
+  if (answer.type !== 'functionOps') return <p className="text-navy">This problem has no functions to work with — pick another from the topic page.</p>
   return <Body {...props} answer={answer} />
 }
 
