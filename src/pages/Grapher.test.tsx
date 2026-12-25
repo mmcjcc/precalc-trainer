@@ -393,6 +393,7 @@ describe('a formula from class', () => {
     type(1, 's = -16t^2 + 64t')
     const draw = await screen.findByRole('button', { name: 'Draw y = -16x^2 + 64x' })
     expect(document.querySelector('[data-row-curve]')?.textContent).toContain('This gives s one number.')
+    expect(document.getElementById(row(1).getAttribute('aria-describedby')!)?.textContent).toMatch(/^This gives s one number/)
     fireEvent.click(draw)
     expect(useGraphStore.getState().rows[0]!.text).toBe('y = -16x^2 + 64x')
     await waitFor(() => expect(document.querySelector('[data-row-curve]')).toBeNull())

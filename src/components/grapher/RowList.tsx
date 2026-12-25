@@ -56,6 +56,7 @@ interface RowProps {
 function GraphRow({ row, n, total, modelRow, current, names, arrived, onOptions, slider, value, valued }: RowProps) {
   const inputId = useId()
   const errorId = `${inputId}-error`
+  const noteId = `${inputId}-note`
   const inputRef = useRef<HTMLInputElement | null>(null)
   const focus = useGraphStore((s) => s.focus)
   const store = useGraphStore.getState
@@ -149,7 +150,7 @@ function GraphRow({ row, n, total, modelRow, current, names, arrived, onOptions,
           spellCheck={false}
           enterKeyHint="next"
           aria-invalid={Boolean(error)}
-          aria-describedby={error ? errorId : undefined}
+          aria-describedby={error ? errorId : curve ? noteId : undefined}
           className={`min-h-11 w-full min-w-0 rounded-lg border-2 bg-white px-2.5 py-1.5 font-mono text-[max(16px,1rem)] text-ink outline-none focus:border-navy ${row.hidden ? 'border-dashed border-navy-100 text-navy/80' : 'border-navy-100'}`}
         />
         {error && (
@@ -163,7 +164,7 @@ function GraphRow({ row, n, total, modelRow, current, names, arrived, onOptions,
         )}
         {curve && (
           <div className="mt-1 text-sm text-navy/80" data-row-curve="">
-            {constant && <p>This gives {constant.display} one number. To see a curve, use x and y:</p>}
+            {constant && <p id={noteId}>This gives {constant.display} one number. To see a curve, use x and y:</p>}
             <button type="button" onClick={() => store().setText(row.id, curve)} className="min-h-11 break-all text-left font-semibold text-navy underline">
               Draw {curve}
             </button>
