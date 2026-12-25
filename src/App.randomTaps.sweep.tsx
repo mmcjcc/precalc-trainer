@@ -1,10 +1,14 @@
 // @vitest-environment jsdom
 /**
- * Random taps, typing, keys, waiting and going back, on the whole app: nothing may take a page down or throw. Opt-in; how
- * to run it stands in vitest.odd.config.mjs. A run is fixed by its name, so a failure comes back: ODD=fa.gcf for the run
- * of one problem type, ODD=app-37 for run 37 of the whole app. ODD_ROUND=2 taps other things in every run.
+ * Random taps, typing, keys, waiting and going back, on the whole app: nothing may take a page down or throw, everything
+ * that can be tapped has a name a screen reader can say, and an app the phone closed in the middle of a problem opens
+ * with her work in it. Opt-in; how to run it stands in vitest.odd.config.mjs. A run is fixed by its name, so a failure
+ * comes back: ODD=fa.gcf for the run of one problem type, ODD=app-37 for run 37 of the whole app. ODD_ROUND=2 taps other
+ * things in every run.
  */
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
+// @ts-expect-error Comes with @testing-library/dom; its package.json does not lead TypeScript to its types.
+import { computeAccessibleName } from 'dom-accessibility-api'
 import { MemoryRouter, useLocation, useNavigate, type NavigateFunction } from 'react-router-dom'
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import { COURSES, generateProblem, MODULES } from '@/content'
@@ -61,12 +65,42 @@ function device(kind: 'phone' | 'tablet' | 'computer') {
 const errors: string[] = []
 const heard = (e: ErrorEvent) => errors.push(String((e.error as Error | undefined)?.stack ?? e.message))
 
+/** Controls without a name, and ids used twice (a label would then point at the wrong box). */
+const flaws = new Set<string>()
+let looked = new WeakSet<Element>()
+function look() {
+  for (const el of document.body.querySelectorAll(TAPPABLE)) {
+    if (looked.has(el) || !usable(el) || el.closest('[aria-hidden="true"]')) continue
+    looked.add(el)
+    if (computeAccessibleName(el).trim() === '') flaws.add(`no name: ${el.outerHTML.replace(/class="[^"]*"/g, '').slice(0, 220)}`)
+  }
+  const ids = new Set<string>()
+  for (const { id } of document.querySelectorAll('[id]')) {
+    if (ids.has(id)) flaws.add(`two elements with the id ${id}`)
+    ids.add(id)
+  }
+}
+
+/** Where two states first differ, the order of the keys aside. */
+function difference(a: unknown, b: unknown, at = 'state'): string | null {
+  if (a && b && typeof a === 'object' && typeof b === 'object') {
+    for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
+      const d = difference((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k], `${at}.${k}`)
+      if (d) return d
+    }
+    return null
+  }
+  return Object.is(a, b) ? null : `${at}: ${JSON.stringify(a)?.slice(0, 200)} -> ${JSON.stringify(b)?.slice(0, 200)}`
+}
+
 let path = '/'
+let search = ''
 let go: NavigateFunction = () => {}
 function Where() {
   const at = useLocation()
   go = useNavigate()
   path = at.pathname
+  search = at.search
   return null
 }
 
@@ -85,6 +119,8 @@ beforeEach(() => {
   sessionStorage.clear()
   resetStoreForTests()
   errors.length = 0
+  flaws.clear()
+  looked = new WeakSet()
   window.addEventListener('error', heard)
   vi.spyOn(console, 'error').mockImplementation((...args) => {
     const thrown = args.find((a) => a instanceof Error) as Error | undefined
@@ -237,13 +273,32 @@ it.each(RUNS.map((run) => [run.name, run] as const))('%s', async (name, run) => 
 
   let seed = 1 + Math.floor(r() * 1e6)
   const start = run.moduleId === null ? pick(r, ['/', routes(r)]) : problemPath(run.moduleId, name, seed)
-  render(
-    <MemoryRouter initialEntries={[start]}>
-      <Where />
-      <AppShell />
-    </MemoryRouter>,
-  )
+  const openApp = (at: string) =>
+    render(
+      <MemoryRouter initialEntries={[at]}>
+        <Where />
+        <AppShell />
+      </MemoryRouter>,
+    )
+  openApp(start)
   await wait(50)
+
+  /** The phone closed the app, and she opens it again where she was: what was stored is all there is. */
+  const restart = async () => {
+    const at = `${path}${search}`
+    cleanup()
+    useStore.getState().flushDraft()
+    const kept = () => JSON.parse(JSON.stringify(useStore.getState())) as Record<string, unknown>
+    const before = kept()
+    await useStore.persist.rehydrate()
+    const lost = difference(before, kept())
+    if (lost) flaws.add(`closing the app at ${at} changed ${lost}`)
+    const open = useStore.getState().attempt
+    openApp(at)
+    await wait(50)
+    const now = useStore.getState().attempt
+    if (open && at.startsWith('/p/') && now?.problemId === open.problemId && JSON.stringify(now.steps) !== JSON.stringify(open.steps)) flaws.add(`the lines of ${open.problemId} are gone after opening the app again`)
+  }
 
   const did: string[] = [`open ${start}`]
   const steps = run.moduleId === null ? STEPS * 3 : STEPS
@@ -276,10 +331,13 @@ it.each(RUNS.map((run) => [run.name, run] as const))('%s', async (name, run) => 
       const ms = pick(r, [300, 5_000, 60_000, 600_000])
       await wait(ms)
       did.push(`wait ${ms / 1000} s`)
-    } else if (n < 0.97) {
+    } else if (n < 0.965) {
       await act(async () => go(-1))
       did.push('back')
-    } else if (all.length > 0 && run.moduleId === null && n < 0.985) {
+    } else if (n < 0.975) {
+      await restart()
+      did.push('close the app and open it again')
+    } else if (all.length > 0 && run.moduleId === null && n < 0.99) {
       const to = routes(r)
       await act(async () => go(to))
       did.push(`go to ${to}`)
@@ -287,6 +345,7 @@ it.each(RUNS.map((run) => [run.name, run] as const))('%s', async (name, run) => 
       did.push(touch(r, pick(r, run.moduleId === null ? all : all.filter((el) => el.tagName !== 'A'))))
     }
     await wait(20)
+    if (i % 6 === 0) look()
     if (/hit a snag|Something went wrong|Could not load this page/.test(document.body.textContent ?? '')) errors.push('the error screen')
   }
   if (errors.length > 0) {
@@ -294,4 +353,5 @@ it.each(RUNS.map((run) => [run.name, run] as const))('%s', async (name, run) => 
     const what = errors.slice(0, 2).map((e) => e.split('\n').slice(0, 7).join('\n     ').slice(0, 900)).join('\n   ')
     expect.fail(`at ${path}, step ${did.length}:\n   ${last}\n ERROR ${what}`)
   }
+  expect([...flaws]).toEqual([])
 }, 600_000)
