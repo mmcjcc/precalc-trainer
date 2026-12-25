@@ -46,15 +46,27 @@ function SliderRow({ letter, state }: { letter: string; state: SliderState }) {
         <div id={`${id}-range`} className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-navy">
           <span className="flex items-center gap-1.5">
             from
-            <NumberBox label={`${letter}, smallest value`} value={state.min} onCommit={(min) => (min < state.max ? set({ min, value: Math.max(min, state.value) }) : undefined)} className="w-16" />
+            <NumberBox
+              label={`${letter}, smallest value`}
+              value={state.min}
+              refuse={(min) => (min < state.max ? null : `The smallest value has to be below ${formatNumber(state.max)}.`)}
+              onCommit={(min) => set({ min, value: Math.max(min, state.value) })}
+              className="w-16"
+            />
           </span>
           <span className="flex items-center gap-1.5">
             to
-            <NumberBox label={`${letter}, largest value`} value={state.max} onCommit={(max) => (max > state.min ? set({ max, value: Math.min(max, state.value) }) : undefined)} className="w-16" />
+            <NumberBox
+              label={`${letter}, largest value`}
+              value={state.max}
+              refuse={(max) => (max > state.min ? null : `The largest value has to be above ${formatNumber(state.min)}.`)}
+              onCommit={(max) => set({ max, value: Math.min(max, state.value) })}
+              className="w-16"
+            />
           </span>
           <span className="flex items-center gap-1.5">
             step
-            <NumberBox label={`${letter}, step`} value={state.step} onCommit={(step) => (step > 0 ? set({ step }) : undefined)} className="w-16" />
+            <NumberBox label={`${letter}, step`} value={state.step} refuse={(step) => (step > 0 ? null : 'The step has to be above 0.')} onCommit={(step) => set({ step })} className="w-16" />
           </span>
         </div>
       )}

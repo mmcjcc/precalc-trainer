@@ -3,16 +3,32 @@ import { KEYPAD_SETS } from '@/components/keypadKeys'
 import { MathTextInput } from '@/components/MathTextInput'
 import { plainNumber } from '@/grapher/format'
 import { evaluateConstant } from '@/grapher/model'
+import { useStore } from '@/store'
 
 const DONE = { label: 'Done', name: 'done' }
 
-/** A number box that commits on Enter or when she leaves it, and shows the stored value otherwise. */
-export function NumberBox({ id, label, value, onCommit, className = 'w-20' }: { id?: string; label: string; value: number; onCommit: (v: number) => void; className?: string }) {
+interface Props {
+  id?: string
+  label: string
+  value: number
+  onCommit: (v: number) => void
+  /** Why a number cannot stand here ("The step has to be above 0."); null when it can. */
+  refuse?: (v: number) => string | null
+  className?: string
+}
+
+/**
+ * A number box that commits on Enter or when she leaves it, and shows the stored value otherwise. What cannot stand in it
+ * brings the stored value back with a message that says why; an emptied box just gets its value back.
+ */
+export function NumberBox({ id, label, value, onCommit, refuse, className = 'w-20' }: Props) {
   const [draft, setDraft] = useState<string | null>(null)
   const commit = () => {
     if (draft === null) return
     const v = evaluateConstant(draft)
-    if (v !== null) onCommit(v)
+    const why = v === null ? 'Type one number, like 2.5, -1/2 or 2pi.' : (refuse?.(v) ?? null)
+    if (v !== null && why === null) onCommit(v)
+    else if (draft.trim() !== '') useStore.getState().toast(`It stays ${plainNumber(value).replace('-', '−')}.`, { detail: why ?? undefined })
     setDraft(null)
   }
   return (

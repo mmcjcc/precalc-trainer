@@ -55,7 +55,7 @@ export function TablePanel({ model, rows, stamp }: { model: GraphModel; rows: re
             </span>
             <span className="flex items-center gap-1.5">
               Step
-              <NumberBox label="Table step" value={table.step} onCommit={(step) => (step !== 0 ? setTable({ step }) : undefined)} className="w-20" />
+              <NumberBox label="Table step" value={table.step} refuse={(step) => (step !== 0 ? null : 'The step cannot be 0.')} onCommit={(step) => setTable({ step })} className="w-20" />
             </span>
           </div>
           <table className="w-full max-w-sm border-collapse font-mono text-sm text-navy">

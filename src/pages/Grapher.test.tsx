@@ -10,7 +10,7 @@ import { installPointer, keypad, removePointer, tap, tapBox } from '@/components
 import { MathKeypad } from '@/components/MathKeypad'
 import { GRAPH_STORAGE_KEY } from '@/grapher/state'
 import { STANDARD_WINDOW } from '@/grapher/view'
-import { resetStoreForTests } from '@/store'
+import { resetStoreForTests, useStore } from '@/store'
 import { GrapherPage } from './Grapher'
 
 const LAZY = { timeout: 120_000 }
@@ -297,6 +297,32 @@ describe('sliders', () => {
     fireEvent.change(step, { target: { value: '0.5' } })
     fireEvent.blur(step)
     expect(useGraphStore.getState().sliders.h!.step).toBe(0.5)
+  })
+
+  it('a value that cannot stand in a box: the old one stays, and a message says why', async () => {
+    renderPage()
+    type(1, 'y = a x')
+    await waitFor(() => expect(document.querySelectorAll('[data-slider]')).toHaveLength(1))
+    fireEvent.click(screen.getByRole('button', { name: 'a: range and step' }))
+    const said = () => useStore.getState().toasts.map((t) => `${t.message} ${t.detail}`)
+    for (const [name, typed, answer] of [
+      ['a, its value', 'abc', 'It stays 1. Type one number, like 2.5, -1/2 or 2pi.'],
+      ['a, smallest value', '12', 'It stays −10. The smallest value has to be below 10.'],
+      ['a, largest value', '-20', 'It stays 10. The largest value has to be above −10.'],
+      ['a, step', '0', 'It stays 0.1. The step has to be above 0.'],
+      ['Table step', '0', 'It stays 1. The step cannot be 0.'],
+      // An emptied box gets its value back without a word.
+      ['Table start', ' ', null],
+    ] as const) {
+      const box = name.startsWith('Table') ? within(tablePanel()).getByLabelText(name) : screen.getByLabelText(name)
+      const before = (box as HTMLInputElement).value
+      const count = said().length
+      fireEvent.change(box, { target: { value: typed } })
+      fireEvent.blur(box)
+      expect((box as HTMLInputElement).value).toBe(before)
+      expect(said().slice(count)).toEqual(answer === null ? [] : [answer])
+    }
+    expect(useGraphStore.getState().sliders.a).toEqual({ value: 1, min: -10, max: 10, step: 0.1 })
   })
 })
 
