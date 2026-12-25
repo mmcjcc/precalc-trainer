@@ -197,7 +197,7 @@ export function MonsterCardDialog({
   )
 
   return (
-    <div className={`fixed inset-0 z-40 flex justify-center ${variant === 'sheet' ? 'items-end' : 'items-center p-4'}`} data-monster-card="">
+    <div className={`fixed inset-0 z-40 m-0 flex justify-center ${variant === 'sheet' ? 'items-end' : 'items-center p-4'}`} data-monster-card="">
       <div aria-hidden className="absolute inset-0 bg-navy/40" onClick={onClose} />
       <div
         ref={panelRef}

@@ -301,6 +301,16 @@ function named(id: string) {
   expect(info?.example, id).toContain('→')
 }
 
+/** The graph is all she has: the same scale both ways, the origin in sight, and every dot on a grid of single units. */
+function countable(p: ReturnType<typeof list>[number]) {
+  const { xDomain, yDomain, dots } = ans(p).sketch!
+  expect(xDomain, p.id).toEqual(yDomain)
+  expect(xDomain![0], p.id).toBeLessThanOrEqual(0)
+  expect(xDomain![1], p.id).toBeGreaterThanOrEqual(0)
+  expect(xDomain![1] - xDomain![0], p.id).toBeLessThanOrEqual(24)
+  for (const d of dots!) expect(Math.abs(d.y), p.id).toBeLessThanOrEqual(10)
+}
+
 describe('pw.graph over 300 seeds', () => {
   const problems = list('pw.graph')
 
@@ -332,9 +342,7 @@ describe('pw.graph over 300 seeds', () => {
       }
       const sketch = a.sketch
       expect(sketch?.runs?.length).toBeGreaterThan(0)
-      expect(sketch?.xDomain).toEqual(sketch?.yDomain)
-      expect(sketch!.xDomain![0]).toBeLessThanOrEqual(0)
-      expect(sketch!.xDomain![1]).toBeGreaterThanOrEqual(0)
+      countable(p)
       expect(sketch?.dots?.some((d) => d.closed)).toBe(true)
       expect(sketch?.dots?.some((d) => !d.closed)).toBe(true)
       const first = a.asks?.[0]
@@ -350,7 +358,7 @@ describe('pw.graph over 300 seeds', () => {
       for (const ask of a.asks ?? []) expect(gradePiecewiseValue(pieces, ask.x, ask.valueText).verdict).toBe('correct')
       asks.add(a.asks?.length ?? 0)
       if (a.valueText === undefined && first?.valueText === 'undefined') gaps++
-      assertHidden(p, (a.asks ?? []).flatMap((ask) => [ask.valueText, ask.trapText ?? '']), (a.asks ?? []).map((ask) => `f(${ask.x})`))
+      assertHidden(p, (a.asks ?? []).flatMap((ask) => [ask.valueText, ask.trapText ?? '']), (a.parts ?? []).map((part) => part.label))
     }
     expect(asks.has(1)).toBe(true)
     expect(asks.has(2)).toBe(true)
@@ -476,7 +484,6 @@ describe('pw.continuous over 300 seeds', () => {
       if (wrong.verdict === 'mistake') expect(wrong.id).toBe(a.trap)
       named(a.trap)
       const sketch = a.sketch
-      expect(sketch?.xDomain).toEqual(sketch?.yDomain)
       expect(sketch?.dots?.some((d) => d.closed)).toBe(true)
       expect(sketch?.dots?.some((d) => !d.closed)).toBe(true)
       assertHidden(p, [a.kText!])
@@ -523,7 +530,7 @@ describe('pw.write over 300 seeds', () => {
       }
       named(a.trap)
       const sketch = a.sketch
-      expect(sketch?.xDomain).toEqual(sketch?.yDomain)
+      countable(p)
       expect(sketch?.dots?.some((d) => d.closed)).toBe(true)
       expect(sketch?.dots?.some((d) => !d.closed)).toBe(true)
       assertHidden(p, rows.flatMap((row) => [row.formula, row.condition]))

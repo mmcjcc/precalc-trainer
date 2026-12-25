@@ -418,7 +418,7 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
     id: 'at_symbol_case',
     title: 'Capital letter first, lowercase second',
     lesson: 'An element symbol starts with a capital letter, and a second letter is always lowercase. The case carries meaning: Co is cobalt, but CO is carbon and oxygen together.',
-    example: 'CL ✗ → Cl     cl ✗ → Cl',
+    example: 'CL ✗ or cl ✗ → Cl',
   },
   at_unweighted_average: {
     id: 'at_unweighted_average',

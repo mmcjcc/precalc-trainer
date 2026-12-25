@@ -10,16 +10,17 @@ function Draw({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
-/** A letter on a drawing. */
-function L({ x, y, children }: { x: number; y: number; children: string }) {
+/** What a drawing says at one spot, its letters slanted as in the formula below it. `small`: how big an angle is, beside the angle's arc. */
+function L({ x, y, small = false, children }: { x: number; y: number; small?: boolean; children: string }) {
   return (
-    <text x={x} y={y} textAnchor="middle" fontSize={13} fontStyle={/^[a-z]$/.test(children) ? 'italic' : undefined} fill="currentColor" stroke="none">
-      {children}
+    <text x={x} y={y} textAnchor="middle" fontSize={small ? 11 : 13} fill="currentColor" stroke="none">
+      {children.split(/([a-z])/).map((part, i) => (i % 2 ? <tspan key={i} fontStyle="italic">{part}</tspan> : part))}
     </text>
   )
 }
 
 const HIDDEN = { strokeDasharray: '3 3', strokeWidth: 1.2 }
+const THIN = { strokeWidth: 1.2 }
 
 const FLAT: { name: string; tex: string[]; draw: ReactNode }[] = [
   {
@@ -52,7 +53,7 @@ const FLAT: { name: string; tex: string[]; draw: ReactNode }[] = [
       <Draw label="A triangle, base b and height h at a right angle to it">
         <path d="M14 64H104L70 12Z" />
         <path d="M70 12V64" {...HIDDEN} />
-        <path d="M70 57H77V64" strokeWidth={1.2} />
+        <path d="M70 57H77V64" {...THIN} />
         <L x={59} y={79}>b</L>
         <L x={61} y={45}>h</L>
       </Draw>
@@ -64,7 +65,7 @@ const FLAT: { name: string; tex: string[]; draw: ReactNode }[] = [
     draw: (
       <Draw label="A right triangle, legs a and b, longest side c">
         <path d="M22 64H98L22 14Z" />
-        <path d="M22 56H30V64" strokeWidth={1.2} />
+        <path d="M22 56H30V64" {...THIN} />
         <L x={12} y={43}>a</L>
         <L x={60} y={79}>b</L>
         <L x={68} y={34}>c</L>
@@ -77,11 +78,13 @@ const FLAT: { name: string; tex: string[]; draw: ReactNode }[] = [
     draw: (
       <Draw label="A right triangle with two 45 degree angles, legs s, longest side s times the square root of 2">
         <path d="M32 66H86L32 12Z" />
-        <path d="M32 58H40V66" strokeWidth={1.2} />
+        <path d="M32 58H40V66" {...THIN} />
+        <path d="M72 66A14 14 0 0 1 76.1 56.1M32 26A14 14 0 0 0 41.9 21.9" {...THIN} />
         <L x={22} y={43}>s</L>
         <L x={59} y={81}>s</L>
         <L x={77} y={36}>s√2</L>
-        <L x={66} y={62}>45°</L>
+        <L x={60.5} y={62} small>45°</L>
+        <L x={44.5} y={46} small>45°</L>
       </Draw>
     ),
   },
@@ -91,12 +94,13 @@ const FLAT: { name: string; tex: string[]; draw: ReactNode }[] = [
     draw: (
       <Draw label="A right triangle with angles of 30 and 60 degrees: x across from 30 degrees, x times the square root of 3 across from 60 degrees, longest side 2x">
         <path d="M18 64H104L18 14Z" />
-        <path d="M18 56H26V64" strokeWidth={1.2} />
+        <path d="M18 56H26V64" {...THIN} />
+        <path d="M84 64A20 20 0 0 1 86.7 53.9M18 26A12 12 0 0 0 28.4 20" {...THIN} />
         <L x={9} y={43}>x</L>
         <L x={60} y={80}>x√3</L>
         <L x={70} y={32}>2x</L>
-        <L x={77} y={61}>30°</L>
-        <L x={34} y={36}>60°</L>
+        <L x={68.5} y={61} small>30°</L>
+        <L x={31} y={38.5} small>60°</L>
       </Draw>
     ),
   },
@@ -120,12 +124,12 @@ const SOLID: { name: string; tex: string[]; draw: ReactNode }[] = [
     tex: ['V = \\pi r^2 h'],
     draw: (
       <Draw label="A cylinder, radius r, height h">
-        <ellipse cx={56} cy={18} rx={30} ry={9} />
-        <path d="M26 18V66M86 18V66" />
-        <path d="M26 66A30 9 0 0 0 86 66" />
-        <path d="M26 66A30 9 0 0 1 86 66" {...HIDDEN} />
-        <path d="M56 18H86" strokeWidth={1.2} />
-        <L x={70} y={16}>r</L>
+        <ellipse cx={56} cy={20} rx={30} ry={13} />
+        <path d="M26 20V65M86 20V65" />
+        <path d="M26 65A30 13 0 0 0 86 65" />
+        <path d="M26 65A30 13 0 0 1 86 65" {...HIDDEN} />
+        <path d="M56 20H86" {...THIN} />
+        <L x={64} y={17.5}>r</L>
         <L x={98} y={47}>h</L>
       </Draw>
     ),
@@ -136,10 +140,10 @@ const SOLID: { name: string; tex: string[]; draw: ReactNode }[] = [
     draw: (
       <Draw label="A sphere, radius r">
         <circle cx={60} cy={42} r={33} />
-        <path d="M27 42A33 10 0 0 0 93 42" />
-        <path d="M27 42A33 10 0 0 1 93 42" {...HIDDEN} />
-        <path d="M60 42H93" strokeWidth={1.2} />
-        <L x={76} y={40}>r</L>
+        <path d="M27 42A33 13 0 0 0 93 42" />
+        <path d="M27 42A33 13 0 0 1 93 42" {...HIDDEN} />
+        <path d="M60 42H93" {...THIN} />
+        <L x={69} y={39.6}>r</L>
       </Draw>
     ),
   },
@@ -148,12 +152,12 @@ const SOLID: { name: string; tex: string[]; draw: ReactNode }[] = [
     tex: ['V = \\tfrac{1}{3}\\pi r^2 h'],
     draw: (
       <Draw label="A cone, radius r, height h">
-        <path d="M28 64L60 10L92 64" />
-        <path d="M28 64A32 9 0 0 0 92 64" />
-        <path d="M28 64A32 9 0 0 1 92 64" {...HIDDEN} />
+        <path d="M28.9 60.9L60 10L91.1 60.9" />
+        <path d="M28.9 60.9A32 13 0 1 0 91.1 60.9" />
+        <path d="M28.9 60.9A32 13 0 0 1 91.1 60.9" {...HIDDEN} />
         <path d="M60 10V64H92" {...HIDDEN} />
         <L x={53} y={46}>h</L>
-        <L x={75} y={61}>r</L>
+        <L x={69} y={61.6}>r</L>
       </Draw>
     ),
   },
@@ -167,7 +171,7 @@ const SOLID: { name: string; tex: string[]; draw: ReactNode }[] = [
         <path d="M57 8V57" {...HIDDEN} />
         <L x={44} y={81}>ℓ</L>
         <L x={96} y={67}>w</L>
-        <L x={51} y={45}>h</L>
+        <L x={50.4} y={45}>h</L>
       </Draw>
     ),
   },

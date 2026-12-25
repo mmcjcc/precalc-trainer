@@ -92,10 +92,10 @@ export const MODULE_OUTLINES: readonly ModuleOutline[] = [
     ruleCount: 7,
     templates: [
       { id: "pw.evaluate", title: "Evaluate a piecewise function", description: "Two or three pieces: pick the one that holds the given x, also at a boundary or in a gap.", version: 1 },
-      { id: "pw.graph", title: "Read a piecewise graph", description: "The function is only a graph, with filled and hollow dots. Read f at a jump, an interior point, or a gap.", version: 1 },
+      { id: "pw.graph", title: "Read a piecewise graph", description: "The function is only a graph, with filled and hollow dots. Read f at a jump, an interior point, or a gap.", version: 2 },
       { id: "pw.domain", title: "Domain and range of a piecewise function", description: "Two or three pieces. Give the domain and the range in interval notation. Some functions have a gap, and some are also drawn after you finish.", version: 1 },
       { id: "pw.continuous", title: "Make a piecewise function continuous", description: "Two pieces, with k in one of them. Find the exact k that makes f continuous where the pieces meet.", version: 1 },
-      { id: "pw.write", title: "Write a piecewise function from its graph", description: "The function is a graph. Write one formula and one interval for each piece.", version: 1 },
+      { id: "pw.write", title: "Write a piecewise function from its graph", description: "The function is a graph. Write one formula and one interval for each piece.", version: 2 },
       { id: "arc.rate", title: "Average rate of change", description: "The slope of the secant line for a polynomial or a rational function, as an integer or a fraction.", version: 1 },
     ],
   },

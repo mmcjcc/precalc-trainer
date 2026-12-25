@@ -179,8 +179,8 @@ describe('PiecewiseRateFlow graph', () => {
 
     typeField(a.parts![0]!.label, ask.valueText)
     clickCheck()
-    for (const extra of (a.asks ?? []).slice(1)) {
-      typeField(`f(${extra.x})`, extra.valueText)
+    for (const [i, extra] of (a.asks ?? []).slice(1).entries()) {
+      typeField(a.parts![i + 1]!.label, extra.valueText)
       clickCheck()
     }
     expect(screen.getByRole('heading', { name: /Problem finished/ })).toBeTruthy()

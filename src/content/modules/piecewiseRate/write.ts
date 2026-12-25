@@ -32,6 +32,7 @@ import {
   agreesWithEngine,
   evalExpr,
   piece,
+  readable,
   showMinus,
   sketchOf,
   storedPiece,
@@ -41,8 +42,8 @@ import {
 } from './model'
 import { PW_RULE_IDS } from './rules'
 
-const VERSION = 1
-const TRIES = 40
+const VERSION = 2
+const TRIES = 400
 
 const TRAPS = ['pw_write_boundary', 'pw_write_slope', 'pw_write_intercept', 'pw_write_overlap'] as const
 type WriteTrap = (typeof TRAPS)[number]
@@ -247,8 +248,10 @@ function tryWrite(rng: Rng): { pieces: BuiltPiece[]; traps: { id: WriteTrap; row
     const hi = rng.int(lo + 1, -2)
     const roll = rng.int(1, 3)
     const extra: Expr = roll === 1 ? { kind: 'const', c: rat(rng.int(-3, 3)) } : roll === 2 ? { kind: 'square' } : { kind: 'abs' }
-    pieces.unshift(piece(extra, lo, hi, true, true))
+    // The parabola stays near its vertex: at x = −4 it is off any grid she can count.
+    pieces.unshift(roll === 2 ? piece(extra, -3, hi === -2 ? 0 : -1, true, true) : piece(extra, lo, hi, true, true))
   }
+  if (!readable(pieces)) return null
   if (!agreesWithEngine(pieces)) return null
   const jump = pieces.length === 3 ? 1 : 0
   const left = pieces[jump]!

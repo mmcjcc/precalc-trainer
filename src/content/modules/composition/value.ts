@@ -76,7 +76,7 @@ function generate(seed: number, knobs: DifficultyKnobs = {}): ProblemInstance {
       version: VERSION,
       seed,
       knobs,
-      title: `Find (f ∘ g)(${draft.a})`,
+      title: `Find (f ∘ g)(${String(draft.a).replace('-', '−')})`,
       instructions: 'A number, a fraction, a square root like 2sqrt(3), or undefined.',
       statementText: `f(x) = ${draft.f}, g(x) = ${draft.g}`,
       graphF: draft.f,

@@ -6,6 +6,7 @@ import { resetStoreForTests } from '@/store'
 import { BottomSheet } from './BottomSheet'
 
 const noop = () => {}
+const sources = import.meta.glob<string>(['/src/**/*.tsx', '!/src/**/*.test.tsx'], { query: '?raw', import: 'default', eager: true })
 
 function Page() {
   return (
@@ -59,5 +60,12 @@ describe('BottomSheet', () => {
     const front = screen.getByRole('button', { name: 'In front' })
     act(() => front.focus())
     expect(document.activeElement).toBe(front)
+  })
+
+  /** A space-y-* column gives its children a bottom margin, and with one an overlay ends 16 px above the bottom of the screen. */
+  it('whatever covers the page has no margin of its own', () => {
+    const covers = Object.entries(sources).flatMap(([path, text]) => text.split('\n').filter((line) => /\bfixed inset-0\b/.test(line)).map((line) => [path, line.trim()] as const))
+    expect(covers.length).toBeGreaterThanOrEqual(4)
+    expect(covers.filter(([, line]) => !/\bm-0\b/.test(line))).toEqual([])
   })
 })

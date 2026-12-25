@@ -15,6 +15,8 @@ import {
   evalExpr,
   interiorInteger,
   piece,
+  readable,
+  showMinus,
   sketchOf,
   storedPiece,
   toEngine,
@@ -22,8 +24,8 @@ import {
   type Expr,
 } from './model'
 
-const VERSION = 1
-const TRIES = 48
+const VERSION = 2
+const TRIES = 400
 
 const TRAPS = ['pw_piecewise_boundary', 'pw_piecewise_wrong_piece', 'pw_piecewise_value_where_undefined'] as const
 type GraphTrap = (typeof TRAPS)[number]
@@ -72,6 +74,7 @@ interface Draft {
 }
 
 function finish(pieces: BuiltPiece[], x: number, trapText: string, trap: GraphTrap): Draft | null {
+  if (!readable(pieces)) return null
   const eng = toEngine(pieces)
   if (!agreesWithEngine(pieces)) return null
   const ev = evaluatePiecewise(eng, x)
@@ -171,7 +174,7 @@ function generate(seed: number, knobs: DifficultyKnobs = {}): ProblemInstance {
     }
     const ev = evaluatePiecewise(toEngine(draft.pieces), draft.x)
     const reveal = ev?.steps ?? []
-    const find = asks.length === 1 ? `Find f(${asks[0]!.x}).` : `Find f(${asks.map((a) => a.x).join(') and f(')}).`
+    const find = `Find ${asks.map((a) => `f(${showMinus(a.x)})`).join(' and ')}.`
     const prompt = 'Read the value of f from the graph.'
     return buildMore({
       templateId: 'pw.graph',
@@ -188,7 +191,7 @@ function generate(seed: number, knobs: DifficultyKnobs = {}): ProblemInstance {
         asks,
         parts: asks.map((a, i) => ({
           key: `v${i}`,
-          label: `f(${a.x})`,
+          label: `f(${showMinus(a.x)})`,
           placeholder: 'value',
           nudge: i === 0 ? NUDGE[trap] : 'Read the height of the piece that contains this x.',
           ruleCard: PW_RULE_IDS.dots,

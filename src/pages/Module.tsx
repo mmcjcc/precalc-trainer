@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useState } from 'react'
 import { CardColumns } from '@/components/CardColumns'
+import { CardExample } from '@/components/CardExample'
 import { proseMath } from '@/components/proseMath'
 import { ContentGate } from '@/components/ContentGate'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
@@ -172,7 +173,7 @@ function RuleCardList({ moduleId }: { moduleId: ModuleDef['id'] }) {
         <li key={card.id} className="rounded-xl bg-navy-50 p-3">
           <p className="font-semibold text-navy">{proseMath(card.title)}</p>
           <p className="mt-1 text-sm text-navy">{proseMath(card.body)}</p>
-          {card.example && <p className="mt-1 font-mono text-sm text-navy/80">{proseMath(card.example)}</p>}
+          {card.example && <CardExample text={card.example} className="mt-1 font-mono text-sm text-navy/80" />}
         </li>
       ))}
     </ul>

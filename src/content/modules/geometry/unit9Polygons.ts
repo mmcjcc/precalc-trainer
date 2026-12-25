@@ -238,6 +238,17 @@ function poseOf(rng: Rng): Pose {
   return { turn: rng.int(0, 35) * 10, reflect: rng.chance(0.5) }
 }
 
+/**
+ * A rectangle has nothing but its position to tell base from height, so its base stays within 40 degrees of level: a turn
+ * of 110 is drawn as 20. (The other shapes may lie as they like: their height is a line of its own.)
+ */
+function levelPose(pose: Pose): Pose {
+  const half = pose.turn % 180
+  const near = half > 90 ? half - 180 : half
+  const turn = Math.abs(near) <= 40 ? near : near > 0 ? near - 90 : near + 90
+  return { ...pose, turn: (turn + 360) % 360 }
+}
+
 function scene(rng: Rng): { unit: Unit; opener: string; pose: Pose } {
   return { unit: rng.pick(UNITS), opener: rng.pick(OPENERS), pose: poseOf(rng) }
 }
@@ -377,19 +388,23 @@ function rectangle(rng: Rng, ask: 'area' | 'base' | 'height' | 'diagonal', sc: S
   const u = sc.unit
   const baseLabel = ask === 'base' ? '?' : numText(b)
   const heightLabel = ask === 'height' ? '?' : numText(h)
-  const figure = pack(
-    [
-      { id: 'A', p: { x: 0, y: 0 } },
-      { id: 'B', p: { x: b, y: 0 } },
-      { id: 'C', p: { x: b, y: h } },
-      { id: 'D', p: { x: 0, y: h } },
-    ],
-    [seg('A', 'B', baseLabel), seg('B', 'C'), seg('C', 'D'), seg('D', 'A', heightLabel)],
-    [rightAt('A', 'B', 'D')],
-    ['A', 'B', 'C', 'D'],
-    sc.pose,
-    'A rectangle with its base and its height labeled.',
-  )
+  const draw = (pose: Pose) =>
+    pack(
+      [
+        { id: 'A', p: { x: 0, y: 0 } },
+        { id: 'B', p: { x: b, y: 0 } },
+        { id: 'C', p: { x: b, y: h } },
+        { id: 'D', p: { x: 0, y: h } },
+      ],
+      [seg('A', 'B', baseLabel), seg('B', 'C'), seg('C', 'D'), seg('D', 'A', heightLabel)],
+      [rightAt('A', 'B', 'D')],
+      ['A', 'B', 'C', 'D'],
+      pose,
+      'A rectangle with its base and its height labeled.',
+    )
+  // Whether the drawn turn can be labeled still decides, so that every seed keeps its numbers.
+  const turned = draw(sc.pose)
+  const figure = turned && (draw(levelPose(sc.pose)) ?? turned)
   const half = qdivN(int(area), 2)
   if (ask === 'area') {
     const answer = int(area)

@@ -262,7 +262,9 @@ export function Graph({ spec, className }: Props) {
           {badge}
         </p>
       )}
-      <p className="mt-1 text-xs text-navy/80">{legend.join(' · ')}. Square window — one x-unit looks like one y-unit.</p>
+      <p className="mt-1 text-xs text-navy/80">
+        {legend.join(' · ')}.{(finv || identity || reflect) && ' Square window: one x-unit looks like one y-unit, so the mirror image looks right.'}
+      </p>
     </div>
   )
 }

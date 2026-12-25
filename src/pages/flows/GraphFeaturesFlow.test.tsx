@@ -64,10 +64,10 @@ describe('GraphFeaturesFlow', () => {
 
   it('accepts her worksheet except U between the local minimums, then the "and" version finishes', () => {
     renderWorksheet()
-    expect(screen.getAllByRole('img', { name: /\(-2\.5, -5\.5\).*\(2, 3\.25\).*\(7\.25, -9\.25\).*Both ends go up/ }).length).toBeGreaterThan(0)
-    expect(screen.getAllByText('(-2.5, -5.5)').length).toBeGreaterThan(0)
+    expect(screen.getAllByRole('img', { name: /\(−2\.5, −5\.5\).*\(2, 3\.25\).*\(7\.25, −9\.25\).*Both ends go up/ }).length).toBeGreaterThan(0)
+    expect(screen.getAllByText('(−2.5, −5.5)').length).toBeGreaterThan(0)
     expect(screen.getAllByText('(2, 3.25)').length).toBeGreaterThan(0)
-    expect(screen.getAllByText('(7.25, -9.25)').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('(7.25, −9.25)').length).toBeGreaterThan(0)
 
     typeField('Increasing', '(-2.5, 2) U (7.25, inf)')
     typeField('Decreasing', '(-inf, -2.5) U (2, 7.25)')

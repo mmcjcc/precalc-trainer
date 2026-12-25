@@ -9,7 +9,10 @@
 import { useId } from 'react'
 import type { TrigFigureSpec } from '@/content/types'
 import { TrigGraph } from './TrigGraph'
+import { angleLabelAt, awayFromDrop, AXES, AXIS_NAMES, boxAround, CX, CY, fromOrigin, inkHalf, labelHalfSize, pointLabelSpot, polar, referenceArc, referenceLabelAt, REFERENCE_R, sideLabelAt, VH, VW, X_NAME, Y_NAME, type InTheWay } from './trigLabels'
 import { triangleLayout, type SceneShape } from './trigTriangle'
+
+export { labelHalfSize, polar }
 
 const NAVY = 'var(--color-navy)'
 const CORAL = 'var(--color-coral-700)'
@@ -18,18 +21,10 @@ const GOLD = 'var(--color-gold-text)'
 const GOLD_FILL = 'var(--color-gold)'
 const HALO = { stroke: 'var(--color-gold-100)', strokeWidth: 4, strokeLinejoin: 'round', paintOrder: 'stroke' } as const
 
-const VW = 320
-const VH = 320
-const CX = 160
-const CY = 160
 /** Radius of the unit circle (and of the sector's circle) in SVG units. */
 const R = 104
 
 const rad = (deg: number) => (deg * Math.PI) / 180
-/** A point at `deg` (math angle, counterclockwise from +x) and distance `r` from the centre, in SVG units. */
-export function polar(deg: number, r: number): { x: number; y: number } {
-  return { x: CX + r * Math.cos(rad(deg)), y: CY - r * Math.sin(rad(deg)) }
-}
 
 const f = (n: number) => Number(n.toFixed(2))
 
@@ -82,27 +77,22 @@ function Axes({ marker }: { marker: string }) {
     <g data-trig="axes">
       <line x1={10} y1={CY} x2={VW - 14} y2={CY} stroke={NAVY} strokeOpacity={0.55} strokeWidth={1.5} markerEnd={`url(#${marker})`} />
       <line x1={CX} y1={VH - 10} x2={CX} y2={14} stroke={NAVY} strokeOpacity={0.55} strokeWidth={1.5} markerEnd={`url(#${marker})`} />
-      <Label x={VW - 12} y={CY + 16} text="x" italic size={14} />
-      <Label x={CX + 14} y={14} text="y" italic size={14} />
+      <Label x={X_NAME.x} y={X_NAME.y} text="x" italic size={14} />
+      <Label x={Y_NAME.x} y={Y_NAME.y} text="y" italic size={14} />
     </g>
   )
 }
 
 /** The reference angle: from the terminal side to the nearest part of the x-axis, dashed, in gold. */
-function ReferenceMark({ deg, label }: { deg: number; label: string }) {
-  const c = ((deg % 360) + 360) % 360
-  // The x-axis direction the terminal side is nearest to.
-  const axis = c < 90 ? 0 : c < 270 ? 180 : 360
-  const from = Math.min(c, axis)
-  const to = Math.max(c, axis)
-  const r = 50
-  const a = polar(from, r)
-  const b = polar(to, r)
-  const mid = polar((from + to) / 2, r + 16)
+function ReferenceMark({ deg, label, way }: { deg: number; label: string; way: InTheWay }) {
+  const { from, to } = referenceArc(deg)
+  const a = polar(from, REFERENCE_R)
+  const b = polar(to, REFERENCE_R)
+  const at = referenceLabelAt(deg, inkHalf(label, 13), way)
   return (
     <g data-trig="reference">
-      <path d={`M${f(a.x)},${f(a.y)} A${r},${r} 0 0 0 ${f(b.x)},${f(b.y)}`} fill="none" stroke={GOLD} strokeWidth={2.5} strokeDasharray="5 4" />
-      <Label x={mid.x} y={mid.y} text={label} color={GOLD} size={13} data="reference-label" />
+      <path d={`M${f(a.x)},${f(a.y)} A${REFERENCE_R},${REFERENCE_R} 0 0 0 ${f(b.x)},${f(b.y)}`} fill="none" stroke={GOLD} strokeWidth={2.5} strokeDasharray="5 4" />
+      <Label x={at.x} y={at.y} text={label} color={GOLD} size={13} data="reference-label" />
     </g>
   )
 }
@@ -113,10 +103,11 @@ function CircleFigure({ spec, showReference, marker }: { spec: TrigFigureSpec; s
   // One turn or less: an arc. More: a spiral, 9 units wider each turn, so every turn shows.
   const arc = anglePath(spec.deg, 22, 9)
   const clockwise = spec.deg < 0
-  const sign = clockwise ? -1 : 1
-  // The angle's label sits outside the arc: along its middle for one turn or less, just before the spiral's end for
-  // more, clear of the terminal side.
-  const labelAt = total > 360 ? polar(spec.deg - sign * 32, 22 + (9 * total) / 360 + 20) : polar(spec.deg / 2, total < 40 ? 62 : 46)
+  // The angle's label comes first and also keeps off the arc of the reference angle, which is drawn later: when that
+  // appears, with its label in a spot that is still free, the angle's label stays where it was.
+  const half = inkHalf(spec.label)
+  const way = { axes: AXES, boxes: AXIS_NAMES, arc: total > 360 ? 22 + (9 * total) / 360 : 22, circle: R }
+  const labelAt = angleLabelAt(spec.deg, half, { ...way, lines: [fromOrigin(end), ...(spec.reference ? referenceArc(spec.deg).lines : [])] })
   return (
     <>
       <circle data-trig="unit-circle" cx={CX} cy={CY} r={R} fill="none" stroke={NAVY} strokeOpacity={0.35} strokeWidth={1.5} />
@@ -130,14 +121,9 @@ function CircleFigure({ spec, showReference, marker }: { spec: TrigFigureSpec; s
         </g>
       )}
       <Label x={labelAt.x} y={labelAt.y} text={spec.label} color={CORAL} data="angle-label" />
-      {showReference && spec.reference && <ReferenceMark deg={spec.deg} label={spec.reference.label} />}
+      {showReference && spec.reference && <ReferenceMark deg={spec.deg} label={spec.reference.label} way={{ ...way, lines: [fromOrigin(end)], boxes: [...AXIS_NAMES, boxAround(labelAt, half)] }} />}
     </>
   )
-}
-
-/** Half a label's width and height in SVG units (14-unit semibold text: about 8 units a character). */
-export function labelHalfSize(text: string): { w: number; h: number } {
-  return { w: text.length * 4 + 2, h: 8 }
 }
 
 /**
@@ -168,12 +154,7 @@ export function legLabelsAt(P: { x: number; y: number }, texts: { x: string; y: 
   const hx = labelHalfSize(texts.x)
   const hy = labelHalfSize(texts.y)
   const hr = labelHalfSize(texts.r)
-  const len = Math.hypot(P.x - CX, P.y - CY) || 1
-  const u = { x: (P.x - CX) / len, y: (P.y - CY) / len }
-  // The normal to the terminal side pointing away from the drop (the triangle's inside is toward the foot).
-  let n = { x: -u.y, y: u.x }
-  const toFoot = { x: P.x - (CX + P.x) / 2, y: CY - (CY + P.y) / 2 }
-  if (n.x * toFoot.x + n.y * toFoot.y > 0) n = { x: -n.x, y: -n.y }
+  const n = awayFromDrop(P)
   const dr = hr.w * Math.abs(n.x) + hr.h * Math.abs(n.y) + 6
   const clampX = (x: number, w: number) => Math.min(Math.max(x, w + 2), VW - w - 2)
   const clampY = (y: number, h: number) => Math.min(Math.max(y, h + 2), VH - h - 2)
@@ -194,16 +175,22 @@ function PointFigure({ spec, marker, answered }: { spec: TrigFigureSpec; marker:
   const ray = { x: CX + ux * Math.min(len + 34, 146), y: CY + uy * Math.min(len + 34, 146) }
   const foot = { x: P.x, y: CY }
   const arc = anglePath(spec.deg, 20, 0)
-  // r along the segment, on the side away from the angle's arc.
-  const rAt = { x: (CX + P.x) / 2 - uy * 14, y: (CY + P.y) / 2 + ux * 14 }
-  const thetaAt = polar(spec.deg / 2, 36)
-  const pointLabel = pointLabelAt(P, { x: ux, y: uy }, pt.label)
   // Unit 5: a reference triangle labels its sides (a side she finds once she has found it); a negative θ turns clockwise.
   const legs = spec.legs
   const shown = (leg?: { label: string; after?: string }) => (leg && (!leg.after || answered.has(leg.after)) ? leg.label : '')
   const legTexts = legs ? { x: shown(legs.x), y: shown(legs.y), r: shown(legs.r) } : null
-  const legAt = legTexts ? legLabelsAt(P, legTexts) : null
+  const legAt = legs ? legLabelsAt(P, { x: legs.x?.label ?? '', y: legs.y?.label ?? '', r: legs.r?.label ?? '' }) : null
   const clockwise = spec.deg < 0
+  // The labels, in this order, each clear of the ones before: the point's (or the x and y sides'), θ, then r, across the
+  // terminal side from the drop.
+  const way = { axes: AXES, lines: [fromOrigin(ray), { a: P, b: foot }], arc: 20 }
+  const pointHalf = labelHalfSize(pt.label)
+  const pointLabel = pointLabelSpot(P, pointLabelAt(P, { x: ux, y: uy }, pt.label), pointHalf, { ...way, boxes: AXIS_NAMES })
+  const others = legs && legAt ? (['x', 'y'] as const).flatMap((k) => (legs[k] ? [boxAround(legAt[k], inkHalf(legs[k].label))] : [])) : [boxAround(pointLabel, pointHalf)]
+  const thetaHalf = inkHalf(spec.label)
+  const thetaAt = angleLabelAt(spec.deg, thetaHalf, { ...way, boxes: [...AXIS_NAMES, ...others] })
+  const rText = legs ? (legs.r?.label ?? '') : 'r'
+  const rAt = sideLabelAt(P, awayFromDrop(P), inkHalf(rText), { ...way, boxes: [...AXIS_NAMES, ...others, boxAround(thetaAt, thetaHalf)] })
   return (
     <>
       <Axes marker={marker} />
@@ -217,7 +204,7 @@ function PointFigure({ spec, marker, answered }: { spec: TrigFigureSpec; marker:
       </g>
       {!legs && <Label x={pointLabel.x} y={pointLabel.y} text={pt.label} data="point-label" />}
       {!legs && <Label x={rAt.x} y={rAt.y} text="r" italic data="r-label" />}
-      {legTexts && legAt && (['x', 'y', 'r'] as const).map((k) => (legTexts[k] ? <Label key={k} x={legAt[k].x} y={legAt[k].y} text={legTexts[k]} data={`leg-${k}`} /> : null))}
+      {legTexts && legAt && (['x', 'y', 'r'] as const).map((k) => (legTexts[k] ? <Label key={k} x={k === 'r' ? rAt.x : legAt[k].x} y={k === 'r' ? rAt.y : legAt[k].y} text={legTexts[k]} data={`leg-${k}`} /> : null))}
       <Label x={thetaAt.x} y={thetaAt.y} text={spec.label} color={CORAL} italic data="angle-label" />
     </>
   )
@@ -230,7 +217,9 @@ function SectorFigure({ spec }: { spec: TrigFigureSpec }) {
   const large = spec.deg > 180 ? 1 : 0
   const arcD = `M${f(a.x)},${f(a.y)} A${R},${R} 0 ${large} 0 ${f(b.x)},${f(b.y)}`
   const angleArc = anglePath(spec.deg, 24, 0)
-  const angleLabel = polar(spec.deg / 2, spec.deg < 40 ? 66 : 46)
+  // Under its radius; above it when the other side of a wide sector comes round to there.
+  const radiusAt = { x: (CX + a.x) / 2, y: CY + (spec.deg > 315 ? -16 : 16) }
+  const angleLabel = angleLabelAt(spec.deg, inkHalf(spec.label), { axes: [], lines: [fromOrigin(a), fromOrigin(b)], boxes: [boxAround(radiusAt, inkHalf(sector.radiusLabel, 13))], arc: 24, circle: R })
   return (
     <>
       <circle data-trig="circle" cx={CX} cy={CY} r={R} fill="none" stroke={NAVY} strokeOpacity={0.35} strokeWidth={1.5} />
@@ -240,7 +229,7 @@ function SectorFigure({ spec }: { spec: TrigFigureSpec }) {
       <path data-trig="sector-arc" d={arcD} fill="none" stroke={sector.shade === 'arc' ? CORAL : NAVY} strokeWidth={sector.shade === 'arc' ? 4.5 : 2} />
       <path data-trig="angle-arc" d={angleArc.d} fill="none" stroke={NAVY} strokeWidth={1.5} />
       <circle cx={CX} cy={CY} r={3} fill={NAVY} />
-      <Label x={(CX + a.x) / 2} y={CY + 16} text={sector.radiusLabel} data="radius-label" size={13} />
+      <Label x={radiusAt.x} y={radiusAt.y} text={sector.radiusLabel} data="radius-label" size={13} />
       <Label x={angleLabel.x} y={angleLabel.y} text={spec.label} color={CORAL} data="angle-label" />
     </>
   )

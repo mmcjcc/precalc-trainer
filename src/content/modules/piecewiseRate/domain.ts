@@ -104,7 +104,7 @@ function generate(seed: number, knobs: DifficultyKnobs = {}): ProblemInstance {
       knobs,
       title: 'Domain and range',
       instructions: prompt,
-      statementText: 'f is the piecewise function below.',
+      statementText: 'f is a piecewise function: each formula holds for the x values beside it.',
       answer: {
         question: 'domain',
         prompt,

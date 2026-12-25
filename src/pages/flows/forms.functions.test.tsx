@@ -69,10 +69,10 @@ const shifts = (seed: number): Screen => ({ m: 'transformations', seed, type: (v
   })
   click('Check')
 } })
-const lastPiece: Screen = { m: 'piecewiseRate', seed: 1, type: (v) => {
+const lastPiece: Screen = { m: 'piecewiseRate', seed: 64, type: (v) => {
   if (!screen.queryByLabelText('Formula for piece 2')) click('Add a piece')
   const [f, c] = v.split(' | ')
-  fill('Formula for piece 1', '4x + 3'); fill('Interval for piece 1', '2 <= x < 3'); fill('Formula for piece 2', f!); fill('Interval for piece 2', c!); click('Check')
+  fill('Formula for piece 1', '-4x + 2'); fill('Interval for piece 1', '2 <= x < 3'); fill('Formula for piece 2', f!); fill('Interval for piece 2', c!); click('Check')
 } }
 const both = (a: string, av: string, b: string, pre: () => void): Screen => ({ m: 'inverses', seed: 1, pre, type: (v) => { fill(a, av); fill(b, v); click('Check both') } })
 const LINEAR = ['x = -2y - 6', 'x + 6 = -2y', 'y = (x + 6)/-2']
@@ -98,7 +98,7 @@ const ROWS: Record<string, Row> = {
   'tr.equation': { ...box('transformations', 1, 'Formula for g(x)'), right: ['3 + (x+1)^(1/3)', '∛(x + 1) + 3', '3 + ³√(x + 1)'], wrong: ['', 'cbrt(x - 1) + 3', 'cbrt(x + 1) - 3', 'cbrt(x)', 'cbrt(x + 3) + 1', 'f(x + 1) + 3'] },
   'tr.steps': { ...box('transformations', 1, 'Formula for g(x)'), right: ['-6 - cbrt(x)', '−∛(x) − 6', '-∛x - 6', '-6 - ∛x'], wrong: ['', 'cbrt(-x) - 5', '-cbrt(x) + 6', 'cbrt(x) - 6', '-(cbrt(x) - 6)', '-√x - 6', '-∛x + 6', '-6∛x'] },
   'pw.evaluate': { ...box('piecewiseRate', 1, 'Value of f(x)'), right: ['0', '0.0'], wrong: ['', '4', '6', 'undefined', '?'] },
-  'pw.graph': { ...box('piecewiseRate', 7, 'f(-1)'), right: ['−3/2', '-1.5'], wrong: ['', '3/2', '-2/3', 'undefined', '-2'] },
+  'pw.graph': { ...box('piecewiseRate', 7, 'f(−1)'), right: ['−3/2', '-1.5'], wrong: ['', '3/2', '-2/3', 'undefined', '-2'] },
   'pw.domain': { ...box('piecewiseRate', 1, 'Domain'), right: ['(−6,6)', '-6 < x < 6'], wrong: ['', '[-6, 6)', '(-6, 6]', '(6, -6)', '(-6, -2)', '(-inf, inf)'] },
   'pw.continuous': { ...box('piecewiseRate', 2, 'k'), right: ['7/2', '14/4', '3 1/2.', '= 3.50'], wrong: ['', '-7/2', '3 1/3', 'k = -3.5', '37/2', '2/7', '3', '?'] },
   'pw.write': { ...lastPiece, right: ['1-2x | 3≤x<5', '-2x + 1 | [3, 5)'], wrong: ['-2x + 1 | 3 < x < 5', '-2x + 1 | 3 <= x <= 5', '2x + 1 | 3 <= x < 5', ' | 3 <= x < 5', '-2x + 1 | '] },

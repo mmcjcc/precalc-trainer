@@ -1,6 +1,7 @@
 import { toLatex } from '@/notation'
 import type { RuleCard } from '@/content/types'
 import type { HintView } from '@/problem/stepEngine'
+import { CardExample } from './CardExample'
 import { Katex } from './Katex'
 import { proseMath } from './proseMath'
 import { useStuckRequest } from './Stuck'
@@ -27,7 +28,7 @@ export function RuleCardView({ card }: { card: RuleCard | { id: string; title: s
     <div className="rounded-xl border border-navy-100 bg-white p-3">
       <p className="font-semibold text-navy">{proseMath(card.title)}</p>
       <p className="mt-1 text-sm text-navy/90">{proseMath(card.body)}</p>
-      {card.example && <p className="mt-1 font-mono text-xs text-navy/80">{proseMath(card.example)}</p>}
+      {card.example && <CardExample text={card.example} className="mt-1 font-mono text-xs text-navy/80" />}
     </div>
   )
 }

@@ -4,7 +4,7 @@
  * Units 2 and 3 should pass a spec rather than draw their own SVG.
  */
 import { useId } from 'react'
-import type { GeoAngleMark, GeoFigureSpec, GeoLoopSpec, GeoPoint, GeoRegionSpec } from '@/shared/types'
+import type { GeoAngleMark, GeoFigureSpec, GeoLoopSpec, GeoPoint, GeoRegionSpec, GeoSegment } from '@/shared/types'
 
 const NAVY = 'var(--color-navy)'
 const NAVY_100 = 'var(--color-navy-100)'
@@ -22,7 +22,14 @@ const NUMBER_R = 14
 export function GeoFigure({ spec }: { spec: GeoFigureSpec }) {
   const rawId = useId().replace(/:/g, '')
   const marker = `geo-arrow-${rawId}`
-  const { sx, sy, h, at, pointSides, anglePlaces, linePlaces } = placeLabels(spec)
+  const { sx, sy, h, at, pointSides, anglePlaces, linePlaces, segPlaces, axisNames } = placeLabels(spec)
+  /** A segment that is a piece of a drawn line is drawn as thin as the line, or that piece would look thicker for no reason. */
+  const onALine = (...ends: { x: number; y: number }[]) =>
+    (spec.lines ?? []).some(({ through }) => {
+      const [p, q] = [at(through[0]), at(through[1])]
+      const len = Math.hypot(q.x - p.x, q.y - p.y) || 1
+      return ends.every((e) => Math.abs((q.x - p.x) * (e.y - p.y) - (q.y - p.y) * (e.x - p.x)) / len < 0.5)
+    })
 
   return (
     <div className="w-full max-w-full overflow-hidden">
@@ -38,7 +45,7 @@ export function GeoFigure({ spec }: { spec: GeoFigureSpec }) {
             <path d="M0,0 L8,3 L0,6 Z" fill={NAVY} />
           </marker>
         </defs>
-        {spec.grid && <Grid spec={spec} sx={sx} sy={sy} />}
+        {spec.grid && <Grid spec={spec} sx={sx} sy={sy} names={axisNames} />}
         {spec.regions?.map((region, i) => {
           const d = regionPath(spec, region, at, sx(1) - sx(0))
           return d ? <path key={`region-${i}`} data-geo="region" data-kind={region.kind} d={d} fill={NAVY} fillOpacity={0.14} fillRule="evenodd" stroke="none" /> : null
@@ -126,9 +133,9 @@ export function GeoFigure({ spec }: { spec: GeoFigureSpec }) {
           const b = at(seg.to)
           return (
             <g key={`seg-${i}`} data-geo="segment" {...(seg.dashed ? { 'data-dashed': 'true' } : {})}>
-              <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={NAVY} strokeWidth={2.5} strokeLinecap="round" strokeDasharray={seg.dashed ? '6 4' : undefined} />
+              <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={NAVY} strokeWidth={onALine(a, b) ? 2 : 2.5} strokeLinecap="round" strokeDasharray={seg.dashed ? '6 4' : undefined} />
               {seg.ticks ? <Ticks x1={a.x} y1={a.y} x2={b.x} y2={b.y} count={seg.ticks} /> : null}
-              {seg.label ? <SegLabel x1={a.x} y1={a.y} x2={b.x} y2={b.y} text={seg.label} side={seg.labelSide ?? 'above'} /> : null}
+              {seg.label ? <SegLabel x1={a.x} y1={a.y} x2={b.x} y2={b.y} text={seg.label} place={segPlaces[i] ?? null} /> : null}
             </g>
           )
         })}
@@ -203,7 +210,7 @@ function loopPath(spec: GeoFigureSpec, loop: GeoLoopSpec, at: (id: string) => { 
   return arcLoop(spec, loop.shape, loop.center, loop.from, loop.to, at)
 }
 
-function Grid({ spec, sx, sy }: { spec: GeoFigureSpec; sx: (x: number) => number; sy: (y: number) => number }) {
+function Grid({ spec, sx, sy, names }: { spec: GeoFigureSpec; sx: (x: number) => number; sy: (y: number) => number; names: AxisNames }) {
   const grid = spec.grid
   if (!grid) return null
   const xs: number[] = []
@@ -214,21 +221,23 @@ function Grid({ spec, sx, sy }: { spec: GeoFigureSpec; sx: (x: number) => number
   const bottom = sy(grid.yMin)
   const left = sx(grid.xMin)
   const right = sx(grid.xMax)
+  const lines = [
+    ...xs.map((x) => ({ key: `vx${x}`, axis: x === 0, ends: { x1: sx(x), y1: top, x2: sx(x), y2: bottom } })),
+    ...ys.map((y) => ({ key: `hy${y}`, axis: y === 0, ends: { x1: left, y1: sy(y), x2: right, y2: sy(y) } })),
+  ]
   return (
     <g data-geo="grid">
-      {xs.map((x) => (
-        <line key={`vx${x}`} x1={sx(x)} y1={top} x2={sx(x)} y2={bottom} stroke={x === 0 ? NAVY : NAVY_100} strokeWidth={x === 0 ? 1.5 : 1} />
+      {/* The axes last: the light lines across an axis would cut it into dashes. */}
+      {[...lines.filter((l) => !l.axis), ...lines.filter((l) => l.axis)].map(({ key, axis, ends }) => (
+        <line key={key} {...ends} stroke={axis ? NAVY : NAVY_100} strokeWidth={axis ? 1.5 : 1} />
       ))}
-      {ys.map((y) => (
-        <line key={`hy${y}`} x1={left} y1={sy(y)} x2={right} y2={sy(y)} stroke={y === 0 ? NAVY : NAVY_100} strokeWidth={y === 0 ? 1.5 : 1} />
-      ))}
-      {grid.yMin <= 0 && grid.yMax >= 0 ? (
-        <text x={right - 4} y={sy(0) - 6} textAnchor="end" fill={GOLD} fontSize={12}>
+      {names.x ? (
+        <text x={names.x.x} y={names.x.y} textAnchor="middle" fill={GOLD} fontSize={12}>
           x
         </text>
       ) : null}
-      {grid.xMin <= 0 && grid.xMax >= 0 ? (
-        <text x={sx(0) + 6} y={top + 12} fill={GOLD} fontSize={12}>
+      {names.y ? (
+        <text x={names.y.x} y={names.y.y} textAnchor="middle" fill={GOLD} fontSize={12}>
           y
         </text>
       ) : null}
@@ -311,13 +320,11 @@ function sideNormal(x1: number, y1: number, x2: number, y2: number, side: 'above
   return side === 'below' ? [-nx, -ny] : [nx, ny]
 }
 
-function SegLabel({ x1, y1, x2, y2, text, side }: { x1: number; y1: number; x2: number; y2: number; text: string; side: 'above' | 'below' }) {
-  if (side === 'below') return <DimLabel x1={x1} y1={y1} x2={x2} y2={y2} text={text} />
-  const [nx, ny] = sideNormal(x1, y1, x2, y2, side)
-  const mx = (x1 + x2) / 2
-  const my = (y1 + y2) / 2
+/** A segment's label beside it, at `place`; with none it goes below, on a dimension line. */
+function SegLabel({ x1, y1, x2, y2, text, place }: { x1: number; y1: number; x2: number; y2: number; text: string; place: LabelPlace | null }) {
+  if (!place) return <DimLabel x1={x1} y1={y1} x2={x2} y2={y2} text={text} />
   return (
-    <text data-geo="seg-label" x={mx + nx * 14} y={my + ny * 14} textAnchor="middle" dominantBaseline="middle" fill={INK} fontSize={13} {...HALO}>
+    <text data-geo="seg-label" x={place.x} y={place.y} textAnchor="middle" dominantBaseline="middle" fill={INK} fontSize={13} {...HALO}>
       {text}
     </text>
   )
@@ -453,9 +460,87 @@ function placePointLabels(
   return sides
 }
 
+/** How far a segment's label sits from the middle of its segment. */
+const SEG_GAP = 14
+
+/** A label beside its segment: where it usually goes, its other spots, and its box in one. Null: no label, or one drawn below. */
+function besideSegment(seg: GeoSegment, at: (id: string) => { x: number; y: number }) {
+  const text = seg.label
+  if (!text || seg.labelSide === 'below') return null
+  const a = at(seg.from)
+  const b = at(seg.to)
+  const own: Stroke = [a.x, a.y, b.x, b.y]
+  // Closer than textBox: a point and a space are narrow, and what counts here is the ink.
+  const half = [...text].reduce((w, c) => w + (' .,'.includes(c) ? 3.6 : 7.4), 0) / 2
+  const spot = (side: 'above' | 'below', d: number): LabelPlace => {
+    const [nx, ny] = sideNormal(...own, side)
+    return { x: (a.x + b.x) / 2 + nx * d, y: (a.y + b.y) / 2 + ny * d }
+  }
+  const box = ({ x, y }: LabelPlace, room = 0): Box => ({ l: x - half - room, t: y - 5 - room, r: x + half + room, b: y + 5 + room })
+  return { own, spot, box, usual: spot('above', SEG_GAP) }
+}
+
+type SideLabel = ReturnType<typeof besideSegment>
+
+/** Is this label on a stroke, or on something already placed? (segmentHitsBox adds 2 px of its own.) */
+function inTheWay(label: NonNullable<SideLabel>, place: LabelPlace, taken: readonly Box[], strokes: readonly Stroke[], room = 0): boolean {
+  return strokes.some((s) => segmentHitsBox(s, label.box(place, room - 2))) || taken.some((t) => overlaps(t, label.box(place, room)))
+}
+
+/**
+ * Where the label beside each segment goes when one of them is in the way: a long one ("3x − 28") lies on a slanted segment,
+ * one inside a narrow corner lies on the corner's other side. It moves out until it is clear of its own segment, or goes to
+ * the other side of it, or a little farther out (past the letters at the ends of a short segment), whichever is free first.
+ */
+function placeSideLabels(labels: readonly SideLabel[], h: number, taken: Box[], strokes: readonly Stroke[]): (LabelPlace | null)[] {
+  return labels.map((label) => {
+    if (!label) return null
+    const nearest = (side: 'above' | 'below') => {
+      let d = SEG_GAP
+      // The limit is for a segment without a length, which has no side to move to.
+      while (d < 90 && segmentHitsBox(label.own, label.box(label.spot(side, d), 1))) d++
+      return d
+    }
+    const free = (place: LabelPlace) => {
+      const box = label.box(place, 1)
+      return box.l >= 2 && box.r <= VW - 2 && box.t >= 2 && box.b <= h - 2 && !inTheWay(label, place, taken, strokes, 1)
+    }
+    let place = label.usual
+    if (inTheWay(label, place, taken, strokes)) {
+      const out = { above: nearest('above'), below: nearest('below') }
+      const spots = [0, 4, 8, 12, 16, 20].flatMap((more) => (['above', 'below'] as const).map((side) => label.spot(side, out[side] + more)))
+      place = spots.find(free) ?? place
+    }
+    taken.push(label.box(place))
+    return place
+  })
+}
+
+type AxisNames = { x: LabelPlace | null; y: LabelPlace | null }
+
+/**
+ * The grid's "x" and "y": above the right end of one axis, beside the top of the other. When a label or a line is there:
+ * across the axis, a step off it, past its end, or a little way back along it.
+ */
+function placeAxisNames(grid: GeoFigureSpec['grid'], sx: (x: number) => number, sy: (y: number) => number, taken: readonly Box[], strokes: readonly Stroke[]): AxisNames {
+  const names: AxisNames = { x: null, y: null }
+  if (!grid) return names
+  const boxOf = ({ x, y }: LabelPlace): Box => ({ l: x - 4, t: y - 8, r: x + 4, b: y + 3 })
+  const free = (spots: LabelPlace[]) => {
+    const unlabeled = spots.filter((spot) => !taken.some((t) => overlaps(t, boxOf(spot))) && !(names.x && overlaps(boxOf(names.x), boxOf(spot))))
+    return unlabeled.find((spot) => !strokes.some((s) => segmentHitsBox(s, boxOf(spot)))) ?? unlabeled[0] ?? spots[0]!
+  }
+  const back = [0, -16, 14, 28]
+  if (grid.yMin <= 0 && grid.yMax >= 0) names.x = free(back.flatMap((b) => [-6, 14, -13, 21].map((d) => ({ x: sx(grid.xMax) - 7 - b, y: sy(0) + d }))))
+  if (grid.xMin <= 0 && grid.xMax >= 0) names.y = free(back.flatMap((b) => [9, -9, 16, -16].map((d) => ({ x: sx(0) + d, y: sy(grid.yMax) + 12 + b }))))
+  return names
+}
+
 /**
  * Every label's spot, in drawing order: point letters, then angle labels, then line names. Each one keeps
- * clear of the lines, of the labels placed before it, and of the figure's edge.
+ * clear of the lines, of the labels placed before it, and of the figure's edge. A label beside a segment has its usual spot,
+ * which the angle labels do not know about: when that does not work out, those labels are placed before the angles'.
+ * (The generators' copy of this, unit5Layout.ts, has only the usual spots: it refuses a figure where one is in the way.)
  */
 function placeLabels(spec: GeoFigureSpec) {
   const { sx, sy, h } = layoutOf(spec)
@@ -476,9 +561,20 @@ function placeLabels(spec: GeoFigureSpec) {
   const strokes = drawnStrokes(spec, at, h, sx)
   // What later labels keep off: the drawn lines plus each leader line as it is placed.
   const avoid = [...strokes]
-  const anglePlaces = placeAngleLabels(spec, at, h, taken, avoid)
+  const letters = [...taken]
+  const sideLabels = (spec.segments ?? []).map((seg) => besideSegment(seg, at))
+  let anglePlaces = placeAngleLabels(spec, at, h, taken, avoid)
+  let segPlaces: (LabelPlace | null)[] = sideLabels.map((label) => label && label.usual)
+  if (sideLabels.some((label, i) => label && (inTheWay(label, label.usual, taken, avoid) || sideLabels.some((o, j) => o && j < i && overlaps(o.box(o.usual), label.box(label.usual)))))) {
+    taken.splice(0, taken.length, ...letters)
+    avoid.splice(0, avoid.length, ...strokes)
+    segPlaces = placeSideLabels(sideLabels, h, taken, avoid)
+    anglePlaces = placeAngleLabels(spec, at, h, taken, avoid)
+  } else {
+    for (const label of sideLabels) if (label) taken.push(label.box(label.usual))
+  }
   const linePlaces = placeLineLabels(spec, at, h, taken, avoid)
-  return { sx, sy, h, at, pointSides, anglePlaces, linePlaces, strokes }
+  return { sx, sy, h, at, pointSides, anglePlaces, linePlaces, segPlaces, axisNames: placeAxisNames(spec.grid, sx, sy, taken, avoid), strokes }
 }
 
 /** One drawn label as a box in SVG units (the viewBox is 360 wide), for checks that labels stay apart. */

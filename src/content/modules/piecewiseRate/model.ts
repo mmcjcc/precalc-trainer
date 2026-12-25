@@ -367,9 +367,23 @@ function mergeDots(dots: GraphDot[]): GraphDot[] {
   return out
 }
 
-/** Square window so a slope reads as a slope. Rays are clipped to the window; far samples do not stretch it. */
+/** Every drawn piece ends at most this far above or below the x-axis when the graph is all she has: a grid she can count. */
+const READABLE = 10
+
+export function readable(pieces: readonly BuiltPiece[]): boolean {
+  return pieces.every((p) => [p.lo, p.hi].every((e) => finite(e) && Math.abs(ratToNumber(evalExpr(p.expr, e))) <= READABLE))
+}
+
+/** The window's own width in x, for a graph so tall that the same scale both ways would press it into a corner. */
+function widthOf(pieces: readonly BuiltPiece[]): [number, number] {
+  const xs = [0, ...pieces.flatMap((p) => [p.lo, p.hi]).filter(finite).map(ratToNumber)]
+  return [Math.floor(Math.min(...xs) - 1), Math.ceil(Math.max(...xs) + 1)]
+}
+
+/** Square window so a slope reads as a slope, unless it is tall. Rays are clipped to the window; far samples do not stretch it. */
 export function sketchOf(pieces: readonly BuiltPiece[]): GraphSpec {
-  const [lo, hi] = windowOf(pieces)
+  const [yLo, yHi] = windowOf(pieces)
+  const [lo, hi] = yHi - yLo <= 24 ? [yLo, yHi] : widthOf(pieces)
   const runs: GraphSample[][] = []
   const dots: GraphDot[] = []
   for (const p of pieces) {
@@ -378,7 +392,7 @@ export function sketchOf(pieces: readonly BuiltPiece[]): GraphSpec {
     pushDot(dots, p, 'lo')
     pushDot(dots, p, 'hi')
   }
-  return { kind: 'function', xDomain: [lo, hi], yDomain: [lo, hi], runs, dots: mergeDots(dots) }
+  return { kind: 'function', xDomain: [lo, hi], yDomain: [yLo, yHi], runs, dots: mergeDots(dots) }
 }
 
 export function showMinus(text: string): string {

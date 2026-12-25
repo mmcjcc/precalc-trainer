@@ -148,7 +148,7 @@ export function StopDialog({
 
   if (variant === 'sheet') {
     return (
-      <div className="fixed inset-0 z-40 flex items-end justify-center" data-path-sheet="">
+      <div className="fixed inset-0 z-40 m-0 flex items-end justify-center" data-path-sheet="">
         <div aria-hidden className="absolute inset-0 bg-navy/40" onClick={onClose} />
         <div
           ref={panelRef}
@@ -169,7 +169,7 @@ export function StopDialog({
   return (
     <>
       {/* A tap anywhere outside closes it. */}
-      <div aria-hidden className="fixed inset-0 z-30" onClick={onClose} data-path-popover-backdrop="" />
+      <div aria-hidden className="fixed inset-0 z-30 m-0" onClick={onClose} data-path-popover-backdrop="" />
       <div
         ref={panelRef}
         role="dialog"

@@ -92,8 +92,9 @@ export function BottomSheet({ open, onClose, title, children, id }: Props) {
 
   const dialog = useLayout() === 'tablet'
   if (!open) return null
+  // m-0: in a space-y column it would get that column's margin, and end above the bottom of the screen.
   return (
-    <div className={`fixed inset-0 z-40 flex justify-center ${dialog ? 'items-center p-6' : 'items-end'}`} data-sheet={dialog ? 'dialog' : 'sheet'}>
+    <div className={`fixed inset-0 z-40 m-0 flex justify-center ${dialog ? 'items-center p-6' : 'items-end'}`} data-sheet={dialog ? 'dialog' : 'sheet'}>
       <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 bg-navy/40" tabIndex={-1} />
       <div
         ref={panelRef}

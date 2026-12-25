@@ -1270,7 +1270,8 @@ export function drawIsosceles(seed: number): GeoBuilt {
       from: i === 2 ? ids[2]! : ids[i]!,
       to: i === 2 ? ids[0]! : ids[(i + 1) % 3]!,
       label: formatLin(bySide[i]!),
-      labelSide: i === 1 ? ('below' as const) : ('above' as const),
+      // The base's length goes under the triangle, the legs' lengths beside them.
+      labelSide: i === across(apex) ? ('below' as const) : ('above' as const),
     }))
     const figure: GeoFigureSpec = {
       ariaLabel: `Triangle ${name}. Angles at ${ids[a]} and ${ids[b]} have 1 arc. Side ${s0} is labeled ${formatLin(bySide[0]!)}, side ${s1} is labeled ${formatLin(bySide[1]!)}, and side ${s2} is labeled ${formatLin(bySide[2]!)}.`,

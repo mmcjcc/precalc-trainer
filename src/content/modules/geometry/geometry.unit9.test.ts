@@ -390,4 +390,21 @@ describe('unit 9 variety and mix', () => {
     },
     HEAVY,
   )
+
+  it(
+    'the base of a rectangle is the side that lies lower: at most 40 degrees from level',
+    () => {
+      const turns = new Set<number>()
+      for (const seed of SEEDS) {
+        if (generateProblem('geoPolygonArea', 'ar.basic', seed).params.shape !== 'rectangle') continue
+        const at = new Map(answerOf('geoPolygonArea', 'ar.basic', seed).figure.points.map((q) => [q.id, q]))
+        const [a, b] = [at.get('A')!, at.get('B')!]
+        const steep = Math.round((Math.atan2(Math.abs(b.y - a.y), Math.abs(b.x - a.x)) * 180) / Math.PI)
+        expect(steep, String(seed)).toBeLessThanOrEqual(40)
+        turns.add(steep)
+      }
+      expect(turns.size).toBeGreaterThanOrEqual(4)
+    },
+    HEAVY,
+  )
 })

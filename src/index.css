@@ -58,8 +58,9 @@ body { min-height: 100%; background: #fff; color: var(--color-ink); overflow-wra
 input, textarea, select, button { font: inherit; }
 input[type="text"], input[type="password"], input:not([type]), textarea { font-size: max(16px, 1rem); }
 
-/* Focus is always visible (keyboard-first desktop). */
-:focus-visible { outline: 3px solid var(--color-gold); outline-offset: 2px; box-shadow: 0 0 0 1px var(--color-navy); }
+/* Focus is always visible (keyboard-first desktop). The panel of a dialog takes focus as it opens, so that a screen reader
+   starts there; it is not a control and gets no ring around it (:where keeps the rule as weak as it was). */
+:focus-visible:not(:where([role="dialog"][tabindex="-1"])) { outline: 3px solid var(--color-gold); outline-offset: 2px; box-shadow: 0 0 0 1px var(--color-navy); }
 
 /* A page's heading takes focus after navigation (components/PageAnnouncer.tsx) so a screen reader starts there. It is
    not a control, so it draws no ring. */
