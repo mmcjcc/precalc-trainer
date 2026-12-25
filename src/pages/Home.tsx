@@ -8,10 +8,11 @@ import { includesSubject, STORE } from '@/edition'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { PageScreen } from '@/components/ErrorScreens'
 import { UnitPath } from '@/components/path/UnitPath'
-import { TodayCard } from '@/components/rewards/TodayCard'
+import { TodayPart } from '@/components/rewards/TodayCard'
 import { SatContinueCard } from '@/components/sat/ContinueCard'
 import { SatNotice } from '@/components/sat/SatNotice'
 import { ResumeSetCard, StartSetButton } from '@/components/set/TodaySet'
+import { StickyColumn } from '@/components/StickyColumn'
 import { useBreakpoint } from '@/components/useBreakpoint'
 import {
   COURSES,
@@ -720,23 +721,9 @@ function HomeScreen() {
   )
   const resumed = activeSet ? resumeSet(activeSet) : null
 
-  // The tablet layout: two columns, today's part (the Today card, Start a set, Resume) beside the class's part (its
-  // units, the path, the modules), in the same order as the phone's one column.
-  const today = (
+  /** What she comes for: Start a set, or the work she can go on with. */
+  const actions = (
     <>
-      <header className="space-y-2">
-        <h1 className={`${phone ? 'text-2xl' : 'text-3xl'} font-semibold text-navy`}>{APP_NAME}</h1>
-        {!phone && (
-          <p className="max-w-2xl text-navy/80">
-            {STORE
-              ? 'Practice that checks your work as you go. Every line is checked against the one before it, and a mistake gets named the moment it happens.'
-              : 'Practice that checks your work as you go. In math, every line is checked against the one before it; in science, every answer is checked with its units and figures. A mistake gets named the moment it happens.'}
-          </p>
-        )}
-      </header>
-
-      <SaveNotice />
-      {rewards && <TodayCard />}
       <SatContinueCard primary={!phone} />
       {setCount > 0 && !satHub && (
         <div className={phone ? 'space-y-1' : 'max-w-sm space-y-1'}>
@@ -758,6 +745,25 @@ function HomeScreen() {
       )}
       {/* A saved attempt this build cannot open (a retired module or template) is not offered (attemptListed.ts). */}
       {attempt && !attemptInSet && attemptListed(attempt) && <ContinueCard attempt={attempt} primary={!phone} />}
+    </>
+  )
+  // The tablet layout: two columns, today's part (the goal, Start a set, Resume, the quests and mistakes) beside the
+  // class's part (its units, the path, the modules), in the same order as the phone's one column.
+  const today = (
+    <>
+      <header className="space-y-2">
+        <h1 className={`${phone ? 'text-2xl' : 'text-3xl'} font-semibold text-navy`}>{APP_NAME}</h1>
+        {!phone && (
+          <p className="max-w-2xl text-navy/80">
+            {STORE
+              ? 'Practice that checks your work as you go. Every line is checked against the one before it, and a mistake gets named the moment it happens.'
+              : 'Practice that checks your work as you go. In math, every line is checked against the one before it; in science, every answer is checked with its units and figures. A mistake gets named the moment it happens.'}
+          </p>
+        )}
+      </header>
+
+      <SaveNotice />
+      {rewards ? <TodayPart>{actions}</TodayPart> : actions}
       {/* An installed phone app has no "add to home screen" step. */}
       {!STORE && <A2HSCard quiet={phone} />}
     </>
@@ -866,9 +872,9 @@ function HomeScreen() {
     </div>
   ) : (
     <div className="mx-auto grid max-w-[88rem] grid-cols-[minmax(0,22rem)_minmax(0,1fr)] items-start gap-8" data-columns={2}>
-      <div className="space-y-6" data-home-column="today">
+      <StickyColumn className="space-y-6" data-home-column="today">
         {today}
-      </div>
+      </StickyColumn>
       <div className="space-y-6" data-home-column="class">
         {classPart}
       </div>

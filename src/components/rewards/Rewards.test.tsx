@@ -258,7 +258,8 @@ describe('the top of Home', () => {
     expect(within(today).getByText('30 XP to today’s goal.')).toBeTruthy()
     expect(within(today).getByText('Meet today’s goal to start a streak · 0 of 7 this week')).toBeTruthy()
     expect(within(within(today).getByRole('list', { name: 'This week' })).getAllByRole('listitem')).toHaveLength(7)
-    const cards = within(today).getByRole('list', { name: 'Mistakes to squash' })
+    const tasks = screen.getByRole('region', { name: 'Quests and mistakes' })
+    const cards = within(tasks).getByRole('list', { name: 'Mistakes to squash' })
     const items = within(cards).getAllByRole('listitem')
     expect(items).toHaveLength(3)
     expect(items[0]!.textContent).toContain(ERROR_PATTERNS.no_sign_flip.title)
@@ -269,7 +270,7 @@ describe('the top of Home', () => {
     expect(items[2]!.textContent).toContain(ERROR_PATTERNS.dropped_union.title)
     expect(within(items[0]!).getByRole('link').getAttribute('href')).toMatch(/^\/p\/inequalities\/ineq\.linear\//)
     // The whole collection is the Monsters tab (components/monsters).
-    expect(within(today).getByRole('link', { name: 'The whole collection' }).getAttribute('href')).toBe('/monsters')
+    expect(within(tasks).getByRole('link', { name: 'The whole collection' }).getAttribute('href')).toBe('/monsters')
   })
 
   it('a streak: “N-day streak”, the week’s days, and the rest days saved', { timeout: PAGE_TIMEOUT }, () => {
@@ -291,7 +292,7 @@ describe('the top of Home', () => {
     seedHome()
     renderHome()
     expect(screen.queryByRole('region', { name: 'Today' })).toBeNull()
-    expect(document.querySelector('[data-rewards-today]')).toBeNull()
+    expect(document.querySelector('[data-rewards-today], [data-rewards-tasks]')).toBeNull()
     expect(screen.queryByText(/XP/)).toBeNull()
   })
 })

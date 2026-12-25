@@ -47,9 +47,11 @@ phase; this phase adds the session loop around them, in the family web app too (
    tapped. Google Play forbids an ad between a tap and what the button does, so nothing else runs it: not "See results",
    "Next in set", "Another set", a tab or the Back button. The store app registers its interstitial with
    `registerResultsBreak({ notice, run })`; nothing here shows an ad, and then "Done" just goes.
-7. **Home on a phone is a Today screen**: the app's name as a short title (no paragraph), the rewards' Today card (rewards
+7. **Home on a phone is a Today screen**: the app's name as a short title (no paragraph), today's goal and streak (rewards
    on), ONE big primary button "Start a set" with "3 problems, about 5 minutes" under it, then Resume (the set, then the
-   unfinished problem when it is not the set's), then the class and unit lists as they were, their buttons outlined.
+   unfinished problem when it is not the set's), then the quests and the mistakes to squash (rewards on), then the class
+   and unit lists as they were, their buttons outlined. (Until 2026-12-24 the quests and mistakes stood in the Today card,
+   before the button: with a week of practice behind her the button was a screen and a half down.)
    A wide screen keeps its layout and its filled buttons, plus the button.
 8. **Bottom tabs on a phone** (`components/TabBar.tsx`): Home, Ask (when the tutor is configured), Drill, Progress,
    Settings, Sandbox, the same destinations as the top navigation, each a line icon and a label, 56 px tall (each link at

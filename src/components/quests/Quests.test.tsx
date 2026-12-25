@@ -130,8 +130,8 @@ describe('the quests row on Home', () => {
     installPointer(true)
     store().setSettings({ rewards: true })
     const { unmount } = renderHome()
-    const todayCard = screen.getByRole('region', { name: 'Today' })
-    const row = within(todayCard).getByRole('region', { name: 'Quests: 0 of 3 done' })
+    const tasks = screen.getByRole('region', { name: 'Quests and mistakes' })
+    const row = within(tasks).getByRole('region', { name: 'Quests: 0 of 3 done' })
     const items = within(within(row).getByRole('list', { name: 'Today’s quests' })).getAllByRole('listitem')
     expect(items).toHaveLength(3)
     for (const li of items) {
