@@ -1,8 +1,9 @@
-import { useLayoutEffect } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { APP_NAME } from '@/appInfo'
 import { StudyIcon, withStudy } from '@/study/nav'
 import { NavIconSvg, railOf, type NavItem } from './navItems'
+import { useFittingNames } from './useFittingNames'
 
 /**
  * The rail's width on <html> while it is up (`--rail-w`, like the tab bar's `--tabbar-h`): the page, the keypad and the
@@ -20,6 +21,8 @@ export function NavRail({ items }: { items: readonly NavItem[] }) {
   const { pathname } = useLocation()
   const shown = withStudy(items)
   const current = railOf(pathname, shown)
+  const rail = useRef<HTMLDivElement>(null)
+  useFittingNames(rail)
 
   useLayoutEffect(() => {
     const root = document.documentElement
@@ -30,7 +33,7 @@ export function NavRail({ items }: { items: readonly NavItem[] }) {
   }, [])
 
   return (
-    <div className="nav-rail" data-nav-rail="">
+    <div ref={rail} className="nav-rail" data-nav-rail="">
       <Link
         to="/"
         aria-label={APP_NAME}
@@ -58,7 +61,12 @@ export function NavRail({ items }: { items: readonly NavItem[] }) {
                   >
                     {item.to === '/study' ? <StudyIcon /> : <NavIconSvg icon={item.icon} />}
                   </span>
-                  <span className={`max-w-full truncate text-xs leading-tight ${active ? 'font-bold text-navy' : 'font-medium text-navy/80'}`}>{item.label}</span>
+                  <span
+                    data-name=""
+                    className={`max-w-full truncate text-[calc(0.75rem*var(--name-fit,1))] leading-tight ${active ? 'font-bold text-navy' : 'font-medium text-navy/80'}`}
+                  >
+                    {item.label}
+                  </span>
                 </Link>
               </li>
             )

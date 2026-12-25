@@ -5,7 +5,7 @@
  * Study, Monsters, Graph, Progress, Settings on every screen; the rail shows the same six first, then Ask (tutor configured)
  * and the Sandbox (family app) (docs/progress/phone-monsters.md, docs/progress/app-grapher.md, docs/progress/app-tablet.md).
  */
-import { render, screen, within } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AppShell } from '@/App'
@@ -17,6 +17,7 @@ import { getCourse } from '@/content'
 import { returningStudent } from '@/session/firstRunTesting'
 import { emptyRewards, resetStoreForTests } from '@/store'
 import { withStudy } from '@/study/nav'
+import { resetWindowSize, setWindowSize } from './layoutTesting'
 import { isNavActive, navItems, railOf, tabItems, tabOf } from './navItems'
 
 vi.mock('@/components/Graph', () => ({ Graph: () => <div data-testid="graph-stub" /> }))
@@ -105,6 +106,50 @@ describe('a phone: the bottom tab bar on menu screens', () => {
     expect(within(tabBar()!).getByRole('link', { name: 'Home' }).getAttribute('aria-current')).toBe('page')
     expect(within(tabBar()!).queryByRole('link', { name: 'Drill' })).toBeNull()
   })
+})
+
+describe('the names under the icons, with the largest text of the phone', () => {
+  /** Each name has 68 px; a letter takes 12 px, and a tenth more in bold. `wide`: the same bar where everything fits. */
+  function measured() {
+    const place = { wide: false }
+    const isName = (el: Element) => el instanceof HTMLElement && el.dataset.name !== undefined
+    const needs = (el: Element) => Math.round((el.textContent ?? '').length * 12 * ((el as HTMLElement).style.fontWeight === '700' ? 1.1 : 1))
+    vi.spyOn(Element.prototype, 'scrollWidth', 'get').mockImplementation(function (this: Element) {
+      return isName(this) ? needs(this) : 0
+    })
+    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockImplementation(function (this: Element) {
+      return isName(this) ? Math.min(needs(this), place.wide ? 400 : 68) : 0
+    })
+    return place
+  }
+  afterEach(() => {
+    vi.restoreAllMocks()
+    resetWindowSize()
+  })
+
+  it.each([
+    ['the tab bar', '[data-tab-bar]', 390],
+    ['the rail', '[data-nav-rail]', 1024],
+  ] as const)('%s: all of them get smaller until the widest fits whole, measured in bold', (_, selector, width) => {
+    const place = measured()
+    setWindowSize(width, 800, { coarse: true })
+    renderAt('/')
+    const bar = document.querySelector<HTMLElement>(selector)!
+    // "Monsters", "Progress" and "Settings": 106 px in bold for a place of 68.
+    expect(bar.style.getPropertyValue('--name-fit')).toBe('0.63')
+    const names = [...bar.querySelectorAll<HTMLElement>('[data-name]')]
+    expect(names.map((name) => name.textContent).slice(0, 6)).toEqual(['Home', 'Study', 'Monsters', 'Graph', 'Progress', 'Settings'])
+    for (const name of names) {
+      expect(name.className).toContain('var(--name-fit,1)')
+      expect(name.style.fontWeight).toBe('')
+    }
+    // The phone is turned, or the window made wider: measured again, and the names have their full size.
+    place.wide = true
+    act(() => {
+      window.dispatchEvent(new Event('resize'))
+    })
+    expect(bar.style.getPropertyValue('--name-fit')).toBe('')
+  }, PAGE_TIMEOUT)
 })
 
 describe('a phone: problem screens and a running set are full screen', () => {
