@@ -15,9 +15,12 @@ on:
         description: Move every seed by this much, so the tests see problems they have never seen (0 = the usual ones). Tests that name one problem fail then; a wide test that fails has found a rare fault.
         default: '0'
       odd_input:
-        description: Instead of the usual checks, type odd input into every box of every problem type (src/pages/flows/oddInput.sweep.tsx).
+        description: Instead of the usual checks, odd input and random taps on every problem type and the whole app (vitest.odd.config.mjs).
         type: boolean
         default: false
+      odd_round:
+        description: With odd_input, a number for other random taps (src/App.randomTaps.sweep.tsx).
+        default: '1'
 
 permissions:
   contents: read
@@ -105,9 +108,10 @@ jobs:
       - name: Install
         run: npm ci --no-audit --no-fund
 
-      - name: Odd input into every box
+      - name: Odd input into every box, random taps everywhere
         env:
           ODD_PART: ${{ matrix.part }}/8
+          ODD_ROUND: ${{ inputs.odd_round }}
         run: node node_modules/vitest/vitest.mjs run --config vitest.odd.config.mjs
 
   image:

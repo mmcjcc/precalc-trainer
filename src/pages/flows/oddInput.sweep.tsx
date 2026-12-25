@@ -96,7 +96,7 @@ it.each(TYPES)('%s %s', (moduleId, templateId) => {
   }
   /** True when something broke: it is noted, and the next problem is open. */
   const broke = (text: string) => {
-    if (errors.length === 0 && !/Something went wrong/.test(page())) return false
+    if (errors.length === 0 && !/hit a snag|Something went wrong/.test(page())) return false
     got.push(`«${short(text)}» ${(errors[0] ?? 'shows the error screen').split('\n').slice(0, 4).join(' | ').slice(0, 420)}`)
     errors.length = 0
     open()
