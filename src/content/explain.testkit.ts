@@ -20,6 +20,12 @@ export interface Explained {
 const MOST_LINES = 4
 const LONGEST = 220
 
+/** What a question shows, "3p⁴" or "N³⁻", the way it is typed: "3p4", "N3-". */
+export const typed = (text: string): string => [...text].map((ch) => '0123456789+-'['⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻'.indexOf(ch)] ?? ch).join('')
+
+/** A subshell or an ion shown the way it is typed: "3p4", "Zn2+", "N3-". */
+export const FLAT_CHEMISTRY = /\d[spdf]\d|(?<![A-Za-z])[A-Z][a-z]?\d?[+-](?![\w\d])/
+
 /** A part's answer as she sees it: the words of the right choice, or what she would type. */
 export const shownAnswer = (part: ExplainedPart): string => part.choices?.find((c) => c.id === part.answerText)?.text ?? part.answerText
 

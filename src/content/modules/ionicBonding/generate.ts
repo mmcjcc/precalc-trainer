@@ -7,6 +7,7 @@ import { makeRng, type Rng } from '@/content/rng'
 import type { DifficultyKnobs, IbCheck, IbScenario, IbStageId, IonicBondingAnswer, MbAsk, ProblemInstance, TemplateDef } from '@/content/types'
 import { formulaDisplay, IDE_NAMES } from '@/engine'
 import type { ElementInfo } from '@/engine/chem/elements'
+import { raisedCounts } from '@/engine/chem/words'
 import { explainIb, type IbGiven } from './explain'
 import { assertIonicBonding, canonicalIbAnswer, trapsForIb, type IbTrap } from './grade'
 import {
@@ -200,7 +201,7 @@ function drawValence(rng: Rng): Drawn {
   const el = rng.pick(VALENCE_POOL)
   const form = rng.pick(['name', 'config'] as const)
   const opener = form === 'name' ? rng.int(0, VALENCE_NAME_OPENERS.length - 1) : rng.int(0, VALENCE_CONFIG_OPENERS.length - 1)
-  const prompt = form === 'name' ? VALENCE_NAME_OPENERS[opener]!(el) : VALENCE_CONFIG_OPENERS[opener]!(atomConfigText(el.z))
+  const prompt = form === 'name' ? VALENCE_NAME_OPENERS[opener]!(el) : VALENCE_CONFIG_OPENERS[opener]!(raisedCounts(atomConfigText(el.z)))
   return { prompt, drafts: valenceDrafts(el, rng), given: form, params: { z: el.z, form, opener } }
 }
 

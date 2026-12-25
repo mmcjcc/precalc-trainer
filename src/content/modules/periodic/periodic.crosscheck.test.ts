@@ -4,6 +4,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { generateProblem } from '@/content'
+import { typed } from '@/content/explain.testkit'
 import { ELEMENTS, elementBySymbol, type ElementInfo } from '@/engine/chem/elements'
 import { TRENDS } from '@/engine/chem/trends'
 import type { PeriodicAnswer } from '@/content/types'
@@ -189,7 +190,7 @@ function checkValence(answer: PeriodicAnswer) {
     expect(stageText(answer, 'Valence electrons')).toBe(String(valenceOf(who(named[1]!))))
     return
   }
-  const config = /^Read this configuration: (.+)\.$/.exec(answer.prompt)
+  const config = /^Read this configuration: (.+)\.$/.exec(typed(answer.prompt))
   if (!config) throw new Error(answer.prompt)
   const read = readConfig(config[1]!)
   expect(stageText(answer, 'Valence electrons')).toBe(String(read.valence))
@@ -237,7 +238,7 @@ function checkTrends(answer: PeriodicAnswer) {
 }
 
 function checkIons(answer: PeriodicAnswer) {
-  const compare = /^Which is larger, (.+) or (.+)\?$/.exec(answer.prompt)
+  const compare = /^Which is larger, (.+) or (.+)\?$/.exec(typed(answer.prompt))
   if (compare) {
     const left = parseIon(compare[1]!)
     const right = parseIon(compare[2]!)
@@ -251,7 +252,7 @@ function checkIons(answer: PeriodicAnswer) {
     expect(stageText(answer, 'Larger one')).toBe(larger)
     return
   }
-  const series = /^These ions have the same number of electrons\. Rank them by ionic radius, (increasing|decreasing): (.+)\.$/.exec(answer.prompt)
+  const series = /^These ions have the same number of electrons\. Rank them by ionic radius, (increasing|decreasing): (.+)\.$/.exec(typed(answer.prompt))
   if (!series) throw new Error(answer.prompt)
   const direction = series[1] as 'increasing' | 'decreasing'
   const ions = series[2]!.split(',').map((token) => parseIon(token))

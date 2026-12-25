@@ -4,6 +4,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { generateProblem } from '@/content'
+import { typed } from '@/content/explain.testkit'
 import { ERROR_PATTERNS } from '@/engine'
 import type { IonicBondingAnswer } from '@/content/types'
 import { answerLeaks } from './facts'
@@ -39,7 +40,7 @@ describe('examples on the cards never coincide with a generated answer', () => {
             const surfaces: [string, string][] = [
               ['hint', stage.hint],
               ['nudge', stage.nudge],
-              ['prompt', answer.prompt],
+              ['prompt', typed(answer.prompt)],
             ]
             for (const trap of stage.traps) {
               const info = ERROR_PATTERNS[trap.id]

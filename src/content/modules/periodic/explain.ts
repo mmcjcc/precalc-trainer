@@ -208,7 +208,7 @@ function rankLines(property: PtProperty, direction: PtDirection, zs: readonly nu
 }
 
 /** "Zn²⁺", "Cl⁻" */
-const ionShown = ({ z, charge }: Species) => `${symbolOf(z)}${chargeDisplay(charge)}`
+export const ionShown = ({ z, charge }: Species) => `${symbolOf(z)}${chargeDisplay(charge)}`
 
 /** Losing electrons shrinks the atom, gaining them swells it. */
 function ionLines(z: number, charge: number): string[] {

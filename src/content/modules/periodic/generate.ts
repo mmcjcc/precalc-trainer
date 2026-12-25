@@ -6,7 +6,8 @@ import { problemId } from '@/content/registry'
 import { makeRng, type Rng } from '@/content/rng'
 import type { DifficultyKnobs, PeriodicAnswer, ProblemInstance, PtCheck, PtProperty, PtStageId, TemplateDef } from '@/content/types'
 import type { ElementInfo } from '@/engine/chem/elements'
-import { explainPt, explainWhy } from './explain'
+import { raisedCounts } from '@/engine/chem/words'
+import { explainPt, explainWhy, ionShown } from './explain'
 import { assertPeriodic, canonicalAnswer, trapsFor, type PtMistakeId, type PtTrap } from './grade'
 import {
   blockOf,
@@ -307,7 +308,7 @@ function valenceGroup(group: number): { prompt: string; drafts: BuiltStage[] } {
 function valenceConfig(el: ElementInfo): { prompt: string; drafts: BuiltStage[] } {
   const config = configurationOf(el.z).text
   return {
-    prompt: `Read this configuration: ${config}.`,
+    prompt: `Read this configuration: ${raisedCounts(config)}.`,
     drafts: [
       {
         id: 'a',
@@ -386,7 +387,8 @@ function drawIons(rng: Rng): { prompt: string; drafts: BuiltStage[]; params: Rec
     const pair = rng.pick(CHARGE_PAIRS)
     const symbol = symbolOf(pair.z)
     const ion = ionLabel(symbol, pair.charge)
-    const labels = rng.shuffle([symbol, ion])
+    const shown = ionShown(pair)
+    const labels = rng.shuffle([symbol, shown])
     return {
       prompt: `Which is larger, ${labels[0]} or ${labels[1]}?`,
       drafts: [
@@ -400,7 +402,7 @@ function drawIons(rng: Rng): { prompt: string; drafts: BuiltStage[]; params: Rec
           check: { kind: 'larger', z: pair.z, charge: pair.charge },
           choices: rng.shuffle([
             { id: symbol, text: symbol },
-            { id: ion, text: ion },
+            { id: ion, text: shown },
           ]),
         },
       ],
@@ -416,7 +418,7 @@ function drawIons(rng: Rng): { prompt: string; drafts: BuiltStage[]; params: Rec
   const banned = new Set<string>([answerText, ...trapsFor(check).map((trap) => trap.text)])
   const shown = showItems(rng, set.ions, (list) => list.map(speciesLabel).join(', '), banned)
   return {
-    prompt: `These ions have the same number of electrons. Rank them by ionic radius, ${direction}: ${shown.map(speciesLabel).join(', ')}.`,
+    prompt: `These ions have the same number of electrons. Rank them by ionic radius, ${direction}: ${shown.map(ionShown).join(', ')}.`,
     drafts: [
       {
         id: 'a',

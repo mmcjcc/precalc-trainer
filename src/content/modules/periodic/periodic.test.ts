@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { generateProblem, getModule, MODULES } from '@/content'
+import { typed } from '@/content/explain.testkit'
 import type { PeriodicAnswer, PtCheck } from '@/content/types'
 import { elementByZ } from '@/engine/chem/elements'
 import { TRENDS } from '@/engine/chem/trends'
@@ -258,7 +259,7 @@ describe.each(TEMPLATES)('%s over 300 seeds', (templateId) => {
           }
           expect(answerLeaks(stage.hint, stage.answerText)).toBe(false)
           expect(answerLeaks(stage.nudge, stage.answerText)).toBe(false)
-          if (!a.prompt.startsWith('Which is larger')) expect(answerLeaks(a.prompt, stage.answerText)).toBe(false)
+          if (!a.prompt.startsWith('Which is larger')) expect(answerLeaks(typed(a.prompt), stage.answerText)).toBe(false)
           if (stage.check.kind === 'rank' && stage.check.property !== 'metallic') {
             const ranked = stage.check.zs.map((z) => elementByZ(z)!)
             if (stage.check.property !== 'ionization') {
@@ -280,7 +281,7 @@ describe.each(TEMPLATES)('%s over 300 seeds', (templateId) => {
           if (graded.verdict === 'mistake') expect(graded.mistake).toBe(a.trap)
         }
         if (templateId === 'pt.trends' || (templateId === 'pt.ions' && a.prompt.startsWith('These ions'))) {
-          const shown = a.prompt.split(': ').pop()!.replace(/\.$/, '')
+          const shown = typed(a.prompt).split(': ').pop()!.replace(/\.$/, '')
           expect(shown).not.toBe(a.stages[0]!.answerText)
           for (const trap of a.stages[0]!.traps) expect(shown).not.toBe(trap.text)
         }

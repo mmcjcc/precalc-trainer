@@ -4,6 +4,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { generateProblem } from '@/content'
+import { typed } from '@/content/explain.testkit'
 import { ERROR_PATTERNS } from '@/engine'
 import type { PeriodicAnswer, PtCheck } from '@/content/types'
 import { elementBySymbol, ELEMENTS } from '@/engine/chem/elements'
@@ -99,7 +100,7 @@ describe('examples on the cards never coincide with a generated answer', () => {
               ['hint', stage.hint],
               ['nudge', stage.nudge],
             ]
-            if (!answer.prompt.startsWith('Which is larger')) surfaces.push(['prompt', answer.prompt])
+            if (!answer.prompt.startsWith('Which is larger')) surfaces.push(['prompt', typed(answer.prompt)])
             for (const trap of stage.traps) {
               const info = ERROR_PATTERNS[trap.id]
               surfaces.push([`${trap.id} witness`, trap.witness])

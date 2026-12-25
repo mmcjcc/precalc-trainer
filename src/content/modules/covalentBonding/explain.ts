@@ -171,7 +171,7 @@ function polarLines(m: CbMolecule): string[] {
   if (bondDiff(m) < NONPOLAR_BELOW) return [`Bonds first: for ${bond} the difference is ${gap}. That is below ${NONPOLAR_BELOW}, so the bonds are not polar.`, `Without polar bonds nothing pulls to one side, ${end(false)}`]
   // Hydrogen fluoride is past the upper cutoff too, but two nonmetals still share.
   const far = bondDiff(m) > IONIC_ABOVE
-  const polar = `Bonds first: for ${bond} the difference is ${gap}. That is ${far ? 'far ' : ''}above ${NONPOLAR_BELOW}, so ${m.central ? 'each bond' : 'the bond'} is ${far ? 'very ' : ''}polar.`
+  const polar = `Bonds first: for ${bond} the difference is ${gap}. That is ${far ? 'far ' : ''}above ${NONPOLAR_BELOW}, so ${m.central ? 'each bond' : 'the bond'} is ${far ? 'very ' : ''}polar.${far ? ` ${x} and ${y} are both nonmetals, so they still share the electrons.` : ''}`
   if (!m.central) return [polar, `There is only one bond, and nothing cancels its pull, ${end(true)}`]
   const shape = moleculeShape(m)
   return [polar, `Then the shape: ${lower(shape)}. ${PULLS[shape]!}, ${end(shape === 'Bent' || shape === 'Trigonal pyramidal')}`]
@@ -200,10 +200,20 @@ export function shapeLines(m: CbMolecule | null, bonded: number, lone: number): 
   return [first, m && m.bondOrder > 1 ? `A double bond is one group, so that makes ${groups}` : `That makes ${groups}`, `${PLACES[shape]}: ${lower(shape)}.`]
 }
 
+/** Molecules whose measured angle is more than five degrees away from the simple model: the lines say so. */
+export const MEASURED_ANGLE: Readonly<Partial<Record<string, number>>> = { H2S: 92, PH3: 94, PCl3: 100, Cl2O: 111 }
+
 /** Why a lone pair makes the angle smaller is the next part's question, so this one says by how much the model shrinks it. */
-export function angleLines(bonded: number, lone: number): string[] {
+export function angleLines(m: CbMolecule | null, bonded: number, lone: number): string[] {
   const angle = angleOf(bonded, lone)
-  if (lone > 0) return [`${bonded + lone} electron groups without a lone pair would be 109.5 degrees apart.`, `The model takes about 2.5 degrees off for each lone pair: 109.5 − ${lone === 1 ? '' : `${lone} × `}2.5 = ${angle} degrees.`]
+  if (lone > 0) {
+    const measured = m && MEASURED_ANGLE[m.formula]
+    const estimate = measured ? ` That is only an estimate: measured in real ${show(m)}, the angle is about ${measured} degrees.` : ''
+    return [
+      `${bonded + lone} electron groups without a lone pair would be 109.5 degrees apart.`,
+      `The model takes about 2.5 degrees off for each lone pair: 109.5 − ${lone === 1 ? '' : `${lone} × `}2.5 = ${angle} degrees.${estimate}`,
+    ]
+  }
   if (bonded === 2) return ['The two bonds point in opposite directions, so together they form a straight line.', `A straight line is ${angle} degrees.`]
   if (bonded === 3) return ['The three bonds lie flat and share a full turn of 360 degrees equally.', `360 ÷ 3 = ${angle} degrees.`]
   return ['On paper four bonds look 90 degrees apart, but in space they can spread wider.', `Pointing to the corners of a tetrahedron, they are ${angle} degrees apart.`]

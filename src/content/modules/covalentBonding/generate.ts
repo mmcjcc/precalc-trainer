@@ -406,7 +406,7 @@ function shapeDrafts(m: CbMolecule | null, bonded: number, lone: number, variant
           : 'The angle comes with the arrangement — picture the groups spreading as far as they can get.',
       ruleCard: 'cb.vsepr',
       check: { kind: 'angle', bonded, lone },
-      reveal: angleLines(bonded, lone),
+      reveal: angleLines(m, bonded, lone),
     },
   ]
   if (lone > 0) {

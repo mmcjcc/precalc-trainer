@@ -93,6 +93,7 @@ describe('the counting, for every molecule the types can ask', () => {
 
 it('shapes: atoms and lone pairs are the ones of the problem, and the reason waits for its own part', () => {
   const seen = { molecule: 0, stated: 0 }
+  const far = new Set<string>()
   const words = ['no', 'one', 'two', 'three', 'four']
   for (const { where, answer, parts } of problems('cb.shape')) {
     const { bonded, lone } = parts[0]!.check as { bonded: number; lone: number }
@@ -115,13 +116,18 @@ it('shapes: atoms and lone pairs are the ones of the problem, and the reason wai
     expect(shape).toContain(`${lone === 0 ? '' : `${bonded} + ${lone} = `}${bonded + lone} electron groups`)
     expect(`${shape} ${angle}`).not.toMatch(/push|room|drag|vanish|named/)
     if (why) expect(why).toContain(`${bonded} bonds and ${lone} lone pair`)
+    // Real H2S has 92 degrees, not 104.5: where the model is far off, the lines say what is measured.
+    const measured = / real (\S+), the angle is about (\d+) degrees\.$/.exec(angle)
+    expect(measured?.[2], where).toBe({ H2S: '92', PCl3: '100', Cl2O: '111' }[formula && /bonded to/.test(shape) ? formula : ''])
+    if (measured) far.add(formula!)
   }
   expect(Math.min(...Object.values(seen))).toBeGreaterThan(80)
+  expect(far.size).toBe(3)
   // The five shapes and their angles, by hand.
   const hand = [[2, 0, 'linear', '180'], [3, 0, 'trigonal planar', '120'], [4, 0, 'tetrahedral', '109.5'], [3, 1, 'trigonal pyramidal', '107'], [2, 2, 'bent', '104.5']] as const
   for (const [bonded, lone, name, degrees] of hand) {
     expect(shapeLines(null, bonded, lone).at(-1)).toMatch(new RegExp(`: ${name}\\.$`))
-    expect(angleLines(bonded, lone).at(-1)).toMatch(new RegExp(` ${degrees} degrees(?: apart)?\\.$`))
+    expect(angleLines(null, bonded, lone).at(-1)).toMatch(new RegExp(` ${degrees} degrees(?: apart)?\\.$`))
   }
 })
 
@@ -148,6 +154,7 @@ it('polarity: every difference is the larger value minus the smaller one, and th
     const values = [en(bond[1]!), en(bond[2]!)]
     expect([Number(bond[3]), Number(bond[4])], whole).toEqual([Math.max(...values), Math.min(...values)])
     expect(Number(bond[5]) >= 0.4, whole).toBe(bond[6] !== 'below')
+    expect(whole.includes('both nonmetals, so they still share'), whole).toBe(Number(bond[5]) > 1.7)
     kinds.add(`${bond[6]} ${/Then the shape: ([a-z ]+)\./.exec(whole)?.[1] ?? 'no shape'}`)
   }
   expect([...kinds].sort()).toEqual(['above bent', 'above linear', 'above no shape', 'above tetrahedral', 'above trigonal pyramidal', 'below no shape', 'far above no shape', 'one element'])

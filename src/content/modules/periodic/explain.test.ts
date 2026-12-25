@@ -4,7 +4,7 @@
  */
 import { describe, expect, it, vi } from 'vitest'
 import { generateProblem } from '@/content'
-import { lineFaults, shownAnswer } from '@/content/explain.testkit'
+import { FLAT_CHEMISTRY, lineFaults, shownAnswer, typed } from '@/content/explain.testkit'
 import type { PeriodicAnswer, PtCheck } from '@/content/types'
 import { elementBySymbol, elementByZ, type ElementInfo } from '@/engine/chem/elements'
 import { trendByZ } from '@/engine/chem/trends'
@@ -25,6 +25,13 @@ const numbers = (text: string) => (text.match(/\d+/g) ?? []).map(Number)
 const raised = (bit: string) => bit.slice(0, 2) + [...bit.slice(2)].map((d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(d)]).join('')
 
 describe.each(TYPES)('%s', (id) => {
+  it('the question shows ions and configurations as printed, not as typed', () => {
+    for (const { where, answer } of problems(id)) {
+      expect(answer.prompt, where).not.toMatch(FLAT_CHEMISTRY)
+      for (const stage of answer.stages) for (const choice of stage.choices ?? []) expect(choice.text, where).not.toMatch(FLAT_CHEMISTRY)
+    }
+  })
+
   it('one to four plain lines a part, the last one with the answer', () => {
     for (const { where, answer } of problems(id)) {
       expect(lineFaults(answer), where).toEqual([])
@@ -81,7 +88,7 @@ it('valence electrons: the subshells of the highest shell, added up', () => {
   for (const { where, answer } of problems('pt.valence')) {
     if (answer.stages.length === 1) continue
     const [valence, block, period] = answer.stages.map((s) => s.reveal.join(' ')) as [string, string, string]
-    const bits = answer.prompt.match(/\d[spdf]\d+/g)!
+    const bits = typed(answer.prompt).match(/\d[spdf]\d+/g)!
     const highest = Math.max(...bits.map((b) => Number(b[0])))
     const outer = bits.filter((b) => Number(b[0]) === highest)
     expect(/here (.+?)\./.exec(valence)![1], where).toBe(outer.map(raised).join(' and '))

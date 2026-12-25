@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { generateProblem, getModule, MODULES } from '@/content'
+import { typed } from '@/content/explain.testkit'
 import type { IbCheck, IonicBondingAnswer } from '@/content/types'
 import { ERROR_PATTERNS, ionicPairProblem, valenceElectrons } from '@/engine'
 import { ALLOY_METALS, answerLeaks, BENDABLE_METALS, DOTS_ION_POOL, DOTS_NEUTRAL_POOL, PROPS_PAIRS, RESERVED_FORMULAS, SEA_METALS, TRANSFER_METALS, TRANSFER_NONMETALS, TRANSFER_PAIRS, VALENCE_POOL } from './facts'
@@ -279,7 +280,7 @@ describe.each(TEMPLATES)('%s over 300 seeds', (templateId) => {
           }
           expect(answerLeaks(stage.hint, stage.answerText)).toBe(false)
           expect(answerLeaks(stage.nudge, stage.answerText)).toBe(false)
-          expect(answerLeaks(a.prompt, stage.answerText)).toBe(false)
+          expect(answerLeaks(typed(a.prompt), stage.answerText)).toBe(false)
         }
         expect(trapPossible).toBe(true)
         expect(a.trap).toBeTruthy()

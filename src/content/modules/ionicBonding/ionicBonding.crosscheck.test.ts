@@ -6,6 +6,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { generateProblem } from '@/content'
+import { typed } from '@/content/explain.testkit'
 import type { IonicBondingAnswer } from '@/content/types'
 import { ELEMENTS, elementBySymbol, type ElementInfo } from '@/engine/chem/elements'
 
@@ -79,7 +80,7 @@ function bySymbolInParens(prompt: string): ElementInfo | null {
 
 function byConfiguration(prompt: string): ElementInfo {
   let electrons = 0
-  for (const m of prompt.matchAll(/\b([1-7])([spdf])(\d+)\b/g)) electrons += Number(m[3])
+  for (const m of typed(prompt).matchAll(/\b([1-7])([spdf])(\d+)\b/g)) electrons += Number(m[3])
   if (electrons === 0) throw new Error(`no configuration in: ${prompt}`)
   const el = ELEMENTS.find((item) => item.z === electrons)
   if (!el) throw new Error(`no element with ${electrons} electrons`)

@@ -6,6 +6,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { generateProblem } from '@/content'
+import { typed } from '@/content/explain.testkit'
 import type { PeriodicAnswer } from '@/content/types'
 import { ELEMENTS } from '@/engine/chem/elements'
 import { TRENDS } from '@/engine/chem/trends'
@@ -152,7 +153,7 @@ describe('chapter 6, answered again from the wording', () => {
       const column = /^How many valence electrons does an element in the (first|second) column have(?:, other than hydrogen)?\?$/.exec(a.prompt)
       const byGroup = column ? ([a.prompt, column[1] === 'first' ? '1' : '2'] as unknown as RegExpExecArray) : /^How many valence electrons does an element in group (\d+) have(?:, other than helium)?\?$/.exec(a.prompt)
       const named = byGroup ? null : /^How many valence electrons does (.+) have\?$/.exec(a.prompt)
-      const config = /^Read this configuration: (.+)\.$/.exec(a.prompt)
+      const config = /^Read this configuration: (.+)\.$/.exec(typed(a.prompt))
       expect(byGroup || named || config, where).toBeTruthy()
       if (byGroup) {
         const g = Number(byGroup[1])
@@ -208,8 +209,8 @@ describe('chapter 6, answered again from the wording', () => {
     for (let seed = 1; seed <= SEEDS; seed++) {
       const a = problem('pt.ions', seed)
       const where = `pt.ions/${seed}: ${a.prompt}`
-      const pair = /^Which is larger, (\S+) or (\S+)\?$/.exec(a.prompt)
-      const series = /^These ions have the same number of electrons\. Rank them by ionic radius, (increasing|decreasing): (.+)\.$/.exec(a.prompt)
+      const pair = /^Which is larger, (\S+) or (\S+)\?$/.exec(typed(a.prompt))
+      const series = /^These ions have the same number of electrons\. Rank them by ionic radius, (increasing|decreasing): (.+)\.$/.exec(typed(a.prompt))
       expect(pair || series, where).toBeTruthy()
       const ion = (text: string) => {
         const m = /^([A-Z][a-z]?)(\d*)([+-])?$/.exec(text)!

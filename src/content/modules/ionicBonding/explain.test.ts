@@ -4,7 +4,7 @@
  */
 import { describe, expect, it, vi } from 'vitest'
 import { generateProblem } from '@/content'
-import { earlyAnswers, lineFaults, shownAnswer } from '@/content/explain.testkit'
+import { earlyAnswers, FLAT_CHEMISTRY, lineFaults, shownAnswer, typed } from '@/content/explain.testkit'
 import type { IonicBondingAnswer } from '@/content/types'
 import { formulaDisplay } from '@/engine'
 import { elementByZ, type ElementInfo } from '@/engine/chem/elements'
@@ -46,7 +46,8 @@ it('from element to ion: columns, shells, protons and electrons are the ones of 
     const [valence, way, move, ion, config] = parts.map((p) => `${where}: ${p.text}`) as [string, string, string, string, string]
     const v = outer(e)
     const n = Math.abs(charge(e))
-    const shown = answer.prompt.match(/\d[spdf]\d+/g)
+    expect(answer.prompt, where).not.toMatch(FLAT_CHEMISTRY)
+    const shown = typed(answer.prompt).match(/\d[spdf]\d+/g)
     if (shown) {
       seen.config++
       const shell = Math.max(...shown.map((bit) => Number(bit[0])))
