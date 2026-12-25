@@ -16,6 +16,7 @@
  * not typed herself.
  */
 import { EXACT_ZERO, exactAbs, exactAdd, exactDiv, exactInt, exactMul, exactNeg, exactNum, exactPi, exactPow, exactQ, exactSqrt, isZero, tx, type TrigExact } from './exact'
+import { spellFractions } from '@/shared/fractionSigns'
 import { TrigOverflow, q, qDiv, qFromDecimal, qMul, type Q } from './rational'
 import { dropFinalStop, mixedNumberAt } from './typed'
 import { trigValue, type TrigFn } from './values'
@@ -81,7 +82,7 @@ const FN_WORDS: readonly [string, ExprFn][] = [
 
 /** Glyphs from the keypad and from other keyboards, to the reader's own. */
 export function normalizeExprText(raw: string): string {
-  return dropFinalStop(raw)
+  return spellFractions(dropFinalStop(raw))
     .replace(/[−–—]/g, '-')
     .replace(/[×·⋅]/g, '*')
     .replace(/÷/g, '/')

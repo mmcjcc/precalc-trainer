@@ -6,7 +6,7 @@
  * answer.
  */
 import type { ExpLogPart, ExpLogPartTrap } from '@/content/types'
-import { ERROR_PATTERNS, bareNumber, compileExpr, dropFullStop, exactEquals, exactLogValue, gradeLogValue, niceNumber, parseExpression, parseSetAnswer } from '@/engine'
+import { ERROR_PATTERNS, bareNumber, compileExpr, dropFullStop, exactEquals, exactLogValue, gradeLogValue, niceNumber, parseExpression, parseSetAnswer, plainPoint } from '@/engine'
 import { setsEqual } from '@/notation'
 import type { ErrorPatternId, SolutionSet } from '@/shared/types'
 import { anyShows } from './text'
@@ -178,8 +178,10 @@ interface Point {
 }
 
 function readPoint(raw: string): { ok: true; point: Point } | { ok: false; message: string } {
-  const t = dropFullStop(unminus(raw)).trim()
+  // "x = 0, y = 3", "(0; 3)" and "x = 0 and y = 3" are the point (0, 3), as in the vertex box.
+  const t = dropFullStop(plainPoint(unminus(raw))).trim()
   if (!t) return { ok: false, message: 'Type your answer first.' }
+  if (/^\(?\s*y\s*=.*[,;]|^\(?\s*y\s*=.*\band\b/i.test(t)) return { ok: false, message: 'Write x first, then y: a point is (x, y).' }
   const parts = topCommas(unwrap(t))
   if (parts.length !== 2 || !parts[0] || !parts[1]) return { ok: false, message: 'Write the intercept as a point with two coordinates, like (x, y).' }
   const x = numberOf(parts[0])

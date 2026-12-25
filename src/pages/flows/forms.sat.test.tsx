@@ -108,7 +108,8 @@ describe('SAT questions with a typed answer', () => {
     ['7/4', '7 / 4', 'right'],
     ['7/4', '4/7', 'wrong'],
     ['7/4', '-7/4', 'wrong'],
-    ['7/4', '1.75.', 'not counted: That is not a number yet. Try something like 12, 3.5 or 7/2.MarkCheck'],
+    ['7/4', '1.75.', 'right'],
+    ['7/4', '1.7.5', 'not counted: That is not a number yet. Try something like 12, 3.5 or 7/2.MarkCheck'],
     ['7/4', '?', 'not counted: Type an answer first. A guess costs nothing.MarkCheck'],
   ])('on the screen, %s typed %s: %s', (accept, raw, verdict) => {
     const item = satItem('alg.linear-eq-2v', 'st.l2-slope', 2)
@@ -122,12 +123,29 @@ describe('SAT questions with a typed answer', () => {
     ['1¾', /^not counted: Write 1 3\/4 as 7\/4 or 1\.75\./],
     ['2√3', /^not counted: One number only/],
     ['1,75', /^not counted: No comma here/],
+    ['1,750', /^wrong$/],
     ['7÷4', /^right$/],
     ['7/4.', /^right$/],
     ['4÷7', /^wrong$/],
     ['13/4', /^wrong$/],
   ])('sat-digits-joined: 7/4 typed %s', (raw, verdict) => {
     expect(answerSat(satItem('alg.linear-eq-2v', 'st.l2-slope', 2), raw)).toMatch(verdict)
+  })
+
+  it.each<[string, string, string, string]>([
+    // accept, typed, in the box, verdict: a comma is a thousands comma only where one can stand
+    ['1/8', '0,125', '0,125', 'invalid'],
+    ['1/8', '-0,125', '-0,125', 'invalid'],
+    ['1/8', '.125', '.125', 'right'],
+    ['1125', '1,125', '1125', 'right'],
+    ['1125', '01,125', '01 125', 'invalid'],
+    ['242/5', '48.4.', '48.4.', 'right'],
+    ['242/5', '48.5.', '48.5.', 'wrong'],
+    ['242/5', '4.8.4', '4.8.4', 'invalid'],
+    ['242/5', '48.4..', '48.4.', 'right'],
+  ])('%s typed %s: the box holds %s, %s', (accept, raw, held, verdict) => {
+    expect(keyed(raw)).toBe(held)
+    expect(gradeTyped(keyed(raw), { accept: [accept], traps: [] }).verdict).toBe(verdict)
   })
 
   it('a pasted mixed number is not cut to its whole part', () => {
@@ -289,7 +307,10 @@ describe('the grapher', () => {
 
   it.each([
     ['y = ', /right side is empty/],
-    ['y = sqrt x', /needs parentheses/],
+    // One letter after the root is under it; more than that is not clear.
+    ['y = sqrt 2x', /sqrt needs parentheses/],
+    ['y = √2x', /√ needs parentheses/],
+    ['y = √x(x + 1)', /√ needs parentheses/],
     ['x^2 + y^2 = 25', /Solve for y first/],
     ['h(t) = -16t^2 + 64t', /Write h in x/],
     // The sign itself is named now: more than "an operator has nothing next to it".

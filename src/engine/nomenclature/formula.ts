@@ -141,6 +141,8 @@ function readElement(s: Scanner): FormulaElementPart {
 }
 
 const ROMAN_GROUP = /^(?:I|II|III|IV|V|VI|VII|VIII)$/
+/** A charge in parentheses of its own at the end of an ion: SO4(2-). */
+const CHARGE_GROUP = /^\(\s*(?:\d*\s*[+\-−–]+|[+\-−–]\d+|[⁰¹²³⁴-⁹]*[⁺⁻]+)\s*\)\s*$/
 const STATE = /^\(\s*(aq|AQ|Aq|aQ|s|l|g)\s*\)/
 
 function readSequence(s: Scanner, depth: number): FormulaPart[] {
@@ -159,6 +161,7 @@ function readSequence(s: Scanner, depth: number): FormulaPart[] {
     }
     if (isLower(ch)) fail('case', `“${ch}” is lowercase where an element symbol starts. ${caseHint()}`, at, 1)
     if (ch === '(') {
+      if (s.mode === 'ion' && depth === 0 && parts.length > 0 && CHARGE_GROUP.test(s.src.slice(at))) return parts
       const state = STATE.exec(s.src.slice(at))
       if (state) {
         if (depth > 0) fail('unreadable', `(${state[1]}) goes at the very end of the formula.`, at, state[0].length)
@@ -336,8 +339,8 @@ export function readIon(text: string): IonParse {
     let charge: number
     let ambiguous = false
     if (isSupDigit(ch) || isSupSign(ch)) charge = readSuperscriptCharge(s)
-    else if (ch === '^') {
-      s.i++
+    else if (ch === '^' || ch === '(') {
+      if (ch === '^') s.i++
       skipSpaces(s)
       const open = s.src[s.i]
       const close = open === '(' ? ')' : open === '{' ? '}' : null

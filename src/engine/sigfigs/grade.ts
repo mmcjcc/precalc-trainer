@@ -229,7 +229,7 @@ function gradeValue(analysis: SigFigAnalysis, answer: string): SigFigGrade {
           ? 'Your arithmetic is right, but you kept more digits than the measurements support. Find the measurement that limits the answer, then round to match it.'
           : calc
             ? 'Your arithmetic is right, but you rounded away a digit you were allowed to keep. Look again at which measurement limits the answer.'
-            : 'You rounded correctly, but one step too far: your answer shows fewer figures than the question asks for.',
+            : 'You rounded correctly, but too far: your answer shows fewer figures than the question asks for.',
         s,
       )
   }

@@ -5,7 +5,7 @@
 import { parseSigFigNumeral } from '@/engine'
 import { ratAbs, ratCmp, ratEq, ratFirstPlace, ratFromDec, ratMul, ratSub, rat, roundRatToPlace, type Rat } from '@/engine/sigfigs/decimal'
 import { sigFigDec } from '@/engine/sigfigs/parse'
-import { approxValue, geoQty, geoSum, readGeoAnswer, sameGeoValue, type GeoQty, type GeoValue } from '../modules/geometry/answer'
+import { MIXED_SPACE, SIDE_BY_SIDE, approxValue, geoQty, geoSum, readGeoAnswer, sameGeoValue, type GeoQty, type GeoValue } from '../modules/geometry/answer'
 import { plainSigns } from './expr'
 import { figuresPhrase, gcd, placesPhrase, ratOfNumber } from './format'
 import type { AnswerWord } from './types'
@@ -196,11 +196,14 @@ function friendly(message: string): string {
 
 const qtyValue = (q: GeoQty): NumberValue => ({ kind: 'qty', q })
 
+const spaceInside = (text: string): string => (/\d\s+\d+\s*\//.test(text) ? MIXED_SPACE : SIDE_BY_SIDE)
+
 export function readExact(raw: string, opts: ExactOptions = {}): ExactParse {
   const text = bareNumber(raw, opts.unit === '°' ? undefined : opts.unit)
   if (text === '') return { ok: false, message: raw.trim() === '' ? 'Type your answer first.' : 'Type the number after the equals sign.' }
   if (/=/.test(text)) return { ok: false, message: 'Type only the number, without an equation around it.' }
-  const s = plainSigns(text)
+  // A phone ends an entry with a period.
+  const s = plainSigns(text).replace(/(?<!\.)\.\s*$/, '')
 
   // 1 1/2 is one and a half. Read as a product it would be one half, and a right answer would come out wrong.
   const mixed = /^([-+]?)\s*(\d+)\s+(\d+)\s*\/\s*(\d+)$/.exec(s)
@@ -214,7 +217,7 @@ export function readExact(raw: string, opts: ExactOptions = {}): ExactParse {
     const tidy = n < d && gcd(n, d) === 1
     return done(value, s, false, tidy ? undefined : 'The fraction part of that mixed number can be written more simply.')
   }
-  if (/\d\s+[\d.]/.test(s)) return { ok: false, message: 'There is a space inside that number. Take it out, or put a sign there.' }
+  if (/\d\s+[\d.]/.test(s)) return { ok: false, message: spaceInside(s) }
 
   // More decimal places than the reader keeps: only a calculator display, so compare it as a decimal.
   const long = /^([-+]?)(\d*)\.(\d{9,})\s*°?$/.exec(s)

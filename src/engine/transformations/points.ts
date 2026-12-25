@@ -50,7 +50,7 @@ function matchingClose(s: string, open: number): number {
 const blank = (s: string) => ' '.repeat(s.length)
 
 /** "x = -2, y = 2", "(x, y) = (-2, 2)", "P(-2, 2)" and "(-2; 2)." as "-2, 2", every character in its place. */
-function plainPoint(text: string): string {
+export function plainPoint(text: string): string {
   let t = text.replace(/(?<!\.)\.\s*$/, blank)
   t = t.replace(/^\s*\(\s*x\s*,\s*y\s*\)\s*=/i, blank).replace(/^\s*[A-Z]\s*['′]?\s*[:=]?\s*(?=\([^()]*[,;][^()]*\)\s*$)/i, blank)
   const named = /^(\s*\(?\s*)(x\s*=)(.*?)([,;]|\band\b)(\s*y\s*=)(.*)$/is.exec(t)

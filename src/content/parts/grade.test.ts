@@ -49,6 +49,37 @@ function table(name: string, p: Part, rows: readonly Row[]): void {
 // exact
 // ---------------------------------------------------------------------------
 
+table('exact -9/2: one-key fractions and the period of a sentence', part({ kind: 'exact', answer: '-9/2' }), [
+  ['-4½', 'right'],
+  ['-4 ½', 'right'],
+  ['-9⁄2', 'right'],
+  ['-9/2.', 'right'],
+  ['-4 1/2.', 'right'],
+  ['4½', 'wrong'],
+  ['-4¼', 'wrong'],
+  ['-9½', 'wrong'],
+  ['-9/4.', 'wrong'],
+])
+
+// 4½ is not 4 times 1/2.
+table('exact 2', part({ kind: 'exact', answer: '2' }), [
+  ['4½', 'wrong'],
+  ['8¼', 'wrong'],
+  ['2.', 'right'],
+])
+
+table('values -2, 1/2: a space that can mean two things', part({ kind: 'values', what: 'zeros', answer: ['-2', '1/2'] }), [
+  ['-2 1/2', 'right'],
+  ['1/2 -2', 'right'],
+  ['-2, 1/2.', 'right'],
+  ['1/2 - 2', 'wrong'],
+  ['1/2 -3', 'wrong'],
+  ['1 200', 'note', /comma/],
+  ['-2 1/3', 'note', /one number or two/],
+  ['-5/2', 'wrong'],
+  ['2, 1/2', 'wrong'],
+])
+
 table('exact 3√2 (pre-kit)', part({ kind: 'exact', answer: '3√2', traps: [trap('t_root3', '3√3'), trap('t_18', '18')] }), [
   ['3sqrt(2)', 'right'],
   ['3√2', 'right'],

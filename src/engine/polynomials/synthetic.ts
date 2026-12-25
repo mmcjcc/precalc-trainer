@@ -27,6 +27,7 @@ import {
   checked,
   dedupeCandidates,
   descending,
+  eitherReading,
   fromDescending,
   guard,
   invalidParse,
@@ -375,7 +376,11 @@ export function remainderMistakes(f: PolyInput, c: RatLike): NumberMistakeCandid
  * message points at the first column where the arithmetic goes wrong.
  */
 export function gradeSyntheticTable(f: PolyInput, c: RatLike, answer: SyntheticAnswer): PolyGrade {
-  return checked(() => gradeSyntheticTableUnchecked(f, c, answer))
+  const grade = (a: SyntheticAnswer) => checked(() => gradeSyntheticTableUnchecked(f, c, a))
+  const ask = (message: string): PolyGrade => ({ verdict: 'invalid', reason: 'unreadable', message })
+  const { bottom, products } = answer
+  const withBottom = (a: SyntheticAnswer) => (typeof bottom === 'string' ? eitherReading(bottom, (t) => grade({ ...a, bottom: t }), ask) : grade(a))
+  return typeof products === 'string' ? eitherReading(products, (t) => withBottom({ ...answer, products: t }), ask) : withBottom(answer)
 }
 
 function gradeSyntheticTableUnchecked(f: PolyInput, c: RatLike, answer: SyntheticAnswer): PolyGrade {
@@ -633,6 +638,12 @@ function gradeIsFactorUnchecked(f: PolyInput, c: RatLike, answer: boolean | stri
  * `sd_missing_placeholder`; other slips get a plain sentence that points at the entry without giving it away.
  */
 export function gradeCoefficientRow(f: PolyInput, answer: string | readonly string[]): PolyGrade {
+  const ask = (message: string): PolyGrade => ({ verdict: 'invalid', reason: 'unreadable', message })
+  if (typeof answer === 'string') return eitherReading(answer, (t) => gradeCoefficientText(f, t), ask)
+  return gradeCoefficientText(f, answer)
+}
+
+function gradeCoefficientText(f: PolyInput, answer: string | readonly string[]): PolyGrade {
   return checked(() => {
     const src = readPoly(f)
     if (!src || polyDeg(src.poly) < 1) return { verdict: 'unsupported', message: UNSUPPORTED }

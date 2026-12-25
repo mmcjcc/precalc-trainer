@@ -217,6 +217,11 @@ const FOUND: [string, [At, string[]][], RegExp?][] = [
   ['asymptotes-joined-with-or', [[at('rf.features', 1, 'Vertical asymptotes', { stage: 1 }), ['x = -1 or x = 4']]], /comma/i],
   ['critical-numbers-joined-with-and', [[at('sc.chart', 1, 'Critical numbers'), ['-5/2 and -5/3 and 5/3 and 3']]], /comma/i],
   ['one-plus-minus-for-the-list', [[at('pz.rational', 1, 'Possible rational zeros'), ['±1, 2, 4, 1/2']]], /in front of every number/],
+  ['numbers-with-spaces', [[at('pz.rational', 1, 'Rational zeros of f', { stage: 1 }), ['-4 -1 -1/2', '-1/2 -1 -4']], [at('sc.chart', 1, 'Critical numbers'), ['-5/2 -5/3 5/3 3']], [at('sc.chart', 39, 'Critical numbers'), ['-5 3/2']], [at('pz.rational', 2, 'Rational zeros of f', { stage: 1 }), ['-1 1/2']]]],
+  ['point-as-x-and-y', [[at('eg.features', 3, 'y-intercept', { stage: 3 }), ['x = 0, y = -7/4', 'x = 0 and y = -1.75', '(0; -7/4)', '(x, y) = (0, -7/4)']], [at('eg.features', 2, 'x-intercept', { stage: 3 }), ['x = 32, y = 0', '(32; 0)']]]],
+  ['none-with-a-period', [[at('pz.rational', 10, 'Rational zeros of f', { stage: 1 }), ['none.', 'None.']]]],
+  ['number-in-brackets', [[at('lf.decimal', 1, 'Answer'), ['[1.4160]']], [at('em.halflife', 1, 'Age'), ['[11797]']], [at('opt.wall', 2, 'x', { stage: 3 }), ['[34]']]]],
+  ['root-sign-on-a-letter', [[at('lp.condense', 1, 'Next line', { done: true }), ['log((√y)^2(y + 4))']]]],
   ['yards-abbreviated', [[at('opt.wall', 2, 'x', { stage: 3 }), ['34 yds']]]],
 ]
 describe('found: right answers that were refused', () => {
@@ -259,6 +264,14 @@ const NEAR: [At, string[]][] = [
   [at('ee.logarithmic', 1, 'Answer', TWO), ['-4', 'x = 9 or -4', '(-9)']],
   [at('ee.quadratic', 1, 'Answer', QUAD), ['(0, 8)', '0 and 1', '{1; 8}', '0; 3; 8']],
   [at('eg.features', 3, 'y-intercept', { stage: 3 }), ['(0, 1 3/4)', '(-1 3/4, 0)', '(0, -13/4)']],
+  [at('pz.rational', 2, 'Rational zeros of f', { stage: 1 }), ['-1 1/3', '-1 -1/2', '1 -1/2']],
+  [at('pz.rational', 10, 'Rational zeros of f', { stage: 1 }), ['-1.', 'none, 1', 'not none']],
+  [at('sc.chart', 1, 'Critical numbers'), ['-5/2 -5/3 5/3', '-5/2 -5/3 5/3 -3', '-5/2 -5/3 5 1/3 3']],
+  [at('sc.chart', 39, 'Critical numbers'), ['5 3/2', '-5 2/3', '-13/2', '-5 1/2']],
+  [at('eg.features', 3, 'y-intercept', { stage: 3 }), ['x = -7/4, y = 0', 'x = 0, y = 7/4', 'x = 0', '(-7/4; 0)', 'y = -7/4, x = 1']],
+  [at('lf.decimal', 1, 'Answer'), ['[1.4150]', '[1.4160, 1]', '[-1.4160]']],
+  [at('em.halflife', 1, 'Age'), ['[5730]']],
+  [at('lp.condense', 1, 'Next line', { done: true }), ['log(√y(y + 4))']],
   [at('eg.inverse', 2, 'f⁻¹(x)'), ['log₂(x - 4) - 3', 'log₄(x + 2) - 3']],
   [at('eg.inverse', 3, 'f⁻¹(x)'), ['5^[x + 1] - 4', '5^x - 1 - 4']],
 ]

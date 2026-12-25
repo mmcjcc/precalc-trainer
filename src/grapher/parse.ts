@@ -21,6 +21,7 @@
 import type { MathNode } from 'mathjs'
 import { parseExpression, parseStatement } from '@/engine'
 import { FUNC_NAMES, collectVars } from '@/engine/math'
+import { withHerRoot } from '@/engine/parse'
 import type { RelOp } from '@/shared/types'
 
 /** A relation sign as typed: the app's five, and ≠ (which the grapher turns away with a sentence). */
@@ -752,7 +753,7 @@ export function parseRows(texts: readonly string[]): ParsedRows {
       const ordered = [...letters].filter((l) => !RESERVED.has(l) && !functions.has(l)).sort((a, b) => firstIndex(raw, a) - firstIndex(raw, b))
       return { shape, letters: ordered, calls: [...calls], tex }
     } catch (e) {
-      if (e instanceof RowFail) return { shape: { kind: 'error', error: e.error }, letters: [], calls: [...calls], tex: { kind: 'plain', text: normalize(raw).text } }
+      if (e instanceof RowFail) return { shape: { kind: 'error', error: { ...e.error, message: withHerRoot(e.error.message, raw) } }, letters: [], calls: [...calls], tex: { kind: 'plain', text: normalize(raw).text } }
       throw e
     }
   })

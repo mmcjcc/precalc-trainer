@@ -11,6 +11,7 @@
 import type { ParseError, Rational } from '@/shared/types'
 import { rat, ratAbs, ratCompare, ratFromString, ratToString } from '@/notation/rational'
 import type { MathNode } from '../math'
+import { isSpacedList } from '../spacedList'
 import { dropFullStop, normalizeGlyphs, parseExpression } from '../parse'
 import { parseFunction } from '../functions/common'
 import { exactEval, surdRational, Unsupported } from '../functions/exact'
@@ -20,6 +21,7 @@ import { rp, toRational } from '../transformations/text'
 import type { PolyGrade, PolyInput, PolyMistakeKind } from './types'
 
 export { pretty }
+export { eitherReading } from '../spacedList'
 
 // ---------------------------------------------------------------------------
 // Guards
@@ -203,17 +205,9 @@ function parenthesizedList(raw: string, start: number, end: number): boolean {
 const LIST_SIGN = /^(?:[,;]\s*(?:(?:and|or)\b)?|(?:and|or)\b)/i
 
 /**
- * "-4 -1 -1/2": numbers with only spaces between them are a list too. A fraction right after a whole number ("1 1/2")
- * may be a mixed number, so that text is left whole.
- */
-function spacedList(text: string): boolean {
-  const words = text.trim().split(/\s+/)
-  return words.length > 1 && words.every((w) => ratFromString(w)) && !/(?:^|\s)[-+−]?\d+\s+\d+\/\d/.test(text)
-}
-
-/**
  * "{1, -2, 1/2}", "(1, -2, 1/2)", "1, -2, 1/2", "1; -2; 1/2", "1 and -2 and 1/2" or "1 -2 1/2" → its items (one
- * outer pair of braces, brackets or parentheses and a full stop at the end removed).
+ * outer pair of braces, brackets or parentheses and a full stop at the end removed). A possible mixed number, "-2 1/2",
+ * stays whole: the graders settle it with `eitherReading`.
  */
 export function splitList(text: string): ListItem[] {
   const raw = dropFullStop(text ?? '')
@@ -233,7 +227,7 @@ export function splitList(text: string): ListItem[] {
     const part = raw.slice(from, to)
     items.push({ text: part.trim(), start: from + (part.length - part.trimStart().length) })
   }
-  if (spacedList(raw.slice(start, end))) {
+  if (isSpacedList(raw.slice(start, end))) {
     for (const w of raw.slice(start, end).matchAll(/\S+/g)) add(start + w.index, start + w.index + w[0].length)
     return items
   }

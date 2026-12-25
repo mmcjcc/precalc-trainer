@@ -125,17 +125,18 @@ export function partsText(parts: readonly OwnPart[]): string {
 // Ids
 // ---------------------------------------------------------------------------
 
-/** Her statement as the route and the ids carry it: the app's ASCII syntax, single spaces. */
+/** Her statement as the route and the ids carry it: the app's ASCII syntax, single spaces, √x as sqrt(x). */
 export function ownStatement(text: string): string {
   return plainNumbers(normalizeInput(text).replace(/(?<![A-Za-z])(?:OR|AND|Or|And)(?![A-Za-z])/g, (w) => w.toLowerCase()))
+    .replace(/(sqrt|cbrt)\s*([a-z])(?!\s*(?!(?:or|and)\b)[A-Za-z0-9(^])/g, '$1($2)')
     .replace(/\s+/g, ' ')
     .trim()
 }
 
-/** 1 1/2 is (3/2) and 1,000 is 1000, so that her problem is shown and kept as it is read. */
+/** 1 1/2 is (3/2) and 1,000 is 1000, so that her problem is shown and kept as it is read. log_2 1/2 x has a base, no mixed number. */
 function plainNumbers(text: string): string {
   return text
-    .replace(/(?<![\d.,/^])(\d{1,4})\s+(\d{1,4})\s*\/\s*(\d{1,4})(?![\d.])/g, (all, whole: string, n: string, d: string) =>
+    .replace(/(?<![\d.,/^_]|(?:log|sqrt|cbrt)\s*)(\d{1,4})\s+(\d{1,4})\s*\/\s*(\d{1,4})(?![\d.])/g, (all, whole: string, n: string, d: string) =>
       Number(n) < Number(d) ? `(${Number(whole) * Number(d) + Number(n)}/${Number(d)})` : all,
     )
     .replace(/(?<![\d.,])(?<!log\s*\()[1-9]\d{0,2}(?:,\d{3})+(?![\d,])/gi, (m) => m.replace(/,/g, ''))
@@ -323,6 +324,9 @@ function formatNumber(v: number): string {
  */
 export function parseReason(error: ParseError, text: string): OwnReason {
   const message = error.message
+  // log_2 1/2 x: how much of it is under the log?
+  const bare = /log_?(\d+)\s+[\d.]/i.exec(text)
+  if (bare) return reason('log_base', `Put everything the log applies to in parentheses, like log_${bare[1]}(x).`)
   const letter = /^Unknown letter "([^"]+)"/.exec(message)
   if (letter) return reason('letter', 'This uses the letter ', math(letter[1]!), ', which this kind of problem does not have.')
   if (/^Two numbers here/.test(message)) return reason('two_numbers', 'Two numbers here have only a space between them. Write the sign that goes between them; for a mixed number like 3 1/2 you can type 7/2.')

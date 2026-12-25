@@ -95,6 +95,8 @@ describe('checkEntry', () => {
     ['3x4', '3 4', ENTRY_LINES.gap],
     ['1 200', '1 200', ENTRY_LINES.gap],
     ['3,5', '3,5', ENTRY_LINES.comma],
+    ['0,125', '0,125', ENTRY_LINES.comma],
+    ['00,125', '00,125', ENTRY_LINES.comma],
   ])('%s never runs together: the box holds %s, and Check sends it back', (raw, box, help) => {
     for (const text of [keyed(raw), checkEntry(raw).text]) {
       expect(text).toBe(box)
@@ -112,6 +114,8 @@ describe('checkEntry', () => {
     ['40%', '40', '40'],
     ['12 cm²', '12', '12'],
     ['x = 7/4.', '7/4.', null],
+    ['48.4.', '48.4.', '242/5'],
+    ['10,125', '10125', '10125'],
   ])('%s goes in as %s', (raw, box, accept) => {
     expect(keyed(raw).trim()).toBe(box)
     if (accept) expect(verdict(accept, keyed(raw))).toBe('right')

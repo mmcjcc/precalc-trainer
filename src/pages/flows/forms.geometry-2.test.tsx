@@ -37,7 +37,7 @@ const TYPES: readonly (readonly [string, ...(readonly [string, string])[]])[] = 
   ['geoCircleMeasures/cm.lengths/1', ['11 ; FB = 11', '35/4 ; 15 ; 1/11']],
   ['geoCircleMeasures/cm.equation/1', ['(2, -3) ; (2,−3) ; ( 2.0 , –3 )', '(-2, 3) ; (-3, 2) ; (2, 3) ; 2 ; (2, -3, 0)'], ['7 ; r = 7', '49 ; 14 ; (2, -3)']],
   ['geoPolygonArea/ar.basic/1', ['12 ; h = 12 ; 24/2', '15 ; 6 ; 12 in² ; -12']],
-  ['geoPolygonArea/ar.basic/i', ['153/2 ; 76.5 ; A = 76.50 ; 153 / 2', '153 ; 306 ; 2/153 ; 77']],
+  ['geoPolygonArea/ar.basic/i', ['153/2 ; 76½ m² ; 76½m² ; 76½ ; 76.5 ; A = 76.50 ; 153 / 2', '153 ; 306 ; 2/153 ; 77 ; 76¼ m² ; 76½ m ; 67½ m²']],
   ['geoPolygonArea/ar.special/1', ['(17√3)/2 ; 8.5sqrt(3) ; 17/2 √3', '17√3 ; 17/2 ; 14.72'], ['(289√3)/4 ; 289√3/4', '(289√3)/2 ; (17√3)/2 ; 289/4']],
   ['geoPolygonArea/ar.regular/1', ['8√3 ; a = 8 √3', '16 ; 8 ; 13.86'], ['384√3 ; 384sqrt(3)', '768√3 ; 96 ; 384 in√3']],
   ['geoCircleArea/ca.circle/1', ['6π ; 6pi ; 6 PI ; C = 6*π ; π·6', '6 ; 18.85 ; 9π ; 12π ; 6π√2'], ['9π ; A = 9 pi', '9 ; 6π ; 81π']],

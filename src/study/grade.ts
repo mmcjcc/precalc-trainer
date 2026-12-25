@@ -5,7 +5,7 @@
  * signs typed on a plain keyboard (key.ts), and one slipped letter in a word answer (slip.ts). Anything
  * with a digit or a math sign in it must say the same thing: "-1" is not "1".
  */
-import { answerKeys, cardAnswers, wordKey } from './key'
+import { answerKeys, cardAnswers, withoutHerAside, wordKey } from './key'
 import { isSpellingSlip } from './slip'
 
 export function normalizeStudyAnswer(text: string): string {
@@ -19,6 +19,14 @@ export type StudyGrade = 'right' | 'close' | 'wrong'
  * of the set's other cards: a word that is one of them, or as near to one of them, is that answer and not a slip.
  */
 export function gradeStudyAnswer(given: string, expected: string, others: readonly string[] = []): StudyGrade {
+  const grade = gradeWhole(given, expected, others)
+  // An aside of the card's own must not be contradicted: "speed (vector)" is not "speed (scalar)".
+  if (grade !== 'wrong' || cardAnswers(expected).length > 1) return grade
+  const bare = withoutHerAside(given, others.flatMap(cardAnswers))
+  return bare ? gradeWhole(bare, expected, others) : grade
+}
+
+function gradeWhole(given: string, expected: string, others: readonly string[]): StudyGrade {
   const mine = answerKeys(given)
   if (mine.length === 0) return 'wrong'
   const targets = cardAnswers(expected)

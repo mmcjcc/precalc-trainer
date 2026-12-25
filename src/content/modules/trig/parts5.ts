@@ -7,7 +7,7 @@
  */
 import type { TrigPart } from '@/content/types'
 import { parseSetAnswer } from '@/engine'
-import { dropFinalStop } from '@/engine/trig'
+import { cutAtSign, dropFinalStop } from '@/engine/trig'
 import {
   angleIn,
   exactEq,
@@ -89,16 +89,22 @@ function gradeShiftPart(part: TrigPart, raw: string): Part5Grade {
   return fromCore(part, gradeShift(exact(c.value), raw, cands))
 }
 
-/** "y = 2", "2", "y=-1/2": the height of the midline, or why it cannot be read. */
+const MIDLINE = 'The midline is a horizontal line: write it as y = a number.'
+/** What a midline may be called on either side of the equals sign: a line named x or t is a vertical one. */
+const MIDLINE_NAME = /^(?:y|[a-z]\s*\(\s*[a-zθ]\s*\)|(?:the\s+)?(?:midline|height|answer|value)|it)$/i
+
+/** "y = 2", "2", "y=-1/2", "2 = y", "the x-axis": the height of the midline, or why it cannot be read. */
 export function readMidline(raw: string): { ok: true; value: TrigExact; tex: string } | { ok: false; message: string } {
   const t = dropFinalStop((raw ?? '').replace(/[−–—]/g, '-')).replace(/^(?:the\s+)?midline\s*(?:is|=|:)?\s*/i, '')
   if (!t) return { ok: false, message: 'Type your answer first: the midline is y = a number.' }
-  const m = /^([A-Za-z])\s*=\s*(.*)$/.exec(t)
-  if (m && m[1]!.toLowerCase() !== 'y') return { ok: false, message: 'The midline is a horizontal line: write it as y = a number.' }
-  const body = m ? m[2]! : t
+  if (/^(?:the\s+)?x\s*-?\s*axis$/i.test(t)) return { ok: true, value: exact('0'), tex: 'y = 0' }
+  const sides = cutAtSign(t)
+  const name = sides.findIndex((s) => MIDLINE_NAME.test(s))
+  if (sides.length > 2 || (sides.length === 2 && name < 0 && sides[0] !== '')) return { ok: false, message: MIDLINE }
+  const body = sides.length === 2 ? sides[name === 1 ? 0 : 1]! : t
   const r = readTrigAnswer(body)
-  if (!r.ok) return { ok: false, message: r.message }
-  if (r.kind === 'undefined') return { ok: false, message: 'The midline is a horizontal line: write it as y = a number.' }
+  if (!r.ok) return { ok: false, message: /[a-wxz]/i.test(body.replace(/pi|sqrt/gi, '')) ? MIDLINE : r.message }
+  if (r.kind === 'undefined') return { ok: false, message: MIDLINE }
   if (r.degrees) return { ok: false, message: 'A height has no degree sign.' }
   if (!r.exact) return { ok: false, message: 'Write the height as one number.' }
   return { ok: true, value: r.exact, tex: `y = ${r.tex}` }

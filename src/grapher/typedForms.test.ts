@@ -42,6 +42,8 @@ describe('the same curve in another spelling', () => {
     ['y = sec^2(x)', (x) => 1 / cos(x) ** 2],
     ['y = x⁴ - x²', (x) => x ** 4 - x ** 2],
     ['y = x**2', (x) => x * x],
+    ['y = √x', (x) => (x >= 0 ? Math.sqrt(x) : NaN)],
+    ['y = 4½x', (x) => 4.5 * x],
     ['y = ½x + 3', (x) => x / 2 + 3],
     ['y = 1 1/2 x', (x) => 1.5 * x],
     ['y = 2ˣ', (x) => 2 ** x],

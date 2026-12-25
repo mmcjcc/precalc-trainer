@@ -9,7 +9,7 @@ import { parseExpression } from '@/engine'
 import { plainSigns } from '@/content/parts/expr'
 import { isRoundedFrom } from '@/content/parts/number'
 import { rat, ratAdd, ratDiv, ratEquals, ratMul, ratSub, ratToString, type Rational } from '@/notation'
-import { hasPlusMinus, mixedAsFraction } from './answer'
+import { MIXED_SPACE, SIDE_BY_SIDE, hasPlusMinus, mixedAsFraction } from './answer'
 
 export interface LineEq {
   a: number
@@ -34,7 +34,7 @@ export function readLine(raw: string): LineRead {
   const text = mixedAsFraction(plainSigns(raw ?? '').trim().replace(/\.$/, ''))
   if (!text) return { ok: false, message: INVALID }
   if (hasPlusMinus(text)) return { ok: false, message: 'The sign ± gives two lines, and this part has one. Write + or −.' }
-  if (/\d\s+[\d.]/.test(text)) return { ok: false, message: 'There is a space inside a number. Take it out, or put a sign there.' }
+  if (/\d\s+[\d.]/.test(text)) return { ok: false, message: /\d\s+\d+\s*\//.test(text) ? MIXED_SPACE : SIDE_BY_SIDE }
   const parts = splitEq(text)
   if (!parts) return { ok: false, message: INVALID }
   try {

@@ -32,7 +32,8 @@ const keyed = (text: string): string => text.replace(' x 10^', ' EE ')
 
 const EE_KEY = 'EE is 2nd and the comma key on a TI-84; other calculators call it EXP or ×10ˣ.'
 const timesKeys = (given: string): string => `On a calculator: ${keyed(given)} × 6.022 EE 23. ${EE_KEY}`
-const overKeys = (given: string, then = ''): string => `On a calculator: ${keyed(given)}${then} ÷ 6.022 EE 23. ${EE_KEY} It keeps 6.022 × 10²³ together as one number, so you divide by all of it.`
+/** `first` and `then`: what else she keys, before 6.022 EE 23 and after it. */
+const overKeys = (given: string, first = '', then = ''): string => `On a calculator: ${keyed(given)}${first} ÷ 6.022 EE 23${then}. ${EE_KEY} It keeps 6.022 × 10²³ together as one number, so you divide by all of it.`
 
 const byKind = (...kinds: MoSubstance['kind'][]) => DRAWABLE.filter((s) => kinds.includes(s.kind))
 
@@ -321,7 +322,7 @@ function drawMass(rng: Rng): Drawn {
         unit: 'g',
         check: { kind: 'convert', formula: s.key, from: 'particles', to: 'g', given: given2 },
         reveal: (answer) => `${pretty(given2)} ÷ ${AVOGADRO_SHOWN} × ${M} g/mol = ${pretty(answer)} g.`,
-        keys: overKeys(given2),
+        keys: overKeys(given2, '', ` × ${M}`),
       }
   return {
     prompt,

@@ -26,6 +26,7 @@ import type { ExactPoint, RatLike } from '../transformations/types'
 import {
   checked,
   dedupeCandidates,
+  eitherReading,
   guard,
   invalidParse,
   joinAnd,
@@ -420,7 +421,8 @@ function zeroList(m: Model): string {
  * zero that is a misreading of a factor is named), then the multiplicities.
  */
 export function gradeZeros(source: FactoredSource, answer: string | readonly ZeroAnswer[]): PolyGrade {
-  return checked(() => gradeZerosUnchecked(source, answer))
+  if (typeof answer !== 'string') return checked(() => gradeZerosUnchecked(source, answer))
+  return checked(() => eitherReading<PolyGrade>(answer, (t) => gradeZerosUnchecked(source, t), (message) => ({ verdict: 'invalid', reason: 'unreadable', message })))
 }
 
 function gradeZerosUnchecked(source: FactoredSource, answer: string | readonly ZeroAnswer[]): PolyGrade {

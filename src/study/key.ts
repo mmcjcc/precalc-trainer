@@ -69,6 +69,7 @@ function symbolKey(text: string): string {
     .replace(/≠|=\/=/g, '!=')
     .replace(/→/g, '->')
     .replace(/±|\+\/-/g, '+-')
+    .replace(/\b(?:negative|minus) (?=infinity\b)/g, '-')
     .replace(/∞|\binfinity\b/g, 'inf')
     .replace(/\{/g, '(')
     .replace(/\}/g, ')')
@@ -127,12 +128,16 @@ function formulaKeys(text: string, printed: boolean): string[] {
   return keys
 }
 
+/** The name of a Greek letter or of ∞ among plain words: "pi", "delta H". A card may print the sign. */
+const SIGN_NAME = new RegExp(`(?<![a-z])(?:${[...new Set(Object.values(GREEK))].join('|')}|infinity|inf)(?![a-z])`, 'i')
+
 /** The keys of an answer; none when there is nothing in it. `printed`: the card's answer, not hers. */
 export function answerKeys(text: string, printed = false): string[] {
   const loose = looseKey(text)
   if (!/[^\s.,;:!?()[\]{}'-]/.test(loose)) return []
   const words = wordKey(text)
-  return [`loose ${loose}`, ...(words !== null ? [`words ${words}`] : [`signs ${symbolKey(text)}`, ...formulaKeys(text, printed)])]
+  if (words !== null) return [`loose ${loose}`, `words ${words}`, ...(SIGN_NAME.test(text) ? [`signs ${symbolKey(text)}`] : [])]
+  return [`loose ${loose}`, `signs ${symbolKey(text)}`, ...formulaKeys(text, printed)]
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -190,6 +195,18 @@ function withoutAsides(text: string): string[] {
   const main = bare.replace(/\s+/g, ' ').trim()
   // "(also called ethanoate)" beside a formula is not another way to write the formula.
   return [main, ...others.filter((o) => (wordKey(o) === null) === (wordKey(main) === null))]
+}
+
+/**
+ * Her answer without an aside she added, "hydrogen bond (H bond)"; null when there is none. "oxygen (or nitrogen)" and an
+ * aside that is the answer of another card say two things, so they stay whole.
+ */
+export function withoutHerAside(text: string, rivals: readonly string[]): string | null {
+  const main = withoutAsides(text.trim())[0]
+  if (!main) return null
+  const others = new Set(rivals.flatMap((r) => answerKeys(r)))
+  const doubled = [...text.matchAll(/\(([^()]*)\)/g)].some(([, inside]) => /^\s*(?:or|and|also|maybe)\b|\?/i.test(inside!) || answerKeys(inside!).some((k) => others.has(k)))
+  return doubled ? null : main
 }
 
 /** Every text that is the answer of a card: all of it, and without its note. */

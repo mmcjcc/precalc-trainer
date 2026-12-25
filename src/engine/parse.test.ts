@@ -83,11 +83,12 @@ describe('the ways a number or a formula is typed', () => {
   it.each([
     ['1 1/2', 1.5], ['11/2', 5.5], ['1½', 1.5], ['-1 1/2', -1.5], ['1 1/2 x', 10.5], ['1/2 x', 3.5], ['1,200', 1200], ['x² - 1.', 48], ['x⁻¹', 1 / 7], ['x**2', 49],
     ['x^{2}', 49], ['[x - 5]^2', 4], ['2•x', 14], ['x+-3', 4], ['+1', 1], ['+x/x', 1], ['-(+3)', -3], ['√3', Math.sqrt(3)], ['2√3', 2 * Math.sqrt(3)], ['³√(x + 1)', 2],
+    ['√x', Math.sqrt(7)], ['4√x + 1', 4 * Math.sqrt(7) + 1], ['∛x', Math.cbrt(7)], ['√π', Math.sqrt(Math.PI)], ['½x', 3.5], ['4½x', 31.5], ['4 ½', 4.5], ['3⁄4', 0.75], ['x^(1 1/2)', 7 ** 1.5],
     ['root(x + 1, 3)', 2], ['root(3)(x + 1)', 2], ['root(x + 2, 2)', 3], ['||x| - 9|', 2], ['|x - 9||x - 6|', 2], ['sin^2(x) + cos^2(x)', 1], ['1.2E3', 1200], ['2e3', 2000], ['≈ 1.5', 1.5],
   ])('%s is %f', (text, value) => expect(at7(text)).toBeCloseTo(value, 9))
 
   it.each([
-    ['1 200', /only a space/], ['3 4/2', /only a space/], ['1,2', /comma/], ['(1,200)', /comma/], ['x ± 3', /two values/], ['x +- 3', /two values/], ['+/-3', /two values/], ['(x + 1', /closing \)/], ['x)', /without a \(/],
+    ['1 200', /only a space/], ['3 4/2', /only a space/], ['1,2', /comma/], ['(1,200)', /comma/], ['x ± 3', /two values/], ['≈ ±3', /two values/], ['x^1 1/2', /only a space/], ['1/1 1/2', /only a space/], ['√2x', /√\(/], ['√xy', /./], ['√x(x + 1)', /√\(/], ['x +- 3', /two values/], ['+/-3', /two values/], ['(x + 1', /closing \)/], ['x)', /without a \(/],
     ['x; 2', /do not understand: ;/], ["26'", /do not understand/], ['?', /do not understand/], ['', /first/], ['+', /too early/], ['x = 3', /not an equation/],
   ])('%s is sent back with what is wrong', (text, says) => expect(at7(text)).toMatch(says))
 

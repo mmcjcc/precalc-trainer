@@ -102,6 +102,8 @@ function scanExponent(input: string, k: number, end: number): ExponentScan | Sig
 
   if (input[p] === 'e' || input[p] === 'E') {
     p++
+    // "2.32 EE 24", as the calculator key is called.
+    if (input[p] === 'e' || input[p] === 'E') p = skip(p + 1)
     if (p < end && (input[p] === '+' || MINUS.includes(input[p]))) {
       negative = input[p] !== '+'
       p++

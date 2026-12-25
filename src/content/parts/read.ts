@@ -305,7 +305,7 @@ function readUnitVectors(text: string, count: number): ItemsRead {
     count === 3
       ? 'Write it as a number times i, plus a number times j, plus a number times k, or as ⟨a, b, c⟩.'
       : 'Write it as a number times i plus a number times j, or as ⟨a, b⟩.'
-  const s = plainSigns(text).replace(/pi/gi, 'π').replace(/\s+/g, '')
+  const s = plainSigns(text).replace(/pi/gi, 'π').replace(/\s+/g, '').replace(/\.$/, '')
   const terms: string[] = []
   let depth = 0
   let from = 0

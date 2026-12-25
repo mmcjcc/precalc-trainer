@@ -1,4 +1,5 @@
 import type { VarName } from '@/shared/types'
+import { spellFractions } from '@/shared/fractionSigns'
 import { collectVars, compileExpression, FUNC_NAMES, type MathNode } from './math'
 import { InputSyntaxError, rewriteLogSyntax } from './logs/syntax'
 import type { ParseError, ParseResult, Relation, Statement } from './types'
@@ -44,18 +45,12 @@ const RAISED = '⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁽⁾ⁿˣʸ'
 const RAISED_TEXT = '0123456789+-()nxy'
 const LOWERED = '₀₁₂₃₄₅₆₇₈₉'
 
-/** A character for each one-glyph fraction on a phone or in a word processor. */
-const VULGAR: Record<string, string> = {
-  '½': '1/2', '⅓': '1/3', '⅔': '2/3', '¼': '1/4', '¾': '3/4', '⅕': '1/5', '⅖': '2/5', '⅗': '3/5', '⅘': '4/5',
-  '⅙': '1/6', '⅚': '5/6', '⅛': '1/8', '⅜': '3/8', '⅝': '5/8', '⅞': '7/8',
-}
-
 const digitsOf = (glyphs: string, from: string, to: string) => [...glyphs].map((c) => to[from.indexOf(c)]).join('')
 
 /** x² is x^2, x⁻¹ is x^(-1), log₂ is log_2, ½ is (1/2) and 1½ is the mixed number 1 1/2. */
 function rewriteSmallDigits(input: string): string {
   if (!/[⁰¹²³⁴-⁹⁺⁻ⁿˣʸ₀-₉½⅓⅔¼¾⅕-⅞]/.test(input)) return input
-  return input
+  const spelled = input
     .replace(/([⁰¹²³⁴-⁹]+)[⁄∕/]([₀-₉]+)/g, (_m, n: string, d: string) => ` ${digitsOf(n, RAISED, RAISED_TEXT)}/${digitsOf(d, LOWERED, '0123456789')}`)
     .replace(/[⁰¹²³⁴-⁹⁺⁻⁽⁾ⁿˣʸ]+/g, (run, at: number, all: string) => {
       const text = digitsOf(run, RAISED, RAISED_TEXT)
@@ -65,7 +60,7 @@ function rewriteSmallDigits(input: string): string {
       const base = digitsOf(run, LOWERED, '0123456789')
       return /[\d.]/.test(next) ? `${name}_(${base})` : `${name}_${base}`
     })
-    .replace(/(\d?)\s*([½⅓⅔¼¾⅕-⅞])/g, (_m, before: string, c: string) => (before ? `${before} ${VULGAR[c]}` : `(${VULGAR[c]})`))
+  return spellFractions(spelled)
 }
 
 /** Symbol-strip glyphs → ASCII calculator syntax. */
@@ -127,12 +122,12 @@ export function inParentheses(text: string): boolean {
 }
 
 /**
- * A number without what changes nothing around it: "≈ 1.416", "(1.416)", "1.416.", "11797." and "1,200" are the plain
+ * A number without what changes nothing around it: "≈ 1.416", "(1.416)", "[1.416]", "1.416.", "11797." and "1,200" are the plain
  * decimals 1.416, 11797 and 1200. What is left of any other text is still for the parser.
  */
 export function bareNumber(text: string): string {
   let t = dropFullStop(dropApproxSign(text.trim())).trim().replace(/[−–—]/g, '-')
-  while (inParentheses(t) && !t.includes(',')) t = dropFullStop(t.slice(1, -1).trim()).trim()
+  while ((inParentheses(t) || /^\[[^[\]]*\]$/.test(t)) && !t.includes(',')) t = dropFullStop(t.slice(1, -1).trim()).trim()
   const signed = /^-\s*\(\s*(\d*\.?\d+)\s*\)$/.exec(t)
   if (signed) t = `-${signed[1]}`
   return /^[-+]?[1-9]\d{0,2}(?:,\d{3})+(?:\.\d+)?$/.test(t) ? t.replace(/,/g, '') : t
@@ -212,9 +207,11 @@ function tokenize(s: string): Tok[] {
       continue
     }
     if (/[0-9.]/.test(c)) {
-      // 1 1/2 is one and a half, never 11/2; any other two numbers with only a space between them are no number.
+      // 1 1/2 is one and a half, never 11/2; any other two numbers with only a space between them are no number. Right
+      // after a power, a slash or a root sign it is not clear what the space means: x^2 1/2, 1/2 1/2, √2 1/2.
       const mixed = /^(\d+)\s+(\d+)\s*\/\s*(\d+)(?!\s*[\d.])/.exec(s.slice(i))
-      if (mixed && Number(mixed[2]) < Number(mixed[3])) {
+      const before = toks[toks.length - 1]?.text ?? ''
+      if (mixed && Number(mixed[2]) < Number(mixed[3]) && !['^', '/', 'sqrt', 'cbrt'].includes(before)) {
         const [whole, n, d] = [mixed[1]!, mixed[2]!, mixed[3]!]
         toks.push({ kind: 'lparen', text: '(' }, { kind: 'num', text: whole }, { kind: 'op', text: '+' }, { kind: 'num', text: n }, { kind: 'op', text: '/' }, { kind: 'num', text: d }, { kind: 'rparen', text: ')' })
         i += mixed[0].length
@@ -310,13 +307,14 @@ function movePowers(toks: Tok[]): Tok[] {
   return [...toks.slice(0, at), ...moved, ...movePowers(toks.slice(close))]
 }
 
-/** √3 and sqrt 3 take the one number after them; √3x is left to ask for its parentheses. */
+/** √3, √x and sqrt 3 take the one number or letter after them; √3x, √xy and √x^2 are left to ask for their parentheses. */
 function closeRoots(toks: Tok[]): Tok[] {
   return toks.flatMap((t, i) => {
     const prev = toks[i - 1]
     const next = toks[i + 1]
-    if (t.kind !== 'num' || prev?.kind !== 'id' || (prev.text !== 'sqrt' && prev.text !== 'cbrt')) return [t]
-    if (next && (next.kind === 'id' || next.kind === 'lparen' || next.text === '^')) return [t]
+    const single = t.kind === 'num' || (t.kind === 'id' && (t.text.length === 1 || t.text === 'pi'))
+    if (!single || prev?.kind !== 'id' || (prev.text !== 'sqrt' && prev.text !== 'cbrt')) return [t]
+    if (next && (next.kind === 'num' || next.kind === 'id' || next.kind === 'lparen' || next.text === '^')) return [t]
     return [{ kind: 'lparen' as const, text: '(' }, t, { kind: 'rparen' as const, text: ')' }]
   })
 }
@@ -641,9 +639,16 @@ function unknownLetterError(original: string, found: string[], allowed: readonly
   }
 }
 
-function toParseError(e: unknown): ParseError {
+/** The parser knows a root by its name; a message about √ or ∛ shows the sign she typed. */
+export function withHerRoot(message: string, typed: string): string {
+  const roots: [string, RegExp, RegExp][] = [['√', /√/, /sqrt/i], ['∛', /∛|³\s*√/, /cbrt/i]]
+  return roots.reduce((m, [sign, has, name]) => (has.test(typed) && !name.test(typed) ? m.replace(new RegExp(name.source, 'g'), sign) : m), message)
+}
+
+function toParseError(e: unknown, typed = ''): ParseError {
   if (e instanceof LineError) {
-    return { message: e.message, position: e.position, length: e.length, hint: e.message }
+    const message = withHerRoot(e.message, typed)
+    return { message, position: e.position, length: e.length, hint: message }
   }
   const p = mathjsPosition(e)
   return { message: 'Could not read that line.', position: p ?? 0, hint: String((e as { message?: string })?.message ?? e) }
@@ -680,7 +685,7 @@ export function parseStatement(input: string, vars?: readonly VarName[] | readon
     const statement: Statement = { disjuncts, source: trimmed, vars: found }
     return { ok: true, statement }
   } catch (e) {
-    return { ok: false, error: toParseError(e) }
+    return { ok: false, error: toParseError(e, trimmed) }
   }
 }
 
@@ -693,7 +698,8 @@ export function parseExpression(
   if (!trimmed) return { ok: false, error: { message: 'Type an expression first.', position: 0 } }
   const allowed = vars && vars.length ? vars : DEFAULT_VARS
   try {
-    if (/±|\+\/[-−]|[\w)\s]\s\+[-−]\s|(?:^|[(,=*/^])\s*\+[-−]/.test(trimmed)) throw new LineError('± means two values, and this box wants a single expression: give the one that fits.', Math.max(0, trimmed.search(/±|\+/)), 1)
+    // A ± in front of the value, behind any sign that may stand there: "≈ ±2" and "[+-2]" too.
+    if (/±|\+\/[-−]|[\w)\s]\s\+[-−]\s|(?:^|[([{,;=*/^|≈≃≅~+\-−])\s*\+[-−]/.test(trimmed)) throw new LineError('± means two values, and this box wants a single expression: give the one that fits.', Math.max(0, trimmed.search(/±|\+/)), 1)
     // "46+-18i" adds a negative number.
     const single = normalizeGlyphs(dropApproxSign(dropFullStop(trimmed))).replace(/\+-/g, '+ -')
     const normalized = rewriteAbsBars(bracketsToParens(joinThousands(single)))
@@ -710,7 +716,7 @@ export function parseExpression(
     if (unknown) return { ok: false, error: unknown }
     return { ok: true, node, text: src }
   } catch (e) {
-    return { ok: false, error: toParseError(e) }
+    return { ok: false, error: toParseError(e, trimmed) }
   }
 }
 

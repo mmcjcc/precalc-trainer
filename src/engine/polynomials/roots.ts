@@ -13,12 +13,14 @@
 import type { Rational } from '@/shared/types'
 import { rat, ratAbs, ratCompare, ratNeg, ratToString } from '@/notation/rational'
 import { polyDeg, rationalRoots, type Poly } from '../functions/poly'
+import { dropFullStop } from '../parse'
 import { rp, rt } from '../transformations/text'
 import {
   checked,
   dedupeCandidates,
   descending,
   divisors,
+  eitherReading,
   guard,
   invalidParse,
   joinAnd,
@@ -272,12 +274,14 @@ function compact(values: readonly Rational[]): string {
 // Graders
 // ---------------------------------------------------------------------------
 
+const askAgain = (message: string): PolyGrade => ({ verdict: 'invalid', reason: 'unreadable', message })
+
 /**
  * Grade her list of rational root candidates as a set. "+-1, +-3, +-1/2, +-3/2", "±1, ±3, …", every value
  * written out, repeats and unreduced fractions (2/2, 6/4) are all fine.
  */
 export function gradeRootCandidates(f: PolyInput, answer: string): PolyGrade {
-  return checked(() => gradeRootCandidatesUnchecked(f, answer))
+  return checked(() => eitherReading(answer ?? '', (t) => gradeRootCandidatesUnchecked(f, t), askAgain))
 }
 
 function gradeRootCandidatesUnchecked(f: PolyInput, answer: string): PolyGrade {
@@ -334,14 +338,14 @@ function gradeRootCandidatesUnchecked(f: PolyInput, answer: string): PolyGrade {
  * has no rational zeros.
  */
 export function gradeRationalZeros(f: PolyInput, answer: string): PolyGrade {
-  return checked(() => gradeRationalZerosUnchecked(f, answer))
+  return checked(() => eitherReading(answer ?? '', (t) => gradeRationalZerosUnchecked(f, t), askAgain))
 }
 
 function gradeRationalZerosUnchecked(f: PolyInput, answer: string): PolyGrade {
   const m = build(f)
   if (!m) return { verdict: 'unsupported', message: UNSUPPORTED }
   const explanation = [...m.explanation, ...m.zeroExplanation]
-  const none = /^\s*(?:none|no rational zeros|no zeros|no real zeros|\{\s*\}|∅)\s*$/i.test(answer ?? '')
+  const none = /^\s*(?:none|(?:there\s+are\s+)?no\s+(?:rational\s+|real\s+)?zeros|\{\s*\}|∅)\s*$/i.test(dropFullStop(answer ?? ''))
   let rational: Rational[] = []
   let irrationalText: string | null = null
   if (!none) {

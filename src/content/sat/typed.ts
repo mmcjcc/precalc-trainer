@@ -33,8 +33,8 @@ export interface EntryCheck {
 
 const minus = (raw: string) => raw.replace(/[−–—]/g, '-')
 
-/** Without the full stop a phone puts after a fraction. */
-const noStop = (raw: string) => minus(raw).trim().replace(/^(-?\d+\/\d+)\.$/, '$1')
+/** Without the full stop a phone puts after a fraction or a decimal; that of "12." is a decimal point. */
+const noStop = (raw: string) => minus(raw).trim().replace(/^(-?(?:\d+\/\d+|\d*\.\d+))\.$/, '$1')
 
 /** Other signs for the ones the box takes: "7÷4" is 7/4, "1½" is 1 1/2. */
 const plainSigns = (raw: string) =>
@@ -45,8 +45,9 @@ const plainSigns = (raw: string) =>
 /** Runs on each keystroke. */
 export function checkEntry(raw: string): EntryCheck {
   // A whole thousands comma goes: 1,200 is 1200. One she is still typing (1,2) stays until the next digits come.
-  const typed = plainSigns(raw).replace(/(\d),(?=\d{3}(?!\d))/g, '$1')
-  const comma = /^\s*-?\d{1,3},\d{0,2}$/.test(typed)
+  // 0,125 is a decimal: no thousands start with 0.
+  const typed = plainSigns(raw).replace(/(?<![\d.,])[1-9]\d{0,2}(?:,\d{3}(?!\d))+/g, (m) => m.replace(/,/g, ''))
+  const comma = /^\s*-?(?:\d{1,3},\d{0,2}|0+,\d*)$/.test(typed)
   let kept = ''
   let gap = false
   for (const c of typed) {

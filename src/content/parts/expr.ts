@@ -15,6 +15,7 @@
  * When a line could honestly be read another way (1/2x meant as 1/(2x), e^2x meant as e^(2x)), `otherReadings` gives the
  * other readings, so the grader can ask for brackets instead of calling her answer wrong.
  */
+import { spellFractions } from '@/shared/fractionSigns'
 import { mulberry32 } from '../rng'
 
 export type ExFn =
@@ -87,16 +88,13 @@ const LOWERED = '₀₁₂₃₄₅₆₇₈₉'
 
 /** Every way a keyboard, a phone or the symbol strip writes a sign, as the one the reader knows. */
 export function plainSigns(text: string): string {
-  return text
+  return spellFractions(text)
     .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿˣᵗᵏ⁽⁾]+/g, (run) => `^(${[...run].map((c) => RAISED[c]!).join('')})`)
     .replace(/[₀₁₂₃₄₅₆₇₈₉ₙ]+/g, (run) => `_${[...run].map((c) => (c === 'ₙ' ? 'n' : String(LOWERED.indexOf(c)))).join('')}`)
     .replace(/[−–—‒]/g, '-')
     .replace(/[·×⋅∙•]/g, '*')
     .replace(/[÷⁄]/g, '/')
     .replace(/\*\*/g, '^')
-    .replace(/½/g, '(1/2)')
-    .replace(/¼/g, '(1/4)')
-    .replace(/¾/g, '(3/4)')
     .replace(/[\u00a0\u2009\u202f\u200a]/g, ' ')
     .replace(/[\u200b\u2060\u2061\ufeff]/g, '')
     .replace(/[ϑΘ]/g, 'θ')
@@ -124,7 +122,8 @@ const LETTERS_LIST = (vars: readonly string[]) =>
   vars.length === 0 ? 'only numbers' : vars.length === 1 ? `the letter ${vars[0]}` : `the letters ${vars.slice(0, -1).join(', ')} and ${vars[vars.length - 1]}`
 
 function tokenize(src: string, vars: readonly string[] | null): Tok[] {
-  const s = plainSigns(src)
+  // A phone ends an entry with a period.
+  const s = plainSigns(src).replace(/(?<!\.)\.\s*$/, '')
   const toks: Tok[] = []
   let spaced = false
   let i = 0
@@ -322,7 +321,11 @@ class Parser {
     if (!t) return false
     const before = this.toks[this.i - 1]
     if (t.k === 'num') {
-      if (before?.k === 'num') fail(`Put a sign between ${before.text} and ${t.text}.`)
+      if (before?.k === 'num') {
+        const bottom = this.isOp('/', this.i + 1) ? this.toks[this.i + 2] : undefined
+        if (bottom?.k === 'num' && t.v < bottom.v) fail(`Write the mixed number ${before.text} ${t.text}/${bottom.text} as one fraction, in parentheses.`)
+        fail(`Put a sign between ${before.text} and ${t.text}.`)
+      }
       if (before?.k === 'var' || before?.k === 'const') fail(`Put the number in front of the letter, or use ^ for a power: ${before.name}^${t.text}.`)
       return true
     }

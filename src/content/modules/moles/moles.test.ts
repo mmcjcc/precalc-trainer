@@ -63,7 +63,11 @@ describe('how a power of ten is typed', () => {
         expect(s.reveal, `${t}/${seed} ${s.id}`).toHaveLength(due ? 2 : 1)
         if (!due) return
         seen++
-        expect(s.reveal[1]).toMatch(roads[i] === '×' ? /^On a calculator: .* × 6\.022 EE 23\. EE is/ : /^On a calculator: .* ÷ 6\.022 EE 23\. EE is .* divide by all of it\.$/)
+        expect(s.reveal[1]).toMatch(roads[i] === '×' ? /^On a calculator: .* × 6\.022 EE 23\. EE is/ : /^On a calculator: .* ÷ 6\.022 EE 23(?: [×÷] [\d.]+)*\. EE is .* divide by all of it\.$/)
+        // The keys in the order the line gives them come to the answer of the part.
+        const keys = /^On a calculator: (.*?)\. EE is/.exec(s.reveal[1]!)![1]!.replace(/ EE /g, 'e').split(' ')
+        const shown = keys.slice(1).reduce((v, k, j) => (j % 2 ? (keys[j] === '×' ? v * Number(k) : v / Number(k)) : v), Number(keys[0]))
+        expect(shown / Number(s.answerText.replace(' x 10^', 'e')), `${s.reveal[1]} is ${s.answerText}`).toBeCloseTo(1, 1)
         expect(s.reveal[1]).not.toContain('10^')
       })
     }

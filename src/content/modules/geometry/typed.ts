@@ -5,6 +5,7 @@
  */
 import type { GeometryAnswer } from '@/content/types'
 import { plainSigns } from '@/content/parts/expr'
+import { spellFractions } from '@/shared/fractionSigns'
 import { dropCommas } from '@/content/parts/number'
 
 type Stage = GeometryAnswer['stages'][number]
@@ -40,6 +41,9 @@ function isName(text: string, label: string): boolean {
 
 /** "x = 7", "Area = 169", "≈ 11.7", "= 16" and "16 = x" are the value alone. An equation ("2x = 12") stays as it is. */
 function dropName(text: string, stage: Stage, prompt: string): Typed {
+  // "x: 16" and "x is 16", but not the ratio 3:4.
+  const said = /^([^=≈≅~]+?)(?:\s*:|\s+(?:is|equals)(?=\s))\s*(\S.*)$/i.exec(text)
+  if (said && isName(said[1]!, stage.label) && /\d|π|√|pi|sqrt|^undef/i.test(said[2]!)) text = `${said[1]} = ${said[2]}`
   const s = text.replace(/[≈≅]|~/g, '=')
   const at = s.indexOf('=')
   if (at < 0) return { ok: true, text }
@@ -133,15 +137,23 @@ function shortDecimals(text: string): string {
 
 /** Signs a phone or a Mac types in another way, and x between two numbers as a times sign. */
 function tidySigns(text: string): string {
-  const halves = text.replace(/(\d)\s*([½¼¾])/g, (_all, whole: string, part: string) => `${whole} ${part === '½' ? '1/2' : part === '¼' ? '1/4' : '3/4'}`)
-  return plainSigns(halves).replace(/([\d)π]|pi)\s*[xX]\s*(?=[\d(√π]|sqrt|pi)/g, '$1*')
+  return plainSigns(text).replace(/([\d)π]|pi)\s*[xX]\s*(?=[\d(√π]|sqrt|pi)/g, '$1*')
 }
 
 const NO_NUMBER = /^(?:undef|undefined|und|dne|d\.n\.e|n\/a|does\s*n['’o]t exist|does not exist|not defined|∅)$/i
 
+/** "x = 3, y = 4" is the point (3, 4), and so is "y = 4 and x = 3". */
+function namedCoordinates(text: string): string {
+  const m = /^([xy])\s*=\s*([^=,;]+?)\s*(?:[,;]\s*(?:and\s+)?|\s+and\s+)([xy])\s*=\s*([^=,;]+)$/i.exec(text)
+  if (!m || m[1]!.toLowerCase() === m[3]!.toLowerCase()) return text
+  const [x, y] = m[1]!.toLowerCase() === 'x' ? [m[2], m[4]] : [m[4], m[2]]
+  return `(${x}, ${y})`
+}
+
 /** Her entry as the reader should see it, or a note about what to write. An empty entry passes through. */
 export function cleanTyped(raw: string, stage: Stage, prompt: string): Typed {
-  let text = raw
+  // ½ is spelled out first: a unit and a name are looked for beside digits.
+  let text = spellFractions(raw)
     .trim()
     .replace(/[º˚]/g, '°')
     .replace(/[‘’]/g, "'")
@@ -149,14 +161,15 @@ export function cleanTyped(raw: string, stage: Stage, prompt: string): Typed {
     .replace(/[\u00a0\u2009\u202f]/g, ' ')
     .replace(/(.)\.$/, '$1')
     .trim()
+  if (stage.kind === 'point') text = namedCoordinates(text)
   const named = dropName(text, stage, prompt)
   if (!named.ok) return named
   text = named.text
   if (stage.kind === 'point') {
     // "B(-2, 5)" is how a book writes a point.
     const at = text.indexOf('(')
-    if (at > 0 && text.endsWith(')') && text.includes(',') && isName(text.slice(0, at), stage.label)) text = text.slice(at)
-    return { ok: true, text: shortDecimals(tidySigns(text)) }
+    if (at > 0 && text.endsWith(')') && /[,;]/.test(text) && isName(text.slice(0, at), stage.label)) text = text.slice(at)
+    return { ok: true, text: shortDecimals(tidySigns(text.includes(',') ? text : text.replace(';', ','))) }
   }
   if (stage.allowUndefined) {
     if (/^(?:none|no|no slope|no value)$/i.test(text)) return note('That can mean two things. Write the word undefined, or the number 0.')
