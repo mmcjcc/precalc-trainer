@@ -2,6 +2,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { readMath } from '@/components/powers'
 import { AppShell } from '@/App'
 import { generateProblem, SAT_PRACTICE_REVIEW_ID } from '@/content'
 import { setSatGateForTests } from '@/content/sat/gate'
@@ -140,7 +141,7 @@ describe('desktop problem layout and worked example', () => {
       const exampleRegion = screen.getByRole('region', { name: 'Example — see one like it' })
       const siblingStatement = exampleRegion.querySelector('[data-example-statement-text]')?.textContent?.trim() ?? ''
       expect(siblingStatement.length).toBeGreaterThan(0)
-      expect(siblingStatement).not.toBe(inst.statementText.trim())
+      expect([inst.statementText.trim(), readMath(inst.statementText.trim())]).not.toContain(siblingStatement)
 
       // Initially 0 walked steps are shown; only the start line is visible.
       expect(exampleRegion.querySelectorAll('[data-example-step]').length).toBe(0)
@@ -190,7 +191,7 @@ describe('desktop problem layout and worked example', () => {
 
       const exampleRegion = screen.getByRole('region', { name: 'Example — see one like it' })
       const siblingStatement = exampleRegion.querySelector('[data-example-statement-text]')?.textContent?.trim() ?? ''
-      expect(siblingStatement).not.toBe(inst.statementText.trim())
+      expect([inst.statementText.trim(), readMath(inst.statementText.trim())]).not.toContain(siblingStatement)
 
       const parts = exampleRegion.querySelectorAll('[data-example-part]')
       expect(parts.length).toBeGreaterThanOrEqual(4)

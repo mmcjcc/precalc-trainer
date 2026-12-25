@@ -122,13 +122,13 @@ export function WorkedExample({ instance }: Props) {
           </div>
         ) : (
           <p className="mt-1 text-sm font-medium text-navy" data-example-statement-text="">
-            {statement}
+            {proseMath(statement)}
           </p>
         )}
         {example.kind === 'parts' &&
           example.prompt &&
           example.prompt.trim() !== statement.trim() && (
-            <p className="mt-1 text-xs text-navy/80">{example.prompt}</p>
+            <p className="mt-1 text-xs text-navy/80">{proseMath(example.prompt)}</p>
           )}
         {figure && (
           <div data-example-figure="" className="mt-2">
