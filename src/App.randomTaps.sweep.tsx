@@ -297,7 +297,10 @@ it.each(RUNS.map((run) => [run.name, run] as const))('%s', async (name, run) => 
     openApp(at)
     await wait(50)
     const now = useStore.getState().attempt
-    if (open && at.startsWith('/p/') && now?.problemId === open.problemId && JSON.stringify(now.steps) !== JSON.stringify(open.steps)) flaws.add(`the lines of ${open.problemId} are gone after opening the app again`)
+    if (open && at.startsWith('/p/') && now?.problemId === open.problemId && JSON.stringify(now.steps) !== JSON.stringify(open.steps)) {
+      const lines = (x: typeof open) => JSON.stringify(x.steps.map((step) => [step.text, step.correct]))
+      flaws.add(`the lines of ${open.problemId} changed on opening the app again: ${lines(open)} -> ${lines(now)}\n after ${did.slice(-14).join('\n   ')}`)
+    }
   }
 
   const did: string[] = [`open ${start}`]

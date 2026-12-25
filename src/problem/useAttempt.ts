@@ -60,6 +60,9 @@ export function useAttemptLifecycle(instance: ProblemInstance, flags: string, ac
   const mode = review ? (review.timed ? 'timed' : 'normal') : undefined
   /** The other problem she is being asked about, keyed by this page's problem (one question per page). */
   const [asking, setAsking] = useState<{ key: string; attempt: Attempt } | null>(null)
+  /** The attempt this render shows. */
+  const shown = useRef(attempt)
+  shown.current = attempt
 
   const start = useCallback(() => {
     useStore.getState().startAttempt({
@@ -81,6 +84,9 @@ export function useAttemptLifecycle(instance: ProblemInstance, flags: string, ac
     const s = useStore.getState()
     const current = s.attempt
     if (current && isFor(current, instance, flags)) return
+    // The page opened on work that was already solved (she had left before the last line's property question): its flow
+    // finished it a moment ago, in its own effect, which runs before this one. Her work stays on the screen; no new try.
+    if (!current && shown.current && isFor(shown.current, instance, flags)) return
     if (current && sameRoute(current, instance, flags)) {
       // Her link now generates a different problem: the old lines would not match it.
       start() // records problem_abandoned for the stale attempt

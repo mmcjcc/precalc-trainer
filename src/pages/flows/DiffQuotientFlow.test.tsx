@@ -50,6 +50,23 @@ beforeEach(() => {
 afterEach(() => cleanup())
 
 describe('difference quotient flow', { timeout: 30_000 }, () => {
+  it('left after the last line with only the property question open: opened again, it is complete, with her lines, and no new try begins', () => {
+    const path = problemPath('diffQuotient', 'dq.linear', homework.seed)
+    renderAt(path)
+    fxh('5(x+h) - 2')
+    next('5')
+    expect(screen.getByText('Which property justified that step?')).toBeTruthy()
+    expect(useStore.getState().attempt!.steps).toHaveLength(2)
+    cleanup()
+
+    renderAt(path)
+    expect(useStore.getState().events.filter((e) => e.t === 'problem_done')).toHaveLength(1)
+    expect(document.querySelector('[data-completion-card]')).toBeTruthy()
+    // Her work stays on the screen, and Home has nothing to offer as "not started yet".
+    expect(screen.getByRole('heading', { name: /Part 2/ })).toBeTruthy()
+    expect(useStore.getState().attempt).toBeNull()
+  })
+
   it('accepts her exact homework for f(x) = 5x − 2 line by line and completes with 5', () => {
     renderAt(problemPath('diffQuotient', 'dq.linear', homework.seed))
     expect(screen.getByRole('heading', { name: /Part 1/ })).toBeTruthy()
