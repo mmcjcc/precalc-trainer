@@ -371,26 +371,26 @@ function solveTangent(a: GeometryAnswer) {
     return
   }
   m = new RegExp(
-    `^Quadrilateral ([A-Z])([A-Z])([A-Z])([A-Z]) is drawn around circle O, so each side is tangent to the circle\\. \\1\\2 is (\\d+)${CM}, \\2\\3 is \\5${CM}, and \\3\\4 is \\5${CM}\\. Find the perimeter of \\1\\2\\3\\4\\.$`,
+    `^Quadrilateral ([A-Z])([A-Z])([A-Z])([A-Z]) is drawn around circle O, so each side is tangent to the circle\\. \\1\\2 is (\\d+)${CM}, \\2\\3 is (\\d+)${CM}, and \\3\\4 is (\\d+)${CM}\\. Find the perimeter of \\1\\2\\3\\4\\.$`,
   ).exec(p)
   if (m) {
     const [A, B, C, D] = [m[1]!, m[2]!, m[3]!, m[4]!]
-    const side = num(m[5]!)
-    const peri = 4 * side
-    near(circleR(a), side / 2, 1e-9, 'inradius')
-    onRim(a, 'T')
+    const [ab, bc, cd] = [num(m[5]!), num(m[6]!), num(m[7]!)]
+    // Three different sides: with equal ones she could answer without the idea.
+    if (new Set([ab, bc, cd]).size < 3) throw new Error('equal sides give the idea away')
+    const da = ab + cd - bc
+    if (!(da > 0)) throw new Error('the fourth side')
     for (const id of [A, B, C, D]) outside(a, id)
-    for (const [i, j] of [
-      [A, B],
-      [B, C],
-      [C, D],
-      [D, A],
+    for (const [i, j, side] of [
+      [A, B, ab],
+      [B, C, bc],
+      [C, D, cd],
+      [D, A, da],
     ] as const) {
       near(dist(a, i, j), side, LEN, `side ${i}${j}`)
-      const foot = sideDistance(a, i, j)
-      near(foot, side / 2, LEN, `tangent side ${i}${j}`)
+      near(sideDistance(a, i, j), circleR(a), LEN, `tangent side ${i}${j}`)
     }
-    expectText(a, 'a', whole(peri))
+    expectText(a, 'a', whole(ab + bc + cd + da))
     return
   }
   miss(p)

@@ -459,21 +459,44 @@ function twoTangents(rng: Rng): GeoBuilt | null {
   })
 }
 
+/**
+ * A quadrilateral drawn around a circle, from the lengths of the tangent segments at its four corners. The radius is the one for
+ * which the four pairs of right triangles fill exactly one turn. `half` is half the angle at O that belongs to each corner.
+ */
+function aroundCircle(tangents: readonly number[], turn: number): { r: number; corners: P2[]; half: number[] } {
+  const halves = (r: number) => tangents.map((t) => (Math.atan(t / r) * 180) / Math.PI)
+  let low = 0.01
+  let high = 4 * Math.max(...tangents)
+  for (let i = 0; i < 60; i++) {
+    const mid = (low + high) / 2
+    if (halves(mid).reduce((sum, h) => sum + h, 0) > 180) low = mid
+    else high = mid
+  }
+  const r = (low + high) / 2
+  const half = halves(r)
+  let at = turn
+  const corners = half.map((h, i) => {
+    const corner = polar(Math.hypot(r, tangents[i]!), at + h)
+    at += 2 * h
+    return corner
+  })
+  return { r, corners, half }
+}
+
 function perimeter(rng: Rng): GeoBuilt | null {
-  const side = rng.int(5, 18)
-  const r = side / 2
-  const turn = offAxis(rng)
-  const T = polar(r, turn)
-  const verts = [45, 135, 225, 315].map((a) => polar(r * Math.SQRT2, turn + a))
+  const [a, b, c, d] = [rng.int(3, 14), rng.int(3, 14), rng.int(3, 14), rng.int(3, 14)]
+  const [ab, bc, cd] = [a + b, b + c, c + d]
+  // With two equal neighbors a wrong pairing would give the right number, and three equal sides would give the idea away.
+  if (new Set([ab, bc, cd]).size < 3) return null
+  const { r, corners, half } = aroundCircle([a, b, c, d], offAxis(rng))
+  if (half.some((h) => h < 24 || h > 62)) return null
   const letters = pickLetters6(rng, 4, ['T', 'O', 'A'])
   if (letters.length < 4) return null
   const [A, B, C, D] = letters as [string, string, string, string]
-  for (let i = 0; i < 4; i++) {
-    if (Math.abs(dist(verts[i]!, verts[(i + 1) % 4]!) - side) > 1e-4) return null
-  }
+  for (const [i, side] of [ab, bc, cd, d + a].entries()) if (Math.abs(dist(corners[i]!, corners[(i + 1) % 4]!) - side) > 1e-4) return null
   const figure = pack({
     ariaLabel: `Quadrilateral ${A}${B}${C}${D} drawn around circle O. Each side is tangent to the circle.`,
-    points: [pointOf('O', O0, T, 'O'), pointOf('T', T, O0, 'T'), ...letters.map((id, i) => pointOf(id, verts[i]!, O0, id))],
+    points: [pointOf('O', O0, corners[0]!, 'O'), ...letters.map((id, i) => pointOf(id, corners[i]!, O0, id))],
     circles: [{ center: 'O', r }],
     segments: [
       { from: A, to: B },
@@ -484,20 +507,25 @@ function perimeter(rng: Rng): GeoBuilt | null {
   })
   if (!figure) return null
   const unit = cmWord(rng)
-  const peri = 4 * side
-  const prompt = `Quadrilateral ${A}${B}${C}${D} is drawn around circle O, so each side is tangent to the circle. ${A}${B} is ${side}${unit}, ${B}${C} is ${side}${unit}, and ${C}${D} is ${side}${unit}. Find the perimeter of ${A}${B}${C}${D}.`
+  const peri = 2 * (ab + cd)
+  const prompt = `Quadrilateral ${A}${B}${C}${D} is drawn around circle O, so each side is tangent to the circle. ${A}${B} is ${ab}${unit}, ${B}${C} is ${bc}${unit}, and ${C}${D} is ${cd}${unit}. Find the perimeter of ${A}${B}${C}${D}.`
   const stage = numStage({
     id: 'a',
     label: `Perimeter of ${A}${B}${C}${D}`,
     answer: int(peri),
     nudge: 'Opposite sides of a quadrilateral drawn around a circle have equal sums. The perimeter is twice either sum.',
     ruleCard: UNIT8_RULE_IDS.twoTangents,
-    reveal: [`The fourth side equals ${A}${B}, so the opposite sums are equal and the perimeter is twice ${A}${B} + ${C}${D}, which is ${peri}.`],
-    traps: [
-      { id: 'geo_circumscribed_adjacent', value: int(side), witness: NEIGHBOR },
-      { id: 'geo_circumscribed_adjacent', value: int(2 * side), witness: TWO_SIDES },
+    reveal: [
+      `${A}${B} and ${C}${D} are opposite sides, and ${ab} + ${cd} = ${ab + cd}.`,
+      `The other two sides have the same sum, so the perimeter is twice ${ab + cd}, which is ${peri}.`,
     ],
-    givens: [int(side)],
+    traps: [
+      { id: 'geo_circumscribed_adjacent', value: int(ab + bc + 2 * cd), witness: NEIGHBOR },
+      { id: 'geo_circumscribed_adjacent', value: int(2 * ab + bc + cd), witness: NEIGHBOR },
+      { id: 'geo_circumscribed_adjacent', value: int(2 * (ab + bc)), witness: TWO_SIDES },
+      { id: 'geo_circumscribed_adjacent', value: int(2 * (bc + cd)), witness: TWO_SIDES },
+    ],
+    givens: [int(ab), int(bc), int(cd)],
   })
   if (stage.traps.length === 0) return null
   return finish8({
@@ -505,7 +533,7 @@ function perimeter(rng: Rng): GeoBuilt | null {
     prompt,
     figure,
     stages: [stage],
-    lengths: [side, peri],
+    lengths: [ab, bc, cd, d + a, peri],
     title: 'Perimeter around a circle',
     instructions: LEN_INST,
     params: { mode: 'perimeter' },

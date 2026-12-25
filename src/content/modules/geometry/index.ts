@@ -727,6 +727,7 @@ export const geoTangentChordsModule: ModuleDef = {
       'Tangents',
       'A tangent and the radius, the converse, two tangents from one point, or a walk around the circle.',
       drawTangent,
+      2,
     ),
     geoTemplate(
       'geoTangentChords',

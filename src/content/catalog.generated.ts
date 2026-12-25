@@ -1595,7 +1595,7 @@ export const MODULE_OUTLINES: readonly ModuleOutline[] = [
     pack: "geometry",
     ruleCount: 4,
     templates: [
-      { id: "tc.tangent", title: "Tangents", description: "A tangent and the radius, the converse, two tangents from one point, or a walk around the circle.", version: 1 },
+      { id: "tc.tangent", title: "Tangents", description: "A tangent and the radius, the converse, two tangents from one point, or a walk around the circle.", version: 2 },
       { id: "tc.arcs", title: "Central angles and arcs", description: "A central angle and its arc, a semicircle, arcs around the circle, or a minor arc and its major arc.", version: 1 },
       { id: "tc.chords", title: "Chords", description: "Congruent chords, or a radius perpendicular to a chord: the half-chord, the distance to the center, or the radius.", version: 1 },
     ],
