@@ -59,7 +59,13 @@ function generate(seed: number, knobs: DifficultyKnobs = {}): ProblemInstance {
   const zeros: PolyZerosAnswer['zeros'] = a.zeros.map((z) => ({ text: z.text, mult: z.mult, behavior: z.behavior }))
   const kinds = pzTrapKinds({ question: 'zeros', f: draft.text, zeros })
   const trap = weighted(rng, TRAP_WEIGHTS.filter((t) => kinds.includes(t.item)))
-  const perZero = a.explanation.slice(0, a.zeros.length)
+  // The first part asks for the zeros and their multiplicities only; what the graph does there is the second part's answer.
+  const zerosOnly = a.explanation.slice(0, a.zeros.length).map((line) => line.replace(/ \((?:odd|even)\): the graph .+$/, '.'))
+  const atEach = a.zeros.map((z) =>
+    z.behavior === 'crosses'
+      ? `At x = ${polyShow(z.text)} the multiplicity is ${z.mult}, an odd number. The factor changes its sign there, so the graph crosses the x-axis.`
+      : `At x = ${polyShow(z.text)} the multiplicity is ${z.mult}, an even number. The factor keeps its sign there, so the graph touches the x-axis and turns back.`,
+  )
   return buildZerosProblem({
     question: 'zeros',
     templateId: 'pz.zeros',
@@ -75,7 +81,7 @@ function generate(seed: number, knobs: DifficultyKnobs = {}): ProblemInstance {
     zeros,
     end: a.end,
     nudges: [NUDGE_ZEROS, NUDGE_CROSS],
-    reveals: [perZero, perZero],
+    reveals: [zerosOnly, atEach],
     // Everything but the y-intercept, which this problem does not ask for.
     reveal: a.explanation.slice(0, a.zeros.length + 3),
     expectedDisplay: a.zeros.map((z) => `x = ${polyShow(z.text)} (multiplicity ${z.mult}, ${z.behavior})`).join('; '),

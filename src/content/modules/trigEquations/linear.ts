@@ -11,7 +11,8 @@
  *  - tan x = ±2 is not used; tangent of 2 is a real angle, not "no solution".
  */
 import type { TrigPart } from '@/content/types'
-import { gcd, listText, q, readExact, solveAnswer, type TrigFn } from '@/engine/trig'
+import { exactTex, gcd, listText, q, readExact, solveAnswer, type TrigExact, type TrigFn } from '@/engine/trig'
+import { placing } from '../trig/placing'
 import { m, plain } from '../trig/text'
 import { LIST_RAD_HINT } from '../unitCircle/hints'
 import type { TrigSide } from './calc'
@@ -124,6 +125,22 @@ function refDegrees(fn: TrigFn, value: number): number {
   throw new Error(`no reference angle for ${fn} = ${value}`)
 }
 
+/** How the constant goes to the other side and what the function is divided by: "Add 1 to both sides: 2cos x = 1." */
+function isolateLines(fn: string, A: number, B: number, C: number, root: number, value: TrigExact): string[] {
+  const right = C - B
+  const rightTex = right < 0 ? `-${numTex(Math.abs(right), root)}` : numTex(right, root)
+  const alone = `\\${fn} x = ${exactTex(value)}`
+  const move = B < 0 ? `Add ${m(numTex(-B, root))} to both sides` : `Subtract ${m(numTex(B, root))} from both sides`
+  const moved = A === 1 ? alone : `${A}\\${fn} x = ${rightTex}`
+  const lines = [`${move}: ${m(moved)}.`]
+  if (A !== 1) {
+    const over = right === 0 ? '0' : `${right < 0 ? '-' : ''}\\frac{${numTex(Math.abs(right), root)}}{${A}}`
+    const steps = over === exactTex(value) ? alone : `\\${fn} x = ${over} = ${exactTex(value)}`
+    lines.push(`Divide both sides by ${m(String(A))}: ${m(steps)}.`)
+  }
+  return lines
+}
+
 function qStr(n: number, d: number): string {
   return d === 1 ? String(n) : `${n}/${d}`
 }
@@ -142,6 +159,8 @@ export interface LinearItem {
   prompt: string
   /** The two sides as numbers: A·fn(x) + B·√root = C·√root. */
   sides: { left: TrigSide; right: TrigSide }
+  /** The work, for each stage. */
+  work: { isolate: string[]; reference: string[]; solutions: string[] }
 }
 
 const MAGS: readonly Omit<Mag, 'wrap'>[] = [
@@ -196,6 +215,8 @@ function buildCatalog(): LinearItem[] {
       // Reference from the absolute value, not from the first solution (210° still has reference 30°).
       const magnitude = Math.abs((exact.c.n / exact.c.d) * Math.sqrt(exact.root))
       const refDeg = refDegrees(row.fn, magnitude)
+      const place = placing(row.fn, exact, 'rad', 'x', '[0, 2\\pi)')
+      const quarter = m('\\cos\\left(\\frac{\\pi}{2}\\right) = 0')
       out.push({
         id: id++,
         fn: row.fn,
@@ -209,6 +230,13 @@ function buildCatalog(): LinearItem[] {
         one: listText([solved[0]!], 'rad'),
         prompt,
         sides: { left: { b: A, c: B, root }, right: { c: C, root } },
+        work: {
+          isolate: isolateLines(row.fn, A, B, C, root, exact),
+          reference: place.onAxis
+            ? [`${quarter}, so the reference angle is ${m('\\frac{\\pi}{2}')}.`]
+            : [...(row.sign < 0 ? [`Leave the minus sign out for now: it only tells you the quadrants.`] : []), place.reference],
+          solutions: [...(place.onAxis ? [] : [place.signs]), ...place.angles, place.so],
+        },
       })
     }
   }
@@ -228,7 +256,7 @@ export function linearStages(item: LinearItem): TrigPart[] {
       formatHint: VALUE_HINT,
       nudge: 'Move the constant across the equals sign, and change its sign when you do. Then divide by the number in front of the function.',
       ruleCard: 'te-isolate',
-      reveal: [`${item.fn} x = ${item.valueText.replace(/-/g, '−')}.`],
+      reveal: item.work.isolate,
       answerText: `${item.fn} x = ${item.valueText}`,
       forms: [`${item.fn}(x) = ${item.valueText}`, `${item.valueText} = ${item.fn} x`, `${item.fn} x = ${item.valueText.replace(/-/g, '−')}`],
       check: { kind: 'value', value: item.valueText, fn: item.fn },
@@ -249,7 +277,7 @@ export function linearStages(item: LinearItem): TrigPart[] {
       formatHint: RAD_HINT,
       nudge: 'The reference angle is the acute angle with this absolute value. Write it as a fraction times π, not in degrees.',
       ruleCard: 'te-solve',
-      reveal: [`The reference angle is ${item.refText}.`],
+      reveal: item.work.reference,
       answerText: item.refText,
       forms: [`${item.refText.replace('π', 'pi')}`],
       check: { kind: 'angle', unit: 'rad', deg: item.refDeg },
@@ -266,7 +294,7 @@ export function linearStages(item: LinearItem): TrigPart[] {
       formatHint: LIST_RAD_HINT,
       nudge: 'Put the reference angle into every quadrant where this function has the sign you isolated. One quadrant is not the whole list.',
       ruleCard: 'te-solve',
-      reveal: [`${item.fn} x = ${item.valueText.replace(/-/g, '−')} at ${item.solutions}.`],
+      reveal: item.work.solutions,
       answerText: item.solutions,
       forms: [item.solutionDegs.length > 1 ? [...item.solutions.split(', ')].reverse().join(', ') : item.solutions].filter((form) => form !== item.solutions),
       check: { kind: 'angles', unit: 'rad', degs: item.solutionDegs, fn: item.fn, value: item.valueText },

@@ -84,6 +84,11 @@ export function HintPanel({ rung, view, onAdvance, onUseLine, highlight = false,
           <div className="mt-1 overflow-x-auto text-navy">
             <Katex tex={toLatex(view.reveal)} />
           </div>
+          {view.why && (
+            <p className="mt-1 text-sm text-navy/90" data-hint-why="">
+              {proseMath(view.why)}
+            </p>
+          )}
           <button
             type="button"
             onClick={onUseLine}

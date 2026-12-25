@@ -22,11 +22,11 @@ function findModuleForTemplate(templateId: string): ModuleId {
   throw new Error(`No module found for template ${templateId}`)
 }
 
-/** A worked-example string still holding TeX: a backslash command, or a dollar sign. */
+/** A worked-example string still holding TeX: a backslash command, or a dollar sign that is not money ("$13,225"). */
 function expectPlain(text: string | undefined) {
   if (!text) return
   expect(text, text).not.toMatch(/\\[a-zA-Z]/)
-  expect(text.includes('$'), text).toBe(false)
+  expect(text.replace(/\$\d[\d,]*(?:\.\d+)?(?![\w$^])/g, '').includes('$'), text).toBe(false)
 }
 
 describe('workedExample coverage and honesty rules', () => {

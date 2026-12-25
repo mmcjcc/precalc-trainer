@@ -17,19 +17,13 @@ import { readTrigAnswer } from '@/engine/trig'
 import type { TrigPart } from '@/content/types'
 import { m } from '../trig/text'
 import { gradeChoice, gradeExactValue, mistake } from './grade'
+import { formulaWork, RADIAN, splitLabel, splitWork, valueWork, type Base, type Split } from './sumWork'
 
 export type SumFn = TrigFn
 
 const ANGLES = [15, 75, 105, 165] as const
 const FNS: readonly SumFn[] = ['sin', 'cos', 'tan', 'csc', 'sec', 'cot']
 const WORDINGS = ['Find the exact value of', 'Give the exact value of', 'What is the exact value of'] as const
-
-const RADIAN: Record<(typeof ANGLES)[number], string> = {
-  15: '\\frac{\\pi}{12}',
-  75: '\\frac{5\\pi}{12}',
-  105: '\\frac{7\\pi}{12}',
-  165: '\\frac{11\\pi}{12}',
-}
 
 /**
  * Canonical exact values, ASCII hyphen and √. Checked against Math at load (see assertSumTable).
@@ -91,12 +85,6 @@ export function assertSumTable(): void {
 
 assertSumTable()
 
-interface Split {
-  a: number
-  b: number
-  op: '+' | '-'
-}
-
 /** The two splits that equal each angle. An item uses one; the other is not offered. */
 const SPLITS: Record<(typeof ANGLES)[number], readonly [Split, Split]> = {
   15: [
@@ -141,13 +129,6 @@ const SPECIAL: readonly Split[] = [
 ]
 
 const sameSplit = (p: Split, q: Split) => p.a === q.a && p.b === q.b && p.op === q.op
-
-function splitLabel(s: Split): string {
-  const sign = s.op === '+' ? '+' : '−'
-  return `${s.a}° ${sign} ${s.b}°`
-}
-
-type Base = 'sin' | 'cos' | 'tan'
 
 function baseOf(fn: SumFn): Base {
   if (fn === 'csc') return 'sin'
@@ -217,7 +198,7 @@ function buildCatalog(): SumItem[] {
           // One split per statement. The bit mixes which legitimate split is taught; the other is not a choice.
           const split = SPLITS[deg][(w + (unit === 'rad' ? 1 : 0) + f) % 2]!
           const angle = unit === 'deg' ? `${deg}^{\\circ}` : RADIAN[deg]
-          const prompt = `${WORDINGS[w]} ${m(`\\${fn} ${angle}`)}.`
+          const prompt = `${WORDINGS[w]} ${m(`\\${fn} ${angle}`)}${WORDINGS[w]!.startsWith('What') ? '?' : '.'}`
           out.push({ id: id++, fn, deg, unit, wording: WORDINGS[w]!, split, exact: SUM_EXACT[`${fn}${deg}`]!, prompt })
         }
       }
@@ -279,14 +260,14 @@ export function sumStages(item: SumItem): TrigPart[] {
         { value: 'bad', label: splitLabel(bad) },
         { value: 'other', label: splitLabel(other) },
       ],
-      nudge: 'Use two angles you already know from the unit circle: 30°, 45°, 60° or 90°, added or subtracted.',
+      nudge: 'Use two angles you already know from the unit circle, such as 30°, 45°, 60° or 120°, added or subtracted.',
       ruleCard: 'tf-sum',
-      reveal: [`${item.deg}° = ${splitLabel(item.split)}.`],
+      reveal: splitWork(item),
       answerText: 'ok',
       forms: [],
       check: { kind: 'choice' },
       wrongNote: 'That split is not this angle. Add or subtract the two angles and see what you get.',
-      traps: [mistake('ta_bad_split', 'bad', 'Those angles are not on the unit circle you have memorized. Use 30°, 45°, 60° or 90°.')],
+      traps: [mistake('ta_bad_split', 'bad', 'Those angles are not on the unit circle you have memorized. Use angles such as 30°, 45°, 60° or 120°.')],
     },
     {
       id: 'formula',
@@ -297,7 +278,7 @@ export function sumStages(item: SumItem): TrigPart[] {
       choices: formulaChoices,
       nudge: 'Write the sum or difference formula for this function, then put each angle in its place. Watch the sign in the middle.',
       ruleCard: 'tf-sum',
-      reveal: [formulaOk],
+      reveal: formulaWork(item.fn, base, item.split, formulaOk),
       answerText: 'ok',
       forms: [],
       check: { kind: 'choice' },
@@ -312,7 +293,7 @@ export function sumStages(item: SumItem): TrigPart[] {
       formatHint: VALUE_HINT,
       nudge: 'Multiply the unit-circle values, then combine like radicals. A reciprocal is one over that result, simplified.',
       ruleCard: 'tf-sum',
-      reveal: [`The exact value is ${m(texOfExact(item.exact))}.`],
+      reveal: valueWork(item.fn, base, item.deg, item.split, SUM_EXACT),
       answerText: item.exact,
       forms: valueForms.filter((form) => form !== item.exact),
       check: { kind: 'value', value: item.exact },
@@ -339,13 +320,6 @@ function valueProbe(exact: string): TrigPart {
     wrongNote: 'no',
     traps: [],
   }
-}
-
-/** Enough TeX for the reveal line. The reader’s own spelling is not required to be pretty. */
-function texOfExact(text: string): string {
-  return text
-    .replace(/√(\d+)/g, '\\sqrt{$1}')
-    .replace(/-/g, '-')
 }
 
 export function gradeSumPart(part: TrigPart, raw: string) {

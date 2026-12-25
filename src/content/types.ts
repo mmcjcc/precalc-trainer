@@ -907,6 +907,11 @@ export interface CanonicalStep {
   /** Hint rung 2: which rule card to show. */
   ruleCard: RuleCardId
   /**
+   * The move on this problem's own numbers ("343 is 7^3, so the exponents are equal"), shown only with the line itself:
+   * the last hint rung and the worked example.
+   */
+  why?: string
+  /**
    * Structural stage this line reaches (progress = highest stage satisfied by the student's
    * current line). Stage predicates live in the module (content/modules/<m>/stages.ts).
    */

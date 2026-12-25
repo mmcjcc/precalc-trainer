@@ -81,6 +81,8 @@ export function heronProblem(o: HeronInput): Drafted {
   ]
   const answerText = roundPlaces(value, 1)
   const sText = lengthText(s)
+  const under = Number(product.toFixed(4))
+  const is = Math.abs(under - product) < 1e-7 ? '=' : '\\approx'
   const { part, early } = decimalPart({
     id: 'area',
     label: 'Area',
@@ -89,7 +91,7 @@ export function heronProblem(o: HeronInput): Drafted {
     ruleCard: OT_RULE_IDS.heron,
     reveal: [
       `${m(`s = \\frac{${a} + ${b} + ${c}}{2} = ${sText}`)}.`,
-      `${m(`\\text{area} = \\sqrt{${sText}(${sText} - ${a})(${sText} - ${b})(${sText} - ${c})} = \\sqrt{${shown(product)}} \\approx ${shown(value)}`)}, about ${m(answerText)} square units.`,
+      `${m(`\\text{area} = \\sqrt{${sText}(${sText} - ${a})(${sText} - ${b})(${sText} - ${c})} ${is} \\sqrt{${under}} \\approx ${shown(value)}`)}, about ${m(answerText)} square units.`,
     ],
     value,
     degrees: false,

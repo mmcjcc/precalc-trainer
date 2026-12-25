@@ -85,7 +85,7 @@ export function ambiguousProblem(o: AmbiguousInput): Drafted {
       ask: one ? `What is ${m('B')}, to the nearest tenth of a degree?` : `In the triangle where ${m('B')} is acute, what is ${m('B')}, to the nearest tenth of a degree?`,
       nudge: sinNudge,
       ruleCard: OT_RULE_IDS.sines,
-      reveal: [lawLine, `${m(`B = \\sin^{-1}(${shown(ratio)}) \\approx ${shown(B1)}^{\\circ}`)}, about ${m(deg(Number(r1)))}.${one ? ` The obtuse angle with this sine would leave less than nothing for ${m('C')} once ${m(`A = ${deg(o.A)}`)} is added, so there is only this one.` : ''}`],
+      reveal: [lawLine, `${m(`B = \\sin^{-1}(${shown(ratio)}) \\approx ${shown(B1)}^{\\circ}`)}, about ${m(deg(Number(r1)))}.${one ? ` The other angle with this sine is ${m(`180^{\\circ} - ${deg(Number(r1))} = ${deg(Number(roundPlaces(180 - Number(r1), 1)))}`)}, and ${m(`A = ${deg(o.A)}`)} leaves no room for it in the triangle, so there is only this one.` : ''}`],
       value: B1,
       degrees: true,
       slips: acuteSlips,

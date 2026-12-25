@@ -219,6 +219,35 @@ function rowOf(p: BuiltPiece): WriteRow {
   return { formula: p.formula, condition: pieceConditionText({ lo: p.lo, hi: p.hi, loClosed: p.loClosed, hiClosed: p.hiClosed }) }
 }
 
+const ORDER = ['First', 'Second', 'Third', 'Fourth'] as const
+const bracket = (text: string) => (/^[\d.]+$/.test(text) ? text : `(${text})`)
+
+/** One drawn piece read off the grid: its formula from its two ends, then which ends belong to it. */
+export function readPiece(p: BuiltPiece, i: number): string[] {
+  if (typeof p.lo === 'string' || typeof p.hi === 'string') return [`${ORDER[i]} piece: ${showMinus(p.formula)}.`]
+  const [x1, x2] = [ratToString(p.lo), ratToString(p.hi)]
+  const [y1, y2] = [ratToString(evalExpr(p.expr, p.lo)), ratToString(evalExpr(p.expr, p.hi))]
+  const from = `(${x1}, ${y1})`
+  const to = `(${x2}, ${y2})`
+  const dot = (at: string, closed: boolean) => `the dot at ${at} is ${closed ? 'filled, so it belongs to this piece' : 'open, so it does not'}`
+  const { condition } = rowOf(p)
+  const ends =
+    p.loClosed && p.hiClosed
+      ? `Both dots are filled, so both ends belong to it: ${condition}.`
+      : p.loClosed === p.hiClosed
+        ? `Both dots are open, so neither end belongs to it: ${condition}.`
+        : `T${dot(from, p.loClosed).slice(1)}; ${dot(to, p.hiClosed)}: ${condition}.`
+  const { expr } = p
+  let formula: string
+  if (expr.kind === 'const') formula = `a level line from ${from} to ${to}, so its formula is the number ${p.formula}.`
+  else if (expr.kind === 'linear') {
+    const slope = ratToString(expr.m)
+    formula = `a line from ${from} to ${to}. Its slope is (${y2} - ${bracket(y1)})/(${x2} - ${bracket(x1)}) = ${slope}. Put ${from} into y = mx + b: ${y1} = ${bracket(slope)}(${x1}) + b, so b = ${ratToString(expr.b)}, and the formula is ${p.formula}.`
+  } else if (expr.kind === 'square') formula = `a curve through ${from} and ${to}. Each height is the square of x, so its formula is ${p.formula}.`
+  else formula = `a line from ${from} to ${to}. Each height is x without its sign, so its formula is ${p.formula}.`
+  return [`${ORDER[i]} piece: ${formula}`, ends].map(showMinus)
+}
+
 function engineOf(rows: WriteRow[]): PiecewisePiece[] | null {
   const out: PiecewisePiece[] = []
   for (const row of rows) {
@@ -317,7 +346,7 @@ function generate(seed: number, knobs: DifficultyKnobs = {}): ProblemInstance {
     if (!dots.some((d) => d.closed) || !dots.some((d) => !d.closed)) continue
     const rows = draft.pieces.map(rowOf)
     const shown = rows.map((r) => `${showMinus(r.formula)} for ${showMinus(r.condition)}`).join('; ')
-    const reveal = [`The graph is ${shown}.`]
+    const reveal = [...draft.pieces.flatMap(readPiece), `Together: ${shown}.`]
     const prompt = 'Write the piecewise function shown in the graph.'
     return buildMore({
       templateId: 'pw.write',

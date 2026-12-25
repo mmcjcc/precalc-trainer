@@ -7,13 +7,13 @@
  */
 import type { Rng } from '@/content/rng'
 import type { TrigPart, TrigPartTrap } from '@/content/types'
-import { exactDiv, exactNeg, exactNum, exactQ, isSinusoid, isZero, q, qNeg, wavePeriod, waveTex, waveText, waveValue, type Wave, type WaveFn, type WaveForm } from '@/engine/trig'
+import { exactDiv, exactNeg, exactNum, exactQ, exactTex, isSinusoid, isZero, q, qNeg, wavePeriod, waveTex, waveText, waveValue, type Wave, type WaveFn, type WaveForm } from '@/engine/trig'
 import { LogSkip } from '../explog/text'
 import { NO_GRAPH } from '../trig/build5'
 import { waveCalc } from '../trig/calc5'
 import { waveGraph, waveYWindow } from '../trig/graph5'
 import { m } from '../trig/text'
-import { drawA, drawB, drawInner, exactOfQ, shiftOf } from '../trig/wave5'
+import { drawA, drawB, drawInner, exactOfQ, qTex, shiftOf } from '../trig/wave5'
 import type { OgDrafted } from './features'
 import { OG_RULE_IDS } from './rules'
 import { OG_MATCH_HINT } from './words'
@@ -112,6 +112,7 @@ export function matchProblem(o: MatchInput): OgDrafted {
     formula: waveText(c.wave, 'factored'),
   }))
   const fnWord = w.fn
+  const base = isSinusoid(w.fn) || w.fn === 'sec' || w.fn === 'csc' ? '2\\pi' : '\\pi'
   const part: TrigPart = {
     id: 'match',
     kind: 'choice',
@@ -122,7 +123,8 @@ export function matchProblem(o: MatchInput): OgDrafted {
     nudge: 'Check the period first, then where a cycle starts, then which way the graph goes there, then the vertical shift.',
     ruleCard: OG_RULE_IDS.match,
     reveal: [
-      `The period is ${m(`${isSinusoid(w.fn) || w.fn === 'sec' || w.fn === 'csc' ? '\\frac{2\\pi}{B}' : '\\frac{\\pi}{B}'}`)}, ${w.D.n === 0 ? 'with no vertical shift' : `with the midline moved ${w.D.n > 0 ? 'up' : 'down'}`}${isZero(w.C) ? '' : ', and a phase shift'}; ${w.A.n < 0 ? `the minus sign flips the ${fnWord} graph over its midline` : `the ${fnWord} graph is not flipped`}.`,
+      `${m(`B = ${exactTex(w.B)}`)}, so the period is ${m(`\\frac{${base}}{B} = \\frac{${base}}{${exactTex(w.B)}} = ${exactTex(wavePeriod(w))}`)}${isZero(w.C) ? ', and there is no phase shift' : `, and the graph is shifted ${m(exactTex(c0 < 0 ? exactNeg(w.C) : w.C))} to the ${c0 < 0 ? 'left' : 'right'}`}.`,
+      `${w.A.n < 0 ? `The minus sign in front flips the ${fnWord} graph over its midline` : `No minus sign stands in front, so the ${fnWord} graph is not flipped`}. ${w.D.n === 0 ? 'The midline is the x-axis.' : `The midline is ${m(`y = ${qTex(w.D)}`)}.`}`,
       `That is graph ${right}.`,
     ],
     answerText: right,

@@ -161,18 +161,19 @@ export interface Expanded {
   used: Set<LogProperty>
 }
 
-function expandLogCall(call: LogCall, used: Set<LogProperty>, powers = true): string {
+function expandLogCall(call: LogCall, used: Set<LogProperty>, powers = true, values = true): string {
   const a = call.arg
   const fs = productFactors(a).filter((f) => f.toString() !== '-1')
   if (fs.length >= 2) {
     used.add('product_rule')
-    return fs.map((f) => `(${expandLogCall({ ...call, arg: f }, used, powers)})`).join(' + ')
+    return fs.map((f) => `(${expandLogCall({ ...call, arg: f }, used, powers, values)})`).join(' + ')
   }
   if (isOp(a, '/')) {
     const [p, q] = nodeArgs(a)
     used.add('quotient_rule')
-    return `(${expandLogCall({ ...call, arg: p! }, used, powers)}) - (${expandLogCall({ ...call, arg: q! }, used, powers)})`
+    return `(${expandLogCall({ ...call, arg: p! }, used, powers, values)}) - (${expandLogCall({ ...call, arg: q! }, used, powers, values)})`
   }
+  if (!values && !collectVars(a).length) return logLike(call, a.toString())
   if (isOp(a, '^') && powers) {
     const [p, k] = nodeArgs(a)
     const pe = asExpPower(a)
@@ -209,13 +210,13 @@ function expandLogCall(call: LogCall, used: Set<LogProperty>, powers = true): st
   return text
 }
 
-function expandNode(node: MathNode, used: Set<LogProperty>, powers = true): string {
+function expandNode(node: MathNode, used: Set<LogProperty>, powers = true, values = true): string {
   const call = asLogCall(node)
-  if (call) return `(${expandLogCall(call, used, powers)})`
+  if (call) return `(${expandLogCall(call, used, powers, values)})`
   if (node.type === 'OperatorNode' || node.type === 'FunctionNode') {
     const args = nodeArgs(node)
     if (!args.length) return node.toString()
-    const parts = args.map((a) => expandNode(a, used, powers))
+    const parts = args.map((a) => expandNode(a, used, powers, values))
     if (node.type === 'FunctionNode') return `${fnName(node)}(${parts.join(', ')})`
     if (isUnaryMinus(node)) return `-(${parts[0]})`
     const op = (node as unknown as { op: string }).op
@@ -227,11 +228,11 @@ function expandNode(node: MathNode, used: Set<LogProperty>, powers = true): stri
 /**
  * Every log written as a sum of logs of single factors, powers brought down (the textbook expansion).
  * `powers: false` stops before the power rule (log(x²y/n) → log(x²) + log(y) − log(n)), the line a
- * power slip is made on.
+ * power slip is made on. `values: false` leaves the log of a number as it is (log(1000), not 3).
  */
-export function expandLogs(node: MathNode, opts: { powers?: boolean } = {}): Expanded {
+export function expandLogs(node: MathNode, opts: { powers?: boolean; values?: boolean } = {}): Expanded {
   const used = new Set<LogProperty>()
-  const out = compileExpression(expandNode(node, used, opts.powers ?? true))
+  const out = compileExpression(expandNode(node, used, opts.powers ?? true, opts.values ?? true))
   return { node: out, text: appText(out), used }
 }
 
@@ -280,6 +281,82 @@ export function condenseLogs(node: MathNode): Expanded | null {
   const inside = den.length ? `(${top}) / (${den.join(' * ')})` : top
   const single = logLike(base, inside)
   const out = compileExpression(rest.length ? `${single} + ${sumOf(rest)}` : single)
+  return { node: out, text: appText(out), used }
+}
+
+/** One term of a sum of logs, read apart: 2·log₅(x), −log₅(6), or a plain number. */
+export interface LogTerm {
+  minus: boolean
+  /** The number in front of the log, app text: "2", "1/2"; '' for none. */
+  coef: string
+  /** The log's name in app syntax ("log", "ln", "log_5"); null for a plain number. */
+  log: string | null
+  /** What is inside the log, or the plain number itself. */
+  arg: string
+}
+
+interface TermParts {
+  minus: boolean
+  /** The number in front, or the plain number of a term without a log, as math.js text; '' for none. */
+  number: string
+  call: LogCall | null
+}
+
+function termParts(node: MathNode): TermParts[] | null {
+  const out: TermParts[] = []
+  for (const t of signedTerms(node)) {
+    let minus = t.sign < 0
+    const factors = productFactors(t.node).filter((f) => {
+      if (f.toString() !== '-1') return true
+      minus = !minus
+      return false
+    })
+    const logs = factors.filter((f) => asLogCall(f))
+    const rest = factors.filter((f) => !asLogCall(f))
+    if (logs.length > 1 || rest.some((f) => collectVars(f).length > 0 || tryConst(f) == null)) return null
+    out.push({ minus, number: rest.map(src).join(' * '), call: logs.length ? asLogCall(logs[0]!) : null })
+  }
+  return out
+}
+
+/** A line as a sum of numbers times logs and plain numbers; null when a term is anything else. */
+export function logTermsOf(node: MathNode): LogTerm[] | null {
+  const parts = termParts(node)
+  if (!parts) return null
+  return parts.map(({ minus, number, call }) => {
+    const text = number ? appText(compileExpression(number)) : ''
+    if (!call) return { minus, coef: '', log: null, arg: text }
+    const whole = appText(call.node)
+    return { minus, coef: text, log: whole.slice(0, whole.indexOf('(')), arg: appText(call.arg) }
+  })
+}
+
+/**
+ * Every number in front of a log put back as an exponent, and a plain whole number written as a log of the base:
+ * 2log₅(x) − log₅(6) + 2 → log₅(x²) − log₅(6) + log₅(25). Null when there is no such number, or the line is not a sum
+ * of logs of one base.
+ */
+export function raiseLogs(node: MathNode): Expanded | null {
+  const parts = termParts(node)
+  const base = parts?.find((t) => t.call)?.call
+  if (!parts || !base || parts.some((t) => t.call && !sameBase(t.call, base))) return null
+  const used = new Set<LogProperty>()
+  let text = ''
+  for (const { minus, number, call } of parts) {
+    let log: string
+    if (!call) {
+      const k = tryConst(compileExpression(number))
+      if (k == null || !Number.isInteger(k) || k < 1 || k > 6 || (base.kind !== 'ln' && !Number.isInteger(base.baseValue ?? Number.NaN))) return null
+      used.add('evaluate')
+      log = logLike(base, base.kind === 'ln' ? `e ^ ${k}` : String(Math.round((base.baseValue ?? 10) ** k)))
+    } else if (number) {
+      used.add('power_rule')
+      log = logLike(base, `${src(call.arg)} ^ (${number})`)
+    } else log = logLike(base, call.arg.toString())
+    text += `${text ? (minus ? ' - ' : ' + ') : minus ? '-' : ''}${log}`
+  }
+  if (!used.size) return null
+  const out = compileExpression(text)
   return { node: out, text: appText(out), used }
 }
 

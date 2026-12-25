@@ -14,7 +14,7 @@ import type { TrigPart } from '@/content/types'
 import { gcd } from '@/engine/trig'
 import { m, showsNumber } from '../trig/text'
 import { gradeChoice, gradeExactValue, mistake } from './grade'
-import { fracText } from './double'
+import { fracTex, fracText } from './double'
 
 const COS_ABS: readonly (readonly [number, number])[] = [
   [3, 5],
@@ -44,6 +44,9 @@ interface RangeSpec {
   halfQ: Quad
   lo: string
   hi: string
+  /** Half of each end. */
+  halfLo: string
+  halfHi: string
   fns: readonly HalfFn[]
 }
 
@@ -52,10 +55,10 @@ interface RangeSpec {
  * Quadrant I: all positive. II: sine. III: tangent. IV: cosine.
  */
 const RANGES: readonly RangeSpec[] = [
-  { id: 'q2', sign: -1, thetaQ: 2, halfQ: 1, lo: '\\frac{\\pi}{2}', hi: '\\pi', fns: ['cos', 'tan'] },
-  { id: 'q3', sign: -1, thetaQ: 3, halfQ: 2, lo: '\\pi', hi: '\\frac{3\\pi}{2}', fns: ['sin', 'tan'] },
-  { id: 'q4', sign: 1, thetaQ: 4, halfQ: 2, lo: '\\frac{3\\pi}{2}', hi: '2\\pi', fns: ['sin', 'cos'] },
-  { id: 'q3n', sign: -1, thetaQ: 3, halfQ: 4, lo: '-\\pi', hi: '-\\frac{\\pi}{2}', fns: ['cos', 'tan'] },
+  { id: 'q2', sign: -1, thetaQ: 2, halfQ: 1, lo: '\\frac{\\pi}{2}', hi: '\\pi', halfLo: '\\frac{\\pi}{4}', halfHi: '\\frac{\\pi}{2}', fns: ['cos', 'tan'] },
+  { id: 'q3', sign: -1, thetaQ: 3, halfQ: 2, lo: '\\pi', hi: '\\frac{3\\pi}{2}', halfLo: '\\frac{\\pi}{2}', halfHi: '\\frac{3\\pi}{4}', fns: ['sin', 'tan'] },
+  { id: 'q4', sign: 1, thetaQ: 4, halfQ: 2, lo: '\\frac{3\\pi}{2}', hi: '2\\pi', halfLo: '\\frac{3\\pi}{4}', halfHi: '\\pi', fns: ['sin', 'cos'] },
+  { id: 'q3n', sign: -1, thetaQ: 3, halfQ: 4, lo: '-\\pi', hi: '-\\frac{\\pi}{2}', halfLo: '-\\frac{\\pi}{2}', halfHi: '-\\frac{\\pi}{4}', fns: ['cos', 'tan'] },
 ]
 
 const QUAD_NAME = ['', 'Quadrant I', 'Quadrant II', 'Quadrant III', 'Quadrant IV']
@@ -95,9 +98,32 @@ function signed(sign: number, mag: string): string {
   return `-${mag}`
 }
 
+/** √(n/d) for a perfect square on top (it always is here), step by step: √(9/34) = 3/√34 = 3√34/34. */
+function rootTex(n: number, d: number, value: string, negative: boolean): string {
+  const g = gcd(n, d)
+  const top = Math.sqrt(n / g)
+  const under = d / g
+  if (!Number.isInteger(top)) throw new Error(`the square root of ${n}/${d} needs another way`)
+  const sign = negative ? '-' : ''
+  const steps = [`${sign}\\sqrt{${under === 1 ? n / g : `\\frac{${n / g}}{${under}}`}}`]
+  if (!Number.isInteger(Math.sqrt(under))) {
+    steps.push(`${sign}\\frac{${top}}{\\sqrt{${under}}}`)
+    const inside = sqrtRational(under, 1)
+    if (inside !== `√${under}`) steps.push(`${sign}\\frac{${top}}{${inside.replace(/√(\d+)/, '\\sqrt{$1}')}}`)
+  }
+  const [a, b] = value.replace('-', '').split('/')
+  const last = (a ?? '').replace(/√(\d+)/, '\\sqrt{$1}')
+  steps.push(`${sign}${b ? `\\frac{${last}}{${b}}` : last}`)
+  return steps.join(' = ')
+}
+
 export interface HalfItem {
   id: number
   fn: HalfFn
+  /** cos θ as a signed top and a bottom. */
+  cos: readonly [number, number]
+  halfLo: string
+  halfHi: string
   cosText: string
   halfQ: Quad
   thetaQ: Quad
@@ -147,6 +173,9 @@ function buildCatalog(): HalfItem[] {
         out.push({
           id: id++,
           fn,
+          cos: [num, den],
+          halfLo: range.halfLo,
+          halfHi: range.halfHi,
           cosText,
           halfQ: range.halfQ,
           thetaQ: range.thetaQ,
@@ -176,6 +205,32 @@ function formsOf(text: string): string[] {
   return [...new Set([say, sqrt])].filter((form) => form !== text)
 }
 
+/** The formula, what goes under the root, and the root. */
+function valueLines(item: HalfItem): string[] {
+  const { fn, sign } = item
+  const [n, d] = item.cos
+  const half = `\\${fn}\\frac{\\theta}{2}`
+  const cos = fracTex(item.cosText)
+  const minusCos = `1 - \\cos\\theta = 1 ${n < 0 ? '+' : '-'} ${cos.replace('-', '')} = ${fracTex(fracText(d - n, d))}`
+  const plusCos = `1 + \\cos\\theta = 1 ${n < 0 ? '-' : '+'} ${cos.replace('-', '')} = ${fracTex(fracText(d + n, d))}`
+  const signWords = `The sign is ${sign === '+' ? 'plus' : 'minus'}, from the quadrant.`
+  if (fn === 'tan') {
+    return [
+      `${m(`${half} = \\pm\\sqrt{\\frac{1 - \\cos\\theta}{1 + \\cos\\theta}}`)}. ${signWords}`,
+      `${m(minusCos)} and ${m(plusCos)}. The first divided by the second is ${m(fracTex(fracText(d - n, d + n)))}.`,
+      `${m(`${half} = ${rootTex(d - n, d + n, item.value, sign !== '+')}`)}.`,
+    ]
+  }
+  const top = fn === 'sin' ? d - n : d + n
+  return [
+    `${m(`${half} = \\pm\\sqrt{\\frac{1 ${fn === 'sin' ? '-' : '+'} \\cos\\theta}{2}}`)}. ${signWords}`,
+    `${m(fn === 'sin' ? minusCos : plusCos)}, and half of that is ${m(fracTex(fracText(top, 2 * d)))}.`,
+    `${m(`${half} = ${rootTex(top, 2 * d, item.value, sign !== '+')}`)}.`,
+  ]
+}
+
+const FN_NAME: Record<HalfFn, string> = { sin: 'sine', cos: 'cosine', tan: 'tangent' }
+
 export function halfStages(item: HalfItem): TrigPart[] {
   const wrongSign = item.sign === '+' ? '−' : '+'
   return [
@@ -188,7 +243,10 @@ export function halfStages(item: HalfItem): TrigPart[] {
       choices: [1, 2, 3, 4].map((q) => ({ value: String(q), label: QUAD_NAME[q]! })),
       nudge: 'Cut the given range in half. The quadrant of θ/2 is not the quadrant of θ.',
       ruleCard: 'tf-half',
-      reveal: [`θ/2 is in ${QUAD_NAME[item.halfQ]}.`],
+      reveal: [
+        `Cut both ends in half: half of ${m(item.lo)} is ${m(item.halfLo)}, and half of ${m(item.hi)} is ${m(item.halfHi)}.`,
+        `So θ/2 is between ${m(item.halfLo)} and ${m(item.halfHi)}, in ${QUAD_NAME[item.halfQ]}.`,
+      ],
       answerText: String(item.halfQ),
       forms: [],
       check: { kind: 'choice' },
@@ -207,7 +265,7 @@ export function halfStages(item: HalfItem): TrigPart[] {
       ],
       nudge: 'The sign is the sign of this function in the quadrant θ/2 landed in, not the sign it had for θ.',
       ruleCard: 'tf-half',
-      reveal: [`${item.fn}(θ/2) is ${item.sign === '+' ? 'positive' : 'negative'}.`],
+      reveal: [`In ${QUAD_NAME[item.halfQ]} the ${FN_NAME[item.fn]} is ${item.sign === '+' ? 'positive' : 'negative'}, so ${item.fn}(θ/2) is ${item.sign === '+' ? 'positive' : 'negative'}.`],
       answerText: item.sign,
       forms: [],
       check: { kind: 'choice' },
@@ -222,7 +280,7 @@ export function halfStages(item: HalfItem): TrigPart[] {
       formatHint: HINT,
       nudge: 'Sine of a half angle takes one minus cosine under the root; cosine takes one plus cosine. Tangent is the quotient of those two, one minus over one plus. Then attach the sign you chose.',
       ruleCard: 'tf-half',
-      reveal: [`${item.fn}(θ/2) = ${item.value.replace(/-/g, '−')}.`],
+      reveal: valueLines(item),
       answerText: item.value,
       forms: formsOf(item.value),
       check: { kind: 'value', value: item.value },

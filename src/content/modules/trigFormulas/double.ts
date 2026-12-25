@@ -48,6 +48,17 @@ export function fracText(n: number, d: number): string {
   return `${n}/${d}`
 }
 
+/** "-21/29" as TeX. */
+export function fracTex(text: string): string {
+  const [n, d] = text.replace('-', '').split('/')
+  return `${text.startsWith('-') ? '-' : ''}${d ? `\\frac{${n}}{${d}}` : n}`
+}
+
+/** The same as a factor or under a square: a negative one in parentheses. */
+function factorTex(text: string): string {
+  return text.startsWith('-') ? `\\left(${fracTex(text)}\\right)` : fracTex(text)
+}
+
 function signs(q: 1 | 2 | 3 | 4): { sin: number; cos: number } {
   return { sin: q === 1 || q === 2 ? 1 : -1, cos: q === 1 || q === 4 ? 1 : -1 }
 }
@@ -61,6 +72,8 @@ export interface DoubleItem {
   sin2: string
   cos2: string
   tan2: string
+  /** The tops of sin 2θ and cos 2θ over hypotenuse squared, before reducing. */
+  tops: readonly [number, number]
   linearTrap: string
   mixTrap: string
   signTrap: string
@@ -109,6 +122,7 @@ function buildCatalog(): DoubleItem[] {
             sin2,
             cos2,
             tan2,
+            tops: [2 * sNum * cNum, tanDen],
             linearTrap,
             mixTrap,
             signTrap,
@@ -132,7 +146,34 @@ function formsOf(text: string): string[] {
   return say === text ? [] : [say]
 }
 
+/** The work of each stage, with her own two ratios in the formulas. */
+function doubleWork(item: DoubleItem): { missing: string[]; sin2: string[]; cos2: string[]; tan2: string[] } {
+  const { given, givenText, missingText } = item
+  const other = given === 'sin' ? 'cos' : 'sin'
+  const [n, d] = givenText.replace('-', '').split('/').map(Number) as [number, number]
+  const [mn, md] = missingText.replace('-', '').split('/').map(Number) as [number, number]
+  const sin = given === 'sin' ? givenText : missingText
+  const cos = given === 'cos' ? givenText : missingText
+  const square = (text: string) => {
+    const [a, b] = text.replace('-', '').split('/').map(Number) as [number, number]
+    return `\\frac{${a * a}}{${b * b}}`
+  }
+  const over = (text: string) => (/^-?\d+$/.test(text) ? text : `\\frac{${text.split('/')[0]}}{${text.split('/')[1]}}`)
+  return {
+    missing: [
+      `${m('\\sin^{2}\\theta + \\cos^{2}\\theta = 1')}, so ${m(`\\${other}^{2}\\theta = 1 - \\frac{${n * n}}{${d * d}} = \\frac{${mn * mn}}{${md * md}}`)}.`,
+      `The square root of that is ${m(`\\frac{${mn}}{${md}}`)}. In Quadrant ${ROMAN[item.quad]}, ${other} is ${missingText.startsWith('-') ? 'negative' : 'positive'}, so ${m(`\\${other}\\theta = ${fracTex(missingText)}`)}.`,
+    ],
+    sin2: [`${m('\\sin 2\\theta = 2\\sin\\theta\\cos\\theta')}, so ${m(`\\sin 2\\theta = 2 \\cdot ${factorTex(sin)} \\cdot ${factorTex(cos)} = ${fracTex(item.sin2)}`)}.`],
+    cos2: [`${m('\\cos 2\\theta = \\cos^{2}\\theta - \\sin^{2}\\theta')}, so ${m(`\\cos 2\\theta = ${square(cos)} - ${square(sin)} = ${fracTex(item.cos2)}`)}.`],
+    tan2: [
+      `${m('\\tan 2\\theta = \\frac{\\sin 2\\theta}{\\cos 2\\theta}')}. The two bottoms are the same number, so only the tops are left: ${m(`\\tan 2\\theta = \\frac{${item.tops[0]}}{${item.tops[1]}}${over(item.tan2) === `\\frac{${item.tops[0]}}{${item.tops[1]}}` ? '' : ` = ${fracTex(item.tan2)}`}`)}.`,
+    ],
+  }
+}
+
 export function doubleStages(item: DoubleItem): TrigPart[] {
+  const work = doubleWork(item)
   const missingId = item.given === 'sin' ? 'cos' : 'sin'
   const missingLabel = item.given === 'sin' ? 'cos θ' : 'sin θ'
   return [
@@ -144,7 +185,7 @@ export function doubleStages(item: DoubleItem): TrigPart[] {
       formatHint: HINT,
       nudge: 'The squares of the two ratios add to one. The sign is the quadrant’s sign for this ratio, which is not always the sign you were given.',
       ruleCard: 'tf-double',
-      reveal: [`${missingLabel} = ${item.missingText.replace(/-/g, '−')}.`],
+      reveal: work.missing,
       answerText: item.missingText,
       forms: formsOf(item.missingText),
       check: { kind: 'value', value: item.missingText },
@@ -159,7 +200,7 @@ export function doubleStages(item: DoubleItem): TrigPart[] {
       formatHint: HINT,
       nudge: 'Sine of a double angle is twice the product of the two ratios, not twice the sine alone.',
       ruleCard: 'tf-double',
-      reveal: [`sin 2θ = ${item.sin2.replace(/-/g, '−')}.`],
+      reveal: work.sin2,
       answerText: item.sin2,
       forms: formsOf(item.sin2),
       check: { kind: 'value', value: item.sin2 },
@@ -174,7 +215,7 @@ export function doubleStages(item: DoubleItem): TrigPart[] {
       formatHint: HINT,
       nudge: 'Cosine of a double angle is cosine squared minus sine squared, in that order.',
       ruleCard: 'tf-double',
-      reveal: [`cos 2θ = ${item.cos2.replace(/-/g, '−')}.`],
+      reveal: work.cos2,
       answerText: item.cos2,
       forms: formsOf(item.cos2),
       check: { kind: 'value', value: item.cos2 },
@@ -189,7 +230,7 @@ export function doubleStages(item: DoubleItem): TrigPart[] {
       formatHint: HINT,
       nudge: 'Tangent of a double angle is the sine of the double angle divided by the cosine of it.',
       ruleCard: 'tf-double',
-      reveal: [`tan 2θ = ${item.tan2.replace(/-/g, '−')}.`],
+      reveal: work.tan2,
       answerText: item.tan2,
       forms: formsOf(item.tan2),
       check: { kind: 'value', value: item.tan2 },

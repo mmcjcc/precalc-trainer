@@ -548,7 +548,7 @@ function otherPart(d: OptDraft, sol: Solution, route: Route): { part: OptPart; p
     nudge: `Put your value of $${route}$ into the secondary equation and solve for $${s}$.`,
     ruleCard: OPT_RULE_IDS.readBack,
     reveal: [
-      `$${s} = ${pe.tex.replace(new RegExp(`(?<![A-Za-z\\\\])${route}(?![A-Za-z])`, 'g'), `\\left(${qTex(t)}\\right)`)} = ${L.dim === 'money' ? dollarsTex(sv) : qTex(sv)}$${L.unitAfter}${d.places !== null && qTyped(sv).includes('/') ? `, about $${qRound(sv, d.places)}$` : ''}.`,
+      `$${s} = ${putIn(pe.tex, route, t)} = ${L.dim === 'money' ? dollarsTex(sv) : qTex(sv)}$${L.unitAfter}${d.places !== null && qTyped(sv).includes('/') ? `, about $${qRound(sv, d.places)}$` : ''}.`,
     ],
     answerText,
     forms,
@@ -558,6 +558,13 @@ function otherPart(d: OptDraft, sol: Solution, route: Route): { part: OptPart; p
     traps: traps.map(trapOf),
   }
   return { part, promisable: traps.filter((c) => c.promise).map(trapOf) }
+}
+
+/** A number in place of the letter, in parentheses only where it is multiplied: "144 - 4(18)", "84 - 42". */
+function putIn(tex: string, letter: Route, t: Q): string {
+  return tex.replace(new RegExp(`(?<![A-Za-z\\\\])${letter}(?![A-Za-z])`, 'g'), (_m, at: number) =>
+    t.n < 0 || /[\dA-Za-z)}]\s*$/.test(tex.slice(0, at)) ? `\\left(${qTex(t)}\\right)` : qTex(t),
+  )
 }
 
 /** Part 6: the extreme value. */

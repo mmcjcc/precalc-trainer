@@ -1,9 +1,9 @@
 import { registerModule } from '@/content/registry'
 import type { ModuleDef, ProblemInstance } from '@/content/types'
-import { checkLogRewrite, isExpandedLog, isSingleLog } from '@/engine'
-import { logNextStep, logProgress } from '../explog/anchor'
+import { checkLogRewrite } from '@/engine'
 import { LP_MODULE_ID, LP_TEMPLATES } from './build'
 import { LP_RULES } from './rules'
+import { lpFinished, lpNextStep, lpProgress } from './steps'
 
 export { LP_RULES, LP_RULE_IDS, lpRuleFor } from './rules'
 export { LP_MODULE_ID, LP_TEMPLATES, condenseTemplate, expandTemplate } from './build'
@@ -14,7 +14,7 @@ function finished(instance: ProblemInstance, currentLine: string | null): boolea
   const answer = instance.answer
   const same = checkLogRewrite(answer.expr, currentLine, { assumePositive: true, vars: answer.vars }).ok
   if (!same) return false
-  return answer.question === 'expand' ? isExpandedLog(currentLine, answer.vars) : isSingleLog(currentLine, answer.vars)
+  return lpFinished(answer.question, currentLine, answer.vars)
 }
 
 /**
@@ -28,8 +28,8 @@ export const logPropertiesModule: ModuleDef = {
   order: 5.98,
   templates: [...LP_TEMPLATES],
   ruleCards: LP_RULES,
-  progress: (instance, current) => logProgress(instance, current, 'write your first line'),
-  nextStep: (instance, current) => logNextStep(instance, current),
+  progress: lpProgress,
+  nextStep: lpNextStep,
   solved: finished,
 }
 

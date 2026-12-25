@@ -6,10 +6,10 @@
  * The class is the templates': an expression in x, y and n (every variable positive, as the problem says) with logs of
  * one base that the logs engine expands fully (`expandLog`) or condenses to one log (`condenseLog`). The finished form
  * is the engine's, and it is kept only when the flow's own checker (`checkLogRewrite`, variables positive) keeps it
- * from her expression and calls it finished, as a generated problem's is. The path is that one line, as the templates'
- * is; the rule card is the one for the move the engine reads in it. A per-seed trap is left out.
+ * from her expression and calls it finished, as a generated problem's is. The path is the templates' too: one rule at a
+ * time (steps.ts); the rule card is the one for the move the engine reads in it. A per-seed trap is left out.
  */
-import type { CanonicalStep, ProblemInstance } from '@/content/types'
+import type { ProblemInstance } from '@/content/types'
 import { checkLogRewrite, condenseLog, expandLog, isExpandedLog, isSingleLog, parseExpression, parseStatement } from '@/engine'
 import type { MathNode } from 'mathjs'
 import { collectVars, evalNode, fnName, isOp, isUnaryMinus, nodeArgs } from '@/engine/math'
@@ -35,6 +35,7 @@ import { CONDENSE_HINT, CONDENSE_NUDGE, EXPAND_HINT, EXPAND_NUDGE } from '../exp
 import { logSame } from '../explog/anchor'
 import { LP_MODULE_ID, type LogPropertiesAnswer } from './build'
 import { LP_RULE_IDS } from './rules'
+import { lpCanonical, lpReveal, lpSteps } from './steps'
 
 const MODULE = LP_MODULE_ID
 
@@ -198,21 +199,21 @@ export function buildOwnLogProperties(kindId: string, text: string): OwnResult {
   const props = kept.logMove?.properties ?? []
   const card = props.includes('quotient_rule') ? LP_RULE_IDS.quotient : props.includes('power_rule') ? LP_RULE_IDS.power : LP_RULE_IDS.product
   const nudge = question === 'expand' ? EXPAND_NUDGE : CONDENSE_NUDGE
-  const canonical: CanonicalStep[] = [{ text: answerText, tag: 'simplify', nudge, ruleCard: card, stage: 'line-1' }]
+  const steps = lpSteps(question, expr, vars, answerText)
   const answer: LogPropertiesAnswer = {
     type: 'logProperties',
     question,
     expr,
     vars,
     prompt: question === 'expand' ? 'Expand. Assume all variables are positive.' : 'Condense to a single logarithm. Assume all variables are positive.',
-    path: [answerText],
+    path: steps.map((s) => s.text),
     answerText,
     formatHint: question === 'expand' ? EXPAND_HINT : CONDENSE_HINT,
     expectedDisplay: answerText,
     nudge,
     ruleCard: card,
     ruleCards: [card, LP_RULE_IDS.product, LP_RULE_IDS.quotient, LP_RULE_IDS.power].filter((id, i, all) => all.indexOf(id) === i),
-    reveal: [answerText],
+    reveal: lpReveal(steps),
   }
   const templateId = TEMPLATE_OF[question]
   const instance: ProblemInstance = {
@@ -229,7 +230,7 @@ export function buildOwnLogProperties(kindId: string, text: string): OwnResult {
     statementText: expr,
     vars,
     start: expr,
-    canonical,
+    canonical: lpCanonical(steps),
     answer,
     graph: { kind: 'none' },
     calc: { ti84: [], nspire: [] },

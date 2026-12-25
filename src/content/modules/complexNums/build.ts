@@ -138,14 +138,30 @@ function explainArith(z1: Cx, z2: Cx, op: CxOp, ans: Cx): string[] {
   ]
 }
 
+/** 4 − 3i + 4i − 3i²: the products that are not 0, with their signs. */
+function sumOfProducts(list: readonly (readonly [number, string])[]): string {
+  let out = ''
+  for (const [k, unit] of list) {
+    if (k === 0) continue
+    const size = `${Math.abs(k) === 1 && unit ? '' : Math.abs(k)}${unit}`
+    out += out ? ` ${k < 0 ? '−' : '+'} ${size}` : `${k < 0 ? '−' : ''}${size}`
+  }
+  return out
+}
+
 function explainDivide(z1: Cx, z2: Cx, ans: Cx): string[] {
   const conj = cxConj(z2)
   const num = cxMul(z1, conj)
   const den = cxMul(z2, conj)
+  const [a, b, c, d] = [z1.re.n, z1.im.n, conj.re.n, conj.im.n]
+  const products = sumOfProducts([[a * c, ''], [a * d, 'i'], [b * c, 'i'], [b * d, 'i²']])
+  const top = showCx(num)
+  const quotient = `${/ [+−] /.test(top) ? `(${top})` : top}/${showCx(den)}`
   return [
-    `${show(formatBinom(z1))}/${show(formatBinom(z2))}. Multiply top and bottom by ${showCx(conj)}.`,
-    `The numerator is ${showCx(num)}. The denominator is ${showCx(den)}.`,
-    `So the quotient is ${showCx(ans)}.`,
+    `${show(formatBinom(z1))}/${show(formatBinom(z2))}. Multiply top and bottom by ${showCx(conj)}, the conjugate of the bottom.`,
+    `Top: (${showCx(z1)})(${showCx(conj)}) = ${products}${b * d === 0 ? '' : `, and i² is −1`}. That is ${top}.`,
+    `Bottom: (${showCx(z2)})(${showCx(conj)}) = ${c === 0 ? '' : `${par(c)}² + `}${Math.abs(d)}² = ${showCx(den)}.`,
+    `So the quotient is ${quotient}${quotient === showCx(ans) ? '' : ` = ${showCx(ans)}`}.`,
   ]
 }
 
@@ -206,12 +222,16 @@ function explainZeros(p: CxModel): string[] {
   const b = given.im.n
   const quad = `x^2 ${a > 0 ? '-' : '+'} ${2 * Math.abs(a)}x + ${a * a + b * b}`
   const rest = p.reals!.map((z) => showCx(z))
+  const roots = p.reals!.map((z) => z.re.n)
+  const term = (k: number, unit: string) => (k === 0 ? '' : ` ${k < 0 ? '-' : '+'} ${Math.abs(k) === 1 && unit ? '' : Math.abs(k)}${unit}`)
+  const factors = roots.map((r) => `x${term(-r, '')}`)
+  const [r1 = 0, r2 = 0] = roots
   return [
     `f(x) = ${show(p.f)}. One zero is ${show(p.givenZero)}, so ${showCx(conj)} is a zero too.`,
     `The quadratic factor is (x − (${showCx(given)}))(x − (${showCx(conj)})) = ${show(quad)}.`,
     rest.length === 1
-      ? `Dividing f by that quadratic leaves one more zero, ${rest[0]}.`
-      : `Dividing f by that quadratic leaves the other zeros, ${rest.join(' and ')}.`,
+      ? `Dividing f by that quadratic gives ${show(factors[0]!)}, so the other zero is ${rest[0]}.`
+      : `Dividing f by that quadratic gives ${show(`x^2${term(-r1 - r2, 'x')}${term(r1 * r2, '')}`)} = ${show(factors.map((f) => `(${f})`).join(''))}, so the other zeros are ${rest.join(' and ')}.`,
     `The zeros are ${showPair(p.values)}.`,
   ]
 }

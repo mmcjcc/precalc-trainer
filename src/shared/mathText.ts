@@ -125,7 +125,11 @@ export function texWords(tex: string): string {
     const name = /^[a-zA-Z]+/.exec(tex.slice(i))?.[0]
     if (!name) {
       const c = tex[i++] ?? ''
-      if (c === '\\') return '; '
+      if (c === '\\') {
+        // \\[0.4em]: the gap between two rows is no text.
+        i += /^\s*\[[\d.]+(?:em|ex|pt)\]/.exec(tex.slice(i))?.[0].length ?? 0
+        return '; '
+      }
       return c === ',' || c === ';' || c === ':' || c === ' ' ? ' ' : c === '!' ? '' : c
     }
     i += name.length
@@ -187,9 +191,10 @@ export function texWords(tex: string): string {
       if (tex[i] === ' ' && !/^ +[-+=<>]/.test(tex.slice(i))) i++
       return symbol
     }
-    // A named function: sin, cos, ln, log, lim ... A name before a letter or a number needs its space.
+    // A named function: sin, cos, ln, log, lim ... A name before a letter or a number needs its space, and one behind a
+    // letter too (\u0002): sin A cos B, 4r sin θ; a number in front stays close, 2cos x.
     const rest = tex.slice(i).replace(/^\s+/, '')
-    return /^[a-zA-Z0-9\\]/.test(rest) && !/^\\(?:left|right|,|;|!)/.test(rest) ? `${name} ` : name
+    return /^[a-zA-Z0-9\\]/.test(rest) && !/^\\(?:left|right|,|;|!)/.test(rest) ? `\u0002${name} ` : `\u0002${name}`
   }
 
   /** Reads up to (not past) an unmatched `stop`. */
@@ -215,6 +220,8 @@ export function texWords(tex: string): string {
   }
 
   return run(null)
+    .replace(/([a-zA-Zπθ°²³])\u0002/g, '$1 ')
+    .replace(/\u0002/g, '')
     .replace(/\s+/g, ' ')
     .replace(/ ?\u0001/g, '')
     .replace(/ ([,;.])/g, '$1')

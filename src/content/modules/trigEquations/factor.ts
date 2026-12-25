@@ -21,7 +21,8 @@
  *    2sin² x − sin x − 1 = 0 has cosine twins; its tangent twin would ask for tan x = −1/2 and is left out.
  */
 import type { TrigPart } from '@/content/types'
-import { listText, q, qText, readExact, solveAnswer, type Q, type TrigFn } from '@/engine/trig'
+import { exactTex, listText, q, qText, radiansOf, readExact, solveAnswer, type Q, type TrigFn } from '@/engine/trig'
+import { placing, placingLines } from '../trig/placing'
 import { m, plain } from '../trig/text'
 import { LIST_RAD_HINT } from '../unitCircle/hints'
 import { fracText } from '../trigFormulas/double'
@@ -138,6 +139,27 @@ function polyTex(a: number, b: number, c: number, fn: Fn): string {
   return bits.join(' ')
 }
 
+/** p·u + q as TeX, u being the function of x (or the letter u). */
+function factorTex(u: string, p: number, q: number): string {
+  const lead = p === 1 ? u : `${p}${u}`
+  return q === 0 ? lead : `${lead} ${q > 0 ? '+' : '-'} ${Math.abs(q)}`
+}
+
+/** Both factors in parentheses: "sin x(2sin x − 1)" would read as the sine of a product. */
+function productTex(u: string, shape: Shape): string {
+  return `(${factorTex(u, shape.p, shape.q)})(${factorTex(u, shape.r, shape.s)})`
+}
+
+/** The factoring in lines: with u in place of the function, or the function taken out in front. */
+function factorLines(shape: Shape, fn: Fn): string[] {
+  const { a, b, c } = polyOf(shape.p, shape.q, shape.r, shape.s)
+  const f = `\\${fn} x`
+  const product = m(`${productTex(f, shape)} = 0`)
+  if (shape.q === 0) return [`Every term has ${m(factorTex(f, shape.p, 0))} in it. Take it out in front: ${product}.`]
+  const inU = [a === 1 ? 'u^{2}' : `${a}u^{2}`, ...(b === 0 ? [] : [`${b > 0 ? '+' : '-'} ${Math.abs(b) === 1 ? '' : Math.abs(b)}u`]), `${c > 0 ? '+' : '-'} ${Math.abs(c)}`].join(' ')
+  return [`Write u for ${m(f)}. Then the left side is ${m(`${inU} = ${productTex('u', shape)}`)}.`, `Put ${m(f)} back in place of u: ${product}.`]
+}
+
 function factorPhrase(fn: Fn, p: number, q: number): string {
   const u = `${fn} x`
   if (q === 0) return p === 1 ? `(${u})` : `(${p}${u})`
@@ -249,8 +271,11 @@ function reversed(text: string): string[] {
   return [[...parts].reverse().join(', ')]
 }
 
+const NUDGE_ANGLES = 'Use the reference angle in every quadrant where this function has the sign of the value. One quadrant is not the whole list.'
+const NUDGE_AXES = 'This value belongs to points on the axes of the unit circle. Go around the four of them, right, top, left and bottom, and keep each one where the function has the value.'
+
 /** `lone`: an angle that has a partner from the same value of the function, so giving it alone misses a quadrant. */
-function anglePart(id: string, label: string, ask: string, fn: Fn, root: string, degs: readonly Q[], lone: Q | null, traps: TrigPart['traps']): TrigPart {
+function anglePart(id: string, label: string, ask: string, fn: Fn, root: string, degs: readonly Q[], lone: Q | null, traps: TrigPart['traps'], work: { lines: string[]; nudge: string }): TrigPart {
   const answerText = listOf(degs)
   const one = lone ? listOf([lone]) : ''
   // A one-angle trap that is already another slip (the lost-solution list can be a single angle) stays that slip.
@@ -264,9 +289,9 @@ function anglePart(id: string, label: string, ask: string, fn: Fn, root: string,
     label,
     ask,
     formatHint: LIST_RAD_HINT,
-    nudge: 'Use the reference angle in every quadrant where this function has the sign of the value. One quadrant is not the whole list.',
+    nudge: work.nudge,
     ruleCard: 'te-factor',
-    reveal: [`${eqPhrase(fn, root)} at ${answerText.replace(/-/g, '−')}.`],
+    reveal: work.lines,
     answerText,
     forms: reversed(answerText),
     check: { kind: 'angles', unit: 'rad', degs: degs.map(qText), fn: fn as TrigFn, value: root },
@@ -280,7 +305,24 @@ function loneOf(factors: readonly Solved[]): Q | null {
   return merged(factors.filter((s) => s.degs.length >= 2).map((s) => s.degs))[0] ?? null
 }
 
-function nonePart(id: string, label: string, fn: Fn, taken: readonly Q[]): TrigPart {
+/** The angles for one factor, worked out, and the hint for finding them. */
+function rootWork(fn: Fn, root: string): { lines: string[]; nudge: string } {
+  const value = readExact(root)
+  if (!value || value === 'undefined') throw new Error(`unreadable root ${root}`)
+  const place = placing(fn, value, 'rad', 'x', '[0, 2\\pi)')
+  return { lines: placingLines(place), nudge: place.onAxis ? NUDGE_AXES : NUDGE_ANGLES }
+}
+
+/** "2sin x − 1 = 0 gives sin x = 1/2." */
+function zeroLine(fn: Fn, p: number, q: number): string {
+  const f = `\\${fn} x`
+  const value = readExact(fracText(-q, p))
+  if (!value || value === 'undefined') throw new Error('unreadable root')
+  const alone = `${f} = ${exactTex(value)}`
+  return p === 1 && q === 0 ? `The first factor is zero when ${m(alone)}.` : `${m(`${factorTex(f, p, q)} = 0`)} gives ${m(alone)}.`
+}
+
+function nonePart(id: string, label: string, fn: Fn, root: string, taken: readonly Q[]): TrigPart {
   const bogus = bogusAngle(taken)
   const bogusText = listOf([bogus])
   return {
@@ -295,7 +337,7 @@ function nonePart(id: string, label: string, fn: Fn, taken: readonly Q[]): TrigP
     ],
     nudge: 'Sine and cosine never go past 1 or below −1. A factor that asks for a number past that has no angle.',
     ruleCard: 'te-factor',
-    reveal: [`${fn} never equals a number past 1, so this factor has no solution.`],
+    reveal: [`The values of ${m(`\\${fn} x`)} never go past 1 or below −1, so ${m(`\\${fn} x = ${root}`)} has no solution.`],
     answerText: 'none',
     forms: [],
     check: { kind: 'choice' },
@@ -353,11 +395,14 @@ export function factorStages(shape: Shape, fn: Fn): TrigPart[] {
   const askList = `List every solution with ${FACTOR_SPAN}. Separate the angles with commas.`
 
   const first = left.impossible
-    ? nonePart('first', 'First factor', fn, right.degs)
-    : anglePart('first', 'First factor', askList, fn, left.root, left.degs, loneOf([left]), [])
+    ? nonePart('first', 'First factor', fn, left.root, right.degs)
+    : anglePart('first', 'First factor', askList, fn, left.root, left.degs, loneOf([left]), [], rootWork(fn, left.root))
   const second = right.impossible
-    ? nonePart('second', 'Second factor', fn, left.degs)
-    : anglePart('second', 'Second factor', askList, fn, right.root, right.degs, loneOf([right]), [])
+    ? nonePart('second', 'Second factor', fn, right.root, left.degs)
+    : anglePart('second', 'Second factor', askList, fn, right.root, right.degs, loneOf([right]), [], rootWork(fn, right.root))
+
+  const inOrder = all.map((d) => m(exactTex(radiansOf(d)))).join(', ')
+  const allLine = good.length === 2 ? `Put both lists together, smallest angle first: ${inOrder}.` : `Only one factor has solutions, so its list is the whole answer: ${inOrder}.`
 
   const allTraps = [
     ...(dropped ? [mistake('te_lost_solution', dropped, 'That list is only one factor. The other factor is zero at more angles, and dividing would have thrown those away.')] : []),
@@ -374,7 +419,7 @@ export function factorStages(shape: Shape, fn: Fn): TrigPart[] {
       choices: [{ value: 'ok', label: correct }, ...wrongs.map((w) => ({ value: w.value, label: w.label }))],
       nudge: 'Treat the trig function as the variable and factor. Do not divide both sides by the function: that throws an angle away.',
       ruleCard: 'te-factor',
-      reveal: [`Factored: ${correct}.`],
+      reveal: factorLines(shape, fn),
       answerText: 'ok',
       forms: [],
       check: { kind: 'choice' },
@@ -394,7 +439,7 @@ export function factorStages(shape: Shape, fn: Fn): TrigPart[] {
       ],
       nudge: 'Each factor equals zero on its own. Keep both equations, signs included.',
       ruleCard: 'te-factor',
-      reveal: [goodPair],
+      reveal: [zeroLine(fn, shape.p, shape.q), zeroLine(fn, shape.r, shape.s)],
       answerText: 'ok',
       forms: [],
       check: { kind: 'choice' },
@@ -403,7 +448,10 @@ export function factorStages(shape: Shape, fn: Fn): TrigPart[] {
     },
     first,
     second,
-    anglePart('all', 'Every solution', askList, fn, good[0]!.root, all, loneOf(good), allTraps),
+    anglePart('all', 'Every solution', askList, fn, good[0]!.root, all, loneOf(good), allTraps, {
+      lines: [allLine],
+      nudge: 'Join the angles from both factors into one list. An angle that solves either factor solves the equation, and each one is listed once.',
+    }),
   ]
 }
 

@@ -5,6 +5,8 @@
 import type { Endpoint, GraphSpec, Piece, Rational, SolutionSet } from '@/shared/types'
 import { readFormula } from '@/engine/polynomials/common'
 import {
+  factoredText,
+  linearFactorText,
   P_ONE,
   polyDeg,
   polyDivmod,
@@ -485,28 +487,105 @@ export function graphOf(p: ScProblem): GraphSpec {
   }
 }
 
+const squash = (text: string) => text.replace(/\s+/g, '')
+const listed = (items: readonly string[]) => (items.length <= 1 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`)
+
+/** "x^2 - 5x + 6 = (x - 2)(x - 3)", or null when there is nothing to factor or the inequality shows the factors. */
+function factoring(p: ScProblem, poly: Poly): string | null {
+  const factored = polyDeg(poly) >= 2 ? factoredText(poly) : null
+  if (!factored) return null
+  const plain = polyToText(poly)
+  if (squash(plain) === squash(factored) || squash(p.inequality).includes(squash(factored))) return null
+  return `${plain} = ${factored}`
+}
+
+/** How a polynomial of degree 3 or more comes apart by hand: a common x, or a whole number that makes it 0. */
+function firstFactor(poly: Poly): string | null {
+  if (polyDeg(poly) < 3) return null
+  if (poly[0]!.n === 0) return 'Every term has an x, so take x out first.'
+  const whole = rationalRoots(poly).roots.filter((r) => r.d === 1).sort((q, r) => Math.abs(q.n) - Math.abs(r.n))[0]
+  const rest = whole && divideOut(poly, whole, 1)
+  if (!whole || !rest) return null
+  return `Try whole numbers that divide the constant term: at x = ${ratToString(whole)} the value is 0, so ${linearFactorText(whole)} is a factor. Dividing by it leaves ${polyToText(rest)}.`
+}
+
+/** The term that decides far out: -2x^3. */
+function leadTerm(poly: Poly): string {
+  return polyToText(poly.map((k, i) => (i === polyDeg(poly) ? k : rat(0))))
+}
+
+/** "x - 2 is 0 at 2" for each factor; a linear polynomial goes as it stands, "2x + 6 is 0 at -3". */
+function zerosOf(p: ScProblem, poly: Poly, list: readonly ScCritical[]): string[] {
+  const plain = polyToText(poly)
+  const whole = polyDeg(poly) === 1 && (p.shape === 'sides' || squash(p.inequality).includes(squash(plain)))
+  return list.map((c) => `${whole ? plain : linearFactorText(c.x)} is 0 at ${ratToString(c.x)}`)
+}
+const powerOf = (c: ScCritical) => (c.x.n === 0 ? `x^${Math.abs(c.exponent)}` : `(${linearFactorText(c.x)})^${Math.abs(c.exponent)}`)
+
+/** 14/(3x - 1) < 1 → 14/(3x - 1) - 1 < 0 → (14 - (3x - 1))/(3x - 1) < 0 → (-3x + 15)/(3x - 1) < 0. */
+function oneFraction(p: ScProblem): string[] {
+  const k = p.right.num[0]
+  if (polyDeg(p.right.num) !== 0 || polyDeg(p.right.den) !== 0 || !k || k.d !== 1) return [`Bring everything to one side and write it as one fraction: ${p.oneSided}.`]
+  const [top, bottom] = [polyToText(p.left.num), polyToText(p.left.den)]
+  const sign = k.n < 0 ? '+' : '-'
+  const size = Math.abs(k.n)
+  return [
+    `Bring everything to one side: ${splitInequality(p.inequality)!.left} ${sign} ${size} ${p.op} 0.`,
+    `Write it as one fraction: (${top} ${sign} ${size === 1 ? '' : size}(${bottom}))/(${bottom}) ${p.op} 0, and that is ${p.oneSided}.`,
+  ]
+}
+
+/** The working in the order it is written on paper: one side, factors, critical numbers; signs; intervals and ends. */
 export function explainLines(p: ScProblem): { critical: string[]; signs: string[]; solution: string[] } {
   const c = p.chart
-  const critical = [
-    c.criticals.length === 0
-      ? 'There is no critical number, so the expression keeps one sign on the whole number line.'
-      : `The critical numbers are ${math(c.criticalText)}.`,
-    c.criticals.length === 0
-      ? 'Nothing makes the numerator or the denominator 0.'
-      : 'Each one is a zero of the numerator or of the denominator, listed from least to greatest.',
-  ]
-  const signs = [
-    `The signs, from left to right, are ${signsText(c.signs)}.`,
-    'The sign changes only at a factor whose exponent is odd. An even exponent keeps the sign.',
-  ]
+  const zeros = c.criticals.filter((k) => k.denMult === 0)
+  const breaks = c.criticals.filter((k) => k.denMult > 0)
+  const at = (list: readonly ScCritical[]) => listed(list.map((k) => ratToString(k.x)))
+
+  const critical: string[] = []
+  if (p.shape === 'sides' && p.kind === 'poly') critical.push(`Bring everything to one side, so that the other side is 0: ${p.oneSided}.`)
+  else if (p.shape === 'sides') critical.push(...oneFraction(p), 'Do not multiply both sides by the denominator, because its sign is not known.')
+  const top = factoring(p, c.num)
+  const bottom = factoring(p, c.den)
+  const start = top ? firstFactor(c.num) : null
+  if (start) critical.push(start)
+  if (top && bottom) critical.push(`Factor the numerator, ${top}, and the denominator, ${bottom}.`)
+  else if (top) critical.push(p.kind === 'rational' ? `Factor the numerator: ${top}.` : `Factor: ${top}.`)
+  else if (bottom) critical.push(`Factor the denominator: ${bottom}.`)
+  if (c.criticals.length === 0) critical.push('Nothing makes the expression 0 or undefined, so there is no critical number.')
+  else {
+    const above = listed(zerosOf(p, c.num, zeros))
+    const below = listed(zerosOf(p, c.den, breaks))
+    const found = breaks.length ? `${zeros.length ? `In the numerator, ${above}. ` : ''}In the denominator, ${below}.` : zeros.length > 1 ? `Each factor gives one number: ${above}.` : `The factor ${above}.`
+    critical.push(found, c.criticals.length === 1 ? `The only critical number is ${c.criticalText}.` : `From least to greatest, the critical numbers are ${c.criticalText}.`)
+  }
+
+  const right = c.signs[c.signs.length - 1] === '+' ? 'positive' : 'negative'
+  const decide = polyDeg(c.den) > 0 ? `Far to the right the leading terms decide, ${leadTerm(c.num)} over ${leadTerm(c.den)}` : `Far to the right the leading term decides, ${leadTerm(c.num)}`
+  const changes = c.criticals.filter((k) => k.exponent % 2 !== 0).reverse()
+  const stays = c.criticals.filter((k) => k.exponent % 2 === 0).reverse()
+  const signs = [`${decide}: the sign there is ${right}.`]
+  if (changes.length) signs.push(`Going left from there, the sign changes at ${at(changes)}${stays.length ? '' : ', because each factor has an odd exponent'}.`)
+  if (stays.length) signs.push(`${changes.length ? 'It' : 'Going left from there, the sign'} does not change at ${at(stays)}, because the exponent in ${listed(stays.map(powerOf))} is even.`)
+  signs.push(`From left to right the signs are ${signsText(c.signs)}.`)
+
+  const wanted = wantSign(p.op)
+  const word = wanted === '+' ? 'positive' : 'negative'
+  const on = intervalLabels(c.criticals).filter((_, i) => c.signs[i] === wanted)
   const solution = [
-    `The solution is ${math(c.solutionText)}.`,
-    `Every term is on one side first: ${math(p.oneSided)}.`,
-    p.kind === 'rational'
-      ? 'A number that makes the denominator 0 is left out, even when the inequality is ≤ or ≥.'
-      : 'A zero of the expression is included only when the inequality is ≤ or ≥.',
+    on.length === c.signs.length && on.length === 1
+      ? `The expression has to be ${word}, and it is ${word} everywhere.`
+      : on.length
+        ? `The expression has to be ${word}, and that is so on ${listed(on)}.`
+        : `The expression has to be ${word}, and it never is.`,
   ]
-  return { critical, signs, solution }
+  if (zeros.length) {
+    const ends = `${at(zeros)} ${zeros.length > 1 ? 'are' : 'is'}`
+    solution.push(nonstrict(p.op) ? `The sign ${p.op} lets it be 0 as well, so ${ends} included.` : `The sign ${p.op} does not let it be 0, so ${ends} left out.`)
+  }
+  if (breaks.length) solution.push(`At ${at(breaks)} the denominator is 0, so ${breaks.length > 1 ? 'these numbers are' : 'this number is'} never included.`)
+  solution.push(c.solutionText === 'no solution' ? 'There is no solution.' : `The solution is ${c.solutionText}.`)
+  return { critical: critical.map(math), signs: signs.map(math), solution: solution.map(math) }
 }
 
 /** A polynomial split into two nonzero sides whose "left side only" solution is different, when one exists. */

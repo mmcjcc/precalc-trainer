@@ -41,7 +41,7 @@ const RAD_TO_DEG: Record<string, number> = {
 }
 
 function sumAngle(statement: string): { fn: string; deg: number } {
-  const rad = statement.match(/(sin|cos|tan|csc|sec|cot) (π\/12|5π\/12|7π\/12|11π\/12)/)
+  const rad = statement.match(/(sin|cos|tan|csc|sec|cot)\((π\/12|5π\/12|7π\/12|11π\/12)\)/)
   if (rad) return { fn: rad[1]!, deg: RAD_TO_DEG[rad[2]!]! }
   const deg = statement.match(/(sin|cos|tan|csc|sec|cot) (\d+)°/)
   if (!deg) throw new Error(`no angle in ${statement}`)
@@ -164,7 +164,7 @@ describe('trigFormulas cross-check', () => {
       const a = of(p.answer)
       const given = p.statementText.match(/cos θ = ([−-]?\d+\/\d+|[−-]?\d+)/)
       const range = p.statementText.match(/between (.+?) and (.+?),/)
-      const asked = p.statementText.match(/find (sin|cos|tan)θ\/2/)
+      const asked = p.statementText.match(/find (sin|cos|tan)\(θ\/2\)/)
       if (!given || !range || !asked) throw new Error(p.statementText)
       const cos = fraction(given[1]!)
       const lo = radiansOf(range[1]!)

@@ -16,7 +16,7 @@ import { runMatchers } from '../matchers'
 import { parseExpression, parseStatement } from '../parse'
 import type { Scope } from '../samples'
 import { compareOnDomain, samplesInDomain, sameOnSamples } from './equiv'
-import { classifyLogRewrite, condenseLogs, expandLogs, legalRewrites } from './rules'
+import { classifyLogRewrite, condenseLogs, expandLogs, legalRewrites, logTermsOf, raiseLogs, type LogTerm } from './rules'
 import { asLogCall, expressionSlips, hasLogOrExp, productFactors, type Slip } from './slips'
 import { displayNode, num } from './text'
 import type { LogRewriteContext, LogStepResult } from './types'
@@ -229,6 +229,29 @@ export function condenseLog(text: string, vars: readonly VarName[] = DEFAULT_VAR
   if (!n) return null
   const c = condenseLogs(n)
   return c ? c.text : null
+}
+
+/**
+ * The first half of an expansion: every product and quotient split, the powers and the logs of numbers left as they
+ * are: "log_4(16x^2)" → "log_4(16) + log_4(x^2)". Null when nothing is left to split.
+ */
+export function splitLog(text: string, vars: readonly VarName[] = DEFAULT_VARS): string | null {
+  const n = nodeOf(text, vars)
+  if (!n) return null
+  const out = expandLogs(n, { powers: false, values: false })
+  return out.used.has('product_rule') || out.used.has('quotient_rule') ? out.text : null
+}
+
+/** The first half of condensing: the numbers in front put back as exponents (see `raiseLogs`). */
+export function raiseLog(text: string, vars: readonly VarName[] = DEFAULT_VARS): string | null {
+  const n = nodeOf(text, vars)
+  return n ? (raiseLogs(n)?.text ?? null) : null
+}
+
+/** A sum of logs read apart, term by term; null when a term is not a number, a log, or a number times a log. */
+export function readLogTerms(text: string, vars: readonly VarName[] = DEFAULT_VARS): LogTerm[] | null {
+  const n = nodeOf(text, vars)
+  return n ? logTermsOf(n) : null
 }
 
 /**

@@ -69,9 +69,12 @@ export function buildTransform(d: TransformBuild): ProblemInstance {
     sourcePoint = `(${ratToString(point.x)}, ${ratToString(point.y)})`
     const mapped = imageOf(spec, point, form)
     imagePoint = mapped.text
-    reveal = [mapped.message, ...stepLines]
+    reveal = [...stepLines, mapped.message.replace(/^Correct: /, '')]
   }
-  if (d.question === 'equation') reveal = [`g(x) = ${show(formula)}.`, ...stepLines]
+  if (d.question === 'equation') {
+    const f = show(fNotation(spec, form))
+    reveal = [...stepLines, `So g(x) = ${f}. With f(x) = ${show(fText)}, that is g(x) = ${show(formula)}.`]
+  }
   // Her steps are read off the formula; the f-notation is the bridge between the two, so the reveal starts with it.
   if (asFormula) reveal = [`In f-notation, g(x) = ${show(fNotation(spec, form))}.`, ...stepLines]
 

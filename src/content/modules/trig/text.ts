@@ -52,9 +52,20 @@ function group(s: string): string {
   return /^[−-]?[\dπθa-z.°²³]+$|^[−-]?\d*√\d+$/i.test(s) ? s : `(${s})`
 }
 
-/** A denominator needs parentheses for a sign or a factor in front of a root too: 5/(−2√14), not 5/−2√14. */
+/** A top that already ends in its own parentheses needs no more of them: 4(√6 − √2)/(6 − 2). */
+function groupTop(s: string): string {
+  return /^[−-]?\d*\([^()]*\)$/.test(s) ? s : group(s)
+}
+
+/** A denominator needs parentheses for a sign and for more than one factor: 5/(−2√14), −b/(2a), 2π/(4π). A word is one thing: opposite/adjacent. */
 function groupBottom(s: string): string {
-  return /^[−-]|\d√/.test(s) ? `(${s})` : group(s)
+  if (/^[a-z]{4,}$/i.test(s)) return s
+  return /^[−-]|\d√|[\dπθa-z][πθa-z]/i.test(s) ? `(${s})` : group(s)
+}
+
+/** A fraction in front of a letter, a root or a parenthesis: (2/3)x² is not 2/(3x²). */
+function asFactor(fraction: string, after: string): string {
+  return /^[πθA-Za-z√(]/.test(after) ? `(${fraction})` : fraction
 }
 
 /** The TeX this unit writes, as words: \frac{5\pi}{6} → 5π/6, 150^{\circ} → 150°, \sin\left(x\right) → sin(x). */
@@ -68,8 +79,12 @@ export function texPlain(tex: string): string {
   // (\infty, \cup) and absolute values (\left| \right|). None of these appears in a Unit 4 text but \tan^{-1}.
   s = s.replace(/\\(arcsin|arccos|arctan)(?![a-z])/g, '$1')
   s = s.replace(/\\infty/g, '∞').replace(/\\cup/g, '∪').replace(/\\left\|/g, '|').replace(/\\right\|/g, '|')
+  // The half angle: sin(θ/2), not sinθ/2.
+  s = s.replace(/\\(sin|cos|tan|csc|sec|cot)\s*\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, '\\$1(\\frac{$2}{$3})')
+  // sin A cos B, not sin Acos B; a number in front stays close: 2cos x.
+  s = s.replace(/(?<=[A-Za-zθ°²])\\(?=(?:sin|cos|tan|csc|sec|cot)(?![a-z]))/g, ' \\')
   s = s.replace(/\\(sin|cos|tan|csc|sec|cot)\s*(?=[θA-Za-z0-9])/g, '$1 ').replace(/\\(sin|cos|tan|csc|sec|cot)(?![a-z])/g, '$1')
-  s = s.replace(/\\cdot/g, '·').replace(/\\times/g, '×').replace(/\\approx/g, '≈').replace(/\\le(?![a-z])/g, '≤').replace(/\\ge(?![a-z])/g, '≥')
+  s = s.replace(/\s*\\cdot\s*/g, ' · ').replace(/\\times/g, '×').replace(/\\approx/g, '≈').replace(/\\pm(?![a-z])/g, '±').replace(/\\le(?![a-z])/g, '≤').replace(/\\ge(?![a-z])/g, '≥')
   s = s.replace(/\\(?:,|;|!|quad)/g, ' ')
   s = s.replace(/\^\{2\}/g, '²').replace(/\^2(?!\d)/g, '²').replace(/\^\{3\}/g, '³')
   // Square roots, innermost first: √3, or √(x² + y²) for more than a number.
@@ -78,7 +93,11 @@ export function texPlain(tex: string): string {
   }
   s = s.replace(/\^\{([^{}]*)\}/g, '^$1')
   for (let i = 0; i < 6 && /\\[dt]?frac\{/.test(s); i++) {
-    s = s.replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, (_m, a: string, b: string) => `${group(a.trim())}/${groupBottom(b.trim())}`)
+    s = s.replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, (whole, a: string, b: string, at: number, all: string) =>
+      asFactor(`${groupTop(a.trim())}/${groupBottom(b.trim())}`, all.slice(at + whole.length)),
+    )
+    // A root around a fraction: √((1 − cos θ)/2).
+    s = s.replace(/\\sqrt\{([^{}]*)\}/g, (_m, inner: string) => (/^\d+$/.test(inner) ? `√${inner}` : `√(${inner})`))
   }
   s = s.replace(/[{}]/g, '').replace(/-/g, '−').replace(/\s+/g, ' ')
   return s.trim()

@@ -49,8 +49,9 @@ describe('round trip: both templates, typed back as her own problem', () => {
         const a = checkLogRewrite(g.expr, g.trapAnswer!, { assumePositive: true, vars: g.vars })
         const b = checkLogRewrite(m.expr, g.trapAnswer!, opts)
         if (a.ok || b.ok || a.pattern?.id !== b.pattern?.id || b.pattern?.id !== g.trap) failures.push(`${where}: trap ${g.trapAnswer}: ${a.pattern?.id}/${b.pattern?.id}`)
-        // Her path is her finished form, which her checker keeps.
-        if (m.path.join('|') !== m.answerText || mine.canonical[0]?.text !== m.answerText) failures.push(`${where}: path ${m.path.join(' | ')}`)
+        // Her path is the generated one, a rule at a time, and ends with her finished form.
+        const steps = mine.canonical.map((step) => step.text)
+        if (m.path.join('|') !== steps.join('|') || steps[steps.length - 1] !== m.answerText || steps.slice(0, -1).join('|') !== g.path.slice(0, -1).join('|')) failures.push(`${where}: path ${steps.join(' | ')}`)
         if (!checkLogRewrite(m.expr, m.answerText, opts).ok) failures.push(`${where}: own answer refused`)
         if (m.trap !== undefined) failures.push(`${where}: a trap on her own problem`)
         if (mine.own !== gen.statementText) failures.push(`${where}: own ${mine.own}`)

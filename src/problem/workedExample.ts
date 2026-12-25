@@ -36,7 +36,7 @@ export interface WorkedStepLine {
   displayText: string
   /** Short stage label from `StepHint.stage`. */
   stage: string
-  /** Module's own hint wording (`StepHint.nudge`). */
+  /** Why the line follows: the move on its own numbers (`CanonicalStep.why`), else the module's hint for it. */
   nudge: string
   /** Optional rule card title from the module's `ruleCards`. */
   ruleTitle?: string
@@ -118,16 +118,13 @@ function findRule(cards: readonly RuleCard[], id: string | undefined): RuleCard 
   return cards.find((c) => c.id === id)
 }
 
-/** Optimization math strings as words, then drop a leftover currency mark so the panel stays plain text. */
-function optText(text: string): string {
-  return optPlain(text).replaceAll('$', '')
-}
-
 /** An answer in app syntax as she reads it: "log_3(x^2/cbrt(n))" is log₃(x²/∛(n)). */
 const readable = (text: string): string => show(say(text))
 
-function withoutDollars(text: string): string {
-  return text.replaceAll('$', '')
+/** An amount of money as she reads it: "$13,225", "$4,018.52". */
+function inDollars(amount: string): string {
+  const [whole = '', cents] = amount.replace(/[$,]/g, '').split('.')
+  return `$${whole.replace(/\B(?=(\d{3})+$)/g, ',')}${cents === undefined ? '' : `.${cents}`}`
 }
 
 function withUnit(display: string, unit: string): string {
@@ -168,6 +165,14 @@ function sameFigure(a: AnswerSpec, b: AnswerSpec): boolean {
   return JSON.stringify(fa) === JSON.stringify(fb)
 }
 
+/** A trig answer as she would write it down: 235°, 25.17 ft. The box takes the bare number as well. */
+function trigAnswer(stage: TrigAnswerFields['stages'][number]): string {
+  const bare = trigPlain(stage.answerText)
+  const c = stage.check
+  if ((c.kind === 'decimal' || c.kind === 'angle') && c.unit === 'deg') return bare.includes('°') ? bare : `${bare}°`
+  return (c.kind === 'decimal' && c.units && stage.forms.find((f) => f.startsWith(`${stage.answerText} `))) || bare
+}
+
 function trigParts(sibling: ProblemInstance, ans: TrigAnswerFields, cards: readonly RuleCard[]): WorkedPartsExample {
   return {
     kind: 'parts',
@@ -180,7 +185,7 @@ function trigParts(sibling: ProblemInstance, ans: TrigAnswerFields, cards: reado
         id: stage.id,
         label: trigPlain(stage.label),
         ...(ask ? { ask } : {}),
-        answer: trigPlain(choice ?? stage.answerText),
+        answer: choice === undefined ? trigAnswer(stage) : trigPlain(choice),
         why: trigPlain(stage.nudge),
         ...(rule ? { ruleTitle: rule.title, ruleBody: rule.body } : {}),
         details: stage.reveal.map(trigPlain),
@@ -234,7 +239,7 @@ function buildStepsExample(sibling: ProblemInstance): WorkedStepsExample | null 
         text: next.text,
         displayText,
         stage: next.stage,
-        nudge: next.nudge,
+        nudge: next.why ?? next.nudge,
         ...(rule ? { ruleTitle: rule.title, ruleBody: rule.body } : {}),
         checked,
       })
@@ -273,7 +278,7 @@ function buildStepsExample(sibling: ProblemInstance): WorkedStepsExample | null 
         text: next.text,
         displayText: next.text,
         stage: next.stage,
-        nudge: next.nudge,
+        nudge: next.why ?? next.nudge,
         ...(rule ? { ruleTitle: rule.title, ruleBody: rule.body } : {}),
         checked,
       })
@@ -316,7 +321,7 @@ function buildStepsExample(sibling: ProblemInstance): WorkedStepsExample | null 
         text: next.text,
         displayText: next.text,
         stage: next.stage,
-        nudge: next.nudge,
+        nudge: next.why ?? next.nudge,
         ...(rule ? { ruleTitle: rule.title, ruleBody: rule.body } : {}),
         checked,
       })
@@ -356,7 +361,7 @@ function buildStepsExample(sibling: ProblemInstance): WorkedStepsExample | null 
         text: next.text,
         displayText: next.text,
         stage: next.stage,
-        nudge: next.nudge,
+        nudge: next.why ?? next.nudge,
         ...(rule ? { ruleTitle: rule.title, ruleBody: rule.body } : {}),
         checked: true,
       })
@@ -394,7 +399,7 @@ function buildStepsExample(sibling: ProblemInstance): WorkedStepsExample | null 
         text: next.text,
         displayText: next.text,
         stage: next.stage,
-        nudge: next.nudge,
+        nudge: next.why ?? next.nudge,
         ...(rule ? { ruleTitle: rule.title, ruleBody: rule.body } : {}),
         checked: true,
       })
@@ -430,7 +435,7 @@ function buildStepsExample(sibling: ProblemInstance): WorkedStepsExample | null 
         text: next.text,
         displayText: next.text,
         stage: next.stage,
-        nudge: next.nudge,
+        nudge: next.why ?? next.nudge,
         ...(rule ? { ruleTitle: rule.title, ruleBody: rule.body } : {}),
         checked: true,
       })
@@ -463,8 +468,6 @@ function buildPartsForAnswer(sibling: ProblemInstance, ans: AnswerSpec, cards: r
     case 'quadratics': {
       if (sibling.templateId !== 'cs.vertex') return null
       const rule = findRule(cards, ans.ruleCard)
-      const opensStr = ans.opens === 'up' ? 'Opens upward' : 'Opens downward'
-      const extremumLabel = ans.extremumKind === 'minimum' ? 'Minimum value' : 'Maximum value'
       return {
         kind: 'parts',
         sibling,
@@ -492,8 +495,8 @@ function buildPartsForAnswer(sibling: ProblemInstance, ans: AnswerSpec, cards: r
           },
           {
             id: 'extremum',
-            label: `${opensStr} · ${extremumLabel}`,
-            answer: `${extremumLabel}: ${ans.extremumText}`,
+            label: `Direction and ${ans.extremumKind} value`,
+            answer: `Opens ${ans.opens}ward, ${ans.extremumKind} value ${ans.extremumText}`,
             why:
               ans.opens === 'up'
                 ? 'Since the leading coefficient a is positive, the parabola opens upward and reaches its minimum value k at the vertex.'
@@ -510,15 +513,15 @@ function buildPartsForAnswer(sibling: ProblemInstance, ans: AnswerSpec, cards: r
         prompt: optPlain(ans.prompt),
         parts: ans.stages.map((stage) => {
           const rule = findRule(cards, stage.ruleCard)
-          const ask = optText(stage.ask).trim()
+          const ask = optPlain(stage.ask).trim()
           return {
             id: stage.id,
             label: stage.label,
             ...(ask ? { ask } : {}),
-            answer: optText(stage.answerText),
-            why: optText(stage.nudge),
+            answer: stage.check.kind === 'number' && stage.check.dim === 'money' ? inDollars(stage.answerText) : optPlain(stage.answerText),
+            why: optPlain(stage.nudge),
             ...(rule ? { ruleTitle: rule.title, ruleBody: rule.body } : {}),
-            details: stage.reveal.map(optText),
+            details: stage.reveal.map(optPlain),
           }
         }),
       }
@@ -701,8 +704,8 @@ function buildPartsForAnswer(sibling: ProblemInstance, ans: AnswerSpec, cards: r
               label = 'y-intercept'
               break
             case 'solution':
-              label = 'Solution'
-              answer = raw === 'none' ? 'No solution' : `x = ${raw}`
+              label = 'Solution set'
+              answer = raw === 'no solution' ? 'No solution' : raw
               break
           }
           return {
@@ -818,15 +821,15 @@ function buildPartsForAnswer(sibling: ProblemInstance, ans: AnswerSpec, cards: r
           const rule = findRule(cards, stage.ruleCard)
           const unit = stage.units?.[0]
           const suffix = unit && !stage.answerText.endsWith(unit) ? ` ${unit}` : ''
-          const ask = withoutDollars(stage.ask).trim()
+          const ask = stage.ask.trim()
           return {
             id: stage.id,
             label: stage.label,
             ...(ask ? { ask } : {}),
-            answer: withoutDollars(`${stage.answerText}${suffix}`),
-            why: withoutDollars(stage.nudge),
+            answer: stage.money ? inDollars(stage.answerText) : `${stage.answerText}${suffix}`,
+            why: stage.nudge,
             ...(rule ? { ruleTitle: rule.title, ruleBody: rule.body } : {}),
-            details: stage.reveal.map(withoutDollars),
+            details: stage.reveal,
           }
         }),
       }

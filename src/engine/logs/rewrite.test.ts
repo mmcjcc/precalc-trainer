@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { VarName } from '@/shared/types'
-import { checkLogRewrite, condenseLog, expandLog, isExpandedLog, isSingleLog } from './rewrite'
+import { checkLogRewrite, condenseLog, expandLog, isExpandedLog, isSingleLog, raiseLog, readLogTerms, splitLog } from './rewrite'
 import type { LogMistakeId, LogRewriteContext } from './types'
 
 const V: VarName[] = ['x', 'y', 'n']
@@ -168,6 +168,50 @@ describe('expand, condense, and the finished forms', () => {
     expect(isSingleLog('log(x^2 y)', V)).toBe(true)
     expect(isSingleLog('ln(x/y)', V)).toBe(true)
     for (const t of ['2log(x)', 'log(x) + log(y)']) expect(isSingleLog(t, V), t).toBe(false)
+  })
+
+  it.each([
+    ['log(x^2 y / n)', 'log(x^2) + log(y) - log(n)'],
+    ['log_2(8x)', 'log_2(8) + log_2(x)'],
+    ['ln(x^3 sqrt(y))', 'ln(x^3) + ln(sqrt(y))'],
+    ['log(x^2)', null],
+    ['log(x + 1)', null],
+  ])('splitLog(%s) = %s: products and quotients only, the powers wait', (text, expected) => {
+    expect(splitLog(text, V)).toBe(expected)
+  })
+
+  it.each([
+    ['2log(x) + log(y) - log(n)', 'log(x^2) + log(y) - log(n)'],
+    ['(1/2)ln(x) - 3ln(y)', 'ln(sqrt(x)) - ln(y^3)'],
+    ['2log_5(x) - log_5(6) + 2', 'log_5(x^2) - log_5(6) + log_5(25)'],
+    ['log(x) + log(3)', null],
+    ['2log(x) + 3ln(x)', null],
+    ['2log(x) + 1/2', null],
+  ])('raiseLog(%s) = %s: the numbers in front go back up', (text, expected) => {
+    expect(raiseLog(text, V)).toBe(expected)
+  })
+
+  it('readLogTerms reads a sum of logs apart, and nothing else', () => {
+    expect(readLogTerms('2log_5(x) - log_5(6) + 3', V)).toEqual([
+      { minus: false, coef: '2', log: 'log_5', arg: 'x' },
+      { minus: true, coef: '', log: 'log_5', arg: '6' },
+      { minus: false, coef: '', log: null, arg: '3' },
+    ])
+    for (const t of ['x + log(x)', 'log(x)log(y)', 'x log(2)']) expect(readLogTerms(t, V), t).toBeNull()
+  })
+
+  it('each half is a legal line, and the two halves together are the whole', () => {
+    for (const t of ['log(x^2 y / n)', 'ln(x^3 sqrt(y))', 'log_2(8x^2)', 'log((x + 1)/x^2)', 'log_3(9x^4)']) {
+      const split = splitLog(t, V)!
+      expect(rw(t, split, { assumePositive: true }).ok, `${t} → ${split}`).toBe(true)
+      expect(expandLog(split, V), t).toBe(expandLog(t, V))
+      const whole = expandLog(t, V)!
+      const raised = raiseLog(whole, V)!
+      expect(rw(whole, raised, { assumePositive: true }).ok, `${whole} → ${raised}`).toBe(true)
+      const single = condenseLog(raised, V)!
+      expect(isSingleLog(single, V), single).toBe(true)
+      expect(rw(raised, single, { assumePositive: true }).ok, `${raised} → ${single}`).toBe(true)
+    }
   })
 
   it('every expansion is a legal line from its start (so it can be a canonical path)', () => {

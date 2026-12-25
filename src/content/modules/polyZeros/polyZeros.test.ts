@@ -260,8 +260,11 @@ describe('pz.zeros', () => {
 
         // The trap matches the problem: a number in front of x is only promised where there is one.
         if (a.trap === 'zero_nonmonic_factor') expect(p.params.nonmonic).toBe(true)
-        // Hints: a nudge with no number of the answer in it, then the engine's lines for the zeros.
-        expect(a.stages[0]!.reveal).toEqual(m.explanation.slice(0, n))
+        // Hints: a nudge with no number of the answer in it, then the engine's lines for the zeros. What the graph does at
+        // each zero is the second part, so the first part's lines stop before it.
+        expect(a.stages[0]!.reveal.every((line, i) => m.explanation[i]!.startsWith(line.slice(0, -1)))).toBe(true)
+        expect(a.stages[0]!.reveal.join(' ')).not.toMatch(/graph|crosses|touches/)
+        expect(a.stages[1]!.reveal.map((line) => /crosses|touches/.exec(line)?.[0])).toEqual(a.zeros.map((z) => z.behavior))
         expect(a.reveal).toEqual(m.explanation.slice(0, n + 3))
         expect(a.reveal.join(' ')).not.toContain('y-intercept')
 

@@ -262,8 +262,19 @@ describe('LogLineFlow hints', () => {
       click(/Show the step/)
       expect(useStore.getState().attempt?.final).toMatchObject({ revealed: true, firstCorrect: false })
       expect(screen.getByText('Next line', { selector: 'p' })).toBeTruthy()
+      // The revealed line comes with the move on its own numbers.
+      expect(p.canonical).toHaveLength(2)
+      expect(document.querySelector('[data-hint-why]')?.textContent).toBe(readMath(p.canonical[0]!.why!))
       click('Use this line')
       expect(accepted()).toMatchObject([{ revealed: true, firstTry: false }])
+      expect(doneEvent()).toBeUndefined()
+      // The hint on the second line is the second step.
+      click('Nudge me')
+      expect(screen.getByText(readMath(p.canonical[1]!.nudge))).toBeTruthy()
+      click('Show the rule')
+      click(/Show the step/)
+      click('Use this line')
+      expect(accepted().map((line) => line.revealed)).toEqual([true, true])
       expect(doneEvent()?.revealed).toBeGreaterThan(0)
     },
     FLOW_TIMEOUT,

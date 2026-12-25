@@ -27,6 +27,8 @@ import {
 import {
   equationFromSides,
   equationFromText,
+  explainEquation,
+  explainFeatures,
   featuresFrom,
   featuresFromText,
   degreeToFactor,
@@ -347,7 +349,8 @@ function buildFunctionProblem(
   if (pool.length === 0) throw new RfSkip('no trap')
   const chosen = rng.pick(pool)
   const primary = RF_RULE_FOR[chosen.trap.id]
-  const reveal = stages.flatMap((id) => drawn.features.explain[id as keyof RfFeatures['explain']] ?? [])
+  const explain: Partial<Record<RfStageId, string[]>> = explainFeatures(drawn.features, drawn.form)
+  const reveal = stages.flatMap((id) => explain[id] ?? [])
   const answer: RationalFnsAnswer = {
     type: 'rationalFns',
     question,
@@ -358,7 +361,7 @@ function buildFunctionProblem(
       id,
       nudge: NUDGE[id],
       ruleCard: id === chosen.stage ? primary : STAGE_CARD[id],
-      reveal: [...(drawn.features.explain[id as keyof RfFeatures['explain']] ?? [])],
+      reveal: [...(explain[id] ?? [])],
     })),
     expectedDisplay: '',
     nudge: NUDGE[stages[0]!],
@@ -475,6 +478,7 @@ function buildEquationProblem(templateId: string, version: number, seed: number,
   const trap = rng.pick(traps)
   const primary = RF_RULE_FOR[trap.id]
   const extraneous = drawn.equation.candidates.some((c) => drawn.equation.excluded.some((e) => ratEquals(c, e)))
+  const reveal = explainEquation(drawn.equation, drawn.form)
   const answer: RationalFnsAnswer = {
     type: 'rationalFns',
     question: 'equation',
@@ -486,14 +490,14 @@ function buildEquationProblem(templateId: string, version: number, seed: number,
         id: 'solution',
         nudge: NUDGE.solution,
         ruleCard: primary,
-        reveal: [...drawn.equation.explain],
+        reveal: [...reveal],
       },
     ],
     expectedDisplay: '',
     nudge: NUDGE.solution,
     ruleCard: primary,
     ruleCards: [primary],
-    reveal: [...drawn.equation.explain],
+    reveal,
     trap: trap.id,
     trapStage: 'solution',
     trapAnswer: trap.text,

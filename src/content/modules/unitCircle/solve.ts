@@ -9,21 +9,16 @@ import type { Rng } from '@/content/rng'
 import type { TrigPart } from '@/content/types'
 import {
   angleSay,
-  angleTex,
   exactDiv,
   exactInt,
-  exactNeg,
   exactNum,
   exactTex,
   exactText,
   listText,
   qText,
-  quadrantName,
-  quadrantsWithSign,
   readExact,
   solveAnswer,
   solveSlips,
-  unitPoint,
   type AngleUnit,
   type Q,
   type TrigExact,
@@ -31,6 +26,7 @@ import {
 } from '@/engine/trig'
 import { nspireExactKeys, tiExactKeys, ucSolveCalc } from '../trig/calc'
 import { solveFigure } from '../trig/figure'
+import { placing, placingLines } from '../trig/placing'
 import { m } from '../trig/text'
 import type { UcDrafted } from './drafted'
 import { LIST_DEG_HINT, LIST_RAD_HINT } from './hints'
@@ -55,23 +51,6 @@ function ex(t: string): TrigExact {
   return v
 }
 
-/** In quadrant k, the angle with reference angle α, as the worked line writes it: π − π/3 = 2π/3. */
-function inQuadrant(k: number, ref: Q, d: Q, unit: AngleUnit): string {
-  const a = angleTex({ deg: ref, unit })
-  const half = unit === 'deg' ? '180^{\\circ}' : '\\pi'
-  const full = unit === 'deg' ? '360^{\\circ}' : '2\\pi'
-  const out = angleTex({ deg: d, unit })
-  if (k === 1) return `${out}`
-  if (k === 2) return `${half} - ${a} = ${out}`
-  if (k === 3) return `${half} + ${a} = ${out}`
-  return `${full} - ${a} = ${out}`
-}
-
-function quadrantOf(d: Q): number {
-  const v = d.n / d.d
-  return v < 90 ? 1 : v < 180 ? 2 : v < 270 ? 3 : 4
-}
-
 /** The uc.solve problem for this function, value and unit (exported for the hand-worked tests). */
 export function solveProblem(o: { fn: TrigFn; value: TrigExact; unit: AngleUnit }): UcDrafted {
   const { fn, value, unit } = o
@@ -88,22 +67,9 @@ export function solveProblem(o: { fn: TrigFn; value: TrigExact; unit: AngleUnit 
   const say = (d: Q) => angleSay({ deg: d, unit })
   const reveal: string[] = []
   if (reciprocal) reveal.push(zeroCot ? `${m(eq)} exactly where ${m('\\cos\\theta = 0')}: ${m('\\cot\\theta = \\frac{\\cos\\theta}{\\sin\\theta}')}.` : `${m(eq)} means ${m(baseEq)}.`)
-  const onAxis = degs.every((d) => d.n % 90 === 0)
-  if (onAxis) {
-    for (const d of degs) {
-      const p = unitPoint(d)!
-      reveal.push(`At ${m(`\\theta = ${angleTex({ deg: d, unit })}`)} the point on the unit circle is ${m(`(${exactTex(p.x)}, ${exactTex(p.y)})`)}, so ${m(`\\${baseFn}\\theta = ${exactTex(baseValue)}`)}.`)
-    }
-  } else {
-    const size = exactNum(baseValue) < 0 ? exactNeg(baseValue) : baseValue
-    const ref = solveAnswer(baseFn, size).find((d) => d.n > 0 && d.n < 90)!
-    const sign = exactNum(baseValue) < 0 ? -1 : 1
-    reveal.push(
-      `The reference angle is ${m(angleTex({ deg: ref, unit }))}, since ${m(`\\${baseFn}\\left(${angleTex({ deg: ref, unit })}\\right) = ${exactTex(size)}`)}. ${baseFn} is ${sign > 0 ? 'positive' : 'negative'} in ${quadrantsWithSign(baseFn, sign as 1 | -1).map((k) => quadrantName(k)).join(' and ')}.`,
-    )
-    for (const d of degs) reveal.push(`In ${quadrantName(quadrantOf(d) as 1 | 2 | 3 | 4)}: ${m(`\\theta = ${inQuadrant(quadrantOf(d), ref, d, unit)}`)}.`)
-  }
-  reveal.push(`So ${degs.length === 1 ? `the only solution in ${m(RANGE_TEX[unit])} is ${m(`\\theta = ${angleTex({ deg: degs[0]!, unit })}`)}` : `${m('\\theta')} is ${degs.map((d) => m(angleTex({ deg: d, unit }))).join(' or ')}`}.`)
+  const place = placing(baseFn, baseValue, unit, '\\theta', RANGE_TEX[unit])
+  const onAxis = place.onAxis
+  reveal.push(...placingLines(place))
 
   const reversed = [...degs].reverse()
   const forms = new Set<string>([listText(reversed, unit)])

@@ -8,6 +8,7 @@ import {
   P_ONE,
   P_X,
   factoredText,
+  linearFactorText,
   polyAdd,
   polyDeg,
   polyDivmod,
@@ -70,7 +71,6 @@ export interface RfFeatures {
   asymptoteText: string
   xIntText: string
   yIntText: string
-  explain: Record<'domain' | 'va' | 'holes' | 'asymptote' | 'xint' | 'yint', string[]>
 }
 
 export interface RfEquation {
@@ -82,7 +82,6 @@ export interface RfEquation {
   excluded: Rational[]
   solutions: Rational[]
   solutionText: string
-  explain: string[]
 }
 
 export function math(text: string): string {
@@ -241,7 +240,7 @@ export function featuresFrom(num: Poly, den: Poly): RfFeatures {
     asymptoteKind = 'slant'
     asymptote = quotient
   }
-  const built: RfFeatures = {
+  return {
     num,
     den,
     reduced,
@@ -261,10 +260,7 @@ export function featuresFrom(num: Poly, den: Poly): RfFeatures {
     asymptoteText: asymptote ? lineText(asymptote) : 'none',
     xIntText: pointsText(xIntercepts),
     yIntText: yIntercept ? pointText(yIntercept) : 'none',
-    explain: { domain: [], va: [], holes: [], asymptote: [], xint: [], yint: [] },
   }
-  built.explain = explainFeatures(built)
-  return built
 }
 
 export function featuresFromText(expr: string): RfFeatures {
@@ -274,63 +270,86 @@ export function featuresFromText(expr: string): RfFeatures {
   return featuresFrom(read.ratFn.num, read.ratFn.den)
 }
 
-function explainFeatures(f: RfFeatures): RfFeatures['explain'] {
+/** The term that decides far out: -2x^3. */
+function leadTerm(p: Poly): string {
+  return polyToText(p.map((k, i) => (i === polyDeg(p) ? k : rat(0))))
+}
+
+/** A fraction in a sentence, in factors: -2x(2x - 3)/(x(x + 5)), 3/(2x + 1). Parentheses only where they are needed. */
+function factoredFraction(num: Poly, den: Poly): string {
+  const top = showPoly(num, 'factored')
+  const bottom = showPoly(den, 'factored')
+  const isSum = / [+-] /.test(top.replace(/\([^()]*\)/g, ''))
+  return `${isSum ? `(${top})` : top}/${/^(?:\d+|x)$/.test(bottom) ? bottom : `(${bottom})`}`
+}
+
+const degreeWord = (p: Poly) => (polyDeg(p) === 0 ? 'is a number' : `has degree ${polyDeg(p)}`)
+
+/** How each part is found on this function's own numbers. `form` is how the problem writes the function. */
+export function explainFeatures(f: RfFeatures, form: RfForm): Record<'domain' | 'va' | 'holes' | 'asymptote' | 'xint' | 'yint', string[]> {
   const excluded = [...f.vas, ...f.holes.map((h) => h.x)]
-  const domain = [
+  const canceled = `The factor ${joinAnd(f.holes.map((h) => linearFactorText(h.x)))}`
+  const domain: string[] = []
+  if (form === 'standard' && Math.max(f.degreeNum, f.degreeDen) >= 2) domain.push(`Factor first: f(x) = ${factoredFraction(f.num, f.den)}.`)
+  domain.push(
     excluded.length
-      ? `The denominator is 0 at ${xsText(excluded)}, so those values are not in the domain.`
-      : 'The denominator is never 0, so the domain is every real number.',
-    `Domain: ${math(f.domainText)}.`,
-  ]
+      ? `The denominator is 0 at ${xsText(excluded)}, so ${excluded.length === 1 ? 'that number is' : 'those numbers are'} left out. The domain is ${f.domainText}.`
+      : `The denominator is never 0, so the domain is every real number, ${f.domainText}.`,
+  )
+
   const va = [
-    f.vas.length
-      ? `A factor that is still in the denominator after canceling gives a vertical asymptote: ${xsText(f.vas)}.`
-      : 'After canceling, nothing is left that makes the denominator 0, so there is no vertical asymptote.',
-    `Vertical asymptotes: ${math(f.vaText)}.`,
+    !f.vas.length
+      ? 'After canceling, nothing is left that makes the denominator 0, so there is no vertical asymptote.'
+      : f.holes.length
+        ? `${canceled} is in the numerator and in the denominator, so it cancels. What is left in the denominator is 0 at ${xsText(f.vas)}. ${f.vas.length === 1 ? 'That is the vertical asymptote.' : 'Those are the vertical asymptotes.'}`
+        : `No factor of the denominator cancels, so each of its zeros gives a vertical asymptote: ${xsText(f.vas)}.`,
   ]
-  const holes = [
-    f.holes.length
-      ? `A factor in both the top and the bottom cancels. ${f.holes
-          .map((h) => `At x = ${math(ratToString(h.x))} the reduced function gives ${math(ratToString(h.y))}, so the hole is ${math(pointText(h))}.`)
-          .join(' ')}`
-      : 'No factor cancels, so there is no hole.',
-    `Holes: ${math(f.holesText)}.`,
-  ]
+
+  const holes = f.holes.length
+    ? f.holes.map((h) => {
+        const x = ratToString(h.x)
+        const [top, bottom] = [polyEval(f.reduced.num, h.x), polyEval(f.reduced.den, h.x)]
+        return `The factor ${linearFactorText(h.x)} cancels, so there is a hole at x = ${x}. What is left is ${factoredFraction(f.reduced.num, f.reduced.den)}. At x = ${x} its top is ${ratToString(top)} and its bottom is ${ratToString(bottom)}, so the hole is ${pointText(h)}.`
+      })
+    : ['No factor is in both the numerator and the denominator, so there is no hole.']
+
+  const degrees = `The numerator ${degreeWord(f.num)} and the denominator ${degreeWord(f.den)}.`
   let asymptote: string[]
   if (f.asymptoteKind === 'none') {
-    asymptote = [
-      `The numerator's degree is ${f.degreeNum} and the denominator's is ${f.degreeDen}. The top is higher by ${f.degreeNum - f.degreeDen}, so there is no horizontal or slant asymptote.`,
-      'Horizontal or slant asymptote: none.',
-    ]
+    asymptote = [`${degrees} The top is higher by ${f.degreeNum - f.degreeDen}, so there is no horizontal or slant asymptote.`]
   } else if (f.degreeNum < f.degreeDen) {
-    asymptote = [
-      `The numerator's degree (${f.degreeNum}) is lower than the denominator's (${f.degreeDen}), so the horizontal asymptote is y = 0.`,
-      `Horizontal or slant asymptote: ${math(f.asymptoteText)}.`,
-    ]
+    asymptote = [`${degrees} The bottom grows faster, so the horizontal asymptote is ${f.asymptoteText}.`]
   } else if (f.degreeNum === f.degreeDen) {
+    const ratio = `${ratToString(polyLead(f.num))}/${ratToString(polyLead(f.den))}`
+    const value = ratToString(ratDiv(polyLead(f.num), polyLead(f.den)))
+    const products = form === 'factored' && [f.num, f.den].some((p) => showPoly(p, 'factored').includes('('))
     asymptote = [
-      `The degrees match (both ${f.degreeNum}), so the horizontal asymptote is the ratio of the leading coefficients: ${math(f.asymptoteText)}.`,
-      `Horizontal or slant asymptote: ${math(f.asymptoteText)}.`,
+      `The degrees are the same, ${f.degreeNum}, so only the leading terms count${products ? ' once everything is multiplied out' : ''}: ${leadTerm(f.num)} over ${leadTerm(f.den)}.`,
+      `The horizontal asymptote is the ratio of their coefficients, y = ${ratio === value || polyLead(f.den).n === 1 ? value : `${ratio} = ${value}`}.`,
     ]
   } else {
+    const left = polyIsZero(f.remainder) ? 'with nothing left over' : `with remainder ${polyToText(f.remainder)}`
     asymptote = [
-      `The numerator is exactly one degree higher (${f.degreeNum} against ${f.degreeDen}). Divide. The quotient is the slant asymptote ${math(f.asymptoteText)}. The remainder is not part of the line.`,
-      `Horizontal or slant asymptote: ${math(f.asymptoteText)}.`,
+      `The numerator has degree ${f.degreeNum}, one more than the denominator, so there is a slant asymptote. Divide to find it.`,
+      `${polyToText(f.num)} divided by ${polyToText(f.den)} is ${polyToText(f.quotient)}, ${left}. The quotient is the line: ${f.asymptoteText}.${polyIsZero(f.remainder) ? '' : ' The remainder is not part of it.'}`,
     ]
   }
+
+  const top = f.holes.length ? 'After canceling, the numerator' : 'The numerator'
   const xint = [
     f.xIntercepts.length
-      ? `The numerator is 0 at ${xsText(f.xIntercepts.map((p) => p.x))}, and ${f.xIntercepts.length === 1 ? 'that factor was' : 'those factors were'} not canceled, so ${f.xIntercepts.length === 1 ? 'the x-intercept is' : 'the x-intercepts are'} ${math(f.xIntText)}.`
-      : 'Every numerator zero was canceled, or there is none, so there is no x-intercept.',
-    `x-intercepts: ${math(f.xIntText)}.`,
+      ? `${top} is 0 at ${xsText(f.xIntercepts.map((p) => p.x))}, so the x-intercept${f.xIntercepts.length === 1 ? ' is' : 's are'} ${joinAnd(f.xIntercepts.map(pointText))}.`
+      : `${top} is ${polyDeg(f.reduced.num) === 0 ? polyToText(f.reduced.num) : 'a number'}, and that is never 0, so there is no x-intercept.`,
   ]
+  const zero = rat(0)
   const yint = [
     f.yIntercept
-      ? `f(0) = ${math(ratToString(f.yIntercept.y))}, and x = 0 is in the domain, so the y-intercept is ${math(f.yIntText)}.`
+      ? `Put 0 in for x: the top is ${ratToString(polyEval(f.num, zero))} and the bottom is ${ratToString(polyEval(f.den, zero))}, so f(0) = ${ratToString(f.yIntercept.y)}. The y-intercept is ${f.yIntText}.`
       : 'x = 0 makes the denominator 0, so there is no y-intercept.',
-    `y-intercept: ${math(f.yIntText)}.`,
   ]
-  return { domain, va, holes, asymptote, xint, yint }
+  // `math` makes every hyphen a minus sign; "x-intercept" keeps its own.
+  const shown = (lines: string[]) => lines.map((line) => math(line).replace(/([xy])−(?=intercept)/g, '$1-'))
+  return { domain: shown(domain), va: shown(va), holes: shown(holes), asymptote: shown(asymptote), xint: shown(xint), yint: shown(yint) }
 }
 
 /** The graph of the reduced function: the curve breaks only at vertical asymptotes, and a hole is an open dot. */
@@ -390,17 +409,14 @@ export function equationFromSides(left: RatFn, right: RatFn): RfEquation {
   const excluded = uniqueRats([...rootsOf(left.den).map((item) => item.r), ...rootsOf(right.den).map((item) => item.r)])
   const candidates = found.roots
   const solutions = candidates.filter((x) => !excluded.some((e) => ratEquals(e, x)))
-  const eq: RfEquation = {
+  return {
     left,
     right,
     candidates,
     excluded,
     solutions,
     solutionText: solutionText(solutions),
-    explain: [],
   }
-  eq.explain = explainEquation(eq)
-  return eq
 }
 
 export function equationFromText(text: string): RfEquation {
@@ -440,19 +456,35 @@ function uniqueRats(values: readonly Rational[]): Rational[] {
   return out.sort(ratCompare)
 }
 
-function explainEquation(eq: RfEquation): string[] {
-  const lines: string[] = ['Clear the denominators, then solve the polynomial that is left.']
-  if (eq.candidates.length === 0) {
-    lines.push('That polynomial has no solution.')
+/** The solving on this equation's own numbers. `form` is how the problem writes the polynomials. */
+export function explainEquation(eq: RfEquation, form: RfForm): string[] {
+  const { left, right } = eq
+  const xIs = (x: Rational) => `x = ${ratToString(x)}`
+  const bad = joinAnd(eq.excluded.map(ratToString))
+  const lines = [`The denominator is 0 at ${joinAnd(eq.excluded.map(xIs))}, so ${bad} cannot be a solution.`]
+  const den = polyToText(left.den)
+  const found = joinAnd(eq.solutions.map(xIs))
+  const stays = `The denominator is not 0 there, so the solution set is ${eq.solutionText}.`
+  if (polyIsZero(right.num)) {
+    lines.push(`A fraction is 0 only when its numerator is 0: ${polyToText(left.num)} = 0, so ${found}.`, stays)
+  } else if (polyIsZero(polySub(left.den, right.den))) {
+    lines.push(`Both sides have the denominator ${den}, so the numerators are equal: ${polyToText(left.num)} = ${polyToText(right.num)}. That gives ${found}.`, stays)
+    lines.push(`Cross multiplying gives ${joinAnd(eq.excluded.map(xIs))} as well, and that one has to go.`)
+  } else if (polyDeg(right.den) === 0) {
+    const cleared = polySub(left.num, polyMul(right.num, left.den))
+    const factor = polyToText(right.num)
+    const times = factor === '1' ? den : factor === '-1' ? `-(${den})` : `${factor}(${den})`
+    lines.push(`Multiply both sides by ${den}: ${showPoly(left.num, form)} = ${times}.`)
+    lines.push(`Bring everything to one side: ${polyToText(cleared)} = 0, and that is ${showPoly(cleared, 'factored')} = 0.`)
+    lines.push(`So ${eq.candidates.length === 1 ? `the only candidate is ${xIs(eq.candidates[0]!)}` : `the candidates are ${joinAnd(eq.candidates.map(xIs))}`}.`)
+    const dropped = eq.candidates.filter((x) => eq.excluded.some((e) => ratEquals(e, x)))
+    if (dropped.length) lines.push(`${joinAnd(dropped.map(xIs))} makes the denominator 0, so it is not a solution.`)
+    lines.push(eq.solutions.length ? `The solution set is ${eq.solutionText}.` : 'No other candidate is left, so there is no solution.')
   } else {
-    lines.push(`The candidates are ${xsText(eq.candidates)}.`)
+    lines.push(`Multiply both sides by the denominators and solve. That gives ${joinAnd(eq.candidates.map(xIs)) || 'nothing'}.`)
+    lines.push(eq.solutions.length ? `The solution set is ${eq.solutionText}.` : 'There is no solution.')
   }
-  const dropped = eq.candidates.filter((x) => eq.excluded.some((e) => ratEquals(e, x)))
-  if (dropped.length) {
-    lines.push(`${xsText(dropped)} ${dropped.length === 1 ? 'makes' : 'make'} a denominator 0, so ${dropped.length === 1 ? 'it is' : 'they are'} not ${dropped.length === 1 ? 'a solution' : 'solutions'}.`)
-  }
-  lines.push(eq.solutions.length ? `The solution set is ${math(eq.solutionText)}.` : 'Nothing that is left makes the equation true, so there is no solution.')
-  return lines
+  return lines.map(math)
 }
 
 /** Both sides, for the graph. Vertical guides mark where a denominator is 0. */

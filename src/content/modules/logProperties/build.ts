@@ -5,9 +5,9 @@
  */
 import { problemId } from '@/content/registry'
 import type { Rng } from '@/content/rng'
-import type { AnswerSpec, CanonicalStep, DifficultyKnobs, ProblemInstance, TemplateDef } from '@/content/types'
+import type { AnswerSpec, DifficultyKnobs, ProblemInstance, TemplateDef } from '@/content/types'
 import { checkLogRewrite, condenseLog, expandLog, isExpandedLog, isSingleLog } from '@/engine'
-import type { CalcPanels, PropertyTag, VarName } from '@/shared/types'
+import type { CalcPanels, VarName } from '@/shared/types'
 import {
   CONDENSE_HINT,
   CONDENSE_NUDGE,
@@ -21,8 +21,8 @@ import {
   searchSeed,
   staticTexts,
 } from '../explog/text'
-import { logSame } from '../explog/anchor'
 import { LP_RULES, LP_RULE_IDS, lpRuleFor } from './rules'
+import { lpCanonical, lpReveal, lpSteps } from './steps'
 
 export const LP_MODULE_ID = 'logProperties' as const
 
@@ -30,12 +30,10 @@ export type LogPropertiesAnswer = Extract<AnswerSpec, { type: 'logProperties' }>
 
 const NO_GRAPH = { kind: 'none' as const }
 const NO_CALC: CalcPanels = { ti84: [], nspire: [] }
-const TAG: PropertyTag = 'simplify'
 
 interface Drawn {
   expr: string
   vars: VarName[]
-  path: string[]
   answer: string
   trap: string
   trapAnswer: string
@@ -79,28 +77,17 @@ function expandDrawn(expr: string, traps: readonly string[]): Drawn {
   const answer = expandLog(expr, vars)
   if (!answer || !isExpandedLog(answer, vars) || !accepted(expr, answer, vars)) throw new LogSkip('expand did not finish')
   const trap = pickSlip(expr, vars, answer, traps)
-  return { expr, vars, path: [answer], answer, trap: trap.id, trapAnswer: trap.text }
+  return { expr, vars, answer, trap: trap.id, trapAnswer: trap.text }
 }
 
-function condenseDrawn(expr: string, traps: readonly string[], path?: readonly string[]): Drawn {
+/** `asLog`: the same sum with its plain number written as a log, when it has one. */
+function condenseDrawn(expr: string, traps: readonly string[], asLog = expr): Drawn {
   const vars = varsOf(expr)
-  const steps = path ? [...path] : []
-  const answer = steps.length ? steps[steps.length - 1]! : condenseLog(expr, vars)
+  const answer = condenseLog(asLog, vars)
   if (!answer) throw new LogSkip('condense returned nothing')
   if (!isSingleLog(answer, vars) || !accepted(expr, answer, vars)) throw new LogSkip('condense did not finish')
-  let prev = expr
-  const walked: string[] = []
-  for (const step of steps.length ? steps : [answer]) {
-    if (!accepted(prev, step, vars)) throw new LogSkip('a condense step was rejected')
-    // A constant written as a log of the base can be the same line. Skip it so the anchor does not
-    // start already sitting on that step.
-    if (logSame(step, prev, vars)) continue
-    walked.push(step)
-    prev = step
-  }
-  if (!walked.length) throw new LogSkip('condense had no new line')
   const trap = pickSlip(expr, vars, answer, traps)
-  return { expr, vars, path: walked, answer, trap: trap.id, trapAnswer: trap.text }
+  return { expr, vars, answer, trap: trap.id, trapAnswer: trap.text }
 }
 
 function drawExpand(rng: Rng): Drawn {
@@ -219,14 +206,12 @@ function drawCondense(rng: Rng): Drawn {
     const m = rng.pick([1, 2] as const)
     const expr = `${a}log_${base}(${x}) - log_${base}(${k}) + ${m}`
     const asLog = `${a}log_${base}(${x}) - log_${base}(${k}) + log_${base}(${ipow(base, m)})`
-    const single = condenseLog(asLog, [x])
-    if (!single) throw new LogSkip('constant did not condense')
     return condenseDrawn(expr, [
       `log_${base}(${a} * ${x}) - log_${base}(${k}) + ${m}`,
       `log_${base}(${x}^${a} - ${k}) + ${m}`,
       `${a}log_${base}(${x}) - log_${base}(${k} + ${m})`,
       `log_${base}(${x})^${a} - log_${base}(${k}) + ${m}`,
-    ], [asLog, single])
+    ], asLog)
   }
   const c = rng.int(1, 9)
   const log = rng.pick(['log', 'ln'])
@@ -242,27 +227,21 @@ function assemble(question: LogPropertiesAnswer['question'], templateId: string,
   const card = lpRuleFor(drawn.trap)
   const nudge = question === 'expand' ? EXPAND_NUDGE : CONDENSE_NUDGE
   const hint = question === 'expand' ? EXPAND_HINT : CONDENSE_HINT
-  const canonical: CanonicalStep[] = drawn.path.map((text, i) => ({
-    text,
-    tag: TAG,
-    nudge,
-    ruleCard: card,
-    stage: `line-${i + 1}`,
-  }))
+  const steps = lpSteps(question, drawn.expr, drawn.vars, drawn.answer)
   const answer: LogPropertiesAnswer = {
     type: 'logProperties',
     question,
     expr: drawn.expr,
     vars: drawn.vars,
     prompt: question === 'expand' ? 'Expand. Assume all variables are positive.' : 'Condense to a single logarithm. Assume all variables are positive.',
-    path: drawn.path,
+    path: steps.map((s) => s.text),
     answerText: drawn.answer,
     formatHint: hint,
     expectedDisplay: drawn.answer,
     nudge,
     ruleCard: card,
     ruleCards: [card, LP_RULE_IDS.product, LP_RULE_IDS.quotient, LP_RULE_IDS.power].filter((id, i, all) => all.indexOf(id) === i),
-    reveal: drawn.path,
+    reveal: lpReveal(steps),
     trap: drawn.trap as LogPropertiesAnswer['trap'],
     trapAnswer: drawn.trapAnswer,
   }
@@ -280,7 +259,7 @@ function assemble(question: LogPropertiesAnswer['question'], templateId: string,
     statementText: drawn.expr,
     vars: drawn.vars,
     start: drawn.expr,
-    canonical,
+    canonical: lpCanonical(steps),
     answer,
     graph: NO_GRAPH,
     calc: NO_CALC,

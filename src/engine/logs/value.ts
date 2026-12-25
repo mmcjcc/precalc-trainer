@@ -228,7 +228,7 @@ function explanationOf(node: MathNode, target: LogValue, decimal?: DecimalSpec):
   if (call && call.baseValue != null && target.exactText) {
     const base = call.kind === 'ln' ? 'e' : call.kind === 'log10' ? '10' : displayNode(call.base!)
     lines.push(`${shown} asks: ${base} to what power gives ${displayNode(call.arg)}?`)
-    lines.push(`${base}^${/^[\d/-]+$/.test(target.exactText) && !target.exactText.includes('/') && !target.exactText.startsWith('-') ? target.exactText : `(${display(target.exactText)})`} = ${displayNode(call.arg)}, so ${shown} = ${display(target.exactText)}.`)
+    lines.push(`${base.includes('/') ? `(${base})` : base}^${/^[\d/-]+$/.test(target.exactText) && !target.exactText.includes('/') && !target.exactText.startsWith('-') ? target.exactText : `(${display(target.exactText)})`} = ${displayNode(call.arg)}, so ${shown} = ${display(target.exactText)}.`)
     return lines
   }
   if (target.exactText) {

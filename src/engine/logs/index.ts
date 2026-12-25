@@ -21,7 +21,8 @@ export { LOG_MISTAKE_IDS } from './types'
 
 // Line by line.
 export { checkLogStep, decimalTolerance, sameLogLine } from './step'
-export { checkLogRewrite, condenseLog, expandLog, isExpandedLog, isSingleLog } from './rewrite'
+export { checkLogRewrite, condenseLog, expandLog, isExpandedLog, isSingleLog, raiseLog, readLogTerms, splitLog } from './rewrite'
+export type { LogTerm } from './rules'
 // What each named mistake turns a line into (the checker's own slips), for lines shown as choices (Guided mode).
 export { logLineSlips, logRewriteSlips, type LogLineSlip } from './lineSlips'
 

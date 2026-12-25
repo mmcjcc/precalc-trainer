@@ -177,6 +177,8 @@ export interface HintView {
   card: RuleCard | null
   /** Text to place in the worked column when rung 3 is used. */
   reveal: string | null
+  /** Why the revealed line follows, on its own numbers; shown under it. */
+  why?: string
   /** The current line is legal but matches no canonical line, so rung 3 is unavailable. */
   offPath?: boolean
 }
@@ -212,7 +214,7 @@ export function hintView(
     offPath = info.path === 'none' && info.label !== 'start'
     if (offPath) nudge = OFF_PATH_NUDGE
   }
-  return { next, nudge, card, reveal: next?.text ?? null, offPath }
+  return { next, nudge, card, reveal: next?.text ?? null, ...(next?.why ? { why: next.why } : {}), offPath }
 }
 
 export interface ProgressLine {
