@@ -3,6 +3,7 @@
  * did before the log syntax and the letter-run splitting were added. The expected trees were recorded from the
  * parser BEFORE any change in this build (every one of the 21,021 string literals and generated problem strings
  * was compared the same way; only the bare word log(x) and garbage parses of bare function names changed).
+ * Later: "h3" (a heading, no formula) is off the list, since a letter before a number is asked about now.
  */
 import { describe, expect, it } from 'vitest'
 import { parseExpression, parseStatement } from '../parse'
@@ -295,10 +296,6 @@ const STATEMENTS: readonly [string, string][] = [
 
 /** [what she types, the expression as math.js prints it] */
 const EXPRESSIONS: readonly [string, string][] = [
-  [
-    "h3",
-    "h * 3"
-  ],
   [
     "3n-5",
     "3 * n - 5"
