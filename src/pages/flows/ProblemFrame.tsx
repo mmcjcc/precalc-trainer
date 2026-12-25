@@ -546,11 +546,12 @@ export function ProblemFrame({ instance, attempt, flags, templateTitle, progress
           {skip && <SetSkipMenu index={set.index} total={set.total} onSkip={skip} trigger="text" />}
         </div>
       )}
-      <p className="text-xs font-semibold uppercase tracking-wide text-coral-700">
+      <p className="text-sm font-semibold text-coral-700">
         <Link to={`/m/${instance.moduleId}`} className="hover:underline">
           {mod.title}
-        </Link>{' '}
-        · {own ? 'Your own problem' : templateTitle}
+        </Link>
+        {/* The type's name, unless the title below says the same. */}
+        {own ? ' · Your own problem' : templateTitle !== instance.title && ` · ${templateTitle}`}
       </p>
       <h1 className="text-2xl font-semibold text-navy">{instance.title}</h1>
       {ownBadge}

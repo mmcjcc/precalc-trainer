@@ -108,7 +108,8 @@ export function WorkedExample({ instance }: Props) {
         data-sibling-seed={sibling.seed}
         className="rounded-xl bg-gold-100 px-3.5 py-2.5 text-navy"
       >
-        <p className="text-xs font-semibold uppercase tracking-wide text-gold-text">{sibling.title}</p>
+        {/* Titles and labels hold names from the problem: never in capitals, F(0) and COS θ are other things than f(0) and cos θ. */}
+        <p className="text-sm font-semibold text-gold-text">{sibling.title}</p>
         {kit ? (
           <div className="mt-1" data-example-statement-text="">
             <PartsStatement answer={kit} />
@@ -226,7 +227,7 @@ export function WorkedExample({ instance }: Props) {
                 data-example-conclusion=""
                 className="space-y-1 rounded-xl border border-ok bg-ok-100 px-3 py-2.5 text-sm text-navy"
               >
-                <p className="text-xs font-semibold uppercase tracking-wide text-ok">
+                <p className="text-sm font-semibold text-ok">
                   ✓ {example.conclusion.label}
                 </p>
                 {example.conclusion.items.map((item) => (
@@ -247,7 +248,7 @@ export function WorkedExample({ instance }: Props) {
               className="space-y-1.5 rounded-xl border border-navy-100 bg-white px-3 py-2.5"
             >
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <span className="text-xs font-semibold uppercase tracking-wide text-navy/80">{part.label}</span>
+                <span className="text-sm font-semibold text-navy/80">{part.label}</span>
                 <span
                   data-example-part-answer=""
                   className="rounded-lg bg-ok-100 px-2 py-0.5 text-sm font-semibold text-navy"

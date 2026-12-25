@@ -95,7 +95,7 @@ export function LeaveProblemSheet({ question }: { question: LeaveQuestion | null
         <div className="space-y-3 text-navy">
           {(other.title || other.where) && (
             <div className="rounded-2xl bg-gold-100 px-4 py-3">
-              {other.where && <p className="text-xs font-semibold uppercase tracking-wide text-navy/80">{other.where}</p>}
+              {other.where && <p className="text-sm text-navy/80">{other.where}</p>}
               {other.title && <p className="font-semibold">{other.title}</p>}
               {other.summary && <p className="mt-1 truncate text-sm">{other.summary.tex ? <Katex tex={other.summary.tex} /> : other.summary.text}</p>}
             </div>

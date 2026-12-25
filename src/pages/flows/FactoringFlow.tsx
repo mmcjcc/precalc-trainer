@@ -87,7 +87,7 @@ export function recordFaGrades(grades: readonly FaGrade[]): void {
 /** One graded box: a named slip shows its catalog lesson (and its monster) with the sentence about her answer. */
 function GradeCard({ part, many }: { part: FaPart; many: boolean }) {
   const g = part.grade
-  const caption = many && part.label ? <p className="text-xs font-semibold uppercase tracking-wide text-navy/80">{part.label}</p> : null
+  const caption = many && part.label ? <p className="text-sm font-semibold text-navy/80">{part.label}</p> : null
   if (g.verdict === 'invalid') return <NotAnAttemptNotice messages={[many && part.label ? `${part.label}: ${g.message}` : g.message]} />
   return (
     <div className="space-y-1">

@@ -232,7 +232,7 @@ function Body({ instance, attempt, flags, templateTitle, completion, finish, ans
             The answer, worked out
           </h2>
           {parts.map((p) => (
-            <MathLines key={p.id} lines={p.reveal} title={total > 1 ? p.label : 'How it works out'} />
+            <MathLines key={p.id} lines={p.reveal} title={total > 1 ? p.label : 'How it works out'} asWritten={total > 1} />
           ))}
           {graph && <GraphItButton request={graph} note="This problem is finished and saved. If you come back to it from the graph, it starts fresh." />}
         </section>

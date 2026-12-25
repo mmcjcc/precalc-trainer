@@ -44,12 +44,12 @@ export function DisplayLine({ text }: { text: string }) {
   )
 }
 
-/** Worked lines, one per row. */
-export function MathLines({ lines, title }: { lines: readonly string[]; title: string }) {
+/** Worked lines, one per row. `asWritten`: the title is a label of the problem (f(−1), cos θ), which capitals would change. */
+export function MathLines({ lines, title, asWritten = false }: { lines: readonly string[]; title: string; asWritten?: boolean }) {
   if (lines.length === 0) return null
   return (
     <section className="rounded-2xl border border-navy-100 bg-navy-50 p-3 text-navy" aria-label={title}>
-      <p className="text-xs font-semibold uppercase tracking-wide text-navy/80">{title}</p>
+      <p className={`font-semibold text-navy/80 ${asWritten ? 'text-sm' : 'text-xs uppercase tracking-wide'}`}>{title}</p>
       <ol className="mt-1 list-decimal space-y-1 overflow-x-auto pl-5 text-sm">
         {lines.map((line, i) => (
           <li key={i} data-worked-line="">

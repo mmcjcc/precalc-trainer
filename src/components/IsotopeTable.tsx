@@ -16,7 +16,7 @@ export function IsotopeTable({ rows, caption, unknownLabel }: { rows: readonly (
       <table className="w-full min-w-0 border-collapse text-left text-navy">
         <caption className="mb-1 text-left text-sm text-navy/80">{caption}</caption>
         <thead>
-          <tr className="border-b border-navy-100 text-xs uppercase tracking-wide text-navy/80">
+          <tr className="border-b border-navy-100 text-sm text-navy/80">
             <th scope="col" className="py-1.5 pr-2 font-semibold">
               Isotope
             </th>
