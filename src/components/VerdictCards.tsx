@@ -338,7 +338,7 @@ export function ParityVerdictCard({ answer, enabled, done = false, onResult }: P
         Verdict
       </h2>
       {!enabled && <p className="text-sm text-navy/80">Write one line for f(−x) and one for −f(x) first — the verdict comes from comparing them.</p>}
-      <div className="flex gap-2" role="group" aria-label="Even, odd, or neither">
+      <div className="flex flex-wrap gap-2 wrap-normal" role="group" aria-label="Even, odd, or neither">
         {(['even', 'odd', 'neither'] as const).map((v) => (
           <VerdictButton key={v} active={verdict === v} disabled={!enabled || done} onClick={() => { setVerdict(v); setGrade(null) }}>
             {v}

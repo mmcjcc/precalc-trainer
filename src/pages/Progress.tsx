@@ -153,10 +153,10 @@ function PatternTable({ group }: { group: PatternGroup }) {
               <th scope="col" className="rounded-tl-2xl bg-navy-50 px-3 py-2 font-semibold">
                 Pattern
               </th>
-              <th scope="col" className="w-20 bg-navy-50 px-3 py-2 font-semibold sm:w-32">
+              <th scope="col" className="w-20 wrap-normal bg-navy-50 px-3 py-2 font-semibold sm:w-32">
                 This week
               </th>
-              <th scope="col" className="w-20 rounded-tr-2xl bg-navy-50 px-3 py-2 font-semibold sm:w-40">
+              <th scope="col" className="w-20 wrap-normal rounded-tr-2xl bg-navy-50 px-3 py-2 font-semibold sm:w-40">
                 Before<span className="max-sm:sr-only"> this week</span>
               </th>
             </tr>
