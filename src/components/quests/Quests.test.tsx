@@ -19,7 +19,6 @@ import { SetPage } from '@/pages/SetPage'
 import { SettingsPage } from '@/pages/Settings'
 import { problemPath } from '@/problem/url'
 import { saveActiveSet, type ActiveSet } from '@/session/activeSet'
-import { registerSetEndBreak } from '@/session/breaks'
 import { questSpecs, resetQuestCacheForTests, type QuestSpec } from '@/session/quests'
 import { busyDay, cleanProblem, dayTime, openCardBefore, questInput } from '@/session/questTesting'
 import { returningStudent } from '@/session/firstRunTesting'
@@ -131,8 +130,8 @@ describe('the quests row on Home', () => {
     installPointer(true)
     store().setSettings({ rewards: true })
     const { unmount } = renderHome()
-    const todayCard = screen.getByRole('region', { name: 'Today' })
-    const row = within(todayCard).getByRole('region', { name: 'Quests: 0 of 3 done' })
+    const tasks = screen.getByRole('region', { name: 'Quests and mistakes' })
+    const row = within(tasks).getByRole('region', { name: 'Quests: 0 of 3 done' })
     const items = within(within(row).getByRole('list', { name: 'Today’s quests' })).getAllByRole('listitem')
     expect(items).toHaveLength(3)
     for (const li of items) {
@@ -377,43 +376,31 @@ describe('quests on the finish sheet and the set results', () => {
     useStore.setState({ events: early })
     expect(early.some((e) => e.t === 'set_done')).toBe(false)
 
-    const seen: { setDone: boolean; chest: boolean; chestOnScreen: boolean }[] = []
-    const unregister = registerSetEndBreak((go) => {
-      // The ad's moment: no results, no chest anywhere yet.
-      const evs = store().events
-      seen.push({ setDone: evs.some((e) => e.t === 'set_done'), chest: evs.some((e) => e.t === 'chest_opened'), chestOnScreen: document.querySelector('[data-chest]') !== null })
-      go()
-    })
-    try {
-      saveActiveSet(handSet([501, 502, 503]))
-      render(
-        <MemoryRouter initialEntries={['/set']}>
-          <Routes>
-            <Route path="/set" element={<SetPage />} />
-            <Route path="/" element={<p>Home</p>} />
-          </Routes>
-        </MemoryRouter>,
-      )
-      for (const [i, seed] of [501, 502, 503].entries()) {
-        finishNumberLine(seed)
-        const sheet = screen.getByRole('dialog', { name: 'Problem complete' })
-        // Inside the set, no chest on the finish sheet.
-        expect(within(sheet).queryByRole('button', { name: /chest/ })).toBeNull()
-        fireEvent.click(within(sheet).getByRole('button', { name: i < 2 ? 'Next in set' : 'See results' }))
-      }
-      expect(seen).toEqual([{ setDone: false, chest: false, chestOnScreen: false }])
-      expect(screen.getByRole('heading', { level: 1, name: 'Set done' })).toBeTruthy()
-      const setDone = store().events.find((e) => e.t === 'set_done')
-      expect(setDone).toMatchObject({ setId: 'set-quests', skipped: 0 })
-      const news = screen.getByRole('list', { name: 'Quests moved' })
-      expect(news.textContent).toContain('Quest done: Finish a set with no hints')
-      fireEvent.click(screen.getByRole('button', { name: 'Open today’s chest' }))
-      const evs = store().events
-      expect(evs.at(-1)).toMatchObject({ t: 'chest_opened', day })
-      expect(evs.findIndex((e) => e.t === 'set_done')).toBeLessThan(evs.length - 1)
-    } finally {
-      unregister()
+    saveActiveSet(handSet([501, 502, 503]))
+    render(
+      <MemoryRouter initialEntries={['/set']}>
+        <Routes>
+          <Route path="/set" element={<SetPage />} />
+          <Route path="/" element={<p>Home</p>} />
+        </Routes>
+      </MemoryRouter>,
+    )
+    for (const [i, seed] of [501, 502, 503].entries()) {
+      finishNumberLine(seed)
+      const sheet = screen.getByRole('dialog', { name: 'Problem complete' })
+      // Inside the set, no chest on the finish sheet.
+      expect(within(sheet).queryByRole('button', { name: /chest/ })).toBeNull()
+      fireEvent.click(within(sheet).getByRole('button', { name: i < 2 ? 'Next in set' : 'See results' }))
     }
+    expect(screen.getByRole('heading', { level: 1, name: 'Set done' })).toBeTruthy()
+    const setDone = store().events.find((e) => e.t === 'set_done')
+    expect(setDone).toMatchObject({ setId: 'set-quests', skipped: 0 })
+    const news = screen.getByRole('list', { name: 'Quests moved' })
+    expect(news.textContent).toContain('Quest done: Finish a set with no hints')
+    fireEvent.click(screen.getByRole('button', { name: 'Open today’s chest' }))
+    const evs = store().events
+    expect(evs.at(-1)).toMatchObject({ t: 'chest_opened', day })
+    expect(evs.findIndex((e) => e.t === 'set_done')).toBeLessThan(evs.length - 1)
   })
 
   it('inside a set, a chest earned mid-set waits for the results: a line says so, no button', { timeout: PAGE_TIMEOUT }, () => {

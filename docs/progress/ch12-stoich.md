@@ -45,9 +45,9 @@ is right about 65 % of the time as well (it was 75 to 80 % in moles).
 - **Which reactant.** The choices read "N₂ runs out first" and "H₂ runs out first", not substance names.
 - **Each lesson has its own cards.** `limitingReactants` repeats the road and the calculator card as `lr-road` and `lr-keys`, because a lesson opens only its own.
 - **"The other reactant" is not named** in the question about the leftover: its name would answer the part before it.
-- **A slip whose next digit is a 5 has no name.** The kit does that, since such a number can honestly be written two ways. Six slip values
-  of the spec's hand cases (36.77 and 28.0 in the first lesson; 34.1, 62.5, 8.11 and 118 in the second) are therefore plain wrong answers
-  on those numbers. The tests say so next to the case. The right answers all agree with the spec.
+- **A slip whose next digit is a 5** is named, but the kit keeps it apart from the `traps`, in `moreTraps`: the lessons draw by their `traps`, and a saved problem has to come out as it was. Only an exact half has no name, since it can honestly be written two ways. (Until 2026-12-24 none of these slips had one.) Six slip values
+  of the spec's hand cases are of this kind (36.77, an exact half, and 28.0 in the first lesson; 34.1, 62.5, 8.11 and 118 in the second).
+  The right answers all agree with the spec.
 - **No answer is a whole number padded with zeros** (1120 for three figures), and every answer is the same whether she carries the rounded moles,
   one digit more, or everything, and with the printed or the unrounded atomic masses.
 - **Grams of a gas** are asked, as the spec's own nitrogen case does; water, SO₃ and butene are never measured in liters.

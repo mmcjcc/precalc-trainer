@@ -20,8 +20,8 @@ are better everywhere: the leave sheet, no duplicate completion toast (the card 
 1. **Compact header** (`PhoneHeader.tsx`): one row, an × (a link back to the module page, "Close, back to …"), the
    title on one line with an ellipsis, and progress dots (done filled, current gold and ringed, to do hollow; a
    count past 10). The instructions stay only when they add to the title (`extraInstructions`: a sentence goes
-   when every word in it is in the title or a filler word), as one truncated line that a tap unfolds. Screen
-   readers still hear "stage N of M · label" (a polite live region by the dots). In a screen without a composer the
+   when every word in it is in the title or a filler word), in at most three lines that a tap unfolds (one line,
+   until 2026-12-24, hid "round to the nearest tenth" in 185 of 430 types). Screen readers still hear "stage N of M · label" (a polite live region by the dots). In a screen without a composer the
    panel buttons (Hints, Graph, Calc, Rules) now come right after the problem card instead of above the header.
 2. **Pinned problem** (`PinnedProblem.tsx`): an IntersectionObserver watches the gold card; once it has scrolled up
    under the top (safe-area inset + 48 px), a slim fixed strip under the status bar shows the problem in one line:

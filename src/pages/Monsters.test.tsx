@@ -291,13 +291,13 @@ describe('getting there', () => {
     seed()
     window.scrollTo = () => {}
     renderAt('/')
-    const today = screen.getByRole('region', { name: 'Today' })
-    const cards = within(within(today).getByRole('list', { name: 'Mistakes to squash' })).getAllByRole('listitem')
+    const tasks = screen.getByRole('region', { name: 'Quests and mistakes' })
+    const cards = within(within(tasks).getByRole('list', { name: 'Mistakes to squash' })).getAllByRole('listitem')
     for (const li of cards) expect(li.querySelector('svg[data-monster]')!.getAttribute('aria-hidden')).toBe('true')
     expect(cards[0]!.querySelector('svg[data-monster="no_sign_flip"]')).toBeTruthy()
-    expect(within(today).getByRole('link', { name: 'The whole collection' }).getAttribute('href')).toBe('/monsters')
+    expect(within(tasks).getByRole('link', { name: 'The whole collection' }).getAttribute('href')).toBe('/monsters')
     act(() => {
-      fireEvent.click(within(today).getByRole('link', { name: 'The whole collection' }))
+      fireEvent.click(within(tasks).getByRole('link', { name: 'The whole collection' }))
     })
   })
 })

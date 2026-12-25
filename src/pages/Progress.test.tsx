@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
-import { render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ERROR_PATTERNS } from '@/engine'
+import { registerFileSaver } from '@/session/saveFile'
 import {
   emptyWeeklySkill,
   isoWeekKey,
@@ -65,21 +66,21 @@ describe('Progress grouped by class', () => {
     const skillHeadings = within(skills)
       .getAllByRole('heading', { level: 3 })
       .map((heading) => heading.textContent)
-    expect(skillHeadings).toEqual(['Honors Precalculus', 'Chemistry', 'Honors Geometry', 'SAT Reading & Writing', 'Other'])
+    // Only the classes she has worked in.
+    expect(skillHeadings).toEqual(['Honors Precalculus', 'Chemistry', 'Other'])
 
     const precalcSkills = within(skills).getByRole('heading', { name: 'Honors Precalculus' }).closest('section')!
     expect(within(precalcSkills).getByRole('rowheader', { name: 'Linear inequality' })).toBeTruthy()
     expect(within(precalcSkills).queryByRole('rowheader', { name: 'Energy of a photon' })).toBeNull()
-    expect(within(precalcSkills).queryByRole('rowheader', { name: 'powers-roots' })).toBeNull()
 
     const chemistrySkills = within(skills).getByRole('heading', { name: 'Chemistry' }).closest('section')!
     expect(within(chemistrySkills).getByRole('rowheader', { name: 'Energy of a photon' })).toBeTruthy()
-    expect(within(chemistrySkills).getByText('Significant figures')).toBeTruthy()
     expect(within(chemistrySkills).queryByRole('rowheader', { name: 'Linear inequality' })).toBeNull()
 
     const otherSkills = within(skills).getByRole('heading', { name: 'Other' }).closest('section')!
     expect(within(otherSkills).getByRole('rowheader', { name: 'ineq.any' })).toBeTruthy()
-    expect(within(otherSkills).getByRole('rowheader', { name: 'powers-roots' })).toBeTruthy()
+    // The drill has its own section below.
+    expect(within(skills).queryByRole('rowheader', { name: 'powers-roots' })).toBeNull()
 
     const patterns = screen.getByRole('region', { name: 'Error patterns' })
     const patternHeadings = within(patterns)
@@ -122,14 +123,77 @@ describe('Progress grouped by class', () => {
       expect(shown.get(title)).toEqual({ thisWeek: count.thisWeek, before: count.before })
     }
 
-    const habits = screen.getByRole('region', { name: 'Habits' })
-    const finished = within(habits).getByText('Finished').closest('div')!
-    expect(within(finished).getByText('1')).toBeTruthy()
+    expect(screen.getByText('Finished').parentElement!.textContent).toMatch(/^Finished1/)
     expect(screen.getByRole('button', { name: 'Download backup (.json)' })).toBeTruthy()
     expect(screen.getByText('1 of 1 right (100%)')).toBeTruthy()
   })
 
-  it('still says when no mistakes have been logged, and skips classes whose units own no modules', () => {
+  it('opens the unit she worked in last; the others are one line each until she taps them', () => {
+    const at = Date.now()
+    const done = (skill: string, moduleId: string, when: number): Ev => ({
+      t: 'problem_done',
+      at: when,
+      attemptId: `${skill}-${when}`,
+      skill,
+      moduleId,
+      steps: 2,
+      firstTryRate: 1,
+      hints: 0,
+      revealed: 0,
+      finalCorrect: true,
+      mode: 'normal',
+      secs: 30,
+    })
+    const looked: Ev = { t: 'example_viewed', at, skill: 'gs.midpoint', moduleId: 'geoSegments' } as Ev
+    useStore.setState({ events: [...[5, 4, 3, 2, 1].map((h) => done('lf.value', 'logForms', at - h * 3_600_000)), done('ineq.linear', 'inequalities', at - 9 * 3_600_000), looked] })
+    render(
+      <MemoryRouter>
+        <ProgressPage />
+      </MemoryRouter>,
+    )
+    const skills = screen.getByRole('region', { name: 'By problem type' })
+    // An opened example is not work: no geometry.
+    expect(within(skills).getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Honors Precalculus'])
+    // The two units she has worked in; the others are counted in one line.
+    const units = [...skills.querySelectorAll('details')]
+    expect(units.map((d) => d.dataset.unit)).toEqual(['unit1', 'unit3'])
+    expect(units.filter((d) => d.open).map((d) => d.dataset.unit)).toEqual(['unit3'])
+    expect(within(skills).getByText(/^\d+ units not started yet\.$/)).toBeTruthy()
+    expect(within(skills).getByRole('heading', { level: 4, name: /^Unit 3 · Exponential and logarithmic functions · 1 of \d+ mastered$/ })).toBeTruthy()
+    // No type of this unit asks for properties: no empty column.
+    expect(within(skills).queryByRole('columnheader', { name: 'Property picks' })).toBeNull()
+
+    expect(within(skills).queryByRole('rowheader', { name: 'Linear inequality' })).toBeNull()
+    const unit1 = units.find((d) => d.dataset.unit === 'unit1')!
+    fireEvent.click(unit1.querySelector('summary')!)
+    expect(unit1.open).toBe(true)
+    expect(within(unit1).getByRole('rowheader', { name: 'Linear inequality' })).toBeTruthy()
+    fireEvent.click(unit1.querySelector('summary')!)
+    expect(unit1.open).toBe(false)
+    expect(within(unit1).queryByRole('rowheader', { name: 'Linear inequality' })).toBeNull()
+  })
+
+  it('a long list of mistakes shows the ones that matter now, and the rest on a tap', () => {
+    const now = Date.now()
+    const names = Object.keys(ERROR_PATTERNS).slice(0, 15)
+    // The first one most often, the last one once.
+    useStore.setState({ events: names.flatMap((p, i) => Array.from({ length: 15 - i }, (_, k) => rejected(now - i * 100 - k, 'ineq.linear', p))) })
+    render(
+      <MemoryRouter>
+        <ProgressPage />
+      </MemoryRouter>,
+    )
+    const patterns = screen.getByRole('region', { name: 'Error patterns' })
+    const titles = () => within(patterns).getAllByRole('rowheader').map((h) => h.textContent)
+    const all = names.map((p) => ERROR_PATTERNS[p as keyof typeof ERROR_PATTERNS].title)
+    expect(titles()).toEqual(all.slice(0, 10))
+    fireEvent.click(within(patterns).getByRole('button', { name: 'Show all 15' }))
+    expect(titles()).toEqual(all)
+    fireEvent.click(within(patterns).getByRole('button', { name: 'Show fewer' }))
+    expect(titles()).toHaveLength(10)
+  })
+
+  it('before the first problem it says so, and lists no classes', () => {
     useStore.getState().setSettings({ courseId: 'sat', rewards: true })
     // A page always has the router around it (Progress links to the drill and the Monsters tab).
     render(
@@ -141,9 +205,53 @@ describe('Progress grouped by class', () => {
     expect(screen.queryByRole('heading', { name: 'Other' })).toBeNull()
     expect(screen.queryByRole('heading', { name: 'SAT Math Prep' })).toBeNull()
     const rings = screen.getByRole('region', { name: 'Problem types' })
-    const ringHeadings = within(rings)
-      .getAllByRole('heading', { level: 3 })
-      .map((h) => h.textContent)
-    expect(ringHeadings).toEqual(['Honors Precalculus', 'Chemistry', 'Honors Geometry', 'SAT Reading & Writing'])
+    expect(within(rings).getByText(/Nothing finished yet/)).toBeTruthy()
+    expect(within(rings).queryAllByRole('heading', { level: 3 })).toEqual([])
+  })
+})
+
+describe('the backup file', () => {
+  let forget = () => {}
+  afterEach(() => {
+    forget()
+    vi.restoreAllMocks()
+  })
+  const open = () => render(<MemoryRouter><ProgressPage /></MemoryRouter>)
+  const press = () => act(async () => void fireEvent.click(screen.getByRole('button', { name: /backup \(\.json\)/ })))
+  const lastBackup = () => useStore.getState().meta.lastBackupAt
+
+  it('in the phone app goes to the page that saves it, and counts as a backup once it is saved', async () => {
+    const saver = vi.fn().mockResolvedValueOnce('cancelled').mockResolvedValueOnce('saved')
+    forget = registerFileSaver(saver)
+    open()
+    await press()
+    expect(saver.mock.calls[0]![0]).toMatch(/^math-science-trainer-backup-\d{4}-\d\d-\d\d\.json$/)
+    expect(JSON.parse(saver.mock.calls[0]![1] as string)).toHaveProperty('events')
+    // She closed that page without saving.
+    expect(lastBackup()).toBeUndefined()
+    expect(screen.getByText('No backup from this device yet.')).toBeTruthy()
+    await press()
+    expect(lastBackup()).toBeTruthy()
+    expect(screen.getByText(/Keep it somewhere safe/)).toBeTruthy()
+  })
+
+  it('shows the text when the file cannot be saved', async () => {
+    forget = registerFileSaver(() => Promise.reject(new Error('no such page')))
+    open()
+    await press()
+    expect((screen.getByLabelText('Backup text') as HTMLTextAreaElement).value).toContain('"events"')
+    expect(lastBackup()).toBeTruthy()
+  })
+
+  it('in a browser is a download', async () => {
+    URL.createObjectURL = vi.fn(() => 'blob:x')
+    URL.revokeObjectURL = vi.fn()
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    open()
+    await press()
+    expect(click).toHaveBeenCalledOnce()
+    expect(document.querySelector('a[download]')).toBeNull()
+    expect(screen.getByText(/Backup file downloaded/)).toBeTruthy()
+    cleanup()
   })
 })

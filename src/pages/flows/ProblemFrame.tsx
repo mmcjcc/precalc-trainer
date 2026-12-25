@@ -16,6 +16,7 @@ import { problemPath } from '@/problem/url'
 import { ownBuilderPath, ownProblemPath } from '@/problem/ownUrl'
 import { useReviewChrome } from '@/pages/review/chrome'
 import { useSetChrome } from '@/pages/set/chrome'
+import { DoneLink } from '@/components/set/Leave'
 import { SetDots, SetSkipMenu } from '@/components/set/SetProgress'
 import { useIdleNudge } from '@/problem/useIdleNudge'
 import { isStepKind, pickModule } from '@/problem/solveStyle'
@@ -699,9 +700,9 @@ export function ProblemFrame({ instance, attempt, flags, templateTitle, progress
                 </Link>
               )}
               {finishData && (
-                <Link to="/" className="min-h-11 rounded-xl px-3 py-2.5 font-semibold text-navy underline">
+                <DoneLink to="/" offered={!set && !sheetFinish} className="inline-flex min-h-11 items-center rounded-xl px-3 font-semibold text-navy underline">
                   Done for today
-                </Link>
+                </DoneLink>
               )}
               {!native && (
                 <span role="status" className="text-sm text-navy/80">

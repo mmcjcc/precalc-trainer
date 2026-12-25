@@ -37,9 +37,8 @@ Two lessons on the parts kit, in unit `ch14`: `src/content/lessons/gasLaws/` (or
 - **Every gas is a gas.** Propane, chlorine, ammonia and sulfur dioxide are not drawn cold or under high pressure, where they would be liquid.
 - **"By itself"** is said of the gas whenever another gas comes out of the reaction too, water vapor included.
 - **Fluorine** is left out, as chapter 11 keeps it for its rule cards. Helium is never a density problem.
-- **A slip whose next digit is a 5 has no name** (the kit does that). Eight slip values of the spec's hand cases are therefore plain wrong
-  answers on those numbers: 6.50 in the first lesson; 0.0626, 1.54, 5.21, 0.0675, 13.9, 0.429 and 6.16 in the second. The tests say so next to each case. The right
-  answers all agree with the spec.
+- **A slip whose next digit is a 5** is named, but the kit keeps it apart from the `traps`, in `moreTraps`: the lessons draw by their `traps`, and a saved problem has to come out as it was. Only an exact half has no name, since it can honestly be written two ways. (Until 2026-12-24 none of these slips had one.) Eight slip values of the spec's hand cases
+  are of this kind: 6.50 in the first lesson; 0.0626, 1.54, 5.21, 0.0675, 13.9, 0.429 and 6.16 in the second. The right answers all agree with the spec.
 - **A slip next to a square root or a share from grams** is held by the kit to the decimal place of the answer, not to its figures: 9.83 s beside 214 s became
   "10." and was not known again. `knownSlips` draws again then (about 1 in 1000 seeds of `ig.graham`).
 - **The main slip of a type always has its name**, so numbers on which it would be a tie are not drawn: the pressure split evenly in every share problem,

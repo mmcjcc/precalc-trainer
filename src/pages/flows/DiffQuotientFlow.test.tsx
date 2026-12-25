@@ -162,7 +162,7 @@ describe('difference quotient flow', { timeout: 30_000 }, () => {
   it('hints: nudge, rule card, then the next line flagged as revealed', () => {
     renderAt(problemPath('diffQuotient', 'dq.linear', homework.seed))
     fireEvent.click(screen.getByRole('button', { name: 'Nudge me' }))
-    expect(screen.getByText(/Replace every x in 5x - 2 with \(x \+ h\)/)).toBeTruthy()
+    expect(screen.getByText(/Replace every x in 5x − 2 with \(x \+ h\)/)).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Show the rule' }))
     expect(screen.getAllByText('Find f(x + h)').length).toBeGreaterThan(0)
     fireEvent.click(screen.getByRole('button', { name: /Show the step/ }))

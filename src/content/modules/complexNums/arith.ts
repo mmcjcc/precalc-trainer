@@ -312,7 +312,7 @@ export function formatPair(values: readonly Cx[]): string {
 export function show(text: string): string {
   return pretty(text)
     .replace(/ \* /g, ' · ')
-    .replace(/(?<=(?<![\d/])(?:\d+i?|i)) √\(/g, '√(')
+    .replace(/(?<=(?<![\d/])(?:\d+i?|i)) √/g, '√')
     .replace(/√\((\d+)\)/g, '√$1')
 }
 

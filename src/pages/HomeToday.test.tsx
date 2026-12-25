@@ -89,7 +89,7 @@ describe('Home on a phone: the Today screen', () => {
     expect(screen.getByRole('button', { name: 'Practice weak spots' })).toBeTruthy()
   })
 
-  it('rewards on: the Today card, then Start a set, then Resume your set · 2 of 3, then the other unfinished problem, then the classes', { timeout: PAGE_TIMEOUT }, () => {
+  it('rewards on: today’s goal, then Start a set, then Resume your set · 2 of 3, then the other unfinished problem, then the quests and mistakes, then the classes', { timeout: PAGE_TIMEOUT }, () => {
     installPointer(true)
     useStore.getState().setSettings({ rewards: true })
     seedSetAndOtherWork()
@@ -98,12 +98,14 @@ describe('Home on a phone: the Today screen', () => {
     const start = screen.getByRole('button', { name: 'Start a set' })
     const resume = screen.getByRole('link', { name: 'Resume your set · 2 of 3' })
     const other = screen.getByRole('link', { name: 'Continue' })
+    const tasks = screen.getByRole('region', { name: 'Quests and mistakes' })
     const classes = screen.getByRole('group', { name: 'Classes' })
     expect(resume.getAttribute('href')).toBe('/set')
     expect(follows(today, start)).toBe(true)
     expect(follows(start, resume)).toBe(true)
     expect(follows(resume, other)).toBe(true)
-    expect(follows(other, classes)).toBe(true)
+    expect(follows(other, tasks)).toBe(true)
+    expect(follows(tasks, classes)).toBe(true)
     // Still one primary action: Resume and Continue are outlined.
     expect(primaryActions()).toEqual([start])
   })

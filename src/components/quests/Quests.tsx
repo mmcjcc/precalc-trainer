@@ -54,7 +54,7 @@ function QuestRow({ quest }: { quest: Quest }) {
 }
 
 /**
- * The quests row of Home's Today card: "Quests 1/3", the day's three quests with their bars (done ones ticked), and the
+ * The quests on Home: "Quests 1/3", the day's three quests with their bars (done ones ticked), and the
  * chest when all three are done (today's, and yesterday's unopened one, which waits a day).
  */
 export function TodayQuests({ today, chests }: { today: QuestDay; chests: readonly ChestSpot[] }) {
@@ -62,9 +62,9 @@ export function TodayQuests({ today, chests }: { today: QuestDay; chests: readon
   if (today.quests.length === 0) return null
   return (
     <section aria-labelledby={titleId} className="space-y-1" data-quests="">
-      <h3 id={titleId} className="font-semibold text-navy">
+      <h2 id={titleId} className="font-semibold text-navy">
         <QuestsHeading day={today} />
-      </h3>
+      </h2>
       <ul aria-label="Today’s quests" className="divide-y divide-navy-100">
         {today.quests.map((q) => (
           <QuestRow key={q.kind} quest={q} />

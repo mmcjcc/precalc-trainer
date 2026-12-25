@@ -30,7 +30,7 @@ purchase or an ad can give.
    | Check a problem from your homework | own | (always on its day) | one school day a week (Monday to Thursday, fixed by the week's hash), where her class has a module that takes her own problem | 1 | a `problem_done` of her own |
 
    Never a quest to make a mistake, never one that needs test mode, the tutor or anything paid.
-2. **Where.** Home's Today card has a quests row: "Quests 1/3" (to a screen reader "Quests: 1 of 3 done") and three short
+2. **Where.** Home has a quests row, under Start a set (since 2026-12-24; before that in the Today card): "Quests 1/3" (to a screen reader "Quests: 1 of 3 done") and three short
    lines, each with its words, "6 of 8" and a thin bar (decorative), ticked and green once done. The finish sheet (the
    wide completion card) and the set's results show what that problem or set moved: "Quest done: Finish a set with no
    hints" in gold with a tick that pops (motion allowed), and "Get 8 lines or parts right first try 6 of 8" with its bar

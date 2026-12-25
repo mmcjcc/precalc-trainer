@@ -48,7 +48,7 @@ Eight cards: `co-count`, `co-shift`, `co-mass`, `co-vapor`, `ni-rules`, `ni-thre
 - **Acids**: HCl, HNO₃ and HI. H₂SO₄ only comes up in titrations, with the balanced equation printed.
 - **Every printed step follows from the printed number before it** in `ni.mass`, and not only the last answer.
 - **Two charges of the same size.** For Cu²⁺ and S²⁻, the answer 2, 2, 1 has the name `nm_not_lowest_ratio`.
-- **A slip whose next digit is a 5 has no name.** The kit does that, since such a number can honestly be written two ways.
+- **A slip whose next digit is a 5** is named, but the kit keeps it apart from the `traps`, in `moreTraps`: the lessons draw by their `traps`, and a saved problem has to come out as it was. Only an exact half has no name, since it can honestly be written two ways. (Until 2026-12-24 none of these slips had one.)
 
 ## After the check
 

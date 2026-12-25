@@ -1,9 +1,9 @@
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { StreakFlame } from '@/components/juice/Flame'
 import { TodayQuests } from '@/components/quests/Quests'
 import { useTodayQuests } from '@/components/quests/useQuests'
-import { openCards, useRewards, type StreakView, type WeekDayState } from '@/store'
+import { openCards, useRewards, type RewardsView, type StreakView, type WeekDayState } from '@/store'
 import { MistakeCardList } from './MistakeCards'
 import { GoalRing } from './Rings'
 
@@ -51,30 +51,40 @@ export function WeekDots({ week }: { week: StreakView['week'] }) {
 /** "5-day streak · 5 of 7 this week", or how to start one. Never a warning. */
 export function streakLine(streak: StreakView): string {
   const run = streak.days > 0 ? `${streak.days}-day streak` : 'Meet today’s goal to start a streak'
-  return `${run} · ${streak.weekMet} of 7 this week`
+  // The count stays on one line on a phone.
+  return `${run} · ${streak.weekMet}\u00a0of\u00a07 this week`
 }
 
 /** Today's XP the last time the Today card was on screen (this session): the ring sweeps on from there. */
 let lastSeen: { day: string; xp: number } | null = null
 
 /**
- * The top of Home with rewards on: today's goal ring (sweeping on from where it stood when she last saw it), the
- * streak's flame (bigger with the streak, lit once today's goal is met) with "N of 7 this week" and the week's days,
- * the rest days saved, the day's three quests and the chest when they are done (components/quests), and her top three
- * open mistake cards, each with its monster (each opens a problem of its type), and the way to the whole collection: the
- * Monsters tab.
+ * The top of Home with rewards on, around the page's main actions (`children`: Start a set, then the work she can resume):
+ * today's goal comes before them, the quests and the mistakes after. With all of it before them, the button she comes for
+ * was a screen and a half down on a phone.
  */
-export function TodayCard() {
+export function TodayPart({ children }: { children: ReactNode }) {
   const view = useRewards()
+  return (
+    <>
+      <TodayCard view={view} />
+      {children}
+      <TasksCard view={view} />
+    </>
+  )
+}
+
+/**
+ * Today's goal ring (sweeping on from where it stood when she last saw it), the streak's flame (bigger with the streak,
+ * lit once today's goal is met) with "N of 7 this week" and the week's days, and the rest days saved.
+ */
+function TodayCard({ view }: { view: RewardsView }) {
   const titleId = useId()
-  const mistakesId = useId()
   const { today, streak } = view
   const [from] = useState(() => (lastSeen && lastSeen.day === today.day && lastSeen.xp < today.xp ? lastSeen.xp : undefined))
   useEffect(() => {
     lastSeen = { day: today.day, xp: today.xp }
   }, [today.day, today.xp])
-  const open = openCards(view.cards)
-  const quests = useTodayQuests()
   const left = Math.max(0, today.target - today.xp)
   const goalLine = streak.repairToday
     ? `${left} XP more for a double goal today: it keeps your streak going.`
@@ -102,13 +112,22 @@ export function TodayCard() {
           )}
         </div>
       </div>
-      <div className="mt-4">
-        <TodayQuests today={quests.today} chests={quests.chests} />
-      </div>
-      <div className="mt-4 space-y-2">
-        <h3 id={mistakesId} className="font-semibold text-navy">
-          Mistakes to squash
-        </h3>
+    </section>
+  )
+}
+
+/**
+ * The day's three quests and the chest when they are done (components/quests), then her top three open mistake cards, each
+ * with its monster (each opens a problem of its type), and the way to the whole collection: the Monsters tab.
+ */
+function TasksCard({ view }: { view: RewardsView }) {
+  const open = openCards(view.cards)
+  const quests = useTodayQuests()
+  return (
+    <section aria-label="Quests and mistakes" data-rewards-tasks="" className="space-y-4 rounded-2xl border border-navy-100 bg-white p-4">
+      <TodayQuests today={quests.today} chests={quests.chests} />
+      <div className="space-y-2">
+        <h2 className="font-semibold text-navy">Mistakes to squash</h2>
         {open.length > 0 ? (
           <>
             <MistakeCardList cards={open} practice label="Mistakes to squash" />

@@ -33,7 +33,7 @@ Answers that come from measured numbers are graded for significant figures by th
 - Conclusions under a finished part name two classes ("a compound, not an element"), so that they say nothing about a part that is still open.
 - Density: every density problem asks float or sink. The objects are held under the water and have neutral names, and the density is at least 5 % away from water's.
 - Problems whose answer changes when the volume is rounded first are not drawn. Hand case 4 (12.4 g, 0.917) is such a problem (0.919 from the rounded 13.5), so it is checked by hand only.
-- The kit drops a slip when its first dropped digit is a 5. Only an exact half can be rounded two ways, so `write.ts` puts the others back (hand cases `ms.density` 4 and `ms.error` 1 need it). The kit is unchanged.
+- The kit keeps a slip whose first dropped digit is a 5 apart, in `moreTraps`. Only an exact half can be rounded two ways, so `write.ts` puts the others back among the `traps` (hand cases `ms.density` 4 and `ms.error` 1 need it).
 - Extra slips: one of two prefix steps upside down; weeks counted as days, or hours as minutes, in a count.
 - Prefix answers are written with a power of ten from 10 000 up, the others from a million up, and all below 0.001. Any form is accepted.
 

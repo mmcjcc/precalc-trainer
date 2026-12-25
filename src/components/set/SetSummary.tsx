@@ -10,6 +10,7 @@ import { MonsterArt } from '@/components/monsters/MonsterArt'
 import { patternTitle, RING_WORD, skillTitle } from '@/components/rewards/words'
 import { outcomeWords, type SetLine, type SetOutcome, type SetRewards } from '@/session/summary'
 import { useStore, type TodayView } from '@/store'
+import { DoneButton } from './Leave'
 
 /** Shape, not only color: a filled check, a plain check, a dashed ring for skipped. */
 function OutcomeMark({ outcome }: { outcome: SetOutcome }) {
@@ -24,7 +25,7 @@ function OutcomeMark({ outcome }: { outcome: SetOutcome }) {
  * The end of a set, after "See results": a big check, "Set done", each problem with how it went, and with rewards on
  * the set's XP (counting up from 0), today's goal ring (sweeping from before the set), the problem-type rings that
  * moved and the mistakes it squashed, the daily quests it moved and the chest when they are all done (components/quests:
- * opened here, after the set's break). A small party when it appears: confetti (not under reduced motion) and, with
+ * opened here). A small party when it appears: confetti (not under reduced motion) and, with
  * Sounds on, a fanfare (then the quest cue when it finished a quest); rewards on or off. One big "Another set" and
  * "Done". It does not know the screen size: one column that the page centers.
  */
@@ -36,6 +37,7 @@ export function SetSummary({
   setId = '',
   onAnother,
   onDone,
+  timed = false,
 }: {
   lines: readonly SetLine[]
   /** Null with rewards off: no XP, no rings, no goal. */
@@ -47,6 +49,8 @@ export function SetSummary({
   setId?: string
   onAnother: () => void
   onDone: () => void
+  /** The set ran in test mode. */
+  timed?: boolean
 }) {
   const headingRef = useRef<HTMLHeadingElement>(null)
   // The problem screen is gone: a screen reader starts at the results.
@@ -135,9 +139,7 @@ export function SetSummary({
         <button type="button" onClick={onAnother} className="btn-chunky min-h-14 w-full rounded-2xl bg-navy px-4 text-lg font-semibold text-white hover:bg-navy-600">
           Another set
         </button>
-        <button type="button" onClick={onDone} className="min-h-12 w-full rounded-xl px-4 font-semibold text-navy underline hover:bg-navy-50">
-          Done
-        </button>
+        <DoneButton onDone={onDone} timed={timed} />
       </div>
     </div>
   )

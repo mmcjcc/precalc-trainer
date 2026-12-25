@@ -37,7 +37,7 @@ export function TabBar({ items }: { items: readonly NavItem[] }) {
               <Link
                 to={item.to}
                 aria-current={active ? 'page' : undefined}
-                className="flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 text-navy hover:bg-navy-50"
+                className="flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl text-navy hover:bg-navy-50"
               >
                 <span
                   aria-hidden
@@ -46,7 +46,8 @@ export function TabBar({ items }: { items: readonly NavItem[] }) {
                 >
                   {item.to === '/study' ? <StudyIcon /> : <NavIconSvg icon={item.icon} />}
                 </span>
-                <span className={`max-w-full truncate text-xs leading-tight ${active ? 'font-bold text-navy' : 'font-medium text-navy/80'}`}>{item.label}</span>
+                {/* Six tabs: "Monsters", bold on its own page, needs all of a tab's 58 px on a 360 px phone. */}
+                <span className={`max-w-full truncate text-xs leading-tight max-[359px]:text-[11px] max-[359px]:tracking-tight ${active ? 'font-bold text-navy' : 'font-medium text-navy/80'}`}>{item.label}</span>
               </Link>
             </li>
           )

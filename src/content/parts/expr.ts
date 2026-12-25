@@ -85,18 +85,29 @@ const RAISED: Record<string, string> = {
 }
 const LOWERED = '₀₁₂₃₄₅₆₇₈₉'
 
+/** The fractions that are one character on a phone (hold the 1 key) or in a word processor. */
+export const ONE_GLYPH_FRACTIONS: Readonly<Record<string, readonly [number, number]>> = {
+  '½': [1, 2], '⅓': [1, 3], '⅔': [2, 3], '¼': [1, 4], '¾': [3, 4], '⅕': [1, 5], '⅖': [2, 5], '⅗': [3, 5], '⅘': [4, 5], '⅙': [1, 6], '⅚': [5, 6],
+  '⅐': [1, 7], '⅛': [1, 8], '⅜': [3, 8], '⅝': [5, 8], '⅞': [7, 8], '⅑': [1, 9], '⅒': [1, 10],
+}
+
+/** 4½ is one number, 9/2. Read as 4 times ½ it would be 2, and a right answer would come out wrong. */
+function plainFractions(text: string): string {
+  return text.replace(/(?:(?<![\d._])(\d+)\s*)?([¼-¾⅐-⅞])/g, (_all, whole: string | undefined, glyph: string) => {
+    const [n, d] = ONE_GLYPH_FRACTIONS[glyph]!
+    return `(${Number(whole ?? 0) * d + n}/${d})`
+  })
+}
+
 /** Every way a keyboard, a phone or the symbol strip writes a sign, as the one the reader knows. */
 export function plainSigns(text: string): string {
-  return text
+  return plainFractions(text)
     .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿˣᵗᵏ⁽⁾]+/g, (run) => `^(${[...run].map((c) => RAISED[c]!).join('')})`)
     .replace(/[₀₁₂₃₄₅₆₇₈₉ₙ]+/g, (run) => `_${[...run].map((c) => (c === 'ₙ' ? 'n' : String(LOWERED.indexOf(c)))).join('')}`)
-    .replace(/[−–—‒]/g, '-')
-    .replace(/[·×⋅∙•]/g, '*')
-    .replace(/[÷⁄]/g, '/')
+    .replace(/[−–—‒‐‑―]/g, '-')
+    .replace(/[·×⋅∙•∗✕]/g, '*')
+    .replace(/[÷⁄∕]/g, '/')
     .replace(/\*\*/g, '^')
-    .replace(/½/g, '(1/2)')
-    .replace(/¼/g, '(1/4)')
-    .replace(/¾/g, '(3/4)')
     .replace(/[\u00a0\u2009\u202f\u200a]/g, ' ')
     .replace(/[\u200b\u2060\u2061\ufeff]/g, '')
     .replace(/[ϑΘ]/g, 'θ')

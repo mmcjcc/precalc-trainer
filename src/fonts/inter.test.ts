@@ -6,6 +6,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { FONT_FROM_GOOGLE } from '@/appInfo'
+import { withoutGoogleFonts } from './storePage'
 
 const root = process.cwd()
 const read = (path: string) => readFileSync(join(root, path), 'utf8')
@@ -28,5 +29,11 @@ describe('where Inter comes from', () => {
     expect(HOSTS.test(csp())).toBe(!bundled)
     expect(/@import\s+["']\.\/fonts\/inter\.css["']/.test(read('src/index.css'))).toBe(bundled)
     if (bundled) expect(read('index.html')).toMatch(/rel="preload"[^>]*inter-latin-wght-normal\.woff2/)
+  })
+
+  it('the store app asks Google for nothing, and its page keeps everything else', () => {
+    const page = withoutGoogleFonts(read('index.html'))
+    expect(page).not.toMatch(HOSTS)
+    for (const kept of ['/favicon.svg', '/apple-touch-icon.png', '/manifest.webmanifest', '/start-check.js', '/config.js', '/src/main.tsx', '<title>']) expect(page).toContain(kept)
   })
 })

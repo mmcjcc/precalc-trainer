@@ -76,7 +76,7 @@ import {
   type ExactRead,
   type NumberValue,
 } from './number'
-import { entryText, fractionRows, noneWord, readItems, readTuple, splitBoxes } from './read'
+import { dropFullStop, entryText, fractionRows, noneWord, readItems, readTuple, splitBoxes } from './read'
 import type { AnswerWord, Part, PartEntries, PartGrade, PartTrap } from './types'
 
 export { answerEntries, answerText, entriesOf, entryText, showAnswer, showEntry, trapEntries } from './read'
@@ -94,7 +94,8 @@ const slip = (trap: PartTrap): PartGrade => ({ verdict: 'mistake', mistake: trap
 
 /** Grade what she entered for one part. */
 export function gradePart(part: Part, entries: PartEntries): PartGrade {
-  const text = entryText(part, entries)
+  const entered = entryText(part, entries)
+  const text = part.kind === 'choice' || part.kind === 'multi' || part.kind === 'order' ? entered : dropFullStop(entered)
   switch (part.kind) {
     case 'exact':
       return gradeExact(part, text)
@@ -622,6 +623,7 @@ function polarTargets(hers: readonly DecimalRead[], [r, angle]: [number, number]
 
 const AMBIGUOUS =
   'That can be read in two ways. Put parentheses around what belongs together: the whole bottom of a fraction, the whole exponent, or everything a function covers.'
+const NO_CARET = 'A power needs the sign ^ or a small raised digit behind the parenthesis. A plain digit there means times.'
 const ROUNDED_NUMBERS = 'That is a rounded version of a right answer. Write it with the numbers the problem gives.'
 const EXACT_NUMBERS = 'That is very close to a right answer, but it has a rounded decimal in it. Use exact numbers, like a fraction or a root.'
 
@@ -686,6 +688,12 @@ function hasValueAt(hers: Ex, answer: Ex, at: Record<string, number>, vars: read
   })
 }
 
+/** (x - 2)2 with ^ in front of every digit that stands right behind a parenthesis, or null when none does. */
+function withCarets(text: string): string | null {
+  const raised = text.replace(/\)(\d)(?![\d.])/g, ')^$1')
+  return raised === text ? null : raised
+}
+
 /** What is right about her formula before its slips are looked at: right, right but for its form, or null. */
 function rightFormula(part: PartOf<'expression'>, text: string, hers: Ex, answer: Ex): PartGrade | null {
   if (compareEx(hers, answer, sampling(part)) !== 'same') return null
@@ -725,6 +733,9 @@ function gradeExpression(part: PartOf<'expression'>, text: string): PartGrade {
   if (/^\s*1\s*e\s*$/i.test(body.text)) return invalid('Something is missing after the e. Type the whole formula.')
   if (!hasValue(read.node, at)) return invalid('That has no value: it divides by zero, or takes a root of a negative number. Check what you typed.')
   if (otherReadings(body.text, { vars: part.vars }).some((node) => compareEx(node, answer, at) === 'same')) return invalid(AMBIGUOUS)
+  const raised = withCarets(body.text)
+  const meant = raised === null ? null : readExpr(raised, { vars: part.vars })
+  if (meant?.ok && compareEx(meant.node, answer, at) === 'same') return invalid(NO_CARET)
   const note = roundedNote([read.node], [answer], (close) => compareEx(read.node, answer, at, close) === 'near')
   return note ? invalid(note) : wrong(part.wrongNote)
 }
@@ -755,6 +766,9 @@ function gradeEquation(part: PartOf<'equation'>, text: string): PartGrade {
   if (right) return right
   for (const trap of part.traps) if (compareEquations(hers, ownEquation(part, trap.answer), at) === 'same') return slip(trap)
   if (otherEquations(text, { vars: part.vars }).some((eq) => compareEquations(eq, answer, at) === 'same')) return invalid(AMBIGUOUS)
+  const raised = withCarets(text)
+  const meant = raised === null ? null : readEquation(raised, { vars: part.vars })
+  if (meant?.ok && compareEquations(meant.eq, answer, at) === 'same') return invalid(NO_CARET)
   // r² = 4r cos θ, the step before r = 4 cos θ.
   if (part.vars.includes('r') && part.vars.includes('θ')) {
     const byR = (side: Ex): Ex => ({ t: 'mul', op: '*', l: { t: 'var', name: 'r' }, r: side })

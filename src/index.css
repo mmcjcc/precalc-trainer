@@ -210,6 +210,11 @@ body { padding-left: var(--rail-w, 0px); }
 .pinned-problem { top: env(safe-area-inset-top, 0px); }
 .problem-card { scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 0.75rem); }
 
+/* The problem card of the two-pane layout (a tablet on its side, a laptop). A square drawing across the pane is 450 px tall:
+   in a low window it pushed the problem's own text under the edge. So a drawing gives way to the height of the window. It
+   keeps its shape, in the middle of its box, and stops at 280 px, where its letters are still 11 px. */
+[data-problem-card] svg[role='img'] { max-height: max(17.5rem, calc(100dvh - 18rem)); }
+
 /* The scratch pad (components/scratch): the drawing takes every touch on it (no scrolling, no zooming), and graph paper
    is a background under the ink, so the eraser takes ink off without taking the grid. */
 .scratch-surface { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }

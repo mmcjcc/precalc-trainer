@@ -21,7 +21,16 @@ type PartOf<K extends Part['kind']> = Extract<Part, { kind: K }>
 // ---------------------------------------------------------------------------
 
 /** One box's text. A semicolon typed in it would read as the end of the box and push her other answers one box on. */
-const inBox = (text: string | undefined): string => (text ?? '').replace(/;/g, ',').trim()
+const inBox = (text: string | undefined): string => dropFullStop((text ?? '').replace(/;/g, ',').trim())
+
+/**
+ * The full stop that a phone types after two spaces, or that ends her sentence. Behind a plain whole number it stays:
+ * "200." says that the zeros count, and every reader knows it.
+ */
+export function dropFullStop(text: string): string {
+  if (!/[^.…\s]\s*\.$/.test(text) || /(?:^|[=≈~])\s*[-+−–]?\s*[\d,\s]+\.$/.test(text)) return text
+  return text.slice(0, -1).trimEnd()
+}
 
 /** Her answer to one part as one string, the way the part's `answer` and slips are written. "" when she has typed nothing. */
 export function entryText(part: Part, entries: PartEntries): string {

@@ -16,8 +16,9 @@ export const STORE_CONTACT: string = ''
 /**
  * True while index.html loads Inter from Google Fonts, which the About page has to say. Set it to false in the same
  * change that bundles the font (docs/progress/site-shell.md has the steps; src/fonts/inter.test.ts checks they agree).
+ * The store app never does (src/fonts/storePage.ts).
  */
-export const FONT_FROM_GOOGLE: boolean = true
+export const FONT_FROM_GOOGLE: boolean = !STORE
 
 /** The same words wherever the app talks about the SAT. The SAT pages add whose questions theirs are (components/sat/SatNotice). */
 export const SAT_NOTICE =

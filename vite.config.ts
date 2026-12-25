@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { fileURLToPath, URL } from 'node:url'
 import { satBankPlugin } from './src/content/sat/bankShip.ts'
+import { withoutGoogleFonts } from './src/fonts/storePage.ts'
 import { TEST_TWINS } from './src/testing/twins.ts'
 
 /**
@@ -71,6 +72,16 @@ const woff2Only: Plugin = {
   },
 }
 
+/** The store app's page asks Google for nothing (src/fonts/storePage.ts). */
+const storePage = (): Plugin => {
+  let store = false
+  return {
+    name: 'store-page',
+    configResolved: (config) => void (store = config.env.VITE_EDITION === 'store'),
+    transformIndexHtml: { order: 'pre', handler: (html) => (store ? withoutGoogleFonts(html) : html) },
+  }
+}
+
 /**
  * `@/engine` names the functions of every class. A problem screen that takes one of them gets the files of the others as
  * well, unless the build is told that an engine file does nothing by being loaded: then it is left out when nothing in
@@ -79,13 +90,15 @@ const woff2Only: Plugin = {
 const engineFileWithoutEffects = (id: string) => /\/src\/engine\/(?!math\.ts|numberMath\.ts)/.test(id.replaceAll('\\', '/'))
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), satBankPlugin(), neverCacheGlobs, freshSeeds, freshCatalog, woff2Only],
+  plugins: [react(), tailwindcss(), satBankPlugin(), neverCacheGlobs, freshSeeds, freshCatalog, woff2Only, storePage()],
   resolve: {
     // The app loads its content and some pages when they are needed; the tests have them at once. Vitest sets VITEST
     // before it reads this file. The first alias that fits is taken, so these come before '@' (`test.alias` comes after).
     alias: { ...(process.env.VITEST ? TEST_TWINS : {}), '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
   server: {
+    // The store app's copy of this project holds the Android project: thousands of build files that no page uses.
+    watch: { ignored: ['**/android/**', '**/ios/**'] },
     port: 5173,
     host: true,
     proxy: {

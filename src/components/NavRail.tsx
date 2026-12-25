@@ -49,7 +49,7 @@ export function NavRail({ items }: { items: readonly NavItem[] }) {
                 <Link
                   to={item.to}
                   aria-current={active ? 'page' : undefined}
-                  className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1 text-navy hover:bg-navy-50"
+                  className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl py-1 text-navy hover:bg-navy-50"
                 >
                   <span
                     aria-hidden

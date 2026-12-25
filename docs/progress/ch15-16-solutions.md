@@ -49,8 +49,8 @@ Ten cards, the ten of the spec: four in `aqueous`, six in `solutions`.
 - **The electrolyte card names no solute that a problem asks about**: HBr, HClO₄, LiOH and Ca(OH)₂. A test holds it to that.
 - **An alcohol's OH.** Someone who calls ethanol an electrolyte may have taken its OH for hydroxide. The note says there is no metal in front of it.
 - **Realistic amounts.** Gas solubilities are near the real ones, and every solute has a cap well below what water can hold. No sentence tells her to pour water into a strong acid.
-- **A slip whose next digit is a 5 has no name.** The kit does that, since such a number can honestly be written two ways. Two slip values of the spec
-  are therefore plain wrong answers on those numbers: 8.70 (8.6957) in percent and 0.770 (0.7695) in molarity. The tests say so next to the case. All right answers agree with the spec.
+- **A slip whose next digit is a 5** is named, but the kit keeps it apart from the `traps`, in `moreTraps`: the lessons draw by their `traps`, and a saved problem has to come out as it was. Only an exact half has no name, since it can honestly be written two ways. (Until 2026-12-24 none of these slips had one.) Two slip values of the spec
+  are of this kind: 8.70 (8.6957) in percent, and 0.770 (0.7695, an exact half) in molarity. All right answers agree with the spec.
 - **Below 1 % the note changes.** Multiplying by 0.920 itself does not give more solute than solution, so the note does not claim it.
 - **The water in a percent problem** is asked in 38 % of all of them (the spec says 50 %). It is only asked by mass, where it is asked three times out of four.
 

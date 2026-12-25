@@ -10,7 +10,7 @@ import { setSatGateForTests } from '@/content/sat/gate'
 import { loadSatItems, satPool } from '@/content/sat/registry'
 import { satSkillIds } from '@/content/sat/skills'
 import { assemble } from '@/session/sat/assemble'
-import { registerSetEndBreak } from '@/session/breaks'
+import { registerResultsBreak } from '@/session/breaks'
 import {
   addWork,
   checkedCount,
@@ -362,23 +362,28 @@ describe('to the end', () => {
     expect(useStore.getState().events.filter((e) => e.t === 'set_done').length).toBeLessThanOrEqual(1)
   })
 
-  it('calls the break before her result once, however often she taps', async () => {
+  it('shows her result at once; its Done brings the announced break once, however often she taps', async () => {
     const run = openRun('mc', 1)
     let go = () => {}
     const shown = vi.fn((then: () => void) => void (go = then))
-    const remove = registerSetEndBreak(shown)
+    const AD = 'A short ad plays first.'
+    const remove = registerResultsBreak({ notice: () => AD, run: shown })
     try {
       open('/sat/run')
       await screen.findByRole('heading', { level: 1 })
       fireEvent.click(radio(letter(run, 0, true)))
       press('Check')
       press('See how you did')
-      press('See how you did')
-      expect(shown).toHaveBeenCalledTimes(1)
-      expect(path()).toBe('/sat/run')
-      act(() => go())
       expect(path()).toBe(`/sat/result/${run.id}`)
       expect(useStore.getState().satResults).toHaveLength(1)
+      const done = await screen.findByRole('button', { name: 'Done', description: AD })
+      expect(shown).not.toHaveBeenCalled()
+      fireEvent.click(done)
+      fireEvent.click(done)
+      expect(shown).toHaveBeenCalledTimes(1)
+      expect(path()).toBe(`/sat/result/${run.id}`)
+      act(() => go())
+      expect(path()).toBe('/c/sat')
     } finally {
       remove()
     }

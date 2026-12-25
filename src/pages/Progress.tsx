@@ -1,24 +1,19 @@
-import { Fragment, useId, useMemo, useRef, useState, type ChangeEvent } from 'react'
+import { useId, useMemo, useRef, useState, type ChangeEvent } from 'react'
 import { CardColumns } from '@/components/CardColumns'
 import { Link } from 'react-router-dom'
-import { allTemplates, COURSES, courseOfModule, courseOfSkill, modulesInUnit, retiredTemplate, unitsWithModules } from '@/content'
+import { COURSES, courseOfSkill } from '@/content'
 import { STORE } from '@/edition'
 import { mistakeTitle as patternTitle } from '@/engine/matchers/mistakeNames'
+import { isNativeApp } from '@/components/nativeApp'
 import { MistakeCardList } from '@/components/rewards/MistakeCards'
-import { SkillRing } from '@/components/rewards/Rings'
-import { RING_WORD } from '@/components/rewards/words'
 import { SatProgress } from '@/components/sat/SatProgress'
 import { SaveNotice } from '@/components/SaveNotice'
 import { useBreakpoint } from '@/components/useBreakpoint'
+import { ProblemTypeRings, SkillTables } from '@/pages/progress/ProblemTypes'
+import { saveFile } from '@/session/saveFile'
 import {
   dayKey,
-  firstTryRate,
-  hintRate,
-  knownSkills,
-  mastery,
-  propertyAccuracy,
   relativeDays,
-  skillRings,
   startOfIsoWeek,
   useDrillAccuracy,
   useEvents,
@@ -31,43 +26,9 @@ import {
   type Ev,
   type ImportMode,
   type RatioInfo,
-  type SkillRingInfo,
   type Weekly,
 } from '@/store'
 
-
-function NoData() {
-  return (
-    <span className="text-navy/80">
-      <span aria-hidden>—</span>
-      <span className="sr-only">no data yet</span>
-    </span>
-  )
-}
-
-function Percent({ r }: { r: RatioInfo }) {
-  if (r.rate === null) return <NoData />
-  return (
-    <span>
-      {Math.round(r.rate * 100)}%{' '}
-      <span className="text-xs text-navy/80">
-        ({r.numerator}/{r.denominator})
-      </span>
-    </span>
-  )
-}
-
-function PerStep({ r }: { r: RatioInfo }) {
-  if (r.rate === null) return <NoData />
-  return (
-    <span>
-      {r.rate.toFixed(1)} per step{' '}
-      <span className="text-xs text-navy/80">
-        ({r.numerator}/{r.denominator})
-      </span>
-    </span>
-  )
-}
 
 function Stat({ label, value, note }: { label: string; value: string; note: string }) {
   return (
@@ -76,184 +37,6 @@ function Stat({ label, value, note }: { label: string; value: string; note: stri
       <p className="mt-1 text-3xl font-semibold text-navy">{value}</p>
       <p className="mt-1 text-xs text-navy/80">{note}</p>
     </div>
-  )
-}
-
-interface SkillRowInfo {
-  id: string
-  title: string
-  m: ReturnType<typeof mastery>
-  first: RatioInfo
-  hints: RatioInfo
-  prop: RatioInfo
-}
-
-function SkillRow({ r }: { r: SkillRowInfo }) {
-  return (
-    <tr className="border-t border-navy-100 align-top">
-      <th scope="row" className="px-3 py-2 font-medium text-navy">
-        {r.title}
-      </th>
-      <td className="px-3 py-2 text-navy">
-        {r.m.rate === null ? (
-          <NoData />
-        ) : (
-          <span>
-            {Math.round(r.m.rate * 100)}%{' '}
-            <span className="text-xs text-navy/80">
-              ({r.m.count} of {r.m.window})
-            </span>
-          </span>
-        )}
-      </td>
-      <td className="px-3 py-2">
-        {r.m.mastered ? (
-          <span className="font-semibold text-ok">
-            <span aria-hidden>✓ </span>mastered
-          </span>
-        ) : (
-          <span className="text-navy/80">not yet</span>
-        )}
-      </td>
-      <td className="px-3 py-2 text-navy">
-        <Percent r={r.first} />
-      </td>
-      <td className="px-3 py-2 text-navy">
-        <PerStep r={r.hints} />
-      </td>
-      <td className="px-3 py-2 text-navy">
-        <Percent r={r.prop} />
-      </td>
-      <td className="px-3 py-2 text-navy">{r.m.lastAt === null ? 'never' : relativeDays(r.m.lastAt)}</td>
-    </tr>
-  )
-}
-
-interface ClassSkillGroup {
-  id: string
-  title: string
-  modules: { id: string; title: string; rows: SkillRowInfo[] }[]
-  /** Skills that belong to no registered module (a drill family, a retired id). */
-  extra: SkillRowInfo[]
-}
-
-function SkillTables() {
-  const events = useEvents()
-  const weekly = useWeekly()
-  const classes = useMemo(() => {
-    function rowFor(skill: string, title: string): SkillRowInfo {
-      return {
-        id: skill,
-        title,
-        m: mastery(events, skill),
-        first: firstTryRate(events, weekly, skill),
-        hints: hintRate(events, weekly, skill),
-        prop: propertyAccuracy(events, weekly, skill),
-      }
-    }
-    const byId = new Map<string, ClassSkillGroup>()
-    function ensure(id: string, title: string): ClassSkillGroup {
-      let g = byId.get(id)
-      if (!g) {
-        g = { id, title, modules: [], extra: [] }
-        byId.set(id, g)
-      }
-      return g
-    }
-    const moduleGroup = new Map<string, ClassSkillGroup['modules'][number]>()
-    const templateIds = new Set<string>()
-    for (const { module, template } of allTemplates()) {
-      templateIds.add(template.id)
-      const placed = courseOfModule(module.id)
-      const cls = placed ? ensure(placed.course.id, placed.course.title) : ensure('other', 'Other')
-      let mod = moduleGroup.get(module.id)
-      if (!mod) {
-        mod = { id: module.id, title: module.title, rows: [] }
-        moduleGroup.set(module.id, mod)
-        cls.modules.push(mod)
-      }
-      mod.rows.push(rowFor(template.id, template.title))
-    }
-    for (const skill of knownSkills(events, weekly)) {
-      // SAT questions are not problem types: their numbers are in the SAT class.
-      if (templateIds.has(skill) || skill.startsWith('sat:')) continue
-      // A retired type keeps its row, under its class and by its name.
-      const old = retiredTemplate(skill)
-      const home = old ? courseOfModule(old.moduleId) : null
-      const group = home ? ensure(home.course.id, home.course.title) : ensure('other', 'Other')
-      group.extra.push(rowFor(skill, old?.template.title ?? skill))
-    }
-    const ordered: ClassSkillGroup[] = []
-    for (const course of COURSES) {
-      const g = byId.get(course.id)
-      if (g && (g.modules.length > 0 || g.extra.length > 0)) ordered.push(g)
-    }
-    const other = byId.get('other')
-    if (other && (other.modules.length > 0 || other.extra.length > 0)) ordered.push(other)
-    return ordered
-  }, [events, weekly])
-
-  return (
-    <>
-      {classes.map((g) => (
-        <section key={g.id} aria-labelledby={`progress-class-${g.id}`} className="space-y-2">
-          <h3 id={`progress-class-${g.id}`} className="text-lg font-semibold text-navy">
-            {g.title}
-          </h3>
-          <div className="overflow-x-auto rounded-2xl border border-navy-100 bg-white">
-            <table className="w-full min-w-[46rem] text-left text-sm [&_thead_th]:whitespace-nowrap">
-              <caption className="sr-only">Mastery, first-try rate, hints and property picks for {g.title}</caption>
-              <thead className="bg-navy-50 text-navy">
-                <tr>
-                  <th scope="col" className="px-3 py-2 font-semibold">
-                    Problem type
-                  </th>
-                  <th scope="col" className="px-3 py-2 font-semibold">
-                    Mastery
-                  </th>
-                  <th scope="col" className="px-3 py-2 font-semibold">
-                    Mastered
-                  </th>
-                  <th scope="col" className="px-3 py-2 font-semibold">
-                    First-try
-                  </th>
-                  <th scope="col" className="px-3 py-2 font-semibold">
-                    Hints
-                  </th>
-                  <th scope="col" className="px-3 py-2 font-semibold">
-                    Property picks
-                  </th>
-                  <th scope="col" className="px-3 py-2 font-semibold">
-                    Last practiced
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {g.modules.map((mod) => (
-                  <Fragment key={mod.id}>
-                    <tr className="border-t border-navy-100">
-                      <th
-                        scope="colgroup"
-                        colSpan={7}
-                        className="px-3 pb-1 pt-3 text-xs font-semibold uppercase tracking-wide text-coral-700"
-                      >
-                        {mod.title}
-                      </th>
-                    </tr>
-                    {mod.rows.map((r) => (
-                      <SkillRow key={r.id} r={r} />
-                    ))}
-                  </Fragment>
-                ))}
-                {g.extra.map((r) => (
-                  <SkillRow key={r.id} r={r} />
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      ))}
-    </>
   )
 }
 
@@ -341,114 +124,66 @@ function PatternTables() {
   return (
     <>
       {groups.map((group) => (
-        <section key={group.id} aria-labelledby={`progress-patterns-${group.id}`} className="space-y-2">
-          <h3 id={`progress-patterns-${group.id}`} className="text-lg font-semibold text-navy">
-            {group.title}
-          </h3>
-          <div className="overflow-x-auto rounded-2xl border border-navy-100 bg-white">
-            <table className="w-full min-w-[26rem] text-left text-sm">
-              <caption className="sr-only">
-                Error patterns for {group.title}, this week compared with everything before this week
-              </caption>
-              <thead className="bg-navy-50 text-navy">
-                <tr>
-                  <th scope="col" className="px-3 py-2 font-semibold">
-                    Pattern
-                  </th>
-                  <th scope="col" className="px-3 py-2 font-semibold">
-                    This week
-                  </th>
-                  <th scope="col" className="px-3 py-2 font-semibold">
-                    Before this week
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {group.rows.map((row) => (
-                  <tr key={row.pattern} className="border-t border-navy-100">
-                    <th scope="row" className="px-3 py-2 font-medium text-navy">
-                      {patternTitle(row.pattern)}
-                    </th>
-                    <td className="px-3 py-2 text-navy">{row.thisWeek}</td>
-                    <td className="px-3 py-2 text-navy">{row.before}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
+        <PatternTable key={group.id} group={group} />
       ))}
     </>
   )
 }
 
-const NEW_RING: SkillRingInfo = { level: 'new', fill: 0, strong: 0, count: 0 }
+/** This many of a class's mistakes, the newest and most frequent ones, before "Show all". */
+const FIRST_PATTERNS = 10
 
-/**
- * Rewards on: a ring per problem type, grouped by class and unit (registered modules only), from the last-five
- * mastery rule: New, Practiced, Solid (three of the last five went well), Mastered.
- */
-function ProblemTypeRings() {
-  const events = useEvents()
-  const rings = useMemo(() => skillRings(events), [events])
-  const groups = useMemo(
-    () =>
-      COURSES.map((course) => ({
-        course,
-        units: unitsWithModules(course).map((unit) => ({
-          unit,
-          templates: modulesInUnit(unit).flatMap((module) => module.templates),
-        })),
-      })).filter((g) => g.units.length > 0),
-    [],
-  )
+function PatternTable({ group }: { group: PatternGroup }) {
+  const [all, setAll] = useState(false)
+  // Two more are no reason for a button.
+  const long = group.rows.length > FIRST_PATTERNS + 2
+  const rows = long && !all ? group.rows.slice(0, FIRST_PATTERNS) : group.rows
   return (
-    <>
-      {groups.map(({ course, units }) => (
-        <section key={course.id} aria-labelledby={`progress-rings-${course.id}`} className="space-y-3">
-          <h3 id={`progress-rings-${course.id}`} className="text-lg font-semibold text-navy">
-            {course.title}
-          </h3>
-          {units.map(({ unit, templates }) => {
-            const mastered = templates.filter((t) => rings.get(t.id)?.level === 'mastered').length
-            // A unit opens by itself once she has finished a problem in it; the rest stay one line each, so a
-            // phone does not scroll through screens of empty rings to reach her mistakes.
-            const started = templates.some((t) => rings.has(t.id))
-            return (
-              <details key={unit.id} open={started} data-unit={unit.id} className="group rounded-2xl border border-navy-100 bg-white p-3">
-                <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
-                  <h4 className="min-w-0 flex-1 text-sm font-semibold text-navy">
-                    {unit.label} · {unit.title}{' '}
-                    <span className="font-normal text-navy/80">
-                      · {mastered} of {templates.length} mastered
-                    </span>
-                  </h4>
-                  <svg aria-hidden="true" viewBox="0 0 20 20" className="h-5 w-5 shrink-0 text-navy/60 transition-transform group-open:rotate-90">
-                    <path d="M7 4l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </summary>
-                <ul aria-label={`${unit.label} problem types`} className="mt-2 grid grid-cols-3 gap-x-2 gap-y-3 sm:grid-cols-4 lg:grid-cols-6">
-                  {templates.map((t) => {
-                    const ring = rings.get(t.id) ?? NEW_RING
-                    return (
-                      <li key={t.id} className="flex flex-col items-center gap-1 text-center" data-skill={t.id}>
-                        <SkillRing ring={ring} title={t.title} />
-                        <span aria-hidden className="line-clamp-2 text-xs font-medium text-navy">
-                          {t.title}
-                        </span>
-                        <span aria-hidden className={`text-[11px] ${ring.level === 'mastered' ? 'font-semibold text-ok' : 'text-navy/80'}`}>
-                          {RING_WORD[ring.level]}
-                        </span>
-                      </li>
-                    )
-                  })}
-                </ul>
-              </details>
-            )
-          })}
-        </section>
-      ))}
-    </>
+    <section aria-labelledby={`progress-patterns-${group.id}`} className="space-y-2">
+      <h3 id={`progress-patterns-${group.id}`} className="text-lg font-semibold text-navy">
+        {group.title}
+      </h3>
+      <div className="rounded-2xl border border-navy-100 bg-white">
+        <table className="w-full text-left text-sm">
+          <caption className="sr-only">
+            Error patterns for {group.title}, this week compared with everything before this week
+          </caption>
+          <thead className="text-navy">
+            <tr>
+              <th scope="col" className="rounded-tl-2xl bg-navy-50 px-3 py-2 font-semibold">
+                Pattern
+              </th>
+              <th scope="col" className="w-20 bg-navy-50 px-3 py-2 font-semibold sm:w-32">
+                This week
+              </th>
+              <th scope="col" className="w-20 rounded-tr-2xl bg-navy-50 px-3 py-2 font-semibold sm:w-40">
+                Before<span className="max-sm:sr-only"> this week</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.pattern} className="border-t border-navy-100">
+                <th scope="row" className="px-3 py-2 font-medium text-navy">
+                  {patternTitle(row.pattern)}
+                </th>
+                <td className="px-3 py-2 text-navy">{row.thisWeek}</td>
+                <td className="px-3 py-2 text-navy">{row.before}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {long && (
+          <button
+            type="button"
+            onClick={() => setAll(!all)}
+            className="min-h-11 w-full border-t border-navy-100 px-3 text-left text-sm font-semibold text-navy underline"
+          >
+            {all ? 'Show fewer' : `Show all ${group.rows.length}`}
+          </button>
+        )}
+      </div>
+    </section>
   )
 }
 
@@ -499,8 +234,10 @@ type Result = { ok: boolean; message: string }
 
 function BackupSection() {
   const exportJson = useStore((s) => s.exportJson)
+  const noteBackup = useStore((s) => s.noteBackup)
   const importJson = useStore((s) => s.importJson)
   const lastBackupAt = useStore((s) => s.meta.lastBackupAt)
+  const native = isNativeApp()
   const [exportText, setExportText] = useState<string | null>(null)
   const [exportStatus, setExportStatus] = useState<string | null>(null)
   const [importText, setImportText] = useState('')
@@ -515,22 +252,18 @@ function BackupSection() {
   const lastMs = lastBackupAt ? Date.parse(lastBackupAt) : Number.NaN
   const lastLine = Number.isFinite(lastMs) ? `Last backup: ${relativeDays(lastMs)}` : 'No backup from this device yet.'
 
-  function download() {
-    const json = exportJson()
+  async function save() {
+    const json = exportJson({ kept: false })
+    setExportStatus(null)
     try {
-      const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }))
-      const a = document.createElement('a')
-      a.href = url
-      a.download = `${STORE ? 'math' : 'math-science'}-trainer-backup-${dayKey(Date.now())}.json`
-      document.body.appendChild(a)
-      a.click()
-      a.remove()
-      setTimeout(() => URL.revokeObjectURL(url), 1000)
-      setExportStatus('Backup file downloaded. Keep it somewhere safe, or import it on your other device.')
+      const outcome = await saveFile(`${STORE ? 'math' : 'math-science'}-trainer-backup-${dayKey(Date.now())}.json`, json)
+      if (outcome === 'cancelled') return
+      setExportStatus(`Backup file ${native ? 'saved' : 'downloaded'}. Keep it somewhere safe, or import it on your other device.`)
     } catch {
       setExportText(json)
-      setExportStatus('This browser blocked the download, so the backup text is below. Copy it somewhere safe.')
+      setExportStatus(`${native ? 'This phone could not save the file' : 'This browser blocked the download'}, so the backup text is below. Copy it somewhere safe.`)
     }
+    noteBackup()
   }
 
   function showText() {
@@ -614,10 +347,10 @@ function BackupSection() {
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
-            onClick={download}
+            onClick={() => void save()}
             className="min-h-11 rounded-xl bg-navy px-4 text-sm font-semibold text-white hover:bg-navy-600"
           >
-            Download backup (.json)
+            {native ? 'Save' : 'Download'} backup (.json)
           </button>
           <button
             type="button"
@@ -790,7 +523,7 @@ export function ProgressPage() {
 
       <SatProgress />
 
-      {/* The mistake collection first: it is short and each card has a Practice button; the rings can be long. */}
+      {/* Her mistakes come before the problem types: they are the short part, and the one to do something about. */}
       {rewards && (
         <section aria-labelledby="progress-mistakes" className="space-y-2">
           <h2 id="progress-mistakes" className="text-lg font-semibold text-navy">
@@ -819,15 +552,6 @@ export function ProgressPage() {
       )}
 
       {tables && (
-        <section aria-labelledby="progress-skills" className="space-y-2">
-          <h2 id="progress-skills" className="text-lg font-semibold text-navy">
-            By problem type
-          </h2>
-          <SkillTables />
-        </section>
-      )}
-
-      {tables && (
         <section aria-labelledby="progress-patterns" className="space-y-2">
           <h2 id="progress-patterns" className="text-lg font-semibold text-navy">
             Error patterns
@@ -836,26 +560,16 @@ export function ProgressPage() {
         </section>
       )}
 
-      <CardColumns>
-        <section aria-labelledby="progress-habits" className="rounded-2xl border border-navy-100 bg-white p-4">
-          <h2 id="progress-habits" className="text-lg font-semibold text-navy">
-            Habits
+      {tables && (
+        <section aria-labelledby="progress-skills" className="space-y-2">
+          <h2 id="progress-skills" className="text-lg font-semibold text-navy">
+            By problem type
           </h2>
-          <dl className="mt-1 divide-y divide-navy-100">
-            <div className="flex flex-wrap justify-between gap-2 py-2">
-              <dt className="text-navy">Finished</dt>
-              <dd className="font-semibold text-navy">{habits.done}</dd>
-            </div>
-            <div className="flex flex-wrap justify-between gap-2 py-2">
-              <dt className="text-navy">Left unfinished</dt>
-              <dd className="font-semibold text-navy">{habits.abandoned}</dd>
-            </div>
-            <div className="flex flex-wrap justify-between gap-2 py-2">
-              <dt className="text-navy">Day streak</dt>
-              <dd className="font-semibold text-navy">{streak.days}</dd>
-            </div>
-          </dl>
+          <SkillTables />
         </section>
+      )}
+
+      <CardColumns>
         <section aria-labelledby="progress-drill" className="rounded-2xl border border-navy-100 bg-white p-4">
           <h2 id="progress-drill" className="text-lg font-semibold text-navy">
             Drill accuracy
@@ -868,9 +582,8 @@ export function ProgressPage() {
             Open the properties drill
           </Link>
         </section>
+        <BackupSection />
       </CardColumns>
-
-      <BackupSection />
     </div>
   )
 }

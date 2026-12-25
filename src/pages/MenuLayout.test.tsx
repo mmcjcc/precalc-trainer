@@ -92,8 +92,8 @@ describe.each([
   it('Progress: its cards in the page’s columns', { timeout: PAGE_TIMEOUT }, () => {
     renderAt('/progress', '/progress', <ProgressPage />)
     expect(columns()).toEqual([String(n)])
-    const habits = screen.getByRole('region', { name: 'Habits' })
-    expect(habits.parentElement!.getAttribute('data-columns')).toBe(String(n))
+    const drill = screen.getByRole('region', { name: 'Drill accuracy' })
+    expect(drill.parentElement!.getAttribute('data-columns')).toBe(String(n))
     expect(pageRoot().className).toContain('max-w-5xl')
   })
 

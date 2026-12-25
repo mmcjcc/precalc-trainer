@@ -33,7 +33,7 @@ All belong to The Pair Poacher.
 - In `sm.kinetic` with one temperature, the °C sample has more grams, so each wrong button stands for one mistake.
 - The third gas is one that stays a gas at the temperatures drawn (He, H₂, N₂, O₂, CO). 273.15 is accepted beside 273.
 - A second inverted slip in the two-step conversions: the first fraction right, the second upside down.
-- Slips whose first dropped digit is a 5 are put back in `write.ts`, unless they are exact halves (the kit drops them all). The kit is unchanged.
+- Slips whose first dropped digit is a 5 are put back in `write.ts`, unless they are exact halves (the kit keeps them apart from the `traps`, in `moreTraps`).
 - Three clues always leave exactly one kind. Mostly no clue settles it alone; in some problems one does. Nothing is said about silicon carbide conducting, because the usual samples are semiconductors.
 - A liquid that boils at 100 °C is never drawn: "every liquid boils at 100" would be right there. That slip is also left out when 100 is too close to the right reading.
 - The boiling point asked for comes from the seed plan. Drawn freely, 105 came up more often than one time in ten.

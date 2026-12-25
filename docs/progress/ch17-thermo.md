@@ -50,8 +50,8 @@ Eight cards: five in `heatFlow`, three in `enthalpy`.
 - **A substance missing from the table** is an element. Half of the tables leave the elements out; the nudge then says what a gap means.
 - **−11.0 is not used as an answer of `he.equation`**, nor any other negative number with a last zero after the point.
 - **The swapped heat on the way melt, water, boil** has no name in the first step: it is the answer to the boiling step. The note says there are two such heats.
-- **A slip whose next digit is a 5 has no name.** The kit does that, since such a number can honestly be written two ways. Six slip values of the spec's own cases are
-  therefore plain wrong answers: 4.255 and 0.8126 (`th.calorimeter`), 86.96 and 4.546 (`th.phase`), 0.6535 and 85.46 (`he.equation`). The tests say so.
+- **A slip whose next digit is a 5** is named, but the kit keeps it apart from the `traps`, in `moreTraps`: the lessons draw by their `traps`, and a saved problem has to come out as it was. Only an exact half has no name, since it can honestly be written two ways. (Until 2026-12-24 none of these slips had one.) Six slip values of the spec's own cases are
+  of this kind: 4.255 and 0.8126 (`th.calorimeter`), 86.96 and 4.546 (`th.phase`), 0.6535 and 85.46 (`he.equation`).
 
 ## After the check
 

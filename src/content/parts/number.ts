@@ -15,7 +15,7 @@ import type { AnswerWord } from './types'
 // ---------------------------------------------------------------------------
 
 /** "x =", "m∠A =", "|v| =", "f(3) =", "f(−2) =", "a_1 =", "sin(A) =", "Δx ≈". Never "2x =": that is an equation, not a name. */
-const NAME = /^\s*(?:(?:m\s*)?∠\s*[A-Za-z0-9]{1,3}|\|{1,2}\s*[A-Za-zα-ωΔ]{1,3}\s*\|{1,2}|[A-Za-zα-ωΑ-ΩΔ][A-Za-z0-9_'′″₀-₉]{0,8}(?:\s*\(\s*[-−–]?[A-Za-zα-ω0-9°\s]{1,6}\))?)\s*[=≈]\s*/
+const NAME = /^\s*(?:(?:m\s*)?∠\s*[A-Za-z0-9]{1,3}|\|{1,2}\s*[A-Za-zα-ωΔ]{1,3}\s*\|{1,2}|[A-Za-zα-ωΑ-ΩΔ][A-Za-z0-9_'′″₀-₉]{0,8}(?:\s*\(\s*[-−–]?[A-Za-zα-ω0-9°\s]{1,6}\))?)\s*[=≈~]\s*/
 
 /** The value after a name; a name with nothing after it is left as "". */
 export function dropName(text: string): string {

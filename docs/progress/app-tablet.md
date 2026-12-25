@@ -57,6 +57,10 @@ The layout follows the window, never the device or its user agent (`components/u
     inside the pane above the keypad.
   - The flows are the same components: only the frame places them. No phone pieces here (no compact header, no pinned
     strip, no Stuck?: the hints are beside the problem).
+- **A drawing gives way to a low window** (2026-12-24): in the gold card of the two-pane layout a drawing is at most the
+  window's height less 18rem, and never under 280 px, so the problem's text is on the screen with it (index.css).
+- **Home's left column stays in view** (`components/StickyColumn.tsx`, 2026-12-24): the path beside it is several windows
+  long. The column scrolls until its end is on the screen, then waits there.
 - **Sheets are centred dialogs**: every `BottomSheet` the tablet layout opens (the leave question, the shortcuts, Settings'
   reset, the grapher's row options, the set's skip menu; the phone's own sheets, the hints, Why? and the problem, do not
   open there). **The finish sheet opens in the tablet layout too**, as a dialog (with rewards on), where the rewards used to
