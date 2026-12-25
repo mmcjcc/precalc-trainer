@@ -131,7 +131,7 @@ export function exampleSegments(example: string): ExampleSegment[] {
 }
 
 function showValue(v: number | 'undef'): string {
-  return v === 'undef' ? 'undefined' : String(Number.isInteger(v) ? v : Number(v.toFixed(3)))
+  return v === 'undef' ? 'undefined' : String(Number.isInteger(v) ? v : Number(v.toFixed(3))).replace('-', '−')
 }
 
 /** Lines under the counterexample message: each side's value on the old and new line. */
