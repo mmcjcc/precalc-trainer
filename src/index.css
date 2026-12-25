@@ -165,6 +165,12 @@ html[data-keypad-open] #root { padding-bottom: 0; }
   bottom: var(--keypad-h, 0px);
   padding-bottom: max(0.5rem, calc(env(safe-area-inset-bottom, 0px) - var(--keypad-h, 0px)));
 }
+/* A phone on its side, or half a screen: with its tools the composer is some 260 px tall and would hide the problem. While
+   no keypad is up it is the end of the page there, not stuck to the bottom (nor moved up by the phone's own keyboard: the
+   browser scrolls to the box by itself). With the keypad up it folds and sticks as everywhere. */
+@media (max-height: 479.98px) {
+  .composer-sticky[data-rest] { position: static; transform: none !important; }
+}
 /* The phone problem screen with a composer: the column fills the screen down to the keypad (or the bottom), and the
    composer is pushed to its end (mt-auto), so the composer always sits on the keypad, never above a blank band, even
    when her work is short. The room under it is the keypad's (with the keypad up the page keeps no safe-area band). */

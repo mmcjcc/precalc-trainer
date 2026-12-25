@@ -83,7 +83,8 @@ type Props = {
 /**
  * Mobile composer: sticky to the visual viewport bottom on phones (or to the top of the math keypad
  * while it is open), at the end of a column that fills the screen, so it always sits on the keypad (no
- * blank band between them); a plain block on wider screens. Put the live preview + MathInput inside.
+ * blank band between them); a plain block on wider screens, and at rest (no keypad) in a window under 480 px tall, where it
+ * would cover the problem (index.css). Put the live preview + MathInput inside.
  * The keypad treats it as one region, and after a Check brings her newest line of work right above it.
  */
 export function Composer({ children, toolbar, banner, status }: Props) {
@@ -108,6 +109,7 @@ export function Composer({ children, toolbar, banner, status }: Props) {
         data-keypad-scroll="end"
         data-keypad-dock={mobile ? '' : undefined}
         data-folded={fold.folded ? '' : undefined}
+        data-rest={mobile && !keypadUp ? '' : undefined}
         className={
           mobile
             ? `composer-sticky sticky z-20 -mx-4 mt-auto border-t border-navy-100 bg-white px-4 ${fold.folded ? 'pt-1' : 'pt-2'}`

@@ -163,6 +163,11 @@ afterEach(() => {
   delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView
 })
 
+it('on a phone on its side the resting composer does not cover the problem: it is the end of the page there', () => {
+  const low = CSS.slice(CSS.indexOf('@media (max-height: 479.98px) {'))
+  expect(low.slice(0, low.indexOf('\n}'))).toMatch(/\.composer-sticky\[data-rest\] \{ position: static; transform: none !important; \}/)
+})
+
 describe.each([
   [375, 812],
   [360, 640],
@@ -181,12 +186,14 @@ describe.each([
 
       // Keypad down: the composer shows everything (the tools row, the whole verdict).
       expect(composer().hasAttribute('data-folded')).toBe(false)
+      expect(composer().hasAttribute('data-rest')).toBe(true)
       expect(within(composer()).getByRole('button', { name: 'Hints' })).toBeTruthy()
 
       // Keypad up: one line, the verdict cut to it, Why? and Stuck? on it, the tools folded away.
       tapBox(line())
       expect(keypad()).toBeTruthy()
       expect(composer().hasAttribute('data-folded')).toBe(true)
+      expect(composer().hasAttribute('data-rest')).toBe(false)
       expect(status().hasAttribute('data-folded')).toBe(true)
       expect(status().firstElementChild!.className).toContain('h-9')
       expect(status().querySelector('[data-fold-line] p')!.className).toContain('truncate')
