@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { generateProblem, getModule, MODULES } from '@/content'
 import type { IbCheck, IonicBondingAnswer } from '@/content/types'
 import { ERROR_PATTERNS, ionicPairProblem, valenceElectrons } from '@/engine'
-import { answerLeaks, DOTS_ION_POOL, DOTS_NEUTRAL_POOL, RESERVED_FORMULAS, SEA_METALS, TRANSFER_METALS, TRANSFER_NONMETALS, TRANSFER_PAIRS, VALENCE_POOL } from './facts'
+import { ALLOY_METALS, answerLeaks, BENDABLE_METALS, DOTS_ION_POOL, DOTS_NEUTRAL_POOL, PROPS_PAIRS, RESERVED_FORMULAS, SEA_METALS, TRANSFER_METALS, TRANSFER_NONMETALS, TRANSFER_PAIRS, VALENCE_POOL } from './facts'
 import { canonicalIbAnswer, gradeIbStage, IB_MISTAKE_IDS, IB_REUSED_MISTAKE_IDS, trapsForIb } from './grade'
 import { DOTS_STAND_TEXT, GAIN_LOSE_TEXT, IB_RULES, PROPS_WRONG, SEA_WRONG } from './rules'
 
@@ -106,6 +106,25 @@ describe('the draw pools', () => {
     expect(neutral).toContain('Ne')
     expect(neutral).toContain('Kr')
     expect(SEA_METALS).not.toContain('mercury')
+  })
+
+  it('names only solids for which a question about properties is true', () => {
+    const names = (scenario: keyof typeof PROPS_PAIRS) => PROPS_PAIRS[scenario].map(({ metal, nonmetal }) => metal.symbol + nonmetal.symbol)
+    for (const scenario of ['melt', 'brittle', 'conduct', 'dissolve'] as const) {
+      expect(new Set(names(scenario)).size, scenario).toBe(names(scenario).length)
+      // Aluminum chloride and its like are molecules or chains, and nitrides and phosphides fall apart.
+      expect(names(scenario).filter((x) => /^(?:Al|Be)(?!O)|(?:N|P)$/.test(x)), scenario).toEqual([])
+    }
+    expect(names('dissolve')).toEqual(expect.arrayContaining(['NaCl', 'KF', 'CaCl', 'LiBr']))
+    expect(names('dissolve').filter((x) => ['MgO', 'CaO', 'MgF', 'CaF', 'LiF'].includes(x))).toEqual([])
+    expect(names('conduct').filter((x) => x.endsWith('O'))).toEqual([])
+    expect(names('melt')).toContain('MgO')
+  })
+
+  it('hammers and mixes only metals one would', () => {
+    for (const metal of [...BENDABLE_METALS, ...ALLOY_METALS]) expect(SEA_METALS).toContain(metal)
+    for (const metal of ['potassium', 'sodium', 'barium']) expect(ALLOY_METALS).not.toContain(metal)
+    for (const metal of ['tungsten', 'chromium', 'lithium']) expect(BENDABLE_METALS).not.toContain(metal)
   })
 
   it('every drawable pair is a compound of the nomenclature model, catalog examples reserved', () => {
@@ -238,7 +257,7 @@ describe.each(TEMPLATES)('%s over 300 seeds', (templateId) => {
       for (const seed of SEEDS) {
         const { p, a } = problem(templateId, seed)
         expect(generateProblem('ionicBonding', templateId, seed)).toEqual(p)
-        expect(p.id).toBe(`ionicBonding/${templateId}@1/${seed.toString(36)}`)
+        expect(p.id).toBe(`ionicBonding/${templateId}@${['ib.props', 'mb.sea'].includes(templateId) ? 2 : 1}/${seed.toString(36)}`)
         expect(p.kind).toBe('ionicBonding')
         expect(p.moduleId).toBe('ionicBonding')
         expect(p.graph).toEqual({ kind: 'none' })

@@ -397,7 +397,7 @@ export function linearFactorText(r: Rational, v = 'x'): string {
 
 /**
  * Factored form when every root is rational, e.g. x^2 - 9 → "(x + 3)(x - 3)", 2x^2 - x - 1 →
- * "(2x + 1)(x - 1)". Null when there is an irreducible factor of degree ≥ 2 or p is constant.
+ * "(2x + 1)(x - 1)"; a factor x comes first, as people write it: "3x(x + 2)(x - 1)". Null when there is an irreducible factor of degree ≥ 2 or p is constant.
  */
 export function factoredText(p: Poly, v = 'x'): string | null {
   if (polyDeg(p) < 1) return null
@@ -416,7 +416,9 @@ export function factoredText(p: Poly, v = 'x'): string | null {
     const m = rr.mult[i]!
     c = safe(() => ratDiv(c, rat(r.d ** m)))
     const wrapped = r.n === 0 ? v : `(${linearFactorText(r, v)})`
-    parts.push(m === 1 ? wrapped : `${wrapped}^${m}`)
+    const part = m === 1 ? wrapped : `${wrapped}^${m}`
+    if (r.n === 0) parts.unshift(part)
+    else parts.push(part)
   })
   const coef = c.n === c.d ? '' : c.n === -c.d ? '-' : c.d === 1 ? `${c.n}` : `(${ratToString(c)})`
   return `${coef}${parts.join('')}`

@@ -64,9 +64,13 @@ part's bracketed answer.
   - `ib.dots`: neutral atoms = every main-group atom Z ≤ 36 except H and He (noble gases stay for
     the neutral 8-dot case); ions = the 14 above plus Rb⁺, Sr²⁺, I⁻, Cs⁺, Ba²⁺ (dot counts need no
     configuration, so the heavier rows are safe here).
-  - `ib.transfer` / `ib.props`: metals Li, Be, Na, Mg, Al, K, Ca, Rb, Sr, Cs, Ba × nonmetals N, O,
+  - `ib.transfer`: metals Li, Be, Na, Mg, Al, K, Ca, Rb, Sr, Cs, Ba × nonmetals N, O,
     F, P, S, Cl, Br, I; every pair checked against `ionicPairProblem` in the tests.
-  - `mb.sea`: a fixed list of twenty familiar solid metals (mercury excluded: liquid).
+  - `ib.props` (version 2, 2026-12-25): only solids for which the statement is true, one list for each
+    question (`PROPS_PAIRS`). Aluminum chloride and its like are molecules or chains, nitrides and
+    phosphides fall apart in water or in the heat, and oxides and some fluorides hardly dissolve.
+  - `mb.sea` (version 2, 2026-12-25): twenty familiar solid metals (mercury excluded: liquid); for the
+    hammer and the bend only those one really hammers, for alloys only those of everyday alloys.
 - **Excluded from every draw, rather than special-cased:** H (two taught charges, bare-proton
   cation — misleading everywhere in this chapter); He and the noble gases as ion-formers (no ion);
   transition metals, metalloids, C and Si (no single clean noble-gas ion in `commonCharges`; the
@@ -75,8 +79,8 @@ part's bracketed answer.
   Sn and Pb (two charges, neither noble-gas); Fr and Ra (radioactive). The worked species of the
   rule cards and catalog examples are Ag and Zn, in no pool, and Cs where a part never asks for it.
 - **Reserved formulas:** NaCl, MgO, Al₂O₃, KCl, CaCl₂, KF are catalog-example compounds (the ch7
-  rule), so `ib.transfer` never asks for them (82 of 88 pairs remain). `ib.props` still uses all
-  88 pairs: its answers are explanation sentences, so a formula in a catalog example shows nothing.
+  rule), so `ib.transfer` never asks for them (82 of 88 pairs remain). `ib.props` may name them:
+  its answers are explanation sentences, so a formula in a catalog example shows nothing.
 - **Leak discipline:** `assertIonicBonding` runs for every generated seed — answers re-derived from
   the checks, every trap grades to exactly its id, and no hint, nudge, prompt, witness or rule card
   contains that part's answer (rule-card counts are written in words; examples use Ag/Zn/Cs/Ga). The

@@ -11,7 +11,7 @@ import type { RfStageId } from './grade'
 const answer = (t: string, seed: number) => generateProblem('rationalFns', t, seed).answer as RationalFnsAnswer
 
 describe('equivalent spellings of right answers', () => {
-  const f = answer('rf.features', 1)
+  const f = { ...answer('rf.features', 1), f: '(3x^2 - 16x + 5)/(9x^3 - 30x^2 - 27x + 12)' }
   it.each<[RfStageId, string]>([
     ['va', 'x=4, x=-1'],
     ['va', 'x = -1 and x = 4'],

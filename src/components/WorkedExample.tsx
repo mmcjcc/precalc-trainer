@@ -2,6 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react'
 import type { AnswerSpec, ProblemInstance } from '@/content/types'
 import { toLatex } from '@/notation'
 import { buildWorkedExample, exampleStatement, type WorkedExample as WorkedExampleData } from '@/problem/workedExample'
+import { keepPairs } from '@/shared/tie'
 import { PartsFigureView } from './figures/PartsFigureView'
 import { GeoFigure } from './GeoFigure'
 import { GraphPanel } from './GraphPanel'
@@ -123,7 +124,7 @@ export function WorkedExample({ instance }: Props) {
           </div>
         ) : (
           <p className="mt-1 text-sm font-medium text-navy" data-example-statement-text="">
-            {proseMath(statement)}
+            {proseMath(keepPairs(statement))}
           </p>
         )}
         {example.kind === 'parts' &&
@@ -253,7 +254,7 @@ export function WorkedExample({ instance }: Props) {
                   data-example-part-answer=""
                   className="rounded-lg bg-ok-100 px-2 py-0.5 text-sm font-semibold text-navy"
                 >
-                  {proseMath(part.answer)}
+                  {proseMath(keepPairs(part.answer))}
                 </span>
               </div>
               {part.ask && <p className="text-xs text-navy/80">{part.math?.ask ? <MathText text={part.math.ask} /> : part.ask}</p>}
@@ -267,7 +268,7 @@ export function WorkedExample({ instance }: Props) {
                 className="rounded-lg bg-navy-50 px-2.5 py-1.5 text-xs text-navy/90"
               >
                 {part.ruleTitle && <span className="font-semibold text-navy">{proseMath(part.ruleTitle)}: </span>}
-                <span>{proseMath(part.why)}</span>
+                <span>{proseMath(keepPairs(part.why))}</span>
               </div>
               {part.math && part.math.lines.length > 0 ? (
                 <ol className="space-y-1 overflow-x-auto text-sm text-navy" data-example-part-lines="">
@@ -282,7 +283,7 @@ export function WorkedExample({ instance }: Props) {
                 part.details.length > 0 && (
                   <ol data-example-part-work="" aria-label={`${part.label}, worked out`} className="list-decimal space-y-0.5 pl-5 text-sm text-navy">
                     {part.details.map((line, index) => (
-                      <li key={index}>{proseMath(line)}</li>
+                      <li key={index}>{proseMath(keepPairs(line))}</li>
                     ))}
                   </ol>
                 )

@@ -5,7 +5,6 @@
  */
 import type { Rng } from '@/content/rng'
 import { q } from '@/engine/optim'
-import { LogSkip } from '../explog/text'
 import { optCalc } from './calc'
 import { penFigure } from './figure'
 import { fenceDomain, finalQuadratic, lineEquation, objectiveExpr, primaryEquation, solve, type Line, type OptModel } from './model'
@@ -159,15 +158,17 @@ export function wallDraft(o: WallOptions): OptDraft {
 
 const UNITS: readonly LengthUnit[] = ['ft', 'ft', 'ft', 'ft', 'ft', 'ft', 'm', 'm', 'yd']
 
+/** Fencing from … to, in the units each story uses. The side along the wall takes half of it, and no family's house is 400 ft long. */
+const FENCING: Record<WallContext, readonly [number, number]> = { pigpen: [80, 1000], garden: [60, 240], dogrun: [40, 120], play: [60, 160] }
+
 export function drawWall(rng: Rng): OptDraft {
   const divider = rng.chance(0.4)
   const across: 'x' | 'y' = rng.chance(0.7) ? 'x' : 'y'
   const unit = rng.pick(UNITS)
-  const context: WallContext = unit === 'm' ? 'play' : rng.pick(['pigpen', 'garden', 'dogrun', 'pigpen'] as const)
-  let P: number
-  if (divider) P = rng.chance(0.65) ? 6 * rng.int(15, 150) : 10 * rng.int(9, 90)
-  else P = rng.chance(0.75) ? 4 * rng.int(20, 250) : 2 * rng.int(40, 500)
-  if (P < 60) throw new LogSkip('too little fence')
+  const context: WallContext = unit === 'm' ? 'play' : unit === 'yd' ? 'pigpen' : rng.pick(['pigpen', 'garden', 'dogrun', 'pigpen'] as const)
+  const [least, most] = FENCING[context]
+  const step = divider ? (rng.chance(0.65) ? 6 : 10) : rng.chance(0.75) ? 4 : 2
+  const P = step * rng.int(Math.ceil(least / step), Math.floor(most / step))
   const places = rng.chance(0.5) ? null : rng.pick([1, 2] as const)
   return wallDraft({ P, unit, divider, across, context, places })
 }

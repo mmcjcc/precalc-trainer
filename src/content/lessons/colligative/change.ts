@@ -52,6 +52,18 @@ const FROM_GRAMS: Record<Change, readonly ((s: Solute, grams: string, water: str
     (s, g, w) => `A pot on a hot plate holds ${w} g of water with ${g} g of ${called(s)}, dissolved in it.`,
   ],
 }
+/** For more solute than cold water can hold. */
+const IN_HOT_WATER = {
+  molality: (s: Solute, m: string) => `You stir ${called(s)}, into hot water until the molality is ${m} mol/kg, and go on heating until the solution boils.`,
+  grams: (s: Solute, g: string, w: string) => `You stir ${g} g of ${called(s)}, into ${w} g of water on a hot plate and go on heating until the solution boils.`,
+}
+
+function opening(s: Solute, change: Change, amount: Amount, m: string, wording: number): string {
+  const hot = change === 'boiling' && Number(m) > s.cold
+  if ('m' in amount) return hot ? IN_HOT_WATER.molality(s, m) : FROM_MOLALITY[change][wording]!(s, m)
+  // The pot of the second wording already stands on a hot plate.
+  return hot && wording % 2 === 0 ? IN_HOT_WATER.grams(s, amount.grams, amount.water) : FROM_GRAMS[change][wording % 2]!(s, amount.grams, amount.water)
+}
 
 function countPart(s: Solute): Part {
   const atoms = atomSlip(s)
@@ -114,7 +126,7 @@ export function changeDraft(s: Solute, change: Change, amount: Amount, wording =
   if (s.polyatomic) slips.push({ id: 'aq_polyatomic_split', task: deltaTask(s, amount, change, s.atoms), witness: `You multiplied by the number of atoms in ${s.short}. The atoms inside a polyatomic ion stay together.` })
   return {
     title: change === 'freezing' ? 'Freezing point of a solution' : 'Boiling point of a solution',
-    prompt: `${direct ? FROM_MOLALITY[change][wording]!(s, amount.m) : FROM_GRAMS[change][wording % 2]!(s, amount.grams, amount.water)} ${SPLITS}`,
+    prompt: `${opening(s, change, amount, m, wording)} ${SPLITS}`,
     givens: [WATER_K.freezing.line, WATER_K.boiling.line, UNIT_LINE, WATER_POINTS, ...(direct ? [] : [massesLine({ formula: s.formula, name: s.name, top: s.hot })])],
     parts: [
       direct ? countPart(s) : molalityPart(s, amount.grams, amount.water),

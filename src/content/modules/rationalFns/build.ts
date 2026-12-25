@@ -6,7 +6,7 @@ import { makeRng, mixSeed, type Rng } from '@/content/rng'
 import { problemId } from '@/content/registry'
 import type { AnswerSpec, DifficultyKnobs, ProblemInstance, TemplateDef } from '@/content/types'
 import { Unsupported } from '@/engine/functions/exact'
-import { factoredText, polyDeg, polyIsZero, polyLead, polyMul } from '@/engine/functions/poly'
+import { factoredText, polyDeg, polyIsZero, polyLead, polyMul, type Poly } from '@/engine/functions/poly'
 import type { CalcPanels } from '@/shared/types'
 import { rat, ratEquals, type Rational } from '@/notation'
 import {
@@ -29,9 +29,11 @@ import {
   equationFromText,
   featuresFrom,
   featuresFromText,
+  degreeToFactor,
   fractionText,
   graphOfEquation,
   graphOfFeatures,
+  handSize,
   linearFactor,
   polyFromRoots,
   P_ONE,
@@ -105,16 +107,19 @@ const STAGE_LABEL: Record<RfStageId, string> = {
 }
 
 const FRONTS = [1, -1, 2, -2, 3, -3] as const
+const FRONTS_BELOW = [1, 1, 1, 2, 3] as const
 const INTS = [-4, -3, -2, -1, 1, 2, 3, 4] as const
 const CASES = ['bottom', 'equal', 'slant'] as const
 type DegreeCase = (typeof CASES)[number]
 
+/** The zeros to draw from: whole numbers stand in twice, so halves and thirds come now and then. */
 const ROOTS: Rational[] = (() => {
   const out: Rational[] = []
   for (let d = 1; d <= 3; d++) {
     for (let n = -5; n <= 5; n++) {
       if (gcd(Math.abs(n), d) !== 1) continue
       out.push(rat(n, d))
+      if (d === 1) out.push(rat(n, d))
     }
   }
   return out
@@ -133,25 +138,28 @@ function gcd(a: number, b: number): number {
 
 function takeRoots(rng: Rng, n: number, banned: readonly Rational[]): Rational[] {
   const avail = ROOTS.filter((r) => !banned.some((b) => ratEquals(b, r)))
-  if (avail.length < n) throw new RfSkip('not enough roots')
-  return rng.shuffle(avail).slice(0, n)
+  const out: Rational[] = []
+  for (const r of rng.shuffle(avail)) {
+    if (out.length === n) break
+    if (!out.some((o) => ratEquals(o, r))) out.push(r)
+  }
+  if (out.length < n) throw new RfSkip('not enough roots')
+  return out
 }
 
 function integerPoly(p: ReturnType<typeof polyFromRoots>): boolean {
   return p.every((c) => c.d === 1)
 }
 
+/**
+ * Degrees of the top and the bottom. After the hole's factor cancels, the bottom still has a factor: without one the
+ * "rational function" would be a line or a number.
+ */
 function pickDegrees(rng: Rng, kind: DegreeCase, hole: boolean): { dn: number; dd: number } {
-  if (kind === 'bottom') {
-    const dd = hole ? rng.int(2, 3) : rng.int(1, 3)
-    return { dn: rng.int(hole ? 1 : 0, dd - 1), dd }
-  }
-  if (kind === 'equal') {
-    const d = hole ? rng.int(1, 3) : rng.int(0, 3)
-    return { dn: d, dd: d }
-  }
-  const dd = hole ? rng.int(1, 2) : rng.int(0, 2)
-  return { dn: dd + 1, dd }
+  const below = kind === 'slant' ? 1 : rng.int(1, 2)
+  const above = kind === 'bottom' ? rng.int(0, below - 1) : kind === 'equal' ? below : below + 1
+  const extra = hole ? 1 : 0
+  return { dn: above + extra, dd: below + extra }
 }
 
 interface DrawnFunction {
@@ -162,22 +170,28 @@ interface DrawnFunction {
   hole: boolean
 }
 
-function drawFunction(rng: Rng, opts: { holeChance: number; avoidNone: boolean }): DrawnFunction {
+/** Top and bottom of the given degrees. Multiplied out, both must be of hand size; `most` is the degree she can be asked to factor. */
+function drawFraction(rng: Rng, degrees: { dn: number; dd: number }, hole: boolean, form: RfForm, most: number): { num: Poly; den: Poly } {
+  const fits = (p: Poly) => form === 'factored' || (handSize(p) && degreeToFactor(p) <= most)
+  for (let i = 0; i < 80; i++) {
+    const shared = hole ? takeRoots(rng, 1, []) : []
+    const numRoots = [...shared, ...takeRoots(rng, degrees.dn - shared.length, shared)]
+    const denRoots = [...shared, ...takeRoots(rng, degrees.dd - shared.length, numRoots)]
+    const frontN = rng.pick(FRONTS)
+    const frontD = rng.pick(FRONTS_BELOW)
+    if (gcd(frontN, frontD) > 1) continue
+    const num = polyFromRoots(frontN, numRoots)
+    const den = polyFromRoots(frontD, denRoots)
+    if (integerPoly(num) && integerPoly(den) && fits(num) && fits(den)) return { num, den }
+  }
+  throw new RfSkip('the numbers stay too large')
+}
+
+function drawFunction(rng: Rng, opts: { holeChance: number; avoidNone: boolean; toFactor: number }): DrawnFunction {
   const hole = rng.chance(opts.holeChance)
   const degreeCase = rng.pick(CASES)
-  const { dn, dd } = pickDegrees(rng, degreeCase, hole)
-  const shared = hole ? takeRoots(rng, 1, []) : []
-  const numRoots = [...shared, ...takeRoots(rng, dn - shared.length, shared)]
-  const denRoots = [...shared, ...takeRoots(rng, dd - shared.length, numRoots)]
-  let frontN = rng.pick(FRONTS)
-  let frontD = rng.pick(FRONTS)
-  if (frontD < 0) {
-    frontN = -frontN as (typeof FRONTS)[number]
-    frontD = -frontD as (typeof FRONTS)[number]
-  }
-  const num = polyFromRoots(frontN, numRoots)
-  const den = polyFromRoots(frontD, denRoots)
-  if (!integerPoly(num) || !integerPoly(den)) throw new RfSkip('coefficients are not integers')
+  const form: RfForm = rng.chance(0.5) ? 'factored' : 'standard'
+  const { num, den } = drawFraction(rng, pickDegrees(rng, degreeCase, hole), hole, form, opts.toFactor)
   const features = featuresFrom(num, den)
   if (opts.avoidNone && features.asymptoteKind === 'none') throw new RfSkip('no horizontal or slant asymptote')
   if (hole && features.holes.length !== 1) throw new RfSkip('expected one hole')
@@ -188,10 +202,11 @@ function drawFunction(rng: Rng, opts: { holeChance: number; avoidNone: boolean }
     (degreeCase === 'equal' && features.asymptoteKind === 'horizontal' && features.degreeNum === features.degreeDen) ||
     (degreeCase === 'slant' && features.asymptoteKind === 'slant')
   if (!kindOk) throw new RfSkip('degree case did not come out')
+  if (features.vas.length === 0) throw new RfSkip('a line or a number, not a rational function')
+  if (features.asymptote?.some((k) => k.d > 3)) throw new RfSkip('the asymptote has large denominators')
   for (const x of [...features.vas, ...features.holes.map((h) => h.x), ...features.xIntercepts.map((p) => p.x)]) {
     if (x.d > 3) throw new RfSkip('a zero has a large denominator')
   }
-  const form: RfForm = rng.chance(0.5) ? 'factored' : 'standard'
   if (form === 'factored' && polyDeg(num) >= 1 && !factoredText(num)) throw new RfSkip('numerator would not factor')
   if (form === 'factored' && polyDeg(den) >= 1 && !factoredText(den)) throw new RfSkip('denominator would not factor')
   const text = fractionText(num, den, form)
@@ -503,12 +518,12 @@ function buildEquationProblem(templateId: string, version: number, seed: number,
   )
 }
 
-function generateKind(question: 'features' | 'asymptote', templateId: string, version: number, salt: number, holeChance: number) {
+function generateKind(question: 'features' | 'asymptote', templateId: string, version: number, salt: number, holeChance: number, toFactor: number) {
   return (seed: number, knobs: DifficultyKnobs = {}): ProblemInstance => {
     const rng = makeRng(mixSeed(seed, salt))
     for (let attempt = 0; attempt < 80; attempt++) {
       try {
-        const drawn = drawFunction(rng, { holeChance, avoidNone: true })
+        const drawn = drawFunction(rng, { holeChance, avoidNone: true, toFactor })
         return buildFunctionProblem(question, templateId, version, seed, knobs, drawn, rng)
       } catch (e) {
         if (e instanceof RfSkip || e instanceof Unsupported || e instanceof RangeError) continue
@@ -538,18 +553,20 @@ export const featuresTemplate: TemplateDef = {
   id: 'rf.features',
   title: 'Domain, asymptotes, holes, intercepts',
   description: 'For f(x) = p(x)/q(x), give the domain, the vertical asymptotes, the holes, the horizontal or slant asymptote, and both intercepts.',
-  version: 1,
+  version: 2,
   knobs: [],
-  generate: generateKind('features', 'rf.features', 1, 41, 0.5),
+  // Two quadratics to factor by hand, at most (and a common x).
+  generate: generateKind('features', 'rf.features', 2, 41, 0.5, 2),
 }
 
 export const asymptoteTemplate: TemplateDef = {
   id: 'rf.asymptote',
   title: 'Horizontal or slant asymptote',
   description: 'Give only the horizontal or slant asymptote: y = 0, the ratio of the leading coefficients, or the quotient when the top is one degree higher.',
-  version: 1,
+  version: 2,
   knobs: [],
-  generate: generateKind('asymptote', 'rf.asymptote', 1, 42, 0.35),
+  // Nothing has to be factored here.
+  generate: generateKind('asymptote', 'rf.asymptote', 2, 42, 0.35, 3),
 }
 
 export const equationTemplate: TemplateDef = {

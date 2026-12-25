@@ -52,6 +52,22 @@ beforeEach(() => {
   resetStoreForTests()
 })
 
+describe('on a narrow phone', () => {
+  it('a configuration in the question can go on in a second line, between two subshells', () => {
+    const { seed, q } = findEconfig('ec.identify', (_a, question) => question.display.split(' ').length >= 6)
+    const { container } = renderAt(problemPath('electrons', 'ec.identify', seed))
+    const shown = [...container.querySelectorAll('.katex-display')].find((el) => el.querySelectorAll('.allowbreak').length > 0)
+    expect(shown?.querySelectorAll('.allowbreak')).toHaveLength(q.display.split(' ').length - 1)
+  })
+
+  it('no key of the row under the box is out of sight', () => {
+    renderAt(problemPath('electrons', 'ec.full', 1))
+    const row = screen.getByRole('toolbar', { name: 'Configuration symbols' })
+    expect(row.className).toContain('flex-wrap')
+    expect(within(row).getAllByRole('button').map((b) => b.textContent)).toEqual(expect.arrayContaining(['[Ne]', '[Ar]']))
+  })
+})
+
 describe('ElectronFlow: a configuration', () => {
   const hit = findEconfig('ec.shorthand', (a, q) => {
     const cands = configurationMistakes(q.species, q.form ?? 'shorthand')

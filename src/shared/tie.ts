@@ -19,6 +19,14 @@ export function keepUnits(text: string): string {
   return text.replace(BEHIND_NUMBER, '\u00a0')
 }
 
+/** The space in a short interval or point: "(5, ∞)", "[−2, 3/4)", "⟨1, −7⟩". */
+const IN_PAIR = /(?<=[([⟨][^\s,()[\]⟨⟩]{1,9},) (?=[^\s,()[\]⟨⟩]{1,9}[)\]⟩])/g
+
+/** Words with every short interval and point on one line. */
+export function keepPairs(text: string): string {
+  return text.replace(IN_PAIR, '\u00a0')
+}
+
 export interface TieInput {
   /** The formula, or null for words. */
   tex: string | null

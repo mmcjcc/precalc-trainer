@@ -248,7 +248,9 @@ kbd.keycap {
   white-space: nowrap;
 }
 
-/* KaTeX: let long lines scroll instead of overflowing the phone width. */
+/* KaTeX: a formula too long for the screen goes on in a second line, after a + or an = (KaTeX's own sheet, which comes later,
+   forbids that in large formulas: on a phone the end of a long polynomial was out of sight). What cannot break scrolls. */
+span.katex-display > span.katex { white-space: normal; }
 .katex-display { margin: 0.25rem 0; overflow-x: auto; overflow-y: hidden; }
 /* Two or three equations under each other in a lesson stand together (KaTeX's own sheet comes later, with 1em). */
 [data-parts-display] .katex-display { margin: 0.25rem 0; }

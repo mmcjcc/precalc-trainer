@@ -52,7 +52,7 @@ export function finishDraft(d: OptDraft, pick: <T>(list: readonly T[]) => T): Op
 }
 
 /** A template's generate(): draw, finish, and wrap as a ProblemInstance. */
-export function optGenerate(templateId: string, salt: number, draw: (rng: Rng) => OptDraft) {
+export function optGenerate(templateId: string, salt: number, draw: (rng: Rng) => OptDraft, version = VERSION) {
   return (seed: number, knobs: DifficultyKnobs = {}): ProblemInstance => {
     let drafted: OptDraft | null = null
     const answer = trigSearch(seed, salt, 96, (rng) => {
@@ -61,11 +61,11 @@ export function optGenerate(templateId: string, salt: number, draw: (rng: Rng) =
     })
     const d = drafted as unknown as OptDraft
     return {
-      id: problemId(OPT_MODULE_ID, templateId, VERSION, seed),
+      id: problemId(OPT_MODULE_ID, templateId, version, seed),
       moduleId: OPT_MODULE_ID,
       templateId,
       skill: templateId,
-      genVersion: VERSION,
+      genVersion: version,
       seed: seed >>> 0,
       knobs,
       kind: 'optimization',
@@ -92,6 +92,6 @@ export function optGenerate(templateId: string, salt: number, draw: (rng: Rng) =
   }
 }
 
-export function template(id: string, title: string, description: string, salt: number, draw: (rng: Rng) => OptDraft): TemplateDef {
-  return { id, title, description, version: VERSION, knobs: [], generate: optGenerate(id, salt, draw) }
+export function template(id: string, title: string, description: string, salt: number, draw: (rng: Rng) => OptDraft, version = VERSION): TemplateDef {
+  return { id, title, description, version, knobs: [], generate: optGenerate(id, salt, draw, version) }
 }

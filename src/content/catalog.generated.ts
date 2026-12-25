@@ -201,8 +201,8 @@ export const MODULE_OUTLINES: readonly ModuleOutline[] = [
     pack: "math",
     ruleCount: 7,
     templates: [
-      { id: "opt.wall", title: "A pen against a wall", description: "One rectangular pen against a wall with three sides fenced, or with a dividing fence: the fencing, the area, the final equation, the dimensions and the largest area.", version: 1 },
-      { id: "opt.pens", title: "Pens in a row", description: "Two, three or four identical pens side by side sharing fences, with or without a wall along one side: the largest combined area, or the largest area of each pen.", version: 1 },
+      { id: "opt.wall", title: "A pen against a wall", description: "One rectangular pen against a wall with three sides fenced, or with a dividing fence: the fencing, the area, the final equation, the dimensions and the largest area.", version: 2 },
+      { id: "opt.pens", title: "Pens in a row", description: "Two, three or four identical pens side by side sharing fences, with or without a wall along one side: the largest combined area, or the largest area of each pen.", version: 2 },
       { id: "opt.numbers", title: "Two numbers", description: "Two numbers with a given sum (or a sum with a multiple, or a difference) whose product is largest or smallest, or whose sum of squares is smallest.", version: 1 },
       { id: "opt.revenue", title: "Price and revenue", description: "Each $1 increase in price loses sales, or each $0.50 decrease brings more: the price that gives the largest revenue, the number sold, and that revenue.", version: 1 },
     ],
@@ -245,8 +245,8 @@ export const MODULE_OUTLINES: readonly ModuleOutline[] = [
     pack: "math",
     ruleCount: 8,
     templates: [
-      { id: "rf.features", title: "Domain, asymptotes, holes, intercepts", description: "For f(x) = p(x)/q(x), give the domain, the vertical asymptotes, the holes, the horizontal or slant asymptote, and both intercepts.", version: 1 },
-      { id: "rf.asymptote", title: "Horizontal or slant asymptote", description: "Give only the horizontal or slant asymptote: y = 0, the ratio of the leading coefficients, or the quotient when the top is one degree higher.", version: 1 },
+      { id: "rf.features", title: "Domain, asymptotes, holes, intercepts", description: "For f(x) = p(x)/q(x), give the domain, the vertical asymptotes, the holes, the horizontal or slant asymptote, and both intercepts.", version: 2 },
+      { id: "rf.asymptote", title: "Horizontal or slant asymptote", description: "Give only the horizontal or slant asymptote: y = 0, the ratio of the leading coefficients, or the quotient when the top is one degree higher.", version: 2 },
       { id: "rf.equation", title: "Solve a rational equation", description: "Solve an equation with one or two rational expressions and give the solution set. A value that makes a denominator 0 is not a solution.", version: 1 },
     ],
   },
@@ -258,9 +258,9 @@ export const MODULE_OUTLINES: readonly ModuleOutline[] = [
     pack: "math",
     ruleCount: 7,
     templates: [
-      { id: "sc.poly", title: "Polynomial inequality", description: "Solve a polynomial inequality and give the solution set in interval notation.", version: 1 },
-      { id: "sc.rational", title: "Rational inequality", description: "Solve a rational inequality and give the solution set in interval notation.", version: 1 },
-      { id: "sc.chart", title: "Critical numbers and signs", description: "Give the critical numbers, the sign on each interval, and the solution set.", version: 1 },
+      { id: "sc.poly", title: "Polynomial inequality", description: "Solve a polynomial inequality and give the solution set in interval notation.", version: 2 },
+      { id: "sc.rational", title: "Rational inequality", description: "Solve a rational inequality and give the solution set in interval notation.", version: 2 },
+      { id: "sc.chart", title: "Critical numbers and signs", description: "Give the critical numbers, the sign on each interval, and the solution set.", version: 2 },
     ],
   },
   {
@@ -821,8 +821,8 @@ export const MODULE_OUTLINES: readonly ModuleOutline[] = [
       { id: "ib.valence", title: "From element to ion", description: "Valence electrons, which way the electrons move and how many, the ion with its charge, and the ion’s noble-gas shorthand.", version: 1 },
       { id: "ib.dots", title: "Electron-dot symbols", description: "How many dots the electron-dot symbol of an atom or a simple ion shows, and what the dots stand for.", version: 1 },
       { id: "ib.transfer", title: "Forming a compound", description: "The two ions a metal and a nonmetal form, the criss-cross ratio, the formula unit, and the electrons moved per unit.", version: 1 },
-      { id: "ib.props", title: "Why ionic compounds behave that way", description: "Melting, shattering and conducting, each explained by the lattice of ions.", version: 1 },
-      { id: "mb.sea", title: "The electron sea", description: "Conduction, bending and alloys in metals, explained by the electron-sea model and contrasted with the ionic lattice.", version: 1 },
+      { id: "ib.props", title: "Why ionic compounds behave that way", description: "Melting, shattering and conducting, each explained by the lattice of ions.", version: 2 },
+      { id: "mb.sea", title: "The electron sea", description: "Conduction, bending and alloys in metals, explained by the electron-sea model and contrasted with the ionic lattice.", version: 2 },
     ],
   },
   {

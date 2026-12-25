@@ -48,6 +48,30 @@ describe('the optimization module', () => {
     expect(getModule('optimization').templates.map((t) => t.id)).toEqual([...TEMPLATES])
   })
 
+  it('the fencing fits the story: a dog run at a house wall, not a field', () => {
+    const most: [RegExp, number][] = [
+      [/dog run/, 120],
+      [/gardener/, 240],
+      [/play area/, 160],
+      [/kennel/, 240],
+      [/community garden/, 480],
+      [/farmer|rancher/, 1500],
+    ]
+    const seen = new Set<number>()
+    for (const t of ['opt.wall', 'opt.pens']) {
+      for (let seed = 1; seed <= 400; seed++) {
+        const text = generateProblem('optimization', t, seed).statementText
+        const at = most.findIndex(([story]) => story.test(text))
+        expect(at, text).toBeGreaterThanOrEqual(0)
+        seen.add(at)
+        const fence = Number(/has ([\d,]+) (?:ft|m|yd) of fencing/.exec(text)![1]!.replace(',', ''))
+        expect(fence, text).toBeLessThanOrEqual(most[at]![1])
+        expect(fence, text).toBeGreaterThanOrEqual(40)
+      }
+    }
+    expect(seen.size).toBe(most.length)
+  })
+
   it(
     'between them the templates name every opt_ id somewhere, and promise every slip of the brief',
     () => {

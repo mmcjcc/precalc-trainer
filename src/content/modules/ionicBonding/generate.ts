@@ -9,15 +9,16 @@ import { formulaDisplay, IDE_NAMES } from '@/engine'
 import type { ElementInfo } from '@/engine/chem/elements'
 import { assertIonicBonding, canonicalIbAnswer, trapsForIb, type IbTrap } from './grade'
 import {
+  ALLOY_METALS,
   atomConfigText,
+  BENDABLE_METALS,
   capName,
   chargeOf,
   DOTS_ION_POOL,
   DOTS_NEUTRAL_POOL,
   ionTextOf,
+  PROPS_PAIRS,
   SEA_METALS,
-  TRANSFER_METALS,
-  TRANSFER_NONMETALS,
   TRANSFER_PAIRS,
   VALENCE_POOL,
 } from './facts'
@@ -342,7 +343,7 @@ function drawTransfer(rng: Rng): Drawn {
 // ---------------------------------------------------------------------------
 
 const PROPS_PROMPTS: Record<IbScenario, (compound: string) => string> = {
-  melt: (compound) => `A crystal of ${compound} stays solid far past the hottest kitchen flame. Why is it so hard to melt?`,
+  melt: (compound) => `A crystal of ${compound} stays solid far past the hottest kitchen oven. Why is it so hard to melt?`,
   brittle: (compound) => `Tap a crystal of ${compound} with a hammer and it shatters instead of denting. Why?`,
   conduct: (compound) => `Solid ${compound} does not light the bulb, but the molten liquid does. What changed?`,
   dissolve: (compound) => `Solid ${compound} does not conduct, but its solution in water does. Why?`,
@@ -355,9 +356,8 @@ function compoundName(metal: ElementInfo, nonmetal: ElementInfo): string {
 }
 
 function drawProps(rng: Rng): Drawn {
-  const metal = rng.pick(TRANSFER_METALS)
-  const nonmetal = rng.pick(TRANSFER_NONMETALS)
   const scenario = rng.pick(['melt', 'brittle', 'conduct', 'dissolve'] as const)
+  const { metal, nonmetal } = rng.pick(PROPS_PAIRS[scenario])
   const check: IbCheck = { kind: 'props', scenario }
   return {
     prompt: PROPS_PROMPTS[scenario](compoundName(metal, nonmetal)),
@@ -388,11 +388,11 @@ function drawProps(rng: Rng): Drawn {
 
 const SEA_PROMPTS: Record<MbAsk, readonly ((metal: string) => string)[]> = {
   conduct: [
-    (metal) => `A ${metal} wire carries a current while completely solid. How?`,
+    (metal) => `A strip of ${metal} carries a current while completely solid. How?`,
     (metal) => `Solid ${metal} conducts electricity without melting first. What is doing the conducting?`,
   ],
   bend: [
-    (metal) => `A ${metal} sheet flattens under the hammer instead of shattering. Why?`,
+    (metal) => `A piece of ${metal} flattens under the hammer instead of shattering. Why?`,
     (metal) => `You can bend a bar of ${metal} without it cracking apart. Why?`,
   ],
   alloy: [
@@ -406,8 +406,8 @@ const SEA_PROMPTS: Record<MbAsk, readonly ((metal: string) => string)[]> = {
 }
 
 function drawSea(rng: Rng): Drawn {
-  const metal = rng.pick(SEA_METALS)
   const ask = rng.pick(['conduct', 'bend', 'alloy', 'contrast'] as const)
+  const metal = rng.pick(ask === 'bend' ? BENDABLE_METALS : ask === 'alloy' ? ALLOY_METALS : SEA_METALS)
   const opener = rng.int(0, SEA_PROMPTS[ask].length - 1)
   const check: IbCheck = { kind: 'sea', ask }
   return {
@@ -436,19 +436,19 @@ function drawSea(rng: Rng): Drawn {
 // Templates
 // ---------------------------------------------------------------------------
 
-function makeTemplate(id: string, question: IbQuestion, title: string, description: string, instructions: string, draw: (rng: Rng) => Drawn): TemplateDef {
+function makeTemplate(id: string, question: IbQuestion, title: string, description: string, instructions: string, draw: (rng: Rng) => Drawn, version = 1): TemplateDef {
   return {
     id,
     title,
     description,
-    version: 1,
+    version,
     knobs: [],
     generate: (seed, knobs) => {
       const rng = makeRng(seed)
       const drawn = draw(rng)
       const answer = buildAnswer(question, drawn.prompt, drawn.drafts, rng)
       assertIonicBonding(`${id}@${seed}`, answer)
-      return instance({ id, title, version: 1 }, seed, knobs, instructions, answer, { ...drawn.params, trap: answer.trap ?? '' })
+      return instance({ id, title, version }, seed, knobs, instructions, answer, { ...drawn.params, trap: answer.trap ?? '' })
     },
   }
 }
@@ -487,6 +487,7 @@ export const propsTemplate = makeTemplate(
   'Melting, shattering and conducting, each explained by the lattice of ions.',
   'Choose the explanation that fits the lattice of ions.',
   drawProps,
+  2,
 )
 
 export const seaTemplate = makeTemplate(
@@ -496,6 +497,7 @@ export const seaTemplate = makeTemplate(
   'Conduction, bending and alloys in metals, explained by the electron-sea model and contrasted with the ionic lattice.',
   'Choose the explanation that fits the electron-sea model.',
   drawSea,
+  2,
 )
 
 export const IB_TEMPLATES: readonly TemplateDef[] = [valenceTemplate, dotsTemplate, transferTemplate, propsTemplate, seaTemplate]

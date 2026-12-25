@@ -83,6 +83,30 @@ export const TRANSFER_PAIRS: readonly TransferPair[] = TRANSFER_METALS.flatMap((
   TRANSFER_NONMETALS.filter((nonmetal) => !RESERVED_FORMULAS.includes(ionicFormula(`${metal.symbol}^${ibChargeText(metal.commonCharges[0]!)}`, `${nonmetal.symbol}^${ibChargeText(nonmetal.commonCharges[0]!)}`))).map((nonmetal) => ({ metal, nonmetal })),
 )
 
+/** Every pair of the named metals and nonmetals. */
+function pairsOf(metals: readonly string[], nonmetals: readonly string[]): TransferPair[] {
+  const pick = (pool: readonly ElementInfo[], symbol: string) => pool.find((el) => el.symbol === symbol)!
+  return metals.flatMap((m) => nonmetals.map((n) => ({ metal: pick(TRANSFER_METALS, m), nonmetal: pick(TRANSFER_NONMETALS, n) })))
+}
+
+const HALOGENS = ['F', 'Cl', 'Br', 'I'] as const
+const SALT_METALS = ['Li', 'Na', 'K', 'Rb', 'Cs', 'Mg', 'Ca', 'Sr', 'Ba'] as const
+/** Ionic through and through. The halides of beryllium and aluminum are chains or molecules, so they stay out. */
+const HALIDES = pairsOf(SALT_METALS, HALOGENS)
+const OXIDES = pairsOf(['Li', 'Be', 'Mg', 'Al', 'Ca', 'Sr', 'Ba'], ['O'])
+
+/**
+ * The solids a question about properties may name. What it says has to be true of that solid: nitrides and phosphides
+ * fall apart in water or in the heat, oxides do not simply dissolve, and a cesium salt dents where the others crack.
+ */
+export const PROPS_PAIRS: Record<'melt' | 'brittle' | 'conduct' | 'dissolve', readonly TransferPair[]> = {
+  melt: [...HALIDES, ...OXIDES],
+  brittle: [...HALIDES, ...OXIDES].filter(({ metal }) => metal.symbol !== 'Cs'),
+  conduct: HALIDES,
+  // The fluorides of lithium and group 2 hardly dissolve.
+  dissolve: HALIDES.filter(({ metal, nonmetal }) => nonmetal.symbol !== 'F' || ['Na', 'K', 'Rb', 'Cs'].includes(metal.symbol)),
+}
+
 /** Familiar solid metals for the electron-sea prompts (mercury, liquid, stays out). */
 export const SEA_METALS: readonly string[] = [
   'lithium',
@@ -106,6 +130,11 @@ export const SEA_METALS: readonly string[] = [
   'gold',
   'lead',
 ]
+
+/** Metals somebody really hammers or bends. The very reactive ones are left alone, and the others not named here crack. */
+export const BENDABLE_METALS: readonly string[] = ['aluminum', 'titanium', 'iron', 'nickel', 'copper', 'silver', 'tin', 'platinum', 'gold', 'lead']
+/** Metals of everyday alloys. Potassium is not one of them: with sodium it even turns liquid. */
+export const ALLOY_METALS: readonly string[] = [...BENDABLE_METALS, 'magnesium', 'chromium', 'cobalt', 'zinc', 'tungsten']
 
 export function gcd(a: number, b: number): number {
   let x = Math.abs(a)

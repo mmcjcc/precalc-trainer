@@ -5,7 +5,7 @@
 import { makeRng, mixSeed, type Rng } from '@/content/rng'
 import { problemId } from '@/content/registry'
 import type { AnswerSpec, DifficultyKnobs, ProblemInstance, SignChartsOp, SignChartsQuestion, SignChartsStageId, TemplateDef } from '@/content/types'
-import { linearFactor, polyFromRoots, sameRational } from '@/content/modules/rationalFns/model'
+import { degreeToFactor, handSize, linearFactor, polyFromRoots, sameRational } from '@/content/modules/rationalFns/model'
 import { Unsupported } from '@/engine/functions/exact'
 import { factoredText, linearFactorText, P_ONE, polyAdd, polyDeg, polyIsZero, polyMul, polySub, polyToText, type Poly } from '@/engine/functions/poly'
 import type { CalcPanels, Rational } from '@/shared/types'
@@ -75,6 +75,7 @@ const STAGE_LABEL: Record<SignChartsStageId, string> = {
 
 const OPS: SignChartsOp[] = ['>', '>=', '<', '<=']
 const FRONTS = [1, -1, 2, -2, 3, -3] as const
+const FRONTS_BELOW = [1, 1, 1, 2, 3] as const
 const SHIFTS = [-3, -2, -1, 1, 2, 3] as const
 
 const ROOTS: Rational[] = (() => {
@@ -88,6 +89,9 @@ const ROOTS: Rational[] = (() => {
   return out
 })()
 
+/** For products of factors: whole numbers stand in twice, so halves and thirds come now and then. */
+const ZEROS: Rational[] = [...ROOTS, ...ROOTS.filter((r) => r.d === 1)]
+
 function gcd(a: number, b: number): number {
   let x = Math.abs(a)
   let y = Math.abs(b)
@@ -100,9 +104,14 @@ function gcd(a: number, b: number): number {
 }
 
 function takeRoots(rng: Rng, n: number, banned: readonly Rational[]): Rational[] {
-  const avail = ROOTS.filter((r) => !banned.some((b) => ratEquals(b, r)))
-  if (avail.length < n) throw new ScSkip('not enough roots')
-  return rng.shuffle(avail).slice(0, n)
+  const avail = ZEROS.filter((r) => !banned.some((b) => ratEquals(b, r)))
+  const out: Rational[] = []
+  for (const r of rng.shuffle(avail)) {
+    if (out.length === n) break
+    if (!out.some((o) => ratEquals(o, r))) out.push(r)
+  }
+  if (out.length < n) throw new ScSkip('not enough roots')
+  return out
 }
 
 interface FactorSpec {
@@ -110,10 +119,20 @@ interface FactorSpec {
   mult: number
 }
 
-function withEven(rng: Rng, roots: readonly Rational[], chance: number): FactorSpec[] {
+/** The factors of one polynomial; one of them squared where `even` says so. */
+function withEven(rng: Rng, roots: readonly Rational[], even: boolean): FactorSpec[] {
   const factors = roots.map((root) => ({ root, mult: 1 }))
-  if (factors.length > 0 && rng.chance(chance)) factors[rng.int(0, factors.length - 1)]!.mult = 2
+  if (even && factors.length > 0) factors[rng.int(0, factors.length - 1)]!.mult = 2
   return factors
+}
+
+/** Draws until the numbers are of hand size; what is shown in factors may have any of the zeros. */
+function until<T>(draw: () => T | null): T {
+  for (let i = 0; i < 80; i++) {
+    const made = draw()
+    if (made) return made
+  }
+  throw new ScSkip('the numbers stay too large')
 }
 
 function expand(factors: readonly FactorSpec[]): Rational[] {
@@ -162,16 +181,20 @@ function showPoly(p: Poly, factored: boolean): string {
   if (!factored) return polyToText(p)
   const text = factoredText(p)
   if (!text) throw new ScSkip('factored form did not round-trip')
-  return text
+  // One factor alone, "(x - 2)", goes without its parentheses.
+  return /^\([^()]*\)$/.test(text) ? text.slice(1, -1) : text
 }
 
 function drawPoly(rng: Rng): Drawn {
   const shape = rng.pick(['factored', 'expanded', 'sides'] as const)
   const op = rng.pick(OPS)
-  const factors = withEven(rng, takeRoots(rng, rng.int(1, 3), []), 0.65)
-  const front = rng.pick(FRONTS)
-  const num = polyFromRoots(front, expand(factors))
-  if (polyIsZero(num) || !integerPoly(num)) throw new ScSkip('polynomial did not build')
+  // Two or three factors; now and then a single square, like (x - 3)^2 > 0. Never a plain linear inequality.
+  const count = rng.pick([1, 2, 2, 2, 2, 3, 3, 3, 3] as const)
+  const even = count === 1 || rng.chance(count === 2 ? 0.45 : 0.35)
+  const num = until(() => {
+    const p = polyFromRoots(rng.pick(FRONTS), expand(withEven(rng, takeRoots(rng, count, []), even)))
+    return integerPoly(p) && (shape === 'factored' || handSize(p)) ? p : null
+  })
   let text: string
   if (shape === 'sides') {
     const split = splitPolynomial(num, op)
@@ -192,14 +215,22 @@ function drawPoly(rng: Rng): Drawn {
 
 function drawRatio(rng: Rng): Drawn {
   const op = rng.pick(OPS)
-  const numFactors = withEven(rng, takeRoots(rng, rng.int(1, 2), []), 0.55)
-  const denFactors = withEven(rng, takeRoots(rng, rng.int(1, 2), numFactors.map((f) => f.root)), 0.2)
-  const numFront = rng.pick(FRONTS)
-  const denFront = rng.pick([1, 2, 3] as const)
-  const num = polyFromRoots(numFront, expand(numFactors))
-  const den = polyFromRoots(denFront, expand(denFactors))
-  if (polyIsZero(num) || polyIsZero(den) || !integerPoly(num) || !integerPoly(den)) throw new ScSkip('fraction did not build')
   const factored = rng.chance(0.5)
+  const above = rng.int(1, 2)
+  const below = rng.int(1, 2)
+  const evenAbove = rng.chance(0.5)
+  const evenBelow = rng.chance(0.2)
+  // Multiplied out, each side is a quadratic at most (and a common x).
+  const fits = (p: Poly) => factored || (handSize(p) && degreeToFactor(p) <= 2)
+  const { num, den } = until(() => {
+    const numRoots = takeRoots(rng, above, [])
+    const numFront = rng.pick(FRONTS)
+    const denFront = rng.pick(FRONTS_BELOW)
+    if (gcd(numFront, denFront) > 1) return null
+    const top = polyFromRoots(numFront, expand(withEven(rng, numRoots, evenAbove)))
+    const bottom = polyFromRoots(denFront, expand(withEven(rng, takeRoots(rng, below, numRoots), evenBelow)))
+    return integerPoly(top) && integerPoly(bottom) && fits(top) && fits(bottom) ? { num: top, den: bottom } : null
+  })
   const text = `(${showPoly(num, factored)})/(${showPoly(den, factored)}) ${op} 0`
   const model = accept(text, { num, den })
   return { model, shape: factored ? 'ratio-factored' : 'ratio', ...flags(model) }
@@ -382,27 +413,27 @@ export const polyTemplate: TemplateDef = {
   id: 'sc.poly',
   title: 'Polynomial inequality',
   description: 'Solve a polynomial inequality and give the solution set in interval notation.',
-  version: 1,
+  version: 2,
   knobs: [],
-  generate: generateQuestion('poly', 'sc.poly', 1, 61),
+  generate: generateQuestion('poly', 'sc.poly', 2, 61),
 }
 
 export const rationalTemplate: TemplateDef = {
   id: 'sc.rational',
   title: 'Rational inequality',
   description: 'Solve a rational inequality and give the solution set in interval notation.',
-  version: 1,
+  version: 2,
   knobs: [],
-  generate: generateQuestion('rational', 'sc.rational', 1, 62),
+  generate: generateQuestion('rational', 'sc.rational', 2, 62),
 }
 
 export const chartTemplate: TemplateDef = {
   id: 'sc.chart',
   title: 'Critical numbers and signs',
   description: 'Give the critical numbers, the sign on each interval, and the solution set.',
-  version: 1,
+  version: 2,
   knobs: [],
-  generate: generateQuestion('chart', 'sc.chart', 1, 63),
+  generate: generateQuestion('chart', 'sc.chart', 2, 63),
 }
 
 export const SC_TEMPLATES = [polyTemplate, rationalTemplate, chartTemplate] as const

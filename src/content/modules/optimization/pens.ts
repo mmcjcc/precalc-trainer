@@ -221,19 +221,25 @@ function cleanStep(n: number, wall: boolean): number {
   return wall ? lcm(2 * (n + 1), 2 * n) : lcm(2 * (n + 1), 4 * n)
 }
 
+/** The most fencing in each story. Kennels and garden plots are small. */
+const MOST: Record<PensContext, number> = { corral: 1500, pen: 1500, plot: 480, kennel: 240 }
+
 export function drawPens(rng: Rng): OptDraft {
   const n = rng.pick([2, 2, 3, 3, 3, 4] as const)
   const wall = rng.chance(0.25)
   const across: 'x' | 'y' = rng.chance(0.8) ? 'x' : 'y'
   const ask = rng.chance(0.65) ? 'combined' : 'each'
   const unit: LengthUnit = rng.chance(0.8) ? 'ft' : 'm'
-  const context = rng.pick(['corral', 'kennel', 'plot', 'pen'] as const)
+  const context = unit === 'm' ? rng.pick(['corral', 'pen'] as const) : rng.pick(['corral', 'kennel', 'plot', 'pen'] as const)
+  const most = MOST[context]
   let P: number
   if (rng.chance(0.55)) {
     const step = cleanStep(n, wall)
     const lo = Math.ceil(120 / step)
-    const hi = Math.max(lo, Math.floor(1500 / step))
+    const hi = Math.max(lo, Math.floor(most / step))
     P = step * rng.int(lo, hi)
+  } else if (most < 500) {
+    P = 10 * rng.int(10, most / 10)
   } else {
     P = rng.pick([50, 100] as const) * rng.int(2, 12)
   }

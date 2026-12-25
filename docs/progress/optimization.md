@@ -43,6 +43,10 @@ Templates:
 - `opt.revenue` "Price and revenue": tickets, bike rentals, shirts or boxes of cookies; each $1 increase loses k sales,
   or each $0.50 decrease brings m more; x is the price and y the number sold (the prompt says so).
 
+Since version 2 of `opt.wall` and `opt.pens` (2026-12-25) the fencing fits the story: a farmer's pen up to 1000 ft or yd, a garden
+or a play area 60 to 240, a dog run 40 to 120, corrals up to 1500, garden plots up to 480, kennels up to 240; yards only for
+the farmer, meters only for the school and for corrals and pens. (The seeds named further down are those of version 1.)
+
 Answers are clean (whole numbers or short decimals) or the prompt asks how to give them ("Give exact answers: a fraction
 or a mixed number is fine", or "Round your answers to the nearest tenth / hundredth"). The worksheet's own problems come
 out as on her page: 500 ft against a wall gives x = 125 ft, y = 250 ft, 31,250 ft²; three pens with 400 ft give

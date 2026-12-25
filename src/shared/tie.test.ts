@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { mathPieces } from './mathText'
-import { keepUnits, ties, type TieInput } from './tie'
+import { keepPairs, keepUnits, ties, type TieInput } from './tie'
 
 const of = (s: string): TieInput[] => mathPieces(s).map((p) => (p.tex ? { tex: p.text, text: '' } : { tex: null, text: p.text }))
 
@@ -67,5 +67,17 @@ describe('a number and its unit', () => {
     ['Make 3 groups of 12 hats, 2 kinds each', 'Make 3 groups of 12 hats, 2 kinds each'],
   ])('%s', (text, want) => {
     expect(keepUnits(text).replace(/\u00a0/g, '~')).toBe(want)
+  })
+})
+
+describe('short intervals and points', () => {
+  it.each([
+    ['Domain: (−∞, −2) ∪ (−2, 0) ∪ (5, ∞).', 'Domain: (−∞,~−2) ∪ (−2,~0) ∪ (5,~∞).'],
+    ['The hole is (4/3, 11/56), not on the graph.', 'The hole is (4/3,~11/56), not on the graph.'],
+    ['[−2, 3/4) and ⟨1, −7⟩', '[−2,~3/4) and ⟨1,~−7⟩'],
+    ['a long list (first, second, and third) may break', 'a long list (first, second, and third) may break'],
+    ['x = −2, x = 5', 'x = −2, x = 5'],
+  ])('%s', (text, want) => {
+    expect(keepPairs(text).replace(/\u00a0/g, '~')).toBe(want)
   })
 })

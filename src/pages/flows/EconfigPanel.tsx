@@ -346,7 +346,7 @@ function EconfigForm({ instance, attempt, flags, templateTitle, completion, fini
         />
       </div>
       {configAsk && (
-        <div role="toolbar" aria-label="Configuration symbols" className="-mx-1 flex gap-1 overflow-x-auto px-1 py-1">
+        <div role="toolbar" aria-label="Configuration symbols" className="-mx-1 flex flex-wrap gap-1 px-1 py-1">
           {CONFIG_KEYS.map((key) => (
             <button
               key={key.name}
@@ -424,7 +424,8 @@ function EconfigStatement({ answer, question }: { answer: ElectronsAnswer; quest
       <p className="text-sm text-navy/80">{answer.context}</p>
       <p className="text-xl font-semibold text-navy sm:text-2xl">{answer.prompt}</p>
       <div className="rounded-xl bg-white/70 px-4 py-1 text-center text-4xl text-navy">
-        <Katex tex={question.latex} display ariaLabel={question.display} />
+        {/* A long configuration goes on in a second line, between two subshells. */}
+        <Katex tex={question.latex.replaceAll('\\,', '}\\,\\allowbreak \\mathrm{')} display ariaLabel={question.display} />
       </div>
     </div>
   )

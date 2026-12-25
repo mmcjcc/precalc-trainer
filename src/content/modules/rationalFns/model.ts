@@ -144,7 +144,8 @@ export function sameRational(a: RatFn, b: RatFn): boolean {
 export function showPoly(p: Poly, form: RfForm): string {
   if (form === 'factored') {
     const factored = factoredText(p)
-    if (factored) return factored
+    // One factor alone, "(x - 2)", goes without its parentheses.
+    if (factored) return /^\([^()]*\)$/.test(factored) ? factored.slice(1, -1) : factored
   }
   return polyToText(p)
 }
@@ -476,6 +477,22 @@ export function polyFromRoots(front: number, roots: readonly Rational[]): Poly {
   let p: Poly = front === 0 ? [] : [rat(front)]
   for (const root of roots) p = polyMul(p, linearFactor(root))
   return p
+}
+
+/** The degree that is left to factor once a common factor x is out: 2 for x^3 - 4x. */
+export function degreeToFactor(p: Poly): number {
+  return polyDeg(p) - p.findIndex((c) => c.n !== 0)
+}
+
+/**
+ * Is a multiplied-out polynomial one to factor by hand, with the numbers of a textbook exercise? 3x^3 + 5x^2 - 26x + 8 is;
+ * 108x^4 + 450x^3 + 618x^2 + 310x + 50 is not, although its zeros are simple fractions.
+ */
+export function handSize(p: Poly): boolean {
+  if (p.some((c) => c.d !== 1 || Math.abs(c.n) > 40)) return false
+  const left = degreeToFactor(p)
+  const lead = Math.abs(polyLead(p).n)
+  return left <= 1 || (left === 2 && lead <= 6) || (left === 3 && lead <= 3) || (left === 4 && lead === 1)
 }
 
 /** Divide by the leading term only, ignoring the rest of the divisor. A wrong quotient for a slant line. */

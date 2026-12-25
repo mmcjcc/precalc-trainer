@@ -81,6 +81,8 @@ describe('polynomials and rational functions', () => {
     expect(factoredText(poly('x^2 - 9'))).toBe('(x + 3)(x - 3)')
     expect(factoredText(poly('2x^2 - x - 1'))).toBe('(2x + 1)(x - 1)')
     expect(factoredText(poly('x^3 - 2x^2 + x'))).toBe('x(x - 1)^2')
+    expect(factoredText(poly('3x^3 + 3x^2 - 6x'))).toBe('3x(x + 2)(x - 1)')
+    expect(factoredText(poly('-x^4 - 2x^3 - x^2'))).toBe('-x^2(x + 1)^2')
     expect(factoredText(poly('x^2 + 1'))).toBeNull()
   })
 

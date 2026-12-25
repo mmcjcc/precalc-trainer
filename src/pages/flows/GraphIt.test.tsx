@@ -60,7 +60,7 @@ afterEach(() => {
 describe('Graph it from an optimization problem', () => {
   it('appears only once her final equation is right; opens it with its maximum at (125, 31250); Back keeps her work', { timeout: FLOW }, async () => {
     // The worksheet's pigpen: 500 ft of fence, three sides, against a stone wall.
-    const seed = 982
+    const seed = 1064
     const a = generateProblem('optimization', 'opt.wall', seed).answer as OptimizationAnswer
     const answers = a.stages.map((s) => (s as unknown as { answerText: string }).answerText)
     expect(answers.slice(0, 3)).toEqual(['2x + y = 500', 'A = xy', 'A = 500x - 2x^2'])

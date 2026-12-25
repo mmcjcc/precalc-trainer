@@ -177,7 +177,7 @@ function FormulaBox({
         {stage.hint}
       </p>
       {keys.length > 0 && (
-        <div role="toolbar" aria-label="Formula symbols" className="-mx-1 mt-1 flex gap-1 overflow-x-auto px-1 py-1">
+        <div role="toolbar" aria-label="Formula symbols" className="-mx-1 mt-1 flex flex-wrap gap-1 px-1 py-1">
           {keys.map((key) => (
             <button
               key={key.name}

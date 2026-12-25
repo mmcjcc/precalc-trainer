@@ -63,6 +63,18 @@ describe('co.rank, by hand', () => {
   })
 })
 
+describe('co.change, with more than cold water holds', () => {
+  const prompt = (formula: string, change: Change, amount: Amount, wording: number) => changeDraft(soluteOf(formula), change, amount, wording).prompt
+  it('stirs it into hot water, and never leaves it in a labeled bottle', () => {
+    for (const wording of [0, 1, 2]) {
+      expect(prompt('Na3PO4', 'boiling', { m: '1.42' }, wording)).toContain('into hot water until the molality is 1.42 mol/kg')
+      expect(prompt('KNO3', 'boiling', { grams: '75.8', water: '300' }, wording)).toMatch(/hot plate/)
+    }
+    expect(prompt('Na3PO4', 'boiling', { m: '0.402' }, 2)).toContain('A bottle in the lab')
+    expect(prompt('KNO3', 'boiling', { grams: '7.58', water: '300' }, 0)).toContain('heat the solution slowly')
+  })
+})
+
 describe('co.change, by hand', () => {
   const draft = (formula: string, change: Change, amount: Amount) => changeDraft(soluteOf(formula), change, amount)
   it('0.760 m CaCl₂ freezing', () =>

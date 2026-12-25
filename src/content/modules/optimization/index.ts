@@ -23,6 +23,7 @@ export const wallTemplate = template(
   'One rectangular pen against a wall with three sides fenced, or with a dividing fence: the fencing, the area, the final equation, the dimensions and the largest area.',
   71,
   drawWall,
+  2,
 )
 
 export const pensTemplate = template(
@@ -31,6 +32,7 @@ export const pensTemplate = template(
   'Two, three or four identical pens side by side sharing fences, with or without a wall along one side: the largest combined area, or the largest area of each pen.',
   72,
   drawPens,
+  2,
 )
 
 export const numbersTemplate = template(

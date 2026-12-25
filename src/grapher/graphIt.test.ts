@@ -143,7 +143,7 @@ describe('her final equation (optimization)', () => {
   const finalText = (a: OptimizationAnswer) => (a.stages.find((s) => s.id === 'final') as unknown as { answerText: string }).answerText
 
   it('500 ft against a wall: A(x) = 500x − 2x², its maximum at (125, 31250) in the window it opens with', () => {
-    const a = load('opt.wall', 982)
+    const a = load('opt.wall', 1064)
     expect(finalText(a)).toBe('A = 500x - 2x^2')
     const req = graphItFromFinal(a, 'A = 500x - 2x^2')!
     expect(req.rows).toEqual([{ text: 'A(x) = 500x - 2x^2' }])
@@ -159,7 +159,7 @@ describe('her final equation (optimization)', () => {
   })
 
   it('takes her own way of writing it: multiplied out or not, sides swapped, A(x) =, in y', () => {
-    const a = load('opt.wall', 982)
+    const a = load('opt.wall', 1064)
     expect(graphItFromFinal(a, 'A = x(500 - 2x)')!.rows[0]!.text).toBe('A(x) = x(500 - 2x)')
     expect(graphItFromFinal(a, 'x(500 − 2x) = A')!.rows[0]!.text).toBe('A(x) = x(500 - 2x)')
     expect(graphItFromFinal(a, 'A(x) = -2x^2 + 500x')!.rows[0]!.text).toBe('A(x) = -2x^2 + 500x')
@@ -202,7 +202,7 @@ describe('her final equation (optimization)', () => {
   }, 120_000)
 
   it('cannot be read: nothing to graph', () => {
-    const a = load('opt.wall', 982)
+    const a = load('opt.wall', 1064)
     expect(graphItFromFinal(a, 'A = ')).toBeNull()
     expect(graphItFromFinal(a, 'A = xy')).toBeNull()
   })
