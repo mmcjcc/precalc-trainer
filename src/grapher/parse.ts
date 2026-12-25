@@ -166,11 +166,13 @@ function normalize(raw: string): Mapped {
       i += 2
       continue
     }
-    const hit = GLYPHS.find(([re]) => re.test(ch))
+    // A keyboard has no θ: she types its name. It is the angle, never t·h·e·t·a.
+    const named = /^theta/i.test(raw.slice(i, i + 5))
+    const hit = named ? ([null, 'x'] as const) : GLYPHS.find(([re]) => re.test(ch))
     const out = hit ? hit[1] : ch
     for (let k = 0; k < out.length; k++) origin.push(i)
     text += out
-    i++
+    i += named ? 5 : 1
   }
   return { text, origin }
 }
@@ -272,6 +274,25 @@ export function segmentLetters(run: string): { text: string; start: number }[] {
     }
   }
   return out
+}
+
+/**
+ * The same formula with x across and y up, for a row that draws nothing as it stands: "s = -16t^2 + 64t" (one number for
+ * each t) is "y = -16x^2 + 64x", and "h(t) = 5t" is "h(x) = 5x". Null for a row that is no formula in one letter.
+ */
+export function inX(text: string): string | null {
+  const m = /^\s*([A-Za-z])\s*(?:\(\s*([A-Za-z])\s*\)\s*)?=(?![=<>])\s*(.+)$/.exec(text)
+  if (!m) return null
+  const right = m[3]!
+  const letters = [...right.matchAll(/[A-Za-z]+/g)].flatMap((run) => segmentLetters(run[0])).map((s) => s.text).filter((t) => t.length === 1 && t !== 'e')
+  const letter = m[2]?.toLowerCase() ?? letters[0]
+  if (!letter || RESERVED.has(letter) || !letters.includes(letter) || letters.some((l) => l !== letter && (!m[2] || l === 'x' || l === 'y'))) return null
+  const swapped = right.replace(/[A-Za-z]+/g, (run) =>
+    segmentLetters(run)
+      .map((s, i, all) => (s.text === letter ? 'x' : run.slice(s.start, all[i + 1]?.start)))
+      .join(''),
+  )
+  return `${m[2] ? `${m[1]}(x)` : 'y'} = ${swapped.trim()}`
 }
 
 const DEFINE = /^\s*([A-Za-z])\s*\(\s*([A-Za-z])\s*\)\s*=(?![=<>])/

@@ -5,6 +5,7 @@ import { MathTextInput } from '@/components/MathTextInput'
 import { COLOR_ORDER, GRAPH_COLORS, type GraphColor } from '@/grapher/colors'
 import { plainNumber, speakable, valueText } from '@/grapher/format'
 import type { GraphModel, ModelRow } from '@/grapher/model'
+import { inX } from '@/grapher/parse'
 import { planTex } from '@/grapher/preview'
 import type { GraphRowState, SliderState } from '@/grapher/state'
 import { DEFAULT_SLIDER } from '@/grapher/state'
@@ -48,9 +49,11 @@ interface RowProps {
   slider: SliderState | undefined
   /** What a row of plain numbers comes to; null for any other row. */
   value: number | null
+  /** Letters other rows give a value (a = 2). */
+  valued: ReadonlyMap<string, number>
 }
 
-function GraphRow({ row, n, total, modelRow, current, names, arrived, onOptions, slider, value }: RowProps) {
+function GraphRow({ row, n, total, modelRow, current, names, arrived, onOptions, slider, value, valued }: RowProps) {
   const inputId = useId()
   const errorId = `${inputId}-error`
   const inputRef = useRef<HTMLInputElement | null>(null)
@@ -106,6 +109,9 @@ function GraphRow({ row, n, total, modelRow, current, names, arrived, onOptions,
   const constantValue = constant ? Number(row.text.split('=')[1]?.trim()) : Number.NaN
   const constantSlider = constant && Number.isFinite(constantValue) && /^\s*[A-Za-z]\s*=\s*-?\d*\.?\d+\s*$/.test(row.text)
   const range = slider ?? DEFAULT_SLIDER
+  // s = -16t^2 + 64t gives s one number for each t, and h(t) = … is not in x: the same formula as a curve is one tap away.
+  const formula = (constant && !modelRow!.parse.letters.some((l) => valued.has(l))) || /^Write [A-Za-z] in x/.test(error?.message ?? '')
+  const curve = formula ? inX(row.text) : null
 
   return (
     <li data-graph-row={row.id} className={`flex items-start gap-1.5 rounded-xl px-1 py-1.5 ${arrived ? 'bg-gold-100' : ''}`}>
@@ -154,6 +160,14 @@ function GraphRow({ row, n, total, modelRow, current, names, arrived, onOptions,
             {error.position !== undefined ? `Check character ${Math.min(error.position, row.text.length - 1) + 1}: ` : ''}
             {error.message}
           </p>
+        )}
+        {curve && (
+          <div className="mt-1 text-sm text-navy/80" data-row-curve="">
+            {constant && <p>This gives {constant.display} one number. To see a curve, use x and y:</p>}
+            <button type="button" onClick={() => store().setText(row.id, curve)} className="min-h-11 break-all text-left font-semibold text-navy underline">
+              Draw {curve}
+            </button>
+          </div>
         )}
         {value !== null && current && (
           <p role="status" className="mt-1 break-all font-mono text-lg font-semibold text-navy" data-row-value="">
@@ -284,6 +298,7 @@ export function RowList({ model, current, names }: { model: GraphModel; current:
               onOptions={() => setOptions(row.id)}
               slider={letter ? sliders[letter] : undefined}
               value={modelRow ? model.value(modelRow.index) : null}
+              valued={model.constants}
             />
           )
         })}

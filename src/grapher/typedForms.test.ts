@@ -1,7 +1,7 @@
 /** Rows typed the way they are printed, or the way a phone writes them. */
 import { describe, expect, it } from 'vitest'
 import { buildModel, evaluateConstant } from './model'
-import { parseRows } from './parse'
+import { inX, parseRows } from './parse'
 
 function model(text: string, mode: 'rad' | 'deg' = 'rad') {
   const m = buildModel([{ id: 'r', text }])
@@ -131,5 +131,22 @@ describe('sent back with what to type', () => {
       expect(m.rows[0]!.error, text).toBeNull()
       expect(m.sliders.join(''), text).toBe(letters)
     }
+  })
+})
+
+describe('a formula from class, in letters of its own', () => {
+  it.each([
+    ['s = -16t^2 + 64t', 'y = -16x^2 + 64x'], ['A = w(20 - w)', 'y = x(20 - x)'], ['P = 100(1.05)^t', 'y = 100(1.05)^x'], ['V=4/3 pi r^3', 'y = 4/3 pi x^3'], ['d = 2sqrt(t)', 'y = 2sqrt(x)'],
+    ['h(t) = -16t^2 + 64t', 'h(x) = -16x^2 + 64x'], ['h(t) = -16t^2 + vt + 6', 'h(x) = -16x^2 + vx + 6'], ['s = e^(2t)', 'y = e^(2x)'],
+  ])('%s as a curve is %s', (text, curve) => expect(inX(text)).toBe(curve))
+  it.each(['y = 3t + 1x', 'm = 3', 'c = sqrt(a^2 + b^2)', 'x = 3', 't^2 + 1', 'f(x) = 2x', 'h(t) = 5', 'h(t) = 2x + t'])('%s has no such curve', (text) => expect(inX(text)).toBeNull())
+
+  it('theta typed as a word is the angle, not the letters t, h, e, t, a', () => {
+    for (const [typed, same] of [['y = sin(theta)', 'y = sin(x)'], ['y = 2sin(3theta)', 'y = 2sin(3x)'], ['y = cos(2 Theta)', 'y = cos(2x)']] as const) {
+      const [a, b] = [parseRows([typed]), parseRows([same])]
+      expect(a.sliders, typed).toEqual([])
+      expect(a.rows[0]!.shape.kind, typed).toBe(b.rows[0]!.shape.kind)
+    }
+    expect(parseRows(['r = 2cos(theta)']).rows[0]!.shape).toMatchObject({ kind: 'error' })
   })
 })

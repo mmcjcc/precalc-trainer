@@ -450,6 +450,29 @@ function checkSigns(prepared: string): void {
   }
 }
 
+/**
+ * "x2", "3x2" and "(x - 2)2": a power typed without its ^. Read as a product it would be a mistake she did not make, and
+ * nobody writes 2x that way round, so she is asked. "(x + 1)2x" and "(1/2)3^x" stay products: that number belongs to
+ * what comes behind it. The 1 of "x1 = 3, x2 = -2" is only a name.
+ */
+function checkLostCaret(src: string, offset: number): void {
+  for (const m of src.matchAll(/([A-Za-z]+|\))(\d+)(?![\d.]|\s*\^)/g)) {
+    const at = m.index + m[1]!.length
+    if (m[1] === ')') {
+      if (/^\s*[A-Za-z]/.test(src.slice(at + m[2]!.length))) continue
+      throw new LineError(`The ${m[2]} after the ) could mean two things. For a power, type )^${m[2]}. To multiply, write the ${m[2]} in front.`, offset + at, m[2]!.length)
+    }
+    const letter = segmentLetters(m[1]!).pop()!
+    if (letter.length > 1) continue
+    const behind = /^[a-z]/i.exec(src.slice(at + m[2]!.length))
+    // 1.2e3 is the calculator's power of ten.
+    if (m[1]!.toLowerCase() === 'e' && !behind && /\d\.?$/.test(src.slice(0, m.index))) continue
+    if (letter === 'e' && behind) throw new LineError(`For a power of e, type e^(${m[2]}${behind[0]}), with the power in parentheses.`, offset + at - 1, 2 + m[2]!.length)
+    if (m[2] === '1') throw new LineError(`Leave out the 1 after the ${letter}: write just ${letter}.`, offset + at, 1)
+    throw new LineError(`${letter}${m[2]} could mean two things. For a power, type ${letter}^${m[2]}. To multiply, type ${m[2]}${letter}.`, offset + at - 1, 1 + m[2]!.length)
+  }
+}
+
 /** Parses one side; `offset` is where the side starts in the (normalized) line. */
 function parseSide(raw: string, offset: number): { node: MathNode; src: string } {
   const lead = raw.length - raw.trimStart().length
@@ -457,6 +480,7 @@ function parseSide(raw: string, offset: number): { node: MathNode; src: string }
   if (!trimmed) {
     throw new LineError('One side of the relation is empty — every line needs both sides.', offset)
   }
+  checkLostCaret(trimmed, offset + lead)
   let prepared: string
   try {
     prepared = insertImplicitMul(trimmed)

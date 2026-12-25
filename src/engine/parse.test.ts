@@ -91,6 +91,13 @@ describe('the ways a number or a formula is typed', () => {
     ['x; 2', /do not understand: ;/], ["26'", /do not understand/], ['?', /do not understand/], ['', /first/], ['+', /too early/], ['x = 3', /not an equation/],
   ])('%s is sent back with what is wrong', (text, says) => expect(at7(text)).toMatch(says))
 
+  it.each([
+    ['x2 - 4', /^x2 could mean two things\. For a power, type x\^2\. To multiply, type 2x\.$/], ['3x2 + 5x', /type x\^2/], ['X2', /type x\^2/], ['x10', /type x\^10/],
+    ['(x - 2)2', /The 2 after the \) .* type \)\^2/], ['(x-2)2(x+3)', /type \)\^2/], ['-4(x-1)3 + 2', /type \)\^3/], ['e2x', /type e\^\(2x\)/],
+    ['x1', /write just x/],
+  ])('%s: a power typed without its ^ is asked about, not read as a product', (text, says) => expect(at7(text)).toMatch(says))
+  it.each([['(x + 1)2x', 112], ['log2(8)', 3], ['2x', 14], ['(3)(2)', 6], ['x * 2', 14], ['x^2(3)', 147], ['(1/2)3^x', 1093.5], ['-(1/2)2^(x - 1) + 3', -29], ['x2^x', 896]])('%s has no lost ^', (text, value) => expect(at7(text)).toBeCloseTo(value, 9))
+
   it('what only looks like a cube root or a power of ten is something else', () => {
     expect(at7('x³√(4)')).toBe(686)
     expect(at7('2e-3')).toBeCloseTo(2 * Math.E - 3, 9)

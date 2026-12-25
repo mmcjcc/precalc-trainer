@@ -387,6 +387,27 @@ describe('kept on the device', () => {
   })
 })
 
+describe('a formula from class', () => {
+  it('s = -16t^2 + 64t draws nothing as it stands: one tap makes it a curve', async () => {
+    renderPage()
+    type(1, 's = -16t^2 + 64t')
+    const draw = await screen.findByRole('button', { name: 'Draw y = -16x^2 + 64x' })
+    expect(document.querySelector('[data-row-curve]')?.textContent).toContain('This gives s one number.')
+    fireEvent.click(draw)
+    expect(useGraphStore.getState().rows[0]!.text).toBe('y = -16x^2 + 64x')
+    await waitFor(() => expect(document.querySelector('[data-row-curve]')).toBeNull())
+  })
+
+  it('a letter that another row gives a value stays a value', async () => {
+    renderPage()
+    type(1, 'A = 2w')
+    await screen.findByRole('button', { name: 'Draw y = 2x' })
+    act(() => void useGraphStore.getState().addRow(useGraphStore.getState().rows[0]!.id))
+    type(2, 'w = 5')
+    await waitFor(() => expect(document.querySelector('[data-row-curve]')).toBeNull())
+  })
+})
+
 describe('the math keypad', () => {
   it('what a row of numbers comes to is brought into view over the keypad', { timeout: PAGE_TIMEOUT }, async () => {
     installPointer(true)
