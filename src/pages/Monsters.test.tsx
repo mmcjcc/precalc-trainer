@@ -185,7 +185,7 @@ describe('a monster’s card', () => {
     expect(card.getAttribute('aria-modal')).toBe('true')
     expect(card.querySelector('svg[data-monster="no_sign_flip"]')!.getAttribute('aria-hidden')).toBe('true')
     expect(card.textContent).toContain('On the loose')
-    expect(card.textContent).toContain(ERROR_PATTERNS.no_sign_flip.title)
+    expect(card.textContent).toContain(readMath(ERROR_PATTERNS.no_sign_flip.title))
     expect(card.textContent).toContain(SPECIES[0]!.personality)
     expect(card.textContent).toContain(readMath(ERROR_PATTERNS.no_sign_flip.lesson))
     expect(card.textContent).toContain('Example:')

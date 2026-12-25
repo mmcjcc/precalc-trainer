@@ -80,7 +80,7 @@ describe('ElectronFlow: a configuration', () => {
     click('Check answer')
     const alert = screen.getByRole('alert')
     expect(alert.textContent).toContain('Subshells fill in a fixed order')
-    expect(alert.textContent).toContain(wrong.witness)
+    expect(alert.textContent).toContain(readMath(wrong.witness))
     expect(alert.textContent).toContain('Example:')
     expect(finals()).toMatchObject([{ correct: false, pattern: 'ec_filling_order', via: 'text' }])
 

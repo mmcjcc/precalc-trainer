@@ -2,6 +2,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { readMath } from '@/components/powers'
 import { generateProblem } from '@/content'
 import type { TrigIdentitiesAnswer, TrigPart } from '@/content/types'
 import { ERROR_PATTERNS } from '@/engine'
@@ -85,7 +86,7 @@ describe('TrigIdentitiesFlow — ti.express (parts)', () => {
       enterPart(part2, a.trapAnswer!)
       click('Check')
       const alert = screen.getByRole('alert')
-      expect(alert.textContent).toContain(ERROR_PATTERNS[a.trap!].title)
+      expect(alert.textContent).toContain(readMath(ERROR_PATTERNS[a.trap!].title))
       expect(finals()).toHaveLength(3)
       expect(finals()[2]).toMatchObject({ correct: false, pattern: a.trap })
 
@@ -126,7 +127,7 @@ describe.each(['ti.simplify', 'ti.verify'] as const)('TrigIdentitiesFlow — %s 
       fireEvent.change(field('Next line'), { target: { value: a.trapAnswer! } })
       click('Check this line')
       const alert = screen.getByRole('alert')
-      expect(alert.textContent).toContain(ERROR_PATTERNS[a.trap!].title)
+      expect(alert.textContent).toContain(readMath(ERROR_PATTERNS[a.trap!].title))
       expect(rejected()).toMatchObject([{ pattern: a.trap }])
 
       // Walk canonical steps to completion
@@ -156,7 +157,7 @@ describe.each(['ti.simplify', 'ti.verify'] as const)('TrigIdentitiesFlow — %s 
       // Pick wrong card
       fireEvent.click(screen.getByRole('button', { name: new RegExp(wrongCard.text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) }))
       const alert = screen.getByRole('alert')
-      expect(alert.textContent).toContain(ERROR_PATTERNS[wrongCard.mistake as keyof typeof ERROR_PATTERNS].title)
+      expect(alert.textContent).toContain(readMath(ERROR_PATTERNS[wrongCard.mistake as keyof typeof ERROR_PATTERNS].title))
       expect(rejected()).toMatchObject([{ pattern: wrongCard.mistake, via: 'card' }])
 
       // Pick right card

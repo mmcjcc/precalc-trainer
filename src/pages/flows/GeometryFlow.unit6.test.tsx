@@ -117,7 +117,7 @@ function walk(a: GeometryAnswer, typed: Record<string, string> = {}) {
       click(checkName)
       const alert = screen.getByRole('alert')
       const info = ERROR_PATTERNS[a.trap]
-      expect(alert.textContent).toContain(info.title)
+      expect(alert.textContent).toContain(readMath(info.title))
       expect(alert.textContent).toContain(readMath(info.lesson))
       expect(alert.textContent).toContain('Example:')
       expect(showsAnswer(alert.textContent ?? '', stageDisplay(stage)), stageDisplay(stage)).toBe(false)

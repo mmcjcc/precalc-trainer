@@ -104,11 +104,11 @@ function walk(a: MoleAnswer) {
       click(checkName)
       const alert = screen.getByRole('alert')
       const info = ERROR_PATTERNS[a.trap]
-      expect(alert.textContent).toContain(info.title)
+      expect(alert.textContent).toContain(readMath(info.title))
       expect(alert.textContent).toContain(readMath(info.lesson))
       const grade = gradeMoStage(a, stage.id, a.trapAnswer)
       if (grade.verdict !== 'mistake') throw new Error(`trap graded ${grade.verdict}`)
-      expect(alert.textContent).toContain(grade.witness)
+      expect(alert.textContent).toContain(readMath(grade.witness))
       // The card never shows this part's answer (an example that would is blanked).
       expect(stageLeaks(stage, alert.textContent ?? '')).toBe(false)
       expect(finals()).toHaveLength(before + 1)

@@ -8,6 +8,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { readMath } from '@/components/powers'
 import { generateProblem, getModule } from '@/content'
 import type { ProblemInstance } from '@/content/types'
 import { ERROR_PATTERNS } from '@/engine'
@@ -304,7 +305,7 @@ describe('the problem screen on a phone', () => {
       })
       expect(reveal.calls).toBe(1)
       const verdict = screen.getByRole('alert')
-      expect(verdict.textContent).toContain(ERROR_PATTERNS.exp_domain_range_swapped.title)
+      expect(verdict.textContent).toContain(readMath(ERROR_PATTERNS.exp_domain_range_swapped.title))
       const chip = screen.getByRole('button', { name: 'Stuck?' })
       expect(verdict.compareDocumentPosition(chip) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
       fireEvent.click(chip)

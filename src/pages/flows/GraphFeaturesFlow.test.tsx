@@ -80,7 +80,7 @@ describe('GraphFeaturesFlow', () => {
     const alert = screen.getByRole('alert')
     expect(alert.textContent).toContain('U joins intervals, not points')
     expect(alert.textContent).toContain('U joins intervals')
-    expect(alert.textContent).toContain('(7.25, -9.25)')
+    expect(alert.textContent).toContain('(7.25, −9.25)')
     expect(alert.textContent).toMatch(/backwards/)
     expect(screen.getAllByText(/Looks right\./)).toHaveLength(5)
     expect(screen.getByLabelText('Local min').getAttribute('aria-invalid')).toBe('true')
@@ -97,7 +97,7 @@ describe('GraphFeaturesFlow', () => {
     expect(hints.textContent).toContain('U joins intervals (sets of numbers)')
     expect(hints.textContent).toContain('(-inf, -5] U (2, 7]')
     expect(hints.textContent).toContain('{x | x <= -5 or 2 < x <= 7}')
-    expect(hints.textContent).toContain('(-2.5, -5.5) and (7.25, -9.25)')
+    expect(hints.textContent).toContain('(−2.5, −5.5) and (7.25, −9.25)')
 
     typeField('Local min', '(-2.5, -5.5) and (7.25, -9.25)')
     fireEvent.click(screen.getByRole('button', { name: 'Check' }))

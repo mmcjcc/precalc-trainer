@@ -89,7 +89,7 @@ function walk(a: IonicBondingAnswer) {
       click(checkName)
       const alert = screen.getByRole('alert')
       const info = ERROR_PATTERNS[a.trap]
-      expect(alert.textContent).toContain(info.title)
+      expect(alert.textContent).toContain(readMath(info.title))
       expect(alert.textContent).toContain(readMath(info.lesson))
       // The card blanks a wrong → right example that would show this part's answer (the reused
       // ec_ entry prints a bracketed core some ions have as their whole answer).
@@ -101,7 +101,7 @@ function walk(a: IonicBondingAnswer) {
       }
       const grade = gradeIbStage(a, stage.id, a.trapAnswer)
       if (grade.verdict !== 'mistake') throw new Error(`trap graded ${grade.verdict}`)
-      expect(alert.textContent).toContain(grade.witness)
+      expect(alert.textContent).toContain(readMath(grade.witness))
       expect(answerLeaks(alert.textContent ?? '', stage.answerText)).toBe(false)
       expect(finals()).toHaveLength(before + 1)
       expect(finals()[before]).toMatchObject({ correct: false, pattern: a.trap, via: 'text' })

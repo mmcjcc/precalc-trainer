@@ -56,7 +56,7 @@ describe('FunctionOpsFlow table', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Check' }))
     const alert = screen.getByRole('alert')
     const info = ERROR_PATTERNS[a.trap as keyof typeof ERROR_PATTERNS]
-    expect(alert.textContent).toContain(info.title)
+    expect(alert.textContent).toContain(readMath(info.title))
     expect(alert.textContent).toContain('→')
     expect(finals()).toMatchObject([{ correct: false, pattern: a.trap, via: 'text' }])
 
@@ -118,7 +118,7 @@ describe('FunctionOpsFlow graphs', () => {
 
     typeField('Value', a.trapAnswer)
     fireEvent.click(screen.getByRole('button', { name: 'Check' }))
-    expect(screen.getByRole('alert').textContent).toContain(ERROR_PATTERNS[a.trap as keyof typeof ERROR_PATTERNS].title)
+    expect(screen.getByRole('alert').textContent).toContain(readMath(ERROR_PATTERNS[a.trap as keyof typeof ERROR_PATTERNS].title))
     expect(finals()).toMatchObject([{ correct: false, pattern: a.trap, via: 'text' }])
 
     view.unmount()
@@ -156,7 +156,7 @@ describe('FunctionOpsFlow formulas', () => {
 
     typeField('Formula', a.trapAnswer)
     fireEvent.click(screen.getByRole('button', { name: 'Check' }))
-    expect(screen.getByRole('alert').textContent).toContain(ERROR_PATTERNS[a.trap as keyof typeof ERROR_PATTERNS].title)
+    expect(screen.getByRole('alert').textContent).toContain(readMath(ERROR_PATTERNS[a.trap as keyof typeof ERROR_PATTERNS].title))
     expect(finals()).toMatchObject([{ correct: false, pattern: a.trap, via: 'text' }])
 
     view.unmount()

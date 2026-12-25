@@ -81,7 +81,7 @@ describe.each(TEMPLATES)('%s %s on the screen', (module, templateId) => {
       const { p, a, path } = load(module, templateId)
       renderAt(path)
       expect(screen.getByText(p.instructions)).toBeTruthy()
-      expect(screen.getAllByText(a.prompt).length).toBeGreaterThan(0)
+      expect(screen.getAllByText(readMath(a.prompt)).length).toBeGreaterThan(0)
       expect(screen.queryByRole('heading', { name: 'The answer, worked out' })).toBeNull()
       if (a.type === 'expLogGraphs' && a.question === 'match' && a.matchMode === 'graph') {
         // The four graphs are the question, so they are on screen, but none announces its formula.
@@ -100,12 +100,12 @@ describe.each(TEMPLATES)('%s %s on the screen', (module, templateId) => {
           click('Check')
           const alert = screen.getByRole('alert')
           const info = ERROR_PATTERNS[a.trap]
-          expect(alert.textContent).toContain(info.title)
+          expect(alert.textContent).toContain(readMath(info.title))
           expect(alert.textContent).toContain(readMath(info.lesson))
           expect(alert.textContent).toContain('Example:')
           const g = grade(p, part.id, a.trapAnswer)
           if (g.verdict !== 'mistake') throw new Error(`trap graded ${g.verdict}`)
-          expect(alert.textContent).toContain(g.witness)
+          expect(alert.textContent).toContain(readMath(g.witness))
           if (part.kind !== 'choice') expect(anyShows([alert.textContent ?? ''], [part.answerText]), 'the note names the answer').toBe(false)
           expect(finals()).toHaveLength(before + 1)
           expect(finals()[before]).toMatchObject({ correct: false, pattern: a.trap, via: 'text' })

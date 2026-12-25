@@ -66,6 +66,11 @@ describe('exact value problems', () => {
     expect(h.verdict === 'mistake' && h.witness).toBe('log₂(8) asks: 2 to what power gives 8? That power is 3. Dividing 8 by 2 answers a different question.')
   })
 
+  it('grades an answer with a factorial instead of failing on it', () => {
+    for (const problem of ['log_2(8)', 'ln(e^3)']) expect(gradeLogValue(problem, '2!').verdict, problem).toBe('wrong')
+    expect(gradeLogValue('log_5(7)', '3!', { decimal: { places: 3 } }).verdict).toBe('wrong')
+  })
+
   it('a calculator decimal is not the exact answer (and the message does not give it away)', () => {
     const g = gradeLogValue('log_2(8)', '2.999')
     expect(g.verdict).toBe('wrong')

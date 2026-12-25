@@ -85,7 +85,7 @@ function walk(a: GeometryAnswer) {
       click(checkName)
       const alert = screen.getByRole('alert')
       const info = ERROR_PATTERNS[a.trap]
-      expect(alert.textContent).toContain(info.title)
+      expect(alert.textContent).toContain(readMath(info.title))
       expect(alert.textContent).toContain(readMath(info.lesson))
       expect(alert.textContent).toContain('Example:')
       expect(alert.textContent).not.toContain(stageDisplay(stage))
@@ -225,7 +225,7 @@ describe('GeometryFlow unit 3 parts', () => {
       click('Check Parallel?')
       const alert = screen.getByRole('alert')
       const info = ERROR_PATTERNS.geo_parallel_only_when_not
-      expect(alert.textContent).toContain(info.title)
+      expect(alert.textContent).toContain(readMath(info.title))
       expect(alert.textContent).toContain(readMath(info.lesson))
       expect(alert.textContent).toContain('do not show that the lines meet')
       expect(finals()).toHaveLength(1)

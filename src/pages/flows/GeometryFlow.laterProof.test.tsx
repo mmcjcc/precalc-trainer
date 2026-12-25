@@ -3,6 +3,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { readMath } from '@/components/powers'
 import { generateProblem } from '@/content'
 import { GEO_KEYS, canonicalEntries, type GeometryAnswer } from '@/content/modules/geometry'
 import { gradeGeoStage, stageDisplay } from '@/content/modules/geometry/grade'
@@ -73,8 +74,8 @@ describe.each(CASES)('later proof on screen: $skeleton, $asks', (c) => {
           click(check)
           const alert = screen.getByRole('alert')
           const info = ERROR_PATTERNS[grade.mistake]
-          expect(alert.textContent).toContain(info.title)
-          expect(alert.textContent).toContain(grade.witness)
+          expect(alert.textContent).toContain(readMath(info.title))
+          expect(alert.textContent).toContain(readMath(grade.witness))
           expect(alert.textContent).not.toContain(stageDisplay(stage))
           expect(finals().at(-1)).toMatchObject({ correct: false, pattern: grade.mistake })
         }

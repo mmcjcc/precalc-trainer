@@ -163,6 +163,14 @@ describe('gradeZeros', () => {
     }
     expect(gradeZeros(P, [{ zero: '3' }, { zero: '-1' }, { zero: '1/2' }]).verdict).toBe('correct')
   })
+  it('asks for the fraction when a zero is written as a rounded decimal, and does not count it', () => {
+    const f = '(3x + 2)(4x - 1)(x - 2)'
+    for (const zero of ['-0.67', '-0.667', '−0.66', 'x = -0.6666667', '-0.66666666667'])
+      expect(gradeZeros(f, [{ zero }, { zero: '0.25' }, { zero: '2' }]), zero).toMatchObject({ verdict: 'invalid', index: 0, message: expect.stringMatching(/ is a rounded decimal\. Write that zero exactly, as a fraction\.$/) })
+    // Decimals that are not a rounded zero are graded as they stand.
+    for (const zero of ['-0.7', '-0.65', '0.24', '1.99']) expect(gradeZeros(f, [{ zero }, { zero: '0.25' }, { zero: '2' }]).verdict, zero).toBe('wrong')
+    expect(gradeZeros(f, '-2/3, 0.25, 2.00').verdict).toBe('correct')
+  })
 
   it('with multiplicities', () => {
     expect(gradeZeros(P, rows(['-1', 2], ['3', 1], ['1/2', '3']))).toMatchObject({

@@ -2,6 +2,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { readMath } from '@/components/powers'
 import { asWritten } from '@/components/proseMathTesting'
 import { generateProblem } from '@/content'
 import { anyShows, numberForms } from '@/content/modules/explog/text'
@@ -65,7 +66,7 @@ function walk(a: LogFormsAnswer) {
   click('Check the answer')
   const alert = screen.getByRole('alert')
   expect(alert.textContent).toContain('Not quite:')
-  expect(alert.textContent).toContain(ERROR_PATTERNS[a.trap].title)
+  expect(alert.textContent).toContain(readMath(ERROR_PATTERNS[a.trap].title))
   expect(anyShows([alert.textContent ?? ''], forms), alert.textContent ?? '').toBe(false)
   expect(finals()).toHaveLength(1)
   expect(finals()[0]).toMatchObject({ correct: false, pattern: a.trap, via: 'text' })

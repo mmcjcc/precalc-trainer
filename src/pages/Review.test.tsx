@@ -2,6 +2,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { readMath } from '@/components/powers'
 import { generateProblem, getModule } from '@/content'
 import { setSatGateForTests } from '@/content/sat/gate'
 import { buildReviewSet } from '@/pages/review/buildReview'
@@ -169,7 +170,7 @@ describe('Unit 1 review', () => {
       fireEvent.click(within(bar()).getByRole('button', { name: 'Skip' }))
     }
 
-    expect(screen.getByText(ERROR_PATTERNS.infinity_bracket.title)).toBeTruthy()
+    expect(screen.getByText(readMath(ERROR_PATTERNS.infinity_bracket.title))).toBeTruthy()
     expect(screen.getByText('0 of 1 right on the first try')).toBeTruthy()
     const practice = screen.getByRole('link', { name: `Practice ${getModule('numberLine').title}` })
     expect(practice.getAttribute('href')).toBe('/m/numberLine')

@@ -170,7 +170,7 @@ describe('PiecewiseRateFlow graph', () => {
 
     typeField(a.parts![0]!.label, ask.trapText!)
     clickCheck()
-    expect(screen.getByRole('alert').textContent).toContain(ERROR_PATTERNS[a.trap as keyof typeof ERROR_PATTERNS].title)
+    expect(screen.getByRole('alert').textContent).toContain(readMath(ERROR_PATTERNS[a.trap as keyof typeof ERROR_PATTERNS].title))
     expect(finals()).toMatchObject([{ correct: false, pattern: a.trap, via: 'text' }])
 
     view.unmount()
@@ -224,7 +224,7 @@ describe('PiecewiseRateFlow domain', () => {
 
     typeField('Domain', trap.text!)
     clickCheck()
-    expect(screen.getByRole('alert').textContent).toContain(ERROR_PATTERNS[a.trap as keyof typeof ERROR_PATTERNS].title)
+    expect(screen.getByRole('alert').textContent).toContain(readMath(ERROR_PATTERNS[a.trap as keyof typeof ERROR_PATTERNS].title))
     expect(finals()).toMatchObject([{ correct: false, pattern: a.trap, via: 'text' }])
 
     view.unmount()
@@ -287,7 +287,7 @@ describe('PiecewiseRateFlow continuity', () => {
 
     typeField('k', trap.text!)
     clickCheck()
-    expect(screen.getByRole('alert').textContent).toContain(ERROR_PATTERNS[a.trap as keyof typeof ERROR_PATTERNS].title)
+    expect(screen.getByRole('alert').textContent).toContain(readMath(ERROR_PATTERNS[a.trap as keyof typeof ERROR_PATTERNS].title))
     expect(finals()).toMatchObject([{ correct: false, pattern: a.trap, via: 'text' }])
 
     view.unmount()
@@ -325,7 +325,7 @@ describe('PiecewiseRateFlow write', () => {
 
     fillRows(trap.rows!)
     clickCheck()
-    expect(screen.getByRole('alert').textContent).toContain(ERROR_PATTERNS[a.trap as keyof typeof ERROR_PATTERNS].title)
+    expect(screen.getByRole('alert').textContent).toContain(readMath(ERROR_PATTERNS[a.trap as keyof typeof ERROR_PATTERNS].title))
     expect(finals()).toMatchObject([{ correct: false, pattern: a.trap, via: 'text' }])
 
     view.unmount()

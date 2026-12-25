@@ -95,7 +95,7 @@ function walk(a: ReactionsAnswer) {
       click(checkName)
       const alert = screen.getByRole('alert')
       const info = ERROR_PATTERNS[a.trap]
-      expect(alert.textContent).toContain(info.title)
+      expect(alert.textContent).toContain(readMath(info.title))
       expect(alert.textContent).toContain(readMath(info.lesson))
       // The card blanks a wrong → right example that would show this part's answer.
       const answers = [stage.answerText, ...(stage.accept ?? [])]
@@ -103,7 +103,7 @@ function walk(a: ReactionsAnswer) {
       else expect(alert.textContent).not.toContain('Example:')
       const grade = gradeRxStage(a, stage.id, a.trapAnswer)
       if (grade.verdict !== 'mistake') throw new Error(`trap graded ${grade.verdict}`)
-      expect(alert.textContent).toContain(grade.witness)
+      expect(alert.textContent).toContain(readMath(grade.witness))
       for (const answer of answers) expect(singlesOut(stage, alert.textContent ?? '', answer)).toBe(false)
       expect(finals()).toHaveLength(before + 1)
       expect(finals()[before]).toMatchObject({ correct: false, pattern: a.trap, via: 'text' })

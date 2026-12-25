@@ -447,6 +447,8 @@ export function exactEvalLog(node: MathNode): ExactValue | 'undef' {
       return v === 'undef' ? v : exactNeg(v)
     }
     if (rec.fn === 'unaryPlus') return val(0)
+    // A factorial, "3!", has one side only.
+    if (args.length !== 2) throw new Unsupported(`operator ${String(rec.op)}`)
     const a = val(0)
     const b = val(1)
     if (a === 'undef' || b === 'undef') return 'undef'

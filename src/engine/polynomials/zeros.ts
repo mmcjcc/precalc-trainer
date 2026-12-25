@@ -425,6 +425,15 @@ export function gradeZeros(source: FactoredSource, answer: string | readonly Zer
   return checked(() => eitherReading<PolyGrade>(answer, (t) => gradeZerosUnchecked(source, t), (message) => ({ verdict: 'invalid', reason: 'unreadable', message })))
 }
 
+/** Is `typed` a decimal that stands for `exact` with digits left off: 0.67, 0.667 or 0.666 for 2/3? (0.25 is 1/4 itself.) */
+function roundsTo(exact: { n: number; d: number }, typed: string): boolean {
+  const decimals = /^[+-]?\d*\.(\d{2,14})$/.exec(typed)?.[1]
+  if (!decimals || exact.d === 1) return false
+  const unit = 10 ** decimals.length
+  const off = Math.abs((exact.n / exact.d) * unit - Number(typed) * unit)
+  return off > 0.01 && off < 0.99
+}
+
 function gradeZerosUnchecked(source: FactoredSource, answer: string | readonly ZeroAnswer[]): PolyGrade {
   const m = build(source)
   if (!m) return { verdict: 'unsupported', message: NOT_FACTORED }
@@ -441,6 +450,10 @@ function gradeZerosUnchecked(source: FactoredSource, answer: string | readonly Z
     const label = r.zero.match(/^\s*x\s*=/i)
     const body = label ? r.zero.slice(label[0].length) : r.zero
     if (!body.trim()) return { verdict: 'invalid', reason: 'unreadable', message: `Zero ${i + 1} is empty: type a number, or remove the row.`, index: i }
+    const typed = plain(body).trim()
+    if (m.zeros.some((z) => roundsTo(z.zero, typed))) {
+      return { verdict: 'invalid', reason: 'unreadable', message: `${pretty(typed)} is a rounded decimal. Write that zero exactly, as a fraction.`, index: i }
+    }
     const n = readNumber(plain(body))
     if (!n.ok) return invalidParse({ ...n.error, position: n.error.position + r.start + (label ? label[0].length : 0) }, i)
     let mult: number | null = null

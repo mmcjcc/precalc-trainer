@@ -6,6 +6,7 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { readMath } from '@/components/powers'
 import { generateProblem, MODULES } from '@/content'
 import { lessonOf } from '@/content/parts/define'
 import { answerEntries, trapEntries } from '@/content/parts/grade'
@@ -48,8 +49,8 @@ describe('the lessons on the screen', () => {
         check(part.label)
         // A number and its unit are joined by a space that does not break.
         const alert = screen.getByRole('alert').textContent!.replace(/\u00a0/g, ' ')
-        expect(alert).toContain(ERROR_PATTERNS[trap.id].title)
-        expect(alert).toContain(trap.witness)
+        expect(alert).toContain(readMath(ERROR_PATTERNS[trap.id].title))
+        expect(alert).toContain(readMath(trap.witness))
       }
       enter(part, answerEntries(part))
       check(part.label)

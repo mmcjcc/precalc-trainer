@@ -86,7 +86,7 @@ function walk(a: GeometryAnswer) {
       click(checkName)
       const alert = screen.getByRole('alert')
       const info = ERROR_PATTERNS[a.trap]
-      expect(alert.textContent).toContain(info.title)
+      expect(alert.textContent).toContain(readMath(info.title))
       expect(alert.textContent).toContain(readMath(info.lesson))
       expect(alert.textContent).toContain('Example:')
       expect(alert.textContent).not.toContain(stageDisplay(stage))
@@ -185,7 +185,7 @@ describe('GeometryFlow unit 2 choices and reasons', () => {
       click(`Check ${a.stages[0]!.label}`)
       const alert = screen.getByRole('alert')
       expect(alert.textContent).toContain('That choice does not answer this part.')
-      expect(alert.textContent).not.toContain(ERROR_PATTERNS[a.trap].title)
+      expect(alert.textContent).not.toContain(readMath(ERROR_PATTERNS[a.trap].title))
       expect(finals()[0]).toMatchObject({ correct: false, via: 'text' })
       expect(finals()[0]?.pattern).toBeUndefined()
       click('Nudge me')

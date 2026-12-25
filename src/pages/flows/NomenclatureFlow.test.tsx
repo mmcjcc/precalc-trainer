@@ -89,7 +89,7 @@ function walk(a: NomenclatureAnswer) {
       const shown = nmShown(stage, gradeNmStage(a, stage.id, a.trapAnswer), a.trapAnswer)
       if (shown.kind !== 'mistake') throw new Error('the promised trap is not shown as a mistake')
       expect(alert.textContent).toContain(shown.title)
-      expect(alert.textContent).toContain(shown.witness)
+      expect(alert.textContent).toContain(readMath(shown.witness))
       if (shown.lesson) expect(alert.textContent).toContain(readMath(shown.lesson))
       if (shown.example) expect(alert.textContent).toContain('Example:')
       expect(finals()).toHaveLength(before + 1)

@@ -100,14 +100,14 @@ function walk(a: SignChartsAnswer) {
       click(box.check)
       const alert = screen.getByRole('alert')
       const info = ERROR_PATTERNS[a.trap]
-      expect(alert.textContent).toContain(info.title)
+      expect(alert.textContent).toContain(readMath(info.title))
       expect(alert.textContent).toContain(readMath(info.lesson))
       expect(alert.textContent).toContain('Example:')
       const entered = stage.id === 'signs' ? a.trapAnswer.replace(/,/g, ' ').replace(/\s+/g, ' ').trim() : a.trapAnswer
       const grade = gradeScStage(a, stage.id, entered)
       if (grade.verdict !== 'mistake') throw new Error(`trap graded ${grade.verdict}`)
       expect(grade.mistake).toBe(a.trap)
-      expect(alert.textContent).toContain(grade.witness)
+      expect(alert.textContent).toContain(readMath(grade.witness))
       expect(finals()).toHaveLength(before + 1)
       expect(finals()[before]).toMatchObject({ correct: false, pattern: a.trap, via: 'text' })
       click(box.check)

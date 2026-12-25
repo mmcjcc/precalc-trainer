@@ -75,7 +75,7 @@ describe.each(TEMPLATES)('%s on the screen', (templateId) => {
           click('Check')
           const alert = screen.getByRole('alert')
           const info = ERROR_PATTERNS[a.trap!]
-          expect(alert.textContent).toContain(info.title)
+          expect(alert.textContent).toContain(readMath(info.title))
           expect(alert.textContent).toContain(readMath(info.lesson))
           expect(alert.textContent).toContain('Example:')
           const g = gradeOptPart(a, part, a.trapAnswer!)
@@ -230,7 +230,7 @@ describe('the optimization screen', () => {
       click('Check')
       enter(pens.a.stages[1]!, 'A = 2xy')
       click('Check')
-      expect(screen.getByRole('alert').textContent).toContain(ERROR_PATTERNS.opt_area_wrong_count.title)
+      expect(screen.getByRole('alert').textContent).toContain(readMath(ERROR_PATTERNS.opt_area_wrong_count.title))
       expect(finals().at(-1)).toMatchObject({ correct: false, pattern: 'opt_area_wrong_count' })
       view.unmount()
       resetStoreForTests()
@@ -243,7 +243,7 @@ describe('the optimization screen', () => {
       // −a/(2b) with this problem's a and b, as an expression: what her page had for the pigpen, −(−2)/(2·500).
       enter(pen.a.stages[3]!, `-(${pen.p.params.a})/(2*(${pen.p.params.b}))`)
       click('Check')
-      expect(screen.getByRole('alert').textContent).toContain(ERROR_PATTERNS.opt_vertex_ab_swapped.title)
+      expect(screen.getByRole('alert').textContent).toContain(readMath(ERROR_PATTERNS.opt_vertex_ab_swapped.title))
       expect(finals().at(-1)).toMatchObject({ correct: false, pattern: 'opt_vertex_ab_swapped' })
     },
     FLOW_TIMEOUT,

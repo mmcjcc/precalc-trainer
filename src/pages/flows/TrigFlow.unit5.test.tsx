@@ -95,7 +95,7 @@ describe.each(TEMPLATES)('%s %s on the screen', (module, templateId) => {
           answer(part, a.trapAnswer!)
           const alert = screen.getByRole('alert')
           const info = ERROR_PATTERNS[a.trap!]
-          expect(alert.textContent).toContain(info.title)
+          expect(alert.textContent).toContain(readMath(info.title))
           expect(alert.textContent).toContain(readMath(info.lesson))
           const g = gradeTrigPart(part, a.trapAnswer!)
           if (g.verdict !== 'mistake') throw new Error(`trap graded ${g.verdict}`)

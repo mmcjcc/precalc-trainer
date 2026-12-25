@@ -8,6 +8,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { readMath } from '@/components/powers'
 import { generateProblem } from '@/content'
 import { ERROR_PATTERNS } from '@/engine'
 import { resetKeypadForTests } from '@/components/keypadStore'
@@ -120,7 +121,7 @@ describe.each([WINDOWS.wide, WINDOWS.landscape])('the tablet layout at %i x %i',
       typeOnKeypad('(x+2)ln(7) = ln(2')
       tap('check')
       const alert = within(workArea()).getByRole('alert')
-      expect(alert.textContent).toContain(ERROR_PATTERNS.log_power_as_power.title)
+      expect(alert.textContent).toContain(readMath(ERROR_PATTERNS.log_power_as_power.title))
       expect(document.querySelector('[data-composer-status]')).toBeNull()
       // A kept line, typed on the docked keypad.
       fireEvent.change(line, { target: { value: '(x+2)log(7) = xlog(2)' } })
@@ -143,7 +144,7 @@ describe.each([WINDOWS.wide, WINDOWS.landscape])('the tablet layout at %i x %i',
       expectDockedKeypad()
       typeOnKeypad('(-2, inf)')
       tap('check')
-      expect(within(workArea()).getByRole('alert').textContent).toContain(ERROR_PATTERNS.exp_domain_range_swapped.title)
+      expect(within(workArea()).getByRole('alert').textContent).toContain(readMath(ERROR_PATTERNS.exp_domain_range_swapped.title))
       // Every part, then the completion card in her pane.
       for (const part of p.answer.stages) {
         if (part.kind === 'choice') {
