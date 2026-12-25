@@ -99,6 +99,7 @@ export function printNode(node: MathNode, override?: PrintOverride): Printed {
     return { text: `-${wrap(a, a.prec === SUM || a.prec === NEG)}`, prec: NEG }
   }
   if (rec.fn === 'unaryPlus') return printNode(args[0]!, override)
+  if (args.length !== 2) return { text: n.toString(), prec: ATOM } // a factorial, "3!"
   const a = printNode(args[0]!, override)
   const b = printNode(args[1]!, override)
   if (isOp(n, '+')) {

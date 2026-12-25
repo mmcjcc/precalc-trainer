@@ -95,8 +95,8 @@ describe('GraphFeaturesFlow', () => {
     const hints = screen.getByRole('heading', { name: 'Hints' }).closest('section')!
     expect(within(hints).getByText('Which joiner?')).toBeTruthy()
     expect(hints.textContent).toContain('U joins intervals (sets of numbers)')
-    expect(hints.textContent).toContain('(-inf, -5] U (2, 7]')
-    expect(hints.textContent).toContain('{x | x <= -5 or 2 < x <= 7}')
+    expect(hints.textContent).toContain('(−∞, −5] ∪ (2, 7]')
+    expect(hints.textContent).toContain('{x | x ≤ −5 or 2 < x ≤ 7}')
     expect(hints.textContent).toContain('(−2.5, −5.5) and (7.25, −9.25)')
 
     typeField('Local min', '(-2.5, -5.5) and (7.25, -9.25)')

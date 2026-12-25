@@ -100,7 +100,7 @@ describe('FactoringFlow: sum or difference of cubes (fa.cubes)', () => {
       let alert = screen.getByRole('alert')
       expect(alert.textContent).toContain(readMath(ERROR_PATTERNS.fa_cube_root_coefficient.title))
       expect(alert.textContent).toContain(readMath(ERROR_PATTERNS.fa_cube_root_coefficient.lesson))
-      expect(alert.textContent).toContain(witnessOf(a, 'cubed', { cube1: `${m ** 3}x`, cube2: `${n}` }))
+      expect(alert.textContent).toContain(readMath(witnessOf(a, 'cubed', { cube1: `${m ** 3}x`, cube2: `${n}` })))
       expect(finals()).toMatchObject([{ correct: false, pattern: 'fa_cube_root_coefficient', via: 'text' }])
       // The same boxes again are not a second try.
       click('Check the cube roots')
@@ -128,7 +128,7 @@ describe('FactoringFlow: sum or difference of cubes (fa.cubes)', () => {
       click('Check the answer')
       alert = screen.getByRole('alert')
       expect(alert.textContent).toContain(readMath(ERROR_PATTERNS.fa_cube_middle_sign.title))
-      expect(alert.textContent).toContain(witnessOf(a, 'product', { product: sameSign }))
+      expect(alert.textContent).toContain(readMath(witnessOf(a, 'product', { product: sameSign })))
       expect(alert.textContent).toContain('Example:')
       expect(finals()).toHaveLength(3)
       expect(finals()[2]).toMatchObject({ correct: false, pattern: 'fa_cube_middle_sign' })

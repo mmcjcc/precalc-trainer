@@ -165,6 +165,7 @@ function ratFnInner(node: MathNode, v: string): RatFn {
     return { num: polyNeg(a.num), den: a.den }
   }
   if (rec.fn === 'unaryPlus') return ratFnInner(args[0]!, v)
+  if (args.length !== 2) throw new Unsupported(`operator ${String(rec.op)}`) // a factorial, "3!"
   if (isOp(n, '^')) {
     const e = exactConstant(args[1]!)
     if (e.d !== 1) throw new Unsupported('fractional power')

@@ -24,13 +24,19 @@ const ODD = [
   'x+'.repeat(200), `${'('.repeat(150)}1${')'.repeat(150)}`, '1,'.repeat(200), 'a b '.repeat(100), '9'.repeat(400), '-'.repeat(200),
 ]
 
+/** Typed key by key: the line under a box reads along, so every beginning of an answer has to be readable. */
+const TYPED = [
+  '(-2.5, .3] U [1/2, inf)', '{x | -2 <= x < .5 or x > 3}', '-3.5x^2 + 1/2(x - .25)^(1/3) - √2/3', 'x = -.5 or x = 2/3 ± i√3', 'log_2(8) + ln(e^.5)/3', 'sin²(2x) = 5π/6 + 2kπ',
+  'Ca(NO₃)₂ + 2 e⁻', '1s² 2s² 2p⁶', '3.0 x 10^-5 mol/L', 'iron(III) oxide', '(.5, -3), (0, 1)', '|x - 3| > -.5', '30° 15′', '-(-(.',
+].flatMap((full) => [...full].map((_, i) => full.slice(0, i + 1)))
+
 /** A check that takes longer than this on the test machine would be felt on a phone. */
 const SLOW_MS = 1500
 
 const only = process.env.ODD ?? ''
 const [part = 1, parts = 1] = (process.env.ODD_PART ?? '1/1').split('/').map(Number)
 const TYPES = MODULES.flatMap((m) => m.templates.map((t) => [m.id, t.id] as const))
-  .filter(([m, t]) => !only || m === only || t === only)
+  .filter(([m, t]) => only === '' || only.split(',').some((o) => o === m || o === t))
   .filter((_, i) => i % parts === part - 1)
 
 const errors: string[] = []
@@ -43,7 +49,8 @@ beforeEach(() => {
   errors.length = 0
   window.addEventListener('error', heard)
   vi.spyOn(console, 'error').mockImplementation((...args) => {
-    const text = args.map(String).join(' ')
+    const thrown = args.find((a) => a instanceof Error) as Error | undefined
+    const text = thrown?.stack ?? args.map(String).join(' ')
     if (!/not wrapped in act|Not implemented/.test(text)) errors.push(text)
   })
 })
@@ -71,6 +78,8 @@ it.each(TYPES)('%s %s', (moduleId, templateId) => {
   let seed = 1
   const open = () => {
     cleanup()
+    resetStoreForTests() // no unfinished problem in the way
+    returningStudent()
     render(
       <MemoryRouter initialEntries={[problemPath(moduleId, templateId, seed++)]}>
         <Routes>
@@ -82,29 +91,33 @@ it.each(TYPES)('%s %s', (moduleId, templateId) => {
   }
   open()
   if (boxes().length === 0) return // Cards, choices and numbers from a list only.
+  const type = (text: string) => {
+    for (const el of boxes()) if (el.isConnected) fireEvent.change(el, { target: { value: text } })
+  }
+  /** True when something broke: it is noted, and the next problem is open. */
+  const broke = (text: string) => {
+    if (errors.length === 0 && !/Something went wrong/.test(page())) return false
+    got.push(`«${short(text)}» ${(errors[0] ?? 'shows the error screen').split('\n').slice(0, 4).join(' | ').slice(0, 420)}`)
+    errors.length = 0
+    open()
+    return true
+  }
+  for (const text of TYPED) {
+    type(text)
+    broke(text)
+  }
   for (const text of ODD) {
     // She got it right, or the page is gone: the next problem of the type.
     if (boxes().length === 0 || !checkButton()) open()
-    const all = boxes()
-    if (all.length === 0) continue
+    if (boxes().length === 0) continue
     const before = page()
     const started = performance.now()
-    for (const el of all) if (el.isConnected) fireEvent.change(el, { target: { value: text } })
+    type(text)
     const button = checkButton()
     if (button) fireEvent.click(button)
     const took = performance.now() - started
     if (took > SLOW_MS) got.push(`«${short(text)}» took ${Math.round(took)} ms`)
-    if (errors.length > 0) {
-      got.push(`«${short(text)}» ${errors[0]!.split('\n').slice(0, 4).join(' | ').slice(0, 420)}`)
-      errors.length = 0
-      open()
-      continue
-    }
-    if (/Something went wrong/.test(page())) {
-      got.push(`«${short(text)}» shows the error screen`)
-      open()
-      continue
-    }
+    if (broke(text)) continue
     if (button && text.trim() && page() === before && !document.querySelector('[role=alert]')) got.push(`«${short(text)}» gives no reaction`)
   }
   expect(got).toEqual([])

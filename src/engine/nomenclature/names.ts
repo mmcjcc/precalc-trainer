@@ -68,7 +68,7 @@ export function nameKey(text: string): string {
       out.push('mercury(i)')
       continue
     }
-    const alias = WORD_ALIASES[w]
+    const alias = Object.hasOwn(WORD_ALIASES, w) ? WORD_ALIASES[w] : undefined
     out.push(...(alias ?? elide(w)).split(' '))
   }
   return out.join(' ')

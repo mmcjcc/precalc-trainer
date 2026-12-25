@@ -539,6 +539,7 @@ export function parseSetBuilder(text: string): SetBuilderParseResult {
     return { ok: true, set, variable: variable ?? 'x' }
   }
   const toks = tokenize(plain)
+  if (toks.length === 0) return parseSetBuilder('') // a lone full stop
   try {
     const first = toks[0]!
     const last = toks[toks.length - 1]!

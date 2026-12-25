@@ -269,7 +269,7 @@ describe('QuadraticsFlow: vertex, axis, direction, value', () => {
       expect(screen.getByText(readMath(hit.a.nudge))).toBeTruthy()
       click('Show the rule')
       const hints = screen.getByRole('heading', { name: 'Hints' }).closest('section')!
-      expect(within(hints).getByText('Read the vertex from a(x − h)^2 + k')).toBeTruthy()
+      expect(within(hints).getByText('Read the vertex from a(x − h)² + k')).toBeTruthy()
 
       type('Vertex', hit.a.vertexText)
       click('Check answers')
