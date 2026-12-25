@@ -8,6 +8,7 @@ import type { Rng } from '@/content/rng'
 import type { ErrorPatternId, GeoFigureSpec } from '@/shared/types'
 import type { GeoBuilt } from './build'
 import { formatQty, type GeoQty } from './answer'
+import { completeCenterLines, completeRadiusLines, readCenterLines, readRadiusLines, whereLines, writeEquationLines } from './explain'
 import { pickLetters6 } from './unit6Geom'
 import { rootSay } from './unit7Build'
 import {
@@ -548,7 +549,8 @@ function equationFigure(h: number, k: number, r: number, turn: number, extra: { 
   return packLoose(spec)
 }
 
-function radiusStage(r: number, rule: string, reveal: string, shown: string): ReturnType<typeof numStage> | null {
+/** `shown` is what she has seen by then: the equation and the center. */
+function radiusStage(r: number, rule: string, reveal: string[], shown: string): ReturnType<typeof numStage> | null {
   if (exposes(shown, r)) return null
   const traps: Trap8[] = [
     { id: 'geo_radius_unsquared', value: int(r * r), witness: UNSQUARED },
@@ -560,7 +562,7 @@ function radiusStage(r: number, rule: string, reveal: string, shown: string): Re
     answer: int(r),
     nudge: 'The right side of the standard form is the radius squared, so the radius is the square root of that number.',
     ruleCard: rule,
-    reveal: [reveal],
+    reveal,
     traps,
     givens: [],
   })
@@ -568,8 +570,8 @@ function radiusStage(r: number, rule: string, reveal: string, shown: string): Re
   return stage
 }
 
-function centerStage(h: number, k: number, rule: string, reveal: string): ReturnType<typeof pointStage> | null {
-  if (exposes(reveal, 0)) return null
+function centerStage(h: number, k: number, rule: string, reveal: string[]): ReturnType<typeof pointStage> | null {
+  if (exposes(showPt(h, k), 0)) return null
   const stage = pointStage({
     id: 'a',
     label: 'Center',
@@ -577,7 +579,7 @@ function centerStage(h: number, k: number, rule: string, reveal: string): Return
     y: int(k),
     nudge: 'In standard form, (x − h) and (y − k) put the center at (h, k). The signs in front of h and k are already the subtraction.',
     ruleCard: rule,
-    reveal: [reveal],
+    reveal,
     traps: [{ id: 'geo_center_signs_flipped', x: int(-h), y: int(-k), witness: SIGNS }],
   })
   if (stage.traps.length === 0) return null
@@ -593,10 +595,9 @@ function readEquation(rng: Rng): GeoBuilt | null {
   const turn = offAxis(rng)
   const figure = equationFigure(h, k, r, turn, [], 'Circle O on the coordinate plane, with point A on the circle.')
   if (!figure) return null
-  const centerReveal = `In standard form the center is ${showPt(h, k)}.`
-  if (exposes(centerReveal, r)) return null
-  const center = centerStage(h, k, UNIT8_RULE_IDS.equation, centerReveal)
-  const radius = radiusStage(r, UNIT8_RULE_IDS.equation, `The right side is ${r * r}, so the radius is ${r}.`, `${eq}\n${centerReveal}`)
+  if (exposes(showPt(h, k), r)) return null
+  const center = centerStage(h, k, UNIT8_RULE_IDS.equation, readCenterLines(h, k))
+  const radius = radiusStage(r, UNIT8_RULE_IDS.equation, readRadiusLines(r), `${eq}\n${showPt(h, k)}`)
   if (!center || !radius) return null
   return finish8({
     question: 'circleEquation',
@@ -671,7 +672,7 @@ function writeEquation(rng: Rng): GeoBuilt | null {
     answerId: 'right',
     nudge: 'Standard form puts the center in (x − h) and (y − k), and the radius squared on the right.',
     ruleCard: UNIT8_RULE_IDS.equation,
-    reveal: [`The center is ${showPt(h, k)} and the radius is ${r}, so the equation is ${right}.`],
+    reveal: writeEquationLines(h, k, r, fromPoint ? { letter, at } : null),
     seed: rng.int(1, 1_000_000_000),
     salt: 9,
   })
@@ -748,7 +749,7 @@ function regionProblem(rng: Rng): GeoBuilt | null {
     answerId: correct,
     nudge: 'Compare the distance from the center to the point with the radius. Equal means on the circle, closer means the interior, and farther means the exterior.',
     ruleCard: UNIT8_RULE_IDS.region,
-    reveal: [`The distance from the center to ${letter}, compared with the radius, puts the point ${correct === 'on' ? 'on the circle' : correct === 'in' ? 'in the interior' : 'in the exterior'}.`],
+    reveal: whereLines(h, k, r, { letter, at: spot.at }),
     seed: rng.int(1, 1_000_000_000),
     salt: 11,
   })
@@ -779,15 +780,9 @@ function completeEquation(rng: Rng): GeoBuilt | null {
   const turn = offAxis(rng)
   const figure = equationFigure(h, k, r, turn, [], 'Circle O on the coordinate plane, with point A on the circle.')
   if (!figure) return null
-  const centerReveal = `Half of each linear coefficient, with the sign changed, is a coordinate of the center. The center is ${showPt(h, k)}.`
-  if (exposes(centerReveal, r)) return null
-  const center = centerStage(h, k, UNIT8_RULE_IDS.general, centerReveal)
-  const radius = radiusStage(
-    r,
-    UNIT8_RULE_IDS.general,
-    `After the square is completed, the right side is ${r * r}, so the radius is ${r}.`,
-    `${eq}\n${centerReveal}`,
-  )
+  if (exposes(showPt(h, k), r)) return null
+  const center = centerStage(h, k, UNIT8_RULE_IDS.general, completeCenterLines(h, k))
+  const radius = radiusStage(r, UNIT8_RULE_IDS.general, completeRadiusLines(h, k, r), `${eq}\n${showPt(h, k)}`)
   if (!center || !radius) return null
   return finish8({
     question: 'circleEquation',
@@ -975,8 +970,8 @@ export function handCircleRead(): GeoBuilt {
   const eq = circleEq(3, -2, 25)
   const figure = equationFigure(3, -2, 5, 40, [], 'Circle O on the coordinate plane, with point A on the circle.')
   if (!figure) throw new Error(lastRefuse || 'read figure')
-  const center = centerStage(3, -2, UNIT8_RULE_IDS.equation, `In standard form the center is ${showPt(3, -2)}.`)
-  const radius = radiusStage(5, UNIT8_RULE_IDS.equation, 'The right side is 25, so the radius is 5.', `${eq}\n${showPt(3, -2)}`)
+  const center = centerStage(3, -2, UNIT8_RULE_IDS.equation, readCenterLines(3, -2))
+  const radius = radiusStage(5, UNIT8_RULE_IDS.equation, readRadiusLines(5), `${eq}\n${showPt(3, -2)}`)
   if (!center || !radius) throw new Error(lastRefuse || 'read stages')
   const built = finish8({
     question: 'circleEquation',
@@ -998,8 +993,8 @@ export function handCircleGeneral(): GeoBuilt {
   const eq = generalEq(-6, 4, -12)
   const figure = equationFigure(3, -2, 5, 40, [], 'Circle O on the coordinate plane, with point A on the circle.')
   if (!figure) throw new Error(lastRefuse || 'general figure')
-  const center = centerStage(3, -2, UNIT8_RULE_IDS.general, `Half of each linear coefficient, with the sign changed, is a coordinate of the center. The center is ${showPt(3, -2)}.`)
-  const radius = radiusStage(5, UNIT8_RULE_IDS.general, 'After the square is completed, the right side is 25, so the radius is 5.', `${eq}\n${showPt(3, -2)}`)
+  const center = centerStage(3, -2, UNIT8_RULE_IDS.general, completeCenterLines(3, -2))
+  const radius = radiusStage(5, UNIT8_RULE_IDS.general, completeRadiusLines(3, -2, 5), `${eq}\n${showPt(3, -2)}`)
   if (!center || !radius) throw new Error(lastRefuse || 'general stages')
   const built = finish8({
     question: 'circleEquation',

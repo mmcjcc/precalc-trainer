@@ -6,6 +6,7 @@ import { problemId } from '@/content/registry'
 import { makeRng, type Rng } from '@/content/rng'
 import type { DifficultyKnobs, PeriodicAnswer, ProblemInstance, PtCheck, PtProperty, PtStageId, TemplateDef } from '@/content/types'
 import type { ElementInfo } from '@/engine/chem/elements'
+import { explainPt, explainWhy } from './explain'
 import { assertPeriodic, canonicalAnswer, trapsFor, type PtMistakeId, type PtTrap } from './grade'
 import {
   blockOf,
@@ -60,7 +61,8 @@ interface BuiltStage {
   check: PtCheck
   accept?: string[]
   choices?: { id: string; text: string; trap?: PtMistakeId; witness?: string }[]
-  reveal: (answerText: string) => string
+  /** The worked lines, where the check alone does not say enough. */
+  reveal?: string[]
 }
 
 function byFamily(name: ReturnType<typeof familyOf>): ElementInfo[] {
@@ -115,7 +117,7 @@ function attach(stage: BuiltStage, index: number): PeriodicAnswer['stages'][numb
     ...(choices ? { choices } : {}),
     nudge: stage.nudge,
     ruleCard: stage.ruleCard,
-    reveal: [stage.reveal(answerText)],
+    reveal: stage.reveal ?? explainPt(stage.check),
     traps,
     check: stage.check,
   }
@@ -151,7 +153,7 @@ function buildAnswer(
     prompt,
     stages,
     expectedDisplay: stages.map((stage) => `${stage.label}: ${stage.answerText}`).join('; '),
-    reveal: stages.map((stage) => stage.reveal[0]!),
+    reveal: stages.flatMap((stage) => stage.reveal),
     ruleCards,
     ...promised,
   }
@@ -196,7 +198,6 @@ function locateDrafts(el: ElementInfo, rng: Rng): BuiltStage[] {
       nudge: 'Count the rows from the top of the table.',
       ruleCard: 'pt.row',
       check: { kind: 'period', z: el.z },
-      reveal: (answer) => `Count the rows from the top. The period is ${answer}.`,
     },
     {
       kind: 'text',
@@ -206,7 +207,6 @@ function locateDrafts(el: ElementInfo, rng: Rng): BuiltStage[] {
       ruleCard: 'pt.column',
       check: { kind: 'group', z: el.z },
       ...(el.group == null ? { accept: ['no group', 'no column', 'ungrouped'] } : {}),
-      reveal: (answer) => (answer === 'none' ? 'This element is set below the main table, so it has no column number.' : `Count the columns from the left. The group is ${answer}.`),
     },
     {
       kind: 'text',
@@ -215,7 +215,6 @@ function locateDrafts(el: ElementInfo, rng: Rng): BuiltStage[] {
       nudge: 'The block letter is the subshell that receives the last electron.',
       ruleCard: 'pt.block',
       check: { kind: 'block', z: el.z },
-      reveal: (answer) => `The subshell that receives the last electron decides it. The block is ${answer}.`,
     },
     {
       kind: 'choice',
@@ -229,7 +228,6 @@ function locateDrafts(el: ElementInfo, rng: Rng): BuiltStage[] {
         { id: 'nonmetal', text: 'nonmetal' },
         { id: 'metalloid', text: 'metalloid' },
       ]),
-      reveal: (answer) => `Place it against the staircase. The class is ${answer}.`,
     },
   ]
   if (familyOf(el)) {
@@ -247,7 +245,6 @@ function locateDrafts(el: ElementInfo, rng: Rng): BuiltStage[] {
         { id: 'noble gases', text: 'noble gases' },
         { id: 'transition metals', text: 'transition metals' },
       ]),
-      reveal: (answer) => `The column decides the family. The family is ${answer}.`,
     })
   }
   return drafts.map((draft) => ({ ...draft, id: 'a' as const }))
@@ -277,7 +274,6 @@ function valenceSymbol(el: ElementInfo): { prompt: string; drafts: BuiltStage[] 
         nudge: 'Only the outermost shell counts. On the right side of the table, do not copy the column number.',
         ruleCard: 'pt.valence',
         check: { kind: 'valence', z: el.z },
-        reveal: (answer) => `Count the outer shell only. The valence count is ${answer}.`,
       },
     ],
   }
@@ -303,7 +299,6 @@ function valenceGroup(group: number): { prompt: string; drafts: BuiltStage[] } {
         nudge: 'Only the outermost shell counts. On the right side of the table, do not copy the column number.',
         ruleCard: 'pt.valence',
         check: { kind: 'valence-group', group },
-        reveal: (answer) => `The outer shell is what counts. The valence count is ${answer}.`,
       },
     ],
   }
@@ -322,7 +317,6 @@ function valenceConfig(el: ElementInfo): { prompt: string; drafts: BuiltStage[] 
         nudge: 'Add only the electrons in the highest shell, not every superscript.',
         ruleCard: 'pt.valence',
         check: { kind: 'config-valence', config },
-        reveal: (answer) => `Add the electrons whose shell number is highest. The valence count is ${answer}.`,
       },
       {
         id: 'b',
@@ -332,7 +326,6 @@ function valenceConfig(el: ElementInfo): { prompt: string; drafts: BuiltStage[] 
         nudge: 'The block letter is the subshell that received the last electron.',
         ruleCard: 'pt.block',
         check: { kind: 'config-block', config },
-        reveal: (answer) => `Look at the subshell written last. The block is ${answer}.`,
       },
       {
         id: 'c',
@@ -342,7 +335,6 @@ function valenceConfig(el: ElementInfo): { prompt: string; drafts: BuiltStage[] 
         nudge: 'The period is the highest shell number in the configuration, not the last superscript.',
         ruleCard: 'pt.row',
         check: { kind: 'config-period', config },
-        reveal: (answer) => `The highest shell number is the row. The period is ${answer}.`,
       },
     ],
   }
@@ -382,7 +374,6 @@ function drawTrends(rng: Rng): { prompt: string; drafts: BuiltStage[]; params: R
         nudge: 'Across a row and down a column can pull together. Put the symbols in the order asked.',
         ruleCard: 'pt.rank',
         check,
-        reveal: (answer) => `${direction} ${PROPERTY_PHRASE[property]}: ${answer}.`,
       },
     ],
     params: { scope, property, direction, size: set.zs.length },
@@ -411,7 +402,6 @@ function drawIons(rng: Rng): { prompt: string; drafts: BuiltStage[]; params: Rec
             { id: symbol, text: symbol },
             { id: ion, text: ion },
           ]),
-          reveal: (answer) => `${answer} is the larger one.`,
         },
       ],
       params: { mode, z: pair.z, charge: pair.charge },
@@ -436,7 +426,6 @@ function drawIons(rng: Rng): { prompt: string; drafts: BuiltStage[]; params: Rec
         nudge: 'These ions share an electron count. Fewer protons hold that cloud less tightly.',
         ruleCard: 'pt.iso',
         check,
-        reveal: (answer) => `${direction} ionic radius: ${answer}.`,
       },
     ],
     params: { mode, direction, size: set.ions.length, electrons: set.electrons },
@@ -474,7 +463,7 @@ function drawWhy(rng: Rng): { prompt: string; drafts: BuiltStage[]; params: Reco
           { id: WHY_TEXT.shells, text: WHY_TEXT.shells },
           { id: WHY_TEXT.shielding, text: WHY_TEXT.shielding },
         ]),
-        reveal: (answer) => `The reason is: ${answer}.`,
+        reveal: explainWhy(item),
       },
     ],
     params: { mode: kind, z: item.focus, other: item.other },

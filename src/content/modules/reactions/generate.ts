@@ -34,6 +34,7 @@ import {
   type RxReaction,
   type RxSpecies,
 } from './facts'
+import { explainRx } from './explain'
 import { acceptedRxAnswers, assertReactions, canonicalRxAnswer, trapsForRx, unbalancedCandidates, type RxTrap } from './grade'
 import { BALANCED_TEXT, NONE_OFF, REACTS_TEXT, TYPE_ORDER, TYPE_TEXT } from './rules'
 
@@ -53,7 +54,8 @@ interface BuiltStage {
   choices?: { id: string; text: string }[]
   slots?: string[]
   reactantCount?: number
-  reveal: (answerText: string) => string
+  /** The one worked line of a prediction. The other types take theirs from `explainRx`. */
+  reveal?: (answerText: string) => string
 }
 
 interface Drawn {
@@ -81,7 +83,7 @@ function attach(stage: BuiltStage, index: number): ReactionsAnswer['stages'][num
     ...(stage.slots ? { slots: stage.slots, reactantCount: stage.reactantCount ?? 0 } : {}),
     nudge: stage.nudge,
     ruleCard: stage.ruleCard,
-    reveal: [stage.reveal(answerText)],
+    reveal: stage.reveal ? [stage.reveal(answerText)] : explainRx(stage.check, answerText),
     traps,
     check: stage.check,
   }
@@ -112,7 +114,7 @@ function buildAnswer(question: RxQuestion, prompt: string, drafts: BuiltStage[],
     prompt,
     stages,
     expectedDisplay: stages.map((stage) => `${stage.label}: ${choiceShown(stage)}`).join('; '),
-    reveal: stages.map((stage) => stage.reveal[0]!),
+    reveal: stages.flatMap((stage) => stage.reveal),
     ruleCards,
     ...promised,
   }
@@ -148,10 +150,6 @@ function instance(
   }
 }
 
-function atoms(n: number, symbol: string): string {
-  return `${n} ${symbol} atom${n === 1 ? '' : 's'}`
-}
-
 const FORMULA_HINT = 'A formula, like LiF.'
 
 // ---------------------------------------------------------------------------
@@ -182,7 +180,6 @@ function drawCount(rng: Rng): Drawn {
   const later = elements.slice(1)
   const element = later.length > 0 && rng.chance(0.8) ? rng.pick(later) : rng.pick(elements)
   const term = `${coefficient}${formulaDisplay(formula)}`
-  const unit = atomCounts(formula).get(element)!
 
   // The equation: balanced half the time, else exactly one element off.
   const balanced = rng.chance(0.5)
@@ -207,7 +204,6 @@ function drawCount(rng: Rng): Drawn {
         nudge: 'Count the atoms in one formula unit first, parentheses included, then let the coefficient multiply all of them.',
         ruleCard: 'rx.count',
         check: { kind: 'atom-count', formula, coefficient, element },
-        reveal: (answer) => `One unit of ${formulaDisplay(formula)} holds ${atoms(unit, element)}, and the coefficient takes that ${coefficient} times: ${atoms(Number(answer), element)}.`,
       },
       {
         kind: 'choice',
@@ -220,7 +216,6 @@ function drawCount(rng: Rng): Drawn {
           { id: BALANCED_TEXT.yes, text: BALANCED_TEXT.yes },
           { id: BALANCED_TEXT.no, text: BALANCED_TEXT.no },
         ]),
-        reveal: (answer) => (answer === BALANCED_TEXT.yes ? 'Every element has the same count on both sides, so the equation balances.' : 'At least one element has a different count on the two sides, so the equation does not balance.'),
       },
       {
         kind: 'choice',
@@ -230,7 +225,6 @@ function drawCount(rng: Rng): Drawn {
         ruleCard: 'rx.balance',
         check: { kind: 'off-element', reaction: r.id, coefficients: shown },
         choices: [...rng.shuffle(names.map((n) => ({ id: n, text: n }))), { id: NONE_OFF, text: NONE_OFF }],
-        reveal: (answer) => (answer === NONE_OFF ? 'Every element matches, so none of them is off.' : `${answer} is the element whose counts differ on the two sides.`),
       },
     ],
     params: { formula, coefficient, element, reaction: r.id, balanced, opener },
@@ -267,7 +261,6 @@ function drawBalance(rng: Rng): Drawn {
         check: { kind: 'balance', reaction: r.id },
         slots: species.map((s) => speciesDisplay(s)),
         reactantCount: r.reactants.length,
-        reveal: () => `Balanced: ${equationDisplay(r, coefficientsOf(r))}`,
       },
     ],
     params: { reaction: r.id, opener },
@@ -300,7 +293,6 @@ function drawTypes(rng: Rng): Drawn {
         ruleCard: 'rx.types',
         check: { kind: 'type', reaction: r.id },
         choices: rng.shuffle(TYPE_ORDER.map((t) => ({ id: TYPE_TEXT[t], text: TYPE_TEXT[t] }))),
-        reveal: (answer) => `The pattern of what goes in and what comes out makes this ${answer.toLowerCase()}.`,
       },
     ],
     params: { reaction: r.id, opener },
@@ -353,7 +345,6 @@ const DECOMPOSITION_OPENERS: readonly string[] = [
 ]
 
 function elementStage(symbol: string, label: string, rule: string): BuiltStage {
-  const name = elementName(symbol)
   return {
     kind: 'text',
     label,
@@ -361,8 +352,12 @@ function elementStage(symbol: string, label: string, rule: string): BuiltStage {
     nudge: 'Write the element the way it exists when free; check whether it is one of the elements that never stands alone.',
     ruleCard: rule,
     check: { kind: 'element', symbol },
-    reveal: (answer) => `Free ${name} is written ${formulaDisplay(answer)}.`,
   }
+}
+
+/** The same part inside a prediction. */
+function freedStage(symbol: string, label: string, rule: string): BuiltStage {
+  return { ...elementStage(symbol, label, rule), reveal: (answer) => `Free ${elementName(symbol)} is written ${formulaDisplay(answer)}.` }
 }
 
 function predictDecomposition(rng: Rng): Drawn {
@@ -372,7 +367,7 @@ function predictDecomposition(rng: Rng): Drawn {
   const opener = rng.int(0, DECOMPOSITION_OPENERS.length - 1)
   return {
     prompt: `${DECOMPOSITION_OPENERS[opener]} ${leftSide(r)} → ? + ?`,
-    drafts: order.map((symbol) => elementStage(symbol, `The ${elementName(symbol)} that forms`, 'rx.diatomic')),
+    drafts: order.map((symbol) => freedStage(symbol, `The ${elementName(symbol)} that forms`, 'rx.diatomic')),
     params: { sub: 'decomposition', reaction: r.id, opener, first: order[0]! },
   }
 }
@@ -423,7 +418,7 @@ function predictSingle(rng: Rng): Drawn {
         check: { kind: 'ionic-product', cation: cation.text, anion: anion.text, reactants: [compound.formula] },
         reveal: (answer) => `The lone element trades in: ${ionDisplay(cation)} with ${ionDisplay(anion)} is ${formulaDisplay(answer)}.`,
       },
-      elementStage(freed, 'The element set free in the tube that reacts', 'rx.diatomic'),
+      freedStage(freed, 'The element set free in the tube that reacts', 'rx.diatomic'),
     ],
     params: { sub: 'single', reaction: r.id, idle, reactingFirst, askReacting },
   }
@@ -511,7 +506,6 @@ function wordStage(s: RxSpecies): BuiltStage {
     nudge: 'Work the formula out from the name, the way chapter 7 does: the ions and their charges, or the prefixes.',
     ruleCard: 'rx.word',
     check: { kind: 'named-formula', name },
-    reveal: (answer) => `${capName(name)} is ${formulaDisplay(answer)}.`,
   }
 }
 

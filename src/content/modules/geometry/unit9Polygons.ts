@@ -14,6 +14,27 @@ import { makeRng, mixSeed, type Rng } from '@/content/rng'
 import type { ErrorPatternId, GeoAngleMark, GeoFigureSpec, GeoPoint, GeoSegment } from '@/shared/types'
 import type { GeoQty } from './answer'
 import type { GeoBuilt } from './build'
+import {
+  diagonalsLines,
+  equilateralLines,
+  givenRegularLines,
+  hexagonLines,
+  isoTrapezoidLines,
+  isoTriangleLines,
+  parallelogramLines,
+  rectangleLines,
+  rightTriangleLines,
+  slantedParallelogramLines,
+  squareFromRadiusLines,
+  squareFromSideLines,
+  trapezoidLines,
+  tri30Lines,
+  tri45Lines,
+  triangleFromRadiusLines,
+  triangleFromSideLines,
+  triangleLines,
+  type Said,
+} from './explainAreas'
 import { AREA_RULES, UNIT9_RULE_IDS } from './unit9Rules'
 import { modeOf, rotatePromise } from './unit8Build'
 import {
@@ -124,6 +145,7 @@ const sq = (u: Unit) => `${u}²`
 /** Units as the ask sentence names them: "in in" reads as a typo, so inches are spelled out there. */
 export const askUnit = (u: Unit) => (u === 'in' ? 'inches' : u)
 export const askSq = (u: Unit) => (u === 'in' ? 'square inches' : sq(u))
+const said = (u: Unit): Said => ({ length: askUnit(u), area: askSq(u) })
 /**
  * One format hint for every number box of the unit, the same whatever the answer is: areas of triangles
  * and heights of equilateral triangles are often halves, so the hint says a fraction is welcome.
@@ -263,11 +285,11 @@ function stage(
   answer: GeoQty,
   card: string,
   nudge: string,
-  reveal: string,
+  reveal: string[],
   traps: TrapDraft7[],
   givens: GeoQty[],
 ): Stage7 {
-  return exactStage7({ id, label, hint: EXACT_HINT9, answer, nudge, ruleCard: card, reveal: [reveal], traps, givens })
+  return exactStage7({ id, label, hint: EXACT_HINT9, answer, nudge, ruleCard: card, reveal, traps, givens })
 }
 
 function scrub(stages: Stage7[]): Stage7[] | null {
@@ -409,7 +431,7 @@ function rectangle(rng: Rng, ask: 'area' | 'base' | 'height' | 'diagonal', sc: S
   if (ask === 'area') {
     const answer = int(area)
     const traps = [trap('geo_half_applied', 'a', half, W.halfApplied), trap('geo_perimeter_for_area', 'a', int(peri), W.peri)]
-    const st = stage('a', 'Area', answer, CARD.rect, 'Multiply the base by the perpendicular height.', `The area is the base times the height, which gives ${qSay(answer)}.`, traps, [int(b), int(h)])
+    const st = stage('a', 'Area', answer, CARD.rect, 'Multiply the base by the perpendicular height.', rectangleLines(ask, b, h, said(u)), traps, [int(b), int(h)])
     const prompt = say(sc.opener, has('rectangle', `a base of ${b} ${u} and a height of ${h} ${u}`), askOne('area', u))
     return deliver('polygonArea', 'Areas of polygons', prompt, figure, [st], [b, h], { shape: 'rectangle', ask }, rng)
   }
@@ -417,7 +439,7 @@ function rectangle(rng: Rng, ask: 'area' | 'base' | 'height' | 'diagonal', sc: S
   const answer = ask === 'base' ? int(b) : int(h)
   const traps = [trap('geo_half_applied', 'a', qdivN(answer, 2), W.halfApplied)]
   const facts = ask === 'base' ? `a height of ${h} ${u}` : `a base of ${b} ${u}`
-  const st = stage('a', ask === 'base' ? 'Base' : 'Height', answer, CARD.rect, 'Divide the area by the side you have.', `The area is the base times the height, so the missing side is ${qSay(answer)}.`, traps, [int(area), int(known)])
+  const st = stage('a', ask === 'base' ? 'Base' : 'Height', answer, CARD.rect, 'Divide the area by the side you have.', rectangleLines(ask, b, h, said(u)), traps, [int(area), int(known)])
   const prompt = say(sc.opener, hasArea('rectangle', String(area), u, facts), askOne(ask, u))
   return deliver('polygonArea', 'Areas of polygons', prompt, figure, [st], [area, known], { shape: 'rectangle', ask }, rng)
 }
@@ -459,7 +481,7 @@ function parallelogram(rng: Rng, ask: 'area' | 'base' | 'height' | 'diagonal', s
       trap('geo_half_applied', 'a', qdivN(answer, 2), W.halfApplied),
       trap('geo_perimeter_for_area', 'a', int(peri), W.peri),
     ]
-    const st = stage('a', 'Area', answer, CARD.rect, 'Multiply the base by the perpendicular height, not by the slanted side.', `The area is the base times the perpendicular height, which gives ${qSay(answer)}.`, traps, [int(b), int(h), int(s)])
+    const st = stage('a', 'Area', answer, CARD.rect, 'Multiply the base by the perpendicular height, not by the slanted side.', parallelogramLines(ask, b, h, s, said(u)), traps, [int(b), int(h), int(s)])
     const prompt = say(sc.opener, has('parallelogram', `a base of ${b} ${u}, a height of ${h} ${u}, and a slanted side of ${s} ${u}`), askOne('area', u))
     return deliver('polygonArea', 'Areas of polygons', prompt, figure, [st], [b, h, s], { shape: 'parallelogram', ask }, rng)
   }
@@ -467,13 +489,13 @@ function parallelogram(rng: Rng, ask: 'area' | 'base' | 'height' | 'diagonal', s
     const answer = int(h)
     // The slant is on the figure, but using it as the height is the named slip, so it is not passed as a given.
     const traps = [trap('geo_slant_as_height', 'a', int(s), W.slant), trap('geo_half_applied', 'a', qdivN(answer, 2), W.halfApplied)]
-    const st = stage('a', 'Height', answer, CARD.height, 'Divide the area by the base. The slanted side is not the height.', `The area is the base times the perpendicular height, so the height is ${qSay(answer)}.`, traps, [int(area), int(b)])
+    const st = stage('a', 'Height', answer, CARD.height, 'Divide the area by the base. The slanted side is not the height.', parallelogramLines(ask, b, h, s, said(u)), traps, [int(area), int(b)])
     const prompt = say(sc.opener, hasArea('parallelogram', String(area), u, `a base of ${b} ${u} and a slanted side of ${s} ${u}`), askOne('height', u))
     return deliver('polygonArea', 'Areas of polygons', prompt, figure, [st], [area, b, s], { shape: 'parallelogram', ask }, rng)
   }
   const answer = int(b)
   const traps = [trap('geo_half_applied', 'a', qdivN(answer, 2), W.halfApplied), trap('geo_slant_as_height', 'a', qdivN(int(area), s), W.slant)]
-  const st = stage('a', 'Base', answer, CARD.rect, 'Divide the area by the perpendicular height.', `The area is the base times the perpendicular height, so the base is ${qSay(answer)}.`, traps, [int(area), int(h), int(s)])
+  const st = stage('a', 'Base', answer, CARD.rect, 'Divide the area by the perpendicular height.', parallelogramLines(ask, b, h, s, said(u)), traps, [int(area), int(h), int(s)])
   const prompt = say(sc.opener, hasArea('parallelogram', String(area), u, `a height of ${h} ${u} and a slanted side of ${s} ${u}`), askOne('base', u))
   return deliver('polygonArea', 'Areas of polygons', prompt, figure, [st], [area, h, s], { shape: 'parallelogram', ask }, rng)
 }
@@ -507,7 +529,7 @@ function triangle(rng: Rng, ask: 'area' | 'base' | 'height' | 'diagonal', sc: Sc
   const full = int(b * h)
   if (ask === 'area') {
     const traps = [trap('geo_area_not_halved', 'a', full, W.notHalved), trap('geo_slant_as_height', 'a', slantArea, W.slant)]
-    const st = stage('a', 'Area', areaQty, CARD.triangle, 'Take half the base times the perpendicular height, not the slanted side.', `The area is half the base times the perpendicular height, which gives ${qSay(areaQty)}.`, traps, [int(b), int(h), sQty])
+    const st = stage('a', 'Area', areaQty, CARD.triangle, 'Take half the base times the perpendicular height, not the slanted side.', triangleLines(ask, b, h, sQty, areaQty, said(u)), traps, [int(b), int(h), sQty])
     const prompt = say(sc.opener, has('triangle', `a base of ${b} ${u}, a height of ${h} ${u}, and a slanted side of ${sText} ${u}`), askOne('area', u))
     return deliver('polygonArea', 'Areas of polygons', prompt, figure, [st], [b, h], { shape: 'triangle', ask }, rng)
   }
@@ -515,13 +537,13 @@ function triangle(rng: Rng, ask: 'area' | 'base' | 'height' | 'diagonal', sc: Sc
     const answer = int(h)
     // The slanted side is drawn, and answering with it is the named slip, so it is not passed as a given.
     const traps = [trap('geo_slant_as_height', 'a', sQty, W.slant)]
-    const st = stage('a', 'Height', answer, CARD.height, 'The height is perpendicular to the base. Double the area and divide by the base.', `Twice the area divided by the base is the height, which gives ${qSay(answer)}.`, traps, [areaQty, int(b)])
+    const st = stage('a', 'Height', answer, CARD.height, 'The height is perpendicular to the base. Double the area and divide by the base.', triangleLines(ask, b, h, sQty, areaQty, said(u)), traps, [areaQty, int(b)])
     const prompt = say(sc.opener, hasArea('triangle', qSay(areaQty), u, `a base of ${b} ${u} and a slanted side of ${sText} ${u}`), askOne('height', u))
     return deliver('polygonArea', 'Areas of polygons', prompt, figure, [st], [b], { shape: 'triangle', ask }, rng)
   }
   const answer = int(b)
   const fromSlant = invertSlantBase(areaQty, sQty)
-  const st = stage('a', 'Base', answer, CARD.triangle, 'Double the area and divide by the perpendicular height.', `Twice the area divided by the height is the base, which gives ${qSay(answer)}.`, [trap('geo_slant_as_height', 'a', fromSlant, W.slant)], [areaQty, int(h)])
+  const st = stage('a', 'Base', answer, CARD.triangle, 'Double the area and divide by the perpendicular height.', triangleLines(ask, b, h, sQty, areaQty, said(u)), [trap('geo_slant_as_height', 'a', fromSlant, W.slant)], [areaQty, int(h)])
   const prompt = say(sc.opener, hasArea('triangle', qSay(areaQty), u, `a height of ${h} ${u} and a slanted side of ${sText} ${u}`), askOne('base', u))
   return deliver('polygonArea', 'Areas of polygons', prompt, figure, [st], [h], { shape: 'triangle', ask }, rng)
 }
@@ -561,14 +583,14 @@ function trapezoid(rng: Rng, ask: 'area' | 'base' | 'height' | 'diagonal', sc: S
   if (ask === 'area') {
     const answer = int(area)
     const traps = [trap('geo_area_not_halved', 'a', int(h * sum), W.notHalved), trap('geo_bases_multiplied', 'a', qdivN(int(h * b1 * b2), 2), W.bases)]
-    const st = stage('a', 'Area', answer, CARD.trapezoid, 'Add the two bases, multiply by the height, and take half.', `The area is half the height times the sum of the bases, which gives ${qSay(answer)}.`, traps, [int(b1), int(b2), int(h)])
+    const st = stage('a', 'Area', answer, CARD.trapezoid, 'Add the two bases, multiply by the height, and take half.', trapezoidLines(ask, b1, b2, h, said(u)), traps, [int(b1), int(b2), int(h)])
     const prompt = say(sc.opener, has('trapezoid', `bases of ${b1} ${u} and ${b2} ${u} and a height of ${h} ${u}`), askOne('area', u))
     return deliver('polygonArea', 'Areas of polygons', prompt, figure, [st], [b1, b2, h], { shape: 'trapezoid', ask }, rng)
   }
   const answer = int(h)
   const multiplied = qdivN(int(2 * area), b1 * b2)
   const traps = [trap('geo_bases_multiplied', 'a', multiplied, W.bases)]
-  const st = stage('a', 'Height', answer, CARD.trapezoid, 'Add the bases, then divide twice the area by that sum.', `Twice the area divided by the sum of the bases is the height, which gives ${qSay(answer)}.`, traps, [int(area), int(b1), int(b2)])
+  const st = stage('a', 'Height', answer, CARD.trapezoid, 'Add the bases, then divide twice the area by that sum.', trapezoidLines(ask, b1, b2, h, said(u)), traps, [int(area), int(b1), int(b2)])
   const prompt = say(sc.opener, hasArea('trapezoid', String(area), u, `bases of ${b1} ${u} and ${b2} ${u}`), askOne('height', u))
   return deliver('polygonArea', 'Areas of polygons', prompt, figure, [st], [area, b1, b2], { shape: 'trapezoid', ask }, rng)
 }
@@ -628,7 +650,7 @@ function kiteOrRhombus(rng: Rng, ask: 'area' | 'base' | 'height' | 'diagonal', s
     const answer = int(d2)
     const figure = kiteFigure(p, q, r, numText(d1), '?', sc.pose, `A ${name} with its diagonals drawn.`)
     const traps = [trap('geo_diagonal_half_as_whole', 'a', qdivN(answer, 2), W.halfDiag)]
-    const st = stage('a', 'Diagonal', answer, CARD.diagonals, 'The area is half the product of the diagonals. Double the area and divide by the diagonal you have.', `Twice the area divided by the given diagonal is the other diagonal, which gives ${qSay(answer)}.`, traps, [int(area), int(d1)])
+    const st = stage('a', 'Diagonal', answer, CARD.diagonals, 'The area is half the product of the diagonals. Double the area and divide by the diagonal you have.', diagonalsLines(ask, d1, d2, said(u)), traps, [int(area), int(d1)])
     const prompt = say(sc.opener, hasArea(name, String(area), u, `a diagonal of ${d1} ${u}`), askOne('diagonal', u))
     return deliver('polygonArea', 'Areas of polygons', prompt, figure, [st], [area, d1], { shape: 'rhombus', ask, kite }, rng)
   }
@@ -636,7 +658,7 @@ function kiteOrRhombus(rng: Rng, ask: 'area' | 'base' | 'height' | 'diagonal', s
   const answer = int(area)
   const traps = [trap('geo_area_not_halved', 'a', int(d1 * d2), W.notHalved)]
   if (side > 0) traps.push(trap('geo_perimeter_for_area', 'a', int(4 * side), W.peri))
-  const st = stage('a', 'Area', answer, CARD.diagonals, 'Take half the product of the diagonals.', `The area is half the product of the diagonals, which gives ${qSay(answer)}.`, traps, [int(d1), int(d2)])
+  const st = stage('a', 'Area', answer, CARD.diagonals, 'Take half the product of the diagonals.', diagonalsLines('area', d1, d2, said(u)), traps, [int(d1), int(d2)])
   const prompt = say(sc.opener, has(name, `diagonals of ${d1} ${u} and ${d2} ${u}`), askOne('area', u))
   return deliver('polygonArea', 'Areas of polygons', prompt, figure, [st], [d1, d2], { shape: 'rhombus', ask: 'area', kite }, rng)
 }
@@ -687,9 +709,10 @@ function isoTri(rng: Rng, sc: Scene): GeoBuilt | null {
     trap('trig_side_not_rooted', 'a', int(c * c - m * m), W.notRoot),
   ]
   if (c > b) heightTraps.push(trap('geo_half_not_taken', 'a', sqrtInt(c * c - b * b), W.halfLen))
-  const a = stage('a', 'Height', height, CARD.height, 'The height is a leg of the right triangle. Use half the base, then subtract the squares.', `The height comes from the right triangle under a leg, which gives ${qSay(height)}.`, heightTraps, [int(c), int(b)])
+  const lines = isoTriangleLines(c, b, h, said(u))
+  const a = stage('a', 'Height', height, CARD.height, 'The height is a leg of the right triangle. Use half the base, then subtract the squares.', lines[0], heightTraps, [int(c), int(b)])
   const areaTraps = [trap('geo_area_not_halved', 'b', int(b * h), W.notHalved), trap('geo_slant_as_height', 'b', qdivN(int(b * c), 2), W.slant)]
-  const bStage = stage('b', 'Area', area, CARD.triangle, 'Take half the base times the height you found.', `The area is half the base times that height, which gives ${qSay(area)}.`, areaTraps, [int(b), int(c)])
+  const bStage = stage('b', 'Area', area, CARD.triangle, 'Take half the base times the height you found.', lines[1], areaTraps, [int(b), int(c)])
   const prompt = say(sc.opener, has('isosceles triangle', `legs of ${c} ${u} and a base of ${b} ${u}`), askBoth('height', u))
   return deliver('specialArea', 'Find the height, then the area', prompt, figure, [a, bStage], [c, b], { shape: 'isoTri', ask: 'height' }, rng)
 }
@@ -716,9 +739,10 @@ function rightHyp(rng: Rng, sc: Scene): GeoBuilt | null {
   )
   const hyp = int(c)
   const area = qdivN(int(a * b), 2)
-  const aStage = stage('a', 'Hypotenuse', hyp, CARD.height, 'Add the squares of the legs and take the square root.', `The hypotenuse comes from adding the squares of the legs, which gives ${qSay(hyp)}.`, hypSlips(a, b, 'a'), [int(a), int(b)])
+  const lines = rightTriangleLines('hypotenuse', a, b, c, said(u))
+  const aStage = stage('a', 'Hypotenuse', hyp, CARD.height, 'Add the squares of the legs and take the square root.', lines[0], hypSlips(a, b, 'a'), [int(a), int(b)])
   const areaTraps = [trap('geo_area_not_halved', 'b', int(a * b), W.notHalved), trap('geo_slant_as_height', 'b', qdivN(int(a * c), 2), W.slant)]
-  const bStage = stage('b', 'Area', area, CARD.triangle, 'Take half the product of the legs.', `The area is half the product of the legs, which gives ${qSay(area)}.`, areaTraps, [int(a), int(b)])
+  const bStage = stage('b', 'Area', area, CARD.triangle, 'Take half the product of the legs.', lines[1], areaTraps, [int(a), int(b)])
   const prompt = say(sc.opener, has('right triangle', `legs of ${a} ${u} and ${b} ${u}`), askBoth('hypotenuse', u))
   return deliver('specialArea', 'Find the height, then the area', prompt, figure, [aStage, bStage], [a, b], { shape: 'rightHyp', ask: 'hyp' }, rng)
 }
@@ -746,8 +770,9 @@ function rightLeg(rng: Rng, sc: Scene): GeoBuilt | null {
   const answer = int(other)
   const area = qdivN(int(leg * other), 2)
   const slips = [trap('trig_pythag_added', 'a', sqrtInt(c * c + leg * leg), W.added), trap('trig_side_not_rooted', 'a', int(c * c - leg * leg), W.notRoot)]
-  const aStage = stage('a', 'Leg', answer, CARD.height, 'Subtract the square of the leg from the square of the hypotenuse and take the square root.', `The missing leg comes from subtracting the squares, which gives ${qSay(answer)}.`, slips, [int(leg), int(c)])
-  const bStage = stage('b', 'Area', area, CARD.triangle, 'Take half the product of the legs.', `The area is half the product of the legs, which gives ${qSay(area)}.`, [trap('geo_area_not_halved', 'b', int(leg * other), W.notHalved)], [int(leg), int(c)])
+  const lines = rightTriangleLines('leg', leg, other, c, said(u))
+  const aStage = stage('a', 'Leg', answer, CARD.height, 'Subtract the square of the leg from the square of the hypotenuse and take the square root.', lines[0], slips, [int(leg), int(c)])
+  const bStage = stage('b', 'Area', area, CARD.triangle, 'Take half the product of the legs.', lines[1], [trap('geo_area_not_halved', 'b', int(leg * other), W.notHalved)], [int(leg), int(c)])
   const prompt = say(sc.opener, has('right triangle', `a leg of ${leg} ${u} and a hypotenuse of ${c} ${u}`), askBoth('leg', u))
   return deliver('specialArea', 'Find the height, then the area', prompt, figure, [aStage, bStage], [leg, c], { shape: 'rightLeg', ask: 'leg' }, rng)
 }
@@ -773,9 +798,10 @@ function equilateral(rng: Rng, sc: Scene): GeoBuilt | null {
     'An equilateral triangle with one side labeled and the height drawn.',
   )
   const heightTraps = [...specialTraps('30', 'hyp', int(s), 'long', 'a'), trap('geo_half_not_taken', 'a', qmul(int(s), rad(1, 1, 3)), W.halfLen)]
-  const aStage = stage('a', 'Height', height, CARD.special, 'The height is the long leg of a thirty-sixty-ninety triangle whose hypotenuse is the side.', `The height is half the side times the square root of three, which gives ${qSay(height)}.`, heightTraps, [int(s)])
+  const lines = equilateralLines(s, height, area, said(u))
+  const aStage = stage('a', 'Height', height, CARD.special, 'The height is the long leg of a thirty-sixty-ninety triangle whose hypotenuse is the side.', lines[0], heightTraps, [int(s)])
   const areaTraps = [trap('geo_area_not_halved', 'b', qmul(int(s), height), W.notHalved), trap('geo_slant_as_height', 'b', qdivN(int(s * s), 2), W.slant)]
-  const bStage = stage('b', 'Area', area, CARD.equilateral, 'Square the side, multiply by the square root of three, and divide by four.', `The area is the square of the side, times the square root of three, divided by four, which gives ${qSay(area)}.`, areaTraps, [int(s)])
+  const bStage = stage('b', 'Area', area, CARD.equilateral, 'Square the side, multiply by the square root of three, and divide by four.', lines[1], areaTraps, [int(s)])
   const prompt = say(sc.opener, has('equilateral triangle', `a side of ${s} ${u}`), askBoth('height', u))
   return deliver('specialArea', 'Find the height, then the area', prompt, figure, [aStage, bStage], [s], { shape: 'equilateral', ask: 'height' }, rng)
 }
@@ -809,9 +835,10 @@ function isoTrap(rng: Rng, sc: Scene): GeoBuilt | null {
   const area = int((h * (b1 + b2)) / 2)
   const heightTraps = [trap('trig_pythag_added', 'a', sqrtInt(c * c + m * m), W.added), trap('trig_side_not_rooted', 'a', int(c * c - m * m), W.notRoot)]
   if (c > b2 - b1) heightTraps.push(trap('geo_half_not_taken', 'a', sqrtInt(c * c - (b2 - b1) * (b2 - b1)), W.halfLen))
-  const aStage = stage('a', 'Height', height, CARD.height, 'Half the difference of the bases is a leg of the right triangle. Subtract the squares.', `The height comes from the right triangle under a leg, which gives ${qSay(height)}.`, heightTraps, [int(b1), int(b2), int(c)])
+  const lines = isoTrapezoidLines(b1, b2, c, h, said(u))
+  const aStage = stage('a', 'Height', height, CARD.height, 'Half the difference of the bases is a leg of the right triangle. Subtract the squares.', lines[0], heightTraps, [int(b1), int(b2), int(c)])
   const areaTraps = [trap('geo_area_not_halved', 'b', int(h * (b1 + b2)), W.notHalved), trap('geo_bases_multiplied', 'b', qdivN(int(h * b1 * b2), 2), W.bases)]
-  const bStage = stage('b', 'Area', area, CARD.trapezoid, 'Add the bases, multiply by the height, and take half.', `The area is half the height times the sum of the bases, which gives ${qSay(area)}.`, areaTraps, [int(b1), int(b2), int(c)])
+  const bStage = stage('b', 'Area', area, CARD.trapezoid, 'Add the bases, multiply by the height, and take half.', lines[1], areaTraps, [int(b1), int(b2), int(c)])
   const prompt = say(sc.opener, has('isosceles trapezoid', `bases of ${b1} ${u} and ${b2} ${u} and a leg of ${c} ${u}`), askBoth('height', u))
   return deliver('specialArea', 'Find the height, then the area', prompt, figure, [aStage, bStage], [b1, b2, c], { shape: 'isoTrap', ask: 'height' }, rng)
 }
@@ -846,9 +873,10 @@ function paraSpecial(rng: Rng, sc: Scene, which: '30' | '45'): GeoBuilt | null {
   const tri: SpecialTriangle = which === '30' ? '30' : '45'
   const heightTraps = [...specialTraps(tri, from, slant, to, 'a'), trap('geo_slant_as_height', 'a', slant, W.slant)]
   // The slant is drawn. Answering the height with it is the named slip, so the slant is not a given of this part.
-  const aStage = stage('a', 'Height', height, CARD.special, 'Use the special right triangle on the slanted side to find the perpendicular height.', `The height comes from the special right triangle, which gives ${qSay(height)}.`, heightTraps, [int(b), int(Number(which))])
+  const lines = slantedParallelogramLines(which === '30' ? 30 : 45, b, s, height, area, said(u))
+  const aStage = stage('a', 'Height', height, CARD.special, 'Use the special right triangle on the slanted side to find the perpendicular height.', lines[0], heightTraps, [int(b), int(Number(which))])
   const areaTraps = [trap('geo_slant_as_height', 'b', int(b * s), W.slant), trap('geo_half_applied', 'b', qdivN(area, 2), W.halfApplied)]
-  const bStage = stage('b', 'Area', area, CARD.rect, 'Multiply the base by the perpendicular height.', `The area is the base times that height, which gives ${qSay(area)}.`, areaTraps, [int(b), int(s)])
+  const bStage = stage('b', 'Area', area, CARD.rect, 'Multiply the base by the perpendicular height.', lines[1], areaTraps, [int(b), int(s)])
   const prompt = say(sc.opener, has('parallelogram', `one angle of ${which} degrees, a base of ${b} ${u}, and a slanted side of ${s} ${u}`), askBoth('height', u))
   return deliver('specialArea', 'Find the height, then the area', prompt, figure, [aStage, bStage], [b, s, Number(which)], { shape: which === '30' ? 'para30' : 'para45', ask: 'height' }, rng)
 }
@@ -874,9 +902,10 @@ function tri30(rng: Rng, sc: Scene): GeoBuilt | null {
     'A right triangle with the shorter leg labeled.',
   )
   const heightTraps = specialTraps('30', 'short', short, 'long', 'a')
-  const aStage = stage('a', 'Height', height, CARD.special, 'The height is the longer leg, the short leg times the square root of three.', `The longer leg is the short leg times the square root of three, which gives ${qSay(height)}.`, heightTraps, [short, int(30)])
+  const lines = tri30Lines(a, height, area, said(u))
+  const aStage = stage('a', 'Height', height, CARD.special, 'The height is the longer leg, the short leg times the square root of three.', lines[0], heightTraps, [short, int(30)])
   const areaTraps = [trap('geo_area_not_halved', 'b', qmul(short, height), W.notHalved), trap('geo_slant_as_height', 'b', qdivN(qmul(short, hyp), 2), W.slant)]
-  const bStage = stage('b', 'Area', area, CARD.triangle, 'Take half the shorter leg times the height.', `The area is half the shorter leg times that height, which gives ${qSay(area)}.`, areaTraps, [short])
+  const bStage = stage('b', 'Area', area, CARD.triangle, 'Take half the shorter leg times the height.', lines[1], areaTraps, [short])
   const prompt = say(sc.opener, has('right triangle', `one angle of 30 degrees and a shorter leg of ${a} ${u}`), askBoth('height', u))
   return deliver('specialArea', 'Find the height, then the area', prompt, figure, [aStage, bStage], [a, 30], { shape: 'tri30', ask: 'height' }, rng)
 }
@@ -901,9 +930,10 @@ function tri45(rng: Rng, sc: Scene): GeoBuilt | null {
     'An isosceles right triangle with the hypotenuse labeled.',
   )
   const heightTraps = specialTraps('45', 'hyp', hyp, 'leg', 'a')
-  const aStage = stage('a', 'Height', leg, CARD.special, 'Each leg is the hypotenuse divided by the square root of two.', `A leg is the hypotenuse divided by the square root of two, which gives ${qSay(leg)}.`, heightTraps, [hyp, int(45)])
+  const lines = tri45Lines(h, leg, area, said(u))
+  const aStage = stage('a', 'Height', leg, CARD.special, 'Each leg is the hypotenuse divided by the square root of two.', lines[0], heightTraps, [hyp, int(45)])
   const areaTraps = [trap('geo_area_not_halved', 'b', qmul(leg, leg), W.notHalved), trap('geo_slant_as_height', 'b', qdivN(qmul(leg, hyp), 2), W.slant)]
-  const bStage = stage('b', 'Area', area, CARD.triangle, 'Take half the product of the equal legs.', `The area is half the product of the legs, which gives ${qSay(area)}.`, areaTraps, [hyp])
+  const bStage = stage('b', 'Area', area, CARD.triangle, 'Take half the product of the equal legs.', lines[1], areaTraps, [hyp])
   const prompt = say(sc.opener, has('right triangle', `one angle of 45 degrees and a hypotenuse of ${h} ${u}`), askBoth('height', u))
   return deliver('specialArea', 'Find the height, then the area', prompt, figure, [aStage, bStage], [h, 45], { shape: 'tri45', ask: 'height' }, rng)
 }
@@ -949,10 +979,11 @@ function givenRegular(rng: Rng, sc: Scene, ask: 'area' | 'perimeter'): GeoBuilt 
   const name = REG_NAME[n]!
   const facts = `an apothem of ${numText(stated)} ${u} and a side of ${numText(side)} ${u}`
   const givens = [qNum(stated), qNum(side)]
+  const lines = givenRegularLines(ask, name, n, numText(side), numText(stated), numText(peri), areaN, said(u))
   if (ask === 'perimeter') {
     const answer = qNum(peri)
     const area = int(areaN)
-    const st = stage('a', 'Perimeter', answer, CARD.regular, 'The perimeter is the number of sides times one side.', `The perimeter is the number of sides times one side, which gives ${qSay(answer)}.`, [trap('geo_area_for_perimeter', 'a', area, W.areaPeri)], givens)
+    const st = stage('a', 'Perimeter', answer, CARD.regular, 'The perimeter is the number of sides times one side.', lines, [trap('geo_area_for_perimeter', 'a', area, W.areaPeri)], givens)
     const prompt = say(sc.opener, has(name, facts), askOne('perimeter', u))
     return deliver('regularArea', 'Area of a regular polygon', prompt, built, [st], [stated, side].filter((n0) => Number.isInteger(n0)), { shape: name, ask }, rng)
   }
@@ -960,7 +991,7 @@ function givenRegular(rng: Rng, sc: Scene, ask: 'area' | 'perimeter'): GeoBuilt 
   const doubled = int(areaN * 2)
   const traps = [trap('geo_area_not_halved', 'a', doubled, W.notHalved)]
   if (Math.abs(peri - Math.round(peri)) < 1e-6) traps.push(trap('geo_perimeter_for_area', 'a', int(Math.round(peri)), W.peri))
-  const st = stage('a', 'Area', answer, CARD.regular, 'Take half the apothem times the perimeter.', `The area is half the apothem times the perimeter, which gives ${qSay(answer)}.`, traps, givens)
+  const st = stage('a', 'Area', answer, CARD.regular, 'Take half the apothem times the perimeter.', lines, traps, givens)
   const prompt = say(sc.opener, has(name, facts), askOne('area', u))
   return deliver('regularArea', 'Area of a regular polygon', prompt, built, [st], [stated, side].filter((n0) => Number.isInteger(n0)), { shape: name, ask }, rng)
 }
@@ -992,9 +1023,10 @@ function hexLike(rng: Rng, sc: Scene, given: 'side' | 'radius'): GeoBuilt | null
   const u = sc.unit
   const figure = regularFigure(6, s, sc.pose, given === 'side' ? numText(s) : '', '?', given === 'radius' ? numText(s) : false)
   const apTraps = [trap('geo_apothem_for_radius', 'a', radius, W.apothem), ...specialTraps('30', 'hyp', radius, 'long', 'a'), trap('geo_half_not_taken', 'a', qmul(radius, rad(1, 1, 3)), W.halfLen)]
-  const aStage = stage('a', 'Apothem', apothem, CARD.special, 'The apothem is the long leg of the thirty-sixty-ninety triangle from the center.', `The apothem is half the side times the square root of three, which gives ${qSay(apothem)}.`, apTraps, [])
+  const lines = hexagonLines(given, s, apothem, area, said(u))
+  const aStage = stage('a', 'Apothem', apothem, CARD.special, 'The apothem is the long leg of the thirty-sixty-ninety triangle from the center.', lines[0], apTraps, [])
   const areaTraps = [trap('geo_area_not_halved', 'b', qmul(apothem, int(6 * s)), W.notHalved), trap('geo_perimeter_for_area', 'b', int(6 * s), W.peri)]
-  const bStage = stage('b', 'Area', area, CARD.regular, 'Take half the apothem times the perimeter.', `The area is half the apothem times the perimeter, which gives ${qSay(area)}.`, areaTraps, [radius])
+  const bStage = stage('b', 'Area', area, CARD.regular, 'Take half the apothem times the perimeter.', lines[1], areaTraps, [radius])
   const facts = given === 'side' ? `a side of ${s} ${u}` : `a radius of ${s} ${u}`
   const prompt = say(sc.opener, has('regular hexagon', facts), askBoth('apothem', u))
   return deliver('regularArea', 'Area of a regular polygon', prompt, figure, [aStage, bStage], [s], { shape: 'regular hexagon', ask: 'apothem' }, rng)
@@ -1009,9 +1041,10 @@ function squareSide(rng: Rng, sc: Scene): GeoBuilt | null {
   const u = sc.unit
   const figure = regularFigure(4, s, sc.pose, numText(s), '?', false)
   const apTraps = [trap('geo_apothem_for_radius', 'a', radius, W.apothem), trap('geo_half_not_taken', 'a', side, W.halfLen), ...specialTraps('45', 'hyp', side, 'leg', 'a')]
-  const aStage = stage('a', 'Apothem', apothem, CARD.regular, 'The apothem of a square is half a side, shorter than the radius.', `The apothem is half the side, which gives ${qSay(apothem)}.`, apTraps, [])
+  const lines = squareFromSideLines(s, apothem, said(u))
+  const aStage = stage('a', 'Apothem', apothem, CARD.regular, 'The apothem of a square is half a side, shorter than the radius.', lines[0], apTraps, [])
   const areaTraps = [trap('geo_area_not_halved', 'b', qmul(apothem, int(4 * s)), W.notHalved), trap('geo_perimeter_for_area', 'b', int(4 * s), W.peri)]
-  const bStage = stage('b', 'Area', area, CARD.rect, 'The area of a square is the side times itself.', `The area is the side times itself, which gives ${qSay(area)}.`, areaTraps, [side])
+  const bStage = stage('b', 'Area', area, CARD.rect, 'The area of a square is the side times itself.', lines[1], areaTraps, [side])
   const prompt = say(sc.opener, has('square', `a side of ${s} ${u}`), askBoth('apothem', u))
   return deliver('regularArea', 'Area of a regular polygon', prompt, figure, [aStage, bStage], [s], { shape: 'square', ask: 'apothem' }, rng)
 }
@@ -1025,10 +1058,11 @@ function squareRadius(rng: Rng, sc: Scene): GeoBuilt | null {
   const u = sc.unit
   const figure = regularFigure(4, r * Math.sqrt(2), sc.pose, '', '?', numText(r))
   const apTraps = [trap('geo_apothem_for_radius', 'a', radius, W.apothem), ...specialTraps('45', 'hyp', radius, 'leg', 'a')]
-  const aStage = stage('a', 'Apothem', apothem, CARD.special, 'The apothem is a leg of the forty-five-forty-five-ninety triangle whose hypotenuse is the radius.', `The apothem is the radius divided by the square root of two, which gives ${qSay(apothem)}.`, apTraps, [])
+  const lines = squareFromRadiusLines(r, apothem, side, area, said(u))
+  const aStage = stage('a', 'Apothem', apothem, CARD.special, 'The apothem is a leg of the forty-five-forty-five-ninety triangle whose hypotenuse is the radius.', lines[0], apTraps, [])
   const peri = qmulN(side, 4)
   const areaTraps = [trap('geo_area_not_halved', 'b', qmul(apothem, peri), W.notHalved), trap('geo_perimeter_for_area', 'b', peri, W.peri)]
-  const bStage = stage('b', 'Area', area, CARD.regular, 'Take half the apothem times the perimeter.', `The area is half the apothem times the perimeter, which gives ${qSay(area)}.`, areaTraps, [radius])
+  const bStage = stage('b', 'Area', area, CARD.regular, 'Take half the apothem times the perimeter.', lines[1], areaTraps, [radius])
   const prompt = say(sc.opener, has('square', `a radius of ${r} ${u}`), askBoth('apothem', u))
   return deliver('regularArea', 'Area of a regular polygon', prompt, figure, [aStage, bStage], [r], { shape: 'square', ask: 'apothem' }, rng)
 }
@@ -1045,10 +1079,11 @@ function eqSide(rng: Rng, sc: Scene): GeoBuilt | null {
   const u = sc.unit
   const figure = regularFigure(3, s, sc.pose, numText(s), '?', false)
   const apTraps = [trap('geo_apothem_for_radius', 'a', radius, W.apothem), trap('geo_half_not_taken', 'a', qdivN(side, 2), W.halfLen), ...specialTraps('30', 'hyp', side, 'short', 'a')]
-  const aStage = stage('a', 'Apothem', apothem, CARD.equilateral, 'The apothem is a third of the height, and shorter than the radius.', `The apothem is a third of the height, which gives ${qSay(apothem)}.`, apTraps, [])
+  const lines = triangleFromSideLines(s, height, apothem, area, said(u))
+  const aStage = stage('a', 'Apothem', apothem, CARD.equilateral, 'The apothem is a third of the height, and shorter than the radius.', lines[0], apTraps, [])
   const peri = int(3 * s)
   const areaTraps = [trap('geo_area_not_halved', 'b', qmul(apothem, peri), W.notHalved), trap('geo_perimeter_for_area', 'b', peri, W.peri)]
-  const bStage = stage('b', 'Area', area, CARD.equilateral, 'Square the side, multiply by the square root of three, and divide by four.', `The area is the square of the side, times the square root of three, divided by four, which gives ${qSay(area)}.`, areaTraps, [side])
+  const bStage = stage('b', 'Area', area, CARD.equilateral, 'Square the side, multiply by the square root of three, and divide by four.', lines[1], areaTraps, [side])
   const prompt = say(sc.opener, has('equilateral triangle', `a side of ${s} ${u}`), askBoth('apothem', u))
   return deliver('regularArea', 'Area of a regular polygon', prompt, figure, [aStage, bStage], [s], { shape: 'equilateral triangle', ask: 'apothem' }, rng)
 }
@@ -1063,10 +1098,11 @@ function eqRadius(rng: Rng, sc: Scene): GeoBuilt | null {
   const sideLen = r * Math.sqrt(3)
   const figure = regularFigure(3, sideLen, sc.pose, '', '?', numText(r))
   const apTraps = [trap('geo_apothem_for_radius', 'a', radius, W.apothem), ...specialTraps('30', 'hyp', radius, 'short', 'a')]
-  const aStage = stage('a', 'Apothem', apothem, CARD.special, 'The apothem is the short leg of the thirty-sixty-ninety triangle, half the radius.', `The apothem is half the radius, which gives ${qSay(apothem)}.`, apTraps, [])
+  const lines = triangleFromRadiusLines(r, apothem, side, area, said(u))
+  const aStage = stage('a', 'Apothem', apothem, CARD.special, 'The apothem is the short leg of the thirty-sixty-ninety triangle, half the radius.', lines[0], apTraps, [])
   const peri = qmulN(side, 3)
   const areaTraps = [trap('geo_area_not_halved', 'b', qmul(apothem, peri), W.notHalved)]
-  const bStage = stage('b', 'Area', area, CARD.regular, 'Take half the apothem times the perimeter.', `The area is half the apothem times the perimeter, which gives ${qSay(area)}.`, areaTraps, [radius])
+  const bStage = stage('b', 'Area', area, CARD.regular, 'Take half the apothem times the perimeter.', lines[1], areaTraps, [radius])
   const prompt = say(sc.opener, has('equilateral triangle', `a radius of ${r} ${u}`), askBoth('apothem', u))
   return deliver('regularArea', 'Area of a regular polygon', prompt, figure, [aStage, bStage], [r], { shape: 'equilateral triangle', ask: 'apothem' }, rng)
 }
@@ -1118,7 +1154,7 @@ export function handTriangle106(): GeoBuilt {
       pose,
       'A triangle with a base, a perpendicular height, and a slanted side.',
     )
-    const st = stage('a', 'Area', areaQty, CARD.triangle, 'Take half the base times the perpendicular height, not the slanted side.', `The area is half the base times the perpendicular height, which gives ${qSay(areaQty)}.`, [trap('geo_area_not_halved', 'a', int(60), W.notHalved), trap('geo_slant_as_height', 'a', qdivN(qmul(int(b), sQty), 2), W.slant)], [int(10), int(6), sQty])
+    const st = stage('a', 'Area', areaQty, CARD.triangle, 'Take half the base times the perpendicular height, not the slanted side.', triangleLines('area', b, h, sQty, areaQty, said('cm')), [trap('geo_area_not_halved', 'a', int(60), W.notHalved), trap('geo_slant_as_height', 'a', qdivN(qmul(int(b), sQty), 2), W.slant)], [int(10), int(6), sQty])
     return deliver('polygonArea', 'Areas of polygons', say('', has('triangle', `a base of 10 cm, a height of 6 cm, and a slanted side of ${qSay(sQty)} cm`), askOne('area', 'cm')), figure, [st], [10, 6], { shape: 'triangle', ask: 'area' }, rng)
   })
 }
@@ -1138,7 +1174,7 @@ export function handTrapezoid6104(): GeoBuilt {
       pose,
       'A trapezoid with the two bases and the height labeled.',
     )
-    const st = stage('a', 'Area', int(32), CARD.trapezoid, 'Add the two bases, multiply by the height, and take half.', 'The area is half the height times the sum of the bases, which gives 32.', [trap('geo_area_not_halved', 'a', int(64), W.notHalved), trap('geo_bases_multiplied', 'a', int(120), W.bases)], [int(6), int(10), int(4)])
+    const st = stage('a', 'Area', int(32), CARD.trapezoid, 'Add the two bases, multiply by the height, and take half.', trapezoidLines('area', 6, 10, 4, said('cm')), [trap('geo_area_not_halved', 'a', int(64), W.notHalved), trap('geo_bases_multiplied', 'a', int(120), W.bases)], [int(6), int(10), int(4)])
     return deliver('polygonArea', 'Areas of polygons', say('', has('trapezoid', 'bases of 6 cm and 10 cm and a height of 4 cm'), askOne('area', 'cm')), figure, [st], [6, 10, 4], { shape: 'trapezoid', ask: 'area' }, rng)
   })
 }
@@ -1146,7 +1182,7 @@ export function handTrapezoid6104(): GeoBuilt {
 export function handRhombus1024(): GeoBuilt {
   return search((pose, rng) => {
     const figure = kiteFigure(5, 5, 12, '10', '24', pose, 'A rhombus with both diagonals labeled.')
-    const st = stage('a', 'Area', int(120), CARD.diagonals, 'Take half the product of the diagonals.', 'The area is half the product of the diagonals, which gives 120.', [trap('geo_area_not_halved', 'a', int(240), W.notHalved), trap('geo_perimeter_for_area', 'a', int(52), W.peri)], [int(10), int(24)])
+    const st = stage('a', 'Area', int(120), CARD.diagonals, 'Take half the product of the diagonals.', diagonalsLines('area', 10, 24, said('cm')), [trap('geo_area_not_halved', 'a', int(240), W.notHalved), trap('geo_perimeter_for_area', 'a', int(52), W.peri)], [int(10), int(24)])
     return deliver('polygonArea', 'Areas of polygons', say('', has('rhombus', 'diagonals of 10 cm and 24 cm'), askOne('area', 'cm')), figure, [st], [10, 24], { shape: 'rhombus', ask: 'area', kite: false }, rng)
   })
 }
@@ -1172,8 +1208,9 @@ function equilateralFixed(pose: Pose, rng: Rng, s: number): GeoBuilt | null {
     pose,
     'An equilateral triangle with one side labeled and the height drawn.',
   )
-  const aStage = stage('a', 'Height', height, CARD.special, 'The height is the long leg of a thirty-sixty-ninety triangle whose hypotenuse is the side.', `The height is half the side times the square root of three, which gives ${qSay(height)}.`, [...specialTraps('30', 'hyp', int(s), 'long', 'a'), trap('geo_half_not_taken', 'a', qmul(int(s), rad(1, 1, 3)), W.halfLen)], [int(s)])
-  const bStage = stage('b', 'Area', area, CARD.equilateral, 'Square the side, multiply by the square root of three, and divide by four.', `The area is the square of the side, times the square root of three, divided by four, which gives ${qSay(area)}.`, [trap('geo_area_not_halved', 'b', qmul(int(s), height), W.notHalved), trap('geo_slant_as_height', 'b', qdivN(int(s * s), 2), W.slant)], [int(s)])
+  const lines = equilateralLines(s, height, area, said('cm'))
+  const aStage = stage('a', 'Height', height, CARD.special, 'The height is the long leg of a thirty-sixty-ninety triangle whose hypotenuse is the side.', lines[0], [...specialTraps('30', 'hyp', int(s), 'long', 'a'), trap('geo_half_not_taken', 'a', qmul(int(s), rad(1, 1, 3)), W.halfLen)], [int(s)])
+  const bStage = stage('b', 'Area', area, CARD.equilateral, 'Square the side, multiply by the square root of three, and divide by four.', lines[1], [trap('geo_area_not_halved', 'b', qmul(int(s), height), W.notHalved), trap('geo_slant_as_height', 'b', qdivN(int(s * s), 2), W.slant)], [int(s)])
   return deliver('specialArea', 'Find the height, then the area', say('', has('equilateral triangle', `a side of ${s} cm`), askBoth('height', 'cm')), figure, [aStage, bStage], [s], { shape: 'equilateral', ask: 'height' }, rng)
 }
 
@@ -1192,8 +1229,9 @@ export function handIso13(): GeoBuilt {
       pose,
       'An isosceles triangle with a leg labeled and the height drawn to the base.',
     )
-    const aStage = stage('a', 'Height', int(12), CARD.height, 'The height is a leg of the right triangle. Use half the base, then subtract the squares.', 'The height comes from the right triangle under a leg, which gives 12.', [trap('trig_pythag_added', 'a', sqrtInt(194), W.added), trap('trig_side_not_rooted', 'a', int(144), W.notRoot), trap('geo_half_not_taken', 'a', sqrtInt(69), W.halfLen)], [int(13), int(10)])
-    const bStage = stage('b', 'Area', int(60), CARD.triangle, 'Take half the base times the height you found.', 'The area is half the base times that height, which gives 60.', [trap('geo_area_not_halved', 'b', int(120), W.notHalved), trap('geo_slant_as_height', 'b', int(65), W.slant)], [int(10), int(13)])
+    const lines = isoTriangleLines(13, 10, 12, said('cm'))
+    const aStage = stage('a', 'Height', int(12), CARD.height, 'The height is a leg of the right triangle. Use half the base, then subtract the squares.', lines[0], [trap('trig_pythag_added', 'a', sqrtInt(194), W.added), trap('trig_side_not_rooted', 'a', int(144), W.notRoot), trap('geo_half_not_taken', 'a', sqrtInt(69), W.halfLen)], [int(13), int(10)])
+    const bStage = stage('b', 'Area', int(60), CARD.triangle, 'Take half the base times the height you found.', lines[1], [trap('geo_area_not_halved', 'b', int(120), W.notHalved), trap('geo_slant_as_height', 'b', int(65), W.slant)], [int(10), int(13)])
     return deliver('specialArea', 'Find the height, then the area', say('', has('isosceles triangle', 'legs of 13 cm and a base of 10 cm'), askBoth('height', 'cm')), figure, [aStage, bStage], [13, 10], { shape: 'isoTri', ask: 'height' }, rng)
   })
 }
@@ -1207,8 +1245,9 @@ export function handHex4(): GeoBuilt {
   const radius = int(s)
   const apothem = sideOf('30', 'hyp', radius, 'long')
   const area = qdivN(qmul(apothem, int(24)), 2)
-  const aStage = stage('a', 'Apothem', apothem, CARD.special, 'The apothem is the long leg of the thirty-sixty-ninety triangle from the center.', `The apothem is half the side times the square root of three, which gives ${qSay(apothem)}.`, [trap('geo_apothem_for_radius', 'a', radius, W.apothem), ...specialTraps('30', 'hyp', radius, 'long', 'a'), trap('geo_half_not_taken', 'a', qmul(radius, rad(1, 1, 3)), W.halfLen)], [])
-  const bStage = stage('b', 'Area', area, CARD.regular, 'Take half the apothem times the perimeter.', `The area is half the apothem times the perimeter, which gives ${qSay(area)}.`, [trap('geo_area_not_halved', 'b', qmul(apothem, int(24)), W.notHalved), trap('geo_perimeter_for_area', 'b', int(24), W.peri)], [radius])
+  const lines = hexagonLines('side', s, apothem, area, said('cm'))
+  const aStage = stage('a', 'Apothem', apothem, CARD.special, 'The apothem is the long leg of the thirty-sixty-ninety triangle from the center.', lines[0], [trap('geo_apothem_for_radius', 'a', radius, W.apothem), ...specialTraps('30', 'hyp', radius, 'long', 'a'), trap('geo_half_not_taken', 'a', qmul(radius, rad(1, 1, 3)), W.halfLen)], [])
+  const bStage = stage('b', 'Area', area, CARD.regular, 'Take half the apothem times the perimeter.', lines[1], [trap('geo_area_not_halved', 'b', qmul(apothem, int(24)), W.notHalved), trap('geo_perimeter_for_area', 'b', int(24), W.peri)], [radius])
   const prompt = say('', has('regular hexagon', 'a side of 4 cm'), askBoth('apothem', 'cm'))
   const title = 'Area of a regular polygon'
   for (let turn = 0; turn < 360; turn += 10) {
@@ -1247,7 +1286,7 @@ export function handHex4(): GeoBuilt {
 export function handOctagon65(): GeoBuilt {
   return search((pose, rng) => {
     const figure = regularFigure(8, 5, pose, '5', '6', false)
-    const st = stage('a', 'Area', int(120), CARD.regular, 'Take half the apothem times the perimeter.', 'The area is half the apothem times the perimeter, which gives 120.', [trap('geo_area_not_halved', 'a', int(240), W.notHalved), trap('geo_perimeter_for_area', 'a', int(40), W.peri)], [qNum(6), qNum(5)])
+    const st = stage('a', 'Area', int(120), CARD.regular, 'Take half the apothem times the perimeter.', givenRegularLines('area', 'regular octagon', 8, '5', '6', '40', 120, said('cm')), [trap('geo_area_not_halved', 'a', int(240), W.notHalved), trap('geo_perimeter_for_area', 'a', int(40), W.peri)], [qNum(6), qNum(5)])
     return deliver('regularArea', 'Area of a regular polygon', say('', has('regular octagon', 'an apothem of 6 cm and a side of 5 cm'), askOne('area', 'cm')), figure, [st], [6, 5], { shape: 'regular octagon', ask: 'area' }, rng)
   })
 }
@@ -1267,7 +1306,7 @@ export function handRectangle85(): GeoBuilt {
       pose,
       'A rectangle with its base and its height labeled.',
     )
-    const st = stage('a', 'Area', int(40), CARD.rect, 'Multiply the base by the perpendicular height.', 'The area is the base times the height, which gives 40.', [trap('geo_half_applied', 'a', int(20), W.halfApplied), trap('geo_perimeter_for_area', 'a', int(26), W.peri)], [int(8), int(5)])
+    const st = stage('a', 'Area', int(40), CARD.rect, 'Multiply the base by the perpendicular height.', rectangleLines('area', 8, 5, said('cm')), [trap('geo_half_applied', 'a', int(20), W.halfApplied), trap('geo_perimeter_for_area', 'a', int(26), W.peri)], [int(8), int(5)])
     return deliver('polygonArea', 'Areas of polygons', say('', has('rectangle', 'a base of 8 cm and a height of 5 cm'), askOne('area', 'cm')), figure, [st], [8, 5], { shape: 'rectangle', ask: 'area' }, rng)
   })
 }
@@ -1288,7 +1327,7 @@ export function handPara14810(): GeoBuilt {
       pose,
       'A parallelogram with a base, a slanted side, and the perpendicular height.',
     )
-    const st = stage('a', 'Area', int(112), CARD.rect, 'Multiply the base by the perpendicular height, not by the slanted side.', 'The area is the base times the perpendicular height, which gives 112.', [trap('geo_slant_as_height', 'a', int(140), W.slant), trap('geo_half_applied', 'a', int(56), W.halfApplied)], [int(14), int(8), int(10)])
+    const st = stage('a', 'Area', int(112), CARD.rect, 'Multiply the base by the perpendicular height, not by the slanted side.', parallelogramLines('area', 14, 8, 10, said('cm')), [trap('geo_slant_as_height', 'a', int(140), W.slant), trap('geo_half_applied', 'a', int(56), W.halfApplied)], [int(14), int(8), int(10)])
     return deliver('polygonArea', 'Areas of polygons', say('', has('parallelogram', 'a base of 14 cm, a height of 8 cm, and a slanted side of 10 cm'), askOne('area', 'cm')), figure, [st], [14, 8, 10], { shape: 'parallelogram', ask: 'area' }, rng)
   })
 }
@@ -1296,7 +1335,7 @@ export function handPara14810(): GeoBuilt {
 export function handKite98(): GeoBuilt {
   return search((pose, rng) => {
     const figure = kiteFigure(3, 6, 4, '9', '8', pose, 'A kite with both diagonals labeled.')
-    const st = stage('a', 'Area', int(36), CARD.diagonals, 'Take half the product of the diagonals.', 'The area is half the product of the diagonals, which gives 36.', [trap('geo_area_not_halved', 'a', int(72), W.notHalved)], [int(9), int(8)])
+    const st = stage('a', 'Area', int(36), CARD.diagonals, 'Take half the product of the diagonals.', diagonalsLines('area', 9, 8, said('cm')), [trap('geo_area_not_halved', 'a', int(72), W.notHalved)], [int(9), int(8)])
     return deliver('polygonArea', 'Areas of polygons', say('', has('kite', 'diagonals of 9 cm and 8 cm'), askOne('area', 'cm')), figure, [st], [9, 8], { shape: 'rhombus', ask: 'area', kite: true }, rng)
   })
 }
@@ -1315,8 +1354,9 @@ export function handRight512(): GeoBuilt {
       pose,
       'A right triangle with both legs labeled.',
     )
-    const aStage = stage('a', 'Hypotenuse', int(13), CARD.height, 'Add the squares of the legs and take the square root.', 'The hypotenuse comes from adding the squares of the legs, which gives 13.', hypSlips(5, 12, 'a'), [int(5), int(12)])
-    const bStage = stage('b', 'Area', int(30), CARD.triangle, 'Take half the product of the legs.', 'The area is half the product of the legs, which gives 30.', [trap('geo_area_not_halved', 'b', int(60), W.notHalved), trap('geo_slant_as_height', 'b', qdivN(int(5 * 13), 2), W.slant)], [int(5), int(12)])
+    const lines = rightTriangleLines('hypotenuse', 5, 12, 13, said('cm'))
+    const aStage = stage('a', 'Hypotenuse', int(13), CARD.height, 'Add the squares of the legs and take the square root.', lines[0], hypSlips(5, 12, 'a'), [int(5), int(12)])
+    const bStage = stage('b', 'Area', int(30), CARD.triangle, 'Take half the product of the legs.', lines[1], [trap('geo_area_not_halved', 'b', int(60), W.notHalved), trap('geo_slant_as_height', 'b', qdivN(int(5 * 13), 2), W.slant)], [int(5), int(12)])
     return deliver('specialArea', 'Find the height, then the area', say('', has('right triangle', 'legs of 5 cm and 12 cm'), askBoth('hypotenuse', 'cm')), figure, [aStage, bStage], [5, 12], { shape: 'rightHyp', ask: 'hyp' }, rng)
   })
 }
@@ -1340,8 +1380,9 @@ export function handTri30(): GeoBuilt {
       pose,
       'A right triangle with the shorter leg labeled.',
     )
-    const aStage = stage('a', 'Height', height, CARD.special, 'The height is the longer leg, the short leg times the square root of three.', `The longer leg is the short leg times the square root of three, which gives ${qSay(height)}.`, specialTraps('30', 'short', int(a), 'long', 'a'), [int(6), int(30)])
-    const bStage = stage('b', 'Area', area, CARD.triangle, 'Take half the shorter leg times the height.', `The area is half the shorter leg times that height, which gives ${qSay(area)}.`, [trap('geo_area_not_halved', 'b', qmul(int(a), height), W.notHalved), trap('geo_slant_as_height', 'b', qdivN(qmul(int(a), hyp), 2), W.slant)], [int(6)])
+    const lines = tri30Lines(a, height, area, said('cm'))
+    const aStage = stage('a', 'Height', height, CARD.special, 'The height is the longer leg, the short leg times the square root of three.', lines[0], specialTraps('30', 'short', int(a), 'long', 'a'), [int(6), int(30)])
+    const bStage = stage('b', 'Area', area, CARD.triangle, 'Take half the shorter leg times the height.', lines[1], [trap('geo_area_not_halved', 'b', qmul(int(a), height), W.notHalved), trap('geo_slant_as_height', 'b', qdivN(qmul(int(a), hyp), 2), W.slant)], [int(6)])
     return deliver('specialArea', 'Find the height, then the area', say('', has('right triangle', 'one angle of 30 degrees and a shorter leg of 6 cm'), askBoth('height', 'cm')), figure, [aStage, bStage], [6, 30], { shape: 'tri30', ask: 'height' }, rng)
   })
 }
@@ -1364,8 +1405,9 @@ export function handTri45(): GeoBuilt {
       pose,
       'An isosceles right triangle with the hypotenuse labeled.',
     )
-    const aStage = stage('a', 'Height', leg, CARD.special, 'Each leg is the hypotenuse divided by the square root of two.', `A leg is the hypotenuse divided by the square root of two, which gives ${qSay(leg)}.`, specialTraps('45', 'hyp', int(h), 'leg', 'a'), [int(10), int(45)])
-    const bStage = stage('b', 'Area', area, CARD.triangle, 'Take half the product of the equal legs.', `The area is half the product of the legs, which gives ${qSay(area)}.`, [trap('geo_area_not_halved', 'b', qmul(leg, leg), W.notHalved), trap('geo_slant_as_height', 'b', qdivN(qmul(leg, int(h)), 2), W.slant)], [int(10)])
+    const lines = tri45Lines(h, leg, area, said('cm'))
+    const aStage = stage('a', 'Height', leg, CARD.special, 'Each leg is the hypotenuse divided by the square root of two.', lines[0], specialTraps('45', 'hyp', int(h), 'leg', 'a'), [int(10), int(45)])
+    const bStage = stage('b', 'Area', area, CARD.triangle, 'Take half the product of the equal legs.', lines[1], [trap('geo_area_not_halved', 'b', qmul(leg, leg), W.notHalved), trap('geo_slant_as_height', 'b', qdivN(qmul(leg, int(h)), 2), W.slant)], [int(10)])
     return deliver('specialArea', 'Find the height, then the area', say('', has('right triangle', 'one angle of 45 degrees and a hypotenuse of 10 cm'), askBoth('height', 'cm')), figure, [aStage, bStage], [10, 45], { shape: 'tri45', ask: 'height' }, rng)
   })
 }
@@ -1386,8 +1428,9 @@ export function handIsoTrap(): GeoBuilt {
       pose,
       'An isosceles trapezoid with the bases and a leg labeled, and the height drawn.',
     )
-    const aStage = stage('a', 'Height', int(12), CARD.height, 'Half the difference of the bases is a leg of the right triangle. Subtract the squares.', 'The height comes from the right triangle under a leg, which gives 12.', [trap('trig_pythag_added', 'a', sqrtInt(194), W.added), trap('trig_side_not_rooted', 'a', int(144), W.notRoot), trap('geo_half_not_taken', 'a', sqrtInt(69), W.halfLen)], [int(6), int(16), int(13)])
-    const bStage = stage('b', 'Area', int(132), CARD.trapezoid, 'Add the bases, multiply by the height, and take half.', 'The area is half the height times the sum of the bases, which gives 132.', [trap('geo_area_not_halved', 'b', int(264), W.notHalved), trap('geo_bases_multiplied', 'b', int(576), W.bases)], [int(6), int(16), int(13)])
+    const lines = isoTrapezoidLines(6, 16, 13, 12, said('cm'))
+    const aStage = stage('a', 'Height', int(12), CARD.height, 'Half the difference of the bases is a leg of the right triangle. Subtract the squares.', lines[0], [trap('trig_pythag_added', 'a', sqrtInt(194), W.added), trap('trig_side_not_rooted', 'a', int(144), W.notRoot), trap('geo_half_not_taken', 'a', sqrtInt(69), W.halfLen)], [int(6), int(16), int(13)])
+    const bStage = stage('b', 'Area', int(132), CARD.trapezoid, 'Add the bases, multiply by the height, and take half.', lines[1], [trap('geo_area_not_halved', 'b', int(264), W.notHalved), trap('geo_bases_multiplied', 'b', int(576), W.bases)], [int(6), int(16), int(13)])
     return deliver('specialArea', 'Find the height, then the area', say('', has('isosceles trapezoid', 'bases of 6 cm and 16 cm and a leg of 13 cm'), askBoth('height', 'cm')), figure, [aStage, bStage], [6, 16, 13], { shape: 'isoTrap', ask: 'height' }, rng)
   })
 }
@@ -1400,9 +1443,10 @@ export function handSquareR6(): GeoBuilt {
     const side = qmulN(apothem, 2)
     const area = qmul(side, side)
     const figure = regularFigure(4, r * Math.sqrt(2), pose, '', '?', '6')
-    const aStage = stage('a', 'Apothem', apothem, CARD.special, 'The apothem is a leg of the forty-five-forty-five-ninety triangle whose hypotenuse is the radius.', `The apothem is the radius divided by the square root of two, which gives ${qSay(apothem)}.`, [trap('geo_apothem_for_radius', 'a', radius, W.apothem), ...specialTraps('45', 'hyp', radius, 'leg', 'a')], [])
+    const lines = squareFromRadiusLines(r, apothem, side, area, said('cm'))
+    const aStage = stage('a', 'Apothem', apothem, CARD.special, 'The apothem is a leg of the forty-five-forty-five-ninety triangle whose hypotenuse is the radius.', lines[0], [trap('geo_apothem_for_radius', 'a', radius, W.apothem), ...specialTraps('45', 'hyp', radius, 'leg', 'a')], [])
     const peri = qmulN(side, 4)
-    const bStage = stage('b', 'Area', area, CARD.regular, 'Take half the apothem times the perimeter.', `The area is half the apothem times the perimeter, which gives ${qSay(area)}.`, [trap('geo_area_not_halved', 'b', qmul(apothem, peri), W.notHalved), trap('geo_perimeter_for_area', 'b', peri, W.peri)], [radius])
+    const bStage = stage('b', 'Area', area, CARD.regular, 'Take half the apothem times the perimeter.', lines[1], [trap('geo_area_not_halved', 'b', qmul(apothem, peri), W.notHalved), trap('geo_perimeter_for_area', 'b', peri, W.peri)], [radius])
     return deliver('regularArea', 'Area of a regular polygon', say('', has('square', 'a radius of 6 cm'), askBoth('apothem', 'cm')), figure, [aStage, bStage], [6], { shape: 'square', ask: 'apothem' }, rng)
   })
 }
@@ -1422,7 +1466,7 @@ export function handRectMissing(): GeoBuilt {
       pose,
       'A rectangle with its base and its height labeled.',
     )
-    const st = stage('a', 'Base', int(8), CARD.rect, 'Divide the area by the side you have.', 'The area is the base times the height, so the missing side is 8.', [trap('geo_half_applied', 'a', int(4), W.halfApplied)], [int(48), int(6)])
+    const st = stage('a', 'Base', int(8), CARD.rect, 'Divide the area by the side you have.', rectangleLines('base', 8, 6, said('cm')), [trap('geo_half_applied', 'a', int(4), W.halfApplied)], [int(48), int(6)])
     return deliver('polygonArea', 'Areas of polygons', say('', hasArea('rectangle', '48', 'cm', 'a height of 6 cm'), askOne('base', 'cm')), figure, [st], [48, 6], { shape: 'rectangle', ask: 'base' }, rng)
   })
 }

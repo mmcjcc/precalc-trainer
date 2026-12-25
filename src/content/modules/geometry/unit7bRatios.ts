@@ -11,6 +11,7 @@ import { makeRng, mixSeed, type Rng } from '@/content/rng'
 import type { ErrorPatternId, GeoFigureSpec, GeoSegment } from '@/shared/types'
 import type { GeoQty } from './answer'
 import type { GeoBuilt } from './build'
+import { angleLines, ratioLines, sideLines, whichLines } from './explain'
 import { pickLetters6 } from './unit6Geom'
 import {
   approxQ,
@@ -201,7 +202,7 @@ function makeRatio(rng: Rng, fixed: RatioFixed | null): GeoBuilt | null {
       answerId: fn,
       nudge: WHICH_NUDGE,
       ruleCard: UNIT7B_RULE_IDS.ratios,
-      reveal: [`The two sides named are ${PAIR[fn](L.A)}, so the ratio is the ${WORD[fn]} ratio.`],
+      reveal: whichLines(L, fn),
       seed: rng.int(1, 1_000_000),
       salt: rng.int(1, 1_000_000),
     })
@@ -215,7 +216,7 @@ function makeRatio(rng: Rng, fixed: RatioFixed | null): GeoBuilt | null {
       answer,
       nudge: RATIO_NUDGE,
       ruleCard: UNIT7B_RULE_IDS.ratios,
-      reveal: [`The ${WORD[fn]} ratio of angle ${L.A} is ${qSay(answer)}.`],
+      reveal: ratioLines(L, fn, sides, answer),
       traps: ratioSlips(fn, sides),
       givens: [sides.opp, sides.adj, sides.hyp],
     })
@@ -265,7 +266,6 @@ function makeSide(rng: Rng, fixed: SideFixed | null): GeoBuilt | null {
   const slips: DecimalSlip[] = sideSlips({ deg, known: { role: known, value }, asked, names: { opp: L.opp, adj: L.adj, hyp: L.hyp } }).map((s) => ({ id: s.id, value: s.value, witness: coreWords(s.witness) }))
   const place = places === 2 ? 'hundredth' : 'tenth'
   const Lnk = linkOf(known, asked)
-  const top = asked === Lnk.top
   const knownName = roleSide(L, known)
   const askedName = roleSide(L, asked)
   const stage = decimalStage({
@@ -274,7 +274,7 @@ function makeSide(rng: Rng, fixed: SideFixed | null): GeoBuilt | null {
     value: length,
     nudge: SIDE_NUDGE,
     ruleCard: UNIT7B_RULE_IDS.side,
-    reveal: [`${askedName} is ${knownName} ${top ? 'times' : 'divided by'} the ${WORD[Lnk.fn]} of ${deg}°, which comes to ${signedRounded(length, places)}.`, `On the calculator, in DEGREE mode: ${value} ${top ? '×' : '÷'} ${Lnk.fn.toUpperCase()}(${deg}), then ENTER.`],
+    reveal: sideLines(L, Lnk.fn, { onTop: asked === Lnk.top, deg, value, exact: length, places, answerText: signedRounded(length, places) }),
     slips,
     givens: [deg, value],
   })
@@ -360,7 +360,7 @@ function makeAngle(rng: Rng, fixed: AngleFixed | null): GeoBuilt | null {
   const place = places === 0 ? 'degree' : 'tenth of a degree'
   const Lnk = linkOf(a.role, b.role)
   const side = { opp, adj, hyp }
-  stage.reveal = [`The ${WORD[Lnk.fn]} of angle ${L.A} uses ${roleSide(L, Lnk.top)} over ${roleSide(L, Lnk.bottom)}, so the angle is ${stage.answerText}°.`, `On the calculator, in DEGREE mode: 2nd ${Lnk.fn.toUpperCase()}, which prints ${Lnk.fn.toUpperCase()}⁻¹(, then ${side[Lnk.top]} ÷ ${side[Lnk.bottom]}) and ENTER.`]
+  stage.reveal = angleLines(L, Lnk.fn, { top: side[Lnk.top], bottom: side[Lnk.bottom], exact: deg, places, answerText: stage.answerText })
   const givenText = known.map((r) => `${roleSide(L, r)} = ${r === 'opp' ? opp : r === 'adj' ? adj : hyp}`).join(' and ')
   const prompt = `In right triangle ${L.A}${L.B}${L.C}, the right angle is at ${L.C}. ${givenText}. Find the measure of angle ${L.A} to the nearest ${place}.`
   return finish7({

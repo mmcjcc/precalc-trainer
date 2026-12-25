@@ -10,7 +10,7 @@ import { makeRng, mixSeed, type Rng } from '@/content/rng'
 import type { GeometryAnswer } from '@/content/types'
 import type { ErrorPatternId, GeoAngleMark, GeoFigureSpec, GeoSegment } from '@/shared/types'
 import type { GeoBuilt } from './build'
-import { angleLabel, formatLin, lin, showPt, type Lin } from './expr'
+import { angleLabel, formatLin, lin, showNum, showPt, type Lin } from './expr'
 import {
   DEG_HINT5,
   LEN_HINT5,
@@ -658,7 +658,7 @@ interface FactSet {
   name: QuadName
   text: (n: Names, rng: Rng) => string
   slips?: (n: Names) => Partial<Record<QuadName, Slip>>
-  reveal: (n: Names) => string
+  reveal: (n: Names) => string[]
   /** Set when the facts are about the diagonals, for the must-be question. */
   diagonal?: boolean
 }
@@ -672,140 +672,210 @@ const FACTS: readonly FactSet[] = [
     key: 'pg-sides',
     name: 'parallelogram',
     text: (n) => `Both pairs of opposite sides of ${n.S} are congruent.`,
-    reveal: (n) => `Both pairs of opposite sides congruent proves that ${n.S} is a parallelogram. Nothing gives a right angle or congruent consecutive sides.`,
+    reveal: () => [
+      'Both pairs of opposite sides are congruent, and that is enough for a parallelogram.',
+      'For a more special name there would have to be a right angle, or two congruent sides next to each other. Neither is given, so the name is parallelogram.',
+    ],
   },
   {
     key: 'pg-diagonals',
     name: 'parallelogram',
     text: (n) => `The diagonals of ${n.S} bisect each other.`,
-    reveal: (n) => `Diagonals that bisect each other prove that ${n.S} is a parallelogram. Nothing says they are congruent or perpendicular.`,
+    reveal: () => [
+      'Diagonals that bisect each other are enough for a parallelogram.',
+      'For a rectangle they would also have to be congruent, and for a rhombus perpendicular. Neither is given, so the name is parallelogram.',
+    ],
   },
   {
     key: 'pg-angles',
     name: 'parallelogram',
     text: (n) => `Both pairs of opposite angles of ${n.S} are congruent.`,
-    reveal: (n) => `Both pairs of opposite angles congruent proves that ${n.S} is a parallelogram, and nothing more is given.`,
+    reveal: () => [
+      'Both pairs of opposite angles are congruent, and that is enough for a parallelogram.',
+      'No angle is given as right, and nothing is said about the sides, so the name is parallelogram.',
+    ],
   },
   {
     key: 'pg-onepair',
     name: 'parallelogram',
     text: (n) => `In ${n.S}, ${n.PQ} ∥ ${n.RS} and ${n.PQ} ≅ ${n.RS}.`,
-    reveal: (n) => `One pair of opposite sides both parallel and congruent proves that ${n.S} is a parallelogram, and nothing more is given.`,
+    reveal: (n) => [
+      `${n.PQ} and ${n.RS} are opposite sides, and they are both parallel and congruent. One such pair is enough for a parallelogram.`,
+      'No right angle and no congruent sides next to each other are given, so the name is parallelogram.',
+    ],
   },
   {
     key: 'rect-diagonals',
     name: 'rectangle',
     diagonal: true,
     text: (n) => `${n.S} is a parallelogram with congruent diagonals.`,
-    reveal: (n) => `A parallelogram with congruent diagonals is a rectangle. Nothing makes its sides congruent, so ${n.S} need not be a square.`,
+    reveal: () => [
+      'Congruent diagonals make a parallelogram a rectangle.',
+      'For a square the diagonals would also have to be perpendicular. That is not given, so the name is rectangle.',
+    ],
   },
   {
     key: 'rect-right',
     name: 'rectangle',
     text: (n) => `${n.S} is a parallelogram with a right angle at ${n.P}.`,
-    reveal: (n) => `A parallelogram with one right angle has four right angles, so ${n.S} is a rectangle. Nothing makes its sides congruent.`,
+    reveal: () => [
+      'In a parallelogram opposite angles are congruent, and two angles next to each other add up to 180°. So one right angle makes all four right angles.',
+      'For a square two sides next to each other would have to be congruent too. That is not given, so the name is rectangle.',
+    ],
   },
   {
     key: 'rect-four',
     name: 'rectangle',
     text: (n) => `All four angles of ${n.S} are right angles.`,
-    reveal: (n) => `A quadrilateral with four right angles is a rectangle. Nothing makes its sides congruent, so ${n.S} need not be a square.`,
+    reveal: () => [
+      'By definition, a quadrilateral with four right angles is a rectangle.',
+      'For a square the sides would have to be congruent too, and nothing is said about them, so the name is rectangle.',
+    ],
   },
   {
     key: 'rect-bisect',
     name: 'rectangle',
     diagonal: true,
     text: (n) => `The diagonals of ${n.S} bisect each other and are congruent.`,
-    reveal: () => `Diagonals that bisect each other make a parallelogram, and congruent diagonals make it a rectangle.`,
+    reveal: (n) => [
+      `The diagonals bisect each other, so ${n.S} is a parallelogram.`,
+      'They are congruent too, and that makes a parallelogram a rectangle.',
+      'For a square they would also have to be perpendicular. That is not given, so the name is rectangle.',
+    ],
   },
   {
     key: 'rh-perp',
     name: 'rhombus',
     diagonal: true,
     text: (n) => `${n.S} is a parallelogram with perpendicular diagonals.`,
-    reveal: (n) => `A parallelogram with perpendicular diagonals is a rhombus. Nothing gives a right angle, so ${n.S} need not be a square.`,
+    reveal: () => [
+      'Perpendicular diagonals make a parallelogram a rhombus.',
+      'For a square the diagonals would also have to be congruent. That is not given, so the name is rhombus.',
+    ],
   },
   {
     key: 'rh-sides',
     name: 'rhombus',
     text: (n) => `All four sides of ${n.S} are congruent.`,
-    reveal: (n) => `A quadrilateral with four congruent sides is a rhombus. Nothing gives a right angle, so ${n.S} need not be a square.`,
+    reveal: () => [
+      'By definition, a quadrilateral with four congruent sides is a rhombus.',
+      'For a square there would have to be a right angle too, and no angle is given, so the name is rhombus.',
+    ],
   },
   {
     key: 'rh-consecutive',
     name: 'rhombus',
     text: (n) => `${n.S} is a parallelogram with ${n.PQ} ≅ ${n.QR}.`,
-    reveal: (n) => `In a parallelogram, opposite sides are congruent, so ${n.PQ} ≅ ${n.QR} makes all four sides congruent: a rhombus.`,
+    reveal: (n) => [
+      `Opposite sides of a parallelogram are congruent: ${n.PQ} ≅ ${n.RS} and ${n.QR} ≅ ${n.SP}.`,
+      `With ${n.PQ} ≅ ${n.QR}, all four sides are congruent. No right angle is given, so the name is rhombus.`,
+    ],
   },
   {
     key: 'rh-bisect',
     name: 'rhombus',
     diagonal: true,
     text: (n) => `The diagonals of ${n.S} bisect each other and are perpendicular.`,
-    reveal: () => `Diagonals that bisect each other make a parallelogram, and perpendicular diagonals make it a rhombus.`,
+    reveal: (n) => [
+      `The diagonals bisect each other, so ${n.S} is a parallelogram.`,
+      'They are perpendicular too, and that makes a parallelogram a rhombus.',
+      'For a square they would also have to be congruent. That is not given, so the name is rhombus.',
+    ],
   },
   {
     key: 'rh-angles',
     name: 'rhombus',
     text: (n) => `${n.S} is a parallelogram, and diagonal ${n.PR} bisects ∠${n.P} and ∠${n.R}.`,
-    reveal: () => `A parallelogram in which a diagonal bisects two angles is a rhombus. Nothing gives a right angle.`,
+    reveal: (n) => [
+      `Opposite angles ${n.P} and ${n.R} are congruent, so their halves are congruent too. That gives triangle ${n.P}${n.Q}${n.R} two congruent angles, so ${n.PQ} ≅ ${n.QR}.`,
+      'In a parallelogram two congruent sides next to each other make all four sides congruent. No right angle is given, so the name is rhombus.',
+    ],
   },
   {
     key: 'sq-diagonals',
     name: 'square',
     diagonal: true,
     text: (n) => `${n.S} is a parallelogram whose diagonals are congruent and perpendicular.`,
-    reveal: () => `Congruent diagonals make the parallelogram a rectangle, and perpendicular diagonals make it a rhombus. A figure that is both is a square.`,
+    reveal: () => [
+      'Congruent diagonals make a parallelogram a rectangle.',
+      'Perpendicular diagonals make it a rhombus too.',
+      'A rectangle that is also a rhombus is a square.',
+    ],
   },
   {
     key: 'sq-sides-right',
     name: 'square',
     text: (n) => `All four sides of ${n.S} are congruent, and ∠${n.P} is a right angle.`,
-    reveal: () => `Four congruent sides make a rhombus, and one right angle in a parallelogram makes all four angles right angles. A rhombus with right angles is a square.`,
+    reveal: (n) => [
+      `Four congruent sides make ${n.S} a rhombus, and every rhombus is a parallelogram.`,
+      'In a parallelogram one right angle makes all four right angles, so it is a rectangle too.',
+      'A rhombus that is also a rectangle is a square.',
+    ],
   },
   {
     key: 'sq-rect',
     name: 'square',
     text: (n) => `${n.S} is a rectangle with ${n.PQ} ≅ ${n.QR}.`,
-    reveal: () => `A rectangle with two congruent consecutive sides has four congruent sides, so it is also a rhombus: a square.`,
+    reveal: (n) => [
+      `Opposite sides of a rectangle are congruent, so ${n.PQ} ≅ ${n.QR} makes all four sides congruent.`,
+      'Four right angles and four congruent sides make a square.',
+    ],
   },
   {
     key: 'sq-rhombus',
     name: 'square',
     text: (n) => `${n.S} is a rhombus with congruent diagonals.`,
-    reveal: () => `A rhombus is a parallelogram, and a parallelogram with congruent diagonals is a rectangle. A rhombus that is a rectangle is a square.`,
+    reveal: () => [
+      'Every rhombus is a parallelogram, and congruent diagonals make a parallelogram a rectangle.',
+      'A rhombus that is also a rectangle is a square.',
+    ],
   },
   {
     key: 'tz-one',
     name: 'trapezoid',
     text: (n) => `In ${n.S}, ${n.PQ} ∥ ${n.RS}, but ${n.QR} is not parallel to ${n.SP}.`,
     slips: (n) => ({ parallelogram: { id: 'geo_one_pair_half_test', witness: `${n.QR} is not parallel to ${n.SP}, so only one pair of opposite sides is parallel.` } }),
-    reveal: (n) => `Exactly one pair of parallel sides makes a trapezoid. Nothing says the legs ${n.QR} and ${n.SP} are congruent.`,
+    reveal: (n) => [
+      `${n.PQ} and ${n.RS} are parallel, and ${n.QR} and ${n.SP} are not. So there is exactly one pair of parallel sides.`,
+      `It would be isosceles if ${n.QR} and ${n.SP} were congruent, and nothing says so. The name is trapezoid.`,
+    ],
   },
   {
     key: 'tz-longer',
     name: 'trapezoid',
     text: (n) => `In ${n.S}, ${n.PQ} ∥ ${n.RS}, and ${n.PQ} is longer than ${n.RS}.`,
     slips: (n) => ({ parallelogram: { id: 'geo_one_pair_half_test', witness: `${n.PQ} and ${n.RS} are parallel but not the same length, so that pair is not both parallel and congruent.` } }),
-    reveal: (n) => `${n.PQ} ∥ ${n.RS} with different lengths means the other pair is not parallel, so ${n.S} has exactly one pair of parallel sides: a trapezoid. Nothing says the legs are congruent.`,
+    reveal: (n) => [
+      `If ${n.QR} and ${n.SP} were parallel too, this would be a parallelogram, and ${n.PQ} and ${n.RS} would have the same length. They do not, so there is exactly one pair of parallel sides.`,
+      `It would be isosceles if ${n.QR} and ${n.SP} were congruent, and nothing says so. The name is trapezoid.`,
+    ],
   },
   {
     key: 'it-legs',
     name: 'isoTrapezoid',
     text: (n) => `In ${n.S}, ${n.PQ} ∥ ${n.RS}, ${n.QR} ≅ ${n.SP}, and ${n.PQ} is longer than ${n.RS}.`,
-    reveal: (n) => `The bases ${n.PQ} and ${n.RS} have different lengths, so ${n.S} is not a parallelogram; it has exactly one pair of parallel sides and congruent legs. That is an isosceles trapezoid.`,
+    reveal: (n) => [
+      `The parallel sides ${n.PQ} and ${n.RS} have different lengths, so this is not a parallelogram. It has exactly one pair of parallel sides, so it is a trapezoid.`,
+      `Its legs ${n.QR} and ${n.SP} are congruent, so the name is isosceles trapezoid.`,
+    ],
   },
   {
     key: 'it-angles',
     name: 'isoTrapezoid',
     text: (n) => `${n.S} is a trapezoid with bases ${n.PQ} and ${n.RS}, and ∠${n.P} ≅ ∠${n.Q}.`,
-    reveal: () => `A trapezoid whose base angles are congruent is isosceles.`,
+    reveal: (n) => [
+      `Angles ${n.P} and ${n.Q} are the two angles at the base ${n.PQ}.`,
+      'Congruent base angles make the legs of a trapezoid congruent, so the name is isosceles trapezoid.',
+    ],
   },
   {
     key: 'it-diagonals',
     name: 'isoTrapezoid',
     text: (n) => `${n.S} is a trapezoid with bases ${n.PQ} and ${n.RS}, and its diagonals are congruent.`,
-    reveal: () => `A trapezoid with congruent diagonals is isosceles.`,
+    reveal: (n) => [
+      'The diagonals of a trapezoid are congruent only when its legs are congruent.',
+      `The diagonals of ${n.S} are congruent, so the name is isosceles trapezoid.`,
+    ],
   },
   {
     key: 'kite-lengths',
@@ -815,20 +885,29 @@ const FACTS: readonly FactSet[] = [
       const b = rng.pick([11, 12, 13, 14, 15])
       return `In ${n.S}, ${n.PQ} = ${n.SP} = ${a} and ${n.QR} = ${n.RS} = ${b}.`
     },
-    reveal: (n) => `Two pairs of congruent consecutive sides, ${n.PQ} with ${n.SP} and ${n.QR} with ${n.RS}, and no congruent opposite sides: a kite.`,
+    reveal: (n) => [
+      `${n.PQ} and ${n.SP} meet at ${n.P} and have the same length. So do ${n.QR} and ${n.RS}, which meet at ${n.R}.`,
+      'That is two pairs of congruent sides next to each other, and the two pairs have different lengths, so the name is kite.',
+    ],
   },
   {
     key: 'kite-marks',
     name: 'kite',
     text: (n) => `In ${n.S}, ${n.PQ} ≅ ${n.SP}, ${n.QR} ≅ ${n.RS}, and ${n.PQ} is shorter than ${n.QR}.`,
-    reveal: () => `Two pairs of congruent consecutive sides, with the two pairs of different lengths, make a kite.`,
+    reveal: (n) => [
+      `${n.PQ} and ${n.SP} meet at ${n.P} and are congruent. So are ${n.QR} and ${n.RS}, which meet at ${n.R}.`,
+      'That is two pairs of congruent sides next to each other, and the two pairs have different lengths, so the name is kite.',
+    ],
   },
   {
     key: 'q-onepair',
     name: 'quadrilateral',
     text: (n) => `In ${n.S}, ${n.PQ} ≅ ${n.RS}.`,
     slips: (n) => ({ parallelogram: { id: 'geo_one_pair_half_test', witness: `Only ${n.PQ} and ${n.RS} are given as congruent, and nothing says they are parallel.` } }),
-    reveal: (n) => `One pair of congruent opposite sides does not force any special name: ${n.S} could be a parallelogram, an isosceles trapezoid, or neither.`,
+    reveal: (n) => [
+      `For a parallelogram ${n.PQ} and ${n.RS} would also have to be parallel. For an isosceles trapezoid the other two sides would have to be parallel.`,
+      'Nothing is said about parallel sides, so no special name is sure. The name is quadrilateral.',
+    ],
   },
   {
     key: 'q-perp',
@@ -839,7 +918,10 @@ const FACTS: readonly FactSet[] = [
       kite: { id: 'geo_converse_property', witness: PERP_W },
       square: { id: 'geo_converse_property', witness: PERP_W },
     }),
-    reveal: () => `Perpendicular diagonals alone do not force a special name: a figure can have them without any congruent sides or any parallel sides.`,
+    reveal: () => [
+      'For a rhombus the diagonals would also have to bisect each other. For a kite one of them would have to bisect the other.',
+      'Neither is given, so no special name is sure. The name is quadrilateral.',
+    ],
   },
   {
     key: 'q-congdiag',
@@ -850,7 +932,10 @@ const FACTS: readonly FactSet[] = [
       isoTrapezoid: { id: 'geo_converse_property', witness: CONG_DIAG_W },
       square: { id: 'geo_converse_property', witness: CONG_DIAG_W },
     }),
-    reveal: () => `Congruent diagonals alone do not force a special name: a figure can have them without any parallel sides.`,
+    reveal: () => [
+      'For a rectangle the diagonals would also have to bisect each other. For an isosceles trapezoid two sides would have to be parallel.',
+      'Neither is given, so no special name is sure. The name is quadrilateral.',
+    ],
   },
 ]
 
@@ -885,7 +970,7 @@ const NAME_HINT = 'Use only what is given. Pick the one name that uses all of it
 const NAME_NUDGE = 'Write down every given fact. Then find the name whose definition, or a theorem, matches all of them, and check that nothing given is left out.'
 const NAME_PROMPT = (S: string) => `What is the most specific name for ${S}?`
 
-function nameStage(seed: number, answer: QuadName, S: string, slips: Partial<Record<QuadName, Slip>>, reveal: string, salt: number): GeometryAnswer['stages'][number] {
+function nameStage(seed: number, answer: QuadName, S: string, slips: Partial<Record<QuadName, Slip>>, reveal: string[], salt: number): GeometryAnswer['stages'][number] {
   const choices: ChoiceDraft5[] = QUAD_NAMES.map((id) => {
     const slip = slips[id] ?? (MORE_GENERAL[answer].includes(id) ? { id: 'geo_not_most_specific' as const, witness: NOT_SPECIFIC_W(S) } : undefined)
     return slip && id !== answer ? { id, text: NAME_TEXT[id], trap: slip.id, witness: slip.witness } : { id, text: NAME_TEXT[id] }
@@ -898,7 +983,7 @@ function nameStage(seed: number, answer: QuadName, S: string, slips: Partial<Rec
     answerId: answer,
     nudge: NAME_NUDGE,
     ruleCard: UNIT5_RULE_IDS.classify,
-    reveal: [reveal],
+    reveal,
     seed,
     salt,
   })
@@ -963,7 +1048,7 @@ interface MarkSet {
   scene: () => MarkScene
   shape: (rng: Rng) => XY[] | null
   slips?: (n: Names) => Partial<Record<QuadName, Slip>>
-  reveal: (n: Names) => string
+  reveal: (n: Names) => string[]
 }
 
 function genericPgram(rng: Rng): XY[] {
@@ -1015,63 +1100,94 @@ const MARKS: readonly MarkSet[] = [
     name: 'parallelogram',
     scene: () => ({ ...scene0(), ticks: new Map<number, 1 | 2>([[0, 1], [2, 1], [1, 2], [3, 2]]) }),
     shape: genericPgram,
-    reveal: () => 'Both pairs of opposite sides are marked congruent, so the figure is a parallelogram. No marks give right angles or congruent consecutive sides.',
+    reveal: () => [
+      'The ticks show that both pairs of opposite sides are congruent, and that is enough for a parallelogram.',
+      'No mark shows a right angle or two congruent sides next to each other, so the name is parallelogram.',
+    ],
   },
   {
     key: 'pg-arcs',
     name: 'parallelogram',
     scene: () => ({ ...scene0(), arcs: new Map<number, 1 | 2>([[0, 1], [2, 1], [1, 2], [3, 2]]) }),
     shape: genericPgram,
-    reveal: () => 'Both pairs of opposite angles are marked congruent, so the figure is a parallelogram, and nothing more is marked.',
+    reveal: () => [
+      'The arcs show that both pairs of opposite angles are congruent, and that is enough for a parallelogram.',
+      'No angle is marked as right, and no side has a tick, so the name is parallelogram.',
+    ],
   },
   {
     key: 'pg-diag',
     name: 'parallelogram',
     scene: () => ({ ...scene0(), diag: new Map<number, 1 | 2>([[0, 1], [2, 1], [1, 2], [3, 2]]) }),
     shape: genericPgram,
-    reveal: () => 'Each diagonal is marked cut in half, so the diagonals bisect each other: a parallelogram. The two diagonals are not marked congruent or perpendicular.',
+    reveal: () => [
+      'The ticks show that each diagonal is cut into two congruent halves. So the diagonals bisect each other, and that is enough for a parallelogram.',
+      'The two diagonals have different ticks, and no right angle is marked where they cross, so the name is parallelogram.',
+    ],
   },
   {
     key: 'rect-rights',
     name: 'rectangle',
     scene: () => ({ ...scene0(), rights: [0, 1, 2, 3] }),
     shape: rectShape,
-    reveal: () => 'Four right angles make a rectangle. No sides are marked congruent.',
+    reveal: () => [
+      'All four angles are marked as right angles. By definition, that is a rectangle.',
+      'For a square the sides would have to be congruent too, and no side has a tick, so the name is rectangle.',
+    ],
   },
   {
     key: 'rect-diag',
     name: 'rectangle',
     scene: () => ({ ...scene0(), diag: new Map<number, 1 | 2>([[0, 1], [1, 1], [2, 1], [3, 1]]) }),
     shape: rectShape,
-    reveal: () => 'All four half-diagonals are marked congruent: the diagonals bisect each other and are congruent, so the figure is a rectangle. Nothing marks them perpendicular.',
+    reveal: () => [
+      'All four half-diagonals have the same tick. So the diagonals bisect each other, and the figure is a parallelogram.',
+      'Four congruent halves also make the whole diagonals congruent, and that makes a parallelogram a rectangle.',
+      'For a square they would also have to be perpendicular. No right angle is marked where they cross, so the name is rectangle.',
+    ],
   },
   {
     key: 'rh-ticks',
     name: 'rhombus',
     scene: () => ({ ...scene0(), ticks: new Map<number, 1 | 2>([[0, 1], [1, 1], [2, 1], [3, 1]]) }),
     shape: rhombusShape,
-    reveal: () => 'Four congruent sides make a rhombus. No right angle is marked.',
+    reveal: () => [
+      'All four sides have the same tick, so they are congruent. By definition, that is a rhombus.',
+      'For a square there would have to be a right angle too, and none is marked, so the name is rhombus.',
+    ],
   },
   {
     key: 'rh-diag',
     name: 'rhombus',
     scene: () => ({ ...scene0(), diag: new Map<number, 1 | 2>([[0, 1], [2, 1], [1, 2], [3, 2]]), rightAtCrossing: true }),
     shape: rhombusShape,
-    reveal: () => 'The diagonals are marked bisecting each other and perpendicular, so the figure is a rhombus. They are not marked congruent.',
+    reveal: () => [
+      'The ticks show that the diagonals bisect each other, so the figure is a parallelogram.',
+      'The right angle where they cross shows that they are perpendicular, and that makes a parallelogram a rhombus.',
+      'For a square they would also have to be congruent. The two diagonals have different ticks, so the name is rhombus.',
+    ],
   },
   {
     key: 'sq-ticks',
     name: 'square',
     scene: () => ({ ...scene0(), ticks: new Map<number, 1 | 2>([[0, 1], [1, 1], [2, 1], [3, 1]]), rights: [0] }),
     shape: squareShape,
-    reveal: () => 'Four congruent sides make a rhombus, and a right angle makes it a rectangle too. A figure that is both is a square.',
+    reveal: () => [
+      'All four sides have the same tick, so they are congruent, and the figure is a rhombus. Every rhombus is a parallelogram.',
+      'In a parallelogram one right angle makes all four right angles, so it is a rectangle too.',
+      'A rhombus that is also a rectangle is a square.',
+    ],
   },
   {
     key: 'sq-diag',
     name: 'square',
     scene: () => ({ ...scene0(), diag: new Map<number, 1 | 2>([[0, 1], [1, 1], [2, 1], [3, 1]]), rightAtCrossing: true }),
     shape: squareShape,
-    reveal: () => 'The diagonals are marked congruent, bisecting each other, and perpendicular. That makes a rectangle and a rhombus: a square.',
+    reveal: () => [
+      'All four half-diagonals have the same tick. So the diagonals bisect each other and are congruent, and the figure is a rectangle.',
+      'The right angle where they cross shows that they are perpendicular, so it is a rhombus too.',
+      'A rectangle that is also a rhombus is a square.',
+    ],
   },
   {
     key: 'q-onepair',
@@ -1079,7 +1195,10 @@ const MARKS: readonly MarkSet[] = [
     scene: () => ({ ...scene0(), ticks: new Map<number, 1 | 2>([[0, 1], [2, 1]]) }),
     shape: (rng) => (rng.chance(0.5) ? genericPgram(rng) : legsTrap(rng)),
     slips: (n) => ({ parallelogram: { id: 'geo_one_pair_half_test', witness: `Only ${n.PQ} and ${n.RS} are marked, with ticks, and nothing marks them parallel.` } }),
-    reveal: () => 'One pair of opposite sides marked congruent does not force any special name.',
+    reveal: (n) => [
+      `Only ${n.PQ} and ${n.RS} have ticks. For a parallelogram they would also have to be parallel, and no mark says so.`,
+      'One pair of congruent opposite sides is not enough for any special name. The name is quadrilateral.',
+    ],
   },
   {
     key: 'q-perp',
@@ -1091,7 +1210,10 @@ const MARKS: readonly MarkSet[] = [
       kite: { id: 'geo_converse_property', witness: PERP_W },
       square: { id: 'geo_converse_property', witness: PERP_W },
     }),
-    reveal: () => 'Only a right angle at the crossing is marked. Perpendicular diagonals alone do not force a special name.',
+    reveal: () => [
+      'The only mark is the right angle where the diagonals cross.',
+      'For a rhombus the diagonals would also have to bisect each other, and for a kite one of them would have to bisect the other. No ticks show that, so the name is quadrilateral.',
+    ],
   },
   {
     key: 'q-arcs',
@@ -1099,7 +1221,10 @@ const MARKS: readonly MarkSet[] = [
     scene: () => ({ ...scene0(), arcs: new Map<number, 1 | 2>([[0, 1], [2, 1]]) }),
     shape: (rng) => (rng.chance(0.5) ? genericPgram(rng) : kiteSideways(rng)),
     slips: () => ({ kite: { id: 'geo_converse_property', witness: 'One pair of congruent opposite angles alone does not make that shape. No sides are marked congruent.' } }),
-    reveal: () => 'Only one pair of opposite angles is marked congruent. That alone does not force a special name.',
+    reveal: () => [
+      'Only one pair of opposite angles is marked congruent. A parallelogram needs both pairs.',
+      'For a kite there would have to be two pairs of congruent sides next to each other, and no side has a tick. The name is quadrilateral.',
+    ],
   },
 ]
 
@@ -1264,26 +1389,64 @@ function classifyCoords(rng: Rng, seed: number, target: QuadName): GeoBuilt | nu
     points: labeled(ids, corners, corners),
     segments: [0, 1, 2, 3].map((i) => seg(...sideOf(ids, i))),
   }
-  const reveal = coordsReveal(target, n, sides)
-  const stage = nameStage(seed, target, n.S, slips, reveal, 5530)
+  const stage = nameStage(seed, target, n.S, slips, coordsReveal(target, n, pts, sides), 5530)
   return classifyFinish(prompt, figure, [stage], { case: `coords-${target}`, answer: target }, NAME_PROMISE)
 }
 
-function coordsReveal(target: QuadName, n: Names, s: V[]): string {
-  const slope = (v: V) => (v.x === 0 ? 'undefined' : `${v.y < 0 !== v.x < 0 && v.y !== 0 ? '−' : ''}${Math.abs(v.y / gcd(v.y, v.x))}${Math.abs(v.x / gcd(v.y, v.x)) === 1 ? '' : `/${Math.abs(v.x / gcd(v.y, v.x))}`}`)
-  const names = [n.PQ, n.QR, n.RS, n.SP]
-  const facts = `The slopes of ${names.join(', ')} are ${s.map(slope).join(', ')}, and their lengths squared are ${s.map((v) => v.x * v.x + v.y * v.y).join(', ')}.`
-  const why: Record<QuadName, string> = {
-    parallelogram: 'Both pairs of opposite sides are parallel, consecutive sides are not perpendicular, and consecutive sides are not equal: a parallelogram.',
-    rectangle: 'Both pairs of opposite sides are parallel and consecutive sides are perpendicular, but consecutive sides are not equal: a rectangle.',
-    rhombus: 'All four sides are equal, but consecutive sides are not perpendicular: a rhombus.',
-    square: 'All four sides are equal and consecutive sides are perpendicular: a square.',
-    trapezoid: 'Exactly one pair of opposite sides is parallel, and the legs are not equal: a trapezoid.',
-    isoTrapezoid: 'Exactly one pair of opposite sides is parallel, and the legs are equal: an isosceles trapezoid.',
-    kite: 'Two pairs of consecutive sides are equal, and no opposite sides are equal: a kite.',
-    quadrilateral: 'No sides are parallel, and the equal sides do not make a kite: just a quadrilateral.',
+/** From the four points to the name: the slopes, what they say, the lengths, the name. */
+function coordsReveal(target: QuadName, n: Names, p: readonly V[], s: readonly V[]): string[] {
+  const names = [n.PQ, n.QR, n.RS, n.SP] as const
+  const [PQ, QR, RS, SP] = names
+  const signed = (v: number) => (v < 0 ? `(${showNum(v)})` : `${v}`)
+  const slope = (v: V) => {
+    const g = gcd(v.x, v.y) * (v.x < 0 ? -1 : 1)
+    return v.x === g ? showNum(v.y / g) : `${showNum(v.y / g)}/${v.x / g}`
   }
-  return `${facts} ${why[target]}`
+  const vertical = (i: number) => s[i]!.x === 0
+  const parallel = (i: number) => s[i]!.x * s[i + 2]!.y === s[i]!.y * s[i + 2]!.x
+  const square = s[0]!.x * s[1]!.x + s[0]!.y * s[1]!.y === 0
+  const len2 = s.map((v) => v.x * v.x + v.y * v.y)
+
+  // One slope worked out; two sides in a row are never both vertical.
+  const i = vertical(0) ? 1 : 0
+  const [from, to, side] = [p[i]!, p[i + 1]!, s[i]!]
+  const unreduced = `${showNum(side.y)}/${signed(side.x)}`
+  const shown = slope(side) === unreduced || side.x === 1 ? slope(side) : `${unreduced} = ${slope(side)}`
+  const others = names.flatMap((name, k) => (k === i ? [] : [`${name} ${vertical(k) ? 'vertical' : slope(s[k]!)}`]))
+  const slopes = `Slope is the change in y over the change in x. For ${names[i]} that is (${showNum(to.y)} − ${signed(from.y)})/(${showNum(to.x)} − ${signed(from.x)}) = ${shown}. The others: ${others.join(', ')}.`
+
+  const pair = (k: 0 | 1) => (vertical(k) ? `${names[k]} and ${names[k + 2]} are both vertical` : `${names[k]} and ${names[k + 2]} have equal slopes`)
+  let sides: string
+  if (parallel(0) && parallel(1)) {
+    const upright = [0, 1].find(vertical)
+    const corners =
+      upright !== undefined
+        ? `${names[upright]} is vertical and ${names[1 - upright]} is ${square ? '' : 'not '}horizontal, so the corners are ${square ? '' : 'not '}right angles.`
+        : `The slopes ${slope(s[0]!)} and ${slope(s[1]!)} ${square ? 'multiply to −1' : 'do not multiply to −1'}, so the corners are ${square ? '' : 'not '}right angles.`
+    sides = `${pair(0)}, and ${pair(1)}. So both pairs of opposite sides are parallel. ${corners}`
+  } else if (parallel(0) || parallel(1)) {
+    const k = parallel(0) ? 0 : 1
+    sides = `${pair(k)}, so they are parallel. ${names[1 - k]} and ${names[3 - k]} are not, so there is exactly one pair of parallel sides.`
+  } else {
+    sides = 'No two opposite sides have equal slopes, so no sides are parallel.'
+  }
+
+  const lengths = `For the square of a length, square the two changes and add. For ${PQ} that is ${Math.abs(s[0]!.x)}² + ${Math.abs(s[0]!.y)}² = ${len2[0]}. The others: ${[QR, RS, SP].map((name, k) => `${name} ${len2[k + 1]}`).join(', ')}.`
+
+  const legs = parallel(0) ? `${QR} and ${SP}` : `${PQ} and ${RS}`
+  const [twins, other] = len2[0] === len2[1] ? [`${PQ} and ${QR}`, `${RS} and ${SP}`] : [`${QR} and ${RS}`, `${SP} and ${PQ}`]
+  const same = len2[0] === len2[2] ? `${PQ} and ${RS}` : `${QR} and ${SP}`
+  const why: Record<QuadName, string> = {
+    parallelogram: `${PQ} and ${QR} have different lengths, and there is no right angle, so the name is parallelogram.`,
+    rectangle: `The corners are right angles, but ${PQ} and ${QR} have different lengths, so the name is rectangle.`,
+    rhombus: 'All four sides have the same length, but there is no right angle, so the name is rhombus.',
+    square: 'All four sides have the same length, and the corners are right angles, so the name is square.',
+    trapezoid: `The legs ${legs} have different lengths, so it is not isosceles. The name is trapezoid.`,
+    isoTrapezoid: `The legs ${legs} have the same length, so the name is isosceles trapezoid.`,
+    kite: `${twins} have the same length, and so do ${other}. Those are two pairs of sides next to each other, so the name is kite.`,
+    quadrilateral: `${same} have the same length, but they are opposite sides and not parallel. That is not enough for a special name, so the name is quadrilateral.`,
+  }
+  return [slopes, sides, lengths, why[target]]
 }
 
 // Must it be a rectangle? Must it be a rhombus? One Yes or No at a time.
@@ -1293,7 +1456,7 @@ const YES_NO: ChoiceDraft5[] = [
   { id: 'no', text: 'No' },
 ]
 
-function mustStage(seed: number, id: 'a' | 'b', which: 'rectangle' | 'rhombus', truth: boolean, slip: Slip | null, reveal: string): GeometryAnswer['stages'][number] {
+function mustStage(seed: number, id: 'a' | 'b', which: 'rectangle' | 'rhombus', truth: boolean, slip: Slip | null, reveal: string[]): GeometryAnswer['stages'][number] {
   const wrong = truth ? 'no' : 'yes'
   return choiceStage({
     id,
@@ -1303,11 +1466,59 @@ function mustStage(seed: number, id: 'a' | 'b', which: 'rectangle' | 'rhombus', 
     answerId: truth ? 'yes' : 'no',
     nudge: which === 'rectangle' ? 'A rectangle is a parallelogram with four right angles. Do the facts force that?' : 'A rhombus is a parallelogram with four congruent sides. Do the facts force that?',
     ruleCard: UNIT5_RULE_IDS.rectRhombus,
-    reveal: [reveal],
+    reveal,
     seed,
     salt: 5540,
     keepOrder: true,
   })
+}
+
+const RECT_NEEDS = 'A parallelogram is a rectangle when one corner is a right angle or the diagonals are congruent.'
+const RHOMBUS_NEEDS = 'A parallelogram is a rhombus when two sides next to each other are congruent or the diagonals are perpendicular.'
+const CROSSING = 'The right angle here is where the diagonals cross, not at a corner, and nothing says that the diagonals are congruent.'
+
+/** Why it must or need not be a rectangle, then the same for a rhombus. The first never tells the second. */
+const MUST_LINES: Record<string, (S: string) => readonly [string[], string[]]> = {
+  'rect-diagonals': (S) => [
+    ['The diagonals are congruent, and that makes a parallelogram a rectangle.', `So yes, ${S} must be a rectangle.`],
+    [RHOMBUS_NEEDS, `Neither is given, so no: ${S} need not be a rhombus.`],
+  ],
+  'rect-bisect': (S) => [
+    [`The diagonals bisect each other, so ${S} is a parallelogram.`, `They are congruent too, and that makes a parallelogram a rectangle. So yes, ${S} must be a rectangle.`],
+    [RHOMBUS_NEEDS, `Neither is given, so no: ${S} need not be a rhombus.`],
+  ],
+  'rh-perp': (S) => [
+    [RECT_NEEDS, CROSSING, `So no, ${S} need not be a rectangle.`],
+    ['The diagonals are perpendicular, and that makes a parallelogram a rhombus.', `So yes, ${S} must be a rhombus.`],
+  ],
+  'rh-bisect': (S) => [
+    [RECT_NEEDS, CROSSING, `So no, ${S} need not be a rectangle.`],
+    [`The diagonals bisect each other, so ${S} is a parallelogram.`, `They are perpendicular too, and that makes a parallelogram a rhombus. So yes, ${S} must be a rhombus.`],
+  ],
+  'sq-diagonals': (S) => [
+    ['The diagonals are congruent, and that makes a parallelogram a rectangle.', `So yes, ${S} must be a rectangle.`],
+    ['The diagonals are perpendicular too, and that makes a parallelogram a rhombus.', `So yes, ${S} must be a rhombus.`],
+  ],
+  'sq-sides-right': (S) => [
+    [`Both pairs of opposite sides are congruent, so ${S} is a parallelogram.`, `In a parallelogram one right angle makes all four right angles. So yes, ${S} must be a rectangle.`],
+    ['By definition, a quadrilateral with four congruent sides is a rhombus.', `So yes, ${S} must be a rhombus.`],
+  ],
+  'rect-diag': (S) => [
+    [`All four half-diagonals have the same tick. So the diagonals bisect each other, and ${S} is a parallelogram.`, `Four congruent halves also make the whole diagonals congruent, and that makes a parallelogram a rectangle. So yes, ${S} must be a rectangle.`],
+    [RHOMBUS_NEEDS, `No mark shows either one, so no: ${S} need not be a rhombus.`],
+  ],
+  'rh-diag': (S) => [
+    [RECT_NEEDS, 'The right angle here is where the diagonals cross, not at a corner, and the two diagonals have different ticks.', `So no, ${S} need not be a rectangle.`],
+    [`The ticks show that the diagonals bisect each other, so ${S} is a parallelogram.`, `The right angle where they cross shows that they are perpendicular, and that makes a parallelogram a rhombus. So yes, ${S} must be a rhombus.`],
+  ],
+  'sq-ticks': (S) => [
+    [`The ticks make both pairs of opposite sides congruent, so ${S} is a parallelogram.`, `One corner is marked as a right angle, and in a parallelogram that makes all four right angles. So yes, ${S} must be a rectangle.`],
+    ['All four sides have the same tick, so all four are congruent. By definition, that is a rhombus.', `So yes, ${S} must be a rhombus.`],
+  ],
+  'sq-diag': (S) => [
+    [`All four half-diagonals have the same tick. So the diagonals bisect each other, and ${S} is a parallelogram.`, `Four congruent halves also make the whole diagonals congruent, and that makes a parallelogram a rectangle. So yes, ${S} must be a rectangle.`],
+    ['The right angle where the diagonals cross shows that they are perpendicular, and that makes a parallelogram a rhombus.', `So yes, ${S} must be a rhombus.`],
+  ],
 }
 
 const MUST_MARKS = MARKS.filter((ms) => ['rect-diag', 'rh-diag', 'sq-ticks', 'sq-diag'].includes(ms.key))
@@ -1318,21 +1529,24 @@ function classifyMust(rng: Rng, seed: number, target: MustTarget): GeoBuilt | nu
   const useMarks = rng.chance(0.5)
   let lead: string
   let figure: GeoFigureSpec = NO_FIGURE
+  let set: FactSet | MarkSet
   let key: string
   let diagonal: boolean
   if (useMarks) {
-    const set = rng.pick(MUST_MARKS.filter((ms) => ms.name === target))
-    const drawn = drawMarks(rng, ids, set)
+    const marks = rng.pick(MUST_MARKS.filter((ms) => ms.name === target))
+    const drawn = drawMarks(rng, ids, marks)
     if (!drawn) return null
+    set = marks
     figure = drawn
     lead = `The marks show what is given about ${n.S}.`
     key = `marks-${set.key}`
     diagonal = set.key.endsWith('diag')
   } else {
-    const set = rng.pick(MUST_FACTS.filter((fs) => fs.name === target))
-    lead = set.text(n, rng)
+    const facts = rng.pick(MUST_FACTS.filter((fs) => fs.name === target))
+    set = facts
+    lead = facts.text(n, rng)
     key = `facts-${set.key}`
-    diagonal = Boolean(set.diagonal)
+    diagonal = Boolean(facts.diagonal)
   }
   const isRect = target !== 'rhombus'
   const isRhombus = target !== 'rectangle'
@@ -1349,8 +1563,7 @@ function classifyMust(rng: Rng, seed: number, target: MustTarget): GeoBuilt | nu
         ? { id: 'geo_rect_rhombus_swapped', witness: 'Congruent diagonals give a parallelogram four right angles. Nothing here makes its sides congruent.' }
         : null
   if (!rectSlip && !rhombusSlip) return null
-  const rectReveal = isRect ? `Yes: the facts give a parallelogram with four right angles, which is a rectangle.` : `No: nothing given forces a right angle, so it need not be a rectangle.`
-  const rhombusReveal = isRhombus ? `Yes: the facts give a parallelogram with four congruent sides, which is a rhombus.` : `No: nothing given forces congruent sides, so it need not be a rhombus.`
+  const [rectReveal, rhombusReveal] = MUST_LINES[set.key]!(n.S)
   const stages = [mustStage(seed, 'a', 'rectangle', isRect, rectSlip, rectReveal), mustStage(seed, 'b', 'rhombus', isRhombus, rhombusSlip, rhombusReveal)]
   const prompt = `${lead} Must ${n.S} be a rectangle? Must it be a rhombus?`
   // The second part's slip is promised first: a slip on the last part cannot hint at a part still open.

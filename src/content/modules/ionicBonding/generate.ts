@@ -7,6 +7,7 @@ import { makeRng, type Rng } from '@/content/rng'
 import type { DifficultyKnobs, IbCheck, IbScenario, IbStageId, IonicBondingAnswer, MbAsk, ProblemInstance, TemplateDef } from '@/content/types'
 import { formulaDisplay, IDE_NAMES } from '@/engine'
 import type { ElementInfo } from '@/engine/chem/elements'
+import { explainIb, type IbGiven } from './explain'
 import { assertIonicBonding, canonicalIbAnswer, trapsForIb, type IbTrap } from './grade'
 import {
   ALLOY_METALS,
@@ -39,16 +40,18 @@ interface BuiltStage {
   check: IbCheck
   accept?: string[]
   choices?: { id: string; text: string }[]
-  reveal: (answerText: string) => string
+  /** The worked lines, where `explainIb` does not write them. */
+  reveal?: string[]
 }
 
 interface Drawn {
   prompt: string
   drafts: BuiltStage[]
+  given?: IbGiven
   params: Record<string, number | string | boolean>
 }
 
-function attach(stage: BuiltStage, index: number): IonicBondingAnswer['stages'][number] {
+function attach(stage: BuiltStage, index: number, given: IbGiven): IonicBondingAnswer['stages'][number] {
   const answerText = canonicalIbAnswer(stage.check)
   const traps = trapsForIb(stage.check)
   const choices = stage.choices?.map((choice) => {
@@ -65,7 +68,7 @@ function attach(stage: BuiltStage, index: number): IonicBondingAnswer['stages'][
     ...(choices ? { choices } : {}),
     nudge: stage.nudge,
     ruleCard: stage.ruleCard,
-    reveal: [stage.reveal(answerText)],
+    reveal: stage.reveal ?? explainIb(stage.check, given),
     traps,
     check: stage.check,
   }
@@ -78,8 +81,8 @@ function promise(stages: IonicBondingAnswer['stages'], rng: Rng) {
   return { trap: chosen.trap.id, trapStage: chosen.stage.id, trapAnswer: chosen.trap.text }
 }
 
-function buildAnswer(question: IbQuestion, prompt: string, drafts: BuiltStage[], rng: Rng): IonicBondingAnswer {
-  const stages = drafts.map((draft, index) => attach(draft, index))
+function buildAnswer(question: IbQuestion, { prompt, drafts, given = 'name' }: Drawn, rng: Rng): IonicBondingAnswer {
+  const stages = drafts.map((draft, index) => attach(draft, index, given))
   const ruleCards = [...new Set(stages.map((stage) => stage.ruleCard))]
   const promised = promise(stages, rng)
   return {
@@ -88,7 +91,7 @@ function buildAnswer(question: IbQuestion, prompt: string, drafts: BuiltStage[],
     prompt,
     stages,
     expectedDisplay: stages.map((stage) => `${stage.label}: ${stage.answerText}`).join('; '),
-    reveal: stages.map((stage) => stage.reveal[0]!),
+    reveal: stages.flatMap((stage) => stage.reveal),
     ruleCards,
     ...promised,
   }
@@ -124,9 +127,8 @@ function instance(
   }
 }
 
-function plural(answer: string, word: string): string {
-  return `${answer} ${word}${answer === '1' ? '' : 's'}`
-}
+/** The answer inside a sentence. */
+const inSentence = (answer: string) => `${answer.charAt(0).toLowerCase()}${answer.slice(1)}`
 
 // ---------------------------------------------------------------------------
 // ib.valence — from element to ion
@@ -146,7 +148,6 @@ const VALENCE_CONFIG_OPENERS: readonly ((config: string) => string)[] = [
 ]
 
 function valenceDrafts(el: ElementInfo, rng: Rng): BuiltStage[] {
-  const loses = chargeOf(el.z) > 0
   return [
     {
       kind: 'text',
@@ -155,7 +156,6 @@ function valenceDrafts(el: ElementInfo, rng: Rng): BuiltStage[] {
       nudge: 'Count only the electrons of the highest shell. A filled d subshell underneath stays out of the count.',
       ruleCard: 'ib.octet',
       check: { kind: 'valence', z: el.z },
-      reveal: (answer) => `Only the outer shell counts: ${el.name} has ${plural(answer, 'valence electron')}.`,
     },
     {
       kind: 'choice',
@@ -168,7 +168,6 @@ function valenceDrafts(el: ElementInfo, rng: Rng): BuiltStage[] {
         { id: GAIN_LOSE_TEXT.lose, text: GAIN_LOSE_TEXT.lose },
         { id: GAIN_LOSE_TEXT.gain, text: GAIN_LOSE_TEXT.gain },
       ]),
-      reveal: () => (loses ? `${capName(el.name)} sheds its outer electrons to uncover the full shell underneath.` : `${capName(el.name)} collects electrons to finish its outer shell.`),
     },
     {
       kind: 'text',
@@ -177,7 +176,6 @@ function valenceDrafts(el: ElementInfo, rng: Rng): BuiltStage[] {
       nudge: 'The count of the move is the distance to the nearest full shell.',
       ruleCard: 'ib.octet',
       check: { kind: 'move-count', z: el.z },
-      reveal: (answer) => `${capName(el.name)} is ${plural(answer, 'electron')} away from a noble gas, so that many move.`,
     },
     {
       kind: 'text',
@@ -186,7 +184,6 @@ function valenceDrafts(el: ElementInfo, rng: Rng): BuiltStage[] {
       nudge: 'Electrons are negative: shedding them leaves a plus behind, and collecting them brings a minus in.',
       ruleCard: 'ib.ion',
       check: { kind: 'ion', z: el.z },
-      reveal: (answer) => `Balance the move against the protons: the ion is ${formulaDisplay(answer)}.`,
     },
     {
       kind: 'text',
@@ -195,7 +192,6 @@ function valenceDrafts(el: ElementInfo, rng: Rng): BuiltStage[] {
       nudge: 'Write the ion as it is after the move, not the atom it came from.',
       ruleCard: 'ib.config',
       check: { kind: 'ion-config', z: el.z },
-      reveal: (answer) => `After the move it matches a noble gas: ${answer}.`,
     },
   ]
 }
@@ -205,7 +201,7 @@ function drawValence(rng: Rng): Drawn {
   const form = rng.pick(['name', 'config'] as const)
   const opener = form === 'name' ? rng.int(0, VALENCE_NAME_OPENERS.length - 1) : rng.int(0, VALENCE_CONFIG_OPENERS.length - 1)
   const prompt = form === 'name' ? VALENCE_NAME_OPENERS[opener]!(el) : VALENCE_CONFIG_OPENERS[opener]!(atomConfigText(el.z))
-  return { prompt, drafts: valenceDrafts(el, rng), params: { z: el.z, form, opener } }
+  return { prompt, drafts: valenceDrafts(el, rng), given: form, params: { z: el.z, form, opener } }
 }
 
 // ---------------------------------------------------------------------------
@@ -236,12 +232,6 @@ function dotsDrafts(el: ElementInfo, charge: number, rng: Rng): BuiltStage[] {
           : 'The electrons have already moved. Draw what is left, not the neutral atom.',
       ruleCard: 'ib.dots',
       check: { kind: 'dots', z: el.z, charge },
-      reveal: (answer) =>
-        charge === 0
-          ? `The outer shell of ${el.name} holds ${plural(answer, 'electron')}, so the symbol shows ${plural(answer, 'dot')}.`
-          : charge > 0
-            ? `The cation emptied its outer shell, so the symbol shows ${plural(answer, 'dot')}.`
-            : `The anion finished its octet, so the symbol shows ${plural(answer, 'dot')}.`,
     },
     {
       kind: 'choice',
@@ -255,7 +245,6 @@ function dotsDrafts(el: ElementInfo, charge: number, rng: Rng): BuiltStage[] {
         { id: DOTS_STAND_TEXT.all, text: DOTS_STAND_TEXT.all },
         { id: DOTS_STAND_TEXT.moved, text: DOTS_STAND_TEXT.moved },
       ]),
-      reveal: (answer) => `The dots stand for ${answer.charAt(0).toLowerCase()}${answer.slice(1)}.`,
     },
   ]
 }
@@ -287,7 +276,6 @@ function transferDrafts(metal: ElementInfo, nonmetal: ElementInfo): BuiltStage[]
       nudge: 'The metal sheds its outer electrons, and each one that leaves takes a minus with it.',
       ruleCard: 'ib.ion',
       check: { kind: 'ion', z: metal.z },
-      reveal: (answer) => `${capName(metal.name)} sheds its outer electrons and becomes ${formulaDisplay(answer)}.`,
     },
     {
       kind: 'text',
@@ -296,7 +284,6 @@ function transferDrafts(metal: ElementInfo, nonmetal: ElementInfo): BuiltStage[]
       nudge: 'The nonmetal collects just enough electrons to finish its outer shell.',
       ruleCard: 'ib.ion',
       check: { kind: 'ion', z: nonmetal.z },
-      reveal: (answer) => `${capName(nonmetal.name)} finishes its octet and becomes ${formulaDisplay(answer)}.`,
     },
     {
       kind: 'text',
@@ -305,7 +292,6 @@ function transferDrafts(metal: ElementInfo, nonmetal: ElementInfo): BuiltStage[]
       nudge: 'Criss-cross the sizes of the two charges, then reduce to lowest terms.',
       ruleCard: 'ib.crisscross',
       check: { kind: 'ratio', cationZ: metal.z, anionZ: nonmetal.z },
-      reveal: (answer) => `Criss-cross and reduce: ${answer}, cations to anions, cancels all the plus with all the minus.`,
     },
     {
       kind: 'text',
@@ -314,7 +300,6 @@ function transferDrafts(metal: ElementInfo, nonmetal: ElementInfo): BuiltStage[]
       nudge: 'Cation first. The subscripts must cancel all the plus with all the minus, in lowest terms.',
       ruleCard: 'ib.crisscross',
       check: { kind: 'formula', cationZ: metal.z, anionZ: nonmetal.z },
-      reveal: (answer) => `The neutral formula unit is ${formulaDisplay(answer)}.`,
     },
     {
       kind: 'text',
@@ -323,7 +308,6 @@ function transferDrafts(metal: ElementInfo, nonmetal: ElementInfo): BuiltStage[]
       nudge: 'Multiply one cation’s loss by how many cations the unit holds.',
       ruleCard: 'ib.transfer',
       check: { kind: 'transfer-count', cationZ: metal.z, anionZ: nonmetal.z },
-      reveal: (answer) => `In one formula unit, ${plural(answer, 'electron')} change hands.`,
     },
   ]
 }
@@ -334,6 +318,7 @@ function drawTransfer(rng: Rng): Drawn {
   return {
     prompt: TRANSFER_OPENERS[opener]!(metal, nonmetal),
     drafts: transferDrafts(metal, nonmetal),
+    given: 'pair',
     params: { metal: metal.z, nonmetal: nonmetal.z, opener },
   }
 }
@@ -375,7 +360,7 @@ function drawProps(rng: Rng): Drawn {
           { id: PROPS_WRONG.molecules, text: PROPS_WRONG.molecules },
           { id: PROPS_WRONG.weak, text: PROPS_WRONG.weak },
         ]),
-        reveal: (answer) => `The lattice explains it: ${answer.charAt(0).toLowerCase()}${answer.slice(1)}.`,
+        reveal: [`The lattice explains it: ${inSentence(canonicalIbAnswer(check))}.`],
       },
     ],
     params: { metal: metal.z, nonmetal: nonmetal.z, scenario },
@@ -425,7 +410,7 @@ function drawSea(rng: Rng): Drawn {
           { id: SEA_WRONG.fixed, text: SEA_WRONG.fixed },
           { id: SEA_WRONG.ionic, text: SEA_WRONG.ionic },
         ]),
-        reveal: (answer) => `The electron sea explains it: ${answer.charAt(0).toLowerCase()}${answer.slice(1)}.`,
+        reveal: [`The electron sea explains it: ${inSentence(canonicalIbAnswer(check))}.`],
       },
     ],
     params: { metal, ask, opener },
@@ -446,7 +431,7 @@ function makeTemplate(id: string, question: IbQuestion, title: string, descripti
     generate: (seed, knobs) => {
       const rng = makeRng(seed)
       const drawn = draw(rng)
-      const answer = buildAnswer(question, drawn.prompt, drawn.drafts, rng)
+      const answer = buildAnswer(question, drawn, rng)
       assertIonicBonding(`${id}@${seed}`, answer)
       return instance({ id, title, version }, seed, knobs, instructions, answer, { ...drawn.params, trap: answer.trap ?? '' })
     },

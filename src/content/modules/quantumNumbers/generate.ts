@@ -5,6 +5,7 @@
 import { problemId } from '@/content/registry'
 import { makeRng, mixSeed, type Rng } from '@/content/rng'
 import type { DifficultyKnobs, OrbitalId, ProblemInstance, QnCheck, QnStageId, QuantumAnswer, TemplateDef } from '@/content/types'
+import { explainQn } from './explain'
 import { assertQuantum, canonicalAnswer, classify, trapsFor, WITNESS } from './grade'
 import {
   JOB,
@@ -92,7 +93,7 @@ function choicePart(rng: Rng, spec: { label: string; nudge: string; ruleCard: st
     choices,
     nudge: spec.nudge,
     ruleCard: spec.ruleCard,
-    reveal: [`The answer is ${answerText}.`],
+    reveal: explainQn(spec.check, choices.map((choice) => choice.text)),
     traps,
     check: spec.check,
   }
@@ -108,7 +109,7 @@ function textPart(spec: { label: string; hint: string; nudge: string; ruleCard: 
     answerText,
     nudge: spec.nudge,
     ruleCard: spec.ruleCard,
-    reveal: [`The answer is ${answerText}.`],
+    reveal: explainQn(spec.check),
     traps: trapsFor(spec.check),
     check: spec.check,
   }
@@ -131,7 +132,7 @@ function pack(
     ...(figure ? { figure } : {}),
     stages: numbered,
     expectedDisplay: numbered.map((stage) => `${stage.label}: ${stage.answerText}`).join('; '),
-    reveal: numbered.map((stage) => stage.reveal[0]!),
+    reveal: numbered.flatMap((stage) => stage.reveal),
     ruleCards: [...new Set(numbered.map((stage) => stage.ruleCard))],
     ...(picked ? { trap: picked.trap.id, trapStage: picked.stage.id, trapAnswer: picked.trap.text } : {}),
   }

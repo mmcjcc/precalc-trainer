@@ -7,6 +7,7 @@ import { problemId } from '@/content/registry'
 import { makeRng, mixSeed, type Rng } from '@/content/rng'
 import type { CbCheck, CbStageId, CovalentBondingAnswer, DifficultyKnobs, ProblemInstance, TemplateDef } from '@/content/types'
 import { formulaDisplay } from '@/engine'
+import { angleLines, explainCb, lonePairLines, shapeLines } from './explain'
 import { assertCovalentBonding, canonicalCbAnswer, trapsForCb, type CbTrap } from './grade'
 import {
   bondedAtoms,
@@ -48,7 +49,8 @@ interface BuiltStage {
   ruleCard: string
   check: CbCheck
   choices?: { id: string; text: string }[]
-  reveal: (answerText: string) => string
+  /** The worked lines, where the check alone does not say enough. */
+  reveal?: string[]
 }
 
 interface Drawn {
@@ -73,7 +75,7 @@ function attach(stage: BuiltStage, index: number): CovalentBondingAnswer['stages
     ...(choices ? { choices } : {}),
     nudge: stage.nudge,
     ruleCard: stage.ruleCard,
-    reveal: [stage.reveal(answerText)],
+    reveal: stage.reveal ?? explainCb(stage.check),
     traps,
     check: stage.check,
   }
@@ -96,7 +98,7 @@ function buildAnswer(question: CbQuestion, prompt: string, drafts: BuiltStage[],
     prompt,
     stages,
     expectedDisplay: stages.map((stage) => `${stage.label}: ${stage.answerText}`).join('; '),
-    reveal: stages.map((stage) => stage.reveal[0]!),
+    reveal: stages.flatMap((stage) => stage.reveal),
     ruleCards,
     ...promised,
   }
@@ -132,10 +134,6 @@ function instance(
   }
 }
 
-function plural(answer: string, word: string): string {
-  return `${answer} ${word}${answer === '1' ? '' : 's'}`
-}
-
 function show(m: CbMolecule): string {
   return formulaDisplay(m.formula)
 }
@@ -163,10 +161,6 @@ function bondTypeStage(subject: 'molecule' | 'salt', formula: string, shown: str
       { id: BOND_TYPE_TEXT.shared, text: BOND_TYPE_TEXT.shared },
       { id: BOND_TYPE_TEXT.transferred, text: BOND_TYPE_TEXT.transferred },
     ]),
-    reveal: () =>
-      subject === 'molecule'
-        ? `Two nonmetals pull almost equally, so in ${shown} the bonding electrons are shared pairs.`
-        : `A metal beside a nonmetal does not share: in ${shown} the electrons moved across and ions remain.`,
   }
 }
 
@@ -178,7 +172,6 @@ function totalValenceStage(m: CbMolecule): BuiltStage {
     nudge: 'Add up every atom’s outer-shell share; each element’s group sets what one atom brings.',
     ruleCard: 'cb.octet',
     check: { kind: 'total-valence', formula: m.formula },
-    reveal: (answer) => `Adding each atom’s share, ${show(m)} brings ${plural(answer, 'valence electron')} to the structure.`,
   }
 }
 
@@ -192,7 +185,6 @@ function electronsCentralDrafts(m: CbMolecule): BuiltStage[] {
       nudge: 'Count the pairs that sit in bonds. A bond of higher order carries more than one of them.',
       ruleCard: 'cb.bond',
       check: { kind: 'bonding-pairs', formula: m.formula },
-      reveal: (answer) => `${capName(m.name)}’s central atom holds ${plural(answer, 'bonding pair')} in its bonds.`,
     },
     {
       kind: 'text',
@@ -201,7 +193,6 @@ function electronsCentralDrafts(m: CbMolecule): BuiltStage[] {
       nudge: 'Only the pairs the central atom keeps to itself. Pairs sitting on the outer atoms are not in this count.',
       ruleCard: 'cb.bond',
       check: { kind: 'lone-pairs', formula: m.formula },
-      reveal: (answer) => `After the bonds are drawn, the central atom keeps ${plural(answer, 'lone pair')} of its own.`,
     },
   ]
 }
@@ -221,7 +212,6 @@ function electronsDiatomicDrafts(m: CbMolecule, rng: Rng): BuiltStage[] {
         { id: ORDER_TEXT[2], text: ORDER_TEXT[2] },
         { id: ORDER_TEXT[3], text: ORDER_TEXT[3] },
       ]),
-      reveal: (answer) => `Sharing until both shells fill makes the bond in ${show(m)} a ${answer.toLowerCase()} bond.`,
     },
     {
       kind: 'text',
@@ -230,7 +220,6 @@ function electronsDiatomicDrafts(m: CbMolecule, rng: Rng): BuiltStage[] {
       nudge: 'Pairs first, then double them: each shared pair carries two electrons.',
       ruleCard: 'cb.multiple',
       check: { kind: 'bond-electrons', formula: m.formula },
-      reveal: (answer) => `That bond shares ${plural(answer, 'electron')} between the two atoms.`,
     },
   ]
 }
@@ -325,7 +314,6 @@ function drawDots(rng: Rng): Drawn {
       nudge: 'Walk the description: every pair said to be shared counts once, and “each” multiplies.',
       ruleCard: 'cb.bond',
       check: { kind: 'shared-pairs', formula: m.formula },
-      reveal: (answer) => `Adding every bond up, the molecule holds ${plural(answer, 'shared pair')}.`,
     },
     {
       kind: 'text',
@@ -334,7 +322,6 @@ function drawDots(rng: Rng): Drawn {
       nudge: 'Now the kept pairs: add them over every atom in the molecule, not just one.',
       ruleCard: 'cb.bond',
       check: { kind: 'unshared-pairs', formula: m.formula },
-      reveal: (answer) => `The pairs kept at home add up to ${plural(answer, 'unshared pair')}.`,
     },
     {
       kind: 'text',
@@ -343,7 +330,6 @@ function drawDots(rng: Rng): Drawn {
       nudge: 'Count every electron touching that atom: both electrons of each shared pair, plus the pairs it keeps.',
       ruleCard: 'cb.octet',
       check: { kind: 'atom-dots', formula: m.formula, atom },
-      reveal: (answer) => `Shared pairs count for both of their atoms, so ${atom} sits inside ${plural(answer, 'electron')}.`,
     },
   ]
   if (withH) {
@@ -359,7 +345,6 @@ function drawDots(rng: Rng): Drawn {
         { id: DUET_OCTET[variant]!, text: DUET_OCTET[variant]! },
         { id: DUET_FILLER[variant]!, text: DUET_FILLER[variant]! },
       ]),
-      reveal: (answer) => `${answer} — that is hydrogen’s duet, beside everyone else’s octet.`,
     })
   }
   return {
@@ -399,7 +384,7 @@ const STATED_CONFIGS: readonly [number, number][] = [
   [2, 2],
 ]
 
-function shapeDrafts(bonded: number, lone: number, variant: number, rng: Rng): BuiltStage[] {
+function shapeDrafts(m: CbMolecule | null, bonded: number, lone: number, variant: number, rng: Rng): BuiltStage[] {
   const drafts: BuiltStage[] = [
     {
       kind: 'choice',
@@ -409,7 +394,7 @@ function shapeDrafts(bonded: number, lone: number, variant: number, rng: Rng): B
       ruleCard: 'cb.vsepr',
       check: { kind: 'shape', bonded, lone },
       choices: rng.shuffle(SHAPE_CHOICES.map((shape) => ({ id: shape, text: shape }))),
-      reveal: (answer) => `The groups spread out, the atoms draw the figure: ${answer.toLowerCase()}.`,
+      reveal: shapeLines(m, bonded, lone),
     },
     {
       kind: 'text',
@@ -421,7 +406,7 @@ function shapeDrafts(bonded: number, lone: number, variant: number, rng: Rng): B
           : 'The angle comes with the arrangement — picture the groups spreading as far as they can get.',
       ruleCard: 'cb.vsepr',
       check: { kind: 'angle', bonded, lone },
-      reveal: (answer) => `Spread as far as the groups allow, the bonds sit near ${answer} degrees.`,
+      reveal: angleLines(bonded, lone),
     },
   ]
   if (lone > 0) {
@@ -437,7 +422,7 @@ function shapeDrafts(bonded: number, lone: number, variant: number, rng: Rng): B
         { id: BEND_PULL[variant]!, text: BEND_PULL[variant]! },
         { id: BEND_VANISH[variant]!, text: BEND_VANISH[variant]! },
       ]),
-      reveal: (answer) => `${answer}.`,
+      reveal: lonePairLines(variant, bonded, lone),
     })
   }
   return drafts
@@ -453,7 +438,7 @@ function drawShape(rng: Rng): Drawn {
     const opener = rng.int(0, SHAPE_MOLECULE_OPENERS.length - 1)
     return {
       prompt: `${SHAPE_MOLECULE_OPENERS[opener]!(m)} Name the shape, then the angle.`,
-      drafts: shapeDrafts(bonded, lone, variant, rng),
+      drafts: shapeDrafts(m, bonded, lone, variant, rng),
       params: { formula: m.formula, bonded, lone, opener, variant },
     }
   }
@@ -461,7 +446,7 @@ function drawShape(rng: Rng): Drawn {
   const opener = rng.int(0, SHAPE_STATED_OPENERS.length - 1)
   return {
     prompt: `${SHAPE_STATED_OPENERS[opener]!(bonded, lone)} Name the shape, then the angle.`,
-    drafts: shapeDrafts(bonded, lone, variant, rng),
+    drafts: shapeDrafts(null, bonded, lone, variant, rng),
     params: { formula: '', bonded, lone, opener, variant },
   }
 }
@@ -507,7 +492,6 @@ function drawPolarity(rng: Rng): Drawn {
         nudge: 'Line the two values up and take the gap between them.',
         ruleCard: 'cb.bands',
         check: { kind: 'en-diff', a, b },
-        reveal: (answer) => `Larger minus smaller: the two pulls sit ${answer} apart.`,
       },
       {
         kind: 'choice',
@@ -521,7 +505,6 @@ function drawPolarity(rng: Rng): Drawn {
           { id: 'Polar covalent', text: 'Polar covalent' },
           { id: 'Ionic', text: 'Ionic' },
         ]),
-        reveal: (answer) => `That difference lands the ${nameA}–${nameB} bond in the ${answer.toLowerCase()} band.`,
       },
       {
         kind: 'choice',
@@ -534,7 +517,6 @@ function drawPolarity(rng: Rng): Drawn {
           { id: 'Polar', text: 'Polar' },
           { id: 'Nonpolar', text: 'Nonpolar' },
         ]),
-        reveal: (answer) => `Bonds and shape together make ${show(m)} a ${answer.toLowerCase()} molecule.`,
       },
     ],
     params: { a, b, formula: m.formula, opener, sentence, catchDraw },
@@ -561,6 +543,7 @@ function drawForces(rng: Rng): Drawn {
   const bName = moleculeOf(pair.b).name
   const same = boilSame(pair.a, pair.b)
   const boilChoices = [boilRight(pair.a, pair.b), ...(same ? [same] : []), ...boilWrongs(pair.a, pair.b)]
+  const force = FORCE_TEXT[category]
   return {
     prompt: `${FORCE_OPENERS[opener]!(sample)} What holds its molecules near each other? Then compare two more samples: ${aName} (${formulaDisplay(pair.a)}) and ${bName} (${formulaDisplay(pair.b)}).`,
     drafts: [
@@ -576,7 +559,7 @@ function drawForces(rng: Rng): Drawn {
           { id: FORCE_TEXT.dipole, text: FORCE_TEXT.dipole },
           { id: FORCE_TEXT.hbond, text: FORCE_TEXT.hbond },
         ]),
-        reveal: (answer) => `For ${show(sample)}, the strongest grip between molecules is: ${answer.startsWith('London') ? answer : answer.toLowerCase()}.`,
+        reveal: [`For ${show(sample)}, the strongest grip between molecules is: ${force.startsWith('London') ? force : force.toLowerCase()}.`],
       },
       {
         kind: 'choice',
@@ -586,7 +569,7 @@ function drawForces(rng: Rng): Drawn {
         ruleCard: 'cb.forces',
         check: { kind: 'boil', a: pair.a, b: pair.b },
         choices: rng.shuffle(boilChoices.map((text) => ({ id: text, text }))),
-        reveal: (answer) => `${answer}.`,
+        reveal: [`${boilRight(pair.a, pair.b)}.`],
       },
     ],
     params: { formula: sample.formula, pairA: pair.a, pairB: pair.b, opener },

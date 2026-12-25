@@ -6,9 +6,9 @@
 import type { Rng } from '@/content/rng'
 import type { ErrorPatternId, GeoFigureSpec } from '@/shared/types'
 import type { GeoBuilt } from './build'
+import { isTangentLines, sameLengthLines, tangentLines } from './explain'
 import { fitExpr, fitTwo, type Lin } from './expr'
 import { pickLetters6 } from './unit6Geom'
-import { rootSay } from './unit7Build'
 import {
   aimDelta,
   angleDeg,
@@ -213,25 +213,25 @@ function tangentLength(s: LengthSpec): GeoBuilt | null {
   let traps: Trap8[]
   let known: string
   let label: string
-  let reveal: string
+  let reveal: string[]
   if (s.ask === 'tan') {
     answer = sqrtQ(s.hyp * s.hyp - s.radius * s.radius)
     traps = legTraps(s.radius, s.hyp)
     known = `OT is ${s.radius}${unit} and O${p} is ${s.hyp}${unit}`
     label = `${p}T`
-    reveal = `The tangent meets the radius at a right angle, so ${p}T² = O${p}² − OT² = ${s.hyp}² − ${s.radius}². ${p}T = ${rootSay(answer)}.`
+    reveal = tangentLines(p, 'tan', s.hyp, s.radius, answer)
   } else if (s.ask === 'rad') {
     answer = sqrtQ(s.hyp * s.hyp - s.tangent * s.tangent)
     traps = legTraps(s.tangent, s.hyp)
     known = `${p}T is ${s.tangent}${unit} and O${p} is ${s.hyp}${unit}`
     label = 'OT'
-    reveal = `The right angle is at the point of tangency, so OT² = O${p}² − ${p}T² = ${s.hyp}² − ${s.tangent}². OT = ${rootSay(answer)}.`
+    reveal = tangentLines(p, 'rad', s.hyp, s.tangent, answer)
   } else {
     answer = sqrtQ(s.radius * s.radius + s.tangent * s.tangent)
     traps = hypTraps(s.radius, s.tangent)
     known = `OT is ${s.radius}${unit} and ${p}T is ${s.tangent}${unit}`
     label = `O${p}`
-    reveal = `The right angle is at T, so O${p}² = OT² + ${p}T² = ${s.radius}² + ${s.tangent}². O${p} = ${rootSay(answer)}.`
+    reveal = tangentLines(p, 'hyp', s.radius, s.tangent, answer)
   }
   const prompt = `Circle O has a tangent at the point of tangency T, and ${p} is outside the circle. ${known}. The tangent meets the radius at a right angle. Find the length of ${label}.`
   const stage = numStage({
@@ -240,7 +240,7 @@ function tangentLength(s: LengthSpec): GeoBuilt | null {
     answer,
     nudge: 'The tangent meets the radius at a right angle, so those three lengths are a right triangle.',
     ruleCard: UNIT8_RULE_IDS.tangent,
-    reveal: [reveal],
+    reveal,
     traps,
     givens: wholeGivens(answer, s.radius, s.tangent, s.hyp),
   })
@@ -376,11 +376,7 @@ function converse(rng: Rng): GeoBuilt | null {
     answerId: yes ? 'yes' : 'no',
     nudge: 'Check where the right angle would have to be. A tangent is perpendicular to the radius at the point of tangency.',
     ruleCard: UNIT8_RULE_IDS.tangent,
-    reveal: [
-      yes
-        ? `OT² + ${pLetter}T² = O${pLetter}², so the right angle is at T, the point of tangency. ${pLetter}T is a tangent.`
-        : `The right angle of these three lengths is at the center, not at T. ${pLetter}T is not a tangent.`,
-    ],
+    reveal: isTangentLines(pLetter, ot, pt, op),
     seed: rng.int(1, 1_000_000_000),
     salt: 3,
   })
@@ -440,7 +436,7 @@ function twoTangents(rng: Rng): GeoBuilt | null {
     answer: int(L),
     nudge: 'Two tangent segments from the same outside point are congruent, so the two expressions are equal.',
     ruleCard: UNIT8_RULE_IDS.twoTangents,
-    reveal: [`The tangent segments are congruent, so ${formatLin(e1)} = ${formatLin(e2)}. Each one has length ${L}.`],
+    reveal: sameLengthLines(e1, e2, x, L),
     traps: [{ id: 'geo_answered_x', value: int(x), witness: ANS_X }],
     givens: [],
   })
