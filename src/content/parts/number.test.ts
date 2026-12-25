@@ -65,3 +65,16 @@ describe('what stands behind the number', () => {
     for (const text of ['10^4', '10^3', '10⁴', '10^(4)', '2^5']) expect(gradePart(part, { a: text }), text).toMatchObject({ verdict: 'invalid', message: expect.stringMatching(/power/) })
   })
 })
+
+describe('an angle with every digit a calculator shows', () => {
+  const angle = (answer: string, unit: 'deg' | 'rad'): Part => ({ ...base, kind: 'exact', answer, angle: unit, oneTurn: true, traps: [] })
+  it('is read and answered, however many places it has', () => {
+    // The difference from the answer has no exact fraction in whole numbers this size.
+    for (const text of ['2.617993877991494', '-7.500000000000007', '2.61799387799', '1.0471975511965976']) {
+      expect(gradePart(angle('5π/6', 'rad'), { a: text }).verdict, text).toMatch(/invalid|wrong/)
+      expect(gradePart(angle('150', 'deg'), { a: text }).verdict, text).toMatch(/invalid|wrong/)
+    }
+    expect(gradePart(angle('5π/6', 'rad'), { a: '2.61799387799' })).toMatchObject({ verdict: 'invalid' })
+    expect(gradePart(angle('150', 'deg'), { a: '2.61799387799' })).toMatchObject({ verdict: 'invalid' })
+  })
+})

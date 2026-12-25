@@ -102,7 +102,7 @@ describe('GraphFeaturesFlow', () => {
     typeField('Local min', '(-2.5, -5.5) and (7.25, -9.25)')
     fireEvent.click(screen.getByRole('button', { name: 'Check' }))
     expect(screen.getByRole('heading', { name: /Problem finished/ })).toBeTruthy()
-    expect(screen.getByText(/Increasing on \(-2\.5, 2\) U \(7\.25, inf\)/)).toBeTruthy()
+    expect(screen.getByText(/Increasing on \(−2\.5, 2\) ∪ \(7\.25, ∞\)/)).toBeTruthy()
     expect((screen.getByLabelText('Local min') as HTMLInputElement).disabled).toBe(true)
     const done = useStore.getState().events.find((e) => e.t === 'problem_done')
     expect(done).toMatchObject({ finalCorrect: false, revealed: 0 })

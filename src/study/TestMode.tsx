@@ -64,11 +64,9 @@ function Paper({ set, onAgain }: { set: StudySet; onAgain: () => void }) {
   }
 
   function override(card: StudyCard) {
-    setOverrides((prev) => {
-      const next = !prev[card.id]
-      if (next) remember(card)
-      return { ...prev, [card.id]: next }
-    })
+    const next = !overrides[card.id]
+    if (next) remember(card)
+    setOverrides((prev) => ({ ...prev, [card.id]: next }))
   }
 
   const right = (card: StudyCard) => gradeOf(card) !== 'wrong' || overrides[card.id] === true

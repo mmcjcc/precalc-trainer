@@ -337,7 +337,14 @@ function lowest(q: GeoQty): GeoQty {
 
 /** How many half turns apart two angles are, when that is a whole number; otherwise null. */
 export function halfTurns(a: NumberValue, b: NumberValue, unit: 'deg' | 'rad'): number | null {
-  const diff = geoSum([...termsOf(a), ...termsOf(b).map((t) => ({ ...t, n: -t.n }))])
+  let diff: GeoValue
+  try {
+    diff = geoSum([...termsOf(a), ...termsOf(b).map((t) => ({ ...t, n: -t.n }))])
+  } catch (e) {
+    // A decimal with so many places (2.617993877991494) that the difference has no exact fraction here.
+    if (e instanceof RangeError) return null
+    throw e
+  }
   if (diff.kind !== 'qty') return null
   if (diff.q.n === 0) return 0
   if (diff.q.rad !== 1 || (unit === 'rad') !== (diff.q.pi === 1)) return null

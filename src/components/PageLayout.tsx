@@ -187,11 +187,8 @@ export function PageLayout({
   }, [open])
 
   const toggleExample = () => {
-    setExampleDocked((prev) => {
-      const next = !prev
-      if (next) onOpenExample?.()
-      return next
-    })
+    if (!exampleDocked) onOpenExample?.()
+    setExampleDocked(!exampleDocked)
   }
 
   if (tablet && desktop) {

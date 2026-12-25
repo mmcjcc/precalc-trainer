@@ -8,6 +8,7 @@ import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { MemoryRouter, useLocation, useNavigate, type NavigateFunction } from 'react-router-dom'
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import { COURSES, generateProblem, MODULES } from '@/content'
+import { compileExpression } from '@/engine/math'
 import { problemPath } from '@/problem/url'
 import { returningStudent } from '@/session/firstRunTesting'
 import type { ModuleId } from '@/shared/types'
@@ -150,9 +151,21 @@ function answersHere(): string[] {
   return known.get(path)!
 }
 
+/** An answer as a calculator gives it: 2.617993877991494 for 5π/6, or with fewer places. The answer itself when it is no number. */
+function asDecimal(r: Rng, text: string): string {
+  try {
+    const v: unknown = compileExpression(text).compile().evaluate({})
+    if (typeof v !== 'number' || !Number.isFinite(v)) return text
+    return r() < 0.4 ? String(v) : v.toFixed(Math.floor(r() * 12))
+  } catch {
+    return text
+  }
+}
+
 function textFor(r: Rng): string {
   const here = answersHere()
   const n = r()
+  if (here.length > 0 && n < 0.15) return asDecimal(r, pick(r, here))
   if (here.length > 0 && n < 0.65) return pick(r, here)
   return n < 0.85 ? pick(r, NUMBERS) : pick(r, ODD)
 }

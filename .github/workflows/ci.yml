@@ -26,7 +26,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}-${{ inputs.seed_shift || '0' }}-${{ inputs.odd_input || 'false' }}
+  group: ci-${{ github.ref }}-${{ inputs.seed_shift || '0' }}-${{ inputs.odd_input || 'false' }}-${{ inputs.odd_round || '1' }}
   cancel-in-progress: true
 
 jobs:
