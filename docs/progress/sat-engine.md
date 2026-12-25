@@ -606,8 +606,9 @@ again, and its reading stands in the record in place of the late one. (`rw-wic-0
   so, and a study of 2004 (Crossley) thinks that it mattered less in practice.
 - **Copied phrases** were searched for in samples only. Round 3 took 60 texts of both batches, spread over all kinds of the bank and the cards,
   one search each: no match. The search tool does not enforce quotation marks, so this says that no copy turned up, not that there is none.
-  Before that, two phrases each from eight items of batch 1 and one each from seven of batch 2: no match. **Not searched**: the studies in
-  `rw.coe-data.scenarios.ts`, the sentence frames, and the 24 new entries of round 3.
+  Before that, two phrases each from eight items of batch 1 and one each from seven of batch 2: no match. On 2026-12-25 the 24 new entries of
+  round 3 and its three rewritten studies (coeq 0020, 0022, 0023), one phrase each: no match. **Not searched**: the other studies in
+  `rw.coe-data.scenarios.ts` and the sentence frames.
 - **Corrected after the last read, without a new version** (explanations only; the record says `corrected`). Batch 1: cid 0006, cid 0010,
   inf 0001, ctc 0007, coet 0010, `bird-feather-color`, `frm-galileo`, `ghazal-pantoum`, `river-town-directories`. Batch 2: one reason each in
   wic 0038, tsp 0020, cid 0022, rs 0021, rs 0023, rs 0027; one solution line in cid 0032. Round 3: one solution line in `two-choirs`, one
