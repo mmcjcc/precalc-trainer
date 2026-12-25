@@ -144,14 +144,14 @@ export function parseBackup(text: string): { ok: true; backup: BackupFile } | { 
   try {
     file = JSON.parse(text)
   } catch {
-    return { ok: false, error: 'That is not valid JSON. Paste the whole export, from { to }.' }
+    return { ok: false, error: 'That is not a complete backup. Paste all of the text, from the first { to the last }, or choose the file.' }
   }
   if (!isRecord(file) || (file.app !== BACKUP_APP_ID && file.app !== LEGACY_BACKUP_APP_ID)) {
-    return { ok: false, error: `That file is not a Math & Science Trainer export (missing "app": "${BACKUP_APP_ID}").` }
+    return { ok: false, error: 'That is not a backup from this app.' }
   }
   const schemaVersion = typeof file.schemaVersion === 'number' ? file.schemaVersion : 1
   if (schemaVersion > SCHEMA_VERSION) {
-    return { ok: false, error: `That export is from a newer version (schema ${schemaVersion}); update this app first.` }
+    return { ok: false, error: 'That backup is from a newer version of the app. Update the app here, then import it again.' }
   }
   const raw = migrateState(file, schemaVersion)
   const events = Array.isArray(raw.events) ? raw.events.filter(isEvent) : []

@@ -179,7 +179,7 @@ export function nspireSteps(inst: CalcInstance): CalcStep[] {
           : 'Scratchpad Calculate: type f1( a test x ) and press enter.',
         why: single
           ? `Getting ${readingOf(single.op).short} means the original inequality is TRUE at that x.`
-          : 'Non-CAS will not solve the inequality symbolically.',
+          : 'This calculator does not solve an inequality in letters.',
         caution: probes.some((v) => v.startsWith('-')) ? 'Type negative inputs with the (−) key, not the subtraction key.' : undefined,
       },
     )
@@ -244,14 +244,14 @@ export function nspireSteps(inst: CalcInstance): CalcStep[] {
 
   const roundTrip: CalcStep = inverse
     ? {
-        title: 'Numeric round-trip (non-CAS)',
+        title: 'Round trip with a number',
         keys: `Scratchpad Calculate: f1(f2(${k})) and f2(f1(${k})). Both should return ${k}.`,
-        why: 'Non-CAS cannot simplify f1(f2(x)) symbolically — it needs a number. The grapher CAN plot f3(x)=f1(f2(x)) because it evaluates numerically.',
+        why: 'This calculator cannot simplify f1(f2(x)) in letters, so give it a number. It can still graph f3(x)=f1(f2(x)), because a graph is made of numbers.',
       }
     : {
         title: 'Plug-in check',
         keys: `Scratchpad Calculate: type f1(${k}) and press enter.${inst.checkOutput != null ? ` It returns ${inst.checkOutput}.` : ''}`,
-        why: 'Mirrors the app’s “check it” habit with the stored integer.',
+        why: 'Plugging in one number is a quick check that the function is typed right.',
         caution: k < 0 ? 'Type negative inputs with the (−) key, not the subtraction key.' : undefined,
       }
 

@@ -595,7 +595,7 @@ function generate(question: ExpLogAnswer['question'], templateId: string, versio
 export const exponentialTemplate: TemplateDef = {
   id: 'ee.exponential',
   title: 'Exponential equations',
-  description: 'Same base, taking logs, a coefficient, a sum, different bases, growth, or an isolated e.',
+  description: 'The unknown is in the exponent: match the bases, or get the power by itself and take a logarithm of both sides.',
   version: 1,
   knobs: [],
   generate: generate('exponential', 'ee.exponential', 1, 31),
@@ -604,7 +604,7 @@ export const exponentialTemplate: TemplateDef = {
 export const logarithmicTemplate: TemplateDef = {
   id: 'ee.logarithmic',
   title: 'Logarithmic equations',
-  description: 'A product with an extraneous root, two valid roots, a valid negative, or a single log.',
+  description: 'One logarithm or two: condense, rewrite in exponential form, solve, and keep only the values the logarithms allow.',
   version: 1,
   knobs: [],
   generate: generate('logarithmic', 'ee.logarithmic', 1, 32),
@@ -613,7 +613,7 @@ export const logarithmicTemplate: TemplateDef = {
 export const quadraticTemplate: TemplateDef = {
   id: 'ee.quadratic',
   title: 'Quadratic in exponential form',
-  description: 'A quadratic in e^x or in b^x, including a negative u that gives no solution.',
+  description: 'An equation like e²ˣ − 5eˣ + 6 = 0: factor it as a quadratic, and drop a value that a power can never have.',
   version: 1,
   knobs: [],
   generate: generate('quadratic', 'ee.quadratic', 1, 33),

@@ -16,7 +16,7 @@ export { slopeAt, valueAt } from './curve'
 export const graphFeaturesModule: ModuleDef = {
   id: 'graphFeatures',
   title: 'Reading a graph',
-  blurb: 'Where a graph increases and decreases, and its global and local max and min. Interval notation for the intervals; points listed with and.',
+  blurb: 'Find where a graph increases and decreases, in interval notation, and its global and local maximum and minimum points.',
   order: 1.5,
   templates: [graphFeaturesTemplate],
   ruleCards: GF_RULES,

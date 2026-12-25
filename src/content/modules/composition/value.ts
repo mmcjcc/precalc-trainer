@@ -104,7 +104,7 @@ function generate(seed: number, knobs: DifficultyKnobs = {}): ProblemInstance {
 export const valueTemplate: TemplateDef = {
   id: 'comp.value',
   title: '(f ∘ g)(a)',
-  description: 'A friendly integer plugged into f ∘ g, sometimes where the composite is undefined.',
+  description: 'Put a number into g, then the result into f. Sometimes the answer is undefined.',
   version: VERSION,
   knobs: [],
   generate,

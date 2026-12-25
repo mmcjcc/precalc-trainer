@@ -134,7 +134,7 @@ function generate(seed: number, knobs: DifficultyKnobs = {}): ProblemInstance {
 export const evaluateTemplate: TemplateDef = {
   id: 'pw.evaluate',
   title: 'Evaluate a piecewise function',
-  description: 'Two or three pieces. Includes a boundary on the ≤ side, a boundary the < piece leaves out, an interior point, and a point in a gap.',
+  description: 'Two or three pieces: pick the one that holds the given x, also at a boundary or in a gap.',
   version: VERSION,
   knobs: [],
   generate,

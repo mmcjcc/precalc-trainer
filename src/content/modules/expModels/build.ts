@@ -676,7 +676,7 @@ export const halflifeTemplate: TemplateDef = {
 export const growthTemplate: TemplateDef = {
   id: 'em.growth',
   title: 'Continuous growth',
-  description: 'k from two counts, exactly and rounded, then a prediction or the time to reach a size.',
+  description: 'Find the growth constant k from two counts, then predict a later size or the time to reach a size.',
   version: VERSION,
   knobs: [],
   generate: generate('em.growth', 53, drawGrowth),

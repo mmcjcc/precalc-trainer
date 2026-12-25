@@ -161,8 +161,8 @@ export function negFLines(f: string, simplified: string): string[] {
 
 export const evenOddBankTemplate: TemplateDef = {
   id: 'evenOdd.special',
-  title: 'Roots, abs, and rationals',
-  description: 'Same even/odd test on abs, cube roots, square roots, and simple rationals — including asymmetric domains.',
+  title: 'Roots, absolute values, fractions',
+  description: 'The same test for absolute values, roots and simple fractions. Look at the domain first: it must reach equally far on both sides of 0.',
   version: 3,
   knobs: [],
   generate(seed, knobs: DifficultyKnobs = {}): ProblemInstance {
@@ -186,7 +186,7 @@ export const evenOddBankTemplate: TemplateDef = {
       kind: 'evenOdd',
       title: 'Even, odd, or neither?',
       instructions:
-        'Write f(−x) and −f(x). Ask first: is the domain symmetric about 0? Then compare values at the stored k.',
+        'Write f(−x) and −f(x). Ask first: is the domain symmetric about 0? Then compare the values at a number and its opposite.',
       statementText: `y = ${item.f}`,
       vars: ['x'],
       start: `y = ${item.f}`,

@@ -484,7 +484,7 @@ export const propsTemplate = makeTemplate(
   'ib.props',
   'props',
   'Why ionic compounds behave that way',
-  'Melting, shattering and conducting, each explained by the lattice of ions — or mis-explained by a standing misconception.',
+  'Melting, shattering and conducting, each explained by the lattice of ions.',
   'Choose the explanation that fits the lattice of ions.',
   drawProps,
 )

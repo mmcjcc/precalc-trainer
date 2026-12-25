@@ -6,7 +6,7 @@ import { coeffVar, linearExpr, xShift } from '../format'
 export const inverseCbrtTemplate: TemplateDef = {
   id: 'inv.cbrt-shift',
   title: 'Cube-root inverse',
-  description: 'Find the inverse of y = cbrt(ax + b) + c. Integer round-trip by construction.',
+  description: 'Find the inverse of a cube-root function, like y = ∛(2x + 1) − 3. Cube both sides to undo the root.',
   version: 1,
   knobs: [],
   generate(seed, knobs: DifficultyKnobs = {}): ProblemInstance {

@@ -36,7 +36,7 @@ function generate(seed: number, knobs: DifficultyKnobs = {}): ProblemInstance {
 export const formTemplate: TemplateDef = {
   id: 'cs.form',
   title: 'Vertex form, line by line',
-  description: 'Complete the square on ax^2 + bx + c, one checked line at a time. a is 1 about a third of the time; otherwise 3, −2, −1, 1/2 or 2. h is a whole number unless the fractions knob is on.',
+  description: 'Complete the square on ax² + bx + c, one checked line at a time. The number in front of x² is sometimes 1, sometimes negative or a fraction.',
   version: VERSION,
   knobs: [{ key: 'fractions', label: 'Fractional h (odd b/a)', default: false }],
   generate,

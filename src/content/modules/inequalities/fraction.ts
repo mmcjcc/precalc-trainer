@@ -19,7 +19,7 @@ const OPS: RelOp[] = ['<=', '>=', '<', '>']
 export const fractionTemplate: TemplateDef = {
   id: 'ineq.fraction',
   title: 'Fraction coefficient',
-  description: 'Solve ±(p/q)y + t ⋈ u. Undo the fraction with its reciprocal; flip if it is negative.',
+  description: 'Solve an inequality with a fraction in front of the variable. Multiply by its reciprocal, and flip the symbol when it is negative.',
   version: 1,
   knobs: [
     { key: 'negativeLead', label: 'Negative coefficient (flip)', default: undefined },

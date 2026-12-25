@@ -246,7 +246,7 @@ export function ti84Steps(inst: CalcInstance): CalcStep[] {
     why:
       inst.family === 'not-one-to-one'
         ? 'Two inputs, one output: that repeated Y1 value is the proof that f is not one-to-one.'
-        : 'Mirrors the app’s “check it” habit with the stored integer.',
+        : 'Plugging in one number is a quick check that the function is typed right.',
   }
 
   if (inst.family === 'plus-minus-sqrt') {

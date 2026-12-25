@@ -24,7 +24,7 @@ const OP_PAIRS: readonly ChainOps[] = [
 export const compoundTemplate: TemplateDef = {
   id: 'ineq.compound',
   title: 'Compound inequality',
-  description: 'Solve a < cx + d <= b. Every move happens to all three parts.',
+  description: 'Solve an inequality with three parts, like −5 < 2x + 1 ≤ 9. Every move happens to all three.',
   version: 1,
   knobs: [
     { key: 'negativeLead', label: 'Negative coefficient (flip both)', default: undefined },

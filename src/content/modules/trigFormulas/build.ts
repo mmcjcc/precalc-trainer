@@ -174,7 +174,7 @@ export const TF_TEMPLATES: TemplateDef[] = [
   {
     id: 'ta.sumdiff',
     title: TITLES.sumdiff,
-    description: 'Exact sin, cos, tan, csc, sec or cot of 15°, 75°, 105° or 165° (or the radian twin) from a sum or difference.',
+    description: 'Exact sin, cos, tan, csc, sec or cot of 15°, 75°, 105° or 165° (or the same angle in radians) from a sum or difference.',
     version: VERSION,
     knobs: [],
     generate: sumdiffProblem,

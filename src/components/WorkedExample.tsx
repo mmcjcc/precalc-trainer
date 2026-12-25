@@ -155,7 +155,7 @@ export function WorkedExample({ instance }: Props) {
               data-example-start=""
               className="flex items-start gap-3 rounded-xl border border-navy-100 bg-navy-50 px-3 py-2"
             >
-              <span className="mt-0.5 w-12 shrink-0 text-xs font-semibold uppercase tracking-wide text-navy/80">
+              <span className="mt-0.5 min-w-12 shrink-0 whitespace-nowrap text-xs font-semibold uppercase tracking-wide text-navy/80">
                 start
               </span>
               <div className="min-w-0 flex-1 overflow-x-auto text-sm text-navy">
@@ -180,7 +180,7 @@ export function WorkedExample({ instance }: Props) {
                   className="space-y-1.5 rounded-xl border border-navy-100 bg-white px-3 py-2.5"
                 >
                   <div className="flex items-start gap-3">
-                    <span className="mt-0.5 w-12 shrink-0 text-xs font-semibold uppercase tracking-wide text-navy/80">
+                    <span className="mt-0.5 min-w-12 shrink-0 whitespace-nowrap text-xs font-semibold uppercase tracking-wide text-navy/80">
                       line {line.index}
                     </span>
                     <div className="min-w-0 flex-1 overflow-x-auto text-sm font-semibold text-navy">

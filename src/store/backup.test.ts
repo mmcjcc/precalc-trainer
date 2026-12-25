@@ -51,7 +51,7 @@ describe('backup app name', () => {
     const parsed = parseBackup(bad)
     expect(parsed.ok).toBe(false)
     if (parsed.ok) return
-    expect(parsed.error).toMatch(/Math & Science Trainer/)
+    expect(parsed.error).toBe('That is not a backup from this app.')
   })
 
   it('loads settings saved before classes existed, and keeps a class choice the file does not mention', () => {

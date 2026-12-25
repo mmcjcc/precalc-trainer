@@ -122,7 +122,7 @@ function generate(seed: number, knobs: DifficultyKnobs = {}): ProblemInstance {
 export const rangeTemplate: TemplateDef = {
   id: 'dr.range',
   title: 'Range of f',
-  description: 'The set of outputs: lines, parabolas both ways, roots, absolute values, and a horizontal asymptote left out.',
+  description: 'Which outputs a function can give: lines, parabolas that open up or down, roots, absolute values, and graphs with a horizontal asymptote.',
   version: VERSION,
   knobs: [],
   generate,

@@ -150,7 +150,7 @@ export function useKeymap(handlers: KeymapHandlers, opts: KeymapOptions = {}): v
 export const KEYMAP_HELP: { keys: string[]; does: string; /** Panel the row belongs to, so pages without it can drop the row. */ panel?: 'graph' | 'calc' }[] = [
   { keys: ['Enter'], does: 'Check this step' },
   { keys: ['Esc'], does: 'Clear the input, or close the open panel' },
-  { keys: ['Ctrl', 'Shift', 'H'], does: 'Next hint rung' },
+  { keys: ['Ctrl', 'Shift', 'H'], does: 'Next hint' },
   { keys: ['Ctrl', 'Shift', 'G'], does: 'Graph panel', panel: 'graph' },
   { keys: ['Ctrl', 'Shift', 'C'], does: 'Calculator panel', panel: 'calc' },
   { keys: ['Ctrl', 'Z'], does: 'Undo the last accepted step (when the input is empty)' },

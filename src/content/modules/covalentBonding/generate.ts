@@ -662,7 +662,7 @@ export const forcesTemplate = makeTemplate(
   'cb.forces',
   'forces',
   'Forces between molecules',
-  'Dispersion, dipole attraction or hydrogen bonding for a sample, and which of two samples boils higher — pairs that differ in exactly the force being tested.',
+  'Dispersion, dipole attraction or hydrogen bonding for a sample, and which of two samples boils at the higher temperature.',
   'Choose the force, then the comparison that explains the higher boil.',
   drawForces,
 )

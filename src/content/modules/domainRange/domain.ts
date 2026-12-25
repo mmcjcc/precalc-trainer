@@ -159,7 +159,7 @@ function generate(seed: number, knobs: DifficultyKnobs = {}): ProblemInstance {
 export const domainTemplate: TemplateDef = {
   id: 'dr.domain',
   title: 'Domain of f',
-  description: 'Interval notation for the inputs a formula accepts: denominators, roots, and the negative-coefficient flip.',
+  description: 'Which inputs a formula accepts: no zero in a denominator, no negative number under a square root. Write the set in interval notation.',
   version: VERSION,
   knobs: [],
   generate,

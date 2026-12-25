@@ -25,7 +25,7 @@ function generate(seed: number, knobs: DifficultyKnobs = {}): ProblemInstance {
 export const describeTemplate: TemplateDef = {
   id: 'tr.describe',
   title: 'Describe the transformations',
-  description: 'Build the list of shifts, stretches, and reflections that take f to g, including the unfactored f(bx − c) trap.',
+  description: 'Build the list of shifts, stretches, and reflections that take f to g. Factor the inside first when it looks like f(bx − c).',
   version: VERSION,
   knobs: [],
   generate,

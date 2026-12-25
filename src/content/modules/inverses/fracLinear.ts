@@ -22,7 +22,7 @@ const NUMERATORS = [2, 3, 4, 5, 6, 7] as const
 export const inverseFracLinearTemplate: TemplateDef = {
   id: 'inv.frac-linear',
   title: 'Fraction-coefficient inverse',
-  description: 'Find the inverse of y = ±(p/q)x + b. A fraction coefficient is undone by its reciprocal.',
+  description: 'Find the inverse of a line with a fraction in front of x. Its reciprocal undoes the fraction.',
   version: 1,
   knobs: [],
   generate(seed, knobs: DifficultyKnobs = {}): ProblemInstance {

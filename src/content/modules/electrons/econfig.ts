@@ -500,15 +500,15 @@ function askOf(id: (typeof ECONFIG_TEMPLATE_IDS)[number]): EconfigAsk {
   }
 }
 
-export const fullTemplate = makeTemplate('ec.full', 'Full configuration', 'The full electron configuration of a neutral atom, lithium through krypton. 4s-before-3d, chromium and copper, and gallium through krypton come up often.', (rng) => drawAtom(rng, 'full', 'full'))
+export const fullTemplate = makeTemplate('ec.full', 'Full configuration', 'The full electron configuration of a neutral atom, lithium through krypton: 4s fills before 3d, and chromium and copper are the two exceptions.', (rng) => drawAtom(rng, 'full', 'full'))
 
-export const shorthandTemplate = makeTemplate('ec.shorthand', 'Noble-gas shorthand', 'The noble-gas shorthand of a neutral atom, lithium through krypton, with the same weighting as the full configuration.', (rng) => drawAtom(rng, 'shorthand', 'shorthand'))
+export const shorthandTemplate = makeTemplate('ec.shorthand', 'Noble-gas shorthand', 'The noble-gas shorthand of a neutral atom, lithium through krypton.', (rng) => drawAtom(rng, 'shorthand', 'shorthand'))
 
 export const ionTemplate = makeTemplate('ec.ion', 'Ion configuration', 'The configuration of an ion. Transition-metal cations are asked in shorthand (4s leaves first); main-group ions in either form.', drawIon)
 
 export const identifyTemplate = makeTemplate('ec.identify', 'Which element is it?', 'A configuration is shown. Name the element or, when the charge is stated, the element the ion came from.', drawIdentify)
 
-export const valenceTemplate = makeTemplate('ec.valence', 'Valence electrons', 'How many valence electrons a main-group atom has. Gallium through krypton come up often, for the filled-3d trap.', drawValence)
+export const valenceTemplate = makeTemplate('ec.valence', 'Valence electrons', 'How many valence electrons a main-group atom has. In gallium through krypton the filled 3d does not count.', drawValence)
 
 export const diagramTemplate = makeTemplate('ec.diagram', 'Orbital diagram', 'The orbital diagram of one named subshell where Hund’s rule matters, then the unpaired electrons in the whole atom or ion.', drawDiagram)
 

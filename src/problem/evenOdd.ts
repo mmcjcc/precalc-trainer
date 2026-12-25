@@ -172,7 +172,7 @@ export function slotHintView(
     return { nudge: 'Distribute the minus: every term of f(x) changes sign.', card: b.card, reveal: simplified }
   }
   if (last === undefined) {
-    return { nudge: `Replace every x in ${answer.f} with (−x). Keep the parentheses — do not simplify yet if you want the evidence line.`, card: card('f-neg-x'), reveal: first }
+    return { nudge: `Replace every x in ${answer.f} with (−x). Keep the parentheses, and write that line before you simplify.`, card: card('f-neg-x'), reveal: first }
   }
   if (compact(last) === compact(simplified)) {
     return { nudge: `f(−x) is simplified. Is it f(x) = ${answer.f} again (even), your −f(x) (odd), or neither?`, card: card('verdict'), reveal: null }

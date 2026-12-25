@@ -529,7 +529,7 @@ function mobiusFormBuilt(a: Rational, b: Rational, c: Rational, d: Rational): Bu
   }
   return {
     templateId: 'inv.mobius',
-    title: 'Find the inverse (Möbius)',
+    title: 'Find the inverse (x on top and bottom)',
     instructions: INVERSE_INSTRUCTIONS,
     f,
     canonical: dedupe(`y = ${f}`, canonical),
@@ -573,7 +573,7 @@ function quadraticFormBuilt(a: Rational, h: number, m: Rational): Built {
     if (h !== 0) out.push(step(branches(other, known), undoTag(rat(-h)), `${h > 0 ? `Add ${h} to` : `Subtract ${-h} from`} both sides, on both branches. Restrict f to x ≥ ${words(String(h))} and only the + branch survives.`, 'add-sub', `${other} isolated (both branches)`))
     return out
   }
-  const canonical = [step(`x = ${plus(lead('y'), m)}`, 'swap_xy', 'Swap x and y: every x becomes y and every y becomes x. (Bonus path: the verdict is already settled by the twin pair.)', 'swap-xy', 'swapped'), ...solve('x', 'y')]
+  const canonical = [step(`x = ${plus(lead('y'), m)}`, 'swap_xy', 'Swap x and y: every x becomes y and every y becomes x. (This part is a bonus: your two inputs already showed that f is not one-to-one.)', 'swap-xy', 'swapped'), ...solve('x', 'y')]
   const alt = [...solve('y', 'x'), step(final, 'swap_xy', 'Now swap x and y in both branches: the inverse relation is the same curve with the letters traded.', 'swap-xy', 'y isolated (both branches)')]
   const fAt = (t: Rational) => {
     const s = ratSub(t, H)

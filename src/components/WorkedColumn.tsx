@@ -54,7 +54,8 @@ export function WorkedColumn({ start, steps, onUndo, canUndo = false, afterLast,
     <ol className="space-y-2" aria-label="Worked steps">
       {start !== null && (
         <li data-work-line="" className="flex items-start gap-3 rounded-xl border border-navy-100 bg-navy-50 px-3 py-2">
-          <span className="mt-1 w-12 shrink-0 text-xs font-semibold uppercase tracking-wide text-navy/80">{startLabel}</span>
+          {/* At least as wide as the numbers below; wider when the phone's text is set large, so that the word stays whole. */}
+          <span className="mt-1 min-w-12 shrink-0 whitespace-nowrap text-xs font-semibold uppercase tracking-wide text-navy/80">{startLabel}</span>
           <div className="min-w-0 flex-1 overflow-x-auto text-navy">
             <Katex tex={tex(start)} />
           </div>

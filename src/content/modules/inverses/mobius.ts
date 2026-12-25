@@ -24,8 +24,8 @@ export function mobiusChecks(a: number, b: number, d: number): { k: number; fk: 
  */
 export const inverseMobiusTemplate: TemplateDef = {
   id: 'inv.mobius',
-  title: 'Möbius inverse',
-  description: 'Find the inverse of y = (ax + b)/(x + d). y shows up twice — collect, factor, divide.',
+  title: 'Rational inverse, x on top and bottom',
+  description: 'Find the inverse of y = (ax + b)/(x + d). After the swap y shows up twice: collect, factor, divide.',
   version: 1,
   knobs: [],
   generate(seed, knobs: DifficultyKnobs = {}): ProblemInstance {
@@ -87,7 +87,7 @@ export const inverseMobiusTemplate: TemplateDef = {
       seed,
       knobs,
       kind: 'inverse',
-      title: 'Find the inverse (Möbius)',
+      title: 'Find the inverse (x on top and bottom)',
       instructions: INVERSE_INSTRUCTIONS,
       statementText: `y = ${f}`,
       vars: ['x', 'y'],

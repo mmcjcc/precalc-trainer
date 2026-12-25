@@ -79,7 +79,7 @@ function InverseBody({ instance, attempt, flags, templateTitle, completion, fini
   const stepHint: HintView = engine.lastPattern
     ? hintView(instance, currentLine, swapped, engine.lastPattern, Boolean(found))
     : found
-      ? { ...baseHint, nudge: 'y is by itself in x — that is f⁻¹(x). Now check it with the stored number below.' }
+      ? { ...baseHint, nudge: 'y is by itself in x — that is f⁻¹(x). Now check it with the number below.' }
       : baseHint
   const validate = useCallback((t: string) => liveParseError(t, instance.vars), [instance.vars])
   const [cardVerdict, setCardVerdict] = useState<TutorVerdict | null>(null)

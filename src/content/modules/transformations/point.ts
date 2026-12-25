@@ -25,7 +25,7 @@ function generate(seed: number, knobs: DifficultyKnobs = {}): ProblemInstance {
 export const pointTemplate: TemplateDef = {
   id: 'tr.point',
   title: 'Map a point',
-  description: 'A point on f moves to a point on g. Includes a negative a with a vertical shift, where multiply-then-shift matters.',
+  description: 'A point on f moves to a point on g. For the height, multiply first and shift after.',
   version: VERSION,
   knobs: [],
   generate,

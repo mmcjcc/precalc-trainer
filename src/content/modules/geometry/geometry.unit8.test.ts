@@ -142,7 +142,7 @@ function layoutProblems(spec: GeoFigureSpec): string[] {
 
 function markerQuad(a: GeometryAnswer): number {
   const O = a.figure.points.find((p) => p.id === 'O')
-  const mark = a.figure.points.find((p) => p.id === 'A') ?? a.figure.points.find((p) => p.id === 'T')
+  const mark = a.figure.points.find((p) => p.id === 'A') ?? a.figure.points.find((p) => p.id === 'T') ?? a.figure.points.find((p) => p.id !== 'O')
   if (!O || !mark) return 0
   const dx = mark.x - O.x
   const dy = mark.y - O.y

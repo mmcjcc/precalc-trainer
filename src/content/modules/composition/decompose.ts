@@ -84,7 +84,7 @@ function generate(seed: number, knobs: DifficultyKnobs = {}): ProblemInstance {
 export const decomposeTemplate: TemplateDef = {
   id: 'comp.decompose',
   title: 'Decompose h',
-  description: 'Write h as f(g(x)). Any non-trivial pair that really composes to h is right.',
+  description: 'Write h as f(g(x)). Any pair that gives h back is right, as long as neither one is just x.',
   version: VERSION,
   knobs: [],
   generate,

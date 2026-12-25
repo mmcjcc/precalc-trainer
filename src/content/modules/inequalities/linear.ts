@@ -26,7 +26,7 @@ function solvedOp(startOp: RelOp, a: number): RelOp {
 export const linearTemplate: TemplateDef = {
   id: 'ineq.linear',
   title: 'Linear inequality',
-  description: 'Solve ax + b ⋈ c. Negative a forces a sign flip.',
+  description: 'Solve an inequality like 5 − 3x < 11. Dividing by a negative number flips the symbol.',
   version: 1,
   knobs: [
     { key: 'negativeLead', label: 'Negative coefficient (flip)', default: undefined },

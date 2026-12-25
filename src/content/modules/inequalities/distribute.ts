@@ -26,7 +26,7 @@ function solvedOp(startOp: RelOp, a: number): RelOp {
 export const distributeTemplate: TemplateDef = {
   id: 'ineq.distribute',
   title: 'Distribute, then solve',
-  description: 'Solve a(x + b) ⋈ c. Distribution first, then isolate x.',
+  description: 'Solve an inequality like 4(x − 3) > 8. Distribute first, then isolate x.',
   version: 1,
   knobs: [{ key: 'negativeLead', label: 'Negative outside (flip)', default: undefined }],
   generate(seed, knobs: DifficultyKnobs = {}): ProblemInstance {

@@ -69,7 +69,7 @@ describe('SigFigFlow: every template renders', () => {
     const view = renderAt(problemPath('sigFigs', 'sf.muldiv', SEED))
     click('shortcuts (?)')
     const sheet = screen.getByRole('dialog', { name: 'Keyboard shortcuts' })
-    expect(within(sheet).getByText('Next hint rung')).toBeTruthy()
+    expect(within(sheet).getByText('Next hint')).toBeTruthy()
     expect(within(sheet).queryByText('Graph panel')).toBeNull()
     expect(within(sheet).queryByText('Calculator panel')).toBeNull()
     view.unmount()

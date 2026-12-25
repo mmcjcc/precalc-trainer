@@ -417,7 +417,7 @@ export const tableTemplate: TemplateDef = {
 export const graphTemplate: TemplateDef = {
   id: 'ops.graph',
   title: 'From graphs',
-  description: 'The same operations, read off two piecewise-linear graphs. The answer is a number or undefined.',
+  description: 'The same operations, with the values read off two graphs. The answer is a number or undefined.',
   version: VERSION,
   knobs: [],
   generate: generateGraph,

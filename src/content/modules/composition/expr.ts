@@ -67,7 +67,7 @@ function generate(seed: number, knobs: DifficultyKnobs = {}): ProblemInstance {
 export const exprTemplate: TemplateDef = {
   id: 'comp.expr',
   title: '(f ∘ g)(x)',
-  description: 'Substitute g into f and simplify. f has an x^2, so the parentheses matter.',
+  description: 'Put g(x) into f and simplify. f has an x², so the parentheses matter.',
   version: VERSION,
   knobs: [],
   generate,

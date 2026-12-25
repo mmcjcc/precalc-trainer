@@ -461,9 +461,10 @@ function twoTangents(rng: Rng): GeoBuilt | null {
 
 /**
  * A quadrilateral drawn around a circle, from the lengths of the tangent segments at its four corners. The radius is the one for
- * which the four pairs of right triangles fill exactly one turn. `half` is half the angle at O that belongs to each corner.
+ * which the four pairs of right triangles fill exactly one turn. `first` is the direction from O to the first corner; `half` is half
+ * the angle at O that belongs to each corner.
  */
-function aroundCircle(tangents: readonly number[], turn: number): { r: number; corners: P2[]; half: number[] } {
+function aroundCircle(tangents: readonly number[], first: number): { r: number; corners: P2[]; half: number[] } {
   const halves = (r: number) => tangents.map((t) => (Math.atan(t / r) * 180) / Math.PI)
   let low = 0.01
   let high = 4 * Math.max(...tangents)
@@ -474,7 +475,7 @@ function aroundCircle(tangents: readonly number[], turn: number): { r: number; c
   }
   const r = (low + high) / 2
   const half = halves(r)
-  let at = turn
+  let at = first - half[0]!
   const corners = half.map((h, i) => {
     const corner = polar(Math.hypot(r, tangents[i]!), at + h)
     at += 2 * h

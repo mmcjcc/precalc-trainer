@@ -817,7 +817,8 @@ function HomeScreen() {
                 type="button"
                 aria-pressed={pressed}
                 onClick={() => selectUnit(u.id)}
-                className={`inline-flex min-h-11 min-w-11 shrink-0 items-center whitespace-nowrap rounded-xl px-4 text-sm font-semibold ${
+                // A long name on a narrow screen, or with large text, goes on two lines inside the row's width.
+                className={`inline-flex min-h-11 min-w-11 max-w-full shrink-0 items-center rounded-xl px-4 py-1 text-left text-sm font-semibold ${
                   pressed ? 'bg-navy text-white' : 'border border-navy-100 bg-white text-navy hover:bg-navy-50'
                 }`}
               >

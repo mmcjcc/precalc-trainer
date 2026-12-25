@@ -212,7 +212,7 @@ function generateTurns(rng: Rng): Turn[] {
 export const graphFeaturesTemplate: TemplateDef = {
   id: GF_TEMPLATE_ID,
   title: 'Turning points',
-  description: 'A graph with its turning points labeled. Increasing, decreasing, and the global and local max and min.',
+  description: 'A graph with its turning points labeled: where it increases and decreases, and its global and local maximum and minimum.',
   version: 1,
   knobs: [],
   generate(seed, knobs: DifficultyKnobs = {}): ProblemInstance {

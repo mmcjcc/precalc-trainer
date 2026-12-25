@@ -15,7 +15,7 @@ export const inverseQuadraticNotTemplate: TemplateDef = {
   id: 'inv.quadratic-not',
   title: 'Is it one-to-one? (quadratic)',
   description:
-    'Decide whether f(x) = a(x − h)² + c has an inverse, and back the verdict with two inputs that share an output. Bonus: the inverse on x ≥ h.',
+    'Decide whether f(x) = a(x − h)² + c has an inverse, and show why with two inputs that share an output. Bonus: the inverse on x ≥ h.',
   version: 1,
   knobs: [],
   generate(seed, knobs: DifficultyKnobs = {}): ProblemInstance {
@@ -51,7 +51,7 @@ export const inverseQuadraticNotTemplate: TemplateDef = {
     // A negative base needs its parentheses: (−2)² is 4, but −2² is −4.
     const squared = (n: number) => (n < 0 ? `(${prettyInt(n)})²` : `${prettyInt(n)}²`)
     const swapNudge =
-      'Swap x and y: every x becomes y and every y becomes x. (Bonus path — the verdict is already settled by the twin pair.)'
+      'Swap x and y: every x becomes y and every y becomes x. (This part is a bonus: your two inputs already showed that f is not one-to-one.)'
     const divNudge = `Divide both sides by ${prettyInt(a)}, the number multiplying the square.`
     const rootNudge = `Undo the square with a square root — and keep both signs: ±. Two opposite numbers square to the same thing (${squared(k - h)} = ${squared(twin - h)} = 4), and that ± is exactly why f is not one-to-one.`
     const branchNudge = (v: string) =>

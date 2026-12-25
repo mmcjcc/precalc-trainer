@@ -36,7 +36,7 @@ function formatPoly(terms: Term[], v = 'x'): string {
 export const evenOddPolyTemplate: TemplateDef = {
   id: 'evenOdd.poly',
   title: 'Polynomial even / odd / neither',
-  description: 'Write f(−x) and −f(x), then choose the verdict. Plug in the stored k.',
+  description: 'Write f(−x) and −f(x), then choose even, odd, or neither.',
   version: 1,
   knobs: [],
   generate(seed, knobs: DifficultyKnobs = {}): ProblemInstance {
@@ -84,7 +84,7 @@ export const evenOddPolyTemplate: TemplateDef = {
       kind: 'evenOdd',
       title: 'Even, odd, or neither?',
       instructions:
-        'Write f(−x) and −f(x). Then choose even / odd / neither. Use the stored k as a plug-in check.',
+        'Write f(−x) and −f(x). Then choose even, odd, or neither. Plug in a number to check your choice.',
       statementText: `y = ${f}`,
       vars: ['x'],
       start: `y = ${f}`,
@@ -92,7 +92,7 @@ export const evenOddPolyTemplate: TemplateDef = {
         {
           text: `y = ${fNegX}`,
           tag: 'simplify',
-          nudge: 'Replace every x with (−x). Do not simplify yet if you want the evidence line.',
+          nudge: 'Replace every x with (−x), and write that line before you simplify.',
           ruleCard: 'f-neg-x',
           stage: 'f(-x) written',
         },

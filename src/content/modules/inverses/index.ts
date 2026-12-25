@@ -41,7 +41,7 @@ export const INV_RULES = [
 export const inversesModule: ModuleDef = {
   id: 'inverses',
   title: 'Inverses',
-  blurb: 'Swap x and y, then undo. Check with a stored integer: f(f⁻¹(k)) = k.',
+  blurb: 'Swap x and y, then undo. Check with a number: f(f⁻¹(k)) = k.',
   order: 4,
   templates: [
     inverseLinearTemplate,

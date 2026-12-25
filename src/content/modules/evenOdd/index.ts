@@ -7,7 +7,7 @@ import { evenOddPolyTemplate } from './poly'
 export const evenOddModule: ModuleDef = {
   id: 'evenOdd',
   title: 'Even / odd / neither',
-  blurb: 'Write f(−x) and −f(x). Domain first, then values. Plug in the stored k.',
+  blurb: 'Write f(−x) and −f(x), then compare: is the function even, odd, or neither?',
   order: 3,
   templates: [evenOddPolyTemplate, evenOddBankTemplate],
   ruleCards: [

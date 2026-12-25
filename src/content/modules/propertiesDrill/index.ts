@@ -85,7 +85,7 @@ export const DRILL_RULES: RuleCard[] = [
 export const propertiesDrillModule: ModuleDef = {
   id: 'propertiesDrill',
   title: 'Properties drill',
-  blurb: 'Legal or illegal? Which property? Quick-fire twins of the moves that come up in every module.',
+  blurb: 'Legal or illegal? Which property? Quick questions about the moves that come up in every topic.',
   order: 5,
   // Items come from generateDrill (registered below); there are no seeded problem templates.
   templates: [],
