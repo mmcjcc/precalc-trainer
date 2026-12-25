@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { StudyIcon, withStudy } from '@/study/nav'
 import { NavIconSvg, tabOf, type NavItem } from './navItems'
-import { useFittingNames } from './useFittingNames'
+import { FITTING_NAME, useFittingNames } from './useFittingNames'
 
 /**
  * The bar's height on <html> while it is up (`--tabbar-h`, like the keypad's `--keypad-h`): its 3.5rem row plus the
@@ -52,7 +52,7 @@ export function TabBar({ items }: { items: readonly NavItem[] }) {
                 {/* Six tabs: "Monsters", bold on its own page, needs all of a tab's 58 px on a 360 px phone. */}
                 <span
                   data-name=""
-                  className={`max-w-full truncate text-[calc(0.75rem*var(--name-fit,1))] leading-tight max-[359px]:text-[calc(11px*var(--name-fit,1))] max-[359px]:tracking-tight ${active ? 'font-bold text-navy' : 'font-medium text-navy/80'}`}
+                  className={`${FITTING_NAME} text-xs max-[359px]:text-[11px] max-[359px]:tracking-tight ${active ? 'font-bold text-navy' : 'font-medium text-navy/80'}`}
                 >
                   {item.label}
                 </span>

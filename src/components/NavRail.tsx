@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { APP_NAME } from '@/appInfo'
 import { StudyIcon, withStudy } from '@/study/nav'
 import { NavIconSvg, railOf, type NavItem } from './navItems'
-import { useFittingNames } from './useFittingNames'
+import { FITTING_NAME, useFittingNames } from './useFittingNames'
 
 /**
  * The rail's width on <html> while it is up (`--rail-w`, like the tab bar's `--tabbar-h`): the page, the keypad and the
@@ -63,7 +63,7 @@ export function NavRail({ items }: { items: readonly NavItem[] }) {
                   </span>
                   <span
                     data-name=""
-                    className={`max-w-full truncate text-[calc(0.75rem*var(--name-fit,1))] leading-tight ${active ? 'font-bold text-navy' : 'font-medium text-navy/80'}`}
+                    className={`${FITTING_NAME} text-xs ${active ? 'font-bold text-navy' : 'font-medium text-navy/80'}`}
                   >
                     {item.label}
                   </span>

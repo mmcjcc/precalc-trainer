@@ -112,14 +112,10 @@ describe('the names under the icons, with the largest text of the phone', () => 
   /** Each name has 68 px; a letter takes 12 px, and a tenth more in bold. `wide`: the same bar where everything fits. */
   function measured() {
     const place = { wide: false }
-    const isName = (el: Element) => el instanceof HTMLElement && el.dataset.name !== undefined
-    const needs = (el: Element) => Math.round((el.textContent ?? '').length * 12 * ((el as HTMLElement).style.fontWeight === '700' ? 1.1 : 1))
-    vi.spyOn(Element.prototype, 'scrollWidth', 'get').mockImplementation(function (this: Element) {
-      return isName(this) ? needs(this) : 0
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(function (this: HTMLElement) {
+      return this.dataset.name === undefined ? 0 : Math.round((this.textContent ?? '').length * 12 * (this.style.fontWeight === '700' ? 1.1 : 1))
     })
-    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockImplementation(function (this: Element) {
-      return isName(this) ? Math.min(needs(this), place.wide ? 400 : 68) : 0
-    })
+    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockImplementation(() => (place.wide ? 400 : 68))
     return place
   }
   afterEach(() => {
@@ -136,11 +132,11 @@ describe('the names under the icons, with the largest text of the phone', () => 
     renderAt('/')
     const bar = document.querySelector<HTMLElement>(selector)!
     // "Monsters", "Progress" and "Settings": 106 px in bold for a place of 68.
-    expect(bar.style.getPropertyValue('--name-fit')).toBe('0.63')
+    expect(bar.style.getPropertyValue('--name-fit')).toBe('0.64')
     const names = [...bar.querySelectorAll<HTMLElement>('[data-name]')]
     expect(names.map((name) => name.textContent).slice(0, 6)).toEqual(['Home', 'Study', 'Monsters', 'Graph', 'Progress', 'Settings'])
     for (const name of names) {
-      expect(name.className).toContain('var(--name-fit,1)')
+      expect(name.className).toContain('[scale:var(--name-fit,1)]')
       expect(name.style.fontWeight).toBe('')
     }
     // The phone is turned, or the window made wider: measured again, and the names have their full size.
