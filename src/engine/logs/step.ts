@@ -6,6 +6,8 @@
  *    input positive, every log base positive and not 1, no denominator 0, no even root of a negative).
  *      · A line that also has solutions outside that domain is legal, with caveat 'extraneous_check' and
  *        the info pattern log_check_answers: log x + log(x − 3) = 1 → log(x(x − 3)) = 1 lets in x = −2.
+ *      · A solution outside the domain that the line before, defined there, does not have is wrong:
+ *        x(x − 5) = 36 → x = 4 or x = 9.
  *      · Dropping such a candidate is legal: x = 5 or x = −2 → x = 5 ("rejected x = −2").
  *      · Losing a solution inside the domain is a mistake: ln(x²) = 4 → 2 ln x = 4 loses x = −e²
  *        (log_power_abs), x = 5 or x = −2 → x = −2 drops a real answer (log_valid_rejected).
@@ -370,6 +372,15 @@ export function checkLogStatements(prevS: Statement, nextS: Statement, origS: St
   const inScope = equation ? (t: number) => inDomain(D0, t) : ctx.assumePositive ? (t: number) => t > 0 : undefined
   const cmp = compareWide(prevS, nextS, v, { seed: ctx.seed, inScope, extraPoints: D0.boundaries })
   const samples = [...samplesInDomain(sidesOf(prevS), [v], { seed: ctx.seed }), ...samplesInDomain(sidesOf(nextS), [v], { seed: (ctx.seed ?? 3) + 1 })]
+
+  // Extra solutions come in where the line before was undefined. x(x − 5) = 36 is defined at x = 4 and false there, so
+  // "x = 4 or x = 9" is no legal next line, though 4 is outside the domain of the logs.
+  if (equation && !cmp.mismatches.length) {
+    for (const t of cmp.newTrue) {
+      if (inDomain(D0, t) || cmp.oldTrue.some((o) => near(o, t))) continue
+      if (sidesOf(prevS).every((side) => evalNode(side, { [v]: t }) !== 'undef')) cmp.mismatches.push({ scope: { [v]: t }, old: false, new: true })
+    }
+  }
 
   if (!cmp.mismatches.length) {
     if (cmp.informative < 3) {

@@ -295,6 +295,10 @@ function gradeRootCandidatesUnchecked(f: PolyInput, answer: string): PolyGrade {
       explanation,
     }
   }
+  // "±1, 2, 4": right numbers, with one ± meant for all of them.
+  if (irrational < 0 && /^\s*(?:\+\s*-|-\s*\+)[^+-]*$/.test(plain(answer)) && sameSet([...rational, ...rational.map(ratNeg)], m.candidates)) {
+    return { verdict: 'invalid', reason: 'unreadable', message: 'A ± counts only for the number right after it. Put one in front of every number.' }
+  }
   if (irrational < 0) {
     const herKey = setKey(rational)
     const hit = setCandidates(m).find((c) => c.key === herKey)

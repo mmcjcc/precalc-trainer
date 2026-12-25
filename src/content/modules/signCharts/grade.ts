@@ -4,6 +4,7 @@
  * two slips produce the same answer the earlier one keeps it.
  */
 import type { ErrorPatternId, Rational, SolutionSet } from '@/shared/types'
+import { dropFullStop } from '@/engine/parse'
 import { readRow } from '@/engine/polynomials/common'
 import { parseSetAnswer } from '@/engine/functions/answer'
 import { Unsupported } from '@/engine/functions/exact'
@@ -282,6 +283,10 @@ function sameMultiset(a: readonly Rational[], b: readonly Rational[]): boolean {
   return as.every((r, i) => ratEquals(r, bs[i]!))
 }
 
+function distinct(values: readonly Rational[]): Rational[] {
+  return values.filter((v, i) => values.findIndex((w) => ratEquals(v, w)) === i)
+}
+
 export function stageTraps(p: ScProblem, stage: ScStageId): ScTrap[] {
   if (stage === 'solution') {
     return solutionCandidates(p).map((c) => ({ id: c.id, stage, text: slipText(c.set) }))
@@ -293,9 +298,14 @@ export function stageTraps(p: ScProblem, stage: ScStageId): ScTrap[] {
 }
 
 function parseSolution(text: string): { set: SolutionSet } | ScGrade {
-  const t = text.trim()
+  // => and =< are ≥ and ≤ with the signs the other way round.
+  const t = dropFullStop(text.trim()).trim().replace(/=>/g, '>=').replace(/=</g, '<=')
   if (!t) return invalid('Type the solution set first.')
   if (EMPTY_SOLUTION.test(t)) return { set: emptySet() }
+  // Two conditions with only a comma between them could mean "or" or "and".
+  if (/^[^()[\]{}|]*[<>≤≥][^()[\]{}|]*[,;][^()[\]{}|]*[<>≤≥][^()[\]{}|]*$/.test(t)) {
+    return invalid('Write “or” or “and” between the two inequalities: x < a or x > b.')
+  }
   try {
     const parsed = parseSetAnswer(t)
     if (!parsed.ok) return invalid(parsed.error.message)
@@ -360,7 +370,7 @@ export function gradeSigns(p: ScProblem, text: string): ScGrade {
 }
 
 function parseCritical(text: string): { values: Rational[] } | ScGrade {
-  const t = text.trim()
+  const t = dropFullStop(text.trim()).trim()
   if (!t) return invalid('Type the critical numbers first.')
   if (NONE_CRITICAL.test(t)) return { values: [] }
   const row = readRow(t, 'critical numbers')
@@ -377,7 +387,9 @@ export function gradeCritical(p: ScProblem, text: string): ScGrade {
   if (sameSequence(parsed.values, rightValues)) {
     return correct(right === 'none' ? 'Correct: there is no critical number.' : `Correct: the critical numbers are ${math(right)}.`)
   }
-  if (sameMultiset(parsed.values, rightValues)) return wrong('Those are the right numbers, but list them from least to greatest.')
+  if (sameMultiset(distinct(parsed.values), rightValues)) {
+    return invalid(parsed.values.length > rightValues.length ? 'Those are the right numbers. List each one once, from least to greatest.' : 'Those are the right numbers, but list them from least to greatest.')
+  }
   // A named slip is named in any order: "2, 1" for -1, 1, 2 is a missing critical number first, an order second.
   for (const cand of listCandidates(p)) {
     if (sameMultiset(parsed.values, cand.values)) return mistake(cand.id, cand.witness)

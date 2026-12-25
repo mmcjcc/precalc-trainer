@@ -180,9 +180,9 @@ describe('what a row cannot be, in a sentence', () => {
     expect(m.rows[0]!.error?.message).toMatch(/Solve for y first/)
   })
 
-  it('a function the grapher does not know', () => {
+  it('a sign the grapher does not know', () => {
     const m = buildModel([{ id: 'a', text: 'y = x ? 1 : 2' }])
-    expect(m.rows[0]!.error?.message).toMatch(/cannot draw/)
+    expect(m.rows[0]!.error?.message).toMatch(/do not understand: \?/)
   })
 })
 

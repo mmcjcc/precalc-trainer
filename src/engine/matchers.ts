@@ -384,6 +384,7 @@ function reciprocalCoeff(o: Relation, n: Relation, vars: string[], seed: number)
       oneTerm.push(sumNodes(terms.map((t, j) => (j === i ? compileExpression(`(${recip})*${src(t)}`) : t))))
     }
     oneTerm.push(compileExpression(`${src(other)}+(${recip})`), compileExpression(`${src(other)}-(${recip})`))
+    const divided = compileExpression(`(${src(other)})/(${coef})`)
     // k·R: multiplied by the coefficient itself instead of its reciprocal.
     const sameCoef = compileExpression(`(${coef})*${src(other)}`)
     for (const [studentVar, studentSide] of [
@@ -391,6 +392,8 @@ function reciprocalCoeff(o: Relation, n: Relation, vars: string[], seed: number)
       [n.rhs, n.lhs],
     ] as const) {
       if (symbolName(studentVar) !== v) continue
+      // She did divide every term: if the line is wrong, something else is (the sign, say).
+      if (exprEquivalent(studentSide, divided, vars, seed)) continue
       if (exprEquivalent(studentSide, sameCoef, vars, seed)) {
         return patternHit(
           'reciprocal_coeff',

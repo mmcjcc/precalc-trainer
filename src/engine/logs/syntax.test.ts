@@ -156,7 +156,7 @@ describe('letter runs and function names', () => {
     expect(insertImplicitMul('2hx')).toBe('2*h*x')
     expect(insertImplicitMul('x(y+2)')).toBe('x*(y+2)')
     expect(insertImplicitMul('cbrt(7x+3)')).toBe('cbrt(7*x+3)')
-    expect(insertImplicitMul('nthroot(x+h,3)')).toBe('nthroot(x+h,3)')
+    expect(insertImplicitMul('nthroot(x+h,3)')).toBe('cbrt(x+h)')
     expect(insertImplicitMul('exp(x) + max(x, 1)')).toBe('exp(x)+max(x,1)')
   })
 

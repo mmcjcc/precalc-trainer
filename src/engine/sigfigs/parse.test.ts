@@ -263,6 +263,17 @@ describe('text helpers', () => {
   })
 })
 
+describe('a full stop typed after the number', () => {
+  it('is a decimal point after a whole number, and dropped where there can be none', () => {
+    expect(ok('120.').sigFigs).toBe(3)
+    expect([ok('24.0.').value, ok('24.0.').sigFigs]).toEqual([ok('24.0').value, 3])
+    for (const text of ['7.61 x 10^14.', '7.61e14.', '7.61·10¹⁴.', composeSigFigText('7.61', '14.'), composeSigFigText('7.61', '¹⁴')]) expect([ok(text).value, ok(text).sigFigs], text).toEqual([ok('7.61e14').value, 3])
+  })
+  it('does not make a number of anything else', () => {
+    for (const text of ['.', '..', '1..', '1.2.3', '1.2.3.', '7.61e.', '7.61 x 10^.', '7.61 x 10^1.4', 'e5.']) expect(parseSigFigNumeral(text).ok, text).toBe(false)
+  })
+})
+
 describe('fuzz fixes: the digit limit counts significant digits, not placeholders', () => {
   it('accepts a 31-digit numeral with one significant figure', () => {
     const n = ok('0.000000000000000000000000000001')

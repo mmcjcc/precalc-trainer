@@ -2,7 +2,8 @@
  * Inverse flow logic (BUILD_GUIDE §7): one-to-one verdict, completion detection of the step
  * column, and the "check it" card. Pure — no React, no store.
  */
-import { exprEquivalent, isOneToOne, normalizeInput, parseExpression } from '@/engine'
+import { bareNumber, dropFullStop, exprEquivalent, isOneToOne, normalizeInput, parseExpression } from '@/engine'
+import { tryConst } from '@/engine/math'
 import type { AnswerSpec, CheckValue, OneToOneReason } from '@/content/types'
 
 export type InverseAnswer = Extract<AnswerSpec, { type: 'inverse' }>
@@ -21,8 +22,8 @@ export interface OneToOneGrade {
 }
 
 /**
- * Grade the one-to-one verdict. Reason is required only for "no"; any of the three reasons is
- * accepted when the answer lists none, and the stored reason is preferred when it does.
+ * Grade the one-to-one verdict. Reason is required only for "no". A function that is not one-to-one fails the
+ * horizontal line test and repeats a y, whatever the stored reason is; the even power is a reason only where there is one.
  */
 export function gradeOneToOne(
   answer: InverseAnswer,
@@ -47,7 +48,7 @@ export function gradeOneToOne(
     return { correct: false, message: 'It IS one-to-one: every horizontal line crosses the graph at most once, so each output has one input.' }
   }
   if (!reason) return { correct: false, message: 'Right that it is not one-to-one — now say why.' }
-  if (!answer.reason || answer.reason === reason) {
+  if (!answer.reason || answer.reason === reason || reason !== 'even_power_pm') {
     return { correct: true, message: `Yes — not one-to-one. ${reasonSentence(reason)}` }
   }
   return {
@@ -79,14 +80,14 @@ export function twinEvidence(check: CheckValue | undefined): string | null {
  */
 export function detectInverseCompletion(currentLine: string | null, inverse: string | undefined, seed?: number): string | null {
   if (!currentLine || !inverse) return null
-  const norm = normalizeInput(currentLine).trim()
+  const norm = normalizeInput(dropFullStop(currentLine)).trim()
   const eq = norm.indexOf('=')
   if (eq < 0 || norm.indexOf('=', eq + 1) >= 0) return null
   const left = norm.slice(0, eq).trim()
   const right = norm.slice(eq + 1).trim()
   let expr: string | null = null
-  if (left === 'y') expr = right
-  else if (right === 'y') expr = left
+  if (/^y$/i.test(left)) expr = right
+  else if (/^y$/i.test(right)) expr = left
   if (!expr || /y/.test(expr)) return null
   const parsed = parseExpression(expr, ['x'])
   if (!parsed.ok) return null
@@ -99,16 +100,13 @@ export interface CheckItGrade {
   done: boolean
 }
 
+/** The number she typed, with or without "f(2) =", "y =", "x =" or "=" in front of it. */
 function parseNumber(text: string): number | null {
-  const t = text.trim().replace(/−/g, '-')
-  if (!t) return null
-  if (/^-?\d+(\.\d+)?$/.test(t)) return Number(t)
-  const frac = /^(-?\d+)\s*\/\s*(-?\d+)$/.exec(t)
-  if (frac) {
-    const d = Number(frac[2])
-    return d === 0 ? null : Number(frac[1]) / d
-  }
-  return null
+  const t = bareNumber(text.trim().replace(/^(?:[fgxy][^=<>]*)?=/i, ''))
+  // One number: "-4", "(-8)/2", "26/2.0", "-1 1/2". Not "3(-4) + 8", which she still has to work out.
+  if (/[\d)]\s*\(/.test(t) || !/^[-+]?(?:[\d.]+\s+)?[\d.½⅓⅔¼¾]+(?:\s*[/⁄]\s*-?[\d.]+)?$/.test(t.replace(/[()]/g, ''))) return null
+  const parsed = parseExpression(t, ['x'])
+  return parsed.ok ? tryConst(parsed.node) : null
 }
 
 export interface TwinGrade {

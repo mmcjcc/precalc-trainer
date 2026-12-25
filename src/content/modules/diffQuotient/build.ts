@@ -5,6 +5,7 @@
  *   [1..] the lines AFTER the built start line (f(x + h) − (f(x)))/h, ending in the simplified DQ.
  */
 import { fOfXPlusH } from '@/engine'
+import { pretty } from '@/engine/functions/text'
 import type { CanonicalStep, DifficultyKnobs, ProblemInstance, RuleCard } from '@/content/types'
 import type { PropertyTag } from '@/shared/types'
 
@@ -61,7 +62,7 @@ export const DQ_RULES: RuleCard[] = [
     id: 'conjugate',
     title: 'Multiply by the conjugate',
     body: '(√A − √B)(√A + √B) = A − B clears the square roots from the top. Multiply top AND bottom by √(x + h) + √x; leave the bottom factored.',
-    example: '(sqrt(x + h) − sqrt(x))/h  →  (x + h − x)/(h(sqrt(x + h) + sqrt(x)))',
+    example: '(√(x + h) − √(x))/h  →  (x + h − x)/(h(√(x + h) + √(x)))',
   },
   {
     id: 'keep-h',
@@ -76,7 +77,7 @@ export function step(text: string, tag: PropertyTag, nudge: string, ruleCard: st
 
 /** Canonical stage-1 line: f(x + h) unexpanded. */
 export function fxhStep(f: string, fxh = fOfXPlusH(f)): CanonicalStep {
-  return step(fxh, 'simplify', `Replace every x in ${f} with (x + h). Keep the parentheses; you do not have to expand yet.`, 'fxh', 'f(x + h) written')
+  return step(fxh, 'simplify', `Replace every x in ${pretty(f)} with (x + h). Keep the parentheses; you do not have to expand yet.`, 'fxh', 'f(x + h) written')
 }
 
 export interface DqBuild {

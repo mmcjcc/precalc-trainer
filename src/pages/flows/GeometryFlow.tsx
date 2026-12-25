@@ -6,7 +6,7 @@ import { insertToken, type StripKey } from '@/components/symbolStrip'
 import { useMathKeypadOn } from '@/components/useMathKeypad'
 import { GEO_KEYS, GEO_RULE_FOR, exampleShowsAnswer, gradeGeoStage, type GeoGrade, type GeometryAnswer } from '@/content/modules/geometry'
 import { stageDisplay } from '@/content/modules/geometry/grade'
-import { REASON_GROUPS, reasonLabel, reasonsInGroup, type ReasonId } from '@/content/modules/geometry/reasons'
+import { REASON_GROUPS, reasonFits, reasonLabel, reasonsInGroup, type ReasonId } from '@/content/modules/geometry/reasons'
 import { getModule } from '@/content/registry'
 import type { RuleCard } from '@/content/types'
 import { patternHit } from '@/engine'
@@ -83,10 +83,9 @@ function ReasonList({
   const [query, setQuery] = useState('')
   const groupRef = useRef<HTMLDivElement>(null)
   const pending = useRef<string | null>(null)
-  const q = query.trim().toLowerCase()
   const groups = REASON_GROUPS.map((group) => ({
     ...group,
-    reasons: reasonsInGroup(group.id, includeLater).filter((reason) => !q || reason.label.toLowerCase().includes(q)),
+    reasons: reasonsInGroup(group.id, includeLater).filter((reason) => reasonFits(reason.id, query)),
   })).filter((group) => group.reasons.length > 0)
   const visible = groups.flatMap((group) => group.reasons)
   const firstId = visible[0]?.id ?? ''
@@ -169,7 +168,7 @@ function ReasonList({
             })}
           </fieldset>
         ))}
-        {visible.length === 0 && <p className="text-sm text-navy">No reason has those words. Clear the search to see the whole list.</p>}
+        {visible.length === 0 && <p className="text-sm text-navy">No reason has all of those words. Clear the search to see the whole list.</p>}
       </div>
     </div>
   )

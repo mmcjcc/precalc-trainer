@@ -16,7 +16,7 @@ lessonContract(SOLUTIONS, {
   cardNumbers: { numbers: [1000], reason: 'milliliters to liters and grams to kilograms are the rule itself' },
 })
 
-// Where the spec gives a slip whose next digit is a 5, the kit leaves it without a name: it can honestly be written two ways.
+// Where the spec gives a slip whose next digit is a 5, it is not listed here: the kit keeps such a slip apart from the traps, in `moreTraps`.
 
 describe('sn.curve, by hand', () => {
   it('potassium nitrate in 250 g of water', () =>

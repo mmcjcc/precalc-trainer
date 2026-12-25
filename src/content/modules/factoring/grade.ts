@@ -192,6 +192,10 @@ function wrongPairOf(answer: FactoringAnswer, her: Extract<ReturnType<typeof rea
   return h[1]!.n === -f[1]!.n && h[1]!.d === f[1]!.d ? 'fa_tri_signs_swapped' : 'fa_tri_wrong_pair'
 }
 
+/** "does not factor", "prime", "can't be factored": words where a product goes. */
+const SAYS_PRIME = /^\W*(?:it\s+|this\s+|(?:it\s+)?is\s+)?(?:prime|irreducible|unfactorable|not\s+factorable|(?:does\s*n[o']?t|doesn't|can\s*not|can't)\s+(?:be\s+)?factor)/i
+const saysPrime = (text: string) => SAYS_PRIME.test(text.replace(/[‘’]/g, "'"))
+
 export function gradeProduct(answer: FactoringAnswer, entries: Record<string, string>): FaGrade {
   const text = entries[FA_KEYS.product] ?? ''
   const f = faShow(answer.f)
@@ -205,6 +209,9 @@ export function gradeProduct(answer: FactoringAnswer, entries: Record<string, st
     if (!text.trim()) return unreadable('Type the factored form, or choose that it does not factor over the integers.')
   }
   if (!text.trim()) return unreadable('Type the factored form first.')
+  if (saysPrime(text)) {
+    return notInForm(answer.question === 'squares' ? 'To say that it does not factor, pick that choice above. This box takes a product.' : `${f} does factor over the integers. Type it as a product, like (x + 2)(x - 5).`)
+  }
 
   if (answer.prime) {
     const r = readProduct(text)
@@ -298,6 +305,7 @@ function gradeCubeBox(answer: FactoringAnswer, which: 1 | 2, text: string): FaGr
   const sh = answer.shape
   const key = which === 1 ? FA_KEYS.cube1 : FA_KEYS.cube2
   if (!text.trim()) return unreadable(`Type what is cubed in the ${which === 1 ? 'first' : 'second'} term.`)
+  if (saysPrime(text)) return notInForm(which === 1 ? 'Type a term like 5x: a number times x.' : 'Type a whole number.')
   const r = readFormula(text)
   if (!r.ok) return unreadable(r.error.message)
   if (!r.poly) return notInForm(which === 1 ? 'Type a term like 5x: a number times x.' : 'Type a whole number.')
@@ -306,6 +314,10 @@ function gradeCubeBox(answer: FactoringAnswer, which: 1 | 2, text: string): FaGr
   if (polyEquals(her, right)) {
     return correct(which === 1 ? `Correct: the first term is (${faShow(answer.cubed!.first)})^3.` : `Correct: the second term is ${answer.cubed!.second}^3.`)
   }
+  // "(2x)^3" and "3^3": the right thing, with the power that is printed next to the box.
+  const powered = /^(.*\S)\s*(?:\^\s*\(?\s*3\s*\)?|³)\s*\.?$/.exec(text.trim())
+  const base = powered ? readFormula(powered[1]!) : null
+  if (base?.ok && base.poly && polyEquals(base.poly, right)) return notInForm('The ^3 is already written: type only what is cubed.')
   const lead = her[her.length - 1]
   if (lead && lead.n < 0) return notInForm('The sign is already written between the two cubes: type what is cubed without a minus sign.')
   const slip = slipFor(answer, 'cubed', key, her, right)

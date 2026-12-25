@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { getModule, hasModule } from '@/content'
-import { OWN_PLACES, buildOwnProblem, ownConstructor, ownFlags, type OwnConstructor, type OwnKind, type OwnPart, type OwnResult } from '@/content/own'
+import { OWN_PLACES, buildOwnProblem, logBaseHelp, ownConstructor, ownFlags, type OwnConstructor, type OwnKind, type OwnPart, type OwnResult } from '@/content/own'
 import { Katex } from '@/components/Katex'
 import { MathInput } from '@/components/MathInput'
 import { loadOwnDraft, ownKeysFor, saveOwnDraft } from '@/problem/ownDraft'
@@ -64,12 +64,21 @@ export function OwnBuilderPage() {
 function validatorFor(kind: OwnKind): (text: string) => ReturnType<typeof liveParseError> {
   const vars = [...kind.vars] as VarName[]
   return (text: string) => {
-    if (kind.input === 'expression') return liveParseError(text, vars, 'expression')
-    const asRelation = liveParseError(text, vars, 'relation')
-    if (!asRelation || kind.input === 'relation') return asRelation
-    // Either: a function written f(x) = …, or the expression alone.
-    return liveParseError(text, vars, 'expression') ? asRelation : null
+    const error = errorIn(kind, text, vars)
+    const base = error && /^Put the input of log/.test(error.message) ? logBaseHelp(text) : null
+    return base ? { ...error!, message: base, hint: base } : error
   }
+}
+
+function errorIn(kind: OwnKind, text: string, vars: VarName[]): ReturnType<typeof liveParseError> {
+  if (kind.input === 'expression') return liveParseError(text, vars, 'expression')
+  // f(x) = … is read as y = …, a letter the kind itself may not have.
+  const named = kind.input === 'either' && /^\s*(?:y|f\s*\(\s*x\s*\))\s*=/i.test(text)
+  const asRelation = liveParseError(text, named ? [...vars, 'y'] : vars, 'relation')
+  if (!asRelation || kind.input === 'relation') return asRelation
+  // Either: a function written f(x) = …, or the expression alone.
+  const asExpression = liveParseError(text, vars, 'expression')
+  return asExpression && /[=<>≤≥]/.test(text) ? asRelation : asExpression
 }
 
 function placesLabel(places: number | undefined): string {

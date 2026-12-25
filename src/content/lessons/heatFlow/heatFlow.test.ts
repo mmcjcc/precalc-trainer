@@ -15,7 +15,7 @@ lessonContract(HEAT_FLOW, {
   cardNumbers: { numbers: [1000], reason: 'joules to kilojoules is the rule itself' },
 })
 
-// A slip whose next digit is a 5 is left without a name by the kit, because it can honestly be written two ways. The spec has four of them
+// A slip whose next digit is a 5 is kept apart from the traps by the kit, in `moreTraps`. The spec has four of them
 // on its numbers: 4.255 and 0.8126 in th.calorimeter, 86.96 and 4.546 in th.phase. The cases beside them name the same slips.
 
 describe('th.specific, by hand', () => {

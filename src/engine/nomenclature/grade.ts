@@ -3,7 +3,7 @@
  *  1. the problem: outside the model → `unsupported`;
  *  2. her text: unreadable, wrong case, or the wrong form (a formula where a name is asked, a name where a
  *     formula is asked, an Arabic numeral for a charge, a classical name, an ion with no charge, extra
- *     parentheses, a subscript of 1) → `invalid`, not an attempt;
+ *     parentheses, a subscript of 1, a slip of spelling) → `invalid`, not an attempt;
  *  3. every right way of writing the answer → `correct`;
  *  4. the slips' variants, in priority order (nameSlips.ts, formulaSlips.ts): her answer equals what that slip
  *     produces for this problem → `mistake`;
@@ -23,6 +23,7 @@ import {
   ionicCompound,
   ionPairProblem,
   systematicName,
+  unitText,
 } from './compounds'
 import { flatAtoms, readFormula, readIon, simpleParts } from './formula'
 import { formulaRule, formulaSlips } from './formulaSlips'
@@ -39,12 +40,14 @@ import {
 import { nameSlips, otherChargesOf, ionNameSlips, type Slip } from './nameSlips'
 import { nameKey, readName } from './names'
 import { compoundOfReading, readCompoundFormula, readCompoundName } from './read'
+import { misspelledWord, onlySpacesOff } from './spelling'
 import { capitalized, chargeText, chargeWords, formulaDisplay } from './text'
 import type {
   Compound,
   CompoundClass,
   FormulaPart,
   FormulaProblemOptions,
+  IonicCompound,
   IonLike,
   IonReading,
   NmGrade,
@@ -110,7 +113,7 @@ function casePosition(raw: string, right: string): number | undefined {
   return undefined
 }
 
-const CASE_MESSAGE =
+export const CASE_MESSAGE =
   'Check the capital letters. Each symbol starts with a capital letter and its second letter is lowercase: Co is cobalt, but CO is carbon and oxygen.'
 
 /** Her parts with parentheses taken off where the textbook puts none (a group of one, a group around one atom). */
@@ -124,6 +127,9 @@ function unwrapExtraParens(parts: readonly FormulaPart[]): FormulaPart[] {
   }
   return out
 }
+
+const EXTRA_PARENS =
+  'Parentheses go around a polyatomic ion only when there is more than one of it, and never around a one-atom ion. Take out the extra parentheses.'
 
 function partsText(parts: readonly FormulaPart[]): string {
   return parts.map((p) => (p.type === 'element' ? p.symbol : `(${partsText(p.parts)})`) + (p.count === 1 ? '' : String(p.count))).join('')
@@ -208,8 +214,16 @@ const SPELLINGS: readonly [RegExp, string, string][] = [
 function formProblem(c: Compound, key: string): NmGrade | null {
   const right = rightNameKeys(c)
   if (right.includes(`${key} acid`)) return invalid({ reason: 'not_in_form', message: 'An acid’s name ends with the word acid.' })
+  return spellingProblem(right, key)
+}
+
+/** The right name with a slip of spelling or spacing in it. */
+function spellingProblem(right: readonly string[], key: string): NmGrade | null {
   for (const [re, fix, why] of SPELLINGS) if (right.includes(key.replace(re, fix))) return invalid({ reason: 'unreadable', message: `Check the spelling: ${why}.` })
-  return null
+  if (onlySpacesOff(key, right))
+    return invalid({ reason: 'unreadable', message: 'The letters are right. Check the spaces: one between the parts of the name, and none inside a part.' })
+  const word = misspelledWord(key, right)
+  return word ? invalid({ reason: 'unreadable', message: `Check the spelling of “${word}”.` }) : null
 }
 
 function nameWrong(c: Compound, label: string, key: string): string {
@@ -275,6 +289,12 @@ function formulaWrong(c: Compound, label: string, herText: string, her: ReturnTy
   return `Your formula is not ${label}.${named} Find each ion’s formula and charge, then balance the charges.`
 }
 
+/** CH3COONa, (CH3COO)2Ca: how organic chemistry writes an acetate, with the cation last. */
+function organicAcetates(c: IonicCompound): string[] {
+  if (c.anion.formula !== 'CH3COO') return []
+  return ['CH3COO', 'CH3CO2'].map((f) => unitText(f, true, c.anionCount) + unitText(c.cation.formula, c.cation.kind === 'polyatomic', c.cationCount))
+}
+
 function gradeFormulaAnswer(c: Compound, label: string, raw: string, fromName: boolean, slips?: readonly Slip[]): NmGrade {
   const verb = fromName ? 'is' : 'make'
   const text0 = raw ?? ''
@@ -294,11 +314,9 @@ function gradeFormulaAnswer(c: Compound, label: string, raw: string, fromName: b
     return invalid(at === undefined ? { reason: 'case', message: CASE_MESSAGE } : { reason: 'case', message: CASE_MESSAGE, position: at, length: 1 })
   }
   const unwrapped = partsText(unwrapExtraParens(her.parts)) + (her.waters === null ? '' : `·${her.waters === 1 ? '' : her.waters}H2O`)
-  if (unwrapped !== text && accepted.includes(unwrapped))
-    return invalid({
-      reason: 'not_in_form',
-      message: 'Parentheses go around a polyatomic ion only when there is more than one of it, and never around a one-atom ion. Take out the extra parentheses.',
-    })
+  if (unwrapped !== text && accepted.includes(unwrapped)) return invalid({ reason: 'not_in_form', message: EXTRA_PARENS })
+  if (c.kind === 'ionic' && organicAcetates(c).includes(text))
+    return invalid({ reason: 'not_in_form', message: 'Many books write acetates that way. Here the cation goes first, as in the name.' })
   const right = (k: string) => accepted.includes(k)
   const slip = firstVariant(slips ?? formulaSlips(c, label, fromName), (k) => k === text, right)
   if (slip) return slip
@@ -357,7 +375,7 @@ function ionProblem(ion: IonLike): NmIon | string {
   return found ?? `${typeof ion === 'string' ? ion : ion?.text} is not an ion of the model.`
 }
 
-/** Grade her name for an ion given by its formula ('SO4 2-', 'Fe3+'). "sulfate ion" is accepted like "sulfate". */
+/** Grade her name for an ion given by its formula ('SO4 2-', 'Fe3+'). "the sulfate ion" and "sulfate anion" are accepted like "sulfate". */
 export function gradeIonName(ion: IonLike, herName: string): NmGrade {
   const I = ionProblem(ion)
   if (typeof I === 'string') return unsupported(I)
@@ -366,12 +384,17 @@ export function gradeIonName(ion: IonLike, herName: string): NmGrade {
     return invalid({ reason: 'not_in_form', message: 'This question asks for the name of the ion, written in words. You typed a formula.', position: 0, length: raw.length })
   const r = readName(raw)
   if (!r.ok) return invalid(r.error)
-  const key = r.value.key.replace(/ ion$/, '')
+  const [, name, last] = /^(?:the )?(.*?)(?: (ion|anion|cation))?$/.exec(r.value.key)!
+  const key = name!
   const right = [I.name, ...I.otherNames].map(nameKey)
   const label = ionDisplay(I)
+  if (last && last !== 'ion' && last !== I.role && right.includes(key))
+    return invalid({ reason: 'not_in_form', message: `The name alone is enough: leave out the word ${last}.` })
   if (right.includes(key)) return correct(`Correct: ${label} is ${I.role === 'cation' && I.kind === 'monatomic' ? `the ${I.name} ion` : I.name}.`)
   const slip = firstVariant(ionNameSlips(I), (k) => k === key, (k) => right.includes(k))
   if (slip) return slip
+  const spelling = spellingProblem(right, key)
+  if (spelling) return spelling
   const hint =
     I.kind === 'polyatomic'
       ? ' Its name is in the polyatomic ion table.'
@@ -453,10 +476,16 @@ export function gradeIonFormula(ion: IonLike, herFormula: string): NmGrade {
   if (!parsed.ok && looksLikeName(raw))
     return invalid({ reason: 'not_in_form', message: 'This question asks for the formula of the ion, with its charge, not its name.', position: 0, length: raw.length })
   if (!parsed.ok) return invalid(parsed.error)
-  const readings: IonReading[] = parsed.value
-  if (readings.every((x) => x.charge === null))
+  if (parsed.value.every((x) => x.charge === null))
     return invalid({ reason: 'not_in_form', message: 'An ion’s formula includes its charge: write it after the formula, with ^ or as a superscript.' })
-  if (readings.some((x) => ionOfReading(x)?.text === I.text)) return correct(`Correct: ${I.name} is ${ionDisplay(I)}.`)
+  const isRight = (x: IonReading) => ionOfReading(x)?.text === I.text
+  if (parsed.value.some(isRight)) return correct(`Correct: ${I.name} is ${ionDisplay(I)}.`)
+  // "(NO3)-" is graded as NO3-: right atoms, right charge, and parentheses the textbook does not put there.
+  const readings: IonReading[] = parsed.value.map((x) => {
+    const parts = unwrapExtraParens(x.parts)
+    return x.charge === null ? { ...x, parts } : { parts, charge: x.charge, text: ionText(partsText(parts), x.charge) }
+  })
+  if (readings.some(isRight)) return invalid({ reason: 'not_in_form', message: 'An ion on its own has no parentheses. Take them out.' })
   const rights = [I.formula, ...I.otherFormulas].map((f) => ionText(f, I.charge).toLowerCase())
   if (readings.some((x) => rights.includes(x.text.toLowerCase()))) return invalid({ reason: 'case', message: CASE_MESSAGE })
   const slip = firstVariant(ionFormulaSlips(I), (k) => readings.some((x) => x.text === k), () => false)

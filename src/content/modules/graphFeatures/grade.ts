@@ -4,6 +4,8 @@
  * Intervals go through the notation parser, so a backwards interval, a missing U, a bracket on ∞,
  * and the other notation mistakes keep their own pattern ids. Point lists are "(x, y)" separated
  * by "and" or a comma, or "none". U between points is the headline mistake: U joins intervals.
+ *
+ * What cannot be read, or is an answer in another form, is 'unread': the box says what to write and nothing is graded.
  */
 import type { AnswerSpec } from '@/content/types'
 import { patternHit } from '@/engine/matchers/catalog'
@@ -11,6 +13,7 @@ import {
   compareAnswerSet,
   normalizeSet,
   parseInterval,
+  ratFromString,
   ratToNumber,
   setContains,
   setsEqual,
@@ -34,15 +37,15 @@ export interface GfEntries {
 
 export interface GfFieldGrade {
   id: GfFieldId
-  status: 'ok' | 'wrong' | 'empty' | 'unchecked'
-  /** Specific sentence for this box. Set when wrong or empty. */
+  status: 'ok' | 'wrong' | 'empty' | 'unread' | 'unchecked'
+  /** Specific sentence for this box. Set when wrong, empty or unread. */
   message?: string
   pattern?: PatternHit
 }
 
 export interface GfGrade {
   correct: boolean
-  /** A box was left blank: nothing was graded and nothing should be recorded. */
+  /** A box was left blank or cannot be read: nothing was graded and nothing should be recorded. */
   incomplete: boolean
   fields: GfFieldGrade[]
   /** Distinct named mistakes, field order, first witness kept. */
@@ -104,6 +107,9 @@ export function gradeGraphFeatures(answer: GfAnswer, entries: GfEntries): GfGrad
     gradePoints(answer, 'localMax', entries.localMax, answer.localMaxPoints),
     gradePoints(answer, 'localMin', entries.localMin, answer.localMinPoints),
   ]
+  if (fields.some((f) => f.status === 'unread')) {
+    return { correct: false, incomplete: true, patterns: [], fields: fields.map((f) => (f.status === 'unread' ? f : { id: f.id, status: 'unchecked' })) }
+  }
   const patterns: PatternHit[] = []
   for (const f of fields) {
     if (f.pattern && !patterns.some((p) => p.id === f.pattern!.id)) patterns.push(f.pattern)
@@ -138,7 +144,8 @@ function gradeIntervalField(
 ): GfFieldGrade {
   const name = id === 'increasing' ? 'increasing' : 'decreasing'
   if (!parsed.ok) {
-    const pattern = parsed.pattern ? { ...parsed.pattern, witness: parsed.pattern.witness ?? parsed.error.message } : undefined
+    if (!parsed.pattern) return { id, status: 'unread', message: parsed.error.message }
+    const pattern = { ...parsed.pattern, witness: parsed.pattern.witness ?? parsed.error.message }
     return { id, status: 'wrong', message: parsed.error.message, pattern }
   }
   if (setsEqual(parsed.set, target)) return { id, status: 'ok' }
@@ -193,7 +200,7 @@ function usedYValues(text: string, turns: GfAnswer['turns']): boolean {
 
 function numbersIn(text: string): number[] {
   const masked = text.replace(/[−–—]/g, '-').replace(/-?\b(?:inf|infinity|oo)\b/gi, ' ')
-  const re = /[+-]?(?:\d+\.\d+|\d+|\.\d+)(?:\s*\/\s*[+-]?\d+)?/g
+  const re = /[+-]?(?:\d+\s+\d+\s*\/\s*\d+|(?:\d+\.\d+|\d+|\.\d+)(?:\s*\/\s*[+-]?\d+)?)/g
   const out: number[] = []
   for (const m of masked.matchAll(re)) {
     const n = parseNum(m[0])
@@ -225,7 +232,7 @@ function gradePoints(answer: GfAnswer, id: 'globalMax' | 'globalMin' | 'localMax
   const parsed = parsePointAnswer(text)
   const which = id.endsWith('Max') ? 'max' : 'min'
   const expectedText = joinPoints(expected)
-  if (parsed.kind === 'bad') return { id, status: 'wrong', message: parsed.message }
+  if (parsed.kind === 'bad') return { id, status: 'unread', message: parsed.message }
   if (parsed.kind === 'union') {
     const witness = unionWitness(parsed.raw, parsed.points, expectedText)
     return { id, status: 'wrong', message: witness, pattern: patternHit('gf_union_between_points', witness) }
@@ -233,8 +240,8 @@ function gradePoints(answer: GfAnswer, id: 'globalMax' | 'globalMin' | 'localMax
   if (parsed.kind === 'or') {
     return {
       id,
-      status: 'wrong',
-      message: `"or" joins conditions in set-builder notation, {x | x <= -5 or 2 < x <= 7}. A list of points uses and or a comma${expected.length ? `: ${expectedText}` : ''}.`,
+      status: 'unread',
+      message: '"or" joins conditions, like x <= -5 or x > 2. In a list of points write "and" or a comma: (x, y) and (x, y).',
     }
   }
   if (parsed.kind === 'infinity') {
@@ -254,9 +261,6 @@ function gradePoints(answer: GfAnswer, id: 'globalMax' | 'globalMin' | 'localMax
     const witness = rayWitness(answer, which, text.trim())
     return { id, status: 'wrong', message: witness, pattern: patternHit('gf_global_on_ray', witness) }
   }
-  const dup = duplicate(parsed.points)
-  if (dup) return { id, status: 'wrong', message: `You listed ${formatPointLocal(dup)} twice. The ${FIELD_LABEL[id]} ${expected.length === 1 ? 'is' : 'are'} ${expectedText}.` }
-
   const swaps = swappedPoints(parsed.points, answer.turns)
   if (swaps.length > 0) {
     const s = swaps[0]!
@@ -336,17 +340,32 @@ function pointPlain(answer: GfAnswer, id: GfFieldId, given: XY[], expected: XY[]
   return `The ${label} ${expected.length === 1 ? 'is' : 'are'} ${expectedText}.`
 }
 
+const A_POINT = 'Write a point as (x, y), like (2, -1), or write none.'
+
+/** "x = 8, y = -0.5", "(8; -0.5)", "{(8, -0.5)}" and "(x, y) = (8, -0.5)." are all (8, -0.5). */
+function plainPoints(text: string): string {
+  return text
+    .trim()
+    .replace(/(?<!\.)\.$/, '')
+    .replace(/^\{(.*)\}$/, '$1')
+    .replace(/\(\s*x\s*,\s*y\s*\)\s*=\s*/gi, '')
+    .replace(/\(\s*(x\s*=[^()]*)\)/gi, '$1')
+    .replace(/\bx\s*=\s*([^,;=()a-z]+?)\s*(?:[,;]|\band\b)\s*y\s*=\s*([^,;=()a-z]+?)\s*(?=$|[,;&]|\band\b)/gi, '($1, $2)')
+    .replace(/[;&]/g, ',')
+    .trim()
+}
+
 function parsePointAnswer(text: string): PointParse {
-  const raw = text.trim()
-  if (isNone(raw)) return { kind: 'none' }
+  const raw = plainPoints(text)
+  if (isNone(text)) return { kind: 'none' }
   if (isInfinity(raw)) return { kind: 'infinity', raw }
   if (hasUnion(raw)) {
     const extracted = extractPoints(raw)
     if (extracted.error) return { kind: 'bad', message: extracted.error }
     return { kind: 'union', raw, points: extracted.points }
   }
-  if (/\bor\b/i.test(raw)) return { kind: 'or' }
   const extracted = extractPoints(raw)
+  if (/\bor\b/i.test(raw)) return extracted.points.length > 0 ? { kind: 'or' } : { kind: 'bad', message: A_POINT }
   if (extracted.error) return { kind: 'bad', message: extracted.error }
   if (extracted.points.length === 0) {
     const bare = raw.match(/^([^,]+),\s*([^,]+)$/)
@@ -355,11 +374,12 @@ function parsePointAnswer(text: string): PointParse {
       const y = parseNum(bare[2]!)
       if (x !== null && y !== null) return { kind: 'points', points: [{ x, y }] }
     }
-    return { kind: 'bad', message: 'Write a point as (x, y), or none.' }
+    return { kind: 'bad', message: /^[[<].*,.*[\]>]$/.test(raw) ? 'A point goes in parentheses: (x, y), like (2, -1).' : A_POINT }
   }
   const rest = leftover(raw, extracted.spans)
   if (rest !== '') return { kind: 'bad', message: `Couldn't read "${rest}". Separate points with and or a comma: (x, y) and (x, y).` }
-  return { kind: 'points', points: extracted.points }
+  // A point written twice is still one point.
+  return { kind: 'points', points: extracted.points.filter((p, i, all) => !all.slice(0, i).some((q) => same(p, q))) }
 }
 
 function extractPoints(text: string): { points: XY[]; spans: string[]; error?: string } {
@@ -389,27 +409,11 @@ function hasUnion(text: string): boolean {
   return /∪/.test(text) || /\b[Uu]\b/.test(text)
 }
 
+const NONE =
+  /^(?:(?:there\s+(?:is|are)|there's|it\s+has|it)\s+)?(?:none|no|nothing|n\/?a|d\.?\s?n\.?\s?e|∅|\{\s*\}|(?:the\s+)?empty(?:\s+set)?|not\s+any|no\s+(?:(?:global|local|absolute|relative)\s+)?(?:max|min)(?:imum|ima)?(?:\s+(?:points?|values?))?|does(?:\s+not|n't)\s+exist)$/
+
 function isNone(s: string): boolean {
-  const t = s.trim().toLowerCase().replace(/[.!]+$/g, '')
-  return (
-    t === 'none' ||
-    t === 'no' ||
-    t === 'dne' ||
-    t === '∅' ||
-    t === '{}' ||
-    t === 'empty' ||
-    t === 'no max' ||
-    t === 'no min' ||
-    t === 'no maximum' ||
-    t === 'no minimum' ||
-    t === 'no global max' ||
-    t === 'no global min' ||
-    t === 'no local max' ||
-    t === 'no local min' ||
-    t === 'does not exist' ||
-    t === "doesn't exist" ||
-    t === 'n/a'
-  )
+  return NONE.test(s.trim().toLowerCase().replace(/[‘’]/g, "'").replace(/[.!]+$/, ''))
 }
 
 function isInfinity(s: string): boolean {
@@ -418,19 +422,8 @@ function isInfinity(s: string): boolean {
 }
 
 export function parseNum(raw: string): number | null {
-  const t = raw.trim().replace(/[−–—]/g, '-').replace(/\s+/g, '')
-  if (!t) return null
-  const frac = /^([+-]?\d+)\/([+-]?\d+)$/.exec(t)
-  if (frac) {
-    const d = Number(frac[2])
-    if (d === 0 || !Number.isFinite(d)) return null
-    return Number(frac[1]) / d
-  }
-  if (/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(t)) {
-    const n = Number(t)
-    return Number.isFinite(n) ? n : null
-  }
-  return null
+  const r = ratFromString(raw)
+  return r ? ratToNumber(r) : null
 }
 
 function same(a: XY, b: XY): boolean {
@@ -446,13 +439,6 @@ function samePoints(given: XY[], expected: XY[]): boolean {
     used[i] = true
   }
   return true
-}
-
-function duplicate(points: XY[]): XY | null {
-  for (let i = 0; i < points.length; i++) {
-    if (points.slice(0, i).some((p) => same(p, points[i]!))) return points[i]!
-  }
-  return null
 }
 
 function swappedPoints(given: XY[], turns: GfAnswer['turns']): { given: XY; actual: XY }[] {

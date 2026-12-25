@@ -8,8 +8,10 @@
  */
 import { exactAdd, exactDiv, exactEq, exactNeg, exactNum, exactTex, isZero, type TrigExact } from './exact'
 import { evalExprExact, hasTrigFunction, readExpr } from './expr'
-import type { TrigGrade } from './grade'
+import { IN_DEGREES, radiansOfDegrees, type TrigGrade } from './grade'
 import { gcd, q, qSub, type Q } from './rational'
+import { bracketedList } from './solve'
+import { dropFinalStop } from './typed'
 import type { TrigMistakeId } from './types'
 import { familyTex, normalFamily, type XFamily } from './wave'
 
@@ -18,7 +20,8 @@ export interface XSet {
   families: XFamily[]
 }
 
-export type XSetRead = { ok: true; set: XSet; tex: string } | { ok: false; message: string }
+/** `places`: the decimal places of the roughest decimal she typed, null when she typed none. */
+export type XSetRead = { ok: true; set: XSet; tex: string; places: number | null } | { ok: false; message: string }
 
 const LETTERS = ['k', 'n', 'm', 'j']
 
@@ -79,22 +82,31 @@ function notOneNumber(item: string, node: Parameters<typeof evalExprExact>[0], l
   return 'Each x-value is one exact number, like a/b or aπ/b, not a sum of the two kinds.'
 }
 
+/** "±π/4" is −π/4 and π/4; "π/2 ± kπ" is π/2 + kπ and π/2 − kπ. */
+function bothSigns(item: string): string[] {
+  const at = /±|\+\s*\/\s*-|^\+-/.exec(item)
+  if (!at) return [item]
+  const [front, back] = [item.slice(0, at.index), item.slice(at.index + at[0].length)]
+  return [`${front}-${back}`, `${front}+${back}`]
+}
+
 /** Read a set of x-values: a list, one or more families, or both. */
 export function readXSet(raw: string): XSetRead {
-  let t = (raw ?? '').replace(/[−–—]/g, '-').replace(/[   ]/g, ' ').trim()
+  let t = dropFinalStop((raw ?? '').replace(/[−–—]/g, '-').replace(/[   ]/g, ' '))
   if (!t) return { ok: false, message: 'Type your answer first.' }
-  t = t.replace(/^\{(.*)\}$/s, '$1').trim()
+  t = t.replace(/^x\s*(?:(?:∈|\bin\b)\s*|=\s*(?=[{([]))/i, '').replace(/^\{(.*)\}$/s, '$1').trim()
+  if (bracketedList(t)) return { ok: false, message: 'Write the values with commas between them, without brackets or parentheses around the list.' }
   t = stripQualifier(t)
-  const items = splitItems(t)
+  const items = splitItems(t).flatMap(bothSigns)
   if (!items.length) return { ok: false, message: 'Type your answer first.' }
   const set: XSet = { values: [], families: [] }
   const texs: string[] = []
   for (const item0 of items) {
     let item = item0
-    const eq = item.split('=')
+    const eq = item.split(/[=≈]/)
     if (eq.length > 2) return { ok: false, message: 'Write each value as x = a number, separated by commas.' }
     if (eq.length === 2) {
-      if (!/^x$/i.test(eq[0]!.trim())) return { ok: false, message: 'These are x-values: write each one as x = …' }
+      if (!/^x(?:_?\d|[₀-₉])?$/i.test(eq[0]!.trim())) return { ok: false, message: 'These are x-values: write each one as x = …' }
       item = eq[1]!.trim()
     }
     if (!item) return { ok: false, message: 'Something is missing after an equals sign.' }
@@ -117,7 +129,8 @@ export function readXSet(raw: string): XSetRead {
     if (!isZero(v0!) && v0!.pi !== step.pi) return { ok: false, message: 'In a family a + kp, a and p are measured the same way: both with π, or both without.' }
     set.families.push(normalFamily(v0!, step))
   }
-  return { ok: true, set, tex: texs.join(',\\; ') }
+  const decimals = [...t.matchAll(/\d*\.(\d+)/g)].map((m) => m[1]!.length)
+  return { ok: true, set, tex: texs.join(',\\; '), places: decimals.length ? Math.min(...decimals) : null }
 }
 
 // ---------------------------------------------------------------------------
@@ -220,6 +233,31 @@ export function xSetTex(set: XSet): string {
   return [...set.families.map((f) => familyTex(f)), ...set.values.map((v) => `x = ${exactTex(v)}`)].join(',\\; ')
 }
 
+/**
+ * Is her set this one in calculator decimals ("-0.785, 0.785", "1.57 + 3.14k")? Every value is within a unit of the
+ * last place she typed, a family by its distance to the nearest member. A list may still miss some of the values.
+ */
+function nearlySameXSet(her: XSet, set: XSet, places: number): boolean {
+  const tol = 10 ** -places + 1e-12
+  const near = (a: number, b: number) => Math.abs(a - b) <= tol
+  if (her.values.length > set.values.length || her.families.length !== set.families.length) return false
+  return (
+    her.values.every((v) => set.values.some((w) => near(exactNum(v), exactNum(w)))) &&
+    her.families.every((f) =>
+      set.families.some((g) => {
+        const step = exactNum(g.step)
+        const apart = (exactNum(f.base) - exactNum(g.base)) / step
+        return near(exactNum(f.step), step) && near((apart - Math.round(apart)) * step, 0)
+      }),
+    )
+  )
+}
+
+const inRadians = (s: XSet): XSet => ({
+  values: s.values.map(radiansOfDegrees),
+  families: s.families.map((f) => normalFamily(radiansOfDegrees(f.base), radiansOfDegrees(f.step))),
+})
+
 export interface XSetCandidate {
   id: TrigMistakeId
   set: XSet
@@ -241,6 +279,11 @@ export function gradeXSet(spec: XSetSpec, typed: string, candidates: readonly XS
   const her = r.set
   if (sameXSet(her, spec.answer)) return { verdict: 'correct', message: `Correct: those are the ${spec.what}.` }
   for (const c of candidates) if (sameXSet(her, c.set)) return { verdict: 'mistake', mistake: c.id, witness: c.witness }
+  const known = [spec.answer, ...candidates.map((c) => c.set)]
+  if (known.some((s) => sameXSet(inRadians(her), s))) return { verdict: 'invalid', reason: 'wrong_unit', message: IN_DEGREES }
+  if (r.places !== null && known.some((s) => nearlySameXSet(her, s, r.places!))) {
+    return { verdict: 'invalid', reason: 'not_exact', message: 'Those are calculator decimals. Give each value exactly: a fraction, with π where it has one.' }
+  }
   const answerInfinite = spec.answer.families.length > 0
   if (answerInfinite && her.families.length === 0 && her.values.length > 0 && her.values.every((v) => contains(spec.answer, v))) {
     return { verdict: 'invalid', reason: 'unreadable', message: `Those are ${spec.what}, but there are infinitely many, one set in every period. Write them as a family, x = a + kp, with k an integer.` }

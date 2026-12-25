@@ -94,6 +94,42 @@ function condenseLogWithNumbers(root: MathNode, vars: VarName[]): string | null 
   return condenseLog(pieces.join(''), vars)
 }
 
+/**
+ * A number in front of (or under) a sum of logs, given to each log: 2(log(x) + log(y)) is 2log(x) + 2log(y), and
+ * log(x)/2 is 1/2 log(x). Null when a term is not a number times a log.
+ */
+function numbersToEachLog(root: MathNode): string | null {
+  const pieces: string[] = []
+  /** The number as a fraction with a small bottom, or null. */
+  const fraction = (n: MathNode): [number, number] | null => {
+    if (collectVars(n).length || fnName(n)) return null
+    const v = evalNode(n, {})
+    if (v === 'undef') return null
+    for (let d = 1; d <= 12; d++) if (Math.abs(v * d - Math.round(v * d)) < 1e-9) return [Math.round(v * d), d]
+    return null
+  }
+  const walk = (n: MathNode, top: number, bottom: number): boolean => {
+    if (n.type === 'ParenthesisNode') return walk((n as unknown as { content: MathNode }).content, top, bottom)
+    if (isUnaryMinus(n)) return walk(nodeArgs(n)[0]!, -top, bottom)
+    const [a, b] = nodeArgs(n)
+    if (a && b && (isOp(n, '+') || isOp(n, '-'))) return walk(a, top, bottom) && walk(b, isOp(n, '-') ? -top : top, bottom)
+    if (a && b && (isOp(n, '*') || isOp(n, '/'))) {
+      const left = isOp(n, '*') ? fraction(a) : null
+      if (left) return walk(b, top * left[0], bottom * left[1])
+      const right = fraction(b)
+      if (!right || right[0] === 0) return false
+      return isOp(n, '*') ? walk(a, top * right[0], bottom * right[1]) : walk(a, top * right[1] * Math.sign(right[0]), bottom * Math.abs(right[0]))
+    }
+    if (baseOf(n) === null || top === 0) return false
+    const v = Math.abs(top) / bottom
+    const whole = Number.isInteger(v)
+    const coef = whole ? (v === 1 ? '' : String(v)) : `${Math.abs(top)}/${bottom}*`
+    pieces.push(`${pieces.length ? (top < 0 ? ' - ' : ' + ') : top < 0 ? '-' : ''}${coef}${n.toString()}`)
+    return true
+  }
+  return walk(root, 1, 1) ? pieces.join('') : null
+}
+
 function varsOf(letters: readonly string[]): VarName[] {
   const out = (['x', 'y', 'n'] as const).filter((v) => letters.includes(v))
   return out.length ? [...out] : ['x']
@@ -145,6 +181,10 @@ export function buildOwnLogProperties(kindId: string, text: string): OwnResult {
     // A plain number joins as a log of the base (3 = log₂ 8), as the condense template writes it.
     answerText = condenseLog(expr, vars)
     if (!answerText || !isSingleLog(answerText, vars)) answerText = condenseLogWithNumbers(parsed.node, vars)
+    if (!answerText || !isSingleLog(answerText, vars)) {
+      const each = numbersToEachLog(parsed.node)
+      answerText = each && condenseLog(each, vars)
+    }
     if (!answerText || !isSingleLog(answerText, vars)) {
       return fail('cannot_condense', 'These logs don’t condense into one: they need the same base, and every other term a whole number.')
     }

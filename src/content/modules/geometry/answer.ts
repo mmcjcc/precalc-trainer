@@ -70,6 +70,9 @@ type Tok =
   | { k: 'lp' | 'rp' | 'comma' }
 
 const NUMBER_HINT = 'Type an integer, a fraction, a decimal, or a simplest radical like 2√3.'
+const SIDE_BY_SIDE = 'There is a space inside that number. Take it out, or put a sign there.'
+/** Two numbers at once. Read sign by sign, ±6 would be −6. */
+const ONE_SIGN = 'The sign ± means two numbers, and this part has one. Write + or −.'
 const SINGLE = 'Write a single number: an integer, a fraction, or a number times one square root.'
 
 /** (n/d)·√rad, simplified, times π when `pi` is true. */
@@ -202,6 +205,7 @@ function gcd(a: number, b: number): number {
 }
 
 export function readGeoAnswer(raw: string, opts: GeoReadOptions = {}): GeoRead {
+  if (hasPlusMinus(raw)) return { ok: false, message: ONE_SIGN }
   const prepared = prepare(raw, opts.ratio === true)
   if (!prepared.ok) return prepared
   const word = prepared.text.replace(/[.]$/, '').toLowerCase()
@@ -276,7 +280,7 @@ function prepare(raw: string, ratio = false): Prepared {
 }
 
 /** A top-level comma inside one pair of parentheses, or null when this is not a point. */
-function splitPoint(s: string): [string, string] | 'bad' | null {
+export function splitPoint(s: string): [string, string] | 'bad' | null {
   if (!s.startsWith('(') || !s.endsWith(')')) return null
   const inner = s.slice(1, -1)
   let depth = 0
@@ -302,8 +306,24 @@ function splitPoint(s: string): [string, string] | 'bad' | null {
 /** `terms` holds no zero and no two like terms: none for zero, one for a single number, more for a sum. */
 type QtyRead = { ok: true; terms: GeoQty[]; simplest: boolean; note?: string } | { ok: false; message: string }
 
+/** ±, +/- or the +- of a calculator in front of a number. "4π+-8" adds a negative number, and stays. */
+export function hasPlusMinus(text: string): boolean {
+  return /±|\+\s*\/\s*[-−–]|(?:^|[(,=])\s*\+[-−–]/.test(text)
+}
+
+/**
+ * "6 2/3" is six and two thirds, not a product: every mixed number becomes the fraction it stands for. One whose
+ * fraction is 1 or more ("2 5/3") is left alone, and refused as two numbers side by side.
+ */
+export function mixedAsFraction(text: string): string {
+  return text.replace(/(^|[^\d./\s])(\s*)(\d+)\s+(\d+)\s*\/\s*(\d+)(?![\d.])/g, (all, before: string, gap: string, whole: string, top: string, bottom: string) => {
+    const [w, n, d] = [Number(whole), Number(top), Number(bottom)]
+    return n < d && Number.isSafeInteger(w * d + n) ? `${before}${gap}((${w * d + n})/${d})` : all
+  })
+}
+
 function readQty(text: string): QtyRead {
-  const parsed = parseExpr(text)
+  const parsed = parseExpr(mixedAsFraction(text))
   if (!parsed.ok) return parsed
   const value = evalNode(parsed.node)
   if (!value.ok) return value
@@ -508,6 +528,7 @@ function parseExpr(text: string): Parse {
         continue
       }
       if (startsFactor(op)) {
+        if (op?.k === 'n' && toks[i - 1]?.k === 'n') fail(SIDE_BY_SIDE)
         left = { t: 'mul', op: '*', l: left, r: parseFactor() }
         continue
       }

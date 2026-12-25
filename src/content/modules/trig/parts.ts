@@ -44,6 +44,15 @@ export function degreesOf(text: string): Q {
   return q(Number(n), d ? Number(d) : 1)
 }
 
+/** The unit words a part's answer takes. A length or an area without a unit of its own is in "units" or "square units". */
+export function unitsOf(part: TrigPart): readonly string[] {
+  const c = part.check
+  if (c.kind !== 'value' && c.kind !== 'decimal') return []
+  if (c.units) return c.units
+  if (c.kind === 'value' ? c.fn : c.unit) return []
+  return [part.id === 'area' ? 'square units' : 'units']
+}
+
 export function specOf(part: TrigPart): TrigSpec {
   const c = part.check
   switch (c.kind) {
@@ -52,10 +61,10 @@ export function specOf(part: TrigPart): TrigSpec {
     case 'value': {
       const v = readExact(c.value)
       if (v === null) throw new Error(`${part.id}: the answer ${c.value} cannot be read`)
-      return { kind: 'value', value: v, ...(c.fn ? { fn: c.fn } : {}), ...(c.units ? { units: c.units } : {}) }
+      return { kind: 'value', value: v, ...(c.fn ? { fn: c.fn } : {}), units: unitsOf(part), ...(part.id === 'period' ? { alongX: true } : {}) }
     }
     case 'decimal':
-      return { kind: 'decimal', value: c.value, places: c.places, ...(c.unit ? { unit: c.unit } : {}), ...(c.units ? { units: c.units } : {}) }
+      return { kind: 'decimal', value: c.value, places: c.places, ...(c.unit ? { unit: c.unit } : {}), units: unitsOf(part) }
     case 'choice':
       throw new Error('a choice part has no spec')
     case 'angles':

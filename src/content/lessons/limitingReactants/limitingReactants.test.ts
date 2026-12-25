@@ -28,7 +28,7 @@ describe('lr.limiting, by hand', () => {
       a: { sto_ratio_flipped: '0.500' },
       b: { sto_ratio_flipped: '3.75' },
       c: { lr_limit_by_moles: 'N2' },
-      // From the nitrogen 34.055 g, from both 62.455 g: the kit names no slip whose next digit is a 5.
+      // From the nitrogen 34.055 g, from both 62.455 g: a 5 next, so they stand in `moreTraps`.
       d: { mo_stopped_at_moles: '1.67' },
     }))
   it('5.40 g Al and 14.6 g Cl₂', () =>
@@ -104,7 +104,7 @@ describe('lr.yield, by hand', () => {
   it('35.0 g N₂, 36.2 g NH₃', () =>
     expectDraft(draft('c.nh3', '35.0', 'N2', 'NH3', { collected: '36.2' }), { a: '42.6', b: '85.0' }, {
       a: { mo_stopped_at_moles: '2.50', sto_ratio_flipped: '10.6', sto_ratio_left_out: '21.3', sto_grams_in_ratio: '70.0' },
-      // 117.5 % upside down: a 5 next, so without a name.
+      // 117.5 % upside down: a 5 next, so it stands in `moreTraps`.
       b: { lr_yield_of_reactant: '103' },
     }))
   it('4.86 g Mg at 92.4%', () =>

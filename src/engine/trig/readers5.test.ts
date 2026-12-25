@@ -128,6 +128,27 @@ describe('sets of x-values', () => {
   })
 })
 
+describe('degrees, decimals and ± in a set of x-values', () => {
+  const set = (t: string) => {
+    const r = readXSet(t)
+    if (!r.ok) throw new Error(r.message)
+    return r.set
+  }
+  const grade = (answer: string, typed: string) => gradeXSet({ answer: set(answer), what: 'zeros' }, typed, [])
+  it('± is both signs', () => {
+    expect(grade('-π/4, π/4', '±π/4').verdict).toBe('correct')
+    expect(grade('π/2 + kπ', 'x = π/2 ± kπ').verdict).toBe('correct')
+    expect(grade('π/3 + kπ', '±π/3 + kπ').verdict).toBe('wrong')
+  })
+  it('the right values in degrees or as decimals are notes, near misses are wrong', () => {
+    expect(grade('π/4 + kπ/2', '45 + 90k')).toMatchObject({ reason: 'wrong_unit' })
+    expect(grade('π/4 + kπ/2', '0.785 + 1.571k')).toMatchObject({ reason: 'not_exact' })
+    expect(grade('-1/3, 5/3', '-0.33, 1.67')).toMatchObject({ reason: 'not_exact' })
+    for (const typed of ['45 + 180k', '0.785 + 3.14k', '1.2 + 1.571k', '45, 135']) expect(grade('π/4 + kπ/2', typed).verdict, typed).toBe('wrong')
+    expect(grade('-1/3, 5/3', '-0.33, 1.6').verdict).not.toBe('correct')
+  })
+})
+
 describe('key points', () => {
   const answer = readPointList('(π/4, 1), (π/2, 4), (3π/4, 1), (π, −2), (5π/4, 1)')
   if (!answer.ok) throw new Error(answer.message)
@@ -140,6 +161,8 @@ describe('key points', () => {
     expect(gradePoints(answer.points, '(π/4, 1), (π/4, 1), (3π/4, 1), (π, −2), (5π/4, 1)', []).verdict).toBe('invalid')
     expect(gradePoints(answer.points, '(0.785, 1), (1.571, 4), (2.356, 1), (3.142, -2), (3.927, 1)', [])).toMatchObject({ verdict: 'invalid', reason: 'not_exact' })
     expect(gradePoints(answer.points, '(0, 1), (π/4, 4), (π/2, 1), (3π/4, −2), (π, 1)', []).verdict).toBe('wrong')
+    expect(gradePoints(answer.points, '(45, 1), (90, 4), (135, 1), (180, -2), (225, 1)', [])).toMatchObject({ verdict: 'invalid', reason: 'wrong_unit' })
+    expect(gradePoints(answer.points, '{(π/4, 1), (π/2, 4), (3π/4, 1), (π, −2), (5π/4, 1)}.', []).verdict).toBe('correct')
     expect(readPointList('π/4, 1').ok).toBe(false)
     expect(readPointList('(π/4, 1, 2)').ok).toBe(false)
   })

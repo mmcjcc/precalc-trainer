@@ -3,8 +3,9 @@
  * A slip equal to the right answer is not named.
  */
 import type { ErrorPatternId } from '@/shared/types'
-import type { SolutionSet } from '@/shared/types'
-import { parseInterval, ratEquals, setFromRelation, setToInterval, setsEqual } from '@/notation'
+import type { Rational, SolutionSet } from '@/shared/types'
+import { ratEquals, ratFromString, setToInterval, setsEqual } from '@/notation'
+import { parseSetAnswer } from '@/engine'
 import {
   domainCloseOne,
   domainFillGaps,
@@ -50,16 +51,10 @@ export function rangeSlips(pieces: readonly BuiltPiece[]): Slip[] {
   return out
 }
 
-export function parseAnswerSet(text: string): SolutionSet | null {
-  const rel = setFromRelation(text)
-  if (rel) return rel
-  const parsed = parseInterval(text)
-  return parsed.ok ? parsed.set : null
-}
-
 function gradeSet(truth: SolutionSet, slips: readonly Slip[], text: string, kind: 'domain' | 'range'): PwGrade {
-  const hers = parseAnswerSet(text)
-  if (!hers) return { verdict: 'invalid', message: 'Type the set in interval notation, with a bracket on an included end and a parenthesis on an open end.' }
+  const read = parseSetAnswer(text, kind === 'domain' ? { variable: 'x' } : {})
+  if (!read.ok) return { verdict: 'invalid', message: read.error.message }
+  const hers = read.set
   const right = setToInterval(truth)
   if (setsEqual(hers, truth)) {
     return { verdict: 'correct', message: kind === 'domain' ? `The domain is ${showMinus(right)}.` : `The range is ${showMinus(right)}.` }
@@ -91,10 +86,22 @@ export function gradePwSet(pieces: readonly StoredPiece[], kind: 'domain' | 'ran
   return gradeSet(rangeOf(built), rangeSlips(built), text, 'range')
 }
 
+/** Her k: "7/2", "3.5", "k = 7/2", "(-1)", "3 1/2.". */
+function readK(answer: string): { value: Rational; text: string } | null {
+  const text = answer
+    .trim()
+    .replace(/(?<!\.)\.$/, '')
+    .replace(/^k?\s*=\s*/i, '')
+    .trim()
+  const value = ratFromString(text)
+  return value ? { value, text } : null
+}
+
 export function gradeK(kText: string, slips: readonly { id: ErrorPatternId; text: string }[], answer: string): PwGrade {
-  const hers = parseRat(answer.trim())
+  const read = readK(answer)
   const right = parseRat(kText)
-  if (!hers) return { verdict: 'invalid', message: 'Type k as an integer or a fraction, like 3 or -1/2.' }
+  if (!read) return { verdict: 'invalid', message: 'Type k as one number, like 3, 2.5 or -1/2.' }
+  const hers = read.value
   if (!right) return { verdict: 'invalid', message: 'This problem could not be checked.' }
   if (ratEquals(hers, right)) return { verdict: 'correct', message: `k = ${showMinus(kText)}.` }
   for (const slip of slips) {
@@ -103,7 +110,7 @@ export function gradeK(kText: string, slips: readonly { id: ErrorPatternId; text
     const witness = kWitness(slip.id, slip.text, kText)
     return { verdict: 'mistake', id: slip.id, witness, message: witness }
   }
-  return { verdict: 'wrong', message: `${showMinus(answer.trim())} does not make the pieces meet. k = ${showMinus(kText)}.` }
+  return { verdict: 'wrong', message: `${showMinus(read.text)} does not make the pieces meet. k = ${showMinus(kText)}.` }
 }
 
 function kWitness(id: ErrorPatternId, hers: string, right: string): string {

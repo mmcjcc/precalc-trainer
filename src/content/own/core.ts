@@ -127,7 +127,18 @@ export function partsText(parts: readonly OwnPart[]): string {
 
 /** Her statement as the route and the ids carry it: the app's ASCII syntax, single spaces. */
 export function ownStatement(text: string): string {
-  return normalizeInput(text).replace(/\s+/g, ' ').trim()
+  return plainNumbers(normalizeInput(text).replace(/(?<![A-Za-z])(?:OR|AND|Or|And)(?![A-Za-z])/g, (w) => w.toLowerCase()))
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+/** 1 1/2 is (3/2) and 1,000 is 1000, so that her problem is shown and kept as it is read. */
+function plainNumbers(text: string): string {
+  return text
+    .replace(/(?<![\d.,/^])(\d{1,4})\s+(\d{1,4})\s*\/\s*(\d{1,4})(?![\d.])/g, (all, whole: string, n: string, d: string) =>
+      Number(n) < Number(d) ? `(${Number(whole) * Number(d) + Number(n)}/${Number(d)})` : all,
+    )
+    .replace(/(?<![\d.,])(?<!log\s*\()[1-9]\d{0,2}(?:,\d{3})+(?![\d,])/gi, (m) => m.replace(/,/g, ''))
 }
 
 /** FNV-1a of the text from a given start, as an unsigned 32-bit number. */
@@ -163,6 +174,8 @@ export function ownProblemId(moduleId: ModuleId, templateId: string, statement: 
 // ---------------------------------------------------------------------------
 // Screening, before anything is parsed or solved
 // ---------------------------------------------------------------------------
+
+const joinerReason = (text: string) => reason('joiner', /[<>]/.test(text) ? 'Write “and” or “or” between the two inequalities.' : 'Type one problem at a time.')
 
 const ALLOWED = /^[0-9A-Za-z\s+\-*/^().,=<>!|_{}]*$/
 
@@ -200,12 +213,17 @@ export function screenText(text: string, opts: ScreenOptions = {}): { ok: true; 
   if (raw.length > OWN_MAX_LENGTH) {
     return { ok: false, reason: reason('too_long', `That is longer than I can check: ${OWN_MAX_LENGTH} characters at most, and this has ${raw.length}.`) }
   }
+  // "1. 2x + 3 > 7" copied with its number: not 1.2x, and not a parenthesis to close.
+  if (/^(?:\d{1,3}\.\s+[\dA-Za-z(√|]|(?:\d{1,3}|[a-h])\)\s*\S)/.test(raw)) {
+    return { ok: false, reason: reason('problem_number', 'Leave out the problem’s number at the start, and type only the problem.') }
+  }
   const statement = ownStatement(raw)
   if (!ALLOWED.test(statement)) {
     const bad = [...statement].find((c) => !ALLOWED.test(c)) ?? '?'
     if (bad === '[' || bad === ']') {
       return { ok: false, reason: reason('bracket', 'Square brackets are for intervals; in a problem, group with parentheses ( ) instead.') }
     }
+    if (bad === ';') return { ok: false, reason: joinerReason(statement) }
     return { ok: false, reason: reason('character', `There is a character here I can’t read: ${shownChar(bad)}.`) }
   }
   let depth = 0
@@ -307,6 +325,9 @@ export function parseReason(error: ParseError, text: string): OwnReason {
   const message = error.message
   const letter = /^Unknown letter "([^"]+)"/.exec(message)
   if (letter) return reason('letter', 'This uses the letter ', math(letter[1]!), ', which this kind of problem does not have.')
+  if (/^Two numbers here/.test(message)) return reason('two_numbers', 'Two numbers here have only a space between them. Write the sign that goes between them; for a mixed number like 3 1/2 you can type 7/2.')
+  if (/^Write “and” or “or”|^Write one equation/.test(message)) return joinerReason(text)
+  if (/^There is a comma here/.test(message)) return reason('comma', 'There is a comma here that I can’t read; type one problem, without it.')
   if (/ends too early|nothing next to it|Unexpected end/i.test(message)) {
     const before = text.slice(0, Math.min(text.length, Math.max(0, error.position + 1))).trimEnd()
     const last = before[before.length - 1] ?? ''
@@ -328,12 +349,20 @@ export function parseReason(error: ParseError, text: string): OwnReason {
   if (/Too many comparison signs/i.test(message)) return reason('chain', 'There are too many signs in one piece; join two inequalities with “and”, “or”, or one chain.')
   if (/≠ is not used/i.test(message)) return reason('not_equal', 'The sign ≠ is not one I check here.')
   if (/needs parentheses|in parentheses|needs an input|nothing inside its parentheses/i.test(message)) {
-    return reason('function_parens', 'Put what a function applies to in parentheses, like ', math('sqrt(x)'), ' or ', math('log(x)'), '.')
+    const base = logBaseHelp(text)
+    // As text: KaTeX would draw √x, without the parentheses this asks for.
+    return base ? reason('log_base', base) : reason('function_parens', 'Put what a function applies to in parentheses, like √(x) or log(x).')
   }
   if (/base/i.test(message)) return reason('log_base', 'Write a log’s base right after the underscore, like ', math('log_2(8)'), '.')
   const closing = (text.match(/\)/g) ?? []).length - (text.match(/\(/g) ?? []).length
   if (closing > 0) return reason('parenthesis', 'There is a closing parenthesis with no opening one.')
   return reason('unreadable', 'I can’t read this as written; the note under the box shows where.')
+}
+
+/** "log2 x" may be log base 2 of x or the log of 2x: which to type for each, or null when that is not what she typed. */
+export function logBaseHelp(text: string): string | null {
+  const m = /log\s*(\d+)\s*([a-z])/i.exec(text)
+  return m ? `For log base ${m[1]} type log_${m[1]}(${m[2]}); for the log of ${m[1]}${m[2]} type log(${m[1]}${m[2]}).` : null
 }
 
 /** What a side is made of, as far as the variable goes (to say why a problem is outside a module). */

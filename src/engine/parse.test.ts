@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { insertImplicitMul, parseStatement } from './parse'
+import { insertImplicitMul, parseExpression, parseStatement } from './parse'
 import { evalNode } from './math'
 import { statementHolds } from './samples'
 
@@ -73,4 +73,39 @@ describe('parseStatement', () => {
     expect(va).toBe(-2)
     expect(vb).toBe(-2)
   })
+})
+
+describe('the ways a number or a formula is typed', () => {
+  const at7 = (text: string) => {
+    const p = parseExpression(text, ['x'])
+    return p.ok ? evalNode(p.node, { x: 7 }) : p.error.message
+  }
+  it.each([
+    ['1 1/2', 1.5], ['11/2', 5.5], ['1½', 1.5], ['-1 1/2', -1.5], ['1 1/2 x', 10.5], ['1/2 x', 3.5], ['1,200', 1200], ['x² - 1.', 48], ['x⁻¹', 1 / 7], ['x**2', 49],
+    ['x^{2}', 49], ['[x - 5]^2', 4], ['2•x', 14], ['x+-3', 4], ['+1', 1], ['+x/x', 1], ['-(+3)', -3], ['√3', Math.sqrt(3)], ['2√3', 2 * Math.sqrt(3)], ['³√(x + 1)', 2],
+    ['root(x + 1, 3)', 2], ['root(3)(x + 1)', 2], ['root(x + 2, 2)', 3], ['||x| - 9|', 2], ['|x - 9||x - 6|', 2], ['sin^2(x) + cos^2(x)', 1], ['1.2E3', 1200], ['2e3', 2000], ['≈ 1.5', 1.5],
+  ])('%s is %f', (text, value) => expect(at7(text)).toBeCloseTo(value, 9))
+
+  it.each([
+    ['1 200', /only a space/], ['3 4/2', /only a space/], ['1,2', /comma/], ['(1,200)', /comma/], ['x ± 3', /two values/], ['x +- 3', /two values/], ['+/-3', /two values/], ['(x + 1', /closing \)/], ['x)', /without a \(/],
+    ['x; 2', /do not understand: ;/], ["26'", /do not understand/], ['?', /do not understand/], ['', /first/], ['+', /too early/], ['x = 3', /not an equation/],
+  ])('%s is sent back with what is wrong', (text, says) => expect(at7(text)).toMatch(says))
+
+  it('what only looks like a cube root or a power of ten is something else', () => {
+    expect(at7('x³√(4)')).toBe(686)
+    expect(at7('2e-3')).toBeCloseTo(2 * Math.E - 3, 9)
+    expect(at7('root(x + 1, 5)')).toBeCloseTo(8 ** 0.2, 9)
+  })
+})
+
+describe('the ways a line with two answers is typed', () => {
+  const holds = (text: string) => {
+    const p = parseStatement(text)
+    return p.ok ? [-3, 2, 3, 6].filter((x) => statementHolds(p.statement, { x })) : p.error.message
+  }
+  it.each(['x = 2 or x = -3', 'x = 2 OR x = -3', 'x = 2, x = -3', 'x = 2; x = -3', 'x = 2, -3', 'x = 2 and x = -3', 'x = 2 or -3', 'x = {2, -3}', 'x = -3, x = 2, x = 2.'])('%s', (text) => expect(holds(text)).toEqual([-3, 2]))
+  it.each([['x = 2', [2]], ['x = 2, 3', [2, 3]], ['x => 3', [3, 6]], ['x =< 2', [-3, 2]], ['x < = 2', [-3, 2]], ['x ⩾ 3', [3, 6]], ['x > 2 and x < 6', [3]], ['x = +-3', [-3, 3]], ['x = ±3', [-3, 3]], ['x = +3', [3]]] as const)('%s', (text, right) =>
+    expect(holds(text)).toEqual(right),
+  )
+  it.each([['x < 2, x > 5', /“and” or “or”/], ['x = 2, y = 3', /one equation/], ['x = (2, 3)', /comma/], ['x', /both sides/], ['x = ', /empty/], ['2(x + 1 = 6', /closing \)/]])('%s is sent back', (text, says) => expect(holds(text)).toMatch(says))
 })

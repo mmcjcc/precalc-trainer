@@ -17,9 +17,9 @@
  * (samples for f(x) = 2x^2 − 12x + 13 = 2(x − 3)^2 − 5).
  */
 import type { Rational } from '@/shared/types'
-import { rat, ratAdd, ratCompare, ratDiv, ratMul, ratNeg, ratSub } from '@/notation/rational'
+import { rat, ratAdd, ratCompare, ratDiv, ratMul, ratNeg, ratSub, ratToString } from '@/notation/rational'
 import { collectVars, isOp, isUnaryMinus, nodeArgs, substituteVars, type MathNode } from '../math'
-import { parseExpression } from '../parse'
+import { dropFullStop, parseExpression } from '../parse'
 import { exactConstant } from '../functions/exact'
 import { polyDeg, polyEquals, polyLead, polyOf, polyScale, polySub, polyTrim, type Poly } from '../functions/poly'
 import { parsePointAnswer } from '../transformations/points'
@@ -519,10 +519,20 @@ export function gradeAxisOfSymmetry(f: PolyInput, answer: string): PolyGrade {
   return checked(() => gradeAxisOfSymmetryUnchecked(f, answer))
 }
 
+/** "-3 = x" and "x + 3 = 0" are the line x = -3; any other text comes back as it is. */
+function turnedRound(text: string): string {
+  const sides = dropFullStop(text).split('=')
+  if (sides.length !== 2 || /^\s*[A-Za-z]\s*$/.test(sides[0]!)) return text
+  const [l, r] = sides.map((s) => parseExpression(s, ['x']))
+  if (!l!.ok || !r!.ok) return text
+  const line = guard(() => polySub(polyOf(l!.node)!, polyOf(r!.node)!))
+  return line && polyDeg(line) === 1 ? `x = ${ratToString(ratNeg(ratDiv(line[0]!, line[1]!)))}` : text
+}
+
 function gradeAxisOfSymmetryUnchecked(f: PolyInput, answer: string): PolyGrade {
   const m = build(f)
   if (!m) return { verdict: 'unsupported', message: NOT_QUADRATIC }
-  const raw = plain(answer)
+  const raw = turnedRound(plain(answer))
   const label = raw.match(/^\s*([A-Za-z])\s*=/)
   if (label && label[1]!.toLowerCase() !== 'x') {
     return {
@@ -572,13 +582,13 @@ function polyWithY(node: MathNode, y: number): Poly | null {
  *    (the method that moves the constant to y's side first): it is solved for y exactly.
  */
 function readLine(line: string): LineRead {
-  const text = plain(line)
+  const text = plain(line).replace(/Y/g, 'y')
   const eq = text.indexOf('=')
   const labelled = /^\s*(?:[A-Za-z]\s*\(\s*x\s*\)|y)\s*=[^=]*$/.test(text)
   // The label on the right, "2(x - 3)^2 - 5 = y": the same line with its sides swapped.
   const trailing = /^([^=y]*)=\s*(?:[A-Za-z]\s*\(\s*x\s*\)|y)\s*$/.exec(text)
   if (eq < 0 || labelled || trailing) {
-    const her = readFormula(trailing && !labelled ? text.slice(0, eq) : line)
+    const her = readFormula(trailing && !labelled ? text.slice(0, eq) : text)
     if (!her.ok) return { ok: false, grade: invalidParse(her.error) }
     if (!her.poly) return { ok: false, grade: { verdict: 'invalid', reason: 'unreadable', message: NOT_POLYNOMIAL } }
     return { ok: true, poly: her.poly, node: her.node }

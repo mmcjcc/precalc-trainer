@@ -15,7 +15,7 @@ function escapeTex(s: string): string {
   return s.replace(/[\\{}&%$#_^~]/g, (c) => `\\${c === '\\' ? 'backslash ' : c}`)
 }
 
-/** toLatex of a carrier text, with her function names put back: \mathrm{nthroot}\left(u,-1000\right) → f\left(u\right). */
+/** toLatex of a carrier text, with her function names put back: \mathrm{round}\left(u,-1000\right) → f\left(u\right). */
 export function carrierTex(text: string, names: ReadonlyMap<number, string>): string {
   let tex: string
   try {

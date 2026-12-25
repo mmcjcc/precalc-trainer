@@ -19,7 +19,7 @@
 import type { Rational } from '@/shared/types'
 import { rat, ratAbs, ratCompare, ratDiv, ratNeg } from '@/notation/rational'
 import { hasUnfactoredForm, insideText, PARENTS, parentFormula, sameGraph, specProblem, unfactoredConstant } from './spec'
-import { isMinusOne, isOne, pretty, rp, shiftWords, toRational, xMinus } from './text'
+import { isMinusOne, isOne, isRoundedDecimal, pretty, rp, shiftWords, toRational, xMinus } from './text'
 import type {
   DescribedStep,
   DescriptionGrade,
@@ -161,6 +161,17 @@ interface Norm {
   used: boolean
 }
 
+/** "6 units", "by 6", "a factor of 1/3.": the number in it. */
+function amountText<T>(v: T): T | string {
+  if (typeof v !== 'string') return v
+  return v
+    .trim()
+    .replace(/(?<!\.)\.$/, '')
+    .replace(/^=?\s*(?:by\s+)?(?:(?:a\s+)?factor\s+(?:of\s+)?)?/i, '')
+    .replace(/\s*(?:units?|times|spaces?)$/i, '')
+    .trim()
+}
+
 function normalizeStep(s: StepInput): Norm | string {
   if (!s || typeof s !== 'object') return 'Pick a transformation for this step.'
   if (s.kind === 'reflect') {
@@ -170,7 +181,7 @@ function normalizeStep(s: StepInput): Norm | string {
   if (s.kind === 'shift') {
     const dirs = ['left', 'right', 'up', 'down']
     if (!dirs.includes(s.direction)) return 'Pick the direction of the shift: left, right, up or down.'
-    const amount = toRational(s.amount)
+    const amount = toRational(amountText(s.amount))
     if (!amount) return `Could not read the shift amount "${String(s.amount)}". Type a number like 3, 1/2 or 2.5.`
     if (amount.n === 0) return 'A shift by 0 does nothing. Leave that step out.'
     const positive = s.direction === 'right' || s.direction === 'up'
@@ -181,7 +192,7 @@ function normalizeStep(s: StepInput): Norm | string {
   if (s.kind === 'scale') {
     if (s.axis !== 'horizontal' && s.axis !== 'vertical') return 'Pick horizontal or vertical for the stretch or compression.'
     if (s.word !== 'stretch' && s.word !== 'compress') return 'Pick stretch or compress.'
-    const c = toRational(s.factor)
+    const c = toRational(amountText(s.factor))
     if (!c) return `Could not read the factor "${String(s.factor)}". Type a number like 2 or 1/2.`
     if (c.n <= 0) return 'A stretch or compression factor is a positive number. A minus sign is a reflection: add it as its own step.'
     if (isOne(c)) return 'A factor of 1 changes nothing. Leave that step out.'
@@ -426,6 +437,15 @@ export function gradeDescription(
     hers.push(n)
   }
   const T = targets(spec, form)
+  // 0.33 where 1/3 is right: ask for the fraction, it is no mistake about the steps.
+  const rounded = chosen.findIndex((s, i) => {
+    const typed = s.kind === 'shift' ? s.amount : s.kind === 'scale' ? s.factor : null
+    const right = T.find((t) => t.slot === hers[i]!.slot)?.value
+    if (typeof typed !== 'string' || !right || (right.n < 0) !== (hers[i]!.value!.n < 0)) return false
+    const text = String(amountText(typed)).replace(/^\+/, '')
+    return isRoundedDecimal(text, ratAbs(right)) || (s.kind === 'scale' && isRoundedDecimal(text, ratDiv(rat(1), ratAbs(right))))
+  })
+  if (rounded >= 0) return { verdict: 'invalid', message: 'That is a rounded decimal. Type the exact number, as a fraction like 2/3.', index: rounded }
   const ctx: Ctx = { spec, form, inside: pretty(insideText(spec, form)), formula: pretty(parentFormula(spec.parent)) }
   const bySlot = (slot: StepSlot) => T.find((t) => t.slot === slot)
   const mineIn = (slot: StepSlot) => hers.filter((s) => s.slot === slot && !s.used)

@@ -25,6 +25,7 @@ import {
   parseFunction,
   pointIn,
   valueText,
+  withInputX,
 } from './common'
 import { whyUndefined } from './domain'
 import {
@@ -433,7 +434,7 @@ export function gradeCompositeDomain(f: string, g: string, answer: SolutionSet |
   if (!m) return { verdict: 'unsupported', message: `The domain of f∘g for f(x) = ${f}, g(x) = ${g} is outside what the checker can find exactly.` }
   let her: SolutionSet
   if (typeof answer === 'string') {
-    const a = parseSetAnswer(answer)
+    const a = parseSetAnswer(answer, { variable: 'x' })
     if (!a.ok) return { verdict: 'invalid', message: a.error.message, position: a.error.position, length: a.error.length }
     her = a.set
   } else her = answer
@@ -809,9 +810,9 @@ export type DecompositionResult =
 export function checkDecomposition(h: string, f: string, g: string): DecompositionResult {
   const ph = parseFunction(h)
   if (!ph.ok) return { ok: false, reason: 'unsupported', message: `h(x) = ${h} does not parse.` }
-  const pf = parseFunction(f)
+  const pf = parseFunction(withInputX(f))
   if (!pf.ok) return { ok: false, reason: 'parse_f', message: pf.error.message, position: pf.error.position, length: pf.error.length }
-  const pg = parseFunction(g)
+  const pg = parseFunction(withInputX(g))
   if (!pg.ok) return { ok: false, reason: 'parse_g', message: pg.error.message, position: pg.error.position, length: pg.error.length }
   const isIdentity = (text: string) => exprEquivalent(text, 'x', ['x']).equivalent
   if (isIdentity(pf.text)) {
@@ -834,6 +835,12 @@ export function checkDecomposition(h: string, f: string, g: string): Decompositi
     }
   }
   if (domH && domFG && !setsEqual(domH, domFG)) {
+    const meet = witnessCandidates(domH).some((t) => valAt(hNode, t) !== 'undef' && valAt(pair.composite, t) !== 'undef')
+    if (!meet) {
+      const turned = parsePair(pg.text, pf.text)
+      const order = turned && exprEquivalent(turned.unsimplified, ph.text, ['x']).equivalent ? ' You have f and g the other way round: g is the part that is done first.' : ''
+      return { ok: false, reason: 'not_equal', message: `f(g(x)) = ${pretty(pair.unsimplified)} is not h(x) = ${pretty(h)}.${order}` }
+    }
     const extra = pointIn(domH, domFG)
     const detail = extra
       ? ` At x = ${num(extra)}, h(${num(extra)}) = ${vt(valAt(hNode, extra))}, but f(g(${num(extra)})) is undefined.`

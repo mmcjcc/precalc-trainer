@@ -6,6 +6,8 @@
  */
 import type { AtomParticle, AtomParticleCounts, ParseError } from '@/shared/types'
 import { elementBySymbol, elementByZ, ELEMENTS, type ElementInfo } from '../chem/elements'
+import { withoutFullStop } from '../chem/typed'
+import { plainSuperscripts } from '../econfig/model'
 
 export function particleCounts(p: AtomParticle): AtomParticleCounts {
   return { protons: p.z, neutrons: p.massNumber - p.z, electrons: p.z - p.charge }
@@ -101,7 +103,7 @@ function fail<T>(message: string, position = 0, length?: number): Parsed<T> {
 /** A whole number for a box ("17", " 20 "). `empty` is the message for a blank box. */
 export function parseWholeNumber(text: string, empty: string): Parsed<number> {
   const lead = text.length - text.trimStart().length
-  const t = text.trim()
+  const t = withoutFullStop(text).trim()
   if (t === '') return fail(empty)
   if (/^[-−]/.test(t)) return fail('This number counts particles, so it can’t be negative.', lead, 1)
   const bad = t.search(/[^0-9]/)
@@ -111,12 +113,12 @@ export function parseWholeNumber(text: string, empty: string): Parsed<number> {
 }
 
 /**
- * Charge as written on a symbol or as a signed number: "2-", "2−", "-2", "+", "−", "3+", "+1", "0".
+ * Charge as written on a symbol or as a signed number: "2-", "2−", "²⁻", "^2-", "-2", "+", "−", "3+", "+1", "0".
  * Blank means neutral.
  */
 export function parseChargeText(text: string): Parsed<number> {
   const lead = text.length - text.trimStart().length
-  const t = text.trim().replace(/\s+/g, '').replace(/[−–—]/g, '-')
+  const t = plainSuperscripts(withoutFullStop(text)).trim().replace(/^\^(?=.)/, '').replace(/\s+/g, '').replace(/[−–—]/g, '-')
   if (t === '' || t === '0' || t === '+0' || t === '-0') return { ok: true, value: 0 }
   const m = /^([+-])?(\d{1,2})?([+-])?$/.exec(t)
   if (!m || (m[1] && m[3]) || (!m[1] && !m[3])) {
@@ -142,7 +144,7 @@ export interface SymbolReading {
 /** An element symbol: letters only. Anything that is not an element comes back with no match (a grading matter). */
 export function parseSymbolText(text: string): Parsed<SymbolReading> {
   const lead = text.length - text.trimStart().length
-  const t = text.trim()
+  const t = withoutFullStop(text).trim()
   if (t === '') return fail('Type the element symbol, like Na.')
   const bad = t.search(/[^A-Za-z]/)
   if (bad >= 0) return fail('The symbol is just letters, like Na or O. The numbers and the charge have their own boxes.', lead + bad, 1)

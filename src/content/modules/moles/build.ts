@@ -29,6 +29,8 @@ export interface BuiltStage {
   symbols?: string[]
   choices?: { id: string; text: string }[]
   reveal: (answerText: string) => string
+  /** How to type the first power of ten of the problem: a second line under the worked one. */
+  keys?: string
 }
 
 export interface Drawn {
@@ -59,7 +61,7 @@ function attach(stage: BuiltStage, index: number): MoStage {
     ...(stage.symbols ? { symbols: stage.symbols } : {}),
     nudge: stage.nudge,
     ruleCard: stage.ruleCard,
-    reveal: [stage.reveal(answerText)],
+    reveal: [stage.reveal(answerText), ...(stage.keys ? [stage.keys] : [])],
     traps,
     check: stage.check,
   }

@@ -14,12 +14,15 @@ describe('gradeOneToOne', () => {
     expect(g.witness).toBeDefined()
     expect(g.message).toMatch(/f\(-?\d+\) = f\(-?\d+\) = \d+/)
   })
-  it('requires a reason for no and prefers the stored one', () => {
+  it('requires a reason for no, and the even power only where there is one', () => {
     expect(gradeOneToOne(no, 'x^2 + 1', 'no', null).correct).toBe(false)
     expect(gradeOneToOne(no, 'x^2 + 1', 'no', 'even_power_pm').correct).toBe(true)
-    const wrongReason = gradeOneToOne(no, 'x^2 + 1', 'no', 'repeated_y')
+    // A graph that is not one-to-one always fails the line test and repeats a y.
+    expect(gradeOneToOne(no, 'x^2 + 1', 'no', 'repeated_y').correct).toBe(true)
+    expect(gradeOneToOne(no, 'x^2 + 1', 'no', 'fails_hlt').correct).toBe(true)
+    const wrongReason = gradeOneToOne({ ...no, reason: 'fails_hlt' }, 'abs(x)', 'no', 'even_power_pm')
     expect(wrongReason.correct).toBe(false)
-    expect(wrongReason.message).toMatch(/even power/i)
+    expect(wrongReason.message).toMatch(/horizontal line/i)
   })
   it('rejects no for a one-to-one function', () => {
     expect(gradeOneToOne(yes, '-4x - 3', 'no', 'fails_hlt').correct).toBe(false)
@@ -53,6 +56,9 @@ describe('gradeCheckIt', () => {
     expect(wrong.fk.message).toMatch(/should be 1/)
     expect(gradeCheckIt('abc', '', check).fk.status).toBe('parse')
     expect(gradeCheckIt('2/2', '-2/2', check).done).toBe(true)
+    for (const [fk, back] of [['+1', '–1'], ['(1)', '(-1)'], ['= 1', 'x = -1.'], ['f(-1) = 1', 'f⁻¹(1) = -1'], ['26/26.0', '-1.0']] as const) expect(gradeCheckIt(fk, back, check).done, fk).toBe(true)
+    for (const text of ['-1', '1 1/2', '11', '1.01', 'f(1) = -1']) expect(gradeCheckIt(text, '', check).fk.status, text).toBe('wrong')
+    for (const text of ['?', 'one', '1 1', '2 - 1', '1/0']) expect(gradeCheckIt(text, '', check).fk.status, text).toBe('parse')
   })
   it('grades the twin pair against the shared output', () => {
     const twin = { k: 2, fk: 5, twin: -6 }

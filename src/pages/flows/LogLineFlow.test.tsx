@@ -4,6 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { raisePowers } from '@/components/powers'
 import { generateProblem } from '@/content'
+import { say } from '@/content/modules/explog/parts'
 import { anyShows } from '@/content/modules/explog/text'
 import { EE_KEYS, type ExpLogAnswer } from '@/content/modules/expLogEquations'
 import type { LogPropertiesAnswer } from '@/content/modules/logProperties'
@@ -70,7 +71,7 @@ function walkProperties(a: LogPropertiesAnswer) {
   expect(doneEvent()).toMatchObject({ finalCorrect: true, revealed: 0 })
   expect(screen.getByRole('heading', { name: /Problem complete/ })).toBeTruthy()
   expect(screen.queryByLabelText('Next line')).toBeNull()
-  for (const line of a.reveal) expect(screen.getAllByText(raisePowers(line)).length).toBeGreaterThan(0)
+  for (const line of a.reveal) expect(screen.getAllByText(raisePowers(say(line))).length).toBeGreaterThan(0)
 }
 
 function walkEquation(a: ExpLogAnswer) {

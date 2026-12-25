@@ -11,7 +11,7 @@
  * answer is itself a sum. Any other form issue (a radical in the denominator, a perfect square) is still rejected.
  */
 import type { TrigPart, TrigPartTrap } from '@/content/types'
-import { formNote, readAngleList, readExact, readTrigAnswer, type TrigNumberRead } from '@/engine/trig'
+import { dropFinalStop, exactEq, formNote, readAngleList, readExact, readTrigAnswer, type TrigNumberRead } from '@/engine/trig'
 import type { ErrorPatternId } from '@/shared/types'
 import { gradeTrigPart, type TrigPartGrade } from '../trig/parts'
 
@@ -81,11 +81,21 @@ export function gradeExactValue(part: TrigPart, raw: string): TrigPartGrade {
 }
 
 const FN_LINE = /^(sin|cos|tan|csc|sec|cot)\s*\(?\s*x\s*\)?$/i
+const FN_NAME = /(sin|cos|tan|csc|sec|cot)\s*\(?\s*(x|θ|theta|[a-z])/i
+
+/** What to change in an equation whose function does not stand by itself in x. */
+function notIsolated(text: string): string {
+  const seen = FN_NAME.exec(text)
+  if (!seen) return 'Name the function, as in sin x = …'
+  const fn = seen[1]!.toLowerCase()
+  if (seen[2]!.toLowerCase() !== 'x') return `The variable here is x: write ${fn} x = …`
+  return `Get ${fn} x by itself on one side: no number in front of it, and none added to it.`
+}
 
 /** "sin x = 1/2" or "1/2 = sin x". The function has to be the one in the equation. */
 export function gradeIsolate(part: TrigPart, raw: string): TrigPartGrade {
   if (part.check.kind !== 'value' || !part.check.fn) throw new Error(`${part.id}: an isolate part needs a value and a function`)
-  const text = raw.trim()
+  const text = dropFinalStop(raw)
   if (!text) return { verdict: 'invalid', message: 'Type your answer first.' }
   const bits = text.split('=')
   if (bits.length !== 2) return { verdict: 'invalid', message: 'Write an equation with one equals sign: the function, =, and the value.' }
@@ -95,7 +105,7 @@ export function gradeIsolate(part: TrigPart, raw: string): TrigPartGrade {
   const rightFn = FN_LINE.exec(right)
   const fn = (leftFn?.[1] ?? rightFn?.[1])?.toLowerCase()
   const body = leftFn ? right : rightFn ? left : ''
-  if (!fn || !body) return { verdict: 'invalid', message: 'Name the function, as in sin x = …' }
+  if (!fn || !body) return { verdict: 'invalid', message: notIsolated(text) }
   const read = readNumber(body)
   if (!read) {
     const again = readTrigAnswer(body)
@@ -109,7 +119,10 @@ export function gradeIsolate(part: TrigPart, raw: string): TrigPartGrade {
     const tv = readNumber(parsed.body)
     if (tv && close(tv.approx, read.approx) && !close(tv.approx, target)) return named(t)
   }
-  const problem = formProblem(read, false)
+  // A decimal that ends can be the exact value: 0.5 is 1/2.
+  const exact = readExact(part.check.value)
+  const isExact = read.exact !== null && exact !== null && exact !== 'undefined' && exactEq(read.exact, exact)
+  const problem = formProblem(isExact ? { ...read, decimal: false } : read, false)
   if (problem) return { verdict: 'invalid', message: problem }
   if (close(read.approx, target)) return { verdict: 'correct', message: 'Correct.' }
   return { verdict: 'wrong', message: part.wrongNote }
@@ -158,7 +171,9 @@ export function radianListDegrees(raw: string): { ok: true; degs: number[] } | {
   if (!read.ok) return read
   for (const item of read.items) {
     if (item.degrees) return { ok: false, message: 'These angles are in radians, not degrees.' }
-    if (item.decimal) return { ok: false, message: 'Give exact angles, not decimals.' }
+    // 0.75π is exact; 0.33π and 1.05 are not.
+    const degrees = (item.approx * 180) / Math.PI
+    if (item.decimal && Math.abs(degrees - Math.round(degrees)) > 1e-9) return { ok: false, message: 'Give exact angles, not decimals.' }
     if (item.issue) return { ok: false, message: formNote(item.issue) }
     if (!item.hasPi && Math.abs(item.approx) > 1e-9) return { ok: false, message: 'In radians each angle is a multiple of π (0 is allowed).' }
   }

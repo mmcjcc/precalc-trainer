@@ -6,11 +6,10 @@
 import type { DifficultyKnobs, ProblemInstance, TemplateDef } from '@/content/types'
 import { makeRng, type Rng } from '@/content/rng'
 import type { PiecewisePiece } from '@/engine'
-import { evaluatePiecewise, pieceConditionText, piecewiseProblem } from '@/engine'
+import { evaluatePiecewise, parseExpression, parseSetAnswer, pieceConditionText, piecewiseProblem } from '@/engine'
 import type { ErrorPatternId, Rational } from '@/shared/types'
 import {
   components,
-  parseInterval,
   rat,
   ratAdd,
   ratDiv,
@@ -21,7 +20,6 @@ import {
   ratToString,
   setContains,
   setFromPieces,
-  setFromRelation,
   setIntersection,
   setIsEmpty,
   setsEqual,
@@ -56,33 +54,46 @@ export interface WriteRow {
 
 const WIDE: Piece = { lo: '-inf', hi: 'inf', loClosed: false, hiClosed: false }
 
+/** One check asks for the same formula at the same x again and again, and each time it would be parsed anew. */
+const known = new Map<string, Rational | null>()
+
 function evalFormula(formula: string, x: Rational): Rational | null {
+  const key = `${formula} @ ${ratToString(x)}`
+  const seen = known.get(key)
+  if (seen !== undefined) return seen
   const ev = evaluatePiecewise([{ formula, interval: WIDE }], x)
-  if (!ev || !ev.defined) return null
-  return ev.value
+  const value = ev && ev.defined ? ev.value : null
+  if (known.size > 4000) known.clear()
+  known.set(key, value)
+  return value
 }
 
-function oneInterval(text: string): Piece | null {
-  const rel = setFromRelation(text)
-  const set = rel ?? (() => {
-    const parsed = parseInterval(text)
-    return parsed.ok ? parsed.set : null
-  })()
-  if (!set) return null
-  const parts = components(set)
-  if (parts.length !== 1) return null
-  return parts[0]!
+/** Her row as a piece, or what to write in the box that cannot be read. "if 3 <= x < 5" and "y = -2x + 1" are fine. */
+function readRow(row: WriteRow): PiecewisePiece | string {
+  const formula = row.formula
+    .trim()
+    .replace(/(?<!\.)\.$/, '')
+    .replace(/^(?:y|[a-z]\s*\(\s*x\s*\))?\s*=\s*/i, '')
+    .trim()
+  if (!formula) return 'Type a formula in x, like 2x + 1.'
+  const condition = row.condition.trim().replace(/^,?\s*(?:(?:if|for|when|where|on)\b)?\s*/i, '')
+  if (!condition) return 'Type the interval this formula is for, like -3 <= x < 1.'
+  const read = parseExpression(formula, ['x'])
+  if (!read.ok) return `The formula: ${read.error.message}`
+  const set = parseSetAnswer(condition, { variable: 'x' })
+  if (!set.ok) return `The interval: ${set.error.message}`
+  const parts = components(set.set)
+  if (parts.length === 0) return 'The interval: no x fits it. Write one like -3 <= x < 1.'
+  if (parts.length > 1) return 'The interval: one row takes one interval. Add a piece for the other one.'
+  const interval = parts[0]!
+  const probe = pointIn(interval)
+  if (piecewiseProblem([{ formula, interval }]) || !probe || !evalFormula(formula, probe)) return 'The formula: it needs a value for every x in its interval, like 2x + 1.'
+  return { formula, interval }
 }
 
 function parseRow(row: WriteRow): PiecewisePiece | null {
-  const interval = oneInterval(row.condition)
-  if (!interval || setIsEmpty(setFromPieces([interval]))) return null
-  const formula = row.formula.trim()
-  if (!formula) return null
-  if (piecewiseProblem([{ formula, interval }])) return null
-  const probe = pointIn(interval)
-  if (!probe || !evalFormula(formula, probe)) return null
-  return { formula, interval }
+  const read = readRow(row)
+  return typeof read === 'string' ? null : read
 }
 
 function pointIn(iv: Piece): Rational | null {
@@ -174,9 +185,9 @@ export function sameFunction(a: readonly PiecewisePiece[], b: readonly Piecewise
 export function gradeWrite(canonical: readonly PiecewisePiece[], traps: readonly { id: ErrorPatternId; rows: WriteRow[] }[], rows: readonly WriteRow[]): PwGrade {
   if (rows.length === 0) return { verdict: 'invalid', message: 'Add a row for each piece: a formula and its interval.' }
   const hers: PiecewisePiece[] = []
-  for (const row of rows) {
-    const parsed = parseRow(row)
-    if (!parsed) return { verdict: 'invalid', message: 'Each row needs a formula in x and one interval, like 2x + 1 for -3 <= x < 1.' }
+  for (const [i, row] of rows.entries()) {
+    const parsed = readRow(row)
+    if (typeof parsed === 'string') return { verdict: 'invalid', message: rows.length > 1 ? `Piece ${i + 1}. ${parsed}` : parsed }
     hers.push(parsed)
   }
   if (sameFunction(hers, canonical)) return { verdict: 'correct', message: 'That is the function in the graph.' }

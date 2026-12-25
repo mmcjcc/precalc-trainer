@@ -57,7 +57,8 @@ describe('the variable h', () => {
 
   it('never breaks a function name', () => {
     expect(insertImplicitMul('sqrt(x+h)')).toBe('sqrt(x+h)')
-    expect(insertImplicitMul('nthroot(x+h,3)')).toBe('nthroot(x+h,3)')
+    expect(insertImplicitMul('nthroot(x+h,3)')).toBe('cbrt(x+h)')
+    expect(insertImplicitMul('nthroot(x+h,5)')).toBe('nthRoot(x+h,5)')
     expect(insertImplicitMul('cbrt(h)')).toBe('cbrt(h)')
     expect(value('1/(sqrt(x+h) + sqrt(x))', 4, 5)).toBeCloseTo(1 / 5)
     expect(value('cbrt(x + h)', 3, 5)).toBe(2)

@@ -13,7 +13,7 @@ import { rat, ratAbs, ratAdd, ratCompare, ratDiv, ratMul, ratNeg, ratSub, ratToN
 import { exactEval, surdRational, Unsupported, type ExactValue } from '../functions/exact'
 import { parseExpression } from '../parse'
 import { hasUnfactoredForm, insideText, mapPoint, specProblem, unfactoredConstant } from './spec'
-import { isOne, plusText, pointPretty, pointText, pretty, rf, rp, shiftWords, toPoint } from './text'
+import { isOne, isRoundedDecimal, plusText, pointPretty, pointText, pretty, rf, rp, shiftWords, toPoint } from './text'
 import type { ExactPoint, PointLike, PointMistakeCandidate, StatementForm, TransformGrade, TransformMistakeKind, TransformSpec } from './types'
 
 // ---------------------------------------------------------------------------
@@ -47,19 +47,32 @@ function matchingClose(s: string, open: number): number {
   return -1
 }
 
+const blank = (s: string) => ' '.repeat(s.length)
+
+/** "x = -2, y = 2", "(x, y) = (-2, 2)", "P(-2, 2)" and "(-2; 2)." as "-2, 2", every character in its place. */
+function plainPoint(text: string): string {
+  let t = text.replace(/(?<!\.)\.\s*$/, blank)
+  t = t.replace(/^\s*\(\s*x\s*,\s*y\s*\)\s*=/i, blank).replace(/^\s*[A-Z]\s*['′]?\s*[:=]?\s*(?=\([^()]*[,;][^()]*\)\s*$)/i, blank)
+  const named = /^(\s*\(?\s*)(x\s*=)(.*?)([,;]|\band\b)(\s*y\s*=)(.*)$/is.exec(t)
+  if (named) t = named[1]! + blank(named[2]!) + named[3]! + ','.padEnd(named[4]!.length) + blank(named[5]!) + named[6]!
+  return t.includes(',') ? t : t.replace(';', ',')
+}
+
 const X_LETTER = /(?<![A-Za-z])x(?![A-Za-z])/
 
 /**
  * Her point: "(5, -3)", "5, -3", "( 1/2 , -0.5 )", "(-3/2, 4)". Each coordinate is a number or a constant
- * expression ("7/2", "2.5", "-4/2 + 3"), read exactly (0.1 is 1/10). Errors point into the text.
+ * expression ("7/2", "2.5", "1 1/2", "-4/2 + 3"), read exactly (0.1 is 1/10). Errors point into the text.
  */
 export function parsePointAnswer(text: string): PointAnswerParse {
-  const raw = text ?? ''
+  const raw = plainPoint(text ?? '')
   let start = 0
   let end = raw.length
   while (start < end && /\s/.test(raw[start]!)) start++
   while (end > start && /\s/.test(raw[end - 1]!)) end--
   if (start === end) return fail('Type the point first, like (5, -3).', 0)
+  if (/[[<{]/.test(raw[start]!)) return fail('Write the point in parentheses, like (5, -3).', start, 1)
+  if (/^y\s*=/i.test(raw.slice(start).replace(/^\(\s*/, ''))) return fail('Write x first, then y: a point is (x, y), like (5, -3).', start)
   if (raw[start] === '(' && raw[end - 1] === ')' && matchingClose(raw, start) === end - 1) {
     start++
     end--
@@ -76,9 +89,7 @@ export function parsePointAnswer(text: string): PointAnswerParse {
   }
   if (depth > 0) return fail('A closing ) is missing.', end)
   if (!commas.length) {
-    const semi = raw.indexOf(';', start)
-    const message = 'Write the point as (x, y) with a comma between the coordinates, like (5, -3).'
-    return semi >= 0 && semi < end ? fail(message, semi, 1) : fail(message, end)
+    return fail('Write the point as (x, y) with a comma between the coordinates, like (5, -3).', end)
   }
   if (commas.length > 1) return fail('A point has two coordinates, (x, y): there is an extra comma here.', commas[1]!, 1)
   const spans: [number, number][] = [
@@ -389,6 +400,12 @@ export function gradeMappedPoint(
     const hp = { x: her.x, y: her.y }
     const hit = candidatesFor(c).find((k) => samePoint(k.point, hp))
     if (hit) return { verdict: 'mistake', mistake: hit.kind, witness: hit.witness }
+  }
+  // The right number, rounded: ask for the exact one. It is no mistake about the mapping.
+  const xRounded = !xOk && isRoundedDecimal(her.xText, c.X)
+  const yRounded = !yOk && isRoundedDecimal(her.yText, c.Y)
+  if ((xOk || xRounded) && (yOk || yRounded)) {
+    return { verdict: 'invalid', message: `${pretty(xRounded ? her.xText : her.yText)} is a rounded decimal. Give the exact value, as a fraction.` }
   }
   let message: string
   if (xOk) message = `Your x-coordinate ${rp(c.X)} is right. For y, ${yRule(c.spec)}: ${correctY(c)}.${roundedNote(her.yText, her.y, c.Y)}`

@@ -8,7 +8,7 @@
  *  - He and the other noble gases: no ion to form (neutral noble gases do appear in dot counts).
  *  - Transition metals, metalloids, C and Si: no single clean noble-gas ion in `commonCharges`.
  *  - Sn and Pb: two charges, and neither ion is a noble-gas configuration.
- *  - Fr and Ra: radioactive, and reserved for rule-card examples so the cards never leak answers.
+ *  - Fr and Ra: radioactive, and nobody meets them in a lab.
  *  - Ion-configuration parts stay within Z ≤ 36, the econfig engine's model.
  */
 import { configurationText, ionicFormula } from '@/engine'

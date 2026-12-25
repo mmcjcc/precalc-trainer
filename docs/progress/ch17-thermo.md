@@ -92,4 +92,4 @@ elimination, without knowing which multipliers the lesson uses, and `th.phase` a
 ## Open
 
 - **Look at it on a phone**: the Hess table has long equations in its middle column.
-- **Slips whose next digit is a 5** get no name in any lesson; changing that is a change of the kit.
+- **Slips whose next digit is a 5** are not among a part's `traps`; since 2026-12-24 the kit names them through `moreTraps` (exact halves excepted).

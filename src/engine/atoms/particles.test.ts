@@ -55,6 +55,8 @@ describe('particle helpers', () => {
     expect([ok('2-'), ok('2−'), ok('-2'), ok('+'), ok('-'), ok('−'), ok('3+'), ok('+1'), ok('1+'), ok(''), ok('0'), ok(' 2 - ')]).toEqual([
       -2, -2, -2, 1, -1, -1, 3, 1, 1, 0, 0, -2,
     ])
+    expect(['²⁻', '^2-', '³⁺', '2-.', '^-', '-2.'].map(ok)).toEqual([-2, -2, 3, -2, -1, -2])
+    expect(['²', '^', '2.5-', '.'].filter((t) => parseChargeText(t).ok)).toEqual([])
     expect(parseChargeText('2').ok).toBe(false)
     expect(parseChargeText('+-').ok).toBe(false)
     expect(parseChargeText('2x').ok).toBe(false)

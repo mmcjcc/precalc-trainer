@@ -27,7 +27,7 @@ export function TypedBox({
 }) {
   const id = useId()
   const [text, setText] = useState(value)
-  const [problem, setProblem] = useState<string | null>(null)
+  const [problem, setProblem] = useState<string | null>(() => checkEntry(value).problem ?? null)
   const reads = checkEntry(text).reads
   // "42 reads as 42" helps nobody: say it for a fraction, a decimal or a minus sign.
   const showsReading = reads !== undefined && /[^0-9]/.test(text)
@@ -54,7 +54,7 @@ export function TypedBox({
             const next = checkEntry(e.target.value)
             setText(next.text)
             setProblem(next.problem ?? null)
-            onChange(next.text)
+            onChange(next.text.trim())
           }}
           keypad={{ keys: KEYPAD_SETS.number, enter }}
           aria-describedby={`${labelledBy} ${id}-line`}

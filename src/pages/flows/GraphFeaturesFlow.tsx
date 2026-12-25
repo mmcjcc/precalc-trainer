@@ -249,7 +249,7 @@ function GraphFeaturesBody({ instance, attempt, flags, templateTitle, completion
                   autoCorrect="off"
                   autoComplete="off"
                   spellCheck={false}
-                  aria-invalid={field?.status === 'wrong' || field?.status === 'empty' ? true : undefined}
+                  aria-invalid={field?.status === 'wrong' || field?.status === 'empty' || field?.status === 'unread' ? true : undefined}
                   onChange={(e) => save({ ...entries, [f.id]: e.target.value })}
                   className="mt-1 min-h-12 w-full rounded-xl border-2 border-navy-100 bg-white px-3 py-2 font-mono text-[max(16px,1rem)] text-ink outline-none focus:border-navy disabled:bg-navy-50"
                 />
@@ -263,7 +263,7 @@ function GraphFeaturesBody({ instance, attempt, flags, templateTitle, completion
           <p role="alert" className="rounded-2xl border border-bad bg-bad-100 p-3 text-sm text-navy">
             <span aria-hidden>✗ </span>
             {grade.fields
-              .filter((f) => f.status === 'empty')
+              .filter((f) => f.status === 'empty' || f.status === 'unread')
               .map((f) => f.message)
               .join(' ')}
           </p>

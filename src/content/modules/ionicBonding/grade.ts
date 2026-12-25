@@ -7,6 +7,7 @@
 import type { IbCheck, IbStageId, IonicBondingAnswer } from '@/content/types'
 import type { ErrorPatternId } from '@/shared/types'
 import { gradeConfiguration, gradeIonicFormula, ionicFormula, ionicFormulaMistakes, readIonFormula } from '@/engine'
+import { withoutFullStop } from '@/engine/chem/typed'
 import { EC_PATTERN } from '@/content/modules/electrons/patterns'
 import {
   answerLeaks,
@@ -69,7 +70,7 @@ const WRONG = "That doesn't match this problem."
 const WHOLE = 'Type a whole number.'
 const CHOOSE = 'Choose one.'
 const RATIO = 'Type two whole numbers with a colon between them, cations first.'
-const ION_CHARGE = 'An ion shows its charge: write it after the symbol, like Fr^+ or with a superscript.'
+const ION_CHARGE = 'An ion shows its charge: write it after the symbol, like Ag^+ or with a superscript.'
 
 export function exampleShowsAnswer(example: string, answerText: string): boolean {
   return answerLeaks(example, answerText)
@@ -102,12 +103,12 @@ function mistake(trap: IbTrap): IbGrade {
 }
 
 function phrase(text: string): string {
-  return text.trim().toLowerCase().replace(/−/g, '-').replace(/\./g, '').replace(/\s+/g, ' ')
+  return withoutFullStop(text.trim()).toLowerCase().replace(/−/g, '-').replace(/\s+/g, ' ')
 }
 
 function parseWhole(text: string): number | null {
   let t = phrase(text)
-  t = t.replace(/\s*(electrons?|dots?)$/, '')
+  t = t.replace(/\s*(?:(?:valence )?electrons?|dots?)$/, '')
   if (!/^[+-]?\d+$/.test(t)) return null
   const n = Number(t)
   return Number.isInteger(n) ? n : null
@@ -156,7 +157,7 @@ function gradeIon(stage: IbStage, z: number, text: string): IbGrade {
       return part && part.type === 'element' && part.count === 1 ? { symbol: part.symbol, charge: reading.charge } : null
     })
     .filter((r): r is { symbol: string; charge: number | null } => r !== null)
-  if (single.length === 0) return invalid('Type one element symbol with its charge, like Fr^+.')
+  if (single.length === 0) return invalid('Type one element symbol with its charge, like Ag^+.')
   if (single.every((r) => r.symbol !== el.symbol)) return wrong('Start from the element this problem names; its symbol comes first.')
   const ours = single.filter((r) => r.symbol === el.symbol)
   if (ours.every((r) => r.charge === null)) return invalid(ION_CHARGE)

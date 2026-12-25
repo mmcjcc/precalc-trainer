@@ -110,6 +110,38 @@ describe('trig identity engine (src/engine/trig/identity.ts)', () => {
     }
   })
 
+  it('explains a lone tan, cot, sec or csc only where the line is worth the one it is mixed up with', () => {
+    const lone = (line: string) => trigIdentitySlips(line).filter((s) => /^(?:tan|cot|sec|csc) x$/.test(s.text)).map((s) => s.text)
+    expect(lone('cos x / (1 − sin x)')).toEqual([])
+    expect(lone('sin²x cos x')).toEqual([])
+    expect(lone('sin x sec x')).toEqual(['cot x'])
+    expect(lone('cos x (1 / sin x)')).toContain('tan x')
+    for (const typed of ['sec x', 'csc x', 'tan x', 'cot x']) {
+      const r = verifyTrigStep('cos x / (1 − sin x)', typed, { kind: 'verify', target: 'sec x + tan x' })
+      expect([r.verdict, r.pattern], typed).toEqual(['not_equivalent', undefined])
+    }
+    // A real mix-up is still named.
+    expect(verifyTrigStep('1 / cos x', 'csc x').pattern?.id).toBe('trig_reciprocal_wrong_pair')
+    expect(verifyTrigStep('(sin x sec x)', 'cot x').pattern?.id).toBe('trig_quotient_inverted')
+  })
+
+  it('sends "sin x²" back as a matter of writing, right or wrong', () => {
+    for (const typed of ['1 − cos x²', '1 − cosx^2', '1 − cos(x^2)', '1 + cos x²']) {
+      const r = verifyTrigStep('sin²x', typed)
+      expect(r.verdict, typed).toBe('parse_error')
+      expect(r.message).toBe('cos x² means the cosine of x². To square the cosine, write cos²x or (cos x)^2.')
+    }
+    for (const typed of ['1 − cos(x)^2', '1 − (cos x)²', '1 − cos²x.']) expect(verifyTrigStep('sin²x', typed).verdict, typed).toBe('equivalent')
+    expect(verifyTrigStep('sin²x', '±(1 − cos²x)').message).toMatch(/one sign/)
+  })
+
+  it('keeps its words whole when it names θ', () => {
+    for (const typed of ['hello', '?', 'none']) {
+      const r = readTrigIdentityExpr(typed, { variable: 'θ' })
+      expect(r.ok ? '' : r.message, typed).toMatch(/I can’t read/)
+    }
+  })
+
   it('grades ti.express Part 3 and names trig_identity_sign_lost, trig_pythag_sign, and trig_pythag_no_square', () => {
     const spec = {
       targetFn: 'sin' as const,

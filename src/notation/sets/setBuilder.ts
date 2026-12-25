@@ -4,7 +4,8 @@
  *
  *   pred   := clause ( 'or' clause )*
  *   clause := chain ( 'and' chain )*
- *   chain  := term relop term [ relop term ]        (a chain puts the variable in the middle)
+ *             (a comma between two conditions is "and"; "x = 2, x = 5" lists two numbers)
+ *   chain  := term relop term [ relop term ] | '(' pred ')'   (a chain puts the variable in the middle)
  *   term   := [ + | - ] ( number [ '/' integer ] | inf ) | variable
  *   relop  := < | <= | > | >= | =   (≤ ≥ and unicode minus accepted)
  *
@@ -12,7 +13,8 @@
  * same letter. Positions in errors are 0-based indexes into the ORIGINAL text.
  */
 import type { ParseError, PatternHit, Rational, SolutionSet, VarName } from '@/shared/types'
-import { ratCompare, ratDiv, ratFromString, ratNeg, ratToString } from '../rational'
+import { ratAdd, ratCompare, ratDiv, ratFromString, ratNeg, ratToString } from '../rational'
+import { plainSetForms, saysEverything, saysNothing, smallFraction } from './forms'
 import {
   allReals,
   emptySet,
@@ -38,6 +40,9 @@ type TokKind =
   | 'word'
   | 'inf'
   | 'in'
+  | 'comma'
+  | 'open'
+  | 'close'
   | 'other'
 
 interface Tok {
@@ -47,7 +52,7 @@ interface Tok {
 }
 
 const VAR_NAMES: readonly string[] = ['x', 'y', 'n']
-const INF_WORDS = new Set(['inf', 'infinity', 'oo'])
+const INF_WORDS = new Set(['inf', 'infinity', 'infinite', 'oo'])
 
 function isVarName(s: string): s is VarName {
   return VAR_NAMES.includes(s)
@@ -63,9 +68,21 @@ function tokenize(src: string): Tok[] {
       continue
     }
     const two = src.slice(i, i + 2)
+    if (src.startsWith('=/=', i) || two === '<>') {
+      toks.push({ kind: 'relop', text: '!=', pos: i })
+      i += two === '<>' ? 2 : 3
+      continue
+    }
     if (two === '<=' || two === '>=' || two === '!=' || two === '==') {
       toks.push({ kind: 'relop', text: two === '==' ? '=' : two, pos: i })
       i += 2
+      continue
+    }
+    const glyph = smallFraction(c)
+    if (glyph) {
+      const [n, d] = glyph
+      toks.push({ kind: 'num', text: n, pos: i }, { kind: 'slash', text: '/', pos: i }, { kind: 'num', text: d, pos: i })
+      i++
       continue
     }
     let kind: TokKind | null = null
@@ -85,11 +102,21 @@ function tokenize(src: string): Tok[] {
       text = '!='
     } else if (c === '/') kind = 'slash'
     else if (c === '+') kind = 'sign'
-    else if (c === '-' || c === '−' || c === '–' || c === '—') {
+    else if (/[-−–—‐‑]/.test(c)) {
       kind = 'sign'
       text = '-'
     } else if (c === '∞') kind = 'inf'
     else if (c === '∈') kind = 'in'
+    else if (c === ',' || c === ';') kind = 'comma'
+    else if (c === '(') kind = 'open'
+    else if (c === ')') kind = 'close'
+    else if (c === '&' || c === '∧') {
+      kind = 'word'
+      text = 'and'
+    } else if (c === '∨') {
+      kind = 'word'
+      text = 'or'
+    }
     if (kind) {
       toks.push({ kind, text, pos: i })
       i++
@@ -105,7 +132,13 @@ function tokenize(src: string): Tok[] {
     if (/[A-Za-z]/.test(c)) {
       let j = i + 1
       while (j < src.length && /[A-Za-z]/.test(src[j]!)) j++
-      const word = src.slice(i, j).toLowerCase()
+      let word = src.slice(i, j).toLowerCase()
+      // "2orx>5" without spaces: the word and the letter.
+      const glued = /^(or|and)[xyn]$/.exec(word)
+      if (glued) {
+        word = glued[1]!
+        j -= 1
+      }
       toks.push({ kind: INF_WORDS.has(word) ? 'inf' : 'word', text: word, pos: i })
       i = j
       continue
@@ -178,6 +211,9 @@ class PredicateParser {
     const set = this.parseOr()
     const left = this.peek()
     if (left) {
+      if (/^(?:u|∪)$/.test(left.text)) {
+        fail(`U joins intervals. Between two conditions write "or", like ${v} < -2 or ${v} > 5.`, left.pos, left.text.length)
+      }
       fail(
         `Unexpected "${left.text}" — join conditions with "or" / "and", like ${v} < -2 or ${v} > 5.`,
         left.pos,
@@ -198,15 +234,38 @@ class PredicateParser {
 
   private parseAnd(): SolutionSet {
     let set = this.parseChain()
-    while (this.isWord(this.peek(), 'and')) {
-      this.next()
-      set = setIntersection(set, this.parseChain())
+    for (;;) {
+      const t = this.peek()
+      if (t?.kind === 'comma') {
+        this.next()
+        const listed = setIsPoints(set)
+        if (this.isWord(this.peek(), 'and')) this.next()
+        const next = this.parseChain()
+        if (listed && setIsPoints(next)) {
+          set = setUnion(set, next)
+          continue
+        }
+        const both = setIntersection(set, next)
+        if (setIsEmpty(both)) {
+          fail('A comma between two conditions means "and", and no number fits both. If one or the other is enough, write "or" between them.', t.pos, 1)
+        }
+        set = both
+      } else if (this.isWord(t, 'and')) {
+        this.next()
+        set = setIntersection(set, this.parseChain())
+      } else return set
     }
-    return set
   }
 
   private parseChain(): SolutionSet {
     const v = this.v
+    if (this.peek()?.kind === 'open' && this.opensGroup()) {
+      this.next()
+      const inner = this.parseOr()
+      if (this.peek()?.kind !== 'close') fail('Close the parentheses with ).', this.peek()?.pos ?? this.endPos)
+      this.next()
+      return inner
+    }
     const terms: Term[] = [this.readTerm()]
     const ops: Tok[] = []
     while (this.peek()?.kind === 'relop') {
@@ -224,6 +283,28 @@ class PredicateParser {
     return this.chain(first, ops[0]!, terms[1]!, ops[1]!, terms[2]!, chainText)
   }
 
+  /** Is the "(" here around a condition, and not around a number? */
+  private opensGroup(): boolean {
+    let depth = 0
+    for (let k = this.i; k < this.toks.length; k++) {
+      const t = this.toks[k]!
+      if (t.kind === 'open') depth++
+      else if (t.kind === 'close' && --depth === 0) return false
+      else if (t.kind === 'relop') return true
+    }
+    return false
+  }
+
+  /** The "1/2" of "3 1/2", added to the whole number before it. */
+  private mixedPart(whole: Rational): { value: Rational; end: number } | null {
+    const [n, bar, d] = this.toks.slice(this.i, this.i + 3)
+    if (whole.d !== 1 || n?.kind !== 'num' || bar?.kind !== 'slash' || d?.kind !== 'num') return null
+    const part = ratFromString(`${n.text}/${d.text}`)
+    if (!part || part.n >= part.d || !/^\d+$/.test(n.text)) return null
+    this.i += 3
+    return { value: ratAdd(whole, part), end: d.pos + d.text.length }
+  }
+
   private readTerm(): Term {
     const v = this.v
     const start = this.peek()
@@ -235,6 +316,18 @@ class PredicateParser {
     }
     const t = this.peek()
     if (!t) fail('Missing a number after the sign.', this.endPos)
+    // "(16/5)" and "-(7/2)": parentheses around the number.
+    if (t.kind === 'open') {
+      this.next()
+      const inner = this.readTerm()
+      const c = this.peek()
+      if (c?.kind !== 'close') fail('Close the parentheses with ).', c?.pos ?? this.endPos)
+      this.next()
+      const end = c.pos + 1
+      if (inner.kind === 'num') return { ...inner, value: sign < 0 ? ratNeg(inner.value) : inner.value, pos: start.pos, end }
+      if (inner.kind === 'inf') return { ...inner, value: sign < 0 ? (inner.value === 'inf' ? '-inf' : 'inf') : inner.value, pos: start.pos, end }
+      return { ...inner, pos: start.pos, end }
+    }
     if (t.kind === 'word') {
       if (t.text === v) {
         if (start.kind === 'sign') {
@@ -268,6 +361,8 @@ class PredicateParser {
       let r = ratFromString(t.text)
       if (!r) fail(`Couldn't read the number "${t.text}".`, t.pos, t.text.length)
       let end = t.pos + t.text.length
+      const mixed = this.mixedPart(r)
+      if (mixed) return { kind: 'num', value: sign < 0 ? ratNeg(mixed.value) : mixed.value, pos: start.pos, end: mixed.end }
       if (this.peek()?.kind === 'slash') {
         this.next()
         const d = this.peek()
@@ -289,6 +384,10 @@ class PredicateParser {
       }
       if (sign < 0) r = ratNeg(r)
       return { kind: 'num', value: r, pos: start.pos, end }
+    }
+    const before = this.toks[this.i - 1]
+    if (t.kind === 'relop' && before?.kind === 'word' && !isVarName(before.text)) {
+      fail(`Write the letter again after "${before.text}": ${v} < -2 or ${v} > 5.`, t.pos, t.text.length)
     }
     if (t.kind === 'relop') fail(`Expected a number or ${v} before "${t.text}".`, t.pos, t.text.length)
     fail(`Unexpected "${t.text}" — conditions use ${v}, numbers, and <, <=, >, >=, =.`, t.pos, t.text.length)
@@ -395,8 +494,20 @@ class PredicateParser {
   }
 }
 
-const EMPTY_RE = /^(\{\s*\}|∅|dne)$/i
-const REALS_RE = /^(R|ℝ)$/
+const setIsPoints = (s: SolutionSet) => s.pieces.length === 0 && s.points.length > 0
+const setIsEmpty = (s: SolutionSet) => s.pieces.length === 0 && s.points.length === 0
+
+/** "{x | x < -4} U {x | x > 2}": each set on its own, with its place in the text. */
+function unionParts(text: string): { text: string; at: number }[] {
+  const parts: { text: string; at: number }[] = []
+  let start = 0
+  for (const m of text.matchAll(/\}\s*(∪|\bU\b|\bor\b|\bunion\b)\s*(?=\{)/gi)) {
+    parts.push({ text: text.slice(start, m.index + 1), at: start })
+    start = m.index + m[0].length
+  }
+  parts.push({ text: text.slice(start), at: start })
+  return parts
+}
 
 function realsPredicate(predText: string, v: string): boolean {
   const re = new RegExp(
@@ -412,9 +523,22 @@ export function parseSetBuilder(text: string): SetBuilderParseResult {
   if (!trimmed) {
     return { ok: false, error: { message: 'Type set-builder notation, like {x | x <= 2}.', position: 0 } }
   }
-  if (EMPTY_RE.test(trimmed)) return { ok: true, set: emptySet(), variable: 'x' }
-  if (REALS_RE.test(trimmed)) return { ok: true, set: allReals(), variable: 'x' }
-  const toks = tokenize(text)
+  if (saysNothing(trimmed)) return { ok: true, set: emptySet(), variable: 'x' }
+  if (saysEverything(trimmed)) return { ok: true, set: allReals(), variable: 'x' }
+  const plain = plainSetForms(text)
+  const parts = unionParts(plain)
+  if (parts.length > 1) {
+    let set = emptySet()
+    let variable: SetBuilderParseOk['variable'] | null = null
+    for (const p of parts) {
+      const r = parseSetBuilder(p.text)
+      if (!r.ok) return { ...r, error: { ...r.error, position: r.error.position + p.at } }
+      set = setUnion(set, r.set)
+      variable ??= r.variable
+    }
+    return { ok: true, set, variable: variable ?? 'x' }
+  }
+  const toks = tokenize(plain)
   try {
     const first = toks[0]!
     const last = toks[toks.length - 1]!
@@ -467,6 +591,23 @@ export function parseSetBuilder(text: string): SetBuilderParseResult {
   }
 }
 
+/** A condition without braces, "x < -2 or x > 5": its set, or what is wrong with it. Null when no x, y or n is in it. */
+export function parseRelation(text: string): { ok: true; set: SolutionSet } | SetBuilderParseFail | null {
+  if (saysNothing(text)) return { ok: true, set: emptySet() }
+  if (saysEverything(text)) return { ok: true, set: allReals() }
+  const plain = plainSetForms(text)
+  if (/[|:∣]/.test(plain) || plain.trimStart().startsWith('{')) return parseSetBuilder(text)
+  const toks = tokenize(plain)
+  const vt = toks.find((t) => t.kind === 'word' && isVarName(t.text))
+  if (!vt || !isVarName(vt.text)) return null
+  try {
+    return { ok: true, set: new PredicateParser(toks, vt.text, text, text.length).parse() }
+  } catch (e) {
+    if (e instanceof Fail) return { ok: false, error: e.error }
+    throw e
+  }
+}
+
 /**
  * For content generators: "x >= 3/5", "-2 < x <= 5", "x < -2 or x > 5" → exact set (also accepts
  * full set-builder text, "R", "{}"). Returns null when the text does not parse.
@@ -474,21 +615,6 @@ export function parseSetBuilder(text: string): SetBuilderParseResult {
 export function setFromRelation(text: string): SolutionSet | null {
   const trimmed = text.trim()
   if (!trimmed) return null
-  if (EMPTY_RE.test(trimmed)) return emptySet()
-  if (REALS_RE.test(trimmed)) return allReals()
-  if (/[|:∣]/.test(trimmed) || trimmed.startsWith('{')) {
-    const r = parseSetBuilder(trimmed)
-    return r.ok ? r.set : null
-  }
-  const toks = tokenize(trimmed)
-  const vt = toks.find((t) => t.kind === 'word' && isVarName(t.text))
-  if (!vt || !isVarName(vt.text)) return null
-  const v = vt.text
-  if (realsPredicate(trimmed, v)) return allReals()
-  try {
-    return new PredicateParser(toks, v, trimmed, trimmed.length).parse()
-  } catch (e) {
-    if (e instanceof Fail) return null
-    throw e
-  }
+  const r = parseRelation(trimmed)
+  return r?.ok ? r.set : null
 }

@@ -312,9 +312,8 @@ export function formatPair(values: readonly Cx[]): string {
 export function show(text: string): string {
   return pretty(text)
     .replace(/ \* /g, ' · ')
-    .replace(/(?<=(?<![\d/])(?:\d+i?|i)) sqrt\(/g, 'sqrt(')
-    .replace(/sqrt\((\d+)\)/g, '√$1')
-    .replace(/sqrt\(/g, '√(')
+    .replace(/(?<=(?<![\d/])(?:\d+i?|i)) √\(/g, '√(')
+    .replace(/√\((\d+)\)/g, '√$1')
 }
 
 /** The values as read on screen: "3 ± 2i" for a conjugate pair, else a list. */

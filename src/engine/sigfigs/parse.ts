@@ -11,6 +11,8 @@
  *           e3  E-4  x10^3  x 10^-3  ×10^(−3)  *10^3  ×10³  x10-3  x10+3
  *           (the caret may be left out only when a sign follows the 10: "2.5 x 100" is refused
  *           rather than read as 2.5 x 10^0)
+ * A full stop at the end is a decimal point ("120."), except after a number that has one already or a
+ * power of ten ("24.0.", "1.2e3."): there a phone added it, and it is dropped.
  * Signs: + - − (U+2212) and the en, em and figure dashes a phone keyboard may substitute. Anything else (commas, units, fractions, spaces inside the
  * number) is a friendly ParseError whose position indexes the ORIGINAL text.
  *
@@ -119,6 +121,8 @@ function scanExponent(input: string, k: number, end: number): ExponentScan | Sig
     }
     p = skip(p + 2)
     if (p >= end) return unfinished(p)
+    // "10^¹⁴": raised digits in the power box.
+    if (input[p] === '^' && (SUPER_DIGITS + SUPER_MINUS + SUPER_PLUS).includes(input[skip(p + 1)] ?? ' ')) p = skip(p + 1)
     if (SUPER_DIGITS.includes(input[p]) || input[p] === SUPER_MINUS || input[p] === SUPER_PLUS) {
       if (input[p] === SUPER_MINUS || input[p] === SUPER_PLUS) {
         negative = input[p] === SUPER_MINUS
@@ -176,6 +180,7 @@ export function parseSigFigNumeral(input: string): SigFigParse {
   if (start === n) return fail('Type a number first.', 0, 0)
   let end = n
   while (end > start && isSpace(input[end - 1])) end--
+  if (input[end - 1] === '.' && /\.\d+$|\d\s*[eExX×*·⋅].*[\d⁰¹²³⁴-⁹)]$/.test(input.slice(start, end - 1))) end--
 
   let i = start
   let negative = false

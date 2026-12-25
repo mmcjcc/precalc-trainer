@@ -353,9 +353,6 @@ const TOO_MANY_DIGITS = 'Right so far, but with too many digits. Decide how many
 /** The engine's last-resort sentences. In their place she reads the part's own note about where to look. */
 const NO_REASON = /^(?:The digits themselves are off|Those are not the right digits)/
 
-/** The engine takes 385 for 3850 as zeros lost in rounding. In a calculation nobody can tell: it may be a factor of ten. */
-const WRONG_SIZE = 'Your digits are right, but the number is the wrong size: it is off by a power of ten. Check where the decimal point belongs.'
-
 function gradeMeasured(part: PartOf<'measured'>, raw: string): PartGrade {
   if (raw === '') return invalid(EMPTY)
   const typed = tidySign(dropUnit(raw, part.unit))
@@ -363,7 +360,6 @@ function gradeMeasured(part: PartOf<'measured'>, raw: string): PartGrade {
   if (base.status === 'correct') return base.note ? { verdict: 'correct', message: base.message, note: base.note } : { verdict: 'correct', message: base.message }
   if (base.status === 'parse_error') return invalid(base.message)
   const engine = (): PartGrade => {
-    if (base.pattern?.id === 'sf_lost_placeholders' && part.task.kind !== 'round') return wrong(WRONG_SIZE)
     if (base.pattern) return { verdict: 'mistake', mistake: base.pattern.id, witness: base.message, message: base.message }
     return wrong(NO_REASON.test(base.message) ? part.wrongNote : base.message)
   }
@@ -373,7 +369,7 @@ function gradeMeasured(part: PartOf<'measured'>, raw: string): PartGrade {
   const { exactValue: exact, evaluation } = analyseSigFigTask(part.task)
   // The right value with the wrong figures: the engine has already said what is off.
   if (exact.n !== 0n && ratEq(ratAt(exact, figs), hers)) return engine()
-  for (const trap of part.traps) {
+  for (const trap of [...part.traps, ...(part.moreTraps ?? [])]) {
     const value = trap.value === undefined ? ratOfText(trap.answer) : ratOfNumber(trap.value)
     if (!value) throw new Error(`parts: the slip “${trap.answer}” is not a number`)
     if (value.n !== 0n && ratEq(ratAt(value, figs), hers)) return slip(trap)
@@ -393,7 +389,7 @@ function gradeMeasured(part: PartOf<'measured'>, raw: string): PartGrade {
 }
 
 /** What a lesson writes for a measured part; the engine writes the rest. */
-export type MeasuredBase = Omit<PartOf<'measured'>, 'kind' | 'answer' | 'task' | 'traps'>
+export type MeasuredBase = Omit<PartOf<'measured'>, 'kind' | 'answer' | 'task' | 'traps' | 'moreTraps'>
 
 export interface MeasuredSlip {
   id: ErrorPatternId
@@ -404,31 +400,46 @@ export interface MeasuredSlip {
 }
 
 /** An exact value written the way the task's answer is held: to its figures, or to its place for a rounding task. */
-function heldLike(task: SigFigTask, exact: Rat): { text: string; firstDropped: number; value: Rat } {
+function heldLike(task: SigFigTask, exact: Rat): { text: string; firstDropped: number; tie: boolean; value: Rat } {
   const e = analyseSigFigTask(task).evaluation.expected
   const r = task.kind === 'round' || exact.n === 0n || e.sigFigs < 1 ? roundRatToPlace(exact, e.place) : roundRatToSigFigs(exact, e.sigFigs)
-  return { text: canonicalForms(r.m, r.place).text, firstDropped: r.firstDropped, value: ratFromDec({ int: r.m, exp: r.place }) }
+  return { text: canonicalForms(r.m, r.place).text, firstDropped: r.firstDropped, tie: r.tie, value: ratFromDec({ int: r.m, exp: r.place }) }
 }
 
 /**
  * A whole measured part from the calculation it asks for and the calculations its slips do: the engine writes the answer
  * and what each slip gives. A slip is left out when these numbers cannot tell it from the answer or from an earlier slip,
- * or when its first dropped digit is a 5 (it could honestly be written two ways).
+ * or when it is an exact half (it could honestly be written two ways). Any other slip with a 5 next (0.86053 as 0.861)
+ * goes to `moreTraps`: the lessons draw by their `traps`, and a saved problem has to come out as it was.
  */
 export function measuredPart(base: MeasuredBase, task: SigFigTask, slips: readonly MeasuredSlip[]): PartOf<'measured'> {
   const answer = analyseSigFigTask(task).evaluation.expected.text
   const seen: Rat[] = [ratOfText(answer)!]
   const traps: PartTrap[] = []
+  const later: PartTrap[] = []
   for (const s of slips) {
     const exact = s.task ? analyseSigFigTask(s.task).exactValue : s.value !== undefined ? ratOfNumber(s.value) : null
     if (!exact) throw new Error(`parts: the measured slip ${s.id} needs a task or a value`)
     if (exact.n === 0n) continue
     const held = heldLike(task, exact)
-    if (held.firstDropped === 5 || seen.some((r) => ratEq(r, held.value))) continue
+    if (held.tie) continue
+    const trap = { id: s.id, answer: held.text, value: sizeOfRat(exact), witness: s.witness }
+    if (held.firstDropped === 5) {
+      later.push(trap)
+      continue
+    }
+    if (seen.some((r) => ratEq(r, held.value))) continue
     seen.push(held.value)
-    traps.push({ id: s.id, answer: held.text, value: sizeOfRat(exact), witness: s.witness })
+    traps.push(trap)
   }
-  return { ...base, kind: 'measured', answer, task, traps }
+  const moreTraps: PartTrap[] = []
+  for (const trap of later) {
+    const value = ratOfText(trap.answer)!
+    if (seen.some((r) => ratEq(r, value))) continue
+    seen.push(value)
+    moreTraps.push(trap)
+  }
+  return { ...base, kind: 'measured', answer, task, traps, ...(moreTraps.length > 0 ? { moreTraps } : {}) }
 }
 
 /**

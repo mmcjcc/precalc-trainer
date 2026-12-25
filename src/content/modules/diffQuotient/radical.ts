@@ -1,5 +1,6 @@
 import { makeRng } from '@/content/rng'
 import type { CanonicalStep, DifficultyKnobs, ProblemInstance, TemplateDef } from '@/content/types'
+import { pretty } from '@/engine/functions/text'
 import { rat, ratToString } from '@/notation'
 import { buildInstance, step } from './build'
 import { mono, shifted, sum, times } from './text'
@@ -17,7 +18,7 @@ interface Radical {
   steps: CanonicalStep[]
 }
 
-const conjugateStep = (top: string, conj: string): CanonicalStep => step(`${top}(${conj})/(h(${conj}))`, 'rewrite_fraction', `Multiply the top AND the bottom by the conjugate ${conj}.`, 'conjugate', 'multiplied by the conjugate')
+const conjugateStep = (top: string, conj: string): CanonicalStep => step(`${top}(${conj})/(h(${conj}))`, 'rewrite_fraction', `Multiply the top AND the bottom by the conjugate ${pretty(conj)}.`, 'conjugate', 'multiplied by the conjugate')
 
 /** √(mx + c): the conjugate, and then only mh is left on top. Answer m/(√(m(x + h) + c) + √(mx + c)). */
 function linearInside(m: number, c: number): Radical {

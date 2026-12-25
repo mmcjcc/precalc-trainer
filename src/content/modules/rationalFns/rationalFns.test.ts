@@ -87,9 +87,9 @@ describe('rational functions, by hand', () => {
 
   it('names an x-intercept at the canceled zero, and intercepts swapped or written as numbers', () => {
     mistake('rf_intercept_at_hole', gradeXIntercepts(famous, '(-3, 0), (3, 0)'))
-    mistake('rf_intercept_swapped', gradeXIntercepts(famous, '-3'))
+    expect(gradeXIntercepts(famous, '-3').verdict).toBe('invalid')
     mistake('rf_intercept_swapped', gradeXIntercepts(famous, '(0, 3/2)'))
-    mistake('rf_intercept_swapped', gradeYIntercept(famous, '3/2'))
+    expect(gradeYIntercept(famous, '3/2').verdict).toBe('invalid')
     mistake('rf_intercept_swapped', gradeYIntercept(famous, '(-3, 0)'))
   })
 
@@ -174,7 +174,7 @@ describe('rational functions, by hand', () => {
     mistake('rf_hole_left_out', gradeDomain(cancel, '(-inf, inf)'))
     mistake('rf_intercept_at_hole', gradeXIntercepts(cancel, '(2, 0)'))
     mistake('rf_degree_rule', gradeAsymptote(cancel, 'y = 0'))
-    mistake('rf_intercept_swapped', gradeYIntercept(cancel, '1'))
+    expect(gradeYIntercept(cancel, '1').verdict).toBe('invalid')
   })
 
   it('gives a bottom-heavy function the horizontal asymptote y = 0', () => {

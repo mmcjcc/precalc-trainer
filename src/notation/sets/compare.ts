@@ -160,7 +160,8 @@ export function compareAnswerSet(student: SolutionSet, target: SolutionSet, vari
         ),
       }
     }
-    if (setIsSubset(s, t)) {
+    // An empty answer is no answer with a piece missing.
+    if (!setIsEmpty(s) && setIsSubset(s, t)) {
       const targetComps = components(t)
       const missing = components(setDifference(t, s)).filter((c) => targetComps.some((tc) => pieceEquals(c, tc)))
       if (missing.length > 0) {

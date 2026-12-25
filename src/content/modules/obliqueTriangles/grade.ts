@@ -10,7 +10,7 @@
 import type { ObliqueAnswer, RuleCard, TrigPart } from '@/content/types'
 import { gradeTrigAnswer, readTrigAnswer, type TrigCandidate, type TrigMistakeId } from '@/engine/trig'
 import { LogSkip } from '../explog/text'
-import { answerForms, gradeTrigPart, specOf, texLeftovers, trigLeaks, type TrigPartGrade } from '../trig/parts'
+import { answerForms, gradeTrigPart, specOf, texLeftovers, trigLeaks, unitsOf, type TrigPartGrade } from '../trig/parts'
 import { plain, showsNumber } from '../trig/text'
 
 export const EARLY_NOTE =
@@ -39,7 +39,7 @@ export function gradeObliquePart(part: TrigPart, early: readonly number[], raw: 
 
 function roundedTooEarly(part: TrigPart, early: readonly number[], raw: string): boolean {
   if (part.check.kind !== 'decimal' || early.length === 0) return false
-  const read = readTrigAnswer(raw)
+  const read = readTrigAnswer(raw, { units: unitsOf(part) })
   if (!read.ok || read.kind !== 'number' || !read.plain) return false
   const her = read.plain.value
   if (Math.abs(her - part.check.value) > 0.25) return false

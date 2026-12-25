@@ -22,6 +22,7 @@ import {
   type NmGrade,
   type NmMistakeCandidate,
 } from '@/engine'
+import { CASE_MESSAGE } from '@/engine/nomenclature/grade'
 import { balances, coefficientsOf, commonFactor } from './balance'
 import {
   atomCounts,
@@ -148,7 +149,7 @@ function fromEngine(g: NmGrade): RxGrade {
 }
 
 function parseWhole(text: string): number | null {
-  const t = text.trim().toLowerCase().replace(/\.$/, '').replace(/\s*(atoms?)$/, '')
+  const t = text.trim().toLowerCase().replace(/\s*\.$/, '').replace(/\s*(atoms?)$/, '')
   if (!/^\d+$/.test(t)) return null
   return Number(t)
 }
@@ -218,7 +219,7 @@ function addedCount(check: Extract<RxCheck, { kind: 'atom-count' }>): number {
 /** Her boxes as numbers, or why they cannot be read. '|' separates boxes; spaces or commas work too. */
 export function readCoefficients(text: string, count: number): { ok: true; values: number[] } | { ok: false; message: string } {
   const raw = text.includes('|') ? text.split('|') : text.trim().split(/[\s,]+/)
-  const boxes = raw.map((b) => b.trim())
+  const boxes = raw.map((b) => b.trim().replace(/^(\d+)\s*\.$/, '$1'))
   if (boxes.length !== count || boxes.some((b) => b === '')) return { ok: false, message: 'Type a whole number in every box, the 1s included.' }
   if (boxes.some((b) => !/^\d+$/.test(b))) return { ok: false, message: 'Each box takes a whole number, like 2.' }
   const values = boxes.map(Number)
@@ -262,10 +263,14 @@ function readTidy(text: string): { ok: true; tidy: string; parts: FormulaPart[];
   return { ok: true, tidy, parts: read.value.parts, waters: read.value.waters }
 }
 
+/** The right letters with other capitals: Co2 for CO2, CU for Cu. */
+const caseTwin = (hers: string, right: string): boolean => hers !== right && hers.toLowerCase() === right.toLowerCase()
+
 function gradeElement(check: Extract<RxCheck, { kind: 'element' }>, text: string): RxGrade {
   const her = readTidy(text)
   if (!her.ok) return invalid(her.message)
   if (her.waters !== null) return wrong('That has water in it; this box is for one free element.')
+  if (caseTwin(her.tidy, canonicalRxAnswer(check))) return invalid(CASE_MESSAGE)
   const counts = atomCounts(her.tidy)
   const name = elementName(check.symbol)
   if (counts.size !== 1) return wrong(`That is a compound. This box is for free ${name} on its own.`)
@@ -292,6 +297,7 @@ function gradeCombustion(check: Extract<RxCheck, { kind: 'combustion-product' }>
   const her = readTidy(text)
   if (!her.ok) return invalid(her.message)
   if (her.tidy === canonicalRxAnswer(check)) return correct()
+  if (caseTwin(her.tidy, canonicalRxAnswer(check))) return invalid(CASE_MESSAGE)
   if (check.carries === 'carbon') {
     if (her.tidy === 'CO') return mistakeOf('rx_combustion_products', COMBUSTION_WITNESS.CO)
     if (her.tidy === 'C') return mistakeOf('rx_combustion_products', COMBUSTION_WITNESS.C)

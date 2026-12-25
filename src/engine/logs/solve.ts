@@ -20,7 +20,7 @@ import type { Rational, VarName } from '@/shared/types'
 import { rat, ratDiv, ratNeg, ratToNumber, ratToString } from '@/notation/rational'
 import { collectVars, compileExpression, evalNode, nearlyEqual, substituteVars, tryConst, type MathNode } from '../math'
 import { patternHit } from '../matchers/catalog'
-import { makeStatement, parseExpression, parseStatement, singleRelation } from '../parse'
+import { bareNumber, dropApproxSign, dropFullStop, inParentheses, makeStatement, parseExpression, parseStatement, singleRelation } from '../parse'
 import { exactEval, surdAdd, surdOf, surdScale, surdSqrt, surdToNumber, surdToText, Unsupported } from '../functions/exact'
 import { polyDeg, rationalRoots, ratFnOf, type Poly } from '../functions/poly'
 import type { Relation } from '../types'
@@ -674,8 +674,9 @@ function valueOf(text: string, v: string): AnswerValue | { error: string; positi
   if (val === 'undef') return { error: 'That value is undefined as written. Check the input of each log.', position: 0 }
   const ex = tryExact(p.node)
   const rational = ex && ex !== 'undef' ? exactIsRational(ex) && !/(log|ln|e\b|exp|sqrt|cbrt)/.test(p.text) : false
-  const m = text.trim().replace(/[−–]/g, '-').match(/^[-+]?\d*\.(\d+)$/)
-  return { value: val, text: p.text, rational, places: m ? m[1]!.length : null }
+  const bare = bareNumber(text)
+  const m = bare.match(/^[-+]?\d*\.(\d+)$/)
+  return { value: val, text: m || /^[-+]?\d+$/.test(bare) ? bare : p.text, rational, places: m ? m[1]!.length : null }
 }
 
 /** Splits at top-level commas (log(8, 2) keeps its comma). */
@@ -687,7 +688,7 @@ function splitTop(text: string): string[] {
     const c = text[i]
     if (c === '(' || c === '[' || c === '{') depth++
     else if (c === ')' || c === ']' || c === '}') depth--
-    else if (c === ',' && depth === 0) {
+    else if ((c === ',' || c === ';') && depth === 0) {
       out.push(text.slice(start, i))
       start = i + 1
     }
@@ -696,13 +697,22 @@ function splitTop(text: string): string[] {
   return out.map((s) => s.trim()).filter(Boolean)
 }
 
-/** "x = 5 or x = -2", "5, -2", "{5}", "x = log(7)/log(2)", "no solution". */
+/** "0 3" is a list with its comma left out; "1 1/2" may be one mixed number, so it is not split. */
+function spacedNumbers(t: string): string {
+  const words = t.split(/\s+/)
+  const number = /^[-+]?(?:\d+(?:\.\d+)?|\.\d+)(?:\/\d+)?$/
+  return words.length > 1 && words.every((w) => number.test(w)) && !/\d\s+\d+\/\d/.test(t) ? words.join(', ') : t
+}
+
+/** "x = 5 or x = -2", "5, -2", "5; -2", "{5}", "(5, -2)", "±5", "x = log(7)/log(2)", "no solution". */
 export function parseSolutionAnswer(answer: string, v = 'x'): SolutionAnswer {
-  let t = (answer ?? '').trim()
+  let t = dropFullStop(dropApproxSign((answer ?? '').trim())).trim().replace(/[−–—]/g, '-')
   if (!t) return { ok: false, message: 'Type your answer first.' }
   if (NONE.test(t)) return { ok: true, values: [], none: true }
   const braces = t.match(/^\{(.*)\}$/)
   if (braces) t = braces[1]!.trim()
+  if (inParentheses(t) && splitTop(t.slice(1, -1)).length > 1) t = t.slice(1, -1).trim()
+  t = spacedNumbers(t)
   // "x = 3, x = -2" and "x = 3 and x = -2" list the solutions the way "or" does.
   const parts = splitTop(t)
   if (parts.length > 1 && parts.every((p) => /=/.test(p))) t = parts.join(' or ')
@@ -723,7 +733,8 @@ export function parseSolutionAnswer(answer: string, v = 'x'): SolutionAnswer {
     return { ok: true, values, none: false }
   }
   const values: AnswerValue[] = []
-  for (const part of splitTop(t.replace(/\s+or\s+/gi, ','))) {
+  const parted = splitTop(t.replace(/\s+or\s+/gi, ',')).flatMap((p) => (/±|\+\/-|^\+-/.test(p) ? [p.replace(/±|\+\/-|\+-/, '+').replace(/^\+/, ''), p.replace(/±|\+\/-|\+-/, '-')] : [p]))
+  for (const part of parted) {
     const val = valueOf(part, v)
     if ('error' in val) return { ok: false, message: val.error, position: val.position, ...(val.length ? { length: val.length } : {}) }
     values.push(val)
@@ -960,7 +971,7 @@ export function gradeLogEquation(equation: string, answer: string, opts: { decim
     const h = extra[0]!
     const ext = a.extraneous.find((e) => near(h.value, e.value, 1e-7))
     if (ext) return { verdict: 'mistake', mistake: 'log_extraneous_kept', pattern: patternHit('log_extraneous_kept', ext.sentence), witness: ext.sentence, explanation }
-    return { verdict: 'wrong', message: `${v} = ${display(h.text)} does not solve ${display(a.equation)}: ${checkSentence(equation, v, h.value, opts.vars)}`, explanation }
+    return { verdict: 'wrong', message: `${v} = ${display(h.text)} does not solve ${display(equation)}: ${checkSentence(equation, v, h.value, opts.vars)}`, explanation }
   }
   if (parsed.none) return { verdict: 'wrong', message: `This equation has ${right.length === 1 ? 'a solution' : `${right.length} solutions`}: check your algebra, then check each candidate in the original.`, explanation }
   return { verdict: 'wrong', message: `You have ${herVals.length} of the ${right.length} solutions. Look for the one you are missing.`, explanation }

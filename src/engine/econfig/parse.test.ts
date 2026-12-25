@@ -124,7 +124,7 @@ describe('parseConfiguration: errors point at the character', () => {
 
   it('a stray character', () => {
     expect(failure('1s2 + 2s2')).toEqual({ message: '“+” does not belong in a configuration. Write the subshells like 1s2 2s2 2p6.', position: 4, length: 1 })
-    expect(failure('1s2 2s2.')).toMatchObject({ position: 7, length: 1 })
+    expect(failure('1s2 2s2!')).toMatchObject({ position: 7, length: 1 })
     expect(failure('²s2')).toMatchObject({ position: 0, length: 1 })
   })
 

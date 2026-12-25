@@ -1,6 +1,7 @@
 import { calcPanels } from '@/content/calc'
 import { makeRng } from '@/content/rng'
 import type { DifficultyKnobs, ProblemInstance, TemplateDef } from '@/content/types'
+import { pretty } from '@/engine/functions/text'
 import { addConst, prettyInt, xShift } from '../format'
 import { INVERSE_INSTRUCTIONS, inverseId, step, undoConstNudge, undoConstTag } from './shared'
 
@@ -54,7 +55,7 @@ export const inverseQuadraticNotTemplate: TemplateDef = {
     const divNudge = `Divide both sides by ${prettyInt(a)}, the number multiplying the square.`
     const rootNudge = `Undo the square with a square root — and keep both signs: ±. Two opposite numbers square to the same thing (${squared(k - h)} = ${squared(twin - h)} = 4), and that ± is exactly why f is not one-to-one.`
     const branchNudge = (v: string) =>
-      `${undoConstNudge(-h, v)} Do it on both branches. Restrict f to x ≥ ${prettyInt(h)} and only the + branch survives: y = ${bonusInverse}.`
+      `${undoConstNudge(-h, v)} Do it on both branches. Restrict f to x ≥ ${prettyInt(h)} and only the + branch survives: y = ${pretty(bonusInverse)}.`
 
     return {
       id: inverseId('inv.quadratic-not', seed),

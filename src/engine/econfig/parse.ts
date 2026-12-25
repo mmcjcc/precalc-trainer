@@ -13,6 +13,7 @@
  */
 import type { ParseError } from '@/shared/types'
 import { ELEMENTS, type ElementInfo } from '../chem/elements'
+import { withoutFullStop } from '../chem/typed'
 import { plainSuperscripts } from './model'
 import type { ConfigurationParse, ParsedCore, ParsedTerm, SpeciesAnswerParse, SubshellLetter } from './types'
 
@@ -46,7 +47,7 @@ function elementBySymbolLoose(symbol: string): ElementInfo | undefined {
 const TOO_MANY = 'No subshell holds that many electrons. Write the count as one or two digits, like 2p6 or 3d10.'
 
 export function parseConfiguration(text: string): ConfigurationParse {
-  const src = text ?? ''
+  const src = withoutFullStop(text ?? '')
   if (src.trim() === '') return error('Type the configuration, like 1s2 2s2 2p3.', 0)
   let i = 0
   let core: ParsedCore | null = null
@@ -152,7 +153,7 @@ function elementByName(name: string): ElementInfo | undefined {
  * the case. A charge is optional (null when she wrote none).
  */
 export function parseSpeciesAnswer(text: string): SpeciesAnswerParse {
-  const src = text ?? ''
+  const src = withoutFullStop(text ?? '')
   const lead = src.length - src.trimStart().length
   const t = plainSuperscripts(src).trim()
   if (t === '') return error('Type the element’s symbol or name, like Fe or iron.', 0)

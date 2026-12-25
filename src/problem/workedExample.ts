@@ -8,6 +8,7 @@ import { checkLogRewrite, checkLogStep, gradeLogEquation } from '@/engine'
 import { formulaDisplay } from '@/engine/nomenclature'
 import { verifyTrigStep } from '@/engine/trig'
 import { expLogStepContext, trigIdentitiesStepContext } from '@/problem/cardSources'
+import { say } from '@/content/modules/explog/parts'
 import { stageDisplay } from '@/content/modules/geometry/grade'
 import { plain as optPlain } from '@/content/modules/optimization/text'
 import { plain as trigPlain } from '@/content/modules/trig/text'
@@ -122,6 +123,9 @@ function optText(text: string): string {
   return optPlain(text).replaceAll('$', '')
 }
 
+/** An answer in app syntax as she reads it: "log_3(x^2/cbrt(n))" is log₃(x²/∛(n)). */
+const readable = (text: string): string => show(say(text))
+
 function withoutDollars(text: string): string {
   return text.replaceAll('$', '')
 }
@@ -137,7 +141,8 @@ function withUnit(display: string, unit: string): string {
  * are not drawn, so they are not her numbers and do not count.
  */
 function carriedFigure(ans: AnswerSpec): unknown {
-  if (ans.type === 'geometry') return ans.figure.points.length > 0 ? ans.figure : undefined
+  // An angle described in words is drawn as the same plain angle every time: her numbers are in the sentence.
+  if (ans.type === 'geometry') return ans.figure.points.length > 0 && ans.question !== 'words' ? ans.figure : undefined
   if (ans.type === 'obliqueTriangles') return ans.oblique
   if (
     ans.type === 'angleMeasure' ||
@@ -244,7 +249,7 @@ function buildStepsExample(sibling: ProblemInstance): WorkedStepsExample | null 
       lines,
       conclusion: {
         label: 'Simplified difference quotient',
-        items: [{ label: '[f(x + h) - f(x)] / h', value: ans.simplified }],
+        items: [{ label: '[f(x + h) - f(x)] / h', value: readable(ans.simplified) }],
       },
       everyLineChecked: lines.every((l) => l.checked),
     }
@@ -283,8 +288,8 @@ function buildStepsExample(sibling: ProblemInstance): WorkedStepsExample | null 
       conclusion: {
         label: 'Solution set',
         items: [
-          { label: 'Interval notation', value: sibling.answer.interval },
-          { label: 'Set-builder notation', value: sibling.answer.setBuilder },
+          { label: 'Interval notation', value: readable(sibling.answer.interval) },
+          { label: 'Set-builder notation', value: readable(sibling.answer.setBuilder) },
         ],
       },
       everyLineChecked: lines.every((l) => l.checked),
@@ -326,7 +331,7 @@ function buildStepsExample(sibling: ProblemInstance): WorkedStepsExample | null 
       lines,
       conclusion: {
         label: 'Inverse function',
-        items: [{ label: 'f⁻¹(x)', value: sibling.answer.inverse }],
+        items: [{ label: 'f⁻¹(x)', value: readable(sibling.answer.inverse) }],
       },
       everyLineChecked: lines.every((l) => l.checked),
     }
@@ -365,7 +370,7 @@ function buildStepsExample(sibling: ProblemInstance): WorkedStepsExample | null 
       lines,
       conclusion: {
         label: sibling.answer.question === 'expand' ? 'Expanded form' : 'Single logarithm',
-        items: [{ label: 'Result', value: sibling.answer.answerText }],
+        items: [{ label: 'Result', value: readable(sibling.answer.answerText) }],
       },
       everyLineChecked: lines.every((l) => l.checked),
     }
@@ -403,7 +408,7 @@ function buildStepsExample(sibling: ProblemInstance): WorkedStepsExample | null 
       lines,
       conclusion: {
         label: sibling.answer.question === 'verify' ? 'Verified identity' : 'Simplified expression',
-        items: [{ label: sibling.answer.question === 'verify' ? 'Right-hand side' : 'Result', value: sibling.answer.answerText }],
+        items: [{ label: sibling.answer.question === 'verify' ? 'Right-hand side' : 'Result', value: readable(sibling.answer.answerText) }],
       },
       everyLineChecked: lines.every((l) => l.checked),
     }
@@ -444,7 +449,7 @@ function buildStepsExample(sibling: ProblemInstance): WorkedStepsExample | null 
       lines,
       conclusion: {
         label: 'Solution',
-        items: [{ label: 'x', value: sibling.answer.answerText }],
+        items: [{ label: 'x', value: readable(sibling.answer.answerText) }],
       },
       everyLineChecked: lines.every((l) => l.checked),
     }
@@ -777,11 +782,14 @@ function buildPartsForAnswer(sibling: ProblemInstance, ans: AnswerSpec, cards: r
     }
 
     case 'expLogGraphs': {
-      if (ans.question === 'match') return null
+      // An example has room for one picture: the sibling that shows a graph and prints four formulas serves both kinds.
+      const matching = ans.question === 'match'
+      if (matching && ans.matchMode !== 'equation') return null
+      const formulas = (ans.candidates ?? []).map((c) => `${c.letter}: ${ans.fnName}(x) = ${say(c.f)}`)
       return {
         kind: 'parts',
         sibling,
-        prompt: ans.prompt,
+        ...(matching ? { statement: ans.prompt, prompt: formulas.join('; '), graph: ans.graph } : { prompt: ans.prompt }),
         parts: ans.stages.map((stage) => {
           const rule = findRule(cards, stage.ruleCard)
           let answer = stage.answerText
@@ -1307,6 +1315,8 @@ function buildKitExample(instance: ProblemInstance, hers: PartsAnswer, offset: n
 export function problemKey(p: ProblemInstance): string {
   if (p.answer.type === 'graphFeatures') return JSON.stringify([p.answer.turns, p.answer.leftEnd, p.answer.rightEnd])
   if (p.answer.type === 'piecewiseRate' && p.answer.pieces) return JSON.stringify([p.statementText, p.answer.pieces])
+  // The question is the same sentence every time, and the marks on the triangles are the problem.
+  if (p.answer.type === 'geometry' && p.answer.question === 'congruentWhich') return JSON.stringify(p.answer.figure)
   return p.statementText.trim()
 }
 

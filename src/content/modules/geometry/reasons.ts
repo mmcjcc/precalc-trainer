@@ -82,6 +82,33 @@ export const REASONS = [
 
 export type ReasonId = (typeof REASONS)[number]['id']
 
+/** Other names a book or a teacher uses, for the search box above the list. The list itself shows the label. */
+const SEARCH_NAMES: Partial<Record<ReasonId, string>> = {
+  'thm-cpctc': 'cpctc',
+  'post-sss': 'side side side',
+  'post-sas': 'side angle side',
+  'post-asa': 'angle side angle',
+  'post-aas': 'angle angle side theorem',
+  'thm-aas': 'angle angle side postulate',
+  'post-hl': 'hypotenuse leg theorem',
+  'thm-hl': 'hypotenuse leg postulate',
+  'thm-isos': 'base angles',
+  'thm-isos-conv': 'base angles',
+  'post-aa': 'angle angle',
+  'thm-sas-sim': 'side angle side',
+  'thm-sss-sim': 'side side side',
+  'prop-cross': 'cross multiply multiplication means extremes property',
+  'cong-refl': 'shared side common side',
+}
+const SMALL_WORDS: ReadonlySet<string> = new Set(['a', 'an', 'and', 'are', 'for', 'in', 'is', 'of', 'on', 'that', 'the', 'to', 'thm'])
+
+/** True when the reason has every word she typed, or its start, in any order. An empty search finds every reason. */
+export function reasonFits(id: ReasonId, search: string): boolean {
+  const where = ` ${reasonLabel(id)} ${SEARCH_NAMES[id] ?? ''}`.toLowerCase()
+  const words = search.toLowerCase().split(/[^a-z]+/).filter((w) => w !== '' && !SMALL_WORDS.has(w))
+  return words.every((w) => where.includes(` ${w}`))
+}
+
 const BY_ID = new Map<string, (typeof REASONS)[number]>(REASONS.map((reason) => [reason.id, reason]))
 
 export function isReason(id: string): id is ReasonId {

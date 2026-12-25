@@ -72,14 +72,14 @@ part's bracketed answer.
   transition metals, metalloids, C and Si (no single clean noble-gas ion in `commonCharges`; the
   brief's variable-charge door was left closed — no chapter 8 template handles two charges, and
   Fe²⁺/Fe³⁺ ions are not noble-gas configurations, so they would break the unit's own story);
-  Sn and Pb (two charges, neither noble-gas); Fr and Ra (radioactive, and reserved as the worked
-  species of the rule cards and catalog examples so those can never leak an answer).
+  Sn and Pb (two charges, neither noble-gas); Fr and Ra (radioactive). The worked species of the
+  rule cards and catalog examples are Ag and Zn, in no pool, and Cs where a part never asks for it.
 - **Reserved formulas:** NaCl, MgO, Al₂O₃, KCl, CaCl₂, KF are catalog-example compounds (the ch7
   rule), so `ib.transfer` never asks for them (82 of 88 pairs remain). `ib.props` still uses all
   88 pairs: its answers are explanation sentences, so a formula in a catalog example shows nothing.
 - **Leak discipline:** `assertIonicBonding` runs for every generated seed — answers re-derived from
   the checks, every trap grades to exactly its id, and no hint, nudge, prompt, witness or rule card
-  contains that part's answer (rule-card counts are written in words; examples use Fr/Ra/Ga). The
+  contains that part's answer (rule-card counts are written in words; examples use Ag/Zn/Cs/Ga). The
   review test extends this to catalog titles and lessons over 1000 seeds per template. Catalog
   wrong→right EXAMPLES of the reused `ec_`/`nm_` entries do print `[Ar]` and `MgO`, which can be
   answers here; the flow's GradeNote blanks an example that shows the part's answer (the same

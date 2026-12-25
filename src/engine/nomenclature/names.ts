@@ -7,13 +7,15 @@
  *    triiodide, tetraiodide/tetriodide (a prefix's final a or o before a word that starts with a vowel);
  *  - aliases: bicarbonate (hydrogen carbonate), bisulfate, bisulfite, hydriodic (hydroiodic), ethanoate and
  *    ethanoic (acetate, acetic), dimercury and dimercury(I) (mercury(I));
- *  - hyphens inside a word (mono-oxide) are dropped.
+ *  - hyphens inside a word (mono-oxide) are dropped, and a prefix written apart (hexa fluoride, hypo chlorous) is joined;
+ *  - a full stop at the end, which a phone adds, is dropped.
  *
  * Not names, `invalid` with a message (not an attempt): an Arabic numeral for a charge (iron(3), iron 3+), a
  * Roman numeral without parentheses (iron III chloride), a malformed numeral, a classical name (ferric chloride:
  * the class uses the Stock system), digits anywhere else, and characters that are not letters, spaces or
  * parentheses. A formula typed where a name is asked is caught by the graders (they try the formula reader).
  */
+import { withoutFullStop } from '../chem/typed'
 import { CLASSICAL_NAMES } from './data'
 import { romanValue } from './text'
 import type { NameParse, NameReading, NmParseError } from './types'
@@ -58,7 +60,7 @@ export function nameKey(text: string): string {
   s = s.replace(/([a-z])-(?=[a-z])/g, '$1')
   s = s.replace(/-/g, ' ').replace(/\s+/g, ' ').trim()
   s = s.replace(/sulph/g, 'sulf').replace(/aluminium/g, 'aluminum').replace(/caesium/g, 'cesium')
-  s = s.replace(/\b(mono|di|tri|tetra|penta|hexa|hepta|octa|nona|deca) hydrate\b/g, '$1hydrate')
+  s = s.replace(/\b(mono|di|tri|tetra|penta|hexa|hepta|octa|nona|deca|hydro|per|hypo|bi) (?=[a-z])/g, '$1')
   const words = s.split(' ').filter((w) => w !== '')
   const out: string[] = []
   for (const w of words) {
@@ -80,7 +82,7 @@ const ROMAN_WORD = /^(?:i|ii|iii|iv|v|vi|vii|viii|ix|x)$/i
 
 /** Reads a name she typed: validation (see the file comment) and the key. Never throws. */
 export function readName(text: string): NameParse {
-  const src = text ?? ''
+  const src = withoutFullStop(text ?? '')
   if (src.trim() === '') return bad('unreadable', 'Type the name first.', 0)
   const digit = src.search(/[0-9₀-₉⁰⁴-⁹¹²³]/)
   if (digit >= 0) {

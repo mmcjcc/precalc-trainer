@@ -16,10 +16,24 @@ import type { FunctionGrade, SetMistakeCandidate } from './types'
 /** The only variable a Unit 1 function uses. */
 export const FN_VARS = ['x'] as const
 
+/** The same formula with x where `letter` stands on its own. */
+function inputAsX(text: string, letter: string): string {
+  return letter.toLowerCase() === 'x' ? text : text.replace(new RegExp(`(?<![A-Za-z])${letter}(?![A-Za-z])`, 'gi'), 'x')
+}
+
+/** The formula with x for its input: 1/u^2 is 1/x^2. Unchanged when it has an x, or more than one other letter. */
+export function withInputX(text: string): string {
+  const letters = new Set(text.replace(/^[^=]*=/, '').replace(/sqrt|cbrt|abs|log|ln|pi|sin|cos|tan/gi, '#').match(/[A-Za-z]/g) ?? [])
+  const [only] = letters
+  return letters.size === 1 && only && !/[xe]/i.test(only) && !/^[^=]*=/.test(text) ? inputAsX(text, only) : text
+}
+
 /** "f(x) = x^2 + 1" or "x^2 + 1" → the parsed right-hand side. */
 export function parseFunction(text: string): { ok: true; node: MathNode; text: string } | { ok: false; error: ParseError } {
-  const label = text.match(/^\s*[a-z]\s*\(\s*x\s*\)\s*=/i)
-  const body = label ? text.slice(label[0].length) : text
+  // "f(x) =", "f(u) =" (u is then the input), "y =", "f =" or just "=" in front.
+  const label = text.match(/^\s*(?:[a-z]\s*\(\s*([a-z])\s*\)|[a-wyz])?\s*=/i)
+  const rest = label ? text.slice(label[0].length) : text
+  const body = label?.[1] ? inputAsX(rest, label[1]) : rest
   const p = parseExpression(body, FN_VARS)
   if (p.ok || !label) return p
   return { ok: false, error: { ...p.error, position: p.error.position + label[0].length } }

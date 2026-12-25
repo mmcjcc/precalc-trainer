@@ -34,7 +34,7 @@ describe('gradeEquation — equivalent forms are correct', () => {
     [makeTransform('square', { a: '1/2', k: '-3/4' }), '0.5x^2 - 0.75'],
     [makeTransform('sqrt', { b: -1, h: -2 }), 'sqrt(-x - 2)'],
   ])('%#: %s', (spec, answer) => {
-    expect(gradeEquation(spec as TransformSpec, answer)).toEqual({ verdict: 'correct', message: `Correct: g(x) = ${explicitFormula(spec as TransformSpec).replace(/-/g, '−')}.` })
+    expect(gradeEquation(spec as TransformSpec, answer)).toEqual({ verdict: 'correct', message: `Correct: g(x) = ${explicitFormula(spec as TransformSpec).replace(/sqrt\(/g, '√(').replace(/cbrt\(/g, '∛(').replace(/-/g, '−')}.` })
     expect(isSameFunction(spec as TransformSpec, answer)).toBe(true)
   })
 })
@@ -107,16 +107,16 @@ describe('gradeEquation — each named mistake', () => {
     [parabola, '-0.5(x - 3)^2 + 1', 'v_factor_inverted', 'Stretch vertically by a factor of 2 multiplies every output by 2: −2(x − 3)^2 + 1. Your formula multiplies by 1/2: at x = 4, g(4) = −1 but your formula gives 1/2.'],
     [parabola, '(-2(x - 3))^2 + 1', 'v_factor_inside', 'The −2 multiplies the OUTPUT of f, so it goes in front: −2(x − 3)^2 + 1. Inside the parentheses it multiplies x instead, a horizontal change: at x = 4, g(4) = −1 but your formula gives 5.'],
     [parabola, '-2(x - 3 + 1)^2', 'v_shift_inside', 'The + 1 is added to the OUTPUT of f, so it goes after f: −2(x − 3)^2 + 1. Inside f it moves the graph sideways instead: at x = 3, g(3) = 1 but your formula gives −2.'],
-    [root, '-sqrt(2x - 3) + 1', 'unfactored_shift', 'The shift right 3 applies to x itself: x becomes x − 3, so the inside is 2(x − 3) = 2x − 6: −sqrt(2(x − 3)) + 1. Your inside 2x − 3 factors as 2(x − 3/2), a shift right 3/2.'],
-    [root, '-sqrt(2(x - 6)) + 1', 'unfactored_shift', 'Factor 2 out of 2x − 6: 2x − 6 = 2(x − 3), so the shift is right 3: −sqrt(2(x − 3)) + 1. Your formula has 2(x − 6), a shift right 6.'],
-    [root, 'sqrt(6 - 2x) + 1', 'reflection_wrong_axis', 'A reflection over the x-axis changes the sign of the OUTPUT, so the minus sign goes in front of f: −sqrt(2(x − 3)) + 1. Your formula puts it on x inside f, which reflects over the y-axis: at x = 5, g(5) = −1, but your formula is undefined there.'],
-    [root, 'sqrt(2x - 6) + 1', 'missing_reflection', 'g is reflected over the x-axis, so the minus sign goes in front of f: −sqrt(2(x − 3)) + 1. Your formula is not reflected: at x = 5, g(5) = −1 but your formula gives 3.'],
-    [root, '-sqrt((x - 3)/2) + 1', 'h_factor_inverted', 'Compress horizontally by a factor of 1/2 multiplies every x-value by 1/2, so x is replaced by 2x inside f: −sqrt(2(x − 3)) + 1. Your formula has (1/2)x, which would stretch horizontally by a factor of 2 instead.'],
+    [root, '-sqrt(2x - 3) + 1', 'unfactored_shift', 'The shift right 3 applies to x itself: x becomes x − 3, so the inside is 2(x − 3) = 2x − 6: −√(2(x − 3)) + 1. Your inside 2x − 3 factors as 2(x − 3/2), a shift right 3/2.'],
+    [root, '-sqrt(2(x - 6)) + 1', 'unfactored_shift', 'Factor 2 out of 2x − 6: 2x − 6 = 2(x − 3), so the shift is right 3: −√(2(x − 3)) + 1. Your formula has 2(x − 6), a shift right 6.'],
+    [root, 'sqrt(6 - 2x) + 1', 'reflection_wrong_axis', 'A reflection over the x-axis changes the sign of the OUTPUT, so the minus sign goes in front of f: −√(2(x − 3)) + 1. Your formula puts it on x inside f, which reflects over the y-axis: at x = 5, g(5) = −1, but your formula is undefined there.'],
+    [root, 'sqrt(2x - 6) + 1', 'missing_reflection', 'g is reflected over the x-axis, so the minus sign goes in front of f: −√(2(x − 3)) + 1. Your formula is not reflected: at x = 5, g(5) = −1 but your formula gives 3.'],
+    [root, '-sqrt((x - 3)/2) + 1', 'h_factor_inverted', 'Compress horizontally by a factor of 1/2 multiplies every x-value by 1/2, so x is replaced by 2x inside f: −√(2(x − 3)) + 1. Your formula has (1/2)x, which would stretch horizontally by a factor of 2 instead.'],
     [root, '-sqrt(2(x - 3) + 1)', 'v_shift_inside', null],
-    [root, '-sqrt(2(x + 3)) + 1', 'h_shift_reversed', 'g shifts right 3, so x − 3 goes inside f: −sqrt(2(x − 3)) + 1. Your formula has x + 3, a shift left 3: its start point is (−3, 1), not (3, 1).'],
+    [root, '-sqrt(2(x + 3)) + 1', 'h_shift_reversed', 'g shifts right 3, so x − 3 goes inside f: −√(2(x − 3)) + 1. Your formula has x + 3, a shift left 3: its start point is (−3, 1), not (3, 1).'],
     [makeTransform('reciprocal', { a: 3, h: 1, k: 2 }), '3/(x + 1) + 2', 'h_shift_reversed', 'g shifts right 1, so x − 1 goes inside f: 3/(x − 1) + 2. Your formula has x + 1, a shift left 1: its vertical asymptote is x = −1, not x = 1.'],
     [makeTransform('reciprocal', { a: 3, h: 1, k: 2 }), '(3 - 2x + 2)/(x - 1)', 'v_shift_reversed', 'g shifts up 2, so + 2 goes after f: 3/(x − 1) + 2. Your formula has − 2: its horizontal asymptote is y = −2, not y = 2.'],
-    [makeTransform('sqrt', { b: -1, h: -2 }), 'sqrt(x + 2)', 'missing_reflection', 'g is reflected over the y-axis, so x is multiplied by −1 inside f: sqrt(−(x + 2)). Your formula is not reflected: at x = −1 your formula gives 1, but g(−1) is undefined: the inside −(x + 2) is −1 there, and the square root of a negative number is undefined.'],
+    [makeTransform('sqrt', { b: -1, h: -2 }), 'sqrt(x + 2)', 'missing_reflection', 'g is reflected over the y-axis, so x is multiplied by −1 inside f: √(−(x + 2)). Your formula is not reflected: at x = −1 your formula gives 1, but g(−1) is undefined: the inside −(x + 2) is −1 there, and the square root of a negative number is undefined.'],
     [makeTransform('sqrt', { b: -1, h: -2 }), '-sqrt(x + 2)', 'reflection_wrong_axis', null],
   ])('%#: %s → %s', (spec, answer, kind, witness) => {
     const g = gradeEquation(spec as TransformSpec, answer)
@@ -172,7 +172,7 @@ describe('gradeEquation: the horizontal factor written in front', () => {
     expect(gradeEquation(s, 'sqrt(3x + 3)').verdict).toBe('correct')
     const g = gradeEquation(s, '3sqrt(x + 1)')
     expect(g).toMatchObject({ verdict: 'mistake', mistake: 'h_factor_outside' })
-    expect(g.verdict === 'mistake' && g.witness).toContain('A horizontal stretch or compression changes the INPUT of f, so its number goes inside, multiplying x: sqrt(3(x + 1)).')
+    expect(g.verdict === 'mistake' && g.witness).toContain('A horizontal stretch or compression changes the INPUT of f, so its number goes inside, multiplying x: √(3(x + 1)).')
     expect(gradeEquation(s, '(1/3)sqrt(x + 1)')).toMatchObject({ verdict: 'mistake', mistake: 'h_factor_outside' })
   })
 

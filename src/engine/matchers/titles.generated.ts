@@ -187,6 +187,7 @@ export const MISTAKE_TITLES: Readonly<Record<string, string>> = {
   geo_counterexample_hypothesis: "A counterexample has to fit the hypothesis",
   geo_cpctc_too_soon: "The triangles come before their parts",
   geo_cross_multiplied_wrong: "Cross-multiply across the equals sign",
+  geo_cube_edges_for_faces: "A cube has six faces",
   geo_cyclic_not_supplementary: "Opposite angles of an inscribed quadrilateral add to a straight angle",
   geo_deny_hypothesis: "Denying the if-part does not deny the then-part",
   geo_diagonal_half_as_whole: "A diagonal is twice its half",

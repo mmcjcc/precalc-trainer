@@ -372,6 +372,7 @@ const W = {
   added: 'You added the squares. That side is a leg, so the squares are subtracted.',
   subtracted: 'You subtracted the squares. That side is the hypotenuse, so the squares are added.',
   notRoot: 'You stopped at the square of the length. Take the square root.',
+  edges: 'You divided the total area by twelve, the number of edges. A cube has six faces, so divide by six. That gives the area of one face, and the edge is its square root.',
   faceForEdge: 'That is the area of one face. The edge is its square root.',
   doubledBase: 'You left the half off the area of the triangular base.',
 } as const
@@ -1115,7 +1116,7 @@ function buildPrism(spec: PrismSpec, pose: Pose, rng: Rng): GeoBuilt | null {
           { id: 'trig_side_not_rooted', value: over(Tq, 6), witness: W.faceForEdge },
           { id: 'geo_bases_left_off', value: fourFaces, witness: W.fourFaces },
           { id: 'geo_prism_one_base', value: fiveFaces, witness: W.oneBase },
-          { id: 'geo_perimeter_for_area', value: over(Tq, 12), witness: W.perim },
+          { id: 'geo_cube_edges_for_faces', value: over(Tq, 12), witness: W.edges },
         ],
       })
     } else if (kind === 'lateral') {

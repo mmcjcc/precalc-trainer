@@ -772,6 +772,7 @@ const COURSE_SPECIES: readonly Species[] = [
       'geo_prism_one_base',
       'geo_pyramid_two_bases',
       'geo_lateral_edge_for_slant',
+      'geo_cube_edges_for_faces',
       'geo_partition_part_ratio',
       'geo_partition_wrong_end',
       'geo_centroid_div_two',

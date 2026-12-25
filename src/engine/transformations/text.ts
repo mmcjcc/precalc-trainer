@@ -29,6 +29,22 @@ export function toRational(v: RatLike): Rational | null {
   return rat(v.n, v.d)
 }
 
+/**
+ * Is `typed` a decimal that was rounded (or cut off) from `right`, like 2.33 or 2.3333333333 for 7/3? Two decimals at
+ * least, and only where no decimal is exact.
+ */
+export function isRoundedDecimal(typed: string, right: Rational): boolean {
+  const m = /^\(?([+-]?\d*\.(\d{2,}))\)?$/.exec(typed.trim().replace(/[−–—]/g, '-').replace(/\s+/g, ''))
+  if (!m) return false
+  let d = right.d
+  while (d % 2 === 0) d /= 2
+  while (d % 5 === 0) d /= 5
+  const [her, exact, step] = [Number(m[1]), right.n / right.d, 10 ** -m[2]!.length]
+  const off = Math.abs(her - exact)
+  const cutOff = Math.abs(her) <= Math.abs(exact) && off < step
+  return d !== 1 && (cutOff || off <= Math.max(step * 0.5001, 1e-12))
+}
+
 /** Both coordinates readable → an ExactPoint, else null. */
 export function toPoint(p: PointLike): ExactPoint | null {
   const x = toRational(p.x)

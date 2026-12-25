@@ -52,7 +52,7 @@ export interface Slip extends MeasuredSlip {
 type Measured = Extract<Part, { kind: 'measured' }>
 
 /**
- * The kit leaves out a slip whose first dropped digit is a 5. Only an exact half can be rounded two ways, so any other one
+ * The kit keeps a slip whose first dropped digit is a 5 apart, in `moreTraps`. Only an exact half can be rounded two ways, so any other one
  * is put back here: 12.4 ÷ 7.40 = 1.6757 is 1.68 for everybody. Null when the slip was left out for another reason.
  */
 function putBack(made: Measured, slip: Slip): PartTrap | null {
@@ -68,7 +68,8 @@ function putBack(made: Measured, slip: Slip): PartTrap | null {
 /** `measuredPart` with three things more: `putBack`, slips that copy a given number, and an answer written with a power of ten where a book would. */
 export function part(base: MeasuredBase, task: SigFigTask, slips: readonly (Slip | false)[], from = MILLION): Measured {
   const own = slips.filter((s) => s !== false)
-  const made = measuredPart(base, task, own)
+  // Without the kit's own list of slips with a 5 next: here they stand among the traps, and the draws count on them.
+  const made = { ...measuredPart(base, task, own), moreTraps: undefined }
   const traps = own.flatMap((s) => {
     const trap = made.traps.find((t) => t.id === s.id && t.witness === s.witness) ?? putBack(made, s)
     return trap ? [s.given ? { ...trap, given: true as const } : trap] : []

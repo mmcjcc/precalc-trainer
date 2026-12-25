@@ -6,6 +6,7 @@ import type { PeriodicAnswer, PtCheck, PtDirection, PtStageId } from '@/content/
 import { pairsWith, singlesOut } from '@/content/vocabulary'
 import type { ErrorPatternId } from '@/shared/types'
 import { elementBySymbol, elementByZ, ELEMENTS, type ElementInfo } from '@/engine/chem/elements'
+import { withoutFullStop } from '@/engine/chem/typed'
 import {
   answerLeaks,
   blockOf,
@@ -18,6 +19,7 @@ import {
   ionLabel,
   isoOrder,
   largerIsAtom,
+  listRuns,
   listTokens,
   orderByData,
   orderByTrend,
@@ -81,6 +83,13 @@ const CORRECT = "That's right."
 const WRONG = "That doesn't match this problem."
 const WHOLE = 'Type a whole number.'
 const LIST = 'List every symbol in the question, separated by commas.'
+const MIXED_SIGNS = 'Use the same sign all the way through, or just commas.'
+const SIGNS_AGAINST: Record<PtDirection, string> = {
+  decreasing: 'With < between them, your list goes up. This question asks for a list that goes down, from the largest to the smallest.',
+  increasing: 'With > between them, your list goes down. This question asks for a list that goes up, from the smallest to the largest.',
+}
+/** A list from the wrong end also looks like the order of an opposite trend. */
+const WRONG_END = ' Check too which end the question starts from.'
 const CHOOSE = 'Choose one.'
 const UNKNOWN = "One of those symbols isn't an element, so this doesn't count yet."
 const BLOCK_MSG = 'Type one block letter.'
@@ -102,13 +111,13 @@ export function ptWork(answer: PeriodicAnswer, entries: Record<string, string> |
 }
 
 function phrase(text: string): string {
-  return text.trim().toLowerCase().replace(/−/g, '-').replace(/\./g, '').replace(/\s+/g, ' ')
+  return withoutFullStop(text.trim()).toLowerCase().replace(/−/g, '-').replace(/\s+/g, ' ')
 }
 
 function parseWhole(text: string): number | null {
   let t = phrase(text)
   t = t.replace(/^(period|group|row|column|valence|electrons)\s*[:=]?\s*/, '')
-  t = t.replace(/\s*electrons$/, '')
+  t = t.replace(/\s*(?:valence )?electrons?$/, '')
   t = t.replace(/(st|nd|rd|th)$/, '')
   if (!/^[+-]?\d+$/.test(t)) return null
   const n = Number(t)
@@ -208,7 +217,7 @@ function expectedSpecies(stage: PeriodicAnswer['stages'][number]): Species[] | n
   return parseList(stage.answerText)
 }
 
-function gradeRank(stage: PeriodicAnswer['stages'][number], text: string): PtGrade {
+function gradeRank(stage: PeriodicAnswer['stages'][number], direction: PtDirection, text: string): PtGrade {
   const tokens = listTokens(text)
   if (tokens.length < 2) return invalid(LIST)
   const parsed: Species[] = []
@@ -227,6 +236,9 @@ function gradeRank(stage: PeriodicAnswer['stages'][number], text: string): PtGra
   const expected = expectedSpecies(stage)
   if (!expected) return invalid(LIST)
   if (!sameSet(parsed, expected)) return invalid(LIST)
+  const runs = listRuns(text)
+  if (runs === 'both') return invalid(MIXED_SIGNS)
+  if (runs && runs !== direction) return invalid(SIGNS_AGAINST[direction])
   if (sameSpecies(parsed, expected)) return correct()
   for (const trap of stage.traps) {
     const want = parseList(trap.text)
@@ -257,7 +269,7 @@ export function gradePtStage(answer: PeriodicAnswer, stageId: PtStageId, text: s
       return gradeChoice(stage, text)
     case 'rank':
     case 'iso':
-      return gradeRank(stage, text)
+      return gradeRank(stage, stage.check.direction, text)
     default: {
       const never: never = stage.check
       return never
@@ -460,11 +472,13 @@ export function trapsFor(check: PtCheck): PtTrap[] {
         const other = check.property === 'radius' ? 'ionization' : 'radius'
         const otherIncreasing = strictDataOrder(check.zs, other)
         if (otherIncreasing) {
+          const text = formatSymbols(directed(otherIncreasing, check.direction))
           const witness =
-            check.property === 'radius'
+            (check.property === 'radius'
               ? 'You ordered them the way first ionization energy runs, not the way atomic radius runs.'
-              : 'You ordered them the way atomic radius runs, not the way first ionization energy runs.'
-          addTrap(out, answerText, 'pt_radius_like_ionization', formatSymbols(directed(otherIncreasing, check.direction)), witness)
+              : 'You ordered them the way atomic radius runs, not the way first ionization energy runs.') +
+            (text === formatSymbols(directed(increasing, opposite(check.direction))) ? WRONG_END : '')
+          addTrap(out, answerText, 'pt_radius_like_ionization', text, witness)
         }
       }
       addTrap(out, answerText, 'pt_trend_reversed', formatSymbols(directed(increasing, opposite(check.direction))), 'You listed them from the other end of the property.')
@@ -486,7 +500,7 @@ export function trapsFor(check: PtCheck): PtTrap[] {
         answerText,
         'pt_isoelectronic_electron_count',
         reversed,
-        'You ordered them by how many electrons the neutral atoms have. Every ion here has the same electron count, so the proton count is what changes the size.',
+        'You ordered them by how many electrons the neutral atoms have. Every ion here has the same electron count, so the proton count is what changes the size.' + WRONG_END,
       )
       break
     }

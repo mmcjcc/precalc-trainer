@@ -6,15 +6,15 @@ Branch `examples-parity` in `C:\work\expar`. Uncommitted for review. The "Exampl
 
 All of these are parts templates (`COVERED_PARTS_TEMPLATES`). None of these modules walks `nextStep`.
 
-Geometry, one `answer.type === 'geometry'` case (45):
+Geometry, one `answer.type === 'geometry'` case (48):
 
 - geoSegments: `gs.addition`, `gs.midpoint`, `gs.coord`
-- geoAngles: `ga.addition`, `ga.bisector`, `ga.pairs`
+- geoAngles: `ga.addition`, `ga.bisector`, `ga.pairs`, `ga.words`
 - geoLogic: `gl.related`, `gl.truth`, `gl.laws`
 - geoProof: `gp.reason`, `gp.algebraic`, `gp.twocolumn`
-- geoParallel: `gl3.solve`, `gl3.converse`, `gl3.slopes`
+- geoParallel: `gl3.pairs`, `gl3.solve`, `gl3.converse`, `gl3.slopes`
 - geoPolygonAngles: `gpa.triangle`, `gpa.polygon`
-- geoCongruence: `gc.parts`, `gc.solve`
+- geoCongruence: `gc.parts`, `gc.which`, `gc.solve`
 - geoIsosceles: `gi.solve`
 - geoTriangleProofs: `gt.twocolumn`
 - geoParallelograms: `gq.props`, `gq.prove`, `gq.coords`
@@ -47,13 +47,13 @@ Chemistry ch. 3–5, one case per answer type (26):
 
 Already-covered `opt.wall` and `opt.pens` now draw `OptFigure` in that same card. `qn.shapes` draws `OrbitalFigure` when the sibling's answer carries a figure. `trigIdentities` draws `TrigFigure` the same way when its figure is not `kind: 'none'`.
 
-## Excluded
+## Three geometry templates added later
 
-Three geometry templates are not on the allow-list. Putting one on the list would make `buildWorkedExample` return null for every seed: a sibling is rejected when the statement matches, or when both answers carry the same drawn figure. Check by generating two seeds and comparing `statementText` and `JSON.stringify(answer.figure)`.
+`gc.which`, `ga.words` and `gl3.pairs` were left off at first: `buildWorkedExample` rejects a sibling whose statement matches, or whose drawn figure is the same. They are on the list since the typed-answer pass.
 
-- `gc.which` — statement identical across seeds. `WHICH_PROMPT` in `src/content/modules/geometry/unit4Make.ts` is the only statement ("Which postulate or theorem, if any, proves the triangles congruent?"). The marks that make one problem different from the next live only in the figure, so an example that passed the statement guard would still be her sentence.
-- `ga.words` — stage would be fine, and the statements do differ (the numbers are in the sentence), but every seed draws the same unmarked angle (`plainAngle()` in `src/content/modules/geometry/figures.ts`). Both answers carry that figure, so the same-figure guard rejects every sibling.
-- `gl3.pairs` — same casualty. `drawTransversalPairs` always draws `transversalFigure(64, 18, false, …)`, so the diagram JSON is identical. Which two numbered angles are asked is only in the statement.
+- `gc.which` — the statement (`WHICH_PROMPT`) is the same sentence for every seed; the marks on the triangles are the problem. `problemKey` compares its figure instead of its statement. The worked line says which pairs the marks give and where they sit (`WHICH_WHY` in `src/content/modules/geometry/unit4Make.ts`).
+- `ga.words` — every seed draws the same unmarked angle (`plainAngle()`), and the numbers are in the sentence. `carriedFigure` leaves that figure out, so the statements decide.
+- `gl3.pairs` — the drawing now turns and changes its angle from seed to seed, so the guard finds siblings as it is.
 
 ## Decisions
 

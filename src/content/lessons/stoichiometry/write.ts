@@ -191,10 +191,11 @@ export function numberPart(base: Omit<MeasuredBase, 'hint'> & { hint?: string },
   const part = measuredPart({ hint: HINTS.measured, ...base }, task, slips)
   const copies = printed.map(Number)
   for (const trap of part.traps) if (copies.includes(Number(trap.answer))) trap.given = true
-  const kept = part.traps.map((trap) => ({ trap, ways: [slips.find((s) => s.witness === trap.witness)?.way] }))
+  const named = (p: ReturnType<typeof measuredPart>) => [...p.traps, ...(p.moreTraps ?? [])]
+  const kept = named(part).map((trap) => ({ trap, ways: [slips.find((s) => s.witness === trap.witness)?.way] }))
   for (const s of slips) {
     if (s.way === undefined || kept.some((k) => k.ways.includes(s.way))) continue
-    const own = measuredPart({ hint: HINTS.measured, ...base }, task, [s]).traps[0]
+    const own = named(measuredPart({ hint: HINTS.measured, ...base }, task, [s]))[0]
     kept.find((k) => k.trap.answer === own?.answer && k.ways[0] !== undefined)?.ways.push(s.way)
   }
   for (const { trap, ways } of kept) if (ways.length > 1) trap.witness = `That number comes from ${ways.join(', or from ')}. Check both steps.`
@@ -203,7 +204,7 @@ export function numberPart(base: Omit<MeasuredBase, 'hint'> & { hint?: string },
 
 /**
  * An earlier answer typed once more, as a slip: worked out in full, or else as it stands in her earlier box. 16.599 has a 5
- * next when it is cut to two figures and would go without a name, but what she types is 16.6.
+ * next when it is cut to two figures and would not stand among the traps, but what she types is 16.6.
  */
 export const sameAgain = (earlier: SigFigTask): Pick<MeasuredSlip, 'task' | 'value'>[] => [{ task: earlier }, { value: Number(answerText(earlier)) }]
 

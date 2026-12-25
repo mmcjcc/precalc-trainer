@@ -11,6 +11,7 @@
  *   two percents that do not total 100          → at_abundance_sum
  */
 import type { AtomBoxGrade, AtomGrade, AtomQuestion } from '@/shared/types'
+import { withoutFullStop } from '../chem/typed'
 import { sigFigPlaceName } from '../sigfigs/format'
 import { finishGrade, namedBox, okBox, parseAll, plainBox } from './grade'
 import {
@@ -72,10 +73,10 @@ interface Percent {
   text: string
 }
 
-/** A percent as typed: "75.76", "75.76 %", "75.76%". */
+/** A percent as typed: "75.76", "75.76 %", "75.76%", "75.76 percent". */
 export function parsePercentText(text: string, which: string): Parsed<Percent> {
   const lead = text.length - text.trimStart().length
-  const t = text.trim().replace(/\s*%$/, '')
+  const t = withoutFullStop(text).trim().replace(/\s*(?:%|percent)$/i, '')
   if (t === '') return { ok: false, error: { message: `Type the percent abundance of ${which}.`, position: 0 } }
   if (/^[-−]/.test(t)) return { ok: false, error: { message: 'An abundance can’t be negative.', position: lead, length: 1 } }
   const m = /^(\d*)(?:\.(\d*))?$/.exec(t)

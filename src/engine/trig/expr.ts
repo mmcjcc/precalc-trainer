@@ -17,6 +17,7 @@
  */
 import { EXACT_ZERO, exactAbs, exactAdd, exactDiv, exactInt, exactMul, exactNeg, exactNum, exactPi, exactPow, exactQ, exactSqrt, isZero, tx, type TrigExact } from './exact'
 import { TrigOverflow, q, qDiv, qFromDecimal, qMul, type Q } from './rational'
+import { dropFinalStop, mixedNumberAt } from './typed'
 import { trigValue, type TrigFn } from './values'
 
 export type ExprFn = TrigFn | 'asin' | 'acos' | 'atan' | 'sqrt' | 'abs'
@@ -80,11 +81,12 @@ const FN_WORDS: readonly [string, ExprFn][] = [
 
 /** Glyphs from the keypad and from other keyboards, to the reader's own. */
 export function normalizeExprText(raw: string): string {
-  return raw
+  return dropFinalStop(raw)
     .replace(/[−–—]/g, '-')
     .replace(/[×·⋅]/g, '*')
     .replace(/÷/g, '/')
     .replace(/[º˚]/g, '°')
+    .replace(/Θ/g, 'θ')
     .replace(/²/g, '^2')
     .replace(/³/g, '^3')
     .replace(/[   ]/g, ' ')
@@ -167,6 +169,13 @@ function tokenize(s: string, vars: readonly string[], varWords: string): Tok[] {
     }
     if (c === '|') fail('Write an absolute value as abs( ).')
     if (/[0-9.]/.test(c)) {
+      const mixed = mixedNumberAt(s, i)
+      if (mixed) {
+        const { whole, top, bottom, length } = mixed
+        toks.push({ k: 'num', v: q(whole * bottom + top, bottom), text: `${whole}\\frac{${top}}{${bottom}}` })
+        i += length
+        continue
+      }
       const start = i
       while (i < s.length && /[0-9.]/.test(s[i]!)) i++
       const text = s.slice(start, i)

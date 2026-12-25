@@ -1,5 +1,5 @@
 import { compileExpression, isFn, isOp, isUnaryMinus, nodeArgs, type MathNode } from '../engine/math'
-import { insertImplicitMul, normalizeGlyphs } from '../engine/parse'
+import { bracketsToParens, insertImplicitMul, normalizeGlyphs, rewriteAbsBars } from '../engine/parse'
 import type { RelOp, Relation, Statement } from '../engine/types'
 
 const OP_TEX: Record<RelOp, string> = {
@@ -208,18 +208,6 @@ export function statementToLatex(stmt: Statement): string {
 // "x < -2 or x > 5" → "x < -2 \text{ or } x > 5", "f^-1(x) = ..." → "f^{-1}(x) = ..."
 // ---------------------------------------------------------------------------
 
-function rewriteAbsBars(src: string): string {
-  let s = src
-  for (let guard = 0; guard < 8; guard++) {
-    const start = s.indexOf('|')
-    if (start < 0) return s
-    const end = s.indexOf('|', start + 1)
-    if (end < 0) return s
-    s = `${s.slice(0, start)}abs(${s.slice(start + 1, end)})${s.slice(end + 1)}`
-  }
-  return s
-}
-
 function isLetter(c: string | undefined): boolean {
   return c !== undefined && /[A-Za-z]/.test(c)
 }
@@ -277,8 +265,10 @@ function sideToLatex(raw: string): string {
   if (inv) return `f^{-1}(${inv[1]!.toLowerCase()})`
   const fx = compact.match(/^f\(([xyn])\)$/i)
   if (fx) return `f(${fx[1]!.toLowerCase()})`
+  // [0, 4] is an interval, not a column of numbers.
+  if (/^\[[^,\[\]]*,[^,\[\]]*\]$/.test(s)) return escapeTex(s)
   try {
-    const prepared = insertImplicitMul(s).replace(/\+-/g, `+${PM}*`)
+    const prepared = insertImplicitMul(bracketsToParens(s)).replace(/(^|[(,*/^])\+-/g, `$1${PM}*`).replace(/\+-/g, `+${PM}*`)
     return nodeToLatex(compileExpression(prepared))
   } catch {
     return escapeTex(s)

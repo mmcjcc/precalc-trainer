@@ -15,7 +15,7 @@
 import { ratToString } from '@/notation/rational'
 import { collectVars, compileExpression, evalNode, type MathNode } from '../math'
 import { patternHit } from '../matchers/catalog'
-import { parseExpression } from '../parse'
+import { bareNumber, parseExpression } from '../parse'
 import { exactEquals, exactIsRational, exactNeg, exactRational, tryExact, type ExactValue } from './exact'
 import { asExpPower, asLogCall, expressionSlips } from './slips'
 import { decimalTolerance } from './step'
@@ -243,9 +243,10 @@ function explanationOf(node: MathNode, target: LogValue, decimal?: DecimalSpec):
 
 /** Her decimal answer: the number she typed and how many decimal places it has. */
 function plainDecimal(text: string): { value: number; places: number } | null {
-  const m = text.trim().replace(/[−–]/g, '-').match(/^([-+]?)(\d*)\.(\d+)$|^([-+]?\d+)$/)
+  const t = bareNumber(text)
+  const m = t.match(/^([-+]?)(\d*)\.(\d+)$|^([-+]?\d+)$/)
   if (!m) return null
-  const value = Number(text.trim().replace(/[−–]/g, '-'))
+  const value = Number(t)
   if (!Number.isFinite(value)) return null
   return { value, places: m[3] ? m[3].length : 0 }
 }
@@ -260,7 +261,7 @@ export function gradeLogValue(problem: string, answer: string, opts: { decimal?:
   const target = valueOfNode(p.node, p.text)
   if (!target) return { verdict: 'unsupported', message: `${display(p.text)} is undefined.` }
   const explanation = explanationOf(p.node, target, opts.decimal)
-  const raw = (answer ?? '').trim()
+  const raw = bareNumber(answer ?? '')
   if (!raw) return { verdict: 'invalid', reason: 'unreadable', message: 'Type your answer first.' }
   const h = parseConstant(raw)
   if (!h.ok) return { verdict: 'invalid', reason: 'unreadable', message: h.error.message, position: h.error.position, ...(h.error.length ? { length: h.error.length } : {}) }

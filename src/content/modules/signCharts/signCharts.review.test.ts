@@ -21,7 +21,7 @@ describe('slips found in review', () => {
 
   it('names a missing critical number even when the list is also out of order', () => {
     expect(named('(x + 1)(x - 1)(x - 2) > 0', 'critical', '2, 1')).toBe('sc_critical_missing')
-    expect(named('(x + 1)(x - 1)(x - 2) > 0', 'critical', '2, 1, -1')).toBe('wrong')
+    expect(named('(x + 1)(x - 1)(x - 2) > 0', 'critical', '2, 1, -1')).toBe('invalid')
     expect(named('(x + 1)(x - 1)(x - 2) > 0', 'critical', '-1, 1, 2')).toBe('correct')
   })
 })

@@ -223,8 +223,8 @@ function numberStages(
   ruleCard: string,
   // What the asked part is an expression for: "m∠C = 4x + 5", or "m∠C = m∠B = 4x + 5" when the other base angle is given.
   asked: { expr: Lin; via?: string },
-  // One triangle has no corresponding parts: each isosceles family says what to set equal.
-  how: { nudge: string; reveal: string } = { nudge: 'Set the two corresponding parts equal, then solve for x.', reveal: 'The two corresponding parts give one equation' },
+  // `why` names the parts that are equal and says why; `equation` is what that gives.
+  how: { nudge: string; why: string; equation: string },
 ): GeometryAnswer['stages'] {
   const xStage: GeometryAnswer['stages'][number] = {
     id: 'x',
@@ -234,7 +234,7 @@ function numberStages(
     answerText: String(x),
     nudge: how.nudge,
     ruleCard,
-    reveal: [`${how.reveal}, and x = ${x}.`],
+    reveal: [how.why, `That gives ${how.equation}, so x = ${x}.`],
     traps: xTrap ? [xTrap] : [],
   }
   const rStage: GeometryAnswer['stages'][number] = {
@@ -808,6 +808,25 @@ function buildWhich(seed: number): { figure: WhichFigure; answer: Method | 'none
   return { figure: parallelWhich(salt, false), answer: 'none', family: 'parallel-one' }
 }
 
+/** The worked line of each figure: which pairs the marks give, where they sit, and what that is called. */
+const WHICH_WHY: Record<string, string> = {
+  'separate-sss': 'The tick marks pair all three sides of one triangle with the three sides of the other. That is SSS.',
+  kite: 'Two pairs of sides have tick marks, and the side in the middle belongs to both triangles. Three pairs of sides: SSS.',
+  'separate-sas': 'Two pairs of sides have tick marks, and the marked angle sits between those two sides. That is SAS.',
+  vertical: 'Two pairs of sides have tick marks, and the angles between them are vertical angles, which are congruent. That is SAS.',
+  'leg-leg': 'One pair of sides has tick marks, the side in the middle belongs to both triangles, and the right angles sit between those two sides. That is SAS.',
+  'separate-asa': 'Two pairs of angles are marked, and the marked side sits between those two angles. That is ASA.',
+  parallel: 'Each pair of parallel lines gives a pair of congruent alternate interior angles. The side between those two angles belongs to both triangles. That is ASA.',
+  'right-asa': 'The right angles are a pair, and so are the angles with an arc. The marked side sits between those two angles. That is ASA.',
+  'separate-aas': 'Two pairs of angles are marked, and the marked side is not between those two angles. That is AAS.',
+  'right-aas': 'The right angles are a pair, and so are the angles with an arc. The marked side is not between those two angles. That is AAS.',
+  hl: 'Both triangles have a right angle. The marks pair the hypotenuses, the sides across from the right angles, and one pair of legs. That is HL.',
+  ssa: 'Two pairs of sides and one pair of angles are marked, but the angle is not between the two sides. SSA proves nothing, so there is not enough information.',
+  aaa: 'Only angles are marked. Triangles with the same three angles can have different sizes, so there is not enough information.',
+  'vertical-one': 'The marks give one pair of sides, and the vertical angles give one pair of angles. One more pair is needed, so there is not enough information.',
+  'parallel-one': 'The parallel lines give one pair of alternate interior angles, and one side belongs to both triangles. One more pair is needed, so there is not enough information.',
+}
+
 export function drawWhich(seed: number): GeoBuilt {
   const built = buildWhich(seed)
   const methods = methodsOf(built.figure.scene)
@@ -860,7 +879,7 @@ export function drawWhich(seed: number): GeoBuilt {
     promised.id,
     promised.choice,
     UNIT4_RULE_IDS.methods,
-    [built.answer === 'none' ? 'The marks that are drawn do not prove the triangles congruent.' : 'The marks that are drawn are exactly the pairs this reason uses.'],
+    [WHICH_WHY[built.family]!],
     'Which method',
     { case: built.family, perm: salt % 6 },
     seed,
@@ -901,6 +920,14 @@ function fitExprs(mAsked: number, mOther: number, x: number, rng: Rng): { asked:
 
 function clause(angle: boolean, name: string, expr: Lin): string {
   return angle ? `m${name} = ${formatLin(expr)}` : `${name} = ${formatLin(expr)}`
+}
+
+function correspondingParts(asked: string, other: string, both: string, kind: 'angles' | 'sides', fit: { asked: Lin; corr: Lin }): { nudge: string; why: string; equation: string } {
+  return {
+    nudge: 'Set the two corresponding parts equal, then solve for x.',
+    why: `${both} are corresponding ${kind} of congruent triangles, so ${asked} = ${other}.`,
+    equation: `${formatLin(fit.asked)} = ${formatLin(fit.corr)}`,
+  }
 }
 
 export function drawSolve(seed: number): GeoBuilt {
@@ -964,7 +991,7 @@ export function drawSolve(seed: number): GeoBuilt {
       const visible = `${prompt}\n${figure.ariaLabel}\n${labels.map((g) => g.label).join(' ')}`
       if ([String(x), String(m1), String(fit.trapX)].some((secret) => exposed(visible, secret))) continue
       hide('solve angle', visible, [String(x), String(m1)])
-      const stages = numberStages(x, { id: 'geo_vertices_out_of_order', text: String(fit.trapX), witness: VERT_W }, `m${askedName}`, m1, 'deg', null, UNIT4_RULE_IDS.parts, { expr: fit.asked })
+      const stages = numberStages(x, { id: 'geo_vertices_out_of_order', text: String(fit.trapX), witness: VERT_W }, `m${askedName}`, m1, 'deg', null, UNIT4_RULE_IDS.parts, { expr: fit.asked }, correspondingParts(`m${askedName}`, `m${corrName}`, `${askedName} and ${corrName}`, 'angles', fit))
       return numberAnswer('congruentSolve', prompt, figure, stages, [8, 9, 10], measures, 'geo_vertices_out_of_order', 'x', String(fit.trapX), 'Corresponding parts', { case: 'angle', perm })
     }
     const lens = [rng.int(8, 26), rng.int(8, 26), rng.int(8, 26)]
@@ -1026,7 +1053,7 @@ export function drawSolve(seed: number): GeoBuilt {
     const visible = `${prompt}\n${figure.ariaLabel}`
     if ([String(x), String(lens[askedIndex]), String(fit.trapX)].some((secret) => exposed(visible, secret))) continue
     hide('solve side', visible, [String(x), String(lens[askedIndex]!)])
-    const stages = numberStages(x, { id: 'geo_vertices_out_of_order', text: String(fit.trapX), witness: VERT_W }, askedName, lens[askedIndex]!, 'len', null, UNIT4_RULE_IDS.parts, { expr: fit.asked })
+    const stages = numberStages(x, { id: 'geo_vertices_out_of_order', text: String(fit.trapX), witness: VERT_W }, askedName, lens[askedIndex]!, 'len', null, UNIT4_RULE_IDS.parts, { expr: fit.asked }, correspondingParts(askedName, corrName, `${askedName} and ${corrName}`, 'sides', fit))
     return numberAnswer('congruentSolve', prompt, figure, stages, lens, stored, 'geo_vertices_out_of_order', 'x', String(fit.trapX), 'Corresponding parts', { case: 'side', perm })
   }
   throw new Error(`gc.solve/${seed}: no numbers`)
@@ -1102,7 +1129,7 @@ export function drawIsosceles(seed: number): GeoBuilt {
       const visible = `${prompt}\n${figure.ariaLabel}`
       if (exposed(visible, String(x)) || exposed(visible, String(side))) continue
       hide('equilateral', visible, [String(x), String(side)])
-      const stages = numberStages(x, null, s0, side, 'len', { id: 'geo_equilateral_angle_for_side', text: '60', witness: EQ_W }, UNIT4_RULE_IDS.equilateral, { expr: exprs[0]! }, { nudge: 'All three sides of an equilateral triangle are congruent. Set two of them equal, then solve for x.', reveal: 'Two sides of the equilateral triangle are equal' })
+      const stages = numberStages(x, null, s0, side, 'len', { id: 'geo_equilateral_angle_for_side', text: '60', witness: EQ_W }, UNIT4_RULE_IDS.equilateral, { expr: exprs[0]! }, { nudge: 'All three sides of an equilateral triangle are congruent. Set two of them equal, then solve for x.', why: `The sides of an equilateral triangle are all congruent, so ${s0} = ${s1}.`, equation: `${formatLin(exprs[0]!)} = ${formatLin(exprs[1]!)}` })
       return numberAnswer('isoscelesSolve', prompt, figure, stages, [side, side, side], [60, 60, 60], 'geo_equilateral_angle_for_side', 'result', '60', 'Equilateral triangle', { case: 'equilateral' })
     }
     if (family === 3) {
@@ -1152,7 +1179,7 @@ export function drawIsosceles(seed: number): GeoBuilt {
       const visible = `${prompt}\n${figure.ariaLabel}`
       if ([String(x), String(base), String(trap.n)].some((secret) => exposed(visible, secret))) continue
       hide('vertex', visible, [String(x), String(base)])
-      const stages = numberStages(x, { id: 'geo_base_angles_wrong_vertex', text: String(trap.n), witness: BASE_W }, `m${angLetter(ids, askedBase)}`, base, 'deg', null, UNIT4_RULE_IDS.base, { expr, via: `m${angLetter(ids, givenBase)}` }, { nudge: 'The two base angles are congruent, and the three angles add to 180°. Use both to write one equation, then solve for x.', reveal: 'Two equal base angles and the vertex angle add to 180°' })
+      const stages = numberStages(x, { id: 'geo_base_angles_wrong_vertex', text: String(trap.n), witness: BASE_W }, `m${angLetter(ids, askedBase)}`, base, 'deg', null, UNIT4_RULE_IDS.base, { expr, via: `m${angLetter(ids, givenBase)}` }, { nudge: 'The two base angles are congruent, and the three angles add to 180°. Use both to write one equation, then solve for x.', why: `${sideA} ≅ ${sideB}, so the angles across from those sides are equal: m${angLetter(ids, askedBase)} = m${angLetter(ids, givenBase)}. All three angles add to 180°.`, equation: `2(${formatLin(expr)}) + ${V} = 180` })
       return numberAnswer('isoscelesSolve', prompt, figure, stages, [9, 9, 8], stored, 'geo_base_angles_wrong_vertex', 'x', String(trap.n), 'Isosceles triangle', { case: 'vertex' })
     }
     if (family === 0) {
@@ -1198,7 +1225,7 @@ export function drawIsosceles(seed: number): GeoBuilt {
       const visible = `${prompt}\n${figure.ariaLabel}`
       if ([String(x), String(base), String(fit.trapX)].some((secret) => exposed(visible, secret))) continue
       hide('theorem', visible, [String(x), String(base)])
-      const stages = numberStages(x, { id: 'geo_base_angles_wrong_vertex', text: String(fit.trapX), witness: BASE_W }, `m${angLetter(ids, asked)}`, base, 'deg', null, UNIT4_RULE_IDS.base, { expr: baseExpr }, { nudge: 'The angles opposite the congruent sides are congruent. Set those two angles equal, then solve for x.', reveal: 'The base angles are equal' })
+      const stages = numberStages(x, { id: 'geo_base_angles_wrong_vertex', text: String(fit.trapX), witness: BASE_W }, `m${angLetter(ids, asked)}`, base, 'deg', null, UNIT4_RULE_IDS.base, { expr: baseExpr }, { nudge: 'The angles opposite the congruent sides are congruent. Set those two angles equal, then solve for x.', why: `${sideA} ≅ ${sideB}, so the angles across from those sides are equal: m${angLetter(ids, bases[0]!)} = m${angLetter(ids, bases[1]!)}.`, equation: `${formatLin(byIndex[bases[0]!]!)} = ${formatLin(byIndex[bases[1]!]!)}` })
       const leg = rng.int(8, 16)
       const baseSide = rng.int(6, leg + leg - 1)
       return numberAnswer('isoscelesSolve', prompt, figure, stages, [leg, leg, baseSide], measures, 'geo_base_angles_wrong_vertex', 'x', String(fit.trapX), 'Isosceles triangle', { case: 'theorem' })
@@ -1257,7 +1284,7 @@ export function drawIsosceles(seed: number): GeoBuilt {
     const visible = `${prompt}\n${figure.ariaLabel}`
     if ([String(x), String(leg), String(fit.trapX)].some((secret) => exposed(visible, secret))) continue
     hide('converse', visible, [String(x), String(leg)])
-    const stages = numberStages(x, { id: 'geo_base_angles_wrong_vertex', text: String(fit.trapX), witness: CONV_W }, askedName, leg, 'len', null, UNIT4_RULE_IDS.base, { expr: fit.asked }, { nudge: 'The sides opposite the congruent angles are congruent. Set those two sides equal, then solve for x.', reveal: 'The legs are equal' })
+    const stages = numberStages(x, { id: 'geo_base_angles_wrong_vertex', text: String(fit.trapX), witness: CONV_W }, askedName, leg, 'len', null, UNIT4_RULE_IDS.base, { expr: fit.asked }, { nudge: 'The sides opposite the congruent angles are congruent. Set those two sides equal, then solve for x.', why: `${angLetter(ids, a)} ≅ ${angLetter(ids, b)}, so the sides across from those angles are equal: ${sideLabel(ids, across(a))} = ${sideLabel(ids, across(b))}.`, equation: `${formatLin(bySide[across(a)]!)} = ${formatLin(bySide[across(b)]!)}` })
     const sideLens = [0, 1, 2].map((i) => ((i + 2) % 3 === a || (i + 2) % 3 === b ? leg : baseSide))
     return numberAnswer('isoscelesSolve', prompt, figure, stages, sideLens, stored, 'geo_base_angles_wrong_vertex', 'x', String(fit.trapX), 'Isosceles triangle', { case: 'converse' })
   }

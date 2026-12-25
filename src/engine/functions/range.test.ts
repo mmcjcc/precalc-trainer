@@ -69,8 +69,8 @@ describe('rangeOf — exact ranges for the Unit 1 families', () => {
       'Range: (−∞, 5].',
     ])
     expect(rangeOf('-2sqrt(x + 1) + 5')!.explanation).toEqual([
-      'A square root is never negative: sqrt(x + 1) ≥ 0, and it is 0 at x = −1, then grows without bound.',
-      'Multiplying by −2 (negative) flips it: −2·sqrt(x + 1) ≤ 0.',
+      'A square root is never negative: √(x + 1) ≥ 0, and it is 0 at x = −1, then grows without bound.',
+      'Multiplying by −2 (negative) flips it: −2·√(x + 1) ≤ 0.',
       'Adding 5 shifts every output: f(x) ≤ 5, and every such value is reached.',
       'Range: (−∞, 5].',
     ])
@@ -105,7 +105,7 @@ describe('range mistakes', () => {
       return g.verdict === 'mistake' ? g.witness : `(${g.verdict})`
     }
     expect(w('-2sqrt(x + 1) + 5', '[5, inf)')).toBe(
-      'The coefficient −2 in front flips the graph upside down: −2·sqrt(x + 1) ≤ 0, so f(x) ≤ 5. Your answer includes y = 6, but no output is above 5.',
+      'The coefficient −2 in front flips the graph upside down: −2·√(x + 1) ≤ 0, so f(x) ≤ 5. Your answer includes y = 6, but no output is above 5.',
     )
     expect(w('3/(x - 2) + 1', '(-inf, inf)')).toBe(
       'y = 1 is the horizontal asymptote: 3/(x − 2) is never 0 (its numerator is 3), so f(x) never equals 1. Your answer includes 1; the range is (−∞, 1) ∪ (1, ∞).',

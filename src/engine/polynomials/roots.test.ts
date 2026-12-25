@@ -146,7 +146,7 @@ describe('gradeRootCandidates', () => {
       message: '1/4 is not a candidate: its denominator 4 is not a factor of the leading coefficient 2.',
     })
     expect(gradeRootCandidates(F, '±1, ±3, ±1/2, ±3/2, 0')).toMatchObject({ verdict: 'wrong', message: '0 is not a candidate: 0 is never a candidate when the constant term is not 0.' })
-    expect(gradeRootCandidates(F, '±1, ±3, ±1/2, ±3/2, sqrt(3)')).toMatchObject({ verdict: 'wrong', message: 'sqrt(3) is not a rational number, so it cannot be a candidate.' })
+    expect(gradeRootCandidates(F, '±1, ±3, ±1/2, ±3/2, sqrt(3)')).toMatchObject({ verdict: 'wrong', message: '√3 is not a rational number, so it cannot be a candidate.' })
   })
 
   it('unreadable lists are invalid', () => {

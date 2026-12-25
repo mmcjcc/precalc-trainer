@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { mulberry32 } from '@/content/rng'
 import { celebrateRound } from '@/study/effects'
@@ -23,6 +23,7 @@ function Paper({ set, onAgain }: { set: StudySet; onAgain: () => void }) {
   const learned = useRef(new Set<string>())
   const [picked] = useState(() => pickTestCards(set.cards, mulberry32((Math.random() * 0xffffffff) >>> 0)))
   const [side] = useState(() => testAnswerSide(set.cards))
+  const all = useMemo(() => set.cards.map((c) => (side === 'term' ? c.term : c.definition)), [set.cards, side])
   const [answers, setAnswers] = useState<Record<string, string>>({})
   const [submitted, setSubmitted] = useState(false)
   const [overrides, setOverrides] = useState<Record<string, boolean>>({})
@@ -40,7 +41,7 @@ function Paper({ set, onAgain }: { set: StudySet; onAgain: () => void }) {
   const wanted = (card: StudyCard) => (side === 'term' ? card.term : card.definition)
   const askedLabel = side === 'term' ? 'Definition' : 'Term'
   const wantedLabel = side === 'term' ? 'Term' : 'Definition'
-  const gradeOf = (card: StudyCard) => gradeStudyAnswer(answers[card.id] ?? '', wanted(card))
+  const gradeOf = (card: StudyCard) => gradeStudyAnswer(answers[card.id] ?? '', wanted(card), all)
 
   function remember(card: StudyCard) {
     if (learned.current.has(card.id)) return

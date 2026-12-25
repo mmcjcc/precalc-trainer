@@ -22,7 +22,7 @@ import { runTitle } from '@/components/sat/words'
 import { ScratchPad } from '@/components/scratch/ScratchPad'
 import { useLayout } from '@/components/useBreakpoint'
 import { satOpen } from '@/content/sat/gate'
-import { gradeTyped } from '@/content/sat/typed'
+import { entryHelp, gradeTyped } from '@/content/sat/typed'
 import { setEndBreak } from '@/session/breaks'
 import {
   checkedCount,
@@ -116,7 +116,7 @@ function RunScreen({ opened }: { opened: SatRunState }) {
       return
     }
     if (q.format === 'typed' && gradeTyped(now.answer, q).verdict === 'invalid') {
-      setNudge('That is not a number yet. Try something like 12, 3.5 or 7/2.')
+      setNudge(entryHelp(now.answer))
       return
     }
     setNudge(null)

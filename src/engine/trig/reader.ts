@@ -7,7 +7,8 @@
  *   "undefined", "undef", "DNE", "does not exist"  the word for a value that does not exist
  *   "5π/6", "5pi/6", "(5/6)π", "5/6π"              radian measures
  *   "150", "150°", "150 degrees", "-210°"          degree measures (the ° is remembered)
- *   "sin θ = 1/2", "r = √13", "s = 4π cm"          a name before the answer, and a unit after it, are dropped
+ *   "sin θ = 1/2", "x ≈ 39.02", "s = 4π cm"        a name before the answer, and a unit after it, are dropped (typed.ts)
+ *   "(39.02)", "√29.", "4 1/2"                     brackets nobody needs, a phone's full stop, a mixed number
  *
  * A value written in a form that is not simplest radical form (1/√2, √12/2, √4, (2√3)/6, √2·√3) is read, and the
  * form is reported in `issue`; the grader treats an equal value in such a form as "not in the form asked", never as
@@ -15,6 +16,7 @@
  */
 import { exactAdd, exactDiv, exactInt, exactMul, exactNeg, exactPow, exactQ, exactSqrt, isZero, tx, type TrigExact } from './exact'
 import { TrigOverflow, gcd, q, qFromDecimal, type Q } from './rational'
+import { cutAtSign, cutUnit, dropFinalStop, isAnswerName, mixedNumberAt } from './typed'
 import type { TrigFn } from './values'
 
 export type FormIssue =
@@ -47,7 +49,9 @@ export interface TrigNumberRead {
   radians: boolean
   /** She typed a decimal point somewhere. */
   decimal: boolean
-  /** The whole answer is one plain number, with its decimal places ("0.70" has 2). */
+  /** The decimal places of the roughest decimal she typed (0 when there is none). */
+  places: number
+  /** The whole answer is one plain number, with its decimal places ("0.70" has 2); brackets around it change nothing. */
   plain: { value: number; places: number } | null
   hasPi: boolean
   hasRoot: boolean
@@ -61,13 +65,15 @@ export interface TrigNumberRead {
 export type TrigRead = { ok: true; kind: 'undefined'; tex: string; fn: TrigFn | null } | TrigNumberRead | { ok: false; message: string }
 
 export interface ReadOptions {
-  /** Unit words she may type after the number, longest first or not: "cm", "square inches", "ft²". */
+  /** Unit words she may type after the number: "cm", "square inches", "ft²". Every spelling of the same unit counts. */
   units?: readonly string[]
 }
 
 const FN_NAMES: readonly TrigFn[] = ['sin', 'cos', 'tan', 'csc', 'sec', 'cot']
 
-const UNDEFINED_WORDS = /^(?:undefined|undef\.?|und|dne|d\.n\.e\.?|does\s*not\s*exist|doesn['’]?t\s*exist|not\s*defined|no\s*value|none)$/i
+/** The words for a value that does not exist, after "it is" or "there is" too. */
+const UNDEFINED_WORDS =
+  /^(?:(?:it(?:\s+is|['’]?s)?|it\s+has|is|there(?:\s+is|\s+are|['’]?s)?|this\s+is|the\s+value\s+is)\s+)?(?:undefined|undef\.?|und|dne|d\.n\.e\.?|(?:it\s+)?does\s*not\s*exist|(?:it\s+)?doesn['’]?t\s*exist|not\s*defined|not\s+possible|impossible|(?:no|not\s+an?)\s*(?:such\s+|real\s+)?(?:value|solutions?|answer|angle|number)|none|n\/a|∅|(?:domain\s+)?error)$/i
 
 const NUMBER_HINT = 'Type a number: a whole number, a fraction, or a radical such as a√b/c.'
 
@@ -139,8 +145,16 @@ function tokenize(s: string): Tok[] {
       i++
       continue
     }
+    if (c === '±') fail('This box takes one value, so choose the sign: + or −.')
     if (c === '∞') fail('∞ is not a number a trig function can equal. Give a number, or a word if the value does not exist.')
     if (/[0-9.,]/.test(c)) {
+      const mixed = mixedNumberAt(s, i)
+      if (mixed) {
+        const { whole, top, bottom, length } = mixed
+        toks.push({ k: 'num', v: q(whole * bottom + top, bottom), text: `${whole}\\frac{${top}}{${bottom}}`, decimal: false })
+        i += length
+        continue
+      }
       const start = i
       while (i < s.length && /[0-9.,]/.test(s[i]!)) i++
       let text = s.slice(start, i)
@@ -175,7 +189,11 @@ function tokenize(s: string): Tok[] {
       if ((FN_NAMES as readonly string[]).includes(lower) || /^(?:sin|cos|tan|csc|sec|cot)/.test(lower)) {
         fail(`Your answer still has ${lower.slice(0, 3)} in it. Give the value itself: a number, a fraction or a radical.`)
       }
-      if (/^[xyr]$/.test(lower)) fail('Use the numbers of this point: put in its x, y and r.')
+      if (/^[xyr]$/.test(lower)) {
+        // "y/r" is a formula of a point; an "x" alone is a name that has lost its equals sign.
+        if (new Set(s.toLowerCase().match(/[xyr]/g)).size > 1) fail('Use the numbers of this point: put in its x, y and r.')
+        fail(`Write just the number, or ${lower} = and the number.`)
+      }
       if (lower === 'θ' || lower === 'theta') fail('Write the value itself, without θ.')
       fail(`I can’t read “${word}”. ${NUMBER_HINT}`)
     }
@@ -523,31 +541,24 @@ function texOf(node: Node): string {
 // The reader
 // ---------------------------------------------------------------------------
 
-/** A name before her answer: a trig function of anything ("sin θ", "tan(5π/6)") or a short name ("r", "s", "A"). */
+/**
+ * A name before her answer: a trig function of anything ("sin θ", "tan(5π/6)") or the name of the thing itself ("r",
+ * "∠C", "arc length"). "3 = y" is the same the other way around.
+ */
 function splitLabel(text: string): { body: string; fn: TrigFn | null } {
-  const eq = text.split('=')
+  const eq = cutAtSign(text)
   if (eq.length === 1) return { body: text, fn: null }
   if (eq.length > 2) fail('Write the answer with at most one equals sign: a name, =, and the value.')
-  const left = eq[0]!.trim()
-  const body = eq[1]!.trim()
+  let [left, body] = eq as [string, string]
   if (!body) fail('Type the value after the equals sign.')
+  if (/^[-+(√]*[\dπ.]/.test(left) && /^[a-zθ∠]/i.test(body) && !/^(?:pi|sqrt)/i.test(body)) [left, body] = [body, left]
+  if (!left) return { body, fn: null }
   const fn = /^(sin|cos|tan|csc|sec|cot)(?![a-z])/i.exec(left)
   // Unit 5: an inverse function's name before the answer ("arcsin(1/2) =", "sin⁻¹(1/2) =") names no box's function.
   if (/^(?:arc(?:sin|cos|tan)|a(?:sin|cos|tan)|(?:sin|cos|tan)\s*(?:⁻¹|\^\s*\(?\s*-\s*1\s*\)?))/i.test(left)) return { body, fn: null }
   if (fn) return { body, fn: fn[1]!.toLowerCase() as TrigFn }
-  if (/^[A-Za-zθ]{1,3}$/.test(left)) return { body, fn: null }
+  if (isAnswerName(left)) return { body, fn: null }
   fail('Write just the answer, or a name, an equals sign and the answer.')
-}
-
-/** "4π cm" → "4π", "235.6 square feet" → "235.6": a unit word right after the number, longest spelling first. */
-function stripUnits(text: string, units: readonly string[]): string {
-  const sorted = [...units].sort((a, b) => b.length - a.length)
-  for (const u of sorted) {
-    const esc = u.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+')
-    const m = new RegExp(`^(.*(?:\\d|\\)|π|pi|°))\\s*${esc}\\.?$`, 'i').exec(text)
-    if (m) return m[1]!.trim()
-  }
-  return text
 }
 
 /** Read one answer. */
@@ -562,12 +573,15 @@ export function readTrigAnswer(raw: string, opts: ReadOptions = {}): TrigRead {
 }
 
 function readOrThrow(raw: string, opts: ReadOptions): TrigRead {
-  let text = normalize(raw ?? '')
+  let text = dropFinalStop(normalize(raw ?? ''))
   if (!text) fail('Type your answer first.')
+  if (UNDEFINED_WORDS.test(text)) return { ok: true, kind: 'undefined', tex: '\\text{undefined}', fn: null }
   const { body, fn } = splitLabel(text)
-  text = body.replace(/^(?:≈|about\s+|approximately\s+|approx\.?\s+)/i, '').trim()
-  if (UNDEFINED_WORDS.test(text.replace(/\.$/, '').trim())) return { ok: true, kind: 'undefined', tex: '\\text{undefined}', fn }
-  if (opts.units?.length) text = stripUnits(text, opts.units)
+  text = body.replace(/^(?:≈\s*|about\s+|approximately\s+|approx\.?\s+)/i, '').trim()
+  if (UNDEFINED_WORDS.test(text)) return { ok: true, kind: 'undefined', tex: '\\text{undefined}', fn }
+  const cut = cutUnit(text, opts.units ?? [])
+  if (cut.wrongUnit) fail(opts.units?.length ? `“${cut.wrongUnit}” does not fit this answer. Check the unit, or write just the number.` : 'Write just the number, without a unit.')
+  text = cut.text
   let degrees = false
   let radians = false
   const degWord = /\s*(?:degrees|degree|deg)\.?$/i
@@ -590,13 +604,11 @@ function readOrThrow(raw: string, opts: ReadOptions): TrigRead {
   if (degrees && radians) fail('Write the angle in one unit: degrees or radians.')
   const v = evalNode(node)
   if (!Number.isFinite(v.approx)) fail('That number is larger than this problem needs.')
-  const bare = toks.filter((t) => t.k !== 'deg')
-  const single = bare.length === 1 || (bare.length === 2 && bare[0]!.k === 'op' && (bare[0]!.op === '-' || bare[0]!.op === '+'))
-  const numTok = bare.find((t) => t.k === 'num')
-  const plain =
-    single && numTok && numTok.k === 'num'
-      ? { value: v.approx, places: numTok.text.includes('.') ? numTok.text.split('.')[1]!.length : 0 }
-      : null
+  // One number, whatever signs and brackets are around it: "−4.26", "(39.02)", "(49.4)°".
+  const nums = toks.filter((t) => t.k === 'num')
+  const single = nums.length === 1 && toks.every((t) => t.k === 'num' || t.k === 'deg' || t.k === 'lp' || t.k === 'rp' || (t.k === 'op' && (t.op === '-' || t.op === '+')))
+  const placesOf = (t: (typeof nums)[number]) => t.text.split('.')[1]?.length ?? 0
+  const plain = single && (nums[0]!.decimal || nums[0]!.v.d === 1) ? { value: v.approx, places: placesOf(nums[0]!) } : null
   return {
     ok: true,
     kind: 'number',
@@ -604,7 +616,8 @@ function readOrThrow(raw: string, opts: ReadOptions): TrigRead {
     approx: v.approx,
     degrees,
     radians,
-    decimal: toks.some((t) => t.k === 'num' && t.decimal),
+    decimal: nums.some((t) => t.decimal),
+    places: Math.min(...nums.filter((t) => t.decimal).map(placesOf), nums.some((t) => t.decimal) ? 99 : 0),
     plain,
     hasPi,
     hasRoot: hasSqrt(node),

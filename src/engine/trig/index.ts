@@ -202,3 +202,4 @@ export {
   trigSampleAngles,
   verifyTrigStep,
 } from './identity'
+export { cutAtSign, dropFinalStop } from './typed'

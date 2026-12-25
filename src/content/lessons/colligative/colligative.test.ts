@@ -21,7 +21,7 @@ lessonContract(COLLIGATIVE, {
   },
 })
 
-// Where the spec gives a slip whose next digit is a 5, the kit leaves it without a name: it can honestly be written two ways.
+// Where the spec gives a slip whose next digit is a 5, it is not listed here: the kit keeps such a slip apart from the traps, in `moreTraps`.
 
 describe('co.rank, by hand', () => {
   const draft = (q: Question, ...rows: [string, string][]) => rankDraft(q, rows.map(([m, f]) => row(f, m)) as unknown as Parameters<typeof rankDraft>[1])

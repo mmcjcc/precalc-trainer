@@ -95,6 +95,15 @@ export interface Drawn {
   answer: PartsAnswer
 }
 
+/** `moreTraps` never turn a draw down, so the ones the gate would have refused (a printed number, a later answer) go. */
+function keepSoundSlips(answer: PartsAnswer, def: LessonWords, draft: PartsDraft): void {
+  for (const part of answer.parts) {
+    if (part.kind !== 'measured' || !part.moreTraps) continue
+    const alone = (slip: PartTrap) => ({ ...answer, parts: answer.parts.map((p) => (p === part ? { ...p, traps: [slip] } : p)) })
+    part.moreTraps = part.moreTraps.filter((slip) => issuesOf(alone(slip), def, { first: true, around: draft }).length === 0)
+  }
+}
+
 /** One seed's search: the problem it settles on, and why every earlier draw was turned away. */
 export function drawLesson(template: PartsTemplate, def: LessonWords, seed: number): { drawn: Drawn | null; refusals: Refusal[] } {
   const refusals: Refusal[] = []
@@ -108,7 +117,10 @@ export function drawLesson(template: PartsTemplate, def: LessonWords, seed: numb
       }
       const answer = assemble(draft, def, seed)
       const [issue] = issuesOf(answer, def, { first: true, around: draft })
-      if (!issue) return { drawn: { draft, answer }, refusals }
+      if (!issue) {
+        keepSoundSlips(answer, def, draft)
+        return { drawn: { draft, answer }, refusals }
+      }
       refusals.push({ ...issue, params: draft.params })
     } catch (e) {
       throwIfNotLoaded(e)

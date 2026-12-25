@@ -20,7 +20,7 @@ import type { CalcPanels } from '@/shared/types'
 const NO_CALC: CalcPanels = { ti84: [], nspire: [] }
 
 function show(text: string): string {
-  return text.replace(/-/g, '−')
+  return text.replace(/sqrt\(/g, '√(').replace(/cbrt\(/g, '∛(').replace(/-/g, '−')
 }
 
 function cap(s: string): string {

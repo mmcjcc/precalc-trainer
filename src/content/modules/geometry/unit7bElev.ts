@@ -14,9 +14,9 @@ import { coreWords, finish7, placeAll, placeLabels7, setDebug7, type P2, type Pl
 import { decimalStage, type DecimalSlip } from './unit7bBuild'
 import { ELEVATION_RULES, UNIT7B_RULE_IDS } from './unit7bRules'
 
-const SIDE_NUDGE = 'An angle of elevation and an angle of depression are both measured from the horizontal, and they are equal alternate interior angles. Put the calculator in DEGREE mode. Multiply when the unknown side is on top of the ratio, and divide when it is on the bottom.'
-const ANGLE_NUDGE = 'An angle of elevation and an angle of depression are both measured from the horizontal. Put the calculator in DEGREE mode. The angle is the inverse of the ratio of the two sides, 2nd SIN, 2nd COS, or 2nd TAN.'
-const TWO_NUDGE = 'Call the height h. From each point, the distance to the tower is h divided by the tangent of its angle. On the same side of the tower, the farther distance minus the closer one is the space between the points. On opposite sides, the two distances add up to that space. Write that equation and solve it for h. Put the calculator in DEGREE mode.'
+const SIDE_NUDGE = 'An angle of elevation and an angle of depression are both measured from the horizontal, and they are equal alternate interior angles. Press MODE on the calculator and choose DEGREE. The keys are SIN, COS, and TAN. Multiply when the unknown side is on top of the ratio, and divide when it is on the bottom.'
+const ANGLE_NUDGE = 'An angle of elevation and an angle of depression are both measured from the horizontal. Press MODE on the calculator and choose DEGREE. The angle is the inverse of the ratio of the two sides: SIN⁻¹, COS⁻¹, or TAN⁻¹, which are 2nd SIN, 2nd COS, and 2nd TAN.'
+const TWO_NUDGE = 'Call the height h. From each point, the distance to the tower is h divided by the tangent of its angle. On the same side of the tower, the farther distance minus the closer one is the space between the points. On opposite sides, the two distances add up to that space. Write that equation and solve it for h. Press MODE on the calculator, choose DEGREE, and use the TAN key.'
 
 const RAD = Math.PI / 180
 const tanD = (d: number) => Math.tan(d * RAD)
@@ -253,6 +253,7 @@ function makeStory(rng: Rng, fixed: StoryFixed | null): GeoBuilt | null {
   if (!stage) return null
   const top: RtRole = fn === 'cos' ? 'adj' : 'opp'
   const bottom: RtRole = fn === 'tan' ? 'adj' : 'hyp'
+  const key = fn.toUpperCase()
   // The worked line names the answer. Build it from the rounded text the box expects.
   stage.reveal = [
     scene.asked === 'angle'
@@ -260,6 +261,9 @@ function makeStory(rng: Rng, fixed: StoryFixed | null): GeoBuilt | null {
       : scene.asked === top
         ? `The unknown side is on top: ${fn} ${scene.deg}° = x ÷ ${scene[bottom]}, so x = ${scene[bottom]} · ${fn} ${scene.deg}°. Rounded to the nearest ${place}, x = ${stage.answerText} meters.`
         : `The unknown side is on the bottom: ${fn} ${scene.deg}° = ${scene[top]} ÷ x, so x = ${scene[top]} ÷ ${fn} ${scene.deg}°. Rounded to the nearest ${place}, x = ${stage.answerText} meters.`,
+    scene.asked === 'angle'
+      ? `On the calculator, in DEGREE mode: 2nd ${key}, which prints ${key}⁻¹(, then ${scene[top]} ÷ ${scene[bottom]}) and ENTER.`
+      : `On the calculator, in DEGREE mode: ${scene.asked === top ? `${scene[bottom]} ×` : `${scene[top]} ÷`} ${key}(${scene.deg}), then ENTER.`,
   ]
   return finish7({
     question: 'elevationStory',
@@ -474,6 +478,8 @@ function twoReveal(spec: TwoFixed, h: number, value: number, rounded: string): s
     `${same ? 'The farther distance minus the closer one is the space between the points' : 'The two distances add up to the space between the observers'}: ${far} ${sign} ${near} = ${spec.gap}.`,
     `Factor out h: h · ${inverses} = ${spec.gap}, so h = ${spec.gap} ÷ ${inverses} ≈ ${h.toFixed(4)}.`,
   ]
+  // The keys once, with the first tangent they are needed for.
+  lines.push(`On the calculator, in DEGREE mode: ${spec.gap} ÷ (1 ÷ TAN(${spec.farDeg}) ${sign} 1 ÷ TAN(${spec.nearDeg})), then ENTER.`)
   if (spec.asked === 'height') return [...lines, rounded]
   return [...lines, `The distance asked for is ${spec.asked === 'near' ? near : far} ≈ ${value.toFixed(4)}. ${rounded}`]
 }

@@ -3,6 +3,7 @@
  * The solve-again test does not: it reads the prompt and the figure and applies the rules itself.
  */
 import type { OrbitalId } from '@/content/types'
+import { withoutFullStop } from '@/engine/chem/typed'
 
 export const ORBITAL_IDS: readonly OrbitalId[] = ['s', 'px', 'py', 'pz', 'dxy', 'dxz', 'dyz', 'dx2y2', 'dz2']
 
@@ -230,7 +231,7 @@ export function parsePair(raw: string): [QNums, QNums] | null {
 }
 
 export function parseSublevel(raw: string): { n: number; l: number } | null {
-  const t = loose(raw).replace(/\s+/g, '')
+  const t = withoutFullStop(loose(raw)).replace(/\s+/g, '')
   const m = t.match(/^(\d+)([spdfghi])$/)
   if (!m) return null
   const l = lOfLetter(m[2]!)
@@ -239,30 +240,34 @@ export function parseSublevel(raw: string): { n: number; l: number } | null {
 }
 
 export function parseSublevelList(raw: string): { n: number; l: number }[] | null {
-  const t = raw.trim()
-  if (!t) return null
-  const parts = t.split(/[, ]+/).filter(Boolean)
-  if (parts.length === 0) return null
   const out: { n: number; l: number }[] = []
-  for (const part of parts) {
+  for (const part of listParts(raw)) {
     const one = parseSublevel(part)
     if (!one) return null
-    out.push(one)
+    if (!out.some((o) => o.n === one.n && o.l === one.l)) out.push(one)
   }
-  return out
+  return out.length > 0 ? out : null
+}
+
+/** The items of a list with commas, semicolons, spaces or the word and between them; braces and a final full stop are no part of it. */
+function listParts(raw: string): string[] {
+  return withoutFullStop(loose(raw))
+    .replace(/^\{(.*)\}$/, '$1')
+    .replace(/\band\b|&/g, ',')
+    .split(/[,;\s]+/)
+    .filter(Boolean)
 }
 
 export function parseIntList(raw: string): number[] | null {
-  const t = loose(raw).replace(/\band\b/g, ',')
-  if (!t) return null
-  const parts = t.split(/[, ]+/).filter(Boolean)
-  if (parts.length === 0) return null
-  const nums: number[] = []
-  for (const part of parts) {
-    if (!/^[+-]?\d+$/.test(part)) return null
-    nums.push(Number(part))
+  const nums = new Set<number>()
+  for (const part of listParts(raw.replace(/(?:±|\+\s*\/?\s*[-−])\s*(?=\d)/g, '±'))) {
+    const m = /^([+-]|±)?(\d+)$/.exec(part)
+    if (!m) return null
+    const size = Number(m[2])
+    if (m[1] !== '-') nums.add(size)
+    if (m[1] === '-' || m[1] === '±') nums.add(-size || 0)
   }
-  return nums
+  return nums.size > 0 ? [...nums] : null
 }
 
 export function sameIntSet(a: readonly number[], b: readonly number[]): boolean {

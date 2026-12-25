@@ -77,14 +77,14 @@ export const DRILL_PAIRS: readonly DrillPair[] = [
           after: `-${r}cbrt(x)`,
           verdict: 'legal',
           chip: 'simplify',
-          lesson: `Cube roots keep the sign: cbrt(−${a}x) = cbrt(−${a}) · cbrt(x) = ${pi(-r)}·cbrt(x), because (${pi(-r)})^3 = ${pi(-a)}.`,
+          lesson: `Cube roots keep the sign: ∛(−${a}x) = ∛(−${a}) · ∛(x) = ${pi(-r)}·∛(x), because (${pi(-r)})^3 = ${pi(-a)}.`,
         },
         {
           before: `cbrt(-${a}x)`,
           after: `${r}cbrt(x)`,
           verdict: 'illegal',
           patternId: 'cbrt_sign_dropped',
-          lesson: `cbrt(−${a}) is ${pi(-r)}, not ${r}: (${pi(-r)})^3 = ${pi(-a)}. An odd root keeps the minus. Check x = 1: cbrt(${pi(-a)}) = ${pi(-r)}, but ${r}·cbrt(1) = ${r}.`,
+          lesson: `∛(−${a}) is ${pi(-r)}, not ${r}: (${pi(-r)})^3 = ${pi(-a)}. An odd root keeps the minus. Check x = 1: ∛(${pi(-a)}) = ${pi(-r)}, but ${r}·∛(1) = ${r}.`,
         },
       ]
     },
@@ -101,14 +101,14 @@ export const DRILL_PAIRS: readonly DrillPair[] = [
           after: `${a}abs(x)`,
           verdict: 'legal',
           chip: 'simplify',
-          lesson: `sqrt(u^2) = |u|: sqrt(${a * a}x^2) = ${a}|x|. A square root is never negative, and the absolute value keeps that promise for negative x.`,
+          lesson: `√(u^2) = |u|: √(${a * a}x^2) = ${a}|x|. A square root is never negative, and the absolute value keeps that promise for negative x.`,
         },
         {
           before: `sqrt(${a * a}x^2)`,
           after: `${a}x`,
           verdict: 'illegal',
           patternId: 'sqrt_square_abs',
-          lesson: `sqrt(${a * a}x^2) is ${a}|x|, not ${a}x. Check x = −1: sqrt(${a * a}) = ${a}, but ${a}(−1) = ${pi(-a)}.`,
+          lesson: `√(${a * a}x^2) is ${a}|x|, not ${a}x. Check x = −1: √(${a * a}) = ${a}, but ${a}(−1) = ${pi(-a)}.`,
         },
       ]
     },
@@ -162,7 +162,7 @@ export const DRILL_PAIRS: readonly DrillPair[] = [
           relOp: '=',
           verdict: 'illegal',
           patternId: 'neg_power_sign',
-          lesson: `(${pi(m)})^3 = (${pi(m)})(${pi(m)})(${pi(m)}) = ${pi(cube)}, not ${pi(-cube)}. Odd powers keep the sign. Check: cbrt(${pi(-cube)}) = ${pi(-m)}, not ${pi(m)}.`,
+          lesson: `(${pi(m)})^3 = (${pi(m)})(${pi(m)})(${pi(m)}) = ${pi(cube)}, not ${pi(-cube)}. Odd powers keep the sign. Check: ∛(${pi(-cube)}) = ${pi(-m)}, not ${pi(m)}.`,
         },
       ]
     },

@@ -15,10 +15,15 @@ export const ENTRY_LINES = {
   chars: 'Only digits, a decimal point, a slash and a minus sign go in this box.',
   length: 'Five characters at most (six with a minus sign).',
   mixed: 'Write 3 1/2 as 7/2 or 3.5.',
+  gap: 'One number only, with no space in it: 3 1/2 is 7/2 or 3.5.',
+  comma: 'No comma here: 1,200 is 1200, and a decimal takes a point, like 3.5.',
 } as const
 
 export interface EntryCheck {
-  /** What stays in the box: what she typed without the refused characters. */
+  /**
+   * What stays in the box: what she typed without the refused characters. Where one stood between two digits a space is
+   * left, so that 1 3/4 or 2√3 never runs together into another number (13/4, 23); Check then sends it back.
+   */
   text: string
   /** One line for under the box when something was refused. */
   problem?: string
@@ -28,23 +33,50 @@ export interface EntryCheck {
 
 const minus = (raw: string) => raw.replace(/[−–—]/g, '-')
 
+/** Without the full stop a phone puts after a fraction. */
+const noStop = (raw: string) => minus(raw).trim().replace(/^(-?\d+\/\d+)\.$/, '$1')
+
+/** Other signs for the ones the box takes: "7÷4" is 7/4, "1½" is 1 1/2. */
+const plainSigns = (raw: string) =>
+  minus(raw)
+    .replace(/[÷∕⁄]/g, '/')
+    .replace(/(\d?)([¼-¾⅐-⅞])/g, (_, before: string, f: string) => `${before && `${before} `}${f.normalize('NFKC').replace('⁄', '/')}`)
+
 /** Runs on each keystroke. */
 export function checkEntry(raw: string): EntryCheck {
-  const typed = minus(raw)
-  const mixed = /^(-?)(\d+) +(\d+)\/(\d+)$/.exec(typed.trim())
+  // A whole thousands comma goes: 1,200 is 1200. One she is still typing (1,2) stays until the next digits come.
+  const typed = plainSigns(raw).replace(/(\d),(?=\d{3}(?!\d))/g, '$1')
+  const comma = /^\s*-?\d{1,3},\d{0,2}$/.test(typed)
+  let kept = ''
+  let gap = false
+  for (const c of typed) {
+    if (ALLOWED.test(c) || (comma && c === ',')) {
+      if (gap && /[\d.]$/.test(kept) && /[\d.]/.test(c)) kept += ' '
+      kept += c
+      gap = false
+    } else gap = true
+  }
+  const refused = [...typed].some((c) => !ALLOWED.test(c) && !/\s/.test(c))
+  if (gap && /[\d.]$/.test(kept)) kept += ' '
+  const mixed = /^(-?)(\d+) (\d+)\/(\d+) ?$/.exec(kept)
   let problem: string | undefined
-  if (/\d ./.test(typed) || /\d $/.test(typed)) problem = mixed ? mixedLine(mixed) : ENTRY_LINES.mixed
-  let kept = [...typed].filter((c) => ALLOWED.test(c)).join('')
-  if (!problem && kept.length < typed.trim().length) problem = ENTRY_LINES.chars
-  // A mixed number run together would read as another number (3 1/2 as 31/2): keep only its whole part.
-  if (mixed) kept = `${mixed[1]}${mixed[2]}`
+  if (comma) problem = ENTRY_LINES.comma
+  else if (mixed) problem = mixedLine(mixed)
+  else if (/\d [\d.]/.test(kept)) problem = ENTRY_LINES.gap
+  else if (refused) problem = ENTRY_LINES.chars
+  else if (kept.endsWith(' ')) problem = ENTRY_LINES.mixed
   const cap = ENTRY_CHARS + (kept.startsWith('-') ? 1 : 0)
-  if (kept.length > cap) {
-    kept = kept.slice(0, cap)
+  if (kept.replace(/[ ,]/g, '').length > cap) {
+    while (kept.replace(/[ ,]/g, '').length > cap) kept = kept.slice(0, -1)
     problem ??= ENTRY_LINES.length
   }
   const value = readEntry(kept)
-  return { text: kept, ...(problem ? { problem } : {}), ...(value ? { reads: readsAs(kept) } : {}) }
+  return { text: kept, ...(problem ? { problem } : {}), ...(value ? { reads: readsAs(noStop(kept)) } : {}) }
+}
+
+/** What to say when Check cannot read the entry. */
+export function entryHelp(raw: string): string {
+  return (/[ ,]/.test(raw.trim()) ? checkEntry(raw).problem : undefined) ?? 'That is not a number yet. Try something like 12, 3.5 or 7/2.'
 }
 
 function mixedLine(m: RegExpExecArray): string {
@@ -65,7 +97,7 @@ function readsAs(text: string): string {
 
 /** The exact value of an entry, or null when it is not a digit string, a decimal or a fraction. */
 export function readEntry(raw: string): Rational | null {
-  const text = minus(raw).trim()
+  const text = noStop(raw)
   if (!NUMBER.test(text) && !FRACTION.test(text)) return null
   return ratFromString(text)
 }
@@ -166,7 +198,7 @@ export type TypedGrade =
   | { verdict: 'wrong'; slip?: string; why?: string; trap?: SatTrap; note?: string }
 
 export function gradeTyped(raw: string, item: Pick<SatTypedItem, 'accept' | 'traps'>): TypedGrade {
-  const text = minus(raw).trim()
+  const text = noStop(raw)
   if (!text) return { verdict: 'empty' }
   const entry = readEntry(text)
   if (!entry) return { verdict: 'invalid' }

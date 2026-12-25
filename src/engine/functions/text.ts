@@ -301,7 +301,7 @@ export function describeText(set: SolutionSet, v = 'x'): string {
 // Display
 // ---------------------------------------------------------------------------
 
-/** ASCII → reading text: − ≤ ≥ ≠ ∞ ∪ ℝ (sqrt/cbrt/abs stay as written). */
+/** ASCII → reading text: − ≤ ≥ ≠ ∞ ∪ ℝ √ ∛ (abs stays as written). */
 export function pretty(text: string): string {
   return text
     .replace(/<=/g, '≤')
@@ -310,6 +310,9 @@ export function pretty(text: string): string {
     .replace(/(?<![A-Za-z])inf(?![A-Za-z])/g, '∞')
     .replace(/ U /g, ' ∪ ')
     .replace(/ in R(?![A-Za-z])/g, ' ∈ ℝ')
+    .replace(/(?<![A-Za-z])sqrt\(/g, '√(')
+    .replace(/(?<![A-Za-z])cbrt\(/g, '∛(')
+    .replace(/([√∛])\((\d+)\)(?![\w(^])/g, '$1$2')
     .replace(/-/g, '−')
 }
 

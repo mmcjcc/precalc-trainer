@@ -42,8 +42,11 @@ export class CompileError extends Error {
   }
 }
 
-/** A call of her function number k is written `nthroot(arg, -(CARRIER_BASE + k))` before parsing (parse.ts). */
-export const CARRIER_NAME = 'nthroot'
+/**
+ * A call of her function number k is written `round(arg, -(CARRIER_BASE + k))` before parsing (parse.ts). With one input
+ * it rounds; the engine's parser keeps its two inputs as they are, where it rewrites the index of a root.
+ */
+export const CARRIER_NAME = 'round'
 export const CARRIER_BASE = 1000
 
 export interface CompileScope {
@@ -73,7 +76,7 @@ function fnNameOf(node: MathNode): string {
   return ''
 }
 
-/** The carrier index of `nthroot(arg, -(1000 + k))`, else null. */
+/** The carrier index of `round(arg, -(1000 + k))`, else null. */
 export function carrierIndex(node: MathNode): number | null {
   if (node.type !== 'FunctionNode' || fnNameOf(node) !== CARRIER_NAME) return null
   const [, tag] = argsOf(node)
@@ -468,6 +471,19 @@ function compileFunction(node: MathNode, ctx: Ctx): Part {
       const r = single()
       if (a!.usesX || a!.usesY) ctx.crit.push((e) => cosOf(r(e), e.deg))
       return make(args, (e) => (e.deg ? tanOf(r(e), true) : Math.tan(r(e))), true)
+    }
+    case 'sec':
+    case 'csc':
+    case 'cot': {
+      const r = single()
+      // csc and cot have the sine under them, sec the cosine.
+      const under = name === 'sec' ? cosOf : sinOf
+      if (a!.usesX || a!.usesY) ctx.crit.push((e) => under(r(e), e.deg))
+      return make(args, (e) => {
+        const u = r(e)
+        const below = under(u, e.deg)
+        return below === 0 ? Number.NaN : (name === 'cot' ? cosOf(u, e.deg) : 1) / below
+      }, true)
     }
     case 'asin':
     case 'acos': {

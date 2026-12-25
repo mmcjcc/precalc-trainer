@@ -181,7 +181,7 @@ function valenceDrafts(el: ElementInfo, rng: Rng): BuiltStage[] {
     {
       kind: 'text',
       label: 'The ion',
-      hint: 'The symbol with its charge, like Fr^+.',
+      hint: 'The symbol with its charge, like Ag^+.',
       nudge: 'Electrons are negative: shedding them leaves a plus behind, and collecting them brings a minus in.',
       ruleCard: 'ib.ion',
       check: { kind: 'ion', z: el.z },
@@ -282,7 +282,7 @@ function transferDrafts(metal: ElementInfo, nonmetal: ElementInfo): BuiltStage[]
     {
       kind: 'text',
       label: 'Metal ion',
-      hint: 'The symbol with its charge, like Fr^+.',
+      hint: 'The symbol with its charge, like Ag^+.',
       nudge: 'The metal sheds its outer electrons, and each one that leaves takes a minus with it.',
       ruleCard: 'ib.ion',
       check: { kind: 'ion', z: metal.z },
@@ -291,7 +291,7 @@ function transferDrafts(metal: ElementInfo, nonmetal: ElementInfo): BuiltStage[]
     {
       kind: 'text',
       label: 'Nonmetal ion',
-      hint: 'The symbol with its charge, like Fr^+.',
+      hint: 'The symbol with its charge, like Ag^+.',
       nudge: 'The nonmetal collects just enough electrons to finish its outer shell.',
       ruleCard: 'ib.ion',
       check: { kind: 'ion', z: nonmetal.z },

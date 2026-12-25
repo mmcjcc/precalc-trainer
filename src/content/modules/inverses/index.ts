@@ -13,7 +13,7 @@ export const INV_RULES = [
     id: 'swap-xy',
     title: 'Swap x and y',
     body: 'The inverse relation is the original with x and y traded. Do this once, then undo the operations.',
-    example: 'y = cbrt(x+1)  →  x = cbrt(y+1)',
+    example: 'y = ∛(x+1)  →  x = ∛(y+1)',
   },
   {
     id: 'add-sub',
@@ -23,8 +23,8 @@ export const INV_RULES = [
   {
     id: 'cube-both',
     title: 'Cube both sides',
-    body: 'Cubing undoes a cube root. Cube roots keep the sign: cbrt(−8) = −2.',
-    example: 'x = cbrt(y+1)  →  x^3 = y+1',
+    body: 'Cubing undoes a cube root. Cube roots keep the sign: ∛(−8) = −2.',
+    example: 'x = ∛(y+1)  →  x^3 = y+1',
   },
   {
     id: 'mul-div',

@@ -4,7 +4,7 @@ import type { TutorVerdict } from '@/shared/tutor'
 import type { OneToOneReason } from '@/content/types'
 import { useStore } from '@/store'
 import { detectInverseCompletion, gradeOneToOne, ONE_TO_ONE_REASONS, type InverseAnswer } from '@/problem/inverse'
-import { buildStepContext, classifyStep, hintView, liveParseError, progressLine, safeLatex, type HintView, type ProgressLine } from '@/problem/stepEngine'
+import { buildStepContext, hintView, liveParseError, progressLine, safeLatex, type HintView, type ProgressLine } from '@/problem/stepEngine'
 import { useKeyedHint } from '@/problem/useKeyedHint'
 import { currentLineOf, useStepEngine } from '@/problem/useStepEngine'
 import { useGuidedCards } from '@/problem/useGuidedCards'
@@ -20,6 +20,7 @@ import { CaveatBanner, RejectionCard } from '@/components/RejectionCard'
 import { CheckItCard, OneToOneCard, TwinCard } from '@/components/VerdictCards'
 import { WorkedColumn } from '@/components/WorkedColumn'
 import { BonusInverseColumn } from './BonusInverseColumn'
+import { classifyLine } from './lineWithoutPlusMinus'
 import { ProblemFrame } from './ProblemFrame'
 import type { FlowProps } from './types'
 
@@ -32,6 +33,9 @@ export function InverseFlow(props: FlowProps) {
   if (answer.type !== 'inverse') return <p className="text-navy">This problem has no function to invert — pick another from the module page.</p>
   return <InverseBody {...props} answer={answer} />
 }
+
+/** Both boxes hold something she typed that can be read: what is empty or unreadable is sent back, not counted. */
+const answered = (...boxes: { status: string }[]) => boxes.every((b) => b.status !== 'empty' && b.status !== 'parse')
 
 const VERDICT_HINT = -1
 const CHECK_HINT = -2
@@ -70,7 +74,7 @@ function InverseBody({ instance, attempt, flags, templateTitle, completion, fini
       ? { ...baseProgress, stage: baseProgress.total, label: 'f⁻¹ found', solved: true, offPath: false }
       : baseProgress
   const baseHint = useMemo(() => hintView(instance, currentLine, swapped, null, Boolean(found)), [instance, currentLine, swapped, found])
-  const classify = useCallback((typed: string) => classifyStep(currentLine ?? '', typed, ctx), [currentLine, ctx])
+  const classify = useCallback((typed: string) => classifyLine(currentLine ?? '', typed, ctx), [currentLine, ctx])
   const engine = useStepEngine({ instance, attempt, currentLine, classify, hint: baseHint, disabled: done || !stepsOpen })
   const stepHint: HintView = engine.lastPattern
     ? hintView(instance, currentLine, swapped, engine.lastPattern, Boolean(found))
@@ -264,7 +268,7 @@ function InverseBody({ instance, attempt, flags, templateTitle, completion, fini
               done={done}
               onResult={(g) => {
                 setCardVerdict(verdictFromChecked([g.fk, g.back], g.done))
-                if (g.fk.status !== 'empty' && g.back.status !== 'empty') useStore.getState().recordFinalAnswer({ correct: g.done, via: 'text' })
+                if (answered(g.fk, g.back)) useStore.getState().recordFinalAnswer({ correct: g.done, via: 'text' })
                 if (g.done) finish()
               }}
             />
@@ -283,7 +287,7 @@ function InverseBody({ instance, attempt, flags, templateTitle, completion, fini
           done={done}
           onResult={(g) => {
             setCardVerdict(verdictFromChecked([g.fk, g.twin], g.done))
-            if (g.fk.status !== 'empty' && g.twin.status !== 'empty') useStore.getState().recordFinalAnswer({ correct: g.done, via: 'text' })
+            if (answered(g.fk, g.twin)) useStore.getState().recordFinalAnswer({ correct: g.done, via: 'text' })
             if (g.done) finish()
           }}
         />

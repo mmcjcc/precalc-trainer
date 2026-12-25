@@ -1,6 +1,7 @@
 /** Chapter 12, first part: the kit's standard tests, every case worked by hand, and each template solved again from its words. */
 import { describe, expect, it } from 'vitest'
 import { reaction, speciesIn, tableReactions } from '@/content/chemistry/equations'
+import { drawLesson } from '@/content/parts/define'
 import { gradePart } from '@/content/parts/grade'
 import { entriesFor, expectDraft, lessonContract, solveAgain } from '@/content/parts/testing'
 import { STOICHIOMETRY } from '.'
@@ -110,9 +111,15 @@ describe('sto.massMass, by hand', () => {
       witness: 'That number comes from leaving the coefficients out, or from taking the mass of a single oxygen atom for O₂. Check both steps.',
     })
   })
-  it('a slip whose next digit is a 5 has no name: 36.765 can honestly be written two ways', () => {
+  it('a slip that is an exact half has no name: 36.765 can honestly be written two ways', () => {
     const c = guided('d.kclo3', '24.51 g KClO3 > g O2').parts[2]!
     expect(gradePart(c, { c: '36.77' })).toMatchObject({ verdict: 'wrong', message: c.wrongNote })
+  })
+  it('a slip with a 5 next that lands on a printed number is not kept: she may have copied the number', () => {
+    const drawn = drawLesson(STOICHIOMETRY.templates.find((t) => t.id === 'sto.massMass')!, STOICHIOMETRY, 36).drawn!
+    const [a, b] = drawn.answer.parts.map((part) => (part.kind === 'measured' ? (part.moreTraps ?? []).map((t) => t.id) : []))
+    expect(a).not.toContain('mo_stopped_at_moles')
+    expect(b).toContain('mo_stopped_at_moles')
   })
 })
 
@@ -141,7 +148,7 @@ describe('sto.gas, by hand', () => {
     }
   })
   it('oxygen back to potassium chloride', () =>
-    // The ratio upside down is 27.956 g here: a 5 next, so without a name.
+    // The ratio upside down is 27.956 g here: a 5 next, so it stands in `moreTraps`.
     expectDraft(road('d.kclo3', '5.60 L O2 > g KCl'), { a: 'Lg', b: '12.4' }, { a: { mo_stp_misapplied: 'gL' }, b: { sto_ratio_left_out: '18.6', mo_stopped_at_moles: '0.167', mo_molar_volume_inverted: '6230' } }))
   it('methane and oxygen', () => expectDraft(volumes('b.ch4', '4.82 L CH4 > L O2', '4.82 L CH4 > g CO2'), { a: '9.64' }, { a: { sto_ratio_flipped: '2.41', sto_ratio_left_out: '4.82' } }))
   it('zinc to hydrogen, one to one', () => expectDraft(road('s.zn.hcl', '3.27 g Zn > L H2'), { b: '1.12' }, { b: { mo_stopped_at_moles: '0.0500', mo_molar_volume_inverted: '0.00223' } }))

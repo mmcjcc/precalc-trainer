@@ -21,7 +21,7 @@ lessonContract(NET_IONIC, {
   },
 })
 
-// Where the spec gives a slip whose next digit is a 5, the kit leaves it without a name: it can honestly be written two ways.
+// Where the spec gives a slip whose next digit is a 5, it is not listed here: the kit keeps such a slip apart from the traps, in `moreTraps`.
 
 /** What the template itself settles on for a seed. How often something comes up is counted without the gate, which is slow and has its own tests above. */
 function firstDraft(t: PartsTemplate, seed: number): PartsDraft {

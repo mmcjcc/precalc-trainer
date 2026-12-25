@@ -9,7 +9,7 @@ import { KEYPAD_SETS } from '@/components/keypadKeys'
 import { insertToken, type StripKey } from '@/components/symbolStrip'
 import { useMathKeypadOn } from '@/components/useMathKeypad'
 import { gradeOtPart } from '@/content/modules/obliqueTriangles'
-import type { TrigPartGrade } from '@/content/modules/trig/parts'
+import { unitsOf, type TrigPartGrade } from '@/content/modules/trig/parts'
 import { getModule } from '@/content/registry'
 import type { ObliqueAnswer, RuleCard, TrigPart } from '@/content/types'
 import { patternHit } from '@/engine'
@@ -161,7 +161,7 @@ function StageCard({ index, heading, part, passed, children }: { index: number; 
 /** "Reads as" preview of what she typed (the degree sign drawn). */
 function previewTex(part: TrigPart, value: string): string {
   if (!value.trim() || part.kind === 'choice') return ''
-  const r = readTrigAnswer(value)
+  const r = readTrigAnswer(value, { units: unitsOf(part) })
   return r.ok ? r.tex : ''
 }
 

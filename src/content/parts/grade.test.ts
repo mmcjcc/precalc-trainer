@@ -697,6 +697,24 @@ describe('measured parts', () => {
     expect(verdict(measured, '1662.1')).toBe('t_half')
     for (const text of ['3326', '3314.9', '3300', '3310']) expect(grade(measured, text).message, text).not.toMatch(/too many digits/)
   })
+  it('a slip with a 5 next is named too, but kept apart from the traps the lessons draw by', () => {
+    // 654 ÷ 760 = 0.86053 is 0.861 for everybody. 0.8605 is an exact half: 0.860 for one book, 0.861 for another.
+    const kpa = measuredPart(base, { kind: 'muldiv', terms: [{ text: '654' }, { text: '101.3' }, { text: '760', exact: true }], ops: ['*', '/'] }, [
+      { id: id('t_atm'), task: { kind: 'muldiv', terms: [{ text: '654' }, { text: '760', exact: true }], ops: ['/'] }, witness: 'You stopped at atmospheres.' },
+      { id: id('t_again'), value: 0.8606, witness: 'The same number once more.' },
+      { id: id('t_tie'), value: 0.7605, witness: 'Never listed: an exact half.' },
+    ])
+    expect(kpa.traps.map((t) => [t.id, t.answer])).toEqual([['t_again', '0.861']])
+    const alone = measuredPart(base, kpa.task, [
+      { id: id('t_atm'), value: 654 / 760, witness: 'You stopped at atmospheres.' },
+      { id: id('t_tie'), value: 0.7605, witness: 'Never listed: an exact half.' },
+    ])
+    expect(alone.traps).toEqual([])
+    expect(alone.moreTraps?.map((t) => [t.id, t.answer])).toEqual([['t_atm', '0.861']])
+    for (const text of ['0.861', '0.8605', '8.61e-1']) expect(verdict(alone, text), text).toBe('t_atm')
+    for (const text of ['0.760', '0.761', '0.862', '0.851']) expect(verdict(alone, text), text).toBe('wrong')
+    expect(measured).not.toHaveProperty('moreTraps')
+  })
   it('agreeing compares other honest routes at the answer’s figures', () => {
     const with4184: SigFigTask = { ...heat, terms: [{ text: '12.5' }, { text: '4.184' }, { text: '63.6' }] } as SigFigTask
     expect(agreeing(heat, [])).toBe(true)

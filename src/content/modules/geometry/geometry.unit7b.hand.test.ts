@@ -46,7 +46,7 @@ describe('hand-worked ratios, sides, and angles', () => {
     expect(a.stages[0]!.answerText).toBe(want)
     expect(Number(want)).toBeCloseTo(7.0, 2)
     expect(grade(a, want).verdict).toBe('correct')
-    expectNote(a, roundAway(10 * Math.tan(35 * RAD), 1), /rounded too far/)
+    expectNote(a, roundAway(10 * Math.tan(35 * RAD), 1), /keep the last digit/)
   })
 
   it('in a 6-8-10 triangle the angle opposite 6 has sin 3/5 and tan 3/4, and an unreduced fraction is a note', () => {

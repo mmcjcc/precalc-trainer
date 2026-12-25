@@ -11,7 +11,7 @@
  */
 import type { AtomBoxGrade, AtomGrade, AtomQuestion } from '@/shared/types'
 import { elementByZ } from '../chem/elements'
-import { finishGrade, namedBox, okBox, parseAll, plainBox } from './grade'
+import { finishGrade, namedBox, okBox, parseAll, parseBox, plainBox } from './grade'
 import {
   assertParticle,
   chargeText,
@@ -53,6 +53,11 @@ export function gradeNotation(q: NotationQuestion, entry: NotationEntry): AtomGr
   if (!parsed.ok) return parsed.grade
   const { symbol: sym, massNumber: A, atomicNumber: Zt, charge: C } = parsed.values
   const { protons: pr, neutrons: ne, electrons: el_ } = particleCounts(p)
+  // The name in place of the symbol: right element, wrong form, so nothing is graded yet.
+  if (sym.byName?.z === p.z && !sym.loose) {
+    const message = 'Right element! Write its symbol (one or two letters) in place of the name.'
+    return { status: 'parse_error', message, boxes: [parseBox('symbol', { message, position: 0, length: entry.symbol.length })], patterns: [] }
+  }
   const c = p.charge
   const rightA = p.massNumber
   const swappedPair = A === pr && Zt === rightA && rightA !== pr
@@ -75,7 +80,6 @@ export function gradeNotation(q: NotationQuestion, entry: NotationEntry): AtomGr
           : `“${sym.typed}” is the right letter, but a one-letter symbol is always a capital: ${el.symbol}.`,
       )
     if (sym.byName && !loose) {
-      if (sym.byName.z === p.z) return plainBox('symbol', 'Right element! Write its symbol (one or two letters) in place of the name.')
       return plainBox('symbol', `${sym.byName.name.charAt(0).toUpperCase()}${sym.byName.name.slice(1)} has ${plural(sym.byName.z, 'proton')}, and this particle has ${pr}. Find the element whose atomic number matches, and write its symbol.`)
     }
     if (loose && loose.z === ne && ne !== pr)

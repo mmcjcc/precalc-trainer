@@ -156,7 +156,7 @@ describe('gradeLogEquation', () => {
   it('plain wrong answers say what is off without giving the answer', () => {
     const g = gradeLogEquation('log_2(x) + log_2(x - 2) = 3', 'x = 7')
     expect(g.verdict).toBe('wrong')
-    expect(g.verdict === 'wrong' && g.message).toBe('x = 7 does not solve log(x,2)+log(x−2,2) = 3: the left side is 5.129 there and the right side is 3.')
+    expect(g.verdict === 'wrong' && g.message).toBe('x = 7 does not solve log₂(x) + log₂(x − 2) = 3: the left side is 5.129 there and the right side is 3.')
     const h = gradeLogEquation('log_3(x^2 - 8x) = 2', 'x = 9 or x = 4')
     expect(h.verdict).toBe('wrong')
     const m = gradeLogEquation('2^x = 7', 'no solution')

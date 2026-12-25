@@ -9,8 +9,10 @@
 import { angleSay, type AngleUnit } from './angle'
 import { exactEq, exactNum, exactPi, exactQ, exactSay, exactText, exactNeg, type TrigExact } from './exact'
 import type { TrigGrade, TrigInvalidReason } from './grade'
+import { calculatorDecimal } from './grade'
 import { formNote, readTrigAnswer, type TrigNumberRead } from './reader'
 import { q, qAdd, qCmp, qDiv, qMul, type Q } from './rational'
+import { dropFinalStop, mixedNumberAt } from './typed'
 import type { TrigMistakeId } from './types'
 import { trigValue, valueEq, type TrigFn } from './values'
 
@@ -174,23 +176,47 @@ export type TrigListRead = { ok: true; items: TrigNumberRead[]; tex: string } | 
 /** Two numbers with only a space between them: "210 330". */
 const SPACED = /^[-−+]?[\dπ.]+(?:\/\d+)?°?\s+[-−+]?[\dπ.]/i
 
+/** One angle with a space before its π: "3/4 π", "3 π/4". */
+const SPACE_BEFORE_PI = /^[-−+]?[\d.]+(?:\/\d+)?\s+(?:π|pi)(?:\s*\/\s*\d+)?$/i
+
+/** One pair of brackets around a whole list, "(240°, 300°)": the first one closes at the very end, with a comma inside. */
+export function bracketedList(text: string): boolean {
+  if (!/^[([].*[)\]]$/s.test(text)) return false
+  let depth = 0
+  let comma = false
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i]!
+    if (c === '(' || c === '[') depth++
+    else if (c === ')' || c === ']') depth--
+    else if (depth === 1 && /[,;]/.test(c)) comma = true
+    if (depth === 0 && i < text.length - 1) return false
+  }
+  return comma
+}
+
+/** What stands between two items of a list: a comma, a semicolon, "and", "or", and ", and". */
+const BETWEEN = /\s*(?:[,;]\s*(?:and|or)\b|[,;&]|\band\b|\bor\b)\s*/i
+
 /**
  * Her list of angles: separated by commas (or semicolons, "and", "or"), in any order, each one as the reader takes it
- * ("θ = 210°", "7pi/6", "{210, 330}"). A message when a piece cannot be read.
+ * ("θ = 210°", "7pi/6", "{210, 330}", "x ∈ {π/6, 5π/6}"). A message when a piece cannot be read.
  */
 export function readAngleList(raw: string): TrigListRead {
-  let text = (raw ?? '').replace(/[−–—]/g, '-').trim()
+  let text = dropFinalStop((raw ?? '').replace(/[−–—]/g, '-'))
   if (!text) return { ok: false, message: 'Type your answer first.' }
+  text = text.replace(/^(?:x|θ|theta)\s*(?:(?:∈|\bin\b)\s*|=\s*(?=[{([]))/i, '')
+  if (bracketedList(text)) return { ok: false, message: 'Write the angles with commas between them, without brackets or parentheses around the list.' }
+  if (text.includes('±')) return { ok: false, message: 'Write each angle on its own, with commas between them, instead of ±.' }
   const braces = /^\{(.*)\}$/.exec(text)
   if (braces) text = braces[1]!.trim()
   if (!text) return { ok: false, message: 'Type the angles inside the braces.' }
-  const pieces = text.split(/\s*(?:,|;|&|\band\b|\bor\b)\s*/i)
+  const pieces = text.split(BETWEEN)
   if (pieces.length > 1 && pieces.at(-1) === '') pieces.pop()
   if (pieces.some((p) => p === '')) return { ok: false, message: 'Your list has an empty spot: one angle between each pair of commas.' }
   if (pieces.length > 8) return { ok: false, message: 'That list is longer than this problem needs.' }
   const items: TrigNumberRead[] = []
   for (const piece of pieces) {
-    if (SPACED.test(piece)) return { ok: false, message: 'Put a comma between the angles.' }
+    if (SPACED.test(piece) && !SPACE_BEFORE_PI.test(piece) && !mixedNumberAt(piece, piece.search(/\d/))) return { ok: false, message: 'Put a comma between the angles.' }
     const r = readTrigAnswer(piece)
     if (!r.ok) return { ok: false, message: r.message }
     if (r.kind === 'undefined') return { ok: false, message: 'Each angle has a size: give it in degrees or in radians.' }
@@ -218,9 +244,7 @@ const invalid = (reason: TrigInvalidReason, message: string): TrigListGrade => (
 
 /** Within a unit of her last place of some answer's decimal: a calculator decimal. */
 function nearDecimal(item: TrigNumberRead, targets: readonly number[]): boolean {
-  if (!item.decimal || !item.plain) return false
-  const tol = 10 ** -item.plain.places + 1e-12
-  return targets.some((t) => Math.abs(item.approx - t) <= tol)
+  return targets.some((t) => calculatorDecimal(item, t))
 }
 
 /**
@@ -272,6 +296,10 @@ export function gradeAngleList(spec: AngleListSpec, typed: string, candidates: r
     return invalid('unreadable', 'An angle in degrees is a number: no square root in it.')
   }
   const ds = degs as Q[]
+  // "0.33π": a multiple of π, but not of an angle on the unit circle.
+  if (unit === 'rad' && items.some((i, k) => i.decimal && ds[k]!.d !== 1 && nearDecimal(i, answerValues.map(exactNum)))) {
+    return invalid('not_exact', 'That is a calculator decimal. Give each angle exactly, written kπ/n.')
+  }
   const range = RANGE[unit]
   const outside = ds.find((d) => qCmp(d, q(0)) < 0 || qCmp(d, q(360)) >= 0)
   if (outside) {

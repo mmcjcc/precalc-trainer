@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { rat } from '@/notation/rational'
-import { checkEntry, ENTRY_LINES, entryForms, exactDecimal, gradeTyped, readEntry } from './typed'
+import { checkEntry, ENTRY_LINES, entryForms, entryHelp, exactDecimal, gradeTyped, readEntry } from './typed'
 
 const verdict = (accept: string, raw: string) => gradeTyped(raw, { accept: [accept], traps: [] }).verdict
 
@@ -72,7 +72,7 @@ describe('checkEntry', () => {
     expect(checkEntry('.5')).toEqual({ text: '.5', reads: '0.5' })
     expect(checkEntry('−3')).toEqual({ text: '-3', reads: '−3' })
     expect(checkEntry('-')).toEqual({ text: '-' })
-    expect(checkEntry('12x')).toEqual({ text: '12', problem: ENTRY_LINES.chars, reads: '12' })
+    expect(checkEntry('12x')).toEqual({ text: '12 ', problem: ENTRY_LINES.chars, reads: '12' })
     expect(checkEntry('$40')).toEqual({ text: '40', problem: ENTRY_LINES.chars, reads: '40' })
     expect(checkEntry('123456')).toEqual({ text: '12345', problem: ENTRY_LINES.length, reads: '12345' })
     expect(checkEntry('-12345')).toEqual({ text: '-12345', reads: '−12345' })
@@ -83,7 +83,38 @@ describe('checkEntry', () => {
     expect(checkEntry('3 ').problem).toBe('Write 3 1/2 as 7/2 or 3.5.')
     expect(checkEntry('2 1/4').problem).toBe('Write 2 1/4 as 9/4 or 2.25.')
     expect(checkEntry('1 2/3').problem).toBe('Write 1 2/3 as 5/3.')
-    expect(checkEntry('2 1/4').text).toBe('2')
+    expect(checkEntry('2 1/4').text).toBe('2 1/4')
+  })
+
+  const keyed = (raw: string) => [...raw].reduce((box, c) => checkEntry(box + c).text, '')
+  it.each([
+    ['1 3/4', '1 3/4', 'Write 1 3/4 as 7/4 or 1.75.'],
+    ['-1 3/4', '-1 3/4', 'Write -1 3/4 as -7/4 or -1.75.'],
+    ['1½', '1 1/2', 'Write 1 1/2 as 3/2 or 1.5.'],
+    ['2√3', '2 3', ENTRY_LINES.gap],
+    ['3x4', '3 4', ENTRY_LINES.gap],
+    ['1 200', '1 200', ENTRY_LINES.gap],
+    ['3,5', '3,5', ENTRY_LINES.comma],
+  ])('%s never runs together: the box holds %s, and Check sends it back', (raw, box, help) => {
+    for (const text of [keyed(raw), checkEntry(raw).text]) {
+      expect(text).toBe(box)
+      expect(verdict('7/4', text)).toBe('invalid')
+      expect(entryHelp(text)).toBe(help)
+    }
+  })
+
+  it.each([
+    ['7÷4', '7/4', '7/4'],
+    ['½', '1/2', '0.5'],
+    ['7 / 4', '7/4', '7/4'],
+    ['1,200', '1200', '1200'],
+    ['−1,200', '-1200', '-1200'],
+    ['40%', '40', '40'],
+    ['12 cm²', '12', '12'],
+    ['x = 7/4.', '7/4.', null],
+  ])('%s goes in as %s', (raw, box, accept) => {
+    expect(keyed(raw).trim()).toBe(box)
+    if (accept) expect(verdict(accept, keyed(raw))).toBe('right')
   })
 })
 

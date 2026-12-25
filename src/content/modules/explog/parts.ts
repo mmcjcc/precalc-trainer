@@ -6,7 +6,7 @@
  * answer.
  */
 import type { ExpLogPart, ExpLogPartTrap } from '@/content/types'
-import { ERROR_PATTERNS, compileExpr, exactEquals, exactLogValue, gradeLogValue, niceNumber, parseExpression, parseSetAnswer } from '@/engine'
+import { ERROR_PATTERNS, bareNumber, compileExpr, dropFullStop, exactEquals, exactLogValue, gradeLogValue, niceNumber, parseExpression, parseSetAnswer } from '@/engine'
 import { setsEqual } from '@/notation'
 import type { ErrorPatternId, SolutionSet } from '@/shared/types'
 import { anyShows } from './text'
@@ -24,7 +24,7 @@ const invalid = (message: string): PartGrade => ({ verdict: 'invalid', message }
 
 const SUB: Record<string, string> = { '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉' }
 
-/** App syntax → reading text: − for minus, ∞, · for *, log₂( for log_2(. */
+/** App syntax → reading text: − for minus, ∞, √, · for *, log₂( for log_2(. */
 export function say(text: string): string {
   return text
     .replace(/ \* /g, '·')
@@ -32,6 +32,8 @@ export function say(text: string): string {
     .replace(/(?<![A-Za-z])inf(?![A-Za-z])/g, '∞')
     .replace(/<=/g, '≤')
     .replace(/>=/g, '≥')
+    .replace(/(?<![A-Za-z])sqrt\(/g, '√(')
+    .replace(/(?<![A-Za-z])cbrt\(/g, '∛(')
     .replace(/-/g, '−')
 }
 
@@ -57,7 +59,7 @@ export function withCommas(text: string): string {
 
 /** "3.25" → 2 places; anything that is not a plain decimal → null. */
 function decimalPlaces(text: string): number | null {
-  const m = /^[-+]?(\d*)\.(\d+)$/.exec(text.trim())
+  const m = /^[-+]?(\d*)\.(\d+)$/.exec(bareNumber(text))
   return m ? m[2]!.length : null
 }
 
@@ -176,7 +178,7 @@ interface Point {
 }
 
 function readPoint(raw: string): { ok: true; point: Point } | { ok: false; message: string } {
-  const t = unminus(raw).trim()
+  const t = dropFullStop(unminus(raw)).trim()
   if (!t) return { ok: false, message: 'Type your answer first.' }
   const parts = topCommas(unwrap(t))
   if (parts.length !== 2 || !parts[0] || !parts[1]) return { ok: false, message: 'Write the intercept as a point with two coordinates, like (x, y).' }
@@ -344,8 +346,12 @@ function gradeFormula(part: ExpLogPart, raw: string, check: InverseCheck | undef
   for (const trap of part.traps) {
     if (sameFormula(her.text, trap.text, points)) return mistake(trap)
   }
-  // A check she can redo: one point of f and what her formula does with it. It names no formula.
-  const spot = check.spots[0]
+  if (sameFormula(her.text, check.f, points)) return wrong('That is f itself, not its inverse. Swap x and y in y = f(x), then solve for y.')
+  // A check she can redo: one point of f that her formula does not send back. It names no formula.
+  const spot = check.spots.find((s) => {
+    const back = at(her.text, Number(compileExpr(s.y)({})))
+    return back === null || !close(back, Number(compileExpr(s.x)({})), 1e-7)
+  })
   if (spot) {
     const y = Number(compileExpr(spot.y)({}))
     const back = at(her.text, y)
@@ -365,15 +371,13 @@ const UNIT_TAIL = (units: readonly string[]) => new RegExp(`\\s*(?:${units.map((
 
 /** Her number without "t =", a dollar sign, thousands commas, or a unit word. */
 export function cleanNumber(raw: string, part: Pick<ExpLogPart, 'money' | 'units'>): string {
-  let t = unminus(raw).trim()
+  let t = bareNumber(raw)
   t = t.replace(/^(?:about|approximately|approx\.?)\s+/i, '')
-  t = t.replace(/^[A-Za-z]{1,2}\s*(?:\(\s*[\w.]+\s*\))?\s*(?:=|≈)\s*/, '')
-  t = t.replace(/^≈\s*/, '')
-  if (part.money) t = t.replace(/^\$\s*/, '').replace(/^-\s*\$\s*/, '-').replace(/\s*dollars?\.?$/i, '')
+  t = t.replace(/^[A-Za-z]{1,2}\s*(?:\(\s*[\w.]+\s*\))?\s*[=≈~]\s*/, '')
+  t = t.replace(/^(?:about|approximately|approx\.?|[≈~])\s*/i, '')
+  if (part.money) t = t.replace(/\s*\$$/, '').replace(/^\$\s*/, '').replace(/^-\s*\$\s*/, '-').replace(/\s*dollars?\.?$/i, '')
   if (part.units?.length) t = t.replace(UNIT_TAIL(part.units), '')
-  const grouped = /^([-+]?)(\d{1,3}(?:,\d{3})+)(\.\d+)?$/.exec(t)
-  if (grouped) t = `${grouped[1]}${grouped[2]!.replace(/,/g, '')}${grouped[3] ?? ''}`
-  return t.trim()
+  return bareNumber(t)
 }
 
 /**

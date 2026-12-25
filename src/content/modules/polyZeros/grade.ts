@@ -90,6 +90,8 @@ const blank = (text: string | undefined) => !text?.trim()
 function gradeZeroTable(f: string, entries: Record<string, string>): { grade: PolyGrade; focus: string | null } {
   const rows = zeroRows(entries)
   if (rows.every((r) => blank(r.zero) && blank(r.mult))) return { grade: notYet('Type a zero in the first row, with its multiplicity.'), focus: PZ_KEYS.zero(0) }
+  const several = rows.findIndex((r) => /[,;]|\b(?:and|or)\b/i.test(r.zero))
+  if (several >= 0) return { grade: notYet('Write one zero in each row, as a number and not as a point. “Add another zero” opens the next row.'), focus: PZ_KEYS.zero(several) }
   // The engine grades the zeros alone when no row has a multiplicity. This question asks for both.
   const bare = rows.findIndex((r) => !blank(r.zero) && blank(r.mult))
   if (bare >= 0) return { grade: notYet(`Zero ${bare + 1} needs its multiplicity: a positive whole number.`), focus: PZ_KEYS.mult(bare) }

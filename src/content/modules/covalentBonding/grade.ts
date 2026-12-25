@@ -69,6 +69,7 @@ const WHOLE = 'Type a whole number.'
 const CHOOSE = 'Choose one.'
 const DECIMAL = 'Type the difference as a decimal, like 0.25.'
 const DEGREES = 'Type the angle as a number of degrees, like 90 or 90.5.'
+const TENTHS = 'Close. Give this angle to the tenth of a degree.'
 
 export function exampleShowsAnswer(example: string, answerText: string): boolean {
   return answerLeaks(example, answerText)
@@ -106,15 +107,15 @@ function phrase(text: string): string {
 
 function parseWhole(text: string): number | null {
   let t = phrase(text).replace(/\.$/, '')
-  t = t.replace(/\s*(electrons?|dots?|pairs?)$/, '')
+  t = t.replace(/\s*(?:(?:valence )?electrons?|dots?|pairs?)$/, '')
   if (!/^[+-]?\d+$/.test(t)) return null
   const n = Number(t)
   return Number.isInteger(n) ? n : null
 }
 
-/** A decimal with an optional sign and degree word stripped: '0.96', '-.5', '109.5°'. */
+/** A decimal with an optional sign and degree word stripped: '0.96', '-.5', '109.5°', '109.5 deg'. */
 function parseDecimal(text: string): number | null {
-  let t = phrase(text).replace(/°/g, '').replace(/\s*degrees?$/, '').trim()
+  let t = phrase(text).replace(/\.$/, '').replace(/[°º˚]/g, '').replace(/\s*deg(?:rees?)?$/, '').trim()
   t = t.replace(/\.$/, '')
   if (!/^[+-]?(\d+(\.\d+)?|\.\d+)$/.test(t)) return null
   return Number(t)
@@ -142,6 +143,14 @@ function gradeDecimal(stage: CbStage, text: string, invalidMessage: string): CbG
     if (near(v, Number(trap.text))) return mistake(trap)
   }
   return wrong()
+}
+
+/** 109 or 110 for 109.5: the question does not say how exact the angle has to be, so a rounded one is no mistake. */
+function gradeAngle(stage: CbStage, text: string): CbGrade {
+  const v = parseDecimal(text)
+  const right = Number(stage.answerText)
+  if (v != null && Number.isInteger(v) && !Number.isInteger(right) && near(Math.abs(v - right), 0.5)) return invalid(TENTHS)
+  return gradeDecimal(stage, text, DEGREES)
 }
 
 function matchChoice(stage: CbStage, text: string): string | null {
@@ -178,7 +187,7 @@ export function gradeCbStage(answer: CovalentBondingAnswer, stageId: CbStageId, 
     case 'atom-dots':
       return gradeNumber(stage, text)
     case 'angle':
-      return gradeDecimal(stage, text, DEGREES)
+      return gradeAngle(stage, text)
     case 'en-diff':
       return gradeDecimal(stage, text, DECIMAL)
     case 'bond-type':

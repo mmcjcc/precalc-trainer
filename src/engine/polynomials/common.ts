@@ -11,7 +11,7 @@
 import type { ParseError, Rational } from '@/shared/types'
 import { rat, ratAbs, ratCompare, ratFromString, ratToString } from '@/notation/rational'
 import type { MathNode } from '../math'
-import { normalizeGlyphs, parseExpression } from '../parse'
+import { dropFullStop, normalizeGlyphs, parseExpression } from '../parse'
 import { parseFunction } from '../functions/common'
 import { exactEval, surdRational, Unsupported } from '../functions/exact'
 import { polyDeg, polyEval, polyOf, polyToText, polyTrim, ratFnOf, type Poly, type RatFn } from '../functions/poly'
@@ -115,7 +115,9 @@ function fail(message: string, position = 0, length?: number): { ok: false; erro
   return { ok: false, error: length ? { message, position, length } : { message, position } }
 }
 
-const LABEL = /^\s*(?:[A-Za-z]\s*\(\s*x\s*\)|y)\s*=/
+const LABEL = /^\s*(?:[A-Za-z]\s*\(\s*x\s*\)|y)\s*=/i
+/** The label on the right: "3/2 = y". */
+const LABEL_LAST = /^([^=yY]*[^=yY<>!])=\s*(?:[A-Za-z]\s*\(\s*x\s*\)|y)\s*\.?\s*$/i
 
 export type FormulaAnswer =
   | {
@@ -135,7 +137,8 @@ export function readFormula(text: string): FormulaAnswer {
   const raw = text ?? ''
   if (!raw.trim()) return fail('Type your answer first.')
   const label = raw.match(LABEL)
-  const body = label ? raw.slice(label[0].length) : raw
+  const last = label ? null : LABEL_LAST.exec(raw)
+  const body = label ? raw.slice(label[0].length) : last ? last[1]! : raw
   if (!body.trim()) return fail('Type the formula after the = sign.', raw.length)
   const p = parseExpression(body, ['x'])
   if (!p.ok) return { ok: false, error: { ...p.error, position: p.error.position + (label ? label[0].length : 0) + (body.length - body.trimStart().length) } }
@@ -191,17 +194,29 @@ function parenthesizedList(raw: string, start: number, end: number): boolean {
     else if (raw[i] === ')') {
       depth--
       if (depth === 0 && i < end - 1) return false
-    } else if (raw[i] === ',' && depth === 1) comma = true
+    } else if ((raw[i] === ',' || raw[i] === ';') && depth === 1) comma = true
   }
   return comma
 }
 
+/** One separator of a list at the start of `rest`: a comma, a semicolon, "and" or "or" (with a comma before it or not). */
+const LIST_SIGN = /^(?:[,;]\s*(?:(?:and|or)\b)?|(?:and|or)\b)/i
+
 /**
- * "{1, -2, 1/2}", "(1, -2, 1/2)" or "1, -2, 1/2" → the items between top-level commas (one outer pair of
- * braces, brackets or parentheses removed).
+ * "-4 -1 -1/2": numbers with only spaces between them are a list too. A fraction right after a whole number ("1 1/2")
+ * may be a mixed number, so that text is left whole.
+ */
+function spacedList(text: string): boolean {
+  const words = text.trim().split(/\s+/)
+  return words.length > 1 && words.every((w) => ratFromString(w)) && !/(?:^|\s)[-+−]?\d+\s+\d+\/\d/.test(text)
+}
+
+/**
+ * "{1, -2, 1/2}", "(1, -2, 1/2)", "1, -2, 1/2", "1; -2; 1/2", "1 and -2 and 1/2" or "1 -2 1/2" → its items (one
+ * outer pair of braces, brackets or parentheses and a full stop at the end removed).
  */
 export function splitList(text: string): ListItem[] {
-  const raw = text ?? ''
+  const raw = dropFullStop(text ?? '')
   let start = 0
   let end = raw.length
   while (start < end && /\s/.test(raw[start]!)) start++
@@ -214,18 +229,28 @@ export function splitList(text: string): ListItem[] {
     end--
   }
   const items: ListItem[] = []
+  const add = (from: number, to: number) => {
+    const part = raw.slice(from, to)
+    items.push({ text: part.trim(), start: from + (part.length - part.trimStart().length) })
+  }
+  if (spacedList(raw.slice(start, end))) {
+    for (const w of raw.slice(start, end).matchAll(/\S+/g)) add(start + w.index, start + w.index + w[0].length)
+    return items
+  }
   let depth = 0
   let from = start
-  for (let i = start; i <= end; i++) {
-    const ch = i < end ? raw[i] : ','
+  for (let i = start; i < end; i++) {
+    const ch = raw[i]!
     if (ch === '(') depth++
     else if (ch === ')') depth = Math.max(0, depth - 1)
-    else if (ch === ',' && (depth === 0 || i === end)) {
-      const part = raw.slice(from, i)
-      items.push({ text: part.trim(), start: from + (part.length - part.trimStart().length) })
-      from = i + 1
-    }
+    if (depth !== 0 || (/[ao]/i.test(ch) && /[A-Za-z]/.test(raw[i - 1] ?? ''))) continue
+    const sign = LIST_SIGN.exec(raw.slice(i, end))
+    if (!sign) continue
+    add(from, i)
+    from = i + sign[0].length
+    i = from - 1
   }
+  add(from, end)
   return items
 }
 
@@ -242,17 +267,10 @@ export function readRow(answer: string | readonly string[], what: string): RowAn
   const boxes = typeof answer !== 'string'
   if (typeof answer === 'string') {
     if (!answer.trim()) return { ok: false, message: `Type the ${what} first, with a comma between the numbers.` }
-    // A semicolon between the numbers is a comma typed differently, not a wrong row.
-    if (!answer.includes(',')) answer = answer.replace(/;/g, ',')
-    const words = answer.trim().split(/\s+/)
-    if (!answer.includes(',') && words.length > 1 && words.every((w) => ratFromString(w))) {
-      let at = 0
-      items = words.map((w) => {
-        const start = answer.indexOf(w, at)
-        at = start + w.length
-        return { text: w, start }
-      })
-    } else items = splitList(answer)
+    items = splitList(answer).map((it) => {
+      const label = /^[xX]\s*=\s*/.exec(it.text)
+      return label ? { text: it.text.slice(label[0].length), start: it.start + label[0].length } : it
+    })
   } else items = answer.map((t) => ({ text: (t ?? '').trim(), start: 0 }))
   const values: (Rational | null)[] = []
   const texts: string[] = []

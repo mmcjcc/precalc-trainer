@@ -6,7 +6,10 @@
  */
 import type { MathNode } from 'mathjs'
 import { parseExpression } from '@/engine'
+import { plainSigns } from '@/content/parts/expr'
+import { isRoundedFrom } from '@/content/parts/number'
 import { rat, ratAdd, ratDiv, ratEquals, ratMul, ratSub, ratToString, type Rational } from '@/notation'
+import { hasPlusMinus, mixedAsFraction } from './answer'
 
 export interface LineEq {
   a: number
@@ -27,8 +30,11 @@ interface Coeff {
 }
 
 export function readLine(raw: string): LineRead {
-  const text = (raw ?? '').trim()
+  // A phone ends an entry with a period, and the parser drops the space of "1 2/5".
+  const text = mixedAsFraction(plainSigns(raw ?? '').trim().replace(/\.$/, ''))
   if (!text) return { ok: false, message: INVALID }
+  if (hasPlusMinus(text)) return { ok: false, message: 'The sign ± gives two lines, and this part has one. Write + or −.' }
+  if (/\d\s+[\d.]/.test(text)) return { ok: false, message: 'There is a space inside a number. Take it out, or put a sign there.' }
   const parts = splitEq(text)
   if (!parts) return { ok: false, message: INVALID }
   try {
@@ -45,6 +51,23 @@ export function readLine(raw: string): LineRead {
 
 export function sameLine(a: LineEq, b: LineEq): boolean {
   return a.a === b.a && a.b === b.b && a.c === b.c
+}
+
+/**
+ * True when her line is the right one with a slope or an intercept rounded off a calculator: y = −0.43x + 6 for
+ * y = −(3/7)x + 6. With a rounded slope the line has to meet the right one at a point with a whole x near the origin, as
+ * it does when she starts from the point she was given.
+ */
+export function roundedLine(typed: string, hers: LineEq, right: LineEq): boolean {
+  const places = [...typed.matchAll(/\.(\d+)/g)].map((m) => m[1]!.length)
+  if (places.length === 0 || hers.b === 0 || right.b === 0) return false
+  const rounds = (h: Rational, r: Rational) =>
+    places.some((p) => isRoundedFrom({ value: h.n / h.d, places: p }, { kind: 'qty', q: { n: r.n, d: r.d, rad: 1 } }))
+  const [m, k, m0, k0] = [rat(-hers.a, hers.b), rat(-hers.c, hers.b), rat(-right.a, right.b), rat(-right.c, right.b)]
+  if (ratEquals(m, m0)) return rounds(k, k0)
+  if (!rounds(m, m0)) return false
+  const meet = (k0.n / k0.d - k.n / k.d) / (m.n / m.d - m0.n / m0.d)
+  return ratEquals(k, k0) || rounds(k, k0) || (Math.abs(meet) <= 30 && Math.abs(meet - Math.round(meet)) < 1e-6)
 }
 
 /**

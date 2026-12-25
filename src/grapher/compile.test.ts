@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { parseExpression } from '@/engine'
-import { evalNode } from '@/engine/math'
+import { evalNode, math } from '@/engine/math'
 import { compileExpression, makeEnv, CompileError, type Env } from './compile'
 import { buildModel } from './model'
 
@@ -105,9 +105,8 @@ describe('meaning', () => {
   })
 
   it('things the grapher cannot draw are a sentence', () => {
-    const p = parseExpression('[1, 2]', LETTERS)
-    if (!p.ok) throw new Error('expected a parse')
-    expect(() => compileExpression(p.node, { params: new Map(), functions: new Map(), allowY: false })).toThrow(CompileError)
+    // The parser turns a list away by itself.
+    expect(() => compileExpression(math.parse('[1, 2]'), { params: new Map(), functions: new Map(), allowY: false })).toThrow(CompileError)
   })
 })
 

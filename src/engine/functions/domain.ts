@@ -270,7 +270,7 @@ function candidates(m: DomainModel): SetMistakeCandidate[] {
       const o = odd[group[0]!]!
       const name = rootName(o.index)
       const head = w ? `Your answer leaves out x = ${num(w)}, but f(${num(w)}) = ${fAt(node, w)} is defined.` : ''
-      return `${head} ${pretty(o.rootText)} is a ${name}: the ${name} of a negative number is a real number (cbrt(−8) = −2). Only even roots, like square roots, need a radicand ≥ 0.`.trim()
+      return `${head} ${pretty(o.rootText)} is a ${name}: the ${name} of a negative number is a real number (∛(−8) = −2). Only even roots, like square roots, need a radicand ≥ 0.`.trim()
     })
   }
 
@@ -330,7 +330,7 @@ export function gradeDomain(f: string, answer: SolutionSet | string): FunctionGr
   if (!m) return { verdict: 'unsupported', message: `The domain of ${f} is outside what the checker can find exactly.` }
   let her: SolutionSet
   if (typeof answer === 'string') {
-    const a = parseSetAnswer(answer)
+    const a = parseSetAnswer(answer, { variable: 'x' })
     if (!a.ok) return { verdict: 'invalid', message: a.error.message, position: a.error.position, length: a.error.length }
     her = a.set
   } else her = answer

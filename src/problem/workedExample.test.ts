@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { generateProblem, getCourse, MODULES, modulesInUnit } from '@/content'
+import { generateProblem, getCourse, getModule, MODULES, modulesInUnit } from '@/content'
 import { falseEqualities } from '@/content/arithmetic'
 import { isLessonId } from '@/shared/lessons'
 import type { ModuleId } from '@/shared/types'
@@ -116,7 +116,7 @@ describe('workedExample coverage and honesty rules', () => {
     }
 
     it('a problem read from a picture shows the picture, and does not print its answer as the statement', () => {
-      for (const id of ['nl.read', 'gf.features', 'ops.graph', 'pw.graph', 'pw.write']) {
+      for (const id of ['nl.read', 'gf.features', 'ops.graph', 'pw.graph', 'pw.write', 'eg.match']) {
         for (let seed = 1; seed <= 10; seed++) {
           const ex = parts(id, seed)
           expect(ex.graph && ex.graph.kind, id).toMatch(/function|numberLine/)
@@ -183,6 +183,25 @@ describe('workedExample coverage and honesty rules', () => {
     expect(steppedEx.sibling.statementText.trim()).not.toBe(colliding.statementText.trim())
   })
 
+  it('roots in sentences have a root sign: hints, worked lines, rule cards and answers', () => {
+    const typed: string[] = []
+    const look = (where: string, texts: readonly (string | undefined)[]) => typed.push(...texts.filter((t) => /(?:sqrt|cbrt)\(/.test(t ?? '')).map((t) => `${where}: ${t}`))
+    for (const id of ['dr.domain', 'dr.range', 'comp.value', 'comp.domain', 'comp.decompose', 'tr.equation', 'tr.steps', 'inv.cbrt-shift', 'inv.quadratic-not', 'dq.radical', 'lp.expand', 'lp.condense', 'evenOdd.special']) {
+      const moduleId = findModuleForTemplate(id)
+      look(id, getModule(moduleId).ruleCards.flatMap((c) => [c.body, c.example]))
+      for (let seed = 1; seed <= 12; seed++) {
+        const p = generateProblem(moduleId, id, seed)
+        look(id, p.canonical.map((s) => s.nudge))
+        // The answer lines of a log problem are formulas; the screen writes them with say().
+        if ('reveal' in p.answer && p.answer.type !== 'logProperties') look(id, p.answer.reveal as string[])
+        const ex = buildWorkedExample(p)
+        if (ex?.kind === 'parts') look(id, ex.parts.flatMap((part) => [part.ask, part.answer, part.why, part.ruleBody, ...(part.details ?? [])]))
+        if (ex?.kind === 'steps') look(id, [...ex.lines.flatMap((l) => [l.nudge, l.ruleBody]), ...(ex.conclusion?.items.map((x) => x.value) ?? [])])
+      }
+    }
+    expect(typed).toEqual([])
+  }, 60_000)
+
   it('a sentence on top of an example is never drawn as one long formula', () => {
     const names = /(?<![A-Za-z])(?:sqrt|cbrt|abs|log|ln|sin|cos|tan|sec|csc|cot|arcsin|arccos|arctan|pi|inf)(?![A-Za-z])/g
     const run: string[] = []
@@ -221,17 +240,23 @@ describe('workedExample coverage and honesty rules', () => {
     expect(raw).toEqual([])
   }, 60_000)
 
-  it('excludes uncovered templates and own-problem instances', () => {
-    const uncovered: [ModuleId, string][] = [
-      ['expLogGraphs', 'eg.match'],
-      ['geoAngles', 'ga.words'],
-    ]
-    for (const [moduleId, templateId] of uncovered) {
-      const inst = generateProblem(moduleId, templateId, 17)
-      expect(offersExample(inst)).toBe(false)
-      expect(buildWorkedExample(inst)).toBeNull()
+  it('gc.which, ga.words and gl3.pairs: another picture or another sentence, and a line that says what to look for', () => {
+    for (const [templateId, why] of [
+      ['gc.which', /pair|marked/],
+      ['ga.words', /Let the angle be/],
+      ['gl3.pairs', /∠\d and ∠\d/],
+    ] as const) {
+      for (let seed = 1; seed <= 24; seed++) {
+        const hers = generateProblem(findModuleForTemplate(templateId), templateId, seed)
+        const ex = buildWorkedExample(hers)
+        if (ex?.kind !== 'parts' || ex.sibling.answer.type !== 'geometry' || hers.answer.type !== 'geometry') throw new Error(`${templateId}/${seed}`)
+        expect([ex.sibling.statementText, ex.sibling.answer.figure]).not.toEqual([hers.statementText, hers.answer.figure])
+        expect([ex.parts[0]!.why, ...(ex.parts[0]!.details ?? [])].join(' '), `${templateId}/${seed}`).toMatch(why)
+      }
     }
+  })
 
+  it('excludes own-problem instances', () => {
     const ownInst = {
       ...generateProblem('inequalities', 'ineq.linear', 17),
       own: '2x + 3 < 9',

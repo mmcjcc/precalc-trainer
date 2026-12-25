@@ -7,17 +7,21 @@
  * function. No message here states the right answer before she has it.
  */
 import { angleSay, measureOf, radiansOf, type AngleUnit } from './angle'
-import { exactEq, exactNum, exactQ, type TrigExact } from './exact'
+import { exactEq, exactMul, exactNum, exactPi, exactQ, type TrigExact } from './exact'
 import { formNote, readTrigAnswer, type TrigNumberRead } from './reader'
-import type { Q } from './rational'
+import { q, type Q } from './rational'
+import { dropFinalStop } from './typed'
 import type { TrigMistakeId } from './types'
 import { valueSay, type TrigFn, type TrigValue } from './values'
 
 export type TrigSpec =
   /** An exact angle in `unit` (degrees as a number, radians as a multiple of π). */
   | { kind: 'angle'; unit: AngleUnit; deg: Q }
-  /** An exact value or 'undefined'. `fn` is the function the box is for (a label naming another one is refused). */
-  | { kind: 'value'; value: TrigValue; fn?: TrigFn; units?: readonly string[] }
+  /**
+   * An exact value or 'undefined'. `fn` is the function the box is for (a label naming another one is refused).
+   * `alongX`: a length along the x-axis of a graph in radians, so the same length in degrees is a note.
+   */
+  | { kind: 'value'; value: TrigValue; fn?: TrigFn; units?: readonly string[]; alongX?: boolean }
   /** A number rounded to `places`. `unit` is the angle unit when the answer is an angle. */
   | { kind: 'decimal'; value: number; places: number; unit?: AngleUnit; units?: readonly string[] }
 
@@ -52,10 +56,21 @@ function exactCandidate(c: TrigCandidate): TrigExact | null {
 }
 
 /** A calculator decimal of `target`: she typed a decimal point and her number is within a unit of her last place. */
-function calculatorDecimal(read: TrigNumberRead, target: number): boolean {
+export function calculatorDecimal(read: TrigNumberRead, target: number): boolean {
   if (!read.decimal) return false
-  const tol = read.plain ? 10 ** -read.plain.places + 1e-12 : 0.01 * Math.max(1, Math.abs(target))
-  return Math.abs(read.approx - target) <= tol
+  const unit = 10 ** -read.places * (read.hasPi ? Math.PI : 1) + 1e-12
+  return Math.abs(read.approx - target) <= (read.plain ? unit : Math.max(unit, 0.01 * Math.max(1, Math.abs(target))))
+}
+
+export const IN_DEGREES = 'That is in degrees. These graphs use radians: multiply by π/180.'
+
+/** A number of degrees as the radians it is worth: 540 → 3π. A number too long for that stays as it is. */
+export function radiansOfDegrees(v: TrigExact): TrigExact {
+  try {
+    return exactMul(v, exactPi(q(1, 180)))
+  } catch {
+    return v
+  }
 }
 
 function gradeAngle(spec: Extract<TrigSpec, { kind: 'angle' }>, read: TrigNumberRead, cands: readonly TrigCandidate[]): TrigGrade {
@@ -96,8 +111,10 @@ function gradeValue(spec: Extract<TrigSpec, { kind: 'value' }>, read: TrigNumber
     if (hit) return named(hit)
     return wrong('This value exists: it is a number.')
   }
-  if (read.degrees) return invalid('wrong_unit', 'This answer is a number, not an angle: leave off the degree sign.')
   const her = read.exact
+  const inDegrees = (v: TrigValue) => v !== 'undefined' && !read.hasPi && her !== null && exactEq(radiansOfDegrees(her), v)
+  if (spec.alongX && read.degrees) return invalid('wrong_unit', IN_DEGREES)
+  if (read.degrees) return invalid('wrong_unit', 'This answer is a number, not an angle: leave off the degree sign.')
   if (spec.value !== 'undefined' && her && exactEq(her, spec.value)) {
     if (read.issue) return invalid('not_simplest', formNote(read.issue))
     return correct(`Correct: ${valueSay(spec.value)}.`)
@@ -106,6 +123,7 @@ function gradeValue(spec: Extract<TrigSpec, { kind: 'value' }>, read: TrigNumber
     const v = exactCandidate(c)
     if (her && v && exactEq(her, v)) return named(c)
   }
+  if (spec.alongX && [spec.value, ...cands.map((c) => c.value)].some((v) => typeof v !== 'number' && inDegrees(v))) return invalid('wrong_unit', IN_DEGREES)
   if (spec.value !== 'undefined') {
     const target = exactNum(spec.value)
     if (!her && read.issue === 'sum' && Math.abs(read.approx - target) < 1e-9 * Math.max(1, Math.abs(target))) return invalid('not_simplest', formNote('sum'))
@@ -128,12 +146,16 @@ function gradeDecimal(spec: Extract<TrigSpec, { kind: 'decimal' }>, read: TrigNu
     if (Math.abs(read.approx - spec.value) <= 1e-9 * Math.max(1, Math.abs(spec.value))) {
       return invalid('not_decimal', `That is the exact value. This problem asks for a decimal: work it out on the calculator and round to ${placesPhrase(spec.places)}.`)
     }
+    // Her rounded answer written as a fraction: 76/5 for 15.2.
+    if (Math.abs(read.approx - spec.value) <= tol) {
+      return invalid('not_decimal', `This problem asks for a decimal: work yours out and round to ${placesPhrase(spec.places)}.`)
+    }
     const hits = numeric.filter((c) => Math.abs(read.approx - c.value) <= 1e-9 * Math.max(1, Math.abs(c.value)))
     if (hits.length === 1) return named(hits[0]!)
     if (read.issue && read.issue !== 'sum') return invalid('not_simplest', formNote(read.issue))
     return wrong('That does not match this problem. Check the formula and each number you put in.')
   }
-  if (Math.abs(plain.value - spec.value) <= tol) return correct(`Correct: ${typed.trim().replace(/-/g, '−')}.`)
+  if (Math.abs(plain.value - spec.value) <= tol) return correct(`Correct: ${dropFinalStop(typed).replace(/-/g, '−')}.`)
   if (plain.places < spec.places && Math.abs(plain.value - spec.value) <= 0.5 * 10 ** -plain.places + 1e-9) {
     return invalid('not_rounded', `Keep ${spec.places} decimal place${spec.places === 1 ? '' : 's'}: your answer is rounded too far.`)
   }

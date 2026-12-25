@@ -246,7 +246,7 @@ function SigFigBody({ instance, attempt, flags, templateTitle, completion, finis
     if (done || !inter) return
     flushSave()
     useStore.getState().setFinal({ sfIntermediate: interText })
-    const t = interText.trim()
+    const t = interText.trim().replace(/\.$/, '')
     if (!/^\d+$/.test(t)) {
       setInterError('Type a whole number of significant figures here, like 3.')
       return

@@ -6,7 +6,7 @@
  * mixed number, or arithmetic of them such as −500/(2·(−2))).
  */
 import { collectVars, evalNode, isNumberNode, isOp, isUnaryMinus, math, nodeArgs, symbolName, type MathNode } from '../math'
-import { parseExpression, parseStatement } from '../parse'
+import { bareNumber, parseExpression, parseStatement } from '../parse'
 import { q, qAdd, qDiv, qFromDecimal, qMul, qNeg, qSub, type Q } from '../trig/rational'
 
 // ---------------------------------------------------------------------------
@@ -52,6 +52,8 @@ export function readOptEquation(text: string, quantity: string): OptEquationRead
   const key = quantity.toLowerCase()
   let t = glyphs(text.trim())
   if (!t) return { ok: false, reason: 'empty', message: 'Type the equation first.' }
+  // "160x+-3x^2" adds a negative term: an equation here has one right side.
+  t = t.replace(/(?<=[\w)])\+-(?=\S)/g, '+ -')
   if (/[<>≤≥≠]|!=/.test(t)) return { ok: false, reason: 'inequality', message: 'This part wants an equation, with an = sign, not an inequality.' }
   const equals = (t.match(/=/g) ?? []).length
   if (equals === 0) return { ok: false, reason: 'no_equals', message: 'Write a whole equation, with an = sign.' }
@@ -117,7 +119,7 @@ export interface OptUnits {
 const LENGTH_WORDS: Record<OptLengthUnit, { short: string; words: string[] }> = {
   ft: { short: 'ft', words: ['feet', 'foot'] },
   m: { short: 'm', words: ['meters', 'metres', 'meter', 'metre'] },
-  yd: { short: 'yd', words: ['yards', 'yard'] },
+  yd: { short: 'yd', words: ['yds', 'yards', 'yard'] },
 }
 
 /** Every spelling of the length and area units she might type, longest first, with what each one is. */
@@ -242,12 +244,12 @@ function withCommasTex(digits: string): string {
 export function readOptNumber(text: string, units: OptUnits = {}): OptNumberRead {
   let t = glyphs(text.trim())
   if (!t) return { ok: false, reason: 'empty', message: 'Type your answer first.' }
-  t = t.replace(/^(?:about|approximately|approx\.?|≈)\s*/i, '')
+  t = bareNumber(t).replace(/^(?:about|approximately|approx\.?|[≈~])\s*/i, '')
   let name: string | null = null
-  const named = /^([A-Za-z])\s*(?:\(\s*[xyXY]\s*\))?\s*(?:=|≈)\s*/.exec(t)
+  const named = /^([A-Za-z])\s*(?:\(\s*[xyXY]\s*\))?\s*[=≈~]\s*/.exec(t)
   if (named) {
     name = named[1]!
-    t = t.slice(named[0].length)
+    t = t.slice(named[0].length).replace(/^(?:about|approximately|approx\.?|[≈~])\s*/i, '')
   }
   let unit: OptUnitKind | null = null
   let unitTex = ''
@@ -260,6 +262,12 @@ export function readOptNumber(text: string, units: OptUnits = {}): OptNumberRead
     t = t.replace(/\s*dollars?\.?$/i, '')
     unit = 'money'
     unitTex = '\\$'
+  }
+  // 26.7' is 26.7 feet.
+  if (unit === null && units.lengthUnit === 'ft' && /[\d)]\s*['’′]$/.test(t)) {
+    t = t.replace(/\s*['’′]$/, '')
+    unit = 'length'
+    unitTex = `\\ ${UNIT_TEX.ft}`
   }
   if (unit === null && units.lengthUnit && /[A-Za-z.²2]\s*$/.test(t)) {
     for (const s of unitPatterns(units.lengthUnit)) {
@@ -291,8 +299,7 @@ export function readOptNumber(text: string, units: OptUnits = {}): OptNumberRead
     if (word) return { ok: false, reason: 'unit', message: 'That unit is not one this problem uses. Write the number, then its unit.' }
     return { ok: false, reason: 'letters', message: 'This part wants a number, not a formula: work the value out.' }
   }
-  const grouped = /^([-+]?)(\d{1,3}(?:,\d{3})+)(\.\d+)?$/.exec(t)
-  if (grouped) t = `${grouped[1]}${grouped[2]!.replace(/,/g, '')}${grouped[3] ?? ''}`
+  t = bareNumber(t)
   const money = unit === 'money' ? '\\$' : ''
   const tail = unit === 'money' ? '' : unitTex
   // A plain decimal or whole number.

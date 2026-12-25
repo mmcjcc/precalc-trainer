@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ratToString } from '@/notation/rational'
+import { rat, ratToString } from '@/notation/rational'
 import { gradeMappedPoint, mappedPointMistakes, parsePointAnswer } from './points'
 import { makeTransform, mapPoint, PARENTS } from './spec'
 import { pointText } from './text'
@@ -161,16 +161,31 @@ describe('gradeMappedPoint', () => {
       verdict: 'wrong',
       message: '(4, 16) on f moves to (5, −31) on g. For x, divide by 2, then add 3: x = 4 ÷ 2 + 3 = 5. For y, multiply by −2, then add 1: y = −2·16 + 1 = −31.',
     })
-    // A rounded decimal for an exact fraction.
+    // A rounded decimal for an exact fraction is sent back, not counted.
     const s = makeTransform('sqrt', { b: 3, h: 1 })
     expect(gradeMappedPoint(s, { x: 4, y: 2 }, '(2.33, 2)')).toEqual({
-      verdict: 'wrong',
-      message: 'Your y-coordinate 2 is right. For x, divide by 3, then add 1: x = 4 ÷ 3 + 1 = 7/3. 2.33 is a rounded decimal: give the exact value, 7/3.',
+      verdict: 'invalid',
+      message: '2.33 is a rounded decimal. Give the exact value, as a fraction.',
     })
   })
 
+  it.each(['(5, -31).', '(5; -31)', 'x = 5, y = -31', '(x, y) = (5, -31)', 'P(5, -31)', '(10/2, -30 - 1)'])('reads %s as (5, −31)', (typed) => {
+    expect(parsePointAnswer(typed)).toMatchObject({ ok: true, x: rat(5), y: rat(-31) })
+  })
+
+  it.each(['y = -31, x = 5', '<5, -31>', '5 -31', '(5, -31, 0)', 'hello', '?'])('sends %s back', (typed) => {
+    expect(parsePointAnswer(typed).ok).toBe(false)
+  })
+
+  it('a mixed number is one number; a decimal that is no rounding of the answer is wrong', () => {
+    expect(parsePointAnswer('(1 1/2, 1)')).toMatchObject({ ok: true, x: rat(3, 2) })
+    const s = makeTransform('sqrt', { b: 3, h: 1 })
+    expect(gradeMappedPoint(s, { x: 4, y: 2 }, '(2.3333333333, 2)').verdict).toBe('invalid')
+    for (const x of ['2.3', '2.34', '-2.33', '2.43']) expect(gradeMappedPoint(s, { x: 4, y: 2 }, `(${x}, 2)`).verdict).toBe('wrong')
+  })
+
   it('unreadable answers are invalid; an invalid problem is unsupported', () => {
-    expect(gradeMappedPoint(sp, { x: 4, y: 16 }, '(5; -31)')).toMatchObject({ verdict: 'invalid', position: 2, length: 1 })
+    expect(gradeMappedPoint(sp, { x: 4, y: 16 }, '[5, -31]')).toMatchObject({ verdict: 'invalid', position: 0, length: 1 })
     expect(gradeMappedPoint(sp, { x: 'four', y: 16 }, '(5, -31)').verdict).toBe('unsupported')
     expect(gradeMappedPoint({ ...sp, b: { n: 0, d: 1 } }, { x: 4, y: 16 }, '(5, -31)').verdict).toBe('unsupported')
   })

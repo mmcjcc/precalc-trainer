@@ -75,3 +75,4 @@ and every neighboring temperature must be graded wrong.
   below a minute means fewer seeds or a faster gate, both in the kit.
 - **Slips whose next digit is a 5.** The kit (`measuredPart` in `parts/grade.ts`) leaves them without a name even when more digits follow and only one
   rounding is possible: 1165.29 for `mo_molar_mass_inverted` is one. Roughly 5 to 15 % of the slip values lose their name that way. It would be a change for all lessons.
+  Since 2026-12-24 the kit names them through `moreTraps`: only an exact half goes without a name, and the `traps` the lessons draw by are as before.

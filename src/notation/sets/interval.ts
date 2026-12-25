@@ -6,14 +6,15 @@
  *   piece    := ( '(' | '[' ) endpoint ',' endpoint ( ')' | ']' )
  *             | '{' [ endpoint ( ',' endpoint )* ] '}'
  *             | R | ℝ | ∅ | DNE
- *   endpoint := [ + | - ] ( number [ '/' integer ] | inf | infinity | oo | ∞ )
+ *   endpoint := [ + | - ] ( number [ '/' integer ] | integer fraction | '(' number ')' | inf | infinity | oo | ∞ )
  *   union    := U | u | ∪ | or
  *
  * Every error carries a 0-based position into the ORIGINAL text (the tokenizer works on the
- * original string, so unicode glyphs never shift positions).
+ * original string, so unicode glyphs never shift positions; `plainSetForms` keeps them too).
  */
 import type { Endpoint, ParseError, PatternHit, Piece, Rational, SolutionSet } from '@/shared/types'
-import { ratCompare, ratDiv, ratFromString, ratNeg } from '../rational'
+import { ratAdd, ratCompare, ratDiv, ratFromString, ratNeg } from '../rational'
+import { plainSetForms, saysEverything, saysNothing, smallFraction } from './forms'
 import { endpointToString, isFiniteEndpoint, normalizeSet, setToInterval } from './solutionSet'
 import { patternHit } from './patterns'
 
@@ -43,7 +44,9 @@ interface Tok {
   pos: number
 }
 
-const INF_WORDS = new Set(['inf', 'infinity', 'oo'])
+const INF_WORDS = new Set(['inf', 'infinity', 'infinite', 'infinty', 'oo'])
+/** What she may put between two pieces where U goes. */
+const JOINERS = /^(?:and|v|\+|&|∩|∨|∧)$/i
 const UNION_WORDS = new Set(['u', 'or', 'union'])
 const REALS_WORDS = new Set(['r', 'reals'])
 const EMPTY_WORDS = new Set(['dne'])
@@ -57,16 +60,23 @@ function tokenize(src: string): Tok[] {
       i++
       continue
     }
+    const glyph = smallFraction(c)
+    if (glyph) {
+      const [n, d] = glyph
+      toks.push({ kind: 'num', text: n, pos: i }, { kind: 'slash', text: '/', pos: i }, { kind: 'num', text: d, pos: i })
+      i++
+      continue
+    }
     let kind: TokKind | null = null
     let text = c
     if (c === '(' || c === '[') kind = 'open'
     else if (c === ')' || c === ']') kind = 'close'
     else if (c === '{') kind = 'lbrace'
     else if (c === '}') kind = 'rbrace'
-    else if (c === ',') kind = 'comma'
+    else if (c === ',' || c === ';') kind = 'comma'
     else if (c === '/') kind = 'slash'
     else if (c === '+') kind = 'sign'
-    else if (c === '-' || c === '−' || c === '–' || c === '—') {
+    else if (/[-−–—‐‑]/.test(c)) {
       kind = 'sign'
       text = '-'
     } else if (c === '∞') kind = 'inf'
@@ -187,6 +197,9 @@ class Parser {
           patternHit('dropped_union'),
         )
       }
+      if (JOINERS.test(t.text) && /^[([{]$/.test(this.toks[this.i + 1]?.text ?? '')) {
+        fail(`Write U between the pieces, not "${t.text}": (-inf, 2] U (5, inf).`, t.pos, t.text.length)
+      }
       fail(`Unexpected "${t.text}" — use interval notation like (-inf, 2] U {5}.`, t.pos, t.text.length)
     }
   }
@@ -211,7 +224,9 @@ class Parser {
         return
       case 'word':
         fail(
-          `This box takes interval notation like (-inf, 2] — a condition like ${t.text} <= 2 belongs in the set-builder box.`,
+          /^[a-z]$/i.test(t.text)
+            ? `Write this as an interval: ${t.text} <= 2 is (-inf, 2], and ${t.text} > 5 is (5, inf).`
+            : `"${t.text}" is not something I can read here. Write an interval, like (-inf, 2] or (5, inf).`,
           t.pos,
           t.text.length,
         )
@@ -219,6 +234,13 @@ class Parser {
       case 'num':
       case 'inf': {
         const ep = this.readEndpoint()
+        const after = this.peek()
+        if (after && (after.kind === 'comma' || (after.kind === 'word' && after.text.toLowerCase() === 'to'))) {
+          fail('Put parentheses or brackets around the two ends: [1, 5] includes both ends, (1, 5) leaves both out.', ep.pos, ep.end - ep.pos)
+        }
+        if (after?.kind === 'other' && /[<>=≤≥]/.test(after.text)) {
+          fail('Write this as an interval: 1 <= x < 5 is [1, 5).', ep.pos, ep.end - ep.pos)
+        }
         if (isFiniteEndpoint(ep.value)) {
           const v = endpointToString(ep.value)
           fail(
@@ -230,6 +252,7 @@ class Parser {
         fail('∞ is a direction, not a point — a ray looks like (5, inf).', ep.pos, ep.end - ep.pos)
       }
       case 'close':
+        if (['num', 'sign', 'inf'].includes(this.toks[this.i + 1]?.kind ?? '')) fail('An end that is left out gets a parenthesis: write (3, inf), not ]3, inf[.', t.pos, 1)
         fail(`Intervals start with ( or [ — "${t.text}" can't come first.`, t.pos, 1)
       default:
         fail(`Unexpected "${t.text}" — use interval notation like (-inf, 2] U {5}.`, t.pos, t.text.length)
@@ -246,6 +269,16 @@ class Parser {
     }
     const t = this.peek()
     if (!t) fail('Missing a number after the sign.', this.endPos)
+    // "(16/5)" and "-(7/2)": parentheses around the number.
+    if (t.text === '(' && ['num', 'sign', 'inf'].includes(this.toks[this.i + 1]?.kind ?? '')) {
+      this.next()
+      const inner = this.readEndpoint()
+      const c = this.peek()
+      if (c?.text !== ')') fail('Expected a number here, like -7/4 or inf.', t.pos, 1)
+      this.next()
+      const value = sign > 0 ? inner.value : isFiniteEndpoint(inner.value) ? ratNeg(inner.value) : inner.value === 'inf' ? '-inf' : 'inf'
+      return { value, pos: start.pos, end: c.pos + 1 }
+    }
     if (t.kind === 'inf') {
       this.next()
       return { value: sign < 0 ? '-inf' : 'inf', pos: start.pos, end: t.pos + t.text.length }
@@ -255,6 +288,8 @@ class Parser {
       let r = ratFromString(t.text)
       if (!r) fail(`Couldn't read the number "${t.text}".`, t.pos, t.text.length)
       let end = t.pos + t.text.length
+      const mixed = this.mixedPart(r)
+      if (mixed) return { value: sign < 0 ? ratNeg(mixed.value) : mixed.value, pos: start.pos, end: mixed.end }
       if (this.peek()?.kind === 'slash') {
         this.next()
         const d = this.peek()
@@ -283,6 +318,16 @@ class Parser {
     fail('Expected a number here, like -7/4 or inf.', t.pos, t.text.length)
   }
 
+  /** The "1/2" of "3 1/2", added to the whole number before it. */
+  private mixedPart(whole: Rational): { value: Rational; end: number } | null {
+    const [n, bar, d] = this.toks.slice(this.i, this.i + 3)
+    if (whole.d !== 1 || n?.kind !== 'num' || bar?.kind !== 'slash' || d?.kind !== 'num') return null
+    const part = ratFromString(`${n.text}/${d.text}`)
+    if (!part || part.n >= part.d || !/^\d+$/.test(n.text)) return null
+    this.i += 3
+    return { value: ratAdd(whole, part), end: d.pos + d.text.length }
+  }
+
   private parseInterval(): void {
     const open = this.next()!
     const lo = this.readEndpoint()
@@ -308,6 +353,7 @@ class Parser {
     const hi = this.readEndpoint()
     const c = this.peek()
     if (!c) fail('Close the interval with ) or ].', this.endPos)
+    if (c.text === '[' || c.text === '(') fail(`Close the interval with ${c.text === '[' ? ']' : ')'}, not ${c.text}. An end that is left out gets ).`, c.pos, 1)
     if (c.kind !== 'close') fail(`Close the interval with ) or ] — found "${c.text}".`, c.pos, c.text.length)
     this.next()
 
@@ -376,8 +422,11 @@ class Parser {
       return
     }
     if (first.kind === 'word') {
-      fail(
-        `This box takes interval notation like (-inf, 2] — set-builder like {${first.text} | ${first.text} < 2} goes in the other box.`,
+      // {x = -4} is {-4}.
+      if (/^[xyn]$/i.test(first.text) && this.toks[this.i + 1]?.text === '=' && ['num', 'sign'].includes(this.toks[this.i + 2]?.kind ?? '')) {
+        this.i += 2
+      } else fail(
+        `Write this as an interval: {x | x <= 2} is (-inf, 2].`,
         lb.pos,
         first.pos + first.text.length - lb.pos,
       )
@@ -419,7 +468,11 @@ export function parseInterval(text: string): IntervalParseResult {
   if (!text.trim()) {
     return { ok: false, error: { message: 'Type an interval, like (-inf, 2] U {5}.', position: 0 } }
   }
-  const parser = new Parser(tokenize(text), text)
+  if (saysNothing(text)) return { ok: true, set: normalizeSet({ pieces: [], points: [] }), pieceCount: 0 }
+  if (saysEverything(text)) {
+    return { ok: true, set: normalizeSet({ pieces: [{ lo: '-inf', hi: 'inf', loClosed: false, hiClosed: false }], points: [] }), pieceCount: 1 }
+  }
+  const parser = new Parser(tokenize(plainSetForms(text)), text)
   try {
     parser.parseAll()
   } catch (e) {

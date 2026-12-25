@@ -24,6 +24,6 @@ export const COMP_RULES: RuleCard[] = [
     id: COMP_RULE_IDS.domain,
     title: 'The domain of f ∘ g has two parts',
     body: 'x has to be in the domain of g, and then g(x) has to be in the domain of f. Simplifying f(g(x)) can hide one of those restrictions, so read the domain off the two functions, not off the simplified formula alone.',
-    example: 'f(x) = x^2, g(x) = sqrt(x) → [0, inf). f(x) = 1/(x - 2), g(x) = sqrt(x) → [0, 4) U (4, inf)',
+    example: 'f(x) = x^2, g(x) = √(x) → [0, inf). f(x) = 1/(x - 2), g(x) = √(x) → [0, 4) U (4, inf)',
   },
 ]

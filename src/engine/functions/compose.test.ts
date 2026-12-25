@@ -71,7 +71,7 @@ describe('compositeDomain — {x in dom g : g(x) in dom f}', () => {
     expect(setToInterval(d.set)).toBe('[0, inf)')
     expect(d.hidesRestriction).toBe(true)
     expect(d.explanation).toEqual([
-      'First, x must be in the domain of g(x) = sqrt(x): [0, ∞) (x ≥ 0).',
+      'First, x must be in the domain of g(x) = √(x): [0, ∞) (x ≥ 0).',
       'f(x) = x^2 accepts every real number, so every output of g is allowed.',
       'Domain of f∘g: [0, ∞) (x ≥ 0).',
       'Careful: the simplified formula x on its own would allow (−∞, ∞), but g(x) has to be defined first, so the domain stays [0, ∞).',
@@ -90,8 +90,8 @@ describe('compositeDomain — {x in dom g : g(x) in dom f}', () => {
 
   it('explains each restriction of f with g(x) in place of x', () => {
     expect(compositeDomain('1/(x - 2)', 'sqrt(x)')!.explanation).toEqual([
-      'First, x must be in the domain of g(x) = sqrt(x): [0, ∞) (x ≥ 0).',
-      'f(x) = 1/(x − 2) needs x − 2 ≠ 0. With g(x) in place of x that is sqrt(x) − 2 ≠ 0, which holds for x ≥ 0 and x ≠ 4.',
+      'First, x must be in the domain of g(x) = √(x): [0, ∞) (x ≥ 0).',
+      'f(x) = 1/(x − 2) needs x − 2 ≠ 0. With g(x) in place of x that is √(x) − 2 ≠ 0, which holds for x ≥ 0 and x ≠ 4.',
       'Domain of f∘g: [0, 4) ∪ (4, ∞) (x ≥ 0 and x ≠ 4).',
     ])
   })
@@ -200,7 +200,7 @@ describe('compositeValue — (f o g)(a) exactly', () => {
       expect(outer.reason).toBe('outer')
       expect(outer.steps).toEqual([
         'g(1) = 1 − 5 = −4.',
-        'f(−4) = sqrt(−4) is undefined: the radicand x is −4 at x = −4, which is negative.',
+        'f(−4) = √(−4) is undefined: the radicand x is −4 at x = −4, which is negative.',
         'So (f∘g)(1) is undefined: g(1) = −4 is not in the domain of f.',
       ])
     }
@@ -241,7 +241,7 @@ describe('compositeValue — (f o g)(a) exactly', () => {
     expect(gradeCompositeValue('sqrt(x)', 'x + 1', 1, 'sqrt(8)/2').verdict).toBe('correct')
     expect(gradeCompositeValue('sqrt(x)', 'x + 1', 1, '2^(1/2)').verdict).toBe('correct')
     const d = gradeCompositeValue('sqrt(x)', 'x + 1', 1, '1.414')
-    expect(d).toEqual({ verdict: 'wrong', message: '1.414 is a rounded decimal. Give the exact value: (f∘g)(1) = sqrt(2).' })
+    expect(d).toEqual({ verdict: 'wrong', message: '1.414 is a rounded decimal. Give the exact value: (f∘g)(1) = √2.' })
     expect(gradeCompositeValue('1/x', 'x + 1', 1, '0.5').verdict).toBe('correct')
     expect(gradeCompositeValue('1/x', 'x + 1', 1, '0.4999999999').verdict).toBe('wrong')
   })

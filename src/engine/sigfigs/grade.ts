@@ -22,6 +22,7 @@ import type {
   SigFigTapGrade,
   SigFigTask,
 } from '@/shared/types'
+import { withoutFullStop } from '../chem/typed'
 import { patternHit } from '../matchers/catalog'
 import {
   absBig,
@@ -66,7 +67,7 @@ function powerOfTenRatio(a: Rat, b: Rat): number | null {
 
 function gradeCount(analysis: SigFigAnalysis, answer: string): SigFigGrade {
   const n = analysis.terms[0].numeral
-  const trimmed = answer.trim()
+  const trimmed = withoutFullStop(answer).trim()
   const lead = answer.length - answer.trimStart().length
   if (trimmed === '') {
     const parseError = { message: 'Type how many significant figures you count.', position: 0, length: 0 }
@@ -153,10 +154,11 @@ function gradeValue(analysis: SigFigAnalysis, answer: string): SigFigGrade {
   if (calc && !valueEqual && ratTerminates(exact) && ratEq(sVal, exact) && s.lastSigPlace < rounded.place)
     return named('sf_unrounded', `${s.display} is everything the calculator shows, but the measurements cannot support that many digits. Find the limiting measurement and round to match it.`, s)
 
+  // "3.57" for 3.570 is what the calculator shows: a zero left off, also where a wrong rule would have given the same digits.
+  const zeroLeftOff = valueEqual && !zeroExpected && s.lastSigPlace > rounded.place
+
   // Exactly what a rule-level mistake produces.
-  for (const c of ruleMistakes(analysis)) {
-    // "10" for 10.0 is a zero left off, also where the one figure of an exact 1000 would have given the same digits.
-    if (c.id === 'sf_exact_limited' && valueEqual && !zeroExpected && s.lastSigPlace > rounded.place) break
+  for (const c of zeroLeftOff ? [] : ruleMistakes(analysis)) {
     const cVal = ratFromDec({ int: c.m, exp: c.place })
     const cPlaceOk = c.m === 0n ? s.lastSigPlace === Math.min(c.place, 0) : s.lastSigPlace === c.place
     if (ratEq(sVal, cVal) && cPlaceOk) return named(c.id, c.witness, s)
@@ -195,8 +197,10 @@ function gradeValue(analysis: SigFigAnalysis, answer: string): SigFigGrade {
         return named('sf_unrounded', `${s.display} is straight off the calculator display, but the measurements cannot support that many digits. Find the limiting measurement and round to match it.`, s)
     }
 
-    // Chopped instead of rounded.
-    if (rounded.direction === 'up' && ratEq(sVal, ratFromDec({ int: rounded.truncM, exp: rounded.truncPlace })))
+    // Chopped instead of rounded: 7.60 for 7.6085 to three figures. "7.6" is rounded, only one figure too far; a plain
+    // whole number cannot show which of the two it is.
+    const chopped = s.lastSigPlace === rounded.truncPlace || (!s.scientific && !s.hasDecimalPoint && rounded.truncPlace >= 0)
+    if (chopped && rounded.direction === 'up' && ratEq(sVal, ratFromDec({ int: rounded.truncM, exp: rounded.truncPlace })))
       return named(
         'sf_truncated',
         `It looks like the extra digits were chopped off. The first dropped digit is ${rounded.firstDropped}, which is 5 or more, so the last kept digit goes up by one.`,
@@ -207,12 +211,11 @@ function gradeValue(analysis: SigFigAnalysis, answer: string): SigFigGrade {
     if (!zeroExpected) {
       const k = powerOfTenRatio(eVal, sVal)
       if (k !== null) {
-        if (k > 0 && rounded.place > 0 && !s.scientific && !s.hasDecimalPoint)
+        // Only where she rounds a given number are the zeros lost in rounding: in a calculation it may be a factor of ten.
+        if (!calc && k > 0 && rounded.place > 0 && !s.scientific && !s.hasDecimalPoint)
           return named(
             'sf_lost_placeholders',
-            calc
-              ? `Your digits are right, but ${s.display} is ${decToPlain({ int: 1n, exp: k })} times smaller than the answer. If you dropped digits when you rounded, fill their places with zeros (or use scientific notation). If not, check where the decimal point belongs.`
-              : `${s.display} is ${decToPlain({ int: 1n, exp: k })} times smaller than the number you started from. Rounding never changes the size of a number: fill the dropped places with placeholder zeros (or use scientific notation).`,
+            `${s.display} is ${decToPlain({ int: 1n, exp: k })} times smaller than the number you started from. Rounding never changes the size of a number: fill the dropped places with placeholder zeros (or use scientific notation).`,
             s,
           )
         return wrong('Your digits are right, but the number is the wrong size: it is off by a power of ten. Check where the decimal point belongs.', s)
@@ -224,7 +227,9 @@ function gradeValue(analysis: SigFigAnalysis, answer: string): SigFigGrade {
       return wrong(
         s.lastSigPlace < rounded.place
           ? 'Your arithmetic is right, but you kept more digits than the measurements support. Find the measurement that limits the answer, then round to match it.'
-          : 'Your arithmetic is right, but you rounded away a digit you were allowed to keep. Look again at which measurement limits the answer.',
+          : calc
+            ? 'Your arithmetic is right, but you rounded away a digit you were allowed to keep. Look again at which measurement limits the answer.'
+            : 'You rounded correctly, but one step too far: your answer shows fewer figures than the question asks for.',
         s,
       )
   }

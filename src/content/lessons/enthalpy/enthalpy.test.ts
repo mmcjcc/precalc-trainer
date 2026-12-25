@@ -18,7 +18,7 @@ import { hessCase, hessDraft, net, SETS } from './hess'
 
 lessonContract(ENTHALPY)
 
-// A slip whose next figure is a 5 gets no name (she could have rounded either way), so 0.6535 mol of iron and 85.46 kJ for nitrogen monoxide are not here.
+// A slip whose next figure is a 5 stands in `moreTraps` and not among the traps, so 0.6535 mol of iron and 85.46 kJ for nitrogen monoxide are not here.
 describe('he.equation, by hand', () => {
   const at = (id: string, formula: string) => [thermo(id), speciesIn(thermo(id).r, formula)] as const
   it('24.1 g of methane', () => expectDraft(heatDraft(...at('b.ch4', 'CH4'), '24.1'), { a: 'exo-products', b: '-1340' }, { a: { th_sign_flipped: 'endo-reactants', he_side_mixed_up: 'exo-reactants' }, b: { th_sign_flipped: '1340', mo_stopped_at_moles: '1.50' } }))

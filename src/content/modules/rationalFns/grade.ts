@@ -5,6 +5,7 @@
  */
 import type { Rational } from '@/shared/types'
 import type { ErrorPatternId } from '@/shared/types'
+import { dropFullStop } from '@/engine/parse'
 import { readFormula, readNumber } from '@/engine/polynomials/common'
 import { polyEquals, polyIsZero, polyLead, polyToText, type Poly } from '@/engine/functions/poly'
 import { parseSetAnswer } from '@/engine/functions/answer'
@@ -15,9 +16,9 @@ import {
   allReals,
   emptySet,
   rat,
-  ratCompare,
   ratDiv,
   ratEquals,
+  ratNeg,
   ratToString,
   setDifference,
   setFromPieces,
@@ -100,7 +101,7 @@ function setOf(values: readonly Rational[]): SolutionSet {
   return setFromPieces([], [...values])
 }
 
-/** Top-level commas and "and", not commas inside parentheses. */
+/** Top-level commas, "and" and "or", not commas inside parentheses. */
 function splitList(text: string): string[] {
   let depth = 0
   let start = 0
@@ -113,9 +114,12 @@ function splitList(text: string): string[] {
     else if (depth === 0 && (c === ',' || c === ';')) {
       parts.push(s.slice(start, i))
       start = i + 1
-    } else if (depth === 0 && s.slice(i, i + 5).toLowerCase() === ' and ') {
+    } else if (depth === 0) {
+      const word = /^\s(?:and|or)\s/i.exec(s.slice(i, i + 5))
+      if (!word) continue
       parts.push(s.slice(start, i))
-      start = i + 5
+      start = i + word[0].length
+      i = start - 1
     }
   }
   parts.push(s.slice(start))
@@ -139,14 +143,14 @@ function readRat(text: string): Rational | null {
 interface PointRead {
   none: boolean
   points: RfPoint[]
-  /** Set when the text has no parentheses and every piece is a number. */
-  numbers: Rational[] | null
 }
 
+const POINT_FORM = 'Write the point as (x, y), like (5, -3), or type none if there is none.'
+
 function parsePointList(text: string): PointRead | RfGrade {
-  const t = text.trim()
+  const t = dropFullStop(text.trim()).trim()
   if (!t) return invalid('Type your answer first.')
-  if (NONE_WORD.test(t)) return { none: true, points: [], numbers: null }
+  if (NONE_WORD.test(t)) return { none: true, points: [] }
   const pieces = splitList(t)
   if (t.includes('(')) {
     const points: RfPoint[] = []
@@ -154,32 +158,38 @@ function parsePointList(text: string): PointRead | RfGrade {
       const p = parsePointAnswer(piece)
       if (!p.ok) return invalid(p.error.message)
       if (!p.x || !p.y) return invalid('Each coordinate has to be a rational number, like 1/2 or -3.')
-      points.push({ x: p.x, y: p.y })
+      const { x, y } = p
+      if (!points.some((q) => ratEquals(q.x, x) && ratEquals(q.y, y))) points.push({ x, y })
     }
     if (points.length === 0) return invalid('Type a point, like (3, 1/2), or none.')
-    return { none: false, points, numbers: null }
+    return { none: false, points }
   }
-  const numbers = pieces.every((piece) => readRat(piece) !== null) ? pieces.map((piece) => readRat(piece)!) : null
   const whole = parsePointAnswer(t)
-  if (whole.ok && whole.x && whole.y) return { none: false, points: [{ x: whole.x, y: whole.y }], numbers }
-  if (numbers) return { none: false, points: [], numbers }
+  if (whole.ok && whole.x && whole.y) return { none: false, points: [{ x: whole.x, y: whole.y }] }
+  // A bare number is not wrong, only not written as a point yet.
+  if (pieces.every((piece) => readRat(piece.replace(/^[xy]\s*=\s*/i, '')) !== null)) return invalid(POINT_FORM)
   if (whole.ok) return invalid('Each coordinate has to be a rational number, like 1/2 or -3.')
   return invalid(whole.error.message)
 }
 
 function parseXs(text: string): Rational[] | RfGrade {
-  const t = text.trim()
+  const t = dropFullStop(text.trim()).trim()
   if (!t) return invalid('Type your answer first.')
   if (NONE_WORD.test(t)) return []
   const values: Rational[] = []
+  const add = (v: Rational) => {
+    if (!values.some((w) => ratEquals(v, w))) values.push(v)
+  }
   for (const piece of splitList(t)) {
     if (/^y\s*=/i.test(piece)) {
       return invalid('A vertical asymptote is a vertical line, x = a number, not y = …')
     }
     const body = piece.replace(/^x\s*=\s*/i, '')
-    const n = readRat(body)
-    if (!n) return invalid(`Could not read "${piece.trim()}" as x = a number.`)
-    values.push(n)
+    const both = /^(?:±|\+\/?-)\s*(.+)$/.exec(body)
+    const n = readRat(both ? both[1]! : body)
+    if (!n) return invalid(`Could not read "${piece.trim()}" as x = a number. Put a comma between two lines.`)
+    add(n)
+    if (both) add(ratNeg(n))
   }
   return values
 }
@@ -193,7 +203,7 @@ function domainSet(xs: readonly Rational[]): SolutionSet {
 }
 
 export function gradeDomain(f: RfFeatures, text: string): RfGrade {
-  const t = text.trim()
+  const t = dropFullStop(text.trim()).trim()
   if (!t) return invalid('Type your answer first.')
   if (NONE_WORD.test(t)) return invalid('The domain is an interval, or a union of intervals, not the word none.')
   let parsed: ReturnType<typeof parseSetAnswer>
@@ -271,9 +281,6 @@ export function gradeHoles(f: RfFeatures, text: string): RfGrade {
       `At x = ${math(ratToString(sample.x))} the original function is 0/0, which is not a height. The reduced function gives ${math(ratToString(sample.y))}, so the hole is ${math(pointText(sample))}.`,
     )
   }
-  if (parsed.numbers && parsed.points.length === 0) {
-    return invalid('Write each hole as a point, like (3, 1/2). Type none if there are none.')
-  }
   return wrong('Those are not the holes. A hole is a canceled factor, and its y-value comes from the reduced function.')
 }
 
@@ -338,7 +345,7 @@ interface LineRead {
 }
 
 function parseLine(text: string): LineRead | RfGrade {
-  const t = text.trim()
+  const t = dropFullStop(text.trim()).trim()
   if (!t) return invalid('Type your answer first.')
   if (/^x\s*=/i.test(t)) return invalid('The horizontal or slant asymptote is a line y = …, not a vertical line.')
   if (NONE_WORD.test(t)) return { none: true, poly: null, ratFn: null }
@@ -446,10 +453,8 @@ function swappedPoints(parsed: PointRead, f: RfFeatures, stage: 'xint' | 'yint')
   if (stage === 'xint') {
     const other = f.yIntercept ? [f.yIntercept] : []
     if (!parsed.none && other.length > 0 && samePoints(parsed.points, other) && !samePoints(other, f.xIntercepts)) return true
-    if (parsed.numbers && f.xIntercepts.length > 0 && sameRats(parsed.numbers, f.xIntercepts.map((p) => p.x))) return true
     return false
   }
-  if (f.yIntercept && parsed.numbers && parsed.numbers.length === 1 && ratEquals(parsed.numbers[0]!, f.yIntercept.y)) return true
   if (!parsed.none && f.xIntercepts.length > 0 && samePoints(parsed.points, f.xIntercepts) && !(f.yIntercept && samePoints(f.xIntercepts, [f.yIntercept]))) return true
   return false
 }
@@ -459,14 +464,14 @@ function swappedGrade(f: RfFeatures, stage: 'xint' | 'yint'): RfGrade {
     return mistake(
       'rf_intercept_swapped',
       f.xIntercepts.length
-        ? `An x-intercept is a point on the x-axis, not a bare number and not the y-intercept. ${f.xIntercepts.length === 1 ? 'It is' : 'They are'} ${math(f.xIntText)}.`
+        ? `That is the y-intercept. An x-intercept is a point on the x-axis. ${f.xIntercepts.length === 1 ? 'It is' : 'They are'} ${math(f.xIntText)}.`
         : `That is the y-intercept. There is no x-intercept.`,
     )
   }
   return mistake(
     'rf_intercept_swapped',
     f.yIntercept
-      ? `The y-intercept is the point ${math(f.yIntText)}, not the number ${math(ratToString(f.yIntercept.y))} and not an x-intercept.`
+      ? `That is an x-intercept. The y-intercept is the point ${math(f.yIntText)}, where x = 0.`
       : 'That is an x-intercept. x = 0 is not in the domain, so there is no y-intercept.',
   )
 }
@@ -504,14 +509,19 @@ function containsRat(set: SolutionSet, x: Rational): boolean {
 }
 
 function parseSolution(text: string): { set: SolutionSet } | RfGrade {
-  const t = text.trim()
+  // "x = {-4}" and "{x = -4}" are the set {-4}.
+  const t = dropFullStop(text.trim())
+    .trim()
+    .replace(/^x\s*=\s*(?=\{)/i, '')
+    .replace(/^\{\s*x\s*=\s*([^{}|=]+)\}$/i, '{$1}')
   if (!t) return invalid('Type your answer first.')
+  if (/^y\s*[=<>≤≥]/i.test(t)) return invalid('The unknown in this equation is x: write x = …')
   if (EMPTY_SOLUTION.test(t)) return { set: emptySet() }
   try {
     const parsed = parseSetAnswer(t)
     if (parsed.ok) return { set: parsed.set }
     const pieces = splitList(t)
-    const values = pieces.map((piece) => readRat(piece))
+    const values = pieces.map((piece) => readRat(piece.replace(/^x\s*=\s*/i, '')))
     if (values.every((v): v is Rational => v !== null)) return { set: setOf(values) }
     return invalid(parsed.error.message)
   } catch (e) {
@@ -556,14 +566,8 @@ function rawFeatureTraps(f: RfFeatures, stage: Exclude<RfStageId, 'solution'>): 
   if (stage === 'xint' && f.holes.length > 0) {
     out.push({ id: 'rf_intercept_at_hole', text: pointsText([...f.xIntercepts, ...f.holes.map((h) => ({ x: h.x, y: rat(0) }))]) })
   }
-  if (stage === 'xint') {
-    if (f.xIntercepts.length > 0) out.push({ id: 'rf_intercept_swapped', text: [...f.xIntercepts].sort((a, b) => ratCompare(a.x, b.x)).map((p) => ratToString(p.x)).join(', ') })
-    else if (f.yIntercept) out.push({ id: 'rf_intercept_swapped', text: pointText(f.yIntercept) })
-  }
-  if (stage === 'yint') {
-    if (f.yIntercept) out.push({ id: 'rf_intercept_swapped', text: ratToString(f.yIntercept.y) })
-    else if (f.xIntercepts.length > 0) out.push({ id: 'rf_intercept_swapped', text: pointsText(f.xIntercepts) })
-  }
+  if (stage === 'xint' && f.yIntercept) out.push({ id: 'rf_intercept_swapped', text: pointText(f.yIntercept) })
+  if (stage === 'yint' && f.xIntercepts.length > 0) out.push({ id: 'rf_intercept_swapped', text: pointsText(f.xIntercepts) })
   return out
 }
 

@@ -5,6 +5,7 @@
  *  - LaTeX: "\mathrm{[Ar]\,4s^{2}\,3d^{6}}".
  */
 import { elementByZ } from '../chem/elements'
+import { withoutFullStop } from '../chem/typed'
 import {
   canonicalCore,
   deriveConfiguration,
@@ -114,7 +115,7 @@ export function aLetter(l: string): string {
 export function parseCount(text: string, empty: string): { ok: true; value: number } | { ok: false; message: string; position: number; length?: number } {
   const source = text ?? ''
   const lead = source.length - source.trimStart().length
-  const t = source.trim()
+  const t = withoutFullStop(source).trim()
   if (t === '') return { ok: false, message: empty, position: 0 }
   if (/^[-−]/.test(t)) return { ok: false, message: 'This is a count of electrons, so it cannot be negative.', position: lead, length: 1 }
   const bad = t.search(/[^0-9]/)

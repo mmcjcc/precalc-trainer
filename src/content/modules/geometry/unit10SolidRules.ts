@@ -27,7 +27,7 @@ export const SOLID_RULE_IDS = {
   equilateral: UNIT9_RULE_IDS.equilateral,
 } as const
 
-/** The eight mistakes this module adds, in the order of GEO_UNIT10_MISTAKE_IDS. */
+/** The nine mistakes this module adds, in the order of GEO_UNIT10_MISTAKE_IDS. */
 export const SOLID_MISTAKE_IDS = [
   'geo_pyramid_volume_not_third',
   'geo_prism_volume_third',
@@ -37,10 +37,11 @@ export const SOLID_MISTAKE_IDS = [
   'geo_prism_one_base',
   'geo_pyramid_two_bases',
   'geo_lateral_edge_for_slant',
+  'geo_cube_edges_for_faces',
 ] as const satisfies readonly GeoMistakeId[]
 
 /**
- * The eight new mistakes. Each opens the card for the formula that slip breaks.
+ * The nine new mistakes. Each opens the card for the formula that slip breaks.
  *
  * The Pythagorean slips (squares added, squares subtracted, the root not taken) are not listed here. The flow opens
  * GEO_RULE_FOR before the part's own card, and those three already open a Pythagorean card on Unit 7. A Unit 10 part
@@ -56,6 +57,7 @@ export const UNIT10_RULE_FOR: Partial<Record<GeoMistakeId, string>> = {
   geo_prism_one_base: SOLID_RULE_IDS.prismTotal,
   geo_pyramid_two_bases: SOLID_RULE_IDS.pyramidTotal,
   geo_lateral_edge_for_slant: SOLID_RULE_IDS.lateralEdge,
+  geo_cube_edges_for_faces: SOLID_RULE_IDS.prismTotal,
 }
 
 const PRISM_LATERAL: RuleCard = {

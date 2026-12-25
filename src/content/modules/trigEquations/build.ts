@@ -40,9 +40,10 @@ function gradeOf(question: TeQuestion, part: TrigPart, raw: string) {
   return question === 'linear' ? gradeLinearPart(part, raw) : gradeFactorPart(part, raw)
 }
 
-function promise(stages: readonly TrigPart[], seed: number): { trap: ErrorPatternId; trapStage: string; trapAnswer: string } {
+/** The slip this problem promises. sin² x − 1 = 0 and its cosine twin have none: each factor has a single angle. */
+function promise(stages: readonly TrigPart[], seed: number): { trap?: ErrorPatternId; trapStage?: string; trapAnswer?: string } {
   const spots = stages.flatMap((stage) => stage.traps.map((trap) => ({ stage, trap })))
-  if (spots.length === 0) throw new Error('no named mistake to promise')
+  if (spots.length === 0) return {}
   const spot = spots[(seed >>> 0) % spots.length]!
   return { trap: spot.trap.id, trapStage: spot.stage.id, trapAnswer: spot.trap.text }
 }

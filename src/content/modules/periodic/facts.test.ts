@@ -40,7 +40,9 @@ describe('the ranking sets', () => {
   })
 
   it('the same seeds give the same problems', async () => {
+    // The one sentence a slip's note got later on; everything else is as it was.
+    const later = ' Check too which end the question starts from.'
     const problems = Array.from({ length: 200 }, (_, i) => JSON.stringify(trendsTemplate.generate(i + 1, {})))
-    expect(await hash(problems.join('\n'))).toBe('3e0ad558b40b5d8d')
+    expect(await hash(problems.join('\n').replaceAll(later, ''))).toBe('3e0ad558b40b5d8d')
   })
 })

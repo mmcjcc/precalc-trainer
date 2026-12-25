@@ -63,7 +63,7 @@ describe('hand-worked inequalities', () => {
     expect(gradeSigns(square, '-, +, -')).toMatchObject({ verdict: 'mistake', mistake: 'sc_even_sign_flip' })
     expect(gradeSigns(square, '+, -, -')).toMatchObject({ verdict: 'mistake', mistake: 'sc_signs_reversed' })
     expect(gradeCritical(square, '2')).toMatchObject({ verdict: 'mistake', mistake: 'sc_critical_missing' })
-    expect(gradeCritical(square, '2, -1').verdict).toBe('wrong')
+    expect(gradeCritical(square, '2, -1').verdict).toBe('invalid')
 
     const ratio = parseInequality('(x + 3)/(x - 1) <= 0')
     expect(gradeSolution(ratio, '[-3, 1]')).toMatchObject({ verdict: 'mistake', mistake: 'sc_denominator_included' })

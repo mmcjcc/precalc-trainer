@@ -91,8 +91,8 @@ export function expectSingleAtomNamed(part: Part, right: number, have: string | 
   for (const value of [...(have && PAIR.test(have) ? [right * 2] : []), ...(want && PAIR.test(want) ? [right / 2] : [])]) {
     const place = 10 ** (Math.floor(Math.log10(value)) - figs + 1)
     const next = ((value / place) % 1) * 10
-    // With a 5 next the number can honestly be written two ways, and the kit gives it no name.
-    if (next > 4.99 && next < 6.01) continue
+    // An exact half can honestly be written two ways, and the kit gives it no name.
+    if (Math.abs(next - 5) < 0.01) continue
     const typed = value.toPrecision(figs)
     const grade = gradePart(part, { [part.id]: typed.includes('e') ? String(Number(typed)) : typed })
     expect(grade, `${part.ask} ${value}`).toMatchObject({ verdict: 'mistake', witness: expect.stringContaining('mass of a single') })

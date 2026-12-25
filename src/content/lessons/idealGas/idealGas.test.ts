@@ -25,11 +25,11 @@ const atm = (text: string) => ({ text, unit: 'atm' as const })
 const kPa = (text: string) => ({ text, unit: 'kPa' as const })
 const mmHg = (text: string) => ({ text, unit: 'mmHg' as const })
 
-/**
- * A slip whose first dropped digit is a 5 could honestly be written two ways, so the kit gives it no name on those numbers:
- * she reads the plain note instead. The spec lists seven such values; each is noted with its digits where it stands.
- */
-const unnamed = (part: Part | undefined, text: string) => expect({ text, verdict: gradePart(part!, { [part!.id]: text }).verdict }).toEqual({ text, verdict: 'wrong' })
+/** A slip whose first dropped digit is a 5 is named too, but it does not stand among the part's traps (`moreTraps` in the kit). */
+const namedApart = (part: Part | undefined, text: string, mistake: string) => {
+  expect(part!.traps.map((t) => t.answer)).not.toContain(text)
+  expect({ text, ...gradePart(part!, { [part!.id]: text }) }).toMatchObject({ text, verdict: 'mistake', mistake })
+}
 
 describe('ig.ideal, by hand', () => {
   const draft = (c: IdealCase) => idealDraft(c, 'Worked by hand.')
@@ -55,15 +55,15 @@ describe('ig.molarMass, by hand', () => {
   it('1.77 g fills 2.45 L at 1.12 atm and 29 °C', () => {
     const d = unknownDraft({ m: '1.77', v: '2.45', p: atm('1.12'), t: '29' }, gasOf('CH4'), [gasOf('O2'), gasOf('N2')])
     expectDraft(d, { a: '0.111', b: '16.0', c: 'CH4' }, { a: { ig_wrong_r: '0.00109', gas_celsius_used: '1.15' } })
-    unnamed(d.parts[1], '0.0626') // 0.06255
-    unnamed(d.parts[1], '1.54') // 1.535
+    namedApart(d.parts[1], '0.0626', 'ig_molar_mass_inverted') // 0.06255
+    namedApart(d.parts[1], '1.54', 'gas_celsius_used') // 1.535
   })
   it('the density of SO₂ at 1.30 atm and 24 °C', () =>
     expectDraft(densityDraft(gasOf('SO2'), atm('1.30'), '24'), { a: '64.06', b: '3.42' }, { a: { mo_subscripts_ignored: '48.06' }, b: { gas_celsius_used: '42.3', ig_wrong_r: '0.0337' } }))
   it('the density of N₂ at 0.930 atm and 61 °C', () => {
     const d = densityDraft(gasOf('N2'), atm('0.930'), '61')
     expectDraft(d, { a: '28.02', b: '0.951' }, { a: { mo_diatomic_single: '14.01' }, b: { ig_wrong_r: '0.00938' } })
-    unnamed(d.parts[1], '5.21') // 5.2058
+    namedApart(d.parts[1], '5.21', 'gas_celsius_used') // 5.2058
   })
 })
 
@@ -75,7 +75,7 @@ describe('ig.stoich, by hand', () => {
   it('12.4 g of KClO₃, O₂ at 23 °C and 0.980 atm', () => {
     const d = forward('d.kclo3', '12.4', 'KClO3', 'O2', '0.980', '23')
     expectDraft(d, { a: '0.152', b: '3.76' }, { a: { sto_ratio_left_out: '0.101' }, b: { mo_stp_misapplied: '3.40', gas_celsius_used: '0.292', ig_wrong_r: '381' } })
-    unnamed(d.parts[0], '0.0675') // 0.06745
+    namedApart(d.parts[0], '0.0675', 'sto_ratio_flipped') // 0.06745
   })
   it('15.2 g of CaCO₃, CO₂ at 81 °C and 1.06 atm', () =>
     expectDraft(forward('d.caco3', '15.2', 'CaCO3', 'CO2', '1.06', '81'), { a: '0.152', b: '4.16' }, { a: { mo_molar_mass_inverted: '1520' }, b: { mo_stp_misapplied: '3.40', gas_celsius_used: '0.952', ig_wrong_r: '422' } }))
@@ -92,7 +92,7 @@ describe('ig.dalton, by hand', () => {
   it('H₂ over water at 25 °C, 752.4 mmHg, 0.465 L', () => {
     const d = overWaterDraft(gasOf('H2'), '752.4', '25', '0.465')
     expectDraft(d, { a: '728.6', b: '0.0182' }, { a: { ig_water_added: '776.2', ig_water_kept: '752.4' }, b: { ig_water_kept: '0.0188', gas_celsius_used: '0.217' } })
-    unnamed(d.parts[1], '13.9') // 13.855
+    namedApart(d.parts[1], '13.9', 'ig_mmhg_with_r') // 13.855
   })
   it('H₂ over water at 30 °C, 741.6 mmHg, 1.28 L', () =>
     expectDraft(overWaterDraft(gasOf('H2'), '741.6', '30', '1.28'), { a: '709.8', b: '0.0481' }, { a: { ig_water_added: '773.4' }, b: { ig_water_kept: '0.0502', ig_mmhg_with_r: '36.5', gas_celsius_used: '0.486' } }))
@@ -100,7 +100,7 @@ describe('ig.dalton, by hand', () => {
   it('0.240 mol of He and 0.560 mol of Ne at 3.10 atm', () => {
     const d = share('He', '0.240', 'Ne', '0.560', 'mol', '3.10')
     expectDraft(d, { a: '0.300', b: '0.930' }, { b: { ig_split_evenly: '1.55' } })
-    unnamed(d.parts[0], '0.429') // 0.42857
+    namedApart(d.parts[0], '0.429', 'ig_fraction_of_other') // 0.42857
   })
   it('1.35 mol of N₂ and 0.450 mol of O₂ at 1.84 atm', () =>
     expectDraft(share('N2', '1.35', 'O2', '0.450', 'mol', '1.84'), { a: '0.750', b: '1.38' }, { a: { ig_fraction_of_other: '3.00' }, b: { ig_split_evenly: '0.920' } }))
@@ -117,7 +117,7 @@ describe('ig.graham, by hand', () => {
   it('CH₄ and SO₂, 12.3 s', () => {
     const d = time('CH4', 'SO2', '12.3')
     expectDraft(d, { a: 'CH4', b: '2.00', c: '24.6' }, { b: { ig_root_left_out: '3.99', ig_graham_flipped: '0.501' }, c: { ig_root_left_out: '49.1' } })
-    unnamed(d.parts[2], '6.16') // 6.157, held to the tenth like the answer
+    namedApart(d.parts[2], '6.16', 'ig_graham_flipped') // 6.157, held to the tenth like the answer
   })
   it('an unknown that takes 1.73 times as long as NH₃', () =>
     expectDraft(grahamDraft(gasOf('NH3'), gasOf('O2'), { kind: 'unknown', times: '1.73', known: gasOf('NH3') }), { c: '51.0' }, { c: { ig_root_left_out: '29.5', ig_graham_flipped: '5.69' } }))

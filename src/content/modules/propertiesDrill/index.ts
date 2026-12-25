@@ -71,8 +71,8 @@ export const DRILL_RULES: RuleCard[] = [
   {
     id: 'roots-powers',
     title: 'Roots and powers',
-    body: 'Even root of both sides → ±. sqrt(u^2) = |u|. Odd roots and odd powers keep the sign: cbrt(−8) = −2. Powers distribute over × but never over +.',
-    example: 'x^2 = 9  →  x = ±3;   cbrt(−8x) = −2·cbrt(x)',
+    body: 'Even root of both sides → ±. √(u^2) = |u|. Odd roots and odd powers keep the sign: ∛(−8) = −2. Powers distribute over × but never over +.',
+    example: 'x^2 = 9  →  x = ±3;   ∛(−8x) = −2·∛(x)',
   },
   {
     id: 'lost-solutions',

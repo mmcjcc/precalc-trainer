@@ -26,6 +26,7 @@ import { m, plain } from '../trig/text'
 import { LIST_RAD_HINT } from '../unitCircle/hints'
 import { fracText } from '../trigFormulas/double'
 import type { TrigSide } from './calc'
+import type { TrigPartGrade } from '../trig/parts'
 import { close, gradeChoice, gradeRadianList, mistake, radianListDegrees, sameDegrees } from '../trigFormulas/grade'
 
 type Fn = 'sin' | 'cos' | 'tan'
@@ -248,9 +249,10 @@ function reversed(text: string): string[] {
   return [[...parts].reverse().join(', ')]
 }
 
-function anglePart(id: string, label: string, ask: string, fn: Fn, root: string, degs: readonly Q[], traps: TrigPart['traps']): TrigPart {
+/** `lone`: an angle that has a partner from the same value of the function, so giving it alone misses a quadrant. */
+function anglePart(id: string, label: string, ask: string, fn: Fn, root: string, degs: readonly Q[], lone: Q | null, traps: TrigPart['traps']): TrigPart {
   const answerText = listOf(degs)
-  const one = degs.length >= 2 ? listOf([degs[0]!]) : ''
+  const one = lone ? listOf([lone]) : ''
   // A one-angle trap that is already another slip (the lost-solution list can be a single angle) stays that slip.
   const named =
     one && !traps.some((t) => t.text === one)
@@ -271,6 +273,11 @@ function anglePart(id: string, label: string, ask: string, fn: Fn, root: string,
     wrongNote: 'Check the quadrants for this sign, and stay inside one full turn.',
     traps: [...named, ...traps],
   }
+}
+
+/** The smallest angle that a factor shares its value with: sin x = −1/2 has 7π/6 and a partner, sin x = 1 has no partner. */
+function loneOf(factors: readonly Solved[]): Q | null {
+  return merged(factors.filter((s) => s.degs.length >= 2).map((s) => s.degs))[0] ?? null
 }
 
 function nonePart(id: string, label: string, fn: Fn, taken: readonly Q[]): TrigPart {
@@ -347,10 +354,10 @@ export function factorStages(shape: Shape, fn: Fn): TrigPart[] {
 
   const first = left.impossible
     ? nonePart('first', 'First factor', fn, right.degs)
-    : anglePart('first', 'First factor', askList, fn, left.root, left.degs, [])
+    : anglePart('first', 'First factor', askList, fn, left.root, left.degs, loneOf([left]), [])
   const second = right.impossible
     ? nonePart('second', 'Second factor', fn, left.degs)
-    : anglePart('second', 'Second factor', askList, fn, right.root, right.degs, [])
+    : anglePart('second', 'Second factor', askList, fn, right.root, right.degs, loneOf([right]), [])
 
   const allTraps = [
     ...(dropped ? [mistake('te_lost_solution', dropped, 'That list is only one factor. The other factor is zero at more angles, and dividing would have thrown those away.')] : []),
@@ -396,7 +403,7 @@ export function factorStages(shape: Shape, fn: Fn): TrigPart[] {
     },
     first,
     second,
-    anglePart('all', 'Every solution', askList, fn, good[0]!.root, all, allTraps),
+    anglePart('all', 'Every solution', askList, fn, good[0]!.root, all, loneOf(good), allTraps),
   ]
 }
 
@@ -444,8 +451,22 @@ export function factorShapeAt(index: number): { shape: Shape; fn: Fn } {
   return rows[index]!
 }
 
-export function gradeFactorPart(part: TrigPart, raw: string) {
+export function gradeFactorPart(part: TrigPart, raw: string): TrigPartGrade {
   if (part.kind === 'choice') return gradeChoice(part, raw)
-  if (part.kind === 'angles') return gradeRadianList(part, raw, part.id === 'all')
-  throw new Error(`factor has no ${part.kind} part`)
+  if (part.kind !== 'angles') throw new Error(`factor has no ${part.kind} part`)
+  const grade = gradeRadianList(part, raw, part.id === 'all')
+  return part.id === 'all' && grade.verdict === 'wrong' ? { ...grade, ...missingAngles(part, raw) } : grade
+}
+
+/** Her combined list is right as far as it goes: does it miss a quadrant of a factor, or a whole factor? */
+function missingAngles(part: TrigPart, raw: string): TrigPartGrade | null {
+  const read = radianListDegrees(raw)
+  if (!read.ok || part.check.kind !== 'angles') return null
+  const fn = part.check.fn as Fn
+  const answer = part.check.degs.map((d) => Number(d))
+  const has = (deg: number) => read.degs.some((d) => Math.abs(d - deg) < 1e-6)
+  if (!read.degs.every((d) => answer.some((a) => Math.abs(a - d) < 1e-6))) return null
+  const partner = (deg: number) => answer.some((a) => !has(a) && close(fnAt(fn, a), fnAt(fn, deg)))
+  if (read.degs.some(partner)) return { verdict: 'mistake', mistake: 'te_one_quadrant', witness: 'Those angles work, but one of the factors has another angle before a full turn is over.' }
+  return { verdict: 'wrong', message: 'Those angles work, but they come from one factor only. Set the other factor equal to zero as well.' }
 }

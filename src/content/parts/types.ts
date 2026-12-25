@@ -149,9 +149,10 @@ export type Part = PartBase &
     /**
      * A measured quantity with significant figures, worked by the sig-fig engine from the printed numbers. `signed` shows
      * a ± button (a phone's number pad has no minus): set it whenever the template can have a negative answer.
-     * Without it, the right size typed with a minus sign gets a note about the sign.
+     * Without it, the right size typed with a minus sign gets a note about the sign. `moreTraps` are slips that are named
+     * too, but that no draw may look at (see `measuredPart`).
      */
-    | { kind: 'measured'; answer: string; task: SigFigTask; signed?: boolean }
+    | { kind: 'measured'; answer: string; task: SigFigTask; signed?: boolean; moreTraps?: PartTrap[] }
     /**
      * An ordered pair or triple. 'vector' also reads ⟨a, b⟩ and ai + bj; 'polar' is (r, θ) and any name of the same point
      * is right. With `places` each coordinate is a rounded number and `values` holds the full-precision ones.

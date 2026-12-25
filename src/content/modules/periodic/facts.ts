@@ -7,6 +7,7 @@
 import type { PtDirection, PtProperty } from '@/content/types'
 import { elementBySymbol, elementByZ, ELEMENTS, type ElementInfo } from '@/engine/chem/elements'
 import { trendByZ, type ElementTrend } from '@/engine/chem/trends'
+import { withoutFullStop } from '@/engine/chem/typed'
 
 export type BlockName = 's' | 'p' | 'd' | 'f'
 export type ClassName = 'metal' | 'nonmetal' | 'metalloid'
@@ -384,13 +385,19 @@ export function parseSpecies(token: string): Species | null {
   return { z: el.z, charge }
 }
 
-/** Split "Na, Mg, Cl" or "Na < Mg < Cl" (any case and spacing) into tokens. Does not check that they are elements. */
+/** Split "Na, Mg, Cl", "Na; Mg and Cl" or "Na < Mg < Cl" (any case and spacing) into tokens. Does not check that they are elements. */
 export function listTokens(text: string): string[] {
-  const cleaned = text.trim().replace(/−/g, '-').replace(/–/g, '-')
+  const cleaned = withoutFullStop(text.trim()).replace(/[−–]/g, '-')
   if (!cleaned) return []
-  const commaed = cleaned.replace(/\s*(?:<|>|≤|≥|then)\s*/gi, ',')
-  const bits = commaed.includes(',') ? commaed.split(',') : commaed.split(/\s+/)
+  const words = cleaned.split(/\s*(?:\b(?:and|then)\b|&)\s*/i)
+  const bits = /[,;<>≤≥]/.test(cleaned) ? words.flatMap((part) => part.split(/[<>]=?|[,;≤≥]/)) : words.length > 2 ? words : words.flatMap((part) => part.split(/\s+/))
   return bits.map((bit) => bit.trim()).filter(Boolean)
+}
+
+/** The way the signs of "Na < Mg < Cl" run: up, down, both ways, or null for a list without signs. */
+export function listRuns(text: string): 'increasing' | 'decreasing' | 'both' | null {
+  const [up, down] = [/[<≤]/.test(text), /[>≥]/.test(text)]
+  return up && down ? 'both' : up ? 'increasing' : down ? 'decreasing' : null
 }
 
 /** Split "Na, Mg, Cl" or "Na < Mg < Cl" (any case and spacing) into species. Null if any token is unreadable. */

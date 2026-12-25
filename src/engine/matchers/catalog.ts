@@ -91,7 +91,7 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
     id: 'cbrt_sign_dropped',
     title: 'Cube roots keep the sign',
     lesson: 'A cube root keeps the sign: ∛(−8) = −2, so ∛(−u) = −∛u. You may pull the minus out, never drop it.',
-    example: 'cbrt(−x) → cbrt(x) ✗ → −cbrt(x)',
+    example: '∛(−x) → ∛(x) ✗ → −∛(x)',
   },
   dropped_pm: {
     id: 'dropped_pm',
@@ -120,14 +120,14 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
   const_into_radical: {
     id: 'const_into_radical',
     title: 'The constant is outside the root',
-    lesson: 'cbrt(u) − 1 is not cbrt(u − 1). Undo the −1 first (add 1 to both sides), then deal with the root. Same trap on the calculator: close ³√( ) before the −1.',
-    example: 'cbrt(7x+3) − 1 → cbrt(7x+2) ✗',
+    lesson: '∛(u) − 1 is not ∛(u − 1). Undo the −1 first (add 1 to both sides), then deal with the root. Same trap on the calculator: close ³√( ) before the −1.',
+    example: '∛(7x+3) − 1 → ∛(7x+2) ✗',
   },
   op_on_one_term: {
     id: 'op_on_one_term',
     title: 'The operation applies to the whole side',
     lesson: 'Cubing (or any both-sides move) applies to the whole side, not one term. Isolate the radical first, then cube everything.',
-    example: 'y = cbrt(7x+3) − 1 → y³ = 7x+3 − 1 ✗',
+    example: 'y = ∛(7x+3) − 1 → y³ = 7x+3 − 1 ✗',
   },
   reciprocal_coeff: {
     id: 'reciprocal_coeff',
@@ -169,7 +169,7 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
     id: 'sqrt_square_abs',
     title: '√(u²) is |u|',
     lesson: '√(u²) is |u|; it is never negative.',
-    example: 'sqrt((x−1)²) → x − 1 ✗ → |x − 1|',
+    example: '√((x−1)²) → x − 1 ✗ → |x − 1|',
   },
   divide_by_variable: {
     id: 'divide_by_variable',
@@ -523,37 +523,37 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
     id: 'fn_domain_forgot_denominator',
     title: 'A denominator can never be 0',
     lesson: 'If a formula divides, the bottom is not allowed to be 0, even when everything else looks fine. Solve bottom ≠ 0 and leave those x-values out.',
-    example: 'sqrt(x + 2)/(x − 3) → [−2, ∞) ✗ → [−2, 3) ∪ (3, ∞)',
+    example: '√(x + 2)/(x − 3) → [−2, ∞) ✗ → [−2, 3) ∪ (3, ∞)',
   },
   fn_domain_root_strict: {
     id: 'fn_domain_root_strict',
     title: 'The square root of 0 is 0',
     lesson: 'An even root needs its inside to be at least 0, and 0 itself is allowed. A parenthesis where a bracket belongs drops a point where f is 0, which is defined.',
-    example: 'sqrt(x + 2) → (−2, ∞) ✗ → [−2, ∞)',
+    example: '√(x + 2) → (−2, ∞) ✗ → [−2, ∞)',
   },
   fn_domain_root_denominator_zero: {
     id: 'fn_domain_root_denominator_zero',
     title: 'A root in a denominator must be positive',
     lesson: 'An even root in a denominator cannot be 0, because that is dividing by 0. The inside has to be strictly greater than 0, not greater than or equal.',
-    example: '1/sqrt(x − 1) → [1, ∞) ✗ → (1, ∞)',
+    example: '1/√(x − 1) → [1, ∞) ✗ → (1, ∞)',
   },
   fn_domain_odd_root_restricted: {
     id: 'fn_domain_odd_root_restricted',
     title: 'Cube roots take negative numbers',
-    lesson: 'The cube root of a negative number is a real number (cbrt(−8) = −2). Only even roots, like square roots, need the inside to be at least 0.',
-    example: 'cbrt(x − 2) → [2, ∞) ✗ → (−∞, ∞)',
+    lesson: 'The cube root of a negative number is a real number (∛(−8) = −2). Only even roots, like square roots, need the inside to be at least 0.',
+    example: '∛(x − 2) → [2, ∞) ✗ → (−∞, ∞)',
   },
   fn_domain_no_flip: {
     id: 'fn_domain_no_flip',
     title: 'Dividing by a negative flips the inequality',
     lesson: 'When you divide both sides by a negative number, the inequality sign flips. A negative in front of x inside a root is exactly that step.',
-    example: 'sqrt(−2x + 6) → [3, ∞) ✗ → (−∞, 3]',
+    example: '√(−2x + 6) → [3, ∞) ✗ → (−∞, 3]',
   },
   fn_domain_gave_range: {
     id: 'fn_domain_gave_range',
     title: 'That is the range, not the domain',
     lesson: 'The domain is the set of inputs x that f accepts. The range is the set of outputs. They answer different questions.',
-    example: 'sqrt(−2x + 6) → [0, ∞) ✗ → (−∞, 3]',
+    example: '√(−2x + 6) → [0, ∞) ✗ → (−∞, 3]',
   },
   fn_domain_denominator_nonneg: {
     id: 'fn_domain_denominator_nonneg',
@@ -565,13 +565,13 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
     id: 'fn_range_gave_domain',
     title: 'That is the domain, not the range',
     lesson: 'The range is the set of outputs y = f(x). The domain is the inputs. A set of x-values is not the range.',
-    example: '−2sqrt(x + 1) + 5 → [−1, ∞) ✗ → (−∞, 5]',
+    example: '−2√(x + 1) + 5 → [−1, ∞) ✗ → (−∞, 5]',
   },
   fn_range_reflection_ignored: {
     id: 'fn_range_reflection_ignored',
     title: 'A negative in front flips the outputs',
     lesson: 'Multiplying by a negative turns the graph upside down. A downward parabola, or a negative in front of a square root or absolute value, sends the outputs the other way.',
-    example: '−2sqrt(x + 1) + 5 → [5, ∞) ✗ → (−∞, 5]',
+    example: '−2√(x + 1) + 5 → [5, ∞) ✗ → (−∞, 5]',
   },
   fn_range_included_asymptote: {
     id: 'fn_range_included_asymptote',
@@ -625,13 +625,13 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
     id: 'fn_composite_domain_simplified',
     title: 'Simplifying can hide a restriction',
     lesson: 'The domain of f ∘ g is not whatever the simplified formula allows. x has to be in the domain of g first, and then g(x) has to be in the domain of f.',
-    example: 'f(x) = x^2, g(x) = sqrt(x) → (−∞, ∞) ✗ → [0, ∞)',
+    example: 'f(x) = x^2, g(x) = √(x) → (−∞, ∞) ✗ → [0, ∞)',
   },
   fn_composite_domain_inner_only: {
     id: 'fn_composite_domain_inner_only',
     title: 'g(x) still has to be allowed into f',
     lesson: 'Being in the domain of g is only half of it. The output g(x) also has to be an allowed input for f.',
-    example: 'f(x) = 1/(x − 2), g(x) = sqrt(x) → [0, ∞) ✗ → [0, 4) ∪ (4, ∞)',
+    example: 'f(x) = 1/(x − 2), g(x) = √(x) → [0, ∞) ✗ → [0, 4) ∪ (4, ∞)',
   },
   // --- transformations, piecewise, average rate (content maps TransformMistakeKind; engine writes the witness) ---
   tr_h_shift_reversed: {
@@ -728,7 +728,7 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
     id: 'tr_h_factor_outside',
     title: 'A horizontal factor goes inside, on x',
     lesson: 'A horizontal stretch or compression changes the x-values, so its number multiplies x inside the function. Written in front of the function, the same number multiplies the heights, which is a vertical change. Inside, the number on x is 1 over the factor.',
-    example: 'compress horizontally by 1/3: 3·sqrt(x) ✗ → sqrt(3x)',
+    example: 'compress horizontally by 1/3: 3·√(x) ✗ → √(3x)',
   },
   pw_piecewise_boundary: {
     id: 'pw_piecewise_boundary',
@@ -2426,7 +2426,7 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
     example: 'HI(aq): molecular ✗ → acid',
   },
   // --- ionic and metallic bonding (content/modules/ionicBonding; chemistry chapter 8). Counts are written
-  // in words, and worked species are gallium, francium and radium, which the chapter 8 templates never draw.
+  // in words, and worked species are gallium, silver, zinc and cesium, never as a formula or an ion a chapter 8 part asks for.
   // The lattice and sea entries may name NaCl and copper: those parts answer in sentences, never formulas. ---
   ib_valence_dblock: {
     id: 'ib_valence_dblock',
@@ -2438,31 +2438,31 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
     id: 'ib_gain_lose',
     title: 'Metals give electrons away; nonmetals take them in',
     lesson: 'A metal on the left has a few outer electrons and sheds them to uncover the full shell underneath. A nonmetal on the right is close to a full shell and pulls electrons in to finish it. Swapping those directions turns the ion inside out.',
-    example: 'Fr pictured taking an electron in ✗ → it gives its one outer electron away',
+    example: 'Cs pictured taking an electron in ✗ → it gives its one outer electron away',
   },
   ib_charge_sign: {
     id: 'ib_charge_sign',
     title: 'The sign follows the electrons',
     lesson: 'Electrons are negative. An atom that sheds them ends up positive, and an atom that takes them in ends up negative. The count of moved electrons sets the size of the charge; the direction sets its sign.',
-    example: 'Fr⁻ written for the francium ion ✗ → Fr⁺',
+    example: 'Ag⁻ written for the silver ion ✗ → Ag⁺',
   },
   ib_dots_neutral: {
     id: 'ib_dots_neutral',
     title: 'Dot symbols show the ion as it is now',
     lesson: 'After electrons have moved, the dot symbol shows what is left. A simple metal cation has emptied its outer shell, so its symbol carries no dots at all; an anion has finished its octet, so its symbol shows the complete set of eight.',
-    example: 'Fr⁺ drawn with one dot ✗ → no dots left',
+    example: 'Ag⁺ drawn with one dot ✗ → no dots left',
   },
   ib_dots_all: {
     id: 'ib_dots_all',
     title: 'Dots are the outer shell only',
     lesson: 'An electron-dot symbol puts just the outermost shell around the symbol; the symbol itself stands in for the nucleus and every inner electron. Drawing every electron the atom owns buries the shell that does the chemistry.',
-    example: 'Fr ringed by dozens of dots ✗ → a single outer dot',
+    example: 'Cs ringed by dozens of dots ✗ → a single outer dot',
   },
   ib_transfer_count: {
     id: 'ib_transfer_count',
     title: 'Count the whole formula unit',
     lesson: 'The question asks for the electrons moved per formula unit, so every cation in the unit gives its share and every anion takes one. Counting a single atom’s loss sells the unit short.',
-    example: 'Ra with two halide ions: one atom’s loss counted ✗ → add up the whole unit',
+    example: 'Zn with two halide ions: one atom’s loss counted ✗ → add up the whole unit',
   },
   ib_props_electrons: {
     id: 'ib_props_electrons',
@@ -3459,6 +3459,12 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
     title: 'The lateral area uses the slant height',
     lesson: 'The lateral area of a regular pyramid is half the perimeter of the base times the slant height. The height of the pyramid is shorter than the slant height, so using it there makes the lateral area too small.',
     example: 'perimeter p, height h, slant height l: half of p times h ✗ → half of p times l',
+  },
+  geo_cube_edges_for_faces: {
+    id: 'geo_cube_edges_for_faces',
+    title: 'A cube has six faces',
+    lesson: 'The total area of a cube is six equal squares, one for each face. Divide it by six for the area of one face, then take the square root for the edge. Twelve is the number of edges.',
+    example: 'the total area divided by twelve ✗ → the square root of the total area divided by six',
   },
   geo_bases_left_off: {
     id: 'geo_bases_left_off',

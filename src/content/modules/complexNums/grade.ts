@@ -3,7 +3,7 @@
  * problem, compared exactly. A candidate equal to the right answer is never used, and when two
  * slips produce the same answer the earlier one keeps it.
  */
-import { rat, ratAdd, ratDiv, ratMul, ratNeg, ratSub, ratToString } from '@/notation'
+import { rat, ratAdd, ratDiv, ratMul, ratNeg, ratSub, ratToNumber, ratToString } from '@/notation'
 import {
   CxSkip,
   cx,
@@ -240,6 +240,13 @@ export function trapsFor(p: CxModel): CxTrap[] {
   return zerosTraps(p)
 }
 
+/** Equal to about two decimal places: her decimal is the right value, rounded. */
+function nearCx(a: Cx, b: Cx): boolean {
+  const re = (z: Cx) => ratToNumber(z.re) * Math.sqrt(z.reRad)
+  const im = (z: Cx) => ratToNumber(z.im) * Math.sqrt(z.imRad)
+  return Math.abs(re(a) - re(b)) < 0.0051 && Math.abs(im(a) - im(b)) < 0.0051
+}
+
 function matchesTrap(parsed: Cx[], trap: CxTrap): boolean {
   return sameCxList(parsed, trap.values)
 }
@@ -250,7 +257,7 @@ const NOT_SIMPLIFIED =
 export function gradeModel(p: CxModel, text: string): CxGrade {
   let parsed
   try {
-    parsed = parseCxAnswer(text)
+    parsed = parseCxAnswer(text, { single: p.values.length === 1 })
   } catch (e) {
     if (e instanceof CxSkip || e instanceof RangeError) return invalid('This answer could not be checked exactly.')
     throw e
@@ -260,6 +267,9 @@ export function gradeModel(p: CxModel, text: string): CxGrade {
   if (sameCxList(parsed.values, right)) {
     if (!parsed.simplified) return invalid(NOT_SIMPLIFIED)
     return correct(`Correct: ${showPair(right)}.`)
+  }
+  if (parsed.decimal && parsed.values.length === right.length && parsed.values.every((v) => right.some((r) => nearCx(v, r)))) {
+    return invalid('That is a rounded decimal. Write the exact value: use fractions and roots.')
   }
   const pool = trapsFor(p)
   for (const trap of pool) {

@@ -16,7 +16,7 @@ import { gradeSgPart } from '@/content/modules/sinusoids'
 import { gradeUcPart } from '@/content/modules/unitCircle'
 import { gradeTfPart } from '@/content/modules/trigFormulas'
 import { gradeTePart } from '@/content/modules/trigEquations'
-import type { TrigPartGrade } from '@/content/modules/trig/parts'
+import { unitsOf, type TrigPartGrade } from '@/content/modules/trig/parts'
 import { NO_VALUE_TEXT, isUnit5Part, unit5PreviewTex } from '@/content/modules/trig/parts5'
 import { pieces, plain } from '@/content/modules/trig/text'
 import { getModule } from '@/content/registry'
@@ -239,8 +239,7 @@ function previewTex(part: TrigPart, value: string): string {
     const list = readAngleList(value)
     return list.ok ? list.tex : ''
   }
-  const units = part.check.kind === 'value' || part.check.kind === 'decimal' ? part.check.units : undefined
-  const r = readTrigAnswer(value, units ? { units } : {})
+  const r = readTrigAnswer(value, { units: unitsOf(part) })
   if (!r.ok) return ''
   return r.tex
 }

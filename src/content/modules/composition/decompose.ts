@@ -1,6 +1,7 @@
 import type { DifficultyKnobs, ProblemInstance, TemplateDef } from '@/content/types'
 import { makeRng, type Rng } from '@/content/rng'
 import { checkDecomposition, compositeDomain, domainOf } from '@/engine'
+import { pretty } from '@/engine/functions/text'
 import { addConst, fraction, nonTrivialLinear } from '../fnExpr'
 import { buildComposition, windowFrom } from './build'
 import { COMP_RULE_IDS } from './rules'
@@ -68,7 +69,7 @@ function generate(seed: number, knobs: DifficultyKnobs = {}): ProblemInstance {
         ruleCard: COMP_RULE_IDS.order,
         ruleCards: [COMP_RULE_IDS.order, COMP_RULE_IDS.parens],
         reveal: [
-          `One way: f(x) = ${item.f} and g(x) = ${item.g}.`,
+          `One way: f(x) = ${pretty(item.f)} and g(x) = ${pretty(item.g)}.`,
           verdict.message,
           'Another split can be right too, as long as f(g(x)) really is h(x) and neither function is just x.',
         ],

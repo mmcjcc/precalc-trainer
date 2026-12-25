@@ -278,7 +278,7 @@ describe('gradeVertex', () => {
   })
 
   it('unreadable points are invalid', () => {
-    expect(gradeVertex(F, '(3; -5)')).toMatchObject({ verdict: 'invalid', position: 2 })
+    expect(gradeVertex(F, '(3; -5)').verdict).toBe('correct')
     expect(gradeVertex(F, '3')).toMatchObject({ verdict: 'invalid' })
     expect(gradeVertex(F, '(3, -5, 1)')).toMatchObject({ verdict: 'invalid' })
     expect(gradeVertex(F, '(x, -5)')).toMatchObject({ verdict: 'invalid' })

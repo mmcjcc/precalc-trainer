@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { buildStepContext, classifyStep, hintView, liveParseError, progressLine, safeLatex } from '@/problem/stepEngine'
+import { buildStepContext, hintView, liveParseError, progressLine, safeLatex } from '@/problem/stepEngine'
 import { verdictFromSetAnswer, verdictFromStep } from '@/problem/tutorVerdict'
 import type { TutorVerdict } from '@/shared/tutor'
 import { currentLineOf, useStepEngine } from '@/problem/useStepEngine'
@@ -16,6 +16,7 @@ import { CaveatBanner, RejectionCard } from '@/components/RejectionCard'
 import { WorkedColumn } from '@/components/WorkedColumn'
 import type { StepResult } from '@/shared/types'
 import { useStore } from '@/store'
+import { classifyLine } from './lineWithoutPlusMinus'
 import { ProblemFrame } from './ProblemFrame'
 import { recordSetAnswer } from './record'
 import type { FlowProps } from './types'
@@ -38,7 +39,7 @@ export function InequalityFlow({ instance, attempt, flags, templateTitle, comple
   )
   const solved = progress.solved
   const baseHint = useMemo(() => hintView(instance, currentLine, swapped, null, solved), [instance, currentLine, swapped, solved])
-  const classify = useCallback((typed: string) => classifyStep(currentLine ?? '', typed, ctx), [currentLine, ctx])
+  const classify = useCallback((typed: string) => classifyLine(currentLine ?? '', typed, ctx), [currentLine, ctx])
   // Not disabled while solved: Undo must still work on the last line before the answer is checked.
   const engine = useStepEngine({ instance, attempt, currentLine, classify, hint: baseHint, disabled: done })
   const displayHint = engine.lastPattern ? hintView(instance, currentLine, swapped, engine.lastPattern, solved) : baseHint

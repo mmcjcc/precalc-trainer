@@ -95,7 +95,7 @@ describe('domainOf — exact sets for every supported family', () => {
 
   it('explains in order, with the flip when dividing by a negative', () => {
     const d = domainOf('sqrt(-2x + 6)')!
-    expect(d.explanation[0]).toBe('The square root sqrt(−2x + 6) needs a radicand ≥ 0: −2x + 6 ≥ 0 → −2x ≥ −6 → x ≤ 3 (dividing by −2, a negative number, flips ≥ to ≤).')
+    expect(d.explanation[0]).toBe('The square root √(−2x + 6) needs a radicand ≥ 0: −2x + 6 ≥ 0 → −2x ≥ −6 → x ≤ 3 (dividing by −2, a negative number, flips ≥ to ≤).')
     expect(d.explanation[d.explanation.length - 1]).toBe('Domain: (−∞, 3], that is, x ≤ 3.')
     const q = domainOf('(x + 1)/(x^2 - 9)')!
     expect(q.explanation).toEqual([
@@ -107,7 +107,7 @@ describe('domainOf — exact sets for every supported family', () => {
     const c = domainOf('cbrt(x - 2)')!
     expect(c.explanation[0]).toContain('adds no restriction')
     const r = domainOf('1/sqrt(x - 1)')!
-    expect(r.explanation[0]).toBe('sqrt(x − 1) is in a denominator, so it must be strictly positive (a square root of 0 would divide by 0): x − 1 > 0 → x > 1.')
+    expect(r.explanation[0]).toBe('√(x − 1) is in a denominator, so it must be strictly positive (a square root of 0 would divide by 0): x − 1 > 0 → x > 1.')
   })
 })
 
@@ -150,10 +150,10 @@ describe('domain mistakes — each fires on a realistic wrong answer, never on t
       'From −2x + 6 ≥ 0: −2x ≥ −6; dividing by −2, a negative number, flips the inequality, so x ≤ 3. Your answer points the other way: at x = 4 the radicand −2x + 6 is −2, which is negative.',
     )
     expect(w('1/sqrt(x - 1)', '[1, inf)')).toBe(
-      'Your answer includes x = 1, but there the denominator sqrt(x − 1) is the square root of 0, which is 0, so f(1) divides by 0. A root in a denominator must be strictly positive: x − 1 > 0, not ≥ 0.',
+      'Your answer includes x = 1, but there the denominator √(x − 1) is the square root of 0, which is 0, so f(1) divides by 0. A root in a denominator must be strictly positive: x − 1 > 0, not ≥ 0.',
     )
     expect(w('cbrt(x - 2)', '[2, inf)')).toBe(
-      'Your answer leaves out x = 1, but f(1) = −1 is defined. cbrt(x − 2) is a cube root: the cube root of a negative number is a real number (cbrt(−8) = −2). Only even roots, like square roots, need a radicand ≥ 0.',
+      'Your answer leaves out x = 1, but f(1) = −1 is defined. ∛(x − 2) is a cube root: the cube root of a negative number is a real number (∛(−8) = −2). Only even roots, like square roots, need a radicand ≥ 0.',
     )
     expect(w('1/(x - 3)', '[3, inf)')).toBe(
       'A denominator only has to be nonzero, not ≥ 0. At x = 2, x − 3 = −1 and f(2) = −1 is defined, but your answer leaves it out. Solve x − 3 ≠ 0 instead: x ≠ 3.',

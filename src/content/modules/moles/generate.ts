@@ -27,6 +27,13 @@ import { PARTICLE_TEXT, STP_TEXT } from './rules'
 
 export const AVOGADRO_SHOWN = '6.022 × 10²³'
 
+/** "3.01 x 10^24" as it is typed: 3.01 EE 24. */
+const keyed = (text: string): string => text.replace(' x 10^', ' EE ')
+
+const EE_KEY = 'EE is 2nd and the comma key on a TI-84; other calculators call it EXP or ×10ˣ.'
+const timesKeys = (given: string): string => `On a calculator: ${keyed(given)} × 6.022 EE 23. ${EE_KEY}`
+const overKeys = (given: string, then = ''): string => `On a calculator: ${keyed(given)}${then} ÷ 6.022 EE 23. ${EE_KEY} It keeps 6.022 × 10²³ together as one number, so you divide by all of it.`
+
 const byKind = (...kinds: MoSubstance['kind'][]) => DRAWABLE.filter((s) => kinds.includes(s.kind))
 
 export const POOLS = {
@@ -148,6 +155,7 @@ function drawParticles(rng: Rng): Drawn {
         unit: particleWord(s),
         check: { kind: 'convert', formula: s.key, from: 'mol', to: 'particles', given },
         reveal: (answer) => `${pretty(given)} mol × ${AVOGADRO_SHOWN} per mole = ${pretty(answer)} ${particleWord(s)}.`,
+        keys: timesKeys(given),
       }
     : {
         kind: 'number',
@@ -158,6 +166,7 @@ function drawParticles(rng: Rng): Drawn {
         unit: 'mol',
         check: { kind: 'convert', formula: s.key, from: 'particles', to: 'mol', given },
         reveal: (answer) => `${pretty(given)} ÷ ${AVOGADRO_SHOWN} per mole = ${pretty(answer)} mol.`,
+        keys: overKeys(given),
       }
   const drafts = [kindStage, countStage]
   if (withAtoms) {
@@ -183,6 +192,8 @@ function drawParticles(rng: Rng): Drawn {
             unit: 'mol',
             check: { kind: 'convert', formula: s.key, from: 'atoms', to: 'mol', given: given2, atom },
             reveal: (answer) => `${pretty(given2)} ${atom} atoms ÷ ${k} per particle ÷ ${AVOGADRO_SHOWN} = ${pretty(answer)} mol.`,
+            // The first division of the problem, unless sample 1 was one.
+            ...(toParticles ? { keys: overKeys(given2, ` ÷ ${k}`) } : {}),
           },
     )
   }
@@ -299,6 +310,7 @@ function drawMass(rng: Rng): Drawn {
         unit: particleWord(s),
         check: { kind: 'convert', formula: s.key, from: 'g', to: 'particles', given: given2 },
         reveal: (answer) => `${pretty(given2)} g ÷ ${M} g/mol × ${AVOGADRO_SHOWN} = ${pretty(answer)} ${particleWord(s)}.`,
+        keys: timesKeys(`${given2} ÷ ${M}`),
       }
     : {
         kind: 'number',
@@ -309,6 +321,7 @@ function drawMass(rng: Rng): Drawn {
         unit: 'g',
         check: { kind: 'convert', formula: s.key, from: 'particles', to: 'g', given: given2 },
         reveal: (answer) => `${pretty(given2)} ÷ ${AVOGADRO_SHOWN} × ${M} g/mol = ${pretty(answer)} g.`,
+        keys: overKeys(given2),
       }
   return {
     prompt,

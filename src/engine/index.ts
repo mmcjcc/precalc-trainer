@@ -6,7 +6,7 @@ export type { Detection, DeferReason } from './transforms'
 export type { OneToOneResult } from './oneToOne'
 export type { ParityRow } from './parity'
 
-export { normalizeInput, parseStatement, parseExpression, statementToPlain } from './parse'
+export { bareNumber, dropApproxSign, dropFullStop, normalizeInput, parseStatement, parseExpression, statementToPlain } from './parse'
 export { compileExpr, evaluateExpr, exprEquivalent, substituteNegX, negateExpr, verifyRewrite } from './expressions'
 export { verifyStep, verifyStatements as verifyStatementsWithContext } from './step'
 export { classifyRewrite } from './rewriteClassifier'

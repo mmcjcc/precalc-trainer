@@ -15,6 +15,7 @@
 import { patternHit } from '@/engine/matchers/catalog'
 import type { ErrorPatternId, PatternHit } from '@/shared/types'
 import { canonicalExprKey, readExpr, sameExprForm, type ExprFn, type ExprNode } from './expr'
+import { dropFinalStop } from './typed'
 import type { TrigMistakeId } from './types'
 import type { TrigFn } from './values'
 
@@ -149,8 +150,9 @@ export type TrigIdentityRead =
  */
 export function readTrigIdentityExpr(raw: string, opts: { variable?: 'x' | 'θ' } = {}): TrigIdentityRead {
   const variable = opts.variable ?? 'x'
-  const trimmed = (raw ?? '').trim()
+  const trimmed = dropFinalStop(raw ?? '')
   if (!trimmed) return { ok: false, message: 'Type an expression first.' }
+  if (trimmed.includes('±')) return { ok: false, message: 'Choose one sign, + or −, not both.' }
   if (trimmed.includes('=')) {
     return {
       ok: false,
@@ -158,7 +160,7 @@ export function readTrigIdentityExpr(raw: string, opts: { variable?: 'x' | 'θ' 
     }
   }
 
-  let pre = trimmed.replace(/\btheta\b/gi, 'θ')
+  let pre = trimmed.replace(/\btheta\b|Θ/gi, 'θ')
   if (variable === 'θ') {
     const strippedFns = pre.replace(/\b(arcsin|arccos|arctan|asin|acos|atan|sin|cos|tan|csc|sec|cot|sqrt|abs|pi)\b/gi, '')
     if (/[xX]/.test(strippedFns)) {
@@ -179,7 +181,7 @@ export function readTrigIdentityExpr(raw: string, opts: { variable?: 'x' | 'θ' 
   if (!r.ok) {
     return {
       ok: false,
-      message: variable === 'θ' ? r.message.replace(/\bt\b/g, 'θ') : r.message,
+      message: variable === 'θ' ? r.message.replace(/(?<![\p{L}’])t(?!\p{L})/gu, 'θ') : r.message,
     }
   }
   const node = variable === 'θ' ? renameVar(r.node, 't', 'θ') : r.node
@@ -191,6 +193,31 @@ export function readTrigIdentityExpr(raw: string, opts: { variable?: 'x' | 'θ' 
     used,
   }
 }
+
+/** The function in "sin x²" when a line squares the angle instead of the function; null when none does. */
+function squaredAngle(node: ExprNode): ExprFn | null {
+  switch (node.t) {
+    case 'neg':
+      return squaredAngle(node.arg)
+    case 'add':
+    case 'mul':
+      return squaredAngle(node.l) ?? squaredAngle(node.r)
+    case 'pow':
+      return squaredAngle(node.base) ?? squaredAngle(node.exp)
+    case 'fn':
+      return TRIG_FN_NAMES.has(node.name) && node.arg.t === 'pow' && node.arg.base.t === 'var' ? node.name : squaredAngle(node.arg)
+    default:
+      return null
+  }
+}
+
+/** No identity here squares the angle: "sin x²" is her sin²x with the 2 in the wrong place, a matter of writing. */
+function squaredAngleNote(node: ExprNode, variable: 'x' | 'θ'): string | null {
+  const fn = squaredAngle(node)
+  return fn && `${fn} ${variable}² means the ${FN_SAY[fn] ?? fn} of ${variable}². To square the ${FN_SAY[fn] ?? fn}, write ${fn}²${variable} or (${fn} ${variable})^2.`
+}
+
+const FN_SAY: Partial<Record<ExprFn, string>> = { sin: 'sine', cos: 'cosine', tan: 'tangent', csc: 'cosecant', sec: 'secant', cot: 'cotangent' }
 
 const FN_LATEX: Record<ExprFn, string> = {
   sin: '\\sin',
@@ -1278,35 +1305,16 @@ export function trigIdentitySlips(currentLine: string, ctx: TrigStepContext = {}
     witness: 'Check the sign of your expression.',
   })
 
-  // Fallback general slips if `currentLine` is a simple quotient/product without many subtrees
+  // A lone function, only where the whole line is worth the one it is mixed up with: cot x on a line worth tan x.
   const v = varNode(variable)
-  const st = statsOf(parsed.node)
-  if (st.fns.sin > 0 && st.fns.cos > 0) {
-    raw.push({
-      node: fnNode('cot', v),
-      mistake: 'trig_quotient_inverted',
-      witness: 'sin over cos is tan, whereas cos over sin is cot.',
-    })
-    raw.push({
-      node: fnNode('tan', v),
-      mistake: 'trig_quotient_inverted',
-      witness: 'Check whether sin or cos is on top in the quotient.',
-    })
-  }
-  if (st.fns.cos > 0) {
-    raw.push({
-      node: fnNode('csc', v),
-      mistake: 'trig_reciprocal_wrong_pair',
-      witness: 'The reciprocal of cos is sec, not csc.',
-    })
-  }
-  if (st.fns.sin > 0) {
-    raw.push({
-      node: fnNode('sec', v),
-      mistake: 'trig_reciprocal_wrong_pair',
-      witness: 'The reciprocal of sin is csc, not sec.',
-    })
-  }
+  const worth = (fn: TrigFn) => trigExprEquivalent(parsed.node, fnNode(fn, v), { variable, quadrant: ctx.quadrant, seed: ctx.seed })
+  const lone: [TrigFn, TrigFn, TrigMistakeId, string][] = [
+    ['tan', 'cot', 'trig_quotient_inverted', 'sin over cos is tan, whereas cos over sin is cot.'],
+    ['cot', 'tan', 'trig_quotient_inverted', 'cos over sin is cot, whereas sin over cos is tan.'],
+    ['sec', 'csc', 'trig_reciprocal_wrong_pair', 'The reciprocal of cos is sec, not csc.'],
+    ['csc', 'sec', 'trig_reciprocal_wrong_pair', 'The reciprocal of sin is csc, not sec.'],
+  ]
+  for (const [is, slip, mistake, witness] of lone) if (worth(is)) raw.push({ node: fnNode(slip, v), mistake, witness })
 
   const out: TrigSlipCandidate[] = []
   const seenKeys = new Set<string>([canonicalExprKey(parsed.node)])
@@ -1490,6 +1498,8 @@ export function verifyTrigStep(prev: string, next: string, ctx: TrigStepContext 
 
   const prevNode = prevRead.node
   const nextNode = nextRead.node
+  const misplaced = squaredAngleNote(nextNode, variable)
+  if (misplaced) return { ok: false, verdict: 'parse_error', done: false, message: misplaced }
 
   // Repeating the exact same expression is not a new step
   if (sameExprForm(prevNode, nextNode)) {
@@ -1636,6 +1646,9 @@ function usedTrigFunctions(node: ExprNode, out = new Set<TrigFn>()): Set<TrigFn>
 export function gradeTiExpressExpr(spec: ExpressPairSpec, raw: string): ExpressPartGrade {
   const read = readTrigIdentityExpr(raw, { variable: 'θ' })
   if (!read.ok) return { verdict: 'invalid', message: read.message }
+
+  const misplaced = squaredAngleNote(read.node, 'θ')
+  if (misplaced) return { verdict: 'invalid', message: misplaced }
 
   const fns = usedTrigFunctions(read.node)
   if (fns.size === 0) {

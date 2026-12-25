@@ -34,3 +34,14 @@ describe('toLatex: a function call raised to a power keeps its brackets', () => 
     expect(toLatex('abs(x)^2')).toBe(String.raw`\left|x\right|^{2}`)
   })
 })
+
+describe('the line under the box shows what the app reads', () => {
+  it.each([
+    ['x = +-3', 'x = \\pm 3'],
+    ['x = 2 ± sqrt(5)', 'x = 2\\pm \\sqrt{5}'],
+    ['x[x - 5] = 36', 'x\\left(x-5\\right) = 36'],
+    ['[0, 4]', '[0, 4]'],
+    ['1 1/2', '1+\\frac{1}{2}'],
+    ['root(x + 1, 3)', '\\sqrt[3]{x+1}'],
+  ])('%s', (text, tex) => expect(toLatex(text)).toBe(tex))
+})

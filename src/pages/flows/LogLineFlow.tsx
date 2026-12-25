@@ -10,6 +10,7 @@ import { HintPanel } from '@/components/HintPanel'
 import { RejectionCard } from '@/components/RejectionCard'
 import { WorkedColumn } from '@/components/WorkedColumn'
 import { EE_KEYS } from '@/content/modules/expLogEquations'
+import { say } from '@/content/modules/explog/parts'
 import { anyShows, safeExample, safeLesson, safeWitness } from '@/content/modules/explog/text'
 import { getModule } from '@/content/registry'
 import type { ProblemInstance } from '@/content/types'
@@ -561,7 +562,7 @@ function Body({ instance, attempt, flags, templateTitle, completion, finish, mod
           <h2 id="log-worked-title" className="font-semibold text-navy">
             The answer, worked out
           </h2>
-          {equation ? <SigFigExplanation steps={equation.reveal} /> : <SigFigExplanation steps={answer.reveal} />}
+          {equation ? <SigFigExplanation steps={equation.reveal} /> : <SigFigExplanation steps={answer.reveal.map(say)} />}
         </section>
       )}
     </ProblemFrame>

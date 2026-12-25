@@ -40,8 +40,8 @@ import { TRIPLES } from './unit7Pyth'
 const RATIO_HINT = 'A fraction in lowest terms, like 43/97, or a simplest radical, like (3√11)/2.'
 const RATIO_NUDGE = 'Opposite is the side across from the angle, adjacent is the leg that touches it, and the hypotenuse is across from the right angle. The tangent ratio is opposite over adjacent, the sine ratio is opposite over hypotenuse, and the cosine ratio is adjacent over hypotenuse.'
 const WHICH_NUDGE = 'Opposite is the side across from the angle, adjacent is the leg that touches it, and the hypotenuse is across from the right angle. Pick the ratio that uses the two sides you were given.'
-const SIDE_NUDGE = 'Put the calculator in DEGREE mode. From the angle you know, name the side you know and the side you want: opposite, adjacent, or hypotenuse. Multiply when the unknown is on top of the ratio, and divide when it is on the bottom.'
-const ANGLE_NUDGE = 'Put the calculator in DEGREE mode. The angle is the inverse of the ratio of the two sides: opposite over hypotenuse, adjacent over hypotenuse, or opposite over adjacent. On the TI-84 that is 2nd SIN, 2nd COS, or 2nd TAN.'
+const SIDE_NUDGE = 'Press MODE on the calculator and choose DEGREE. From the angle you know, name the side you know and the side you want: opposite, adjacent, or hypotenuse. Multiply when the unknown is on top of the ratio, and divide when it is on the bottom. The keys are SIN, COS, and TAN.'
+const ANGLE_NUDGE = 'Press MODE on the calculator and choose DEGREE. The angle is the inverse of the ratio of the two sides: opposite over hypotenuse, adjacent over hypotenuse, or opposite over adjacent. On the TI-84, SIN⁻¹, COS⁻¹, and TAN⁻¹ are 2nd SIN, 2nd COS, and 2nd TAN.'
 
 const WORD: Record<RtFn, string> = { sin: 'sine', cos: 'cosine', tan: 'tangent' }
 const SPECIAL = [30, 45, 60]
@@ -250,17 +250,10 @@ function makeSide(rng: Rng, fixed: SideFixed | null): GeoBuilt | null {
   const places = fixed?.places ?? (rng.chance(0.5) ? 1 : 2)
   if (known === asked || !(value > 1) || (places !== 1 && places !== 2)) return null
   if (SPECIAL.includes(deg) && !fixed) return null
-  const problem = {
-    deg,
-    known: { role: known, value },
-    asked,
-    names: { opp: 'the opposite side', adj: 'the adjacent side', hyp: 'the hypotenuse' },
-  }
-  const length = sideAnswer(problem)
-  const slips: DecimalSlip[] = sideSlips(problem).map((s) => ({ id: s.id, value: s.value, witness: coreWords(s.witness) }))
   const label = { opp: '', adj: '', hyp: '' }
   label[known] = String(value)
   label[asked] = 'x'
+  const length = lengthFor(deg, known, value, asked)
   const trueOpp = lengthFor(deg, known, value, 'opp')
   const trueAdj = lengthFor(deg, known, value, 'adj')
   const trueHyp = lengthFor(deg, known, value, 'hyp')
@@ -268,6 +261,8 @@ function makeSide(rng: Rng, fixed: SideFixed | null): GeoBuilt | null {
   const drawn = triangleFigure(rng, { opp: fake(trueOpp), adj: fake(trueAdj), hyp: fake(trueHyp) }, label, `${deg}°`, false)
   if (!drawn) return null
   const { L } = drawn
+  // The sides by their letters, so that a slip can say which one is the opposite side and which the adjacent.
+  const slips: DecimalSlip[] = sideSlips({ deg, known: { role: known, value }, asked, names: { opp: L.opp, adj: L.adj, hyp: L.hyp } }).map((s) => ({ id: s.id, value: s.value, witness: coreWords(s.witness) }))
   const place = places === 2 ? 'hundredth' : 'tenth'
   const Lnk = linkOf(known, asked)
   const top = asked === Lnk.top
@@ -279,7 +274,7 @@ function makeSide(rng: Rng, fixed: SideFixed | null): GeoBuilt | null {
     value: length,
     nudge: SIDE_NUDGE,
     ruleCard: UNIT7B_RULE_IDS.side,
-    reveal: [`${askedName} is ${knownName} ${top ? 'times' : 'divided by'} the ${WORD[Lnk.fn]} of ${deg}°, which comes to ${signedRounded(length, places)}.`],
+    reveal: [`${askedName} is ${knownName} ${top ? 'times' : 'divided by'} the ${WORD[Lnk.fn]} of ${deg}°, which comes to ${signedRounded(length, places)}.`, `On the calculator, in DEGREE mode: ${value} ${top ? '×' : '÷'} ${Lnk.fn.toUpperCase()}(${deg}), then ENTER.`],
     slips,
     givens: [deg, value],
   })
@@ -342,15 +337,14 @@ function makeAngle(rng: Rng, fixed: AngleFixed | null): GeoBuilt | null {
   const a = known.includes('opp') ? { role: 'opp' as const, value: opp } : { role: 'adj' as const, value: adj }
   const bRole: RtRole = known.find((r) => r !== a.role)!
   const b = { role: bRole, value: bRole === 'opp' ? opp : bRole === 'adj' ? adj : hyp }
-  const problem = { a, b, names: { opp: 'the opposite side', adj: 'the adjacent side', hyp: 'the hypotenuse' } }
-  const deg = angleAnswer(problem)
+  const deg = angleAnswer({ a, b, names: { opp: 'o', adj: 'a', hyp: 'h' } })
   if (!fixed && SPECIAL.some((s) => Math.abs(deg - s) < 0.05)) return null
   if (!(deg > 1 && deg < 89)) return null
-  const slips: DecimalSlip[] = angleSlips(problem).map((s) => ({ id: s.id, value: s.value, witness: coreWords(s.witness) }))
   const label = { opp: known.includes('opp') ? String(opp) : '', adj: known.includes('adj') ? String(adj) : '', hyp: known.includes('hyp') ? String(hyp) : '' }
   const drawn = triangleFigure(rng, { opp: fake(opp), adj: fake(adj), hyp: fake(hyp) }, label, '?', false)
   if (!drawn) return null
   const { figure, L } = drawn
+  const slips: DecimalSlip[] = angleSlips({ a, b, names: { opp: L.opp, adj: L.adj, hyp: L.hyp } }).map((s) => ({ id: s.id, value: s.value, witness: coreWords(s.witness) }))
   const stage = decimalStage({
     label: 'measure',
     places,
@@ -365,7 +359,8 @@ function makeAngle(rng: Rng, fixed: AngleFixed | null): GeoBuilt | null {
   if (!stage) return null
   const place = places === 0 ? 'degree' : 'tenth of a degree'
   const Lnk = linkOf(a.role, b.role)
-  stage.reveal = [`The ${WORD[Lnk.fn]} of angle ${L.A} uses ${roleSide(L, Lnk.top)} over ${roleSide(L, Lnk.bottom)}, so the angle is ${stage.answerText}°.`]
+  const side = { opp, adj, hyp }
+  stage.reveal = [`The ${WORD[Lnk.fn]} of angle ${L.A} uses ${roleSide(L, Lnk.top)} over ${roleSide(L, Lnk.bottom)}, so the angle is ${stage.answerText}°.`, `On the calculator, in DEGREE mode: 2nd ${Lnk.fn.toUpperCase()}, which prints ${Lnk.fn.toUpperCase()}⁻¹(, then ${side[Lnk.top]} ÷ ${side[Lnk.bottom]}) and ENTER.`]
   const givenText = known.map((r) => `${roleSide(L, r)} = ${r === 'opp' ? opp : r === 'adj' ? adj : hyp}`).join(' and ')
   const prompt = `In right triangle ${L.A}${L.B}${L.C}, the right angle is at ${L.C}. ${givenText}. Find the measure of angle ${L.A} to the nearest ${place}.`
   return finish7({

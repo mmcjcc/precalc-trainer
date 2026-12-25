@@ -50,6 +50,27 @@ function verdictOf(check: MoCheck, typed: string): string {
   return g.verdict === 'mistake' ? g.mistake : g.verdict
 }
 
+describe('how a power of ten is typed', () => {
+  // Every line she reads after a part, over many problems: the calculator line stands once, at the first multiplication
+  // by 6.022 × 10²³ and at the first division by it.
+  it.each(['mo.particles', 'mo.mass'] as const)('%s: one line with EE where 6.022 × 10²³ first multiplies or divides', (t) => {
+    let seen = 0
+    for (let seed = 1; seed <= 80; seed++) {
+      const stages = answerOf(t, seed).stages
+      const roads = stages.map((s) => /([×÷]) 6\.022 × 10²³/.exec(s.reveal[0]!)?.[1])
+      stages.forEach((s, i) => {
+        const due = roads[i] !== undefined && roads.indexOf(roads[i]) === i && !(roads[i] === '×' && roads.slice(0, i).includes('÷'))
+        expect(s.reveal, `${t}/${seed} ${s.id}`).toHaveLength(due ? 2 : 1)
+        if (!due) return
+        seen++
+        expect(s.reveal[1]).toMatch(roads[i] === '×' ? /^On a calculator: .* × 6\.022 EE 23\. EE is/ : /^On a calculator: .* ÷ 6\.022 EE 23\. EE is .* divide by all of it\.$/)
+        expect(s.reveal[1]).not.toContain('10^')
+      })
+    }
+    expect(seen).toBeGreaterThan(60)
+  })
+})
+
 describe('registration', () => {
   it('registers both modules under chapter 10 with the mole kind and every card', () => {
     const chem = getCourse('chemistry')!

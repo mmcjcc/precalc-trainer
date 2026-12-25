@@ -243,6 +243,15 @@ export function gradeConvertForm(given: string, answer: string, vars: readonly V
       }
     }
   }
+  // 4^2x = 64 for 4^(2x) = 64: on paper the raised part shows, on a line it needs its parentheses.
+  const flat = target === 'exp' ? /\^\s*([^=()^]+?)(?=\s*(?:=|$))/.exec(raw) : null
+  if (flat && !/^[-\d.]+$|^[A-Za-z]$/.test(flat[1]!)) {
+    const grouped = raw.replace(flat[0], `^(${flat[1]})`)
+    if (gradeConvertForm(given, grouped, vars).verdict === 'correct') {
+      const first = /^-?\s*(?:[\d.]+|[A-Za-z])/.exec(flat[1]!)?.[0] ?? ''
+      return { verdict: 'invalid', reason: 'not_in_form', message: `Put the whole exponent in parentheses: ^(${flat[1]}). As typed, only the ${display(first)} is the exponent.` }
+    }
+  }
   return {
     verdict: 'wrong',
     message: target === 'log' ? 'Write it as log_base(result) = exponent: one log on one side, the exponent on the other.' : 'Write it as base^exponent = result: the base raised to the value of the log.',

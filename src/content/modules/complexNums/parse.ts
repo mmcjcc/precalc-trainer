@@ -2,8 +2,8 @@
  * Parser for a complex answer. Normalize with the app's input normalizer first, then accept the
  * usual spellings of a + bi, a pair a +- bi, a list, (a+bi)/c, and k i sqrt(m).
  */
-import { normalizeInput } from '@/engine'
-import { rat, type Rational } from '@/notation'
+import { dropFullStop, normalizeInput } from '@/engine'
+import { ratFromString, type Rational } from '@/notation'
 import {
   CxSkip,
   cx,
@@ -22,7 +22,14 @@ import {
 } from './arith'
 
 export type CxParse =
-  | { ok: true; values: Cx[]; simplified: boolean; source: string }
+  | {
+      ok: true
+      values: Cx[]
+      simplified: boolean
+      /** A decimal is written in it (it may be a rounded one). */
+      decimal: boolean
+      source: string
+    }
   | { ok: false; message: string }
 
 type Tok =
@@ -36,7 +43,7 @@ type Ast =
   | { t: 'neg'; inner: Ast }
   | { t: 'add' | 'sub' | 'mul' | 'div' | 'pow'; a: Ast; b: Ast }
 
-const UNREADABLE = 'That doesn’t read as a complex number.'
+const UNREADABLE = 'That doesn’t read as a complex number. Write it as a + bi, like 3 - 2i, with a comma between two answers.'
 
 function fail(message: string): CxParse {
   return { ok: false, message }
@@ -103,13 +110,15 @@ function tokenize(src: string): Tok[] | string {
       i++
       continue
     }
-    if (/[0-9]/.test(c)) {
-      let j = i + 1
-      while (j < s.length && /[0-9]/.test(s[j]!)) j++
-      const n = Number(s.slice(i, j))
-      if (!Number.isSafeInteger(n)) return 'A number in that answer is too large to check exactly.'
-      out.push({ k: 'num', v: rat(n), t: s.slice(i, j) })
-      i = j
+    if (/[0-9.]/.test(c)) {
+      // 1 1/2 is one and a half.
+      const text = /^\d+\s+\d+\s*\/\s*\d+/.exec(s.slice(i))?.[0] ?? /^(?:\d+\.?\d*|\.\d+)/.exec(s.slice(i))?.[0]
+      if (!text) return UNREADABLE
+      const v = ratFromString(text)
+      if (!v) return /\s/.test(text) ? UNREADABLE : 'A number in that answer is too large to check exactly.'
+      if (/^\s+[0-9.]/.test(s.slice(i + text.length))) return 'Two numbers here have only a space between them. Put a comma between two answers.'
+      out.push({ k: 'num', v, t: text })
+      i += text.length
       continue
     }
     if (/[a-zA-Z]/.test(c)) {
@@ -262,35 +271,30 @@ class Parser {
     return left
   }
 
-  item(): { ast: Ast; pm: Ast | null } | string {
-    // "+- 3i" (the answer to x^2 + 9 = 0) is 0 +- 3i.
-    if (this.eat('pm')) {
-      const b = this.term()
-      if (typeof b === 'string') return b
-      return { ast: { t: 'num', v: rat(0) }, pm: b }
-    }
+  /** The whole answer: one value and nothing after it. */
+  whole(): Ast | string {
     const a = this.expr()
-    if (typeof a === 'string') return a
-    if (this.eat('pm')) {
-      const b = this.term()
-      if (typeof b === 'string') return b
-      return { ast: a, pm: b }
-    }
-    return { ast: a, pm: null }
+    return typeof a === 'string' || this.peek() === undefined ? a : UNREADABLE
   }
+}
 
-  list(): { items: { ast: Ast; pm: Ast | null }[] } | string {
-    const first = this.item()
-    if (typeof first === 'string') return first
-    const items = [first]
-    while (this.eat('comma')) {
-      const next = this.item()
-      if (typeof next === 'string') return next
-      items.push(next)
-    }
-    if (this.peek() !== undefined) return UNREADABLE
-    return { items }
+/** The values between the commas; one with a ± in it, "(-1 ± i)/2" as well as "-1/2 ± i/2", is two. */
+function readItems(toks: readonly Tok[]): Ast[] | string {
+  const groups: Tok[][] = [[]]
+  for (const t of toks) {
+    if (t.k === 'comma') groups.push([])
+    else groups[groups.length - 1]!.push(t)
   }
+  const out: Ast[] = []
+  for (const g of groups) {
+    const signs: ('plus' | 'minus' | null)[] = g.some((t) => t.k === 'pm') ? ['plus', 'minus'] : [null]
+    for (const sign of signs) {
+      const ast = new Parser(insertImplicit(g.map((t) => (t.k === 'pm' && sign ? { k: sign } : t)))).whole()
+      if (typeof ast === 'string') return ast
+      out.push(ast)
+    }
+  }
+  return out
 }
 
 function evalAst(ast: Ast): Cx {
@@ -416,49 +420,50 @@ function simplifiedFlag(ast: Ast): boolean {
   return isSimplifiedAst(ast)
 }
 
-function expandItem(item: { ast: Ast; pm: Ast | null }): { values: Cx[]; simplified: boolean } {
-  const left = evalAst(item.ast)
-  const leftSimple = simplifiedFlag(item.ast)
-  if (!item.pm) return { values: [left], simplified: leftSimple }
-  const right = evalAst(item.pm)
-  const simple = leftSimple && simplifiedFlag(item.pm)
-  return { values: [cxAdd(left, right), cxSub(left, right)], simplified: simple }
-}
-
 /**
  * Parse one complex answer. Empty input and nonsense come back as a message (not an attempt).
  * `simplified` is false when the value is written with i², a complex denominator, or √ of a negative.
  */
-export function parseCxAnswer(text: string): CxParse {
-  const source = normalizeInput(text).trim()
+export function parseCxAnswer(text: string, opts: { single?: boolean } = {}): CxParse {
+  const typed = dropFullStop(text.trim())
+  // Where one value is wanted, "46+-18i" adds a negative number, and ± is two values.
+  if (opts.single && /±|\+\/-|\s\+-\s|^\+-/.test(typed)) return fail('± means two numbers, and this answer is one: give the one that fits.')
+  const source = listed(normalizeInput(opts.single ? typed.replace(/\+[-−–]/g, '+ -') : typed))
   if (!source) return fail('Type your answer first.')
   const toks = tokenize(outerParensOff(source))
   if (typeof toks === 'string') return fail(toks)
   if (toks.length === 0) return fail('Type your answer first.')
-  const parser = new Parser(insertImplicit(toks))
-  let parsed: ReturnType<Parser['list']>
+  if (/\/\s*0(?![\d.])/.test(source)) return fail('That divides by 0. Check the bottom of the fraction.')
+  let parsed: Ast[] | string
   try {
-    parsed = parser.list()
+    parsed = readItems(toks)
   } catch (e) {
     if (e instanceof RangeError) return fail('A number in that answer is too large to check exactly.')
     return fail(UNREADABLE)
   }
   if (typeof parsed === 'string') return fail(parsed)
   try {
-    const values: Cx[] = []
-    let simplified = true
-    for (const item of parsed.items) {
-      const got = expandItem(item)
-      values.push(...got.values)
-      if (!got.simplified) simplified = false
-    }
-    if (values.length === 0) return fail(UNREADABLE)
-    return { ok: true, values, simplified, source }
+    // A value listed twice is still one value.
+    const values = parsed.map(evalAst).filter((v, i, all) => all.findIndex((w) => cxEq(v, w)) === i)
+    return { ok: true, values, simplified: parsed.every(simplifiedFlag), decimal: toks.some((t) => t.k === 'num' && t.t.includes('.')), source }
   } catch (e) {
     if (e instanceof RangeError) return fail('A number in that answer is too large to check exactly.')
     if (e instanceof CxSkip) return fail(UNREADABLE)
     return fail(UNREADABLE)
   }
+}
+
+/** "x = 3 or x = -4 + 2i", "{3; -4 + 2i}" → "3 , -4 + 2i": the ways a list of solutions is written. */
+function listed(text: string): string {
+  return text
+    .trim()
+    .replace(/^\{(.*)\}$/, '$1')
+    .replace(/\[/g, '(')
+    .replace(/\]/g, ')')
+    .replace(/[,;]?\s*(?<![A-Za-z])(?:and|or)(?![A-Za-z])/gi, ',')
+    .replace(/;/g, ',')
+    .replace(/(^|,)\s*[xzyXZY]\s*=\s*/g, '$1')
+    .trim()
 }
 
 /** "(2 +- 3i)": one pair of brackets around the whole answer is dropped when it holds a plus-or-minus. */

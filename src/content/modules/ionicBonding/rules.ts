@@ -1,7 +1,8 @@
 /**
  * Rule cards for ionic and metallic bonding. Shown on hint rung 2, while she can still answer,
  * so no body or example may hold an answer a template can ask for: counts are written in words,
- * and the worked species are francium and radium, which the chapter 8 draw never uses.
+ * and the worked species are ones the parts a card belongs to never ask for: silver and zinc are in no
+ * pool, and cesium is no atom of the valence or dot parts.
  */
 import type { IbScenario, MbAsk, RuleCard } from '@/content/types'
 import type { ErrorPatternId } from '@/shared/types'
@@ -53,49 +54,49 @@ export const IB_RULES: readonly RuleCard[] = [
     id: 'ib.octet',
     title: 'Count the outer shell, then aim for a noble gas',
     body: 'Valence electrons are the electrons of the highest shell only — a filled d subshell underneath is not part of the count. An atom of this chapter moves just enough of them to match the nearest noble gas: a full outer shell.',
-    example: 'Fr keeps its single outer electron ✗ → it sheds it to match the noble gas before it',
+    example: 'Cs keeps its single outer electron ✗ → it sheds it to match the noble gas before it',
   },
   {
     id: 'ib.ion',
     title: 'The charge comes from the move',
     body: 'Each electron that leaves takes one minus away, so the atom ends up positive by exactly the number it shed. Each electron that arrives brings one minus, so the atom ends up negative by the number it collected. Write the symbol with that charge.',
-    example: 'Ra sheds its pair and is written with a minus ✗ → the minuses left, so the ion is positive',
+    example: 'Zn sheds its pair and is written with a minus ✗ → the minuses left, so the ion is positive',
   },
   {
     id: 'ib.config',
     title: 'The ion wears the new configuration',
     body: 'Write the configuration of the ion as it is after the move, not of the atom it came from. A simple ion of this chapter matches a noble gas, so its noble-gas shorthand is short.',
-    example: 'Fr⁺ written with the atom’s own configuration ✗ → drop the electron it handed over first',
+    example: 'Cs⁺ written with the atom’s own configuration ✗ → drop the electron it handed over first',
   },
   {
     id: 'ib.dots',
     title: 'Dots show the outer shell as it is now',
     body: 'An electron-dot symbol rings the symbol with the outermost electrons only; the symbol itself stands in for the nucleus and every inner electron. After the move, a simple metal cation shows no dots and an anion shows its finished octet.',
-    example: 'Fr⁺ still drawn with its dot ✗ → the dot left with the electron',
+    example: 'Ag⁺ still drawn with its dot ✗ → the dot left with the electron',
   },
   {
     id: 'ib.crisscross',
     title: 'Criss-cross, then reduce',
     body: 'The size of each ion’s charge becomes the subscript of the OTHER ion, and the finished formula is reduced to the lowest whole-number ratio. The unit ends up neutral: all the plus cancels all the minus.',
-    example: 'Ra and oxide left doubled after the criss-cross ✗ → reduce the ratio first',
+    example: 'Zn and oxide left doubled after the criss-cross ✗ → reduce the ratio first',
   },
   {
     id: 'ib.transfer',
     title: 'Electrons moved per formula unit',
     body: 'Count the electrons that change hands in one whole formula unit: every cation’s loss added together, which equals every anion’s gain added together. One atom’s share is the unit’s total only when the unit holds one of it.',
-    example: 'Ra with two halide ions, one atom’s loss counted ✗ → add up the whole unit',
+    example: 'Zn with two halide ions, one atom’s loss counted ✗ → add up the whole unit',
   },
   {
     id: 'ib.lattice',
     title: 'A lattice of ions explains the behavior',
     body: 'An ionic solid is one repeating lattice of oppositely charged ions. Pulls in every direction make it hard to melt; a shifted layer puts like charges together and it cracks; and current flows only once the ions themselves can move, in the melt or in solution.',
-    example: 'molten RaCl₂ lighting a bulb put down to drifting electrons ✗ → its ions are what move',
+    example: 'molten NaCl lighting a bulb put down to drifting electrons ✗ → its ions are what move',
   },
   {
     id: 'mb.sea',
     title: 'The electron-sea model',
     body: 'A metal is positive centers sitting in a sea of outer electrons that the whole piece shares. The drifting sea carries current through the solid, lets layers slide without the piece breaking, and bonds whatever metal atoms are mixed in.',
-    example: 'francium read as an ionic crystal ✗ → one kind of atom in a shared sea',
+    example: 'copper read as an ionic crystal ✗ → one kind of atom in a shared sea',
   },
 ]
 

@@ -141,15 +141,34 @@ function decimalToRational(digits: string): Rational | null {
   return rat(n, d)
 }
 
+const VULGAR = '½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞'
+const VULGAR_TEXT = ['1/2', '1/3', '2/3', '1/4', '3/4', '1/5', '2/5', '3/5', '4/5', '1/6', '5/6', '1/8', '3/8', '5/8', '7/8']
+
 /**
- * Parse what a student types as an endpoint: "-7/4", "3", "+3", "0.75", "2.5", ".5", "(-7/4)".
+ * Parse what a student types as an endpoint: "-7/4", "3", "+3", "0.75", "2.5", ".5", "(-7/4)", "-(7/4)", "3/-2", and
+ * the mixed numbers "1 1/2" and "1½" (one and a half: two numbers with a space between them are never run together).
  * Unicode minus signs are accepted. Returns null for anything else (including "3/0").
  */
 export function ratFromString(text: string): Rational | null {
-  let s = text.trim().replace(/[−–—]/g, '-').replace(/\s+/g, '')
-  const paren = s.match(/^\((.*)\)$/)
-  if (paren) s = paren[1]!
-  const m = s.match(/^([+-]?)(\d+\.?\d*|\.\d+)(?:\/([+-]?)(\d+))?$/)
+  let s = text
+    .trim()
+    .replace(/[−–—‐‑‒―]/g, '-')
+    .replace(/[⁄∕÷]/g, '/')
+    .replace(/\s*([½⅓⅔¼¾⅕-⅞])/g, (_m, c: string) => ` ${VULGAR_TEXT[VULGAR.indexOf(c)]}`)
+    .trim()
+  // One pair of parentheses around the number, and a sign in front of a pair.
+  const paren = /^([+-]?)\s*\(\s*([^()]*?)\s*\)$/.exec(s)
+  if (paren) {
+    if (paren[1] && /^[+-]/.test(paren[2]!)) return null
+    s = `${paren[1]}${paren[2]}`
+  }
+  const mixed = /^([+-]?)\s*(\d+)\s+(\d+)\s*\/\s*(\d+)$/.exec(s)
+  if (mixed) {
+    const [whole, n, d] = [Number(mixed[2]), Number(mixed[3]), Number(mixed[4])]
+    if (!(n < d) || !Number.isSafeInteger(whole * d + n) || !Number.isSafeInteger(d)) return null
+    return rat((mixed[1] === '-' ? -1 : 1) * (whole * d + n), d)
+  }
+  const m = s.match(/^([+-]?)\s*(\d+\.?\d*|\.\d+)(?:\s*\/\s*([+-]?)\s*(\d+))?$/)
   if (!m) return null
   const num = decimalToRational(m[2]!)
   if (!num) return null

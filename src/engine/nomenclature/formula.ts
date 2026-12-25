@@ -7,15 +7,16 @@
  * Compound formulas (`readFormula`): Fe2(SO4)3, NH4Cl, Ca(OH)2, N2O5, H2SO4, HCl(aq), CuSO4·5H2O. Subscripts
  * as ASCII digits or Unicode (Fe₂O₃); spaces between units are ignored ('Fe 2 O 3', 'CaNO3 2' reads as
  * CaNO32: digits separated by a space continue the count before them). The hydrate dot may be ·, •, ∙, ⋅, *
- * or '.'. A state may follow: (aq), (s), (l), (g). Not accepted, each with its own message: a charge, a
+ * or '.'; a full stop at the very end is no dot. A state may follow: (aq), (s), (l), (g). Not accepted, each with its own message: a charge, a
  * number in front (2NaCl), a subscript or water count of 1 written out, 0, brackets, a Roman numeral in
  * parentheses (Fe(III)Cl3), parentheses never closed.
  *
- * Ion formulas (`readIon`): Fe3+, Fe^3+, Fe 3+, Fe+3, Fe³⁺, SO4 2-, SO4^2-, SO4^(2-), SO₄²⁻, Cl-, Cl−, Mg++. A
+ * Ion formulas (`readIon`): Fe3+, Fe^3+, Fe 3+, Fe+3, Fe³⁺, SO4 2-, SO4^2-, SO4^(2-), SO₄²⁻, Cl-, Cl−, Cl1-, Mg++. A
  * charge typed straight after an ASCII subscript ('SO42-', 'Fe3+', 'NO3-') is ambiguous, and both readings are
  * returned, the last digit as the charge first: 'SO42-' → [SO4 2−, SO42 1−].
  */
 import { elementBySymbol } from '../chem/elements'
+import { withoutFullStop } from '../chem/typed'
 import { chargeText, SUBSCRIPT_DIGITS, SUPERSCRIPT_DIGITS } from './text'
 import type { FormulaElementPart, FormulaParse, FormulaPart, FormulaReading, IonParse, IonReading, NmParseError } from './types'
 
@@ -66,6 +67,9 @@ function digitValue(ch: string): number {
   return isSub(ch) ? SUBSCRIPT_DIGITS.indexOf(ch) : Number(ch)
 }
 
+/** The water of a hydrate with only a space in front of it: 'CuSO4 5H2O'. */
+const LOOSE_WATER = /^\d{1,2}\s*H\s*[2₂]\s*O\s*(?:\((?:aq|s|l|g)\)\s*)?$/i
+
 /** Reads the count after a symbol or ')'. Digits separated by spaces continue it (except a charge in ion mode). */
 function readCount(s: Scanner, part: FormulaPart): number {
   let raw = ''
@@ -88,6 +92,10 @@ function readCount(s: Scanner, part: FormulaPart): number {
       let after = k
       while (isSpace(s.src[after])) after++
       if (s.mode === 'ion' && j > s.i && isSign(s.src[after])) break
+      // "Ag1+", "(NO3)1-": a subscript of 1 is never written, so this is the size of the charge.
+      if (s.mode === 'ion' && raw === '' && s.src.slice(j, k) === '1' && isSign(s.src[after])) break
+      if (s.mode === 'compound' && j > s.i && LOOSE_WATER.test(s.src.slice(j)))
+        fail('not_in_form', 'Put a dot between the salt and its water: · or a period.', j, s.src.length - j)
       if (at < 0) at = j
       raw += s.src.slice(j, k)
       s.i = k
@@ -177,6 +185,8 @@ function readSequence(s: Scanner, depth: number): FormulaPart[] {
     }
     if ('[]{}'.includes(ch)) fail('unreadable', 'Use round parentheses ( ) around a polyatomic ion.', at, 1)
     if (s.mode === 'ion' && depth === 0 && parts.length > 0 && /^\d+\s*[+\-−–]/.test(s.src.slice(at))) return parts
+    if (s.mode === 'ion' && depth > 0 && /^\d+\s*[+\-−–]/.test(s.src.slice(at)))
+      fail('unreadable', 'The charge goes after the whole ion, outside the parentheses.', at, 1)
     if (isAscii(ch) || isSub(ch)) {
       if (parts.length === 0 && depth === 0)
         fail('not_in_form', 'A number in front counts formula units in an equation. Write the formula of one unit, with no number in front.', at, 1)
@@ -240,7 +250,7 @@ function finish(s: Scanner): void {
 
 /** Reads a compound's formula. Never throws. */
 export function readFormula(text: string): FormulaParse {
-  const s: Scanner = { src: text ?? '', i: 0, mode: 'compound', last: null }
+  const s: Scanner = { src: withoutFullStop(text ?? ''), i: 0, mode: 'compound', last: null }
   try {
     skipSpaces(s)
     if (s.i >= s.src.length) fail('unreadable', 'Type the formula first.', 0)
@@ -311,7 +321,7 @@ function readAsciiCharge(s: Scanner): { charge: number; signOnly: boolean } {
 
 /** Reads an ion's formula with its charge (none written: charge null). Never throws. */
 export function readIon(text: string): IonParse {
-  const s: Scanner = { src: text ?? '', i: 0, mode: 'ion', last: null }
+  const s: Scanner = { src: withoutFullStop(text ?? ''), i: 0, mode: 'ion', last: null }
   try {
     skipSpaces(s)
     if (s.i >= s.src.length) fail('unreadable', 'Type the ion first.', 0)

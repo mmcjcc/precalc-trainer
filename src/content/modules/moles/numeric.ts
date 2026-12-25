@@ -160,7 +160,9 @@ function gradeTolerance(model: Extract<PartModel, { mode: 'tolerance' }>, typed:
   if (!parsed.ok) return invalid(parsed.error.message)
   const v = ratFromDec(sigFigDec(parsed.numeral))
   if (within(v, hundredthsToRat(model.hundredths))) {
-    return parsed.numeral.lastSigPlace <= -2 ? correct() : wrong(COARSE)
+    if (parsed.numeral.lastSigPlace <= -2) return correct()
+    // "38" for 38.00: the sum is right and only its last zeros are missing. "18.0" for 18.02 is rounded too far.
+    return ratEq(v, hundredthsToRat(model.hundredths)) ? invalid(COARSE) : wrong(COARSE)
   }
   for (const trap of model.traps) {
     if (within(v, hundredthsToRat(trap.hundredths))) return mistake(trap.id, trap.witness)

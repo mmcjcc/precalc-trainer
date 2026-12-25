@@ -4,8 +4,9 @@
  * graded as a set, in any order. Messages never contain a value she has not typed.
  */
 import { exactEq, exactNum, type TrigExact } from './exact'
-import type { TrigGrade } from './grade'
+import { IN_DEGREES, radiansOfDegrees, type TrigGrade } from './grade'
 import { formNote, readTrigAnswer } from './reader'
+import { dropFinalStop } from './typed'
 import type { TrigMistakeId } from './types'
 
 export interface XYPoint {
@@ -25,9 +26,9 @@ function coordinate(text: string): { ok: true; v: TrigExact; tex: string } | { o
   return { ok: true, v: r.exact, tex: r.tex }
 }
 
-/** Read a list of points, each in parentheses. */
+/** Read a list of points, each in parentheses; braces around the whole list change nothing. */
 export function readPointList(raw: string): PointsRead {
-  const t = (raw ?? '').replace(/[−–—]/g, '-').trim()
+  const t = dropFinalStop((raw ?? '').replace(/[−–—]/g, '-')).replace(/^\{(.*)\}$/s, '$1').trim()
   if (!t) return { ok: false, message: 'Type your answer first: points like (a, b), separated by commas.' }
   const points: XYPoint[] = []
   const texs: string[] = []
@@ -104,6 +105,8 @@ export function gradePoints(answer: readonly XYPoint[], typed: string, candidate
     return { verdict: 'invalid', reason: 'unreadable', message: 'Those points are right, but one period has five key points: the start, the end, and three between them, a quarter period apart.' }
   }
   const near = her.length === answer.length && her.every((p) => answer.some((a) => Math.abs(exactNum(a.x) - exactNum(p.x)) < 0.01 && Math.abs(exactNum(a.y) - exactNum(p.y)) < 0.01))
+  const turned = her.map((p) => ({ x: radiansOfDegrees(p.x), y: p.y }))
+  if (samePoints(turned, answer)) return { verdict: 'invalid', reason: 'wrong_unit', message: IN_DEGREES }
   if (near) return { verdict: 'invalid', reason: 'not_exact', message: 'Those are calculator decimals. Give each coordinate exactly, with π in the x-coordinates.' }
   return { verdict: 'wrong', message: 'Those are not the key points of this period.' }
 }

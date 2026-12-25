@@ -33,6 +33,7 @@ import {
   ownFlags,
   ownProblemId,
   ownSeed,
+  ownStatement,
   parseReason,
   scanFeatures,
   screenText,
@@ -441,13 +442,22 @@ export function buildOwnExpLogEquation(text: string, options: OwnOptions = {}): 
   return { ok: true, instance, asks }
 }
 
+/** e^2x is (e^2)·x here, as on her calculator. When that leaves nothing to solve, she meant e^(2x): say how to type it. */
+function exponentCut(text: string): OwnResult | null {
+  const m = /([\d.]+|e|\))\s*\^\s*(-?[\d.]+)\s*\*?\s*x(?![a-z(])/i.exec(ownStatement(text))
+  if (!m) return null
+  const base = m[1] === ')' ? '(…)' : m[1]!
+  return fail('exponent_parentheses', `Only the ${m[2]!.replace('-', '−')} is in the exponent here. To put ${m[2]!.replace('-', '−')}x in the exponent, type it in parentheses: ${base}^(${m[2]}x).`)
+}
+
 export const ownExpLogEquations: OwnConstructor = {
   moduleId: MODULE,
   kinds: [KIND],
   rounding: true,
   build: (_kind, text, options) => {
     try {
-      return buildOwnExpLogEquation(text, options)
+      const r = buildOwnExpLogEquation(text, options)
+      return r.ok ? r : (exponentCut(text) ?? r)
     } catch {
       return fail('unsure', 'I’m not sure I can check this one, so I won’t.')
     }

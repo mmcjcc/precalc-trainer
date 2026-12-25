@@ -6,9 +6,11 @@
  */
 import type { ErrorPatternId } from '@/shared/types'
 import type { GeometryAnswer, GeometryStageId } from '@/content/types'
-import { approxQty, approxValue, readGeoAnswer, sameGeoValue, type GeoQty } from './answer'
-import { formatLine, readLine, sameLine } from './lines'
+import { isRoundedFrom } from '@/content/parts/number'
+import { approxQty, approxValue, mixedAsFraction, readGeoAnswer, sameGeoValue, splitPoint, type GeoQty, type GeoValue } from './answer'
+import { formatLine, readLine, roundedLine, sameLine } from './lines'
 import { isReason, reasonLabel, reasonMistake, reasonWitness } from './reasons'
+import { cleanTyped } from './typed'
 
 export const GEO_MISTAKE_IDS = [
   'geo_answered_x',
@@ -260,6 +262,7 @@ export const GEO_UNIT10_MISTAKE_IDS = [
   'geo_prism_one_base',
   'geo_pyramid_two_bases',
   'geo_lateral_edge_for_slant',
+  'geo_cube_edges_for_faces',
 ] as const
 
 /** Units 5 and 6, the later two-column proofs. A pick is named only when it is exactly what that slip picks on this row. */
@@ -323,15 +326,15 @@ export function gradeGeoStage(answer: GeometryAnswer, stageId: GeometryStageId, 
   if (stage.kind === 'choice') return gradeChoice(stage, text)
   if (stage.kind === 'reason') return gradeReason(stage, text, answer.question === 'laterProof')
   if (stage.kind === 'line') return gradeLine(stage, text)
-  if (stage.round !== undefined) return gradeRounded(stage, text)
+  const typed = cleanTyped(text, stage, answer.prompt)
+  if (!typed.ok) return { verdict: 'invalid', message: typed.message }
+  if (stage.round !== undefined) return gradeRounded(stage, typed.text)
   const opts = {
     ...(stage.allowUndefined ? { allowUndefined: true as const } : {}),
     ...(stage.ratio ? { ratio: true as const } : {}),
     ...(stage.sum ? { sum: true as const } : {}),
   }
-  const unitless = stage.lengthUnit ? withoutLengthUnit(text, stage.lengthUnit) : { ok: true as const, text }
-  if (!unitless.ok) return { verdict: 'invalid', message: unitless.message }
-  const read = readGeoAnswer(unitless.text, opts)
+  const read = readGeoAnswer(typed.text, opts)
   if (!read.ok) return { verdict: 'invalid', message: read.message }
   if (read.value.kind === 'point' && stage.kind !== 'point') return { verdict: 'invalid', message: 'This part asks for one number, not a point.' }
   if (read.value.kind !== 'point' && stage.kind === 'point') return { verdict: 'invalid', message: 'This part asks for a point. Write it as (x, y).' }
@@ -344,7 +347,7 @@ export function gradeGeoStage(answer: GeometryAnswer, stageId: GeometryStageId, 
   // A plain fraction left unreduced (6/10 for 3/5) is a note, not a correct answer and not the upside-down mistake.
   // The reader reduces it before we see it, so this looks at the typed text. The note must not say the reduced value.
   if (stage.lowest && read.value.kind === 'qty' && read.value.q.rad === 1) {
-    const bare = unitless.text.trim().replace(/^[A-Za-z]\s*=\s*/, '').replace(/\s+/g, '')
+    const bare = typed.text.replace(/\s*\/\s*/g, '/').trim()
     const frac = /^(-?\d+)\/(-?\d+)$/.exec(bare)
     if (frac && frac[2] !== '0' && gcdAbs(Number(frac[1]), Number(frac[2])) > 1) {
       return { verdict: 'invalid', message: `${bare} is not in lowest terms. Divide the top and the bottom by the same number.` }
@@ -356,7 +359,10 @@ export function gradeGeoStage(answer: GeometryAnswer, stageId: GeometryStageId, 
   if (stage.lowest && read.decimal && sameGeoValue(read.value, right.value)) {
     return { verdict: 'invalid', message: 'That looks like a calculator decimal. Give the exact value, as an integer or a fraction.' }
   }
-  if (sameGeoValue(read.value, right.value)) return { verdict: 'correct', message: `Correct: ${stage.answerText}.` }
+  if (sameGeoValue(read.value, right.value)) {
+    if (stage.lowest && mixedAsFraction(typed.text) !== typed.text) return { verdict: 'invalid', message: 'Write it as one fraction, not as a mixed number.' }
+    return { verdict: 'correct', message: `Correct: ${stage.answerText}.` }
+  }
   for (const trap of stage.traps) {
     const got = readGeoAnswer(trap.text, opts)
     if (!got.ok || !got.simplest) continue
@@ -364,17 +370,44 @@ export function gradeGeoStage(answer: GeometryAnswer, stageId: GeometryStageId, 
     if (!isGeoMistake(trap.id)) continue
     return { verdict: 'mistake', mistake: trap.id, witness: trap.witness }
   }
-  const want = approxValue(right.value)
-  if (read.decimal && read.value.kind === 'qty' && !read.value.q.pi && want !== null) {
-    // A calculator decimal close to the exact answer (3.14 for π counts): right idea, wrong form. Not an attempt.
-    const near = Math.abs(approx(read.value.q) - want) <= 0.01 * Math.max(1, Math.abs(want))
-    if (near) {
-      const terms = right.value.kind === 'sum' ? right.value.terms : right.value.kind === 'qty' ? [right.value.q] : []
-      const form = terms.some((t) => t.pi) ? 'in terms of π' : terms.some((t) => t.rad > 1) ? 'in simplest radical form' : 'as an integer or a fraction'
-      return { verdict: 'invalid', message: `That looks like a calculator decimal. Give the exact value, ${form}.` }
-    }
+  // A calculator decimal for the exact answer: right idea, wrong form. Not an attempt.
+  if (read.decimal && roundsTo(read.value, typed.text, right.value)) {
+    const plain = termsOf(read.value).every((t) => t.rad === 1 && !t.pi)
+    const terms = plain ? termsOf(right.value) : []
+    const form = terms.some((t) => t.pi) ? 'in terms of π' : terms.some((t) => t.rad > 1) ? 'in simplest radical form' : 'as an integer or a fraction'
+    return { verdict: 'invalid', message: `That looks like a calculator decimal. Give the exact value, ${form}.` }
   }
   return { verdict: 'wrong', message: `That is not ${stage.label}.` }
+}
+
+/** The terms of a number or a sum; a point gives the terms of both coordinates. */
+function termsOf(v: GeoValue): GeoQty[] {
+  return v.kind === 'qty' ? [v.q] : v.kind === 'sum' ? v.terms : v.kind === 'point' ? [v.x, v.y] : []
+}
+
+/**
+ * Her decimal is the exact value rounded (or cut off) at the place where she stopped, never merely a number near it:
+ * 63.5 is no rounding of 63. A root or π was often rounded on the way (3.14 for π), so there half a percent is allowed.
+ * In a point every coordinate has to be exact or rounded; in "7.1π" and "4.2π - 8" the numbers of the terms.
+ */
+function roundsTo(hers: GeoValue, text: string, right: GeoValue): boolean {
+  if (hers.kind === 'point' && right.kind === 'point') {
+    const [x, y] = [hers.x, hers.y].map((q) => ({ kind: 'qty' as const, q })) as [GeoValue, GeoValue]
+    const parts = splitPoint(text)
+    if (parts === null || parts === 'bad') return false
+    const fits = (v: GeoValue, part: string, q: GeoQty) => sameGeoValue(v, { kind: 'qty', q }) || roundsTo(v, part, { kind: 'qty', q })
+    return fits(x, parts[0], right.x) && fits(y, parts[1], right.y)
+  }
+  if (right.kind !== 'qty' && right.kind !== 'sum') return false
+  const places = [...text.matchAll(/\.(\d+)/g)].map((m) => m[1]!.length)
+  const near = (value: number, exact: typeof right) => places.some((p) => isRoundedFrom({ value, places: p }, exact))
+  const [a, b] = [termsOf(hers), termsOf(right)]
+  if (a.some((t) => t.pi || t.rad > 1)) {
+    return a.length === b.length && a.every((t, i) => t.rad === b[i]!.rad && t.pi === b[i]!.pi && ((t.n === b[i]!.n && t.d === b[i]!.d) || near(t.n / t.d, { kind: 'qty', q: { n: b[i]!.n, d: b[i]!.d, rad: 1 } })))
+  }
+  const [value, want] = [approxValue(hers), approxValue(right)]
+  if (value === null || want === null || places.length === 0) return false
+  return near(value, right) || (b.some((t) => t.pi || t.rad > 1) && Math.abs(value - want) <= 0.005 * Math.max(1, Math.abs(want)))
 }
 
 function gradeLine(stage: GeometryAnswer['stages'][number], text: string): GeoGrade {
@@ -387,6 +420,9 @@ function gradeLine(stage: GeometryAnswer['stages'][number], text: string): GeoGr
     const got = readLine(trap.text)
     if (!got.ok || !sameLine(read.line, got.line) || !isGeoMistake(trap.id)) continue
     return { verdict: 'mistake', mistake: trap.id, witness: trap.witness }
+  }
+  if (roundedLine(text, read.line, right.line)) {
+    return { verdict: 'invalid', message: 'That looks like a calculator decimal. Write the exact numbers, as integers or fractions.' }
   }
   return { verdict: 'wrong', message: `That is not ${stage.label}.` }
 }
@@ -419,32 +455,6 @@ function gradeReason(stage: GeometryAnswer['stages'][number], text: string, ownS
 }
 
 const approx = (q: GeoQty) => approxQty(q)
-
-type LengthUnit = NonNullable<GeometryAnswer['stages'][number]['lengthUnit']>
-
-/** Every unit word a Unit 7 story could meet, for "that is a different unit". */
-const ANY_UNIT = /\s*(?:ft|feet|foot|in|inch|inches|yd|yards?|mi|miles?|km|kilometers?|kilometres?|cm|centimeters?|m|meters?|metres?)\.?$/i
-
-const UNIT_WORDS: Record<LengthUnit, { words: RegExp; name: string; other: RegExp; otherName: string | null }> = {
-  ft: { words: /\s*(?:ft|feet|foot)\.?$/i, name: 'feet', other: /\s*(?:m|meters?|metres?)\.?$/i, otherName: 'meters' },
-  m: { words: /\s*(?:m|meters?|metres?)\.?$/i, name: 'meters', other: /\s*(?:ft|feet|foot)\.?$/i, otherName: 'feet' },
-  in: { words: /\s*(?:in|inch|inches)\.?$/i, name: 'inches', other: ANY_UNIT, otherName: null },
-  yd: { words: /\s*(?:yd|yards?)\.?$/i, name: 'yards', other: ANY_UNIT, otherName: null },
-  km: { words: /\s*(?:km|kilometers?|kilometres?)\.?$/i, name: 'kilometers', other: ANY_UNIT, otherName: null },
-  mi: { words: /\s*(?:mi|miles?)\.?$/i, name: 'miles', other: ANY_UNIT, otherName: null },
-}
-
-/** A story's length: "12 ft", "12 feet", or "12" all read as 12. A length in the other unit is a note, not an attempt. */
-function withoutLengthUnit(text: string, unit: LengthUnit): { ok: true; text: string } | { ok: false; message: string } {
-  const rule = UNIT_WORDS[unit]
-  const trimmed = text.trim()
-  if (rule.words.test(trimmed)) return { ok: true, text: trimmed.replace(rule.words, '') }
-  if (/\d/.test(trimmed) && rule.other.test(trimmed)) {
-    if (!rule.otherName) return { ok: false, message: `This problem measures in ${rule.name}. Give the length in ${rule.name}.` }
-    return { ok: false, message: `This problem measures in ${rule.name}, not ${rule.otherName}. Give the length in ${rule.name}.` }
-  }
-  return { ok: true, text: trimmed }
-}
 
 const PLACE_WORDS: Record<0 | 1 | 2, string> = { 0: 'whole number', 1: 'tenth', 2: 'hundredth' }
 
@@ -484,9 +494,7 @@ const nearly = (a: number, b: number) => Math.abs(a - b) < 1e-9
 function gradeRounded(stage: GeometryAnswer['stages'][number], text: string): GeoGrade {
   const places = stage.round ?? 1
   const place = placePhrase(stage.unit, places)
-  const unitless = stage.lengthUnit ? withoutLengthUnit(text, stage.lengthUnit) : { ok: true as const, text: text.trim() }
-  if (!unitless.ok) return { verdict: 'invalid', message: unitless.message }
-  const read = readGeoAnswer(unitless.text)
+  const read = readGeoAnswer(text)
   if (!read.ok) return { verdict: 'invalid', message: read.message }
   if (read.value.kind !== 'qty') return { verdict: 'invalid', message: stage.unit === 'deg' ? 'This part asks for one number, not a point.' : 'This part asks for one length, not a point.' }
   // A degree sign belongs on an angle and nowhere else. RADIAN mode can print a negative, so that match happens
@@ -500,7 +508,7 @@ function gradeRounded(stage: GeometryAnswer['stages'][number], text: string): Ge
     return { verdict: 'invalid', message: `This problem asks for a decimal rounded to the nearest ${place}. Use a calculator for the square root, then round.` }
   }
   const target = Number(stage.answerText)
-  const typed = placesTyped(unitless.text)
+  const typed = placesTyped(text)
   const v = q.n / q.d
   const exactRead = stage.exact ? readGeoAnswer(stage.exact) : null
   const exactValue = exactRead?.ok && exactRead.value.kind === 'qty' ? approx(exactRead.value.q) : null
@@ -517,13 +525,13 @@ function gradeRounded(stage: GeometryAnswer['stages'][number], text: string): Ge
     return null
   }
   // Fewer places is a note even when that shorter rounding equals the asked number (7.0 for 7.00). The exact
-  // whole number, typed as itself, is still right. A slip still wins.
+  // whole number, typed as itself, is still right. It comes before the slips: 25 is 25.4 rounded too far, even where
+  // RADIAN mode happens to give 25.0.
   if (typed < places && exactValue !== null && q.n > 0 && !nearly(v, exactValue)) {
     const f = 10 ** typed
     const shorter = Math.round(exactValue * f) / f
     if (nearly(v, shorter)) {
-      const named = namedTrap()
-      if (named) return named
+      if (nearly(v, target)) return { verdict: 'invalid', message: `Round to the nearest ${place}, and keep the last digit even when it is 0.` }
       return { verdict: 'invalid', message: `That is rounded too far. Round to the nearest ${place}.` }
     }
   }

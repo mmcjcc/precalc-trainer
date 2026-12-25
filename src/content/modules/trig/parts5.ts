@@ -7,6 +7,7 @@
  */
 import type { TrigPart } from '@/content/types'
 import { parseSetAnswer } from '@/engine'
+import { dropFinalStop } from '@/engine/trig'
 import {
   angleIn,
   exactEq,
@@ -90,7 +91,7 @@ function gradeShiftPart(part: TrigPart, raw: string): Part5Grade {
 
 /** "y = 2", "2", "y=-1/2": the height of the midline, or why it cannot be read. */
 export function readMidline(raw: string): { ok: true; value: TrigExact; tex: string } | { ok: false; message: string } {
-  const t = (raw ?? '').replace(/[−–—]/g, '-').trim()
+  const t = dropFinalStop((raw ?? '').replace(/[−–—]/g, '-')).replace(/^(?:the\s+)?midline\s*(?:is|=|:)?\s*/i, '')
   if (!t) return { ok: false, message: 'Type your answer first: the midline is y = a number.' }
   const m = /^([A-Za-z])\s*=\s*(.*)$/.exec(t)
   if (m && m[1]!.toLowerCase() !== 'y') return { ok: false, message: 'The midline is a horizontal line: write it as y = a number.' }
@@ -123,12 +124,48 @@ function gradeMidlinePart(part: TrigPart, raw: string): Part5Grade {
 /** "y ∈ ℝ", "all reals": every real number, the way some books write it. */
 const IN_REALS = /^\{?\s*(?:[xy]\s*\|\s*)?[xy]\s*(?:∈|in)\s*(?:ℝ|R|the\s+reals|all\s+real\s+numbers)\s*\}?$/i
 
+/** A name in front of a range: "Range: …", "R = …", "y ∈ …", "{y | …}"; f(x) is y. */
+function rangeBody(raw: string): string {
+  const t = dropFinalStop((raw ?? '').replace(/[−–—]/g, '-'))
+    .replace(/^(?:the\s+)?range\s*(?:is|=|:)?\s*/i, '')
+    .replace(/(?<![a-z])[fgh]\s*\(\s*x\s*\)/gi, 'y')
+  if (IN_REALS.test(t)) return t
+  return t
+    .replace(/^R\s*=\s*/, '')
+    .replace(/^\{\s*y\s*[|:]\s*(.*)\}$/is, '$1')
+    .replace(/^y\s*(?:∈|\bin\b|=)\s*(?=[[({])/i, '')
+    .trim()
+}
+
+/** "y ≤ -4, y ≥ -2": two conditions with a comma, which means "or" when nothing meets both, and "and" when something does. */
+function commaWord(t: string): string {
+  const m = /^y\s*(<=?|≤|>=?|≥)\s*([^,;<>≤≥]+?)\s*[,;]\s*y\s*(<=?|≤|>=?|≥)\s*([^,;<>≤≥]+)$/i.exec(t)
+  if (!m) return t
+  const [, op1, end1, op2, end2] = m as unknown as [string, string, string, string, string]
+  const [a, b] = [readExact(end1), readExact(end2)]
+  const up = (op: string) => /[>≥]/.test(op)
+  if (!a || !b || a === 'undefined' || b === 'undefined' || up(op1) === up(op2)) return t
+  const [least, most] = up(op1) ? [exactNum(a), exactNum(b)] : [exactNum(b), exactNum(a)]
+  return `y ${op1} ${end1} ${least > most ? 'or' : 'and'} y ${op2} ${end2}`
+}
+
+const AS_INTERVAL = 'Write it as an interval, like [a, b] or (a, b): a bracket says that the end belongs to the range, a parenthesis that it does not.'
+
+/** The shared reader explains itself with examples such as "[1, 5]", and that can be this very range: only numbers she typed may show. */
+function ownNumbers(message: string, typed: string): boolean {
+  const hers = new Set(typed.match(/\d+/g) ?? [])
+  return (message.match(/\d+/g) ?? []).every((n) => hers.has(n))
+}
+
 export function readRange(raw: string): { ok: true; set: SolutionSet } | { ok: false; message: string } {
-  const t = (raw ?? '').replace(/[−–—]/g, '-').trim()
+  const t = commaWord(rangeBody(raw))
   if (!t) return { ok: false, message: 'Type your answer first: an interval, like [a, b].' }
+  if (/^(?:from\s+|between\s+)?[-+]?[\d./]+\s*(?:to|and)\s*[-+]?[\d./]+$/i.test(t)) {
+    return { ok: false, message: AS_INTERVAL }
+  }
   if (/π|pi/i.test(t)) return { ok: false, message: 'A range is a set of heights, y-values: it has no π in it.' }
   const p = parseSetAnswer(IN_REALS.test(t) ? 'all real numbers' : t)
-  if (!p.ok) return { ok: false, message: /set-builder box/.test(p.error.message) ? 'Write it in interval notation, like [a, b], or as an inequality in y.' : p.error.message }
+  if (!p.ok) return { ok: false, message: /set-builder box/.test(p.error.message) ? 'Write it in interval notation, like [a, b], or as an inequality in y.' : ownNumbers(p.error.message, t) ? p.error.message : AS_INTERVAL }
   return { ok: true, set: p.set }
 }
 

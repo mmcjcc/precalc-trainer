@@ -1,62 +1,37 @@
 /**
  * How a typed test answer is graded. She types the short side of a card (testAnswerSide), and the
  * check forgives what is not knowledge: capitals, spacing, closing punctuation, a leading article,
- * a bracketed aside ("Wavelength (λ)" takes "wavelength"), and one slipped letter in a word answer.
- * Anything with a digit or a math sign in it must match exactly: "-1" is not "1".
+ * the note on a card ("Wavelength (λ)" takes "wavelength", "logₐ(xy) - product rule" takes "logₐ(xy)"),
+ * signs typed on a plain keyboard (key.ts), and one slipped letter in a word answer (slip.ts). Anything
+ * with a digit or a math sign in it must say the same thing: "-1" is not "1".
  */
+import { answerKeys, cardAnswers, wordKey } from './key'
+import { isSpellingSlip } from './slip'
 
 export function normalizeStudyAnswer(text: string): string {
   return text.trim().replace(/\s+/g, ' ').toLowerCase()
 }
 
-/** The answer with the forgiven parts taken out. */
-function looseKey(text: string): string {
-  return normalizeStudyAnswer(text)
-    .replace(/[‘’“”'"]/g, '')
-    .replace(/([a-z])[-\u2010\u2011](?=[a-z])/g, '$1 ')
-    .replace(/[.,;:!?]+(?=\s|$)/g, '')
-    .replace(/^(?:a|an|the)\s+/, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-}
-
-function withoutAsides(text: string): string {
-  return text.replace(/\([^()]*\)/g, ' ')
-}
-
-/** Words only: no digit and no math sign, so a near miss can only be a spelling slip. */
-function wordsOnly(key: string): boolean {
-  return /^[a-zÀ-ɏ ]+$/.test(key)
-}
-
-function editDistance(a: string, b: string, limit: number): number {
-  if (Math.abs(a.length - b.length) > limit) return limit + 1
-  let prev = Array.from({ length: b.length + 1 }, (_, j) => j)
-  for (let i = 1; i <= a.length; i++) {
-    const row = [i]
-    for (let j = 1; j <= b.length; j++) {
-      row[j] = Math.min(prev[j]! + 1, row[j - 1]! + 1, prev[j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1))
-    }
-    prev = row
-  }
-  return prev[b.length]!
-}
-
 export type StudyGrade = 'right' | 'close' | 'wrong'
 
-/** 'close' is right with a spelling slip: it counts, and the page shows her the exact answer. */
-export function gradeStudyAnswer(given: string, expected: string): StudyGrade {
-  const mine = looseKey(given)
-  if (!mine) return 'wrong'
-  const full = looseKey(expected)
-  const bare = looseKey(withoutAsides(expected))
-  if (mine === full || (bare && (mine === bare || looseKey(withoutAsides(given)) === bare))) return 'right'
-  for (const target of [full, bare]) {
-    if (!target || target.length < 6 || !wordsOnly(target) || !wordsOnly(mine)) continue
-    const allowed = target.length >= 12 ? 2 : 1
-    if (editDistance(mine, target, allowed) <= allowed) return 'close'
-  }
-  return 'wrong'
+/**
+ * 'close' is right with a spelling slip: it counts, and the page shows her the exact answer. `others` are the answers
+ * of the set's other cards: a word that is one of them, or as near to one of them, is that answer and not a slip.
+ */
+export function gradeStudyAnswer(given: string, expected: string, others: readonly string[] = []): StudyGrade {
+  const mine = answerKeys(given)
+  if (mine.length === 0) return 'wrong'
+  const targets = cardAnswers(expected)
+  if (targets.some((t) => answerKeys(t, true).some((k) => mine.includes(k)))) return 'right'
+  const words = wordKey(given)
+  if (words === null) return 'wrong'
+  const rivals = others.flatMap(cardAnswers).flatMap((t) => wordKey(t) ?? [])
+  return targets.some((t) => {
+    const target = wordKey(t)
+    return target !== null && isSpellingSlip(words, target, rivals.filter((r) => r !== target))
+  })
+    ? 'close'
+    : 'wrong'
 }
 
 export function studyAnswersMatch(given: string, expected: string): boolean {

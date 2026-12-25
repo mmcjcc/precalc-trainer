@@ -810,6 +810,7 @@ export type ErrorPatternId =
   | 'geo_prism_one_base'
   | 'geo_pyramid_two_bases'
   | 'geo_lateral_edge_for_slant'
+  | 'geo_cube_edges_for_faces'
   // honors geometry Unit 11, coordinate geometry (content/modules/geometry/unit11Coordinate.ts). Each id is the
   // exact point, number, or choice that slip gives on THIS problem: partition ratio used as m/n instead of m/(m+n),
   // partition measured from the wrong endpoint, centroid divided by two instead of three, vector components reversed,

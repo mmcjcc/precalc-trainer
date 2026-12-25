@@ -20,12 +20,12 @@ export const evenOddModule: ModuleDef = {
     {
       id: 'simplify-neg',
       title: 'Simplify (−x)^n',
-      body: 'Even powers: (−x)^n = x^n. Odd powers: (−x)^n = −x^n. Cube roots keep the sign: cbrt(−x) = −cbrt(x).',
+      body: 'Even powers: (−x)^n = x^n. Odd powers: (−x)^n = −x^n. Cube roots keep the sign: ∛(−x) = −∛(x).',
     },
     {
       id: 'domain-first',
       title: 'Domain first',
-      body: 'If f(x) is defined and f(−x) is not (or vice versa), the function is neither. sqrt(x) and 1/(x+2) fail this test.',
+      body: 'If f(x) is defined and f(−x) is not (or vice versa), the function is neither. √(x) and 1/(x+2) fail this test.',
     },
     {
       id: 'verdict',

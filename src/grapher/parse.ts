@@ -14,7 +14,7 @@
  *   y = x^2 {x > 0}, y = 6 {1 <= x < 3}                    a restriction at the end: only where it holds
  *
  * Any other letter (a, b, h, k...) is a slider. Her functions are found first, by name, across all the rows; a call
- * f(…) of one of them is then rewritten as a carrier call the parser keeps whole (`nthroot(…, −(1000 + k))`, see
+ * f(…) of one of them is then rewritten as a carrier call the parser keeps whole (`round(…, −(1000 + k))`, see
  * compile.ts), so f(x)^2 and 2f(x − 1) parse as calls, while a(x − h)^2 stays a times (x − h)^2. Every error is a
  * sentence for her, with where in her text it is. Pure.
  */
@@ -122,10 +122,11 @@ const GLYPHS: [RegExp, string][] = [
   [/^∛/, 'cbrt'],
   [/^√/, 'sqrt'],
   [/^±/, '+-'],
-  [/^²/, '^2'],
-  [/^³/, '^3'],
   [/^θ/, 'x'],
 ]
+
+const TURNED: Record<string, string> = { '=>': '>=', '=<': '<=' }
+const JOINER = /^(?:or|and)$/i
 
 /** The function names a space may follow without meaning "times" (ln x, log 100: the engine reads those). */
 function endsWithFunctionName(word: string): boolean {
@@ -135,9 +136,9 @@ function endsWithFunctionName(word: string): boolean {
 }
 
 /**
- * The symbol strip's glyphs in ASCII (the engine's normalizeGlyphs, plus ² and ³), keeping a map to her text. A space
- * between two letters means times unless a function name comes before it: the engine drops spaces, so "a sin(x)"
- * would otherwise be asin(x), the arcsine.
+ * The symbol strip's glyphs in ASCII, keeping a map to her text (the engine reads the rarer ones: x⁴, log₂, ½). A space
+ * between two letters means times unless a function name comes before it ("a sin(x)" is not asin(x), the arcsine) or
+ * one of the two words is the "or" or "and" of a restriction.
  */
 function normalize(raw: string): Mapped {
   let text = ''
@@ -149,16 +150,23 @@ function normalize(raw: string): Mapped {
       let j = i
       while (j < raw.length && /\s/.test(raw[j]!)) j++
       const before = /[A-Za-z]+$/.exec(text)?.[0]
-      const after = raw[j]
-      if (before && after !== undefined && /[A-Za-z]/.test(after) && !endsWithFunctionName(before)) {
+      const next = /^[A-Za-z]+/.exec(raw.slice(j))?.[0]
+      if (before && next && !JOINER.test(before) && !JOINER.test(next) && !endsWithFunctionName(before)) {
         text += '*'
         origin.push(i)
         i = j
         continue
       }
     }
-    const rest = raw.slice(i, i + 1)
-    const hit = GLYPHS.find(([re]) => re.test(rest))
+    // => and =< are ≥ and ≤ with the signs the other way round.
+    const turned = TURNED[raw.slice(i, i + 2)]
+    if (turned) {
+      text += turned
+      origin.push(i, i + 1)
+      i += 2
+      continue
+    }
+    const hit = GLYPHS.find(([re]) => re.test(ch))
     const out = hit ? hit[1] : ch
     for (let k = 0; k < out.length; k++) origin.push(i)
     text += out
@@ -270,8 +278,8 @@ const DEFINE = /^\s*([A-Za-z])\s*\(\s*([A-Za-z])\s*\)\s*=(?![=<>])/
 const CONSTANT = /^\s*([A-Za-z])\s*=(?![=<>])/
 
 /**
- * Rewrite each call f(…) of her functions as `nthroot(…, -(1000 + k))`, which the engine's parser keeps whole (its
- * tokenizer knows nthroot) and compile.ts turns back into the call. The map still points at her characters.
+ * Rewrite each call f(…) of her functions as `round(…, -(1000 + k))`, which the engine's parser keeps whole (its
+ * tokenizer knows round) and compile.ts turns back into the call. The map still points at her characters.
  */
 function withCarriers(m: Mapped, functions: ReadonlyMap<string, FunctionInfo>, calls: Set<string>): Mapped {
   if (functions.size === 0) return m
@@ -353,6 +361,7 @@ function parseSide(m: Mapped, ctx: ParseCtx, what = 'that side'): Side {
   const t = trimMapped(m)
   if (!t.text) fail(`${what[0]!.toUpperCase()}${what.slice(1)} is empty.`, originAt(m, 0, ctx.end))
   const carried = withCarriers(t, ctx.functions, ctx.calls)
+  checkWords(carried)
   const p = parseExpression(carried.text, ALL_LETTERS)
   if (!p.ok) {
     const at = originAt(carried, p.error.position, originAt(t, 0, 0))
@@ -366,6 +375,49 @@ function parseSide(m: Mapped, ctx: ParseCtx, what = 'that side'): Side {
     }
   }
   return { node: p.node, text: carried.text, letters, usesX: letters.has('x'), usesY: letters.has('y') }
+}
+
+/** Functions this grapher does not have, and what to type for each. */
+const INSTEAD: Record<string, string> = {
+  arcsec: 'acos(1/x) for arcsec(x)',
+  arccsc: 'asin(1/x) for arccsc(x)',
+  arccot: 'π/2 - atan(x) for arccot(x)',
+  asec: 'acos(1/x) for the inverse of sec, or a*sec(x) for a times sec(x)',
+  acsc: 'asin(1/x) for the inverse of csc, or a*csc(x) for a times csc(x)',
+  acot: 'π/2 - atan(x) for the inverse of cot, or a*cot(x) for a times cot(x)',
+  arcsinh: 'ln(x + sqrt(x^2 + 1)) for arcsinh(x)',
+  arccosh: 'ln(x + sqrt(x^2 - 1)) for arccosh(x)',
+  arctanh: 'ln((1 + x)/(1 - x))/2 for arctanh(x)',
+  asinh: 'ln(x + sqrt(x^2 + 1)) for asinh(x)',
+  acosh: 'ln(x + sqrt(x^2 - 1)) for acosh(x)',
+  atanh: 'ln((1 + x)/(1 - x))/2 for atanh(x)',
+  sinh: '(e^x - e^(-x))/2 for sinh(x)',
+  cosh: '(e^x + e^(-x))/2 for cosh(x)',
+  tanh: '(e^x - e^(-x))/(e^x + e^(-x)) for tanh(x)',
+  sech: '2/(e^x + e^(-x)) for sech(x)',
+  csch: '2/(e^x - e^(-x)) for csch(x)',
+  coth: '(e^x + e^(-x))/(e^x - e^(-x)) for coth(x)',
+}
+
+/**
+ * Signs and words that are no formula here. A function's name must never fall apart into sliders: mod(x) is not
+ * m·o·d·x, and sinh(x) is not a line.
+ */
+function checkWords(m: Mapped): void {
+  const degree = m.text.search(/[°º]/)
+  if (degree >= 0) fail('Leave out the ° sign. In DEGREE mode sin(30) is the sine of 30 degrees.', originAt(m, degree, 0), 1)
+  const percent = m.text.indexOf('%')
+  if (percent >= 0) fail('Type a percent as a decimal: 0.15 for 15%.', originAt(m, percent, 0), 1)
+  for (const run of m.text.matchAll(/[A-Za-z]+/g)) {
+    const word = run[0].toLowerCase()
+    const at = originAt(m, run.index, 0)
+    const name = Object.keys(INSTEAD).find((n) => word.endsWith(n))
+    if (name) fail(`There is no ${name} here. Type ${INSTEAD[name]}.`, at, run[0].length)
+    const called = /^\s*\(/.test(m.text.slice(run.index + run[0].length))
+    if (called && word.length > 2 && !word.includes('x') && segmentLetters(word).every((s) => s.text.length === 1)) {
+      fail(`I don’t know a function called ${run[0]}. To multiply letters, put * between them.`, at, run[0].length)
+    }
+  }
 }
 
 interface ParseCtx {
@@ -448,26 +500,27 @@ function parseRestriction(conds: Mapped[], ctx: ParseCtx, letters: Set<string>):
 
 function tryPoints(main: Mapped, ctx: ParseCtx, letters: Set<string>): { points: { x: MathNode; y: MathNode }[]; tex: [string, string][] } | null {
   const s = main.text
-  if (!s.startsWith('(')) return null
-  const pieces: Mapped[] = []
-  let start = 0
-  for (const comma of [...topLevelCommas(s), s.length]) {
-    pieces.push(trimMapped(slice(main, start, comma)))
-    start = comma + 1
-  }
-  // Every piece must be one parenthesized pair: "(3, 4)".
+  // Every piece must be one parenthesized pair, "(3, 4)"; its name, "A(3, 4)", is left out. Between two points stands
+  // a comma, a semicolon, "and" or only a space.
   const pairs: [Mapped, Mapped][] = []
-  for (const piece of pieces) {
-    const t = piece.text
-    if (!t.startsWith('(') || matchingClose(t, 0) !== t.length - 1) return null
-    const inner = slice(piece, 1, t.length - 1)
+  let at = 0
+  while (at < s.length) {
+    const open = at + (/^(?:[A-Z][₀-₉\d'′]*\s*)?(?=\()/.exec(s.slice(at))?.[0].length ?? 0)
+    const close = s[open] === '(' ? matchingClose(s, open) : -1
+    if (close < 0) return null
+    const inner = slice(main, open + 1, close)
     const commas = topLevelCommas(inner.text)
-    if (commas.length !== 1) {
-      if (pieces.length === 1 && commas.length === 0) return null // (x + 1): an expression
-      fail('A point has two coordinates, like (3, 4).', originAt(piece, 0, ctx.end))
-    }
+    if (commas.length === 0) return null // (x + 1): an expression
+    // A(1, 2) is a point, but f(1, 2) of her own function is not.
+    if (open > at && ctx.functions.has(s[at]!.toLowerCase())) return null
+    if (commas.length !== 1) fail('A point has two coordinates, like (3, 4).', originAt(main, open, ctx.end))
     pairs.push([slice(inner, 0, commas[0]!), slice(inner, commas[0]! + 1)])
+    at = close + 1
+    const gap = /^\s*(?:[,;]\s*(?:and\b\s*)?|and\b\s*)?/.exec(s.slice(at))![0].length
+    if (at + gap === s.length && gap > 0) fail('Something is missing after the last point.', originAt(main, at, ctx.end))
+    at += gap
   }
+  if (pairs.length === 0) return null
   const points: { x: MathNode; y: MathNode }[] = []
   const tex: [string, string][] = []
   for (const [mx, my] of pairs) {
@@ -482,6 +535,14 @@ function tryPoints(main: Mapped, ctx: ParseCtx, letters: Set<string>): { points:
 
 function addLetters(target: Set<string>, side: Side) {
   for (const l of side.letters) if (l !== 'x' && l !== 'y') target.add(l)
+}
+
+/** y(x) = 2x is y = 2x, not y times x. */
+function readYOfX(m: Mapped): Mapped {
+  const head = /^\s*y\s*\(\s*x\s*\)(?=\s*[=<>])/i.exec(m.text)
+  if (!head) return m
+  const rest = slice(m, head[0].length)
+  return { text: `y${rest.text}`, origin: [originAt(m, 0, 0), ...rest.origin] }
 }
 
 /** One row, given her functions. */
@@ -507,7 +568,10 @@ function parseOne(raw: string, ctx: ParseCtx, defines: FunctionInfo | null, cons
     }
   }
 
-  const { main, conds } = splitRestrictions(m, ctx)
+  const plusMinus = raw.search(/±|\+\/[-−]/)
+  if (plusMinus >= 0) fail('± makes two curves. Type them in two rows, one with + and one with −.', plusMinus, 1)
+
+  const { main, conds } = splitRestrictions(readYOfX(m), ctx)
   if (!main.text) fail('Write something before the braces, like y = x^2 {x > 0}.', 0)
 
   const points = conds.length === 0 ? tryPoints(main, ctx, letters) : null
@@ -540,6 +604,7 @@ function parseOne(raw: string, ctx: ParseCtx, defines: FunctionInfo | null, cons
 
   if (hit.op === '=') {
     if (constant) {
+      if (tryPoints(trimMapped(right), ctx, new Set())) fail('Type the point without its name: (3, 4).', 0, 1)
       const value = parseSide(right, ctx, 'the value')
       if (value.usesX || value.usesY) {
         fail(`${constant} = … gives the letter ${constant.toLowerCase()} one value. To graph a formula, write y = … or ${constant === constant.toUpperCase() && constant !== 'Y' ? constant : 'f'}(x) = ….`)

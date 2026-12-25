@@ -39,8 +39,8 @@ describe('gas.combined, by hand', () => {
     expectDraft(d, { a: '297', b: '11.2' }, { b: { gas_celsius_used: '36.5', gas_law_flipped: '7.15', gas_left_one_out: '8.94' } })
     // 5.20 × 0.640 ÷ 1.10 × 371 ÷ 297 = 3.779: the pressure ratio upside down
     expectDraft(d, {}, { b: { gas_law_flipped: '3.78' } })
-    // Without the pressures it is 6.4956: the digit after the third is a 5, so the kit gives 6.50 no name.
-    expect(gradePart(d.parts[1]!, { b: '6.50' }).verdict).toBe('wrong')
+    // Without the pressures it is 6.4956: a 5 after the third digit, and still 6.50 for everybody.
+    expect(gradePart(d.parts[1]!, { b: '6.50' })).toMatchObject({ verdict: 'mistake', mistake: 'gas_left_one_out' })
   })
   it('2.30 atm, 1.45 L, 15 °C to 0.910 L and 142 °C', () => {
     const d = draft({ p1: atm('2.30'), v1: '1.45', volume: 'L', t1: '15', v2: '0.910', t2: '142' })
@@ -161,10 +161,10 @@ describe('names every ratio that is turned over, and changes both things enough 
       if (ratio(what) === 1) continue
       const turned = part.unit === 'K' ? right / ratio(what) ** 2 : right * ratio(what) ** 2
       const digits = turned.toExponential(6)
-      // A 5 comes next: two ways to round it, so the kit gives it no name.
-      if (digits[4] === '5') continue
+      // An exact half: two ways to round it, so the kit gives it no name.
+      if (/^5000/.test(digits.slice(4))) continue
       const typed = String(Number(part.unit === 'K' ? turned.toFixed(0) : turned.toPrecision(3)))
-      if (part.unit === 'K' && /\.5/.test(turned.toFixed(1))) continue
+      if (part.unit === 'K' && Math.abs((turned % 1) - 0.5) < 1e-6) continue
       expect({ prompt: p.prompt, typed, verdict: gradePart(part, { b: typed }).verdict }).toEqual({ prompt: p.prompt, typed, verdict: 'mistake' })
     }
   })
