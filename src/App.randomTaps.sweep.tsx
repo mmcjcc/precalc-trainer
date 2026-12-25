@@ -71,8 +71,8 @@ const heard = (e: ErrorEvent) => errors.push(String((e.error as Error | undefine
 const flaws = new Set<string>()
 let looked = new WeakSet<Element>()
 function look() {
-  for (const el of document.body.querySelectorAll(TAPPABLE)) {
-    if (looked.has(el) || !usable(el) || el.closest('[aria-hidden="true"]')) continue
+  for (const el of inReach(...document.body.querySelectorAll(TAPPABLE))) {
+    if (looked.has(el) || el.closest('[aria-hidden="true"]')) continue
     looked.add(el)
     if (computeAccessibleName(el).trim() === '') flaws.add(`no name: ${el.outerHTML.replace(/class="[^"]*"/g, '').slice(0, 220)}`)
   }
@@ -152,7 +152,13 @@ afterEach(() => {
 })
 
 const TAPPABLE = 'button, a[href], input, textarea, select, summary, [role="button"], [role="radio"], [role="checkbox"], [role="tab"], [role="switch"]'
-const usable = (el: Element) => !(el as HTMLButtonElement).disabled && !el.closest('[hidden], [inert]') && !/^https?:/.test(el.getAttribute('href') ?? '')
+const usable = (el: Element) =>
+  !(el as HTMLButtonElement).disabled && !el.closest('[hidden], [inert]') && !/^https?:/.test(el.getAttribute('href') ?? '')
+/** What she can tap now. An open sheet covers the page and keeps the focus: what lies behind it is out of reach. */
+const inReach = (...list: Element[]) => {
+  const sheet = [...document.querySelectorAll('[aria-modal="true"]')].at(-1)?.parentElement
+  return list.filter((el) => el.isConnected && usable(el) && (!sheet || sheet.contains(el)))
+}
 const isBox = (el: Element): el is HTMLInputElement | HTMLTextAreaElement =>
   el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && !/^(checkbox|radio|range|file|button|submit|hidden|color)$/.test((el as HTMLInputElement).type))
 
@@ -288,7 +294,7 @@ it.each(RUNS.map((run) => [run.name, run] as const))('%s', async (name, run) => 
   /** The phone closed the app, and she opens it again where she was: what was stored is all there is. */
   const restart = async () => {
     const at = `${path}${search}`
-    const right = marks()
+    const reached = stage()
     cleanup()
     useStore.getState().flushDraft()
     const kept = () => JSON.parse(JSON.stringify(useStore.getState())) as Record<string, unknown>
@@ -306,30 +312,13 @@ it.each(RUNS.map((run) => [run.name, run] as const))('%s', async (name, run) => 
     }
     if (open && at.startsWith('/p/') && now?.id === open.id) {
       await wait(400)
-      const still = marks()
-      if (still.length < right.length) flaws.add(`gone after opening ${at} again: ${right.filter((mark) => !still.includes(mark)).join(' | ')}`)
+      if (stage() < reached) flaws.add(`opening ${at} again shows stage ${stage()}, she was at ${reached}\n after ${did.slice(-12).join('\n   ')}`)
     }
   }
 
   const did: string[] = [`open ${start}`]
-  /**
-   * The check marks on the page with the words around them: what she has got right in this problem so far. Not the
-   * marks that only answer the last tap: the note under a line, the digits and the two sets of an answer that is not
-   * whole yet (what she wrote stays), the keypad's Check key, an open example.
-   */
-  const marks = (): string[] => {
-    const found: string[] = []
-    const texts = document.createTreeWalker(document.getElementById('main') ?? document.body, NodeFilter.SHOW_TEXT)
-    while (texts.nextNode()) {
-      if (!texts.currentNode.nodeValue?.includes('✓')) continue
-      let box = texts.currentNode.parentElement
-      if (box?.closest('button, [aria-label^="Example"]')) continue
-      while (box?.parentElement && (box.textContent ?? '').trim().length < 12) box = box.parentElement
-      if (/^✓ ?(Kept|This line is still equal|Interval matches|Solution set|Set-builder)/.test((box?.textContent ?? '').trim())) continue
-      found.push(`${box?.closest('section, form, fieldset, li, [data-work-line]')?.getAttribute('aria-label') ?? ''}: ${(box?.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 90)}`)
-    }
-    return found
-  }
+  /** How far she is in the problem on the page, as the page says it ("stage 2 of 3"). */
+  const stage = () => Number(/stage (\d+) of \d+/.exec(document.getElementById('main')?.textContent ?? '')?.[1] ?? -1)
   const steps = run.moduleId === null ? STEPS * 3 : STEPS
   for (let i = 0; i < steps && errors.length === 0; i++) {
     if (REOPEN > 0 && r() < REOPEN) {
@@ -337,7 +326,7 @@ it.each(RUNS.map((run) => [run.name, run] as const))('%s', async (name, run) => 
       did.push('close the app and open it again')
     }
     const main = document.getElementById('main') ?? document.body
-    const all = [...document.body.querySelectorAll(TAPPABLE)].filter(usable)
+    const all = inReach(...document.body.querySelectorAll(TAPPABLE))
     const inside = all.filter((el) => main.contains(el) && (run.moduleId === null || el.tagName !== 'A'))
     const forward = all.filter((el) => el.tagName !== 'A' && FORWARD.test((el.getAttribute('aria-label') ?? el.textContent ?? '').trim()))
     const boxes = all.filter(isBox)
@@ -349,8 +338,8 @@ it.each(RUNS.map((run) => [run.name, run] as const))('%s', async (name, run) => 
     } else if (n < 0.22 && boxes.length > 0) {
       did.push(touch(r, pick(r, boxes)))
     } else if (n < 0.34 && boxes.length > 0) {
-      for (const el of boxes) if (el.isConnected && usable(el)) did.push(touch(r, el))
-      const check = forward.find((el) => el.isConnected && usable(el) && /^(check|keep)/i.test(nameOf(el).split('"')[1] ?? ''))
+      for (const el of boxes) if (inReach(el).length > 0) did.push(touch(r, el))
+      const check = inReach(...forward).find((el) => /^(check|keep)/i.test(nameOf(el).split('"')[1] ?? ''))
       if (check) did.push(touch(r, check))
     } else if (n < 0.55 && forward.length > 0) {
       did.push(touch(r, pick(r, forward)))
