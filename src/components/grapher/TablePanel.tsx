@@ -71,8 +71,9 @@ export function TablePanel({ model, rows, stamp }: { model: GraphModel; rows: re
               </tr>
             </thead>
             <tbody>
-              {values.map((v) => (
-                <tr key={v.x} className="border-b border-navy-50">
+              {values.map((v, i) => (
+                // By place, not by x: from a start as large as 1e20 a step of 2 leads to the same x again.
+                <tr key={i} className="border-b border-navy-50">
                   <td className="py-1 pr-4">{formatNumber(v.x)}</td>
                   <td className={`py-1 ${Number.isNaN(v.y) ? 'text-navy/80' : ''}`}>{formatNumber(v.y)}</td>
                 </tr>

@@ -124,9 +124,9 @@ beforeEach(() => {
   window.addEventListener('error', heard)
   vi.spyOn(console, 'error').mockImplementation((...args) => {
     const thrown = args.find((a) => a instanceof Error) as Error | undefined
-    const said = args.map(String).join(' ')
+    const said = args.map((a) => String(a).slice(0, 160)).join(' | ')
     // A link to a problem that does not exist goes Home with a note, and is written down.
-    if (!/not wrapped in act|Not implemented|not configured to support act|^A problem link could not be opened/.test(said)) errors.push(`${said.slice(0, 200)}\n${thrown?.stack ?? ''}`)
+    if (!/not wrapped in act|Not implemented|not configured to support act|^A problem link could not be opened/.test(said)) errors.push(`${said.slice(0, 500)}\n${thrown?.stack ?? ''}`)
   })
   vi.spyOn(console, 'warn').mockImplementation(() => {})
   // What jsdom leaves out.
