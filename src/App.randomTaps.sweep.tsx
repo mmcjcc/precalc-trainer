@@ -24,6 +24,8 @@ vi.mock('@/components/Graph', () => ({ Graph: () => <div data-testid="graph-stub
 const STEPS = Number(process.env.ODD_STEPS ?? 150)
 const APP_RUNS = 64
 const ROUND = process.env.ODD_ROUND ?? '1'
+/** `ODD_REOPEN=0.2`: close and reopen the app before every fifth step, not only now and then. */
+const REOPEN = Number(process.env.ODD_REOPEN ?? 0)
 
 const only = process.env.ODD ?? ''
 const [part = 1, parts = 1] = (process.env.ODD_PART ?? '1/1').split('/').map(Number)
@@ -286,6 +288,7 @@ it.each(RUNS.map((run) => [run.name, run] as const))('%s', async (name, run) => 
   /** The phone closed the app, and she opens it again where she was: what was stored is all there is. */
   const restart = async () => {
     const at = `${path}${search}`
+    const right = marks()
     cleanup()
     useStore.getState().flushDraft()
     const kept = () => JSON.parse(JSON.stringify(useStore.getState())) as Record<string, unknown>
@@ -298,14 +301,41 @@ it.each(RUNS.map((run) => [run.name, run] as const))('%s', async (name, run) => 
     await wait(50)
     const now = useStore.getState().attempt
     if (open && at.startsWith('/p/') && now?.problemId === open.problemId && JSON.stringify(now.steps) !== JSON.stringify(open.steps)) {
-      const lines = (x: typeof open) => JSON.stringify(x.steps.map((step) => [step.text, step.correct]))
+      const lines = (x: typeof open) => JSON.stringify(x.steps.map((step) => step.text))
       flaws.add(`the lines of ${open.problemId} changed on opening the app again: ${lines(open)} -> ${lines(now)}\n after ${did.slice(-14).join('\n   ')}`)
+    }
+    if (open && at.startsWith('/p/') && now?.id === open.id) {
+      await wait(400)
+      const still = marks()
+      if (still.length < right.length) flaws.add(`gone after opening ${at} again: ${right.filter((mark) => !still.includes(mark)).join(' | ')}`)
     }
   }
 
   const did: string[] = [`open ${start}`]
+  /**
+   * The check marks on the page with the words around them: what she has got right in this problem so far. Not the
+   * marks that only answer the last tap: the note under a line, the digits and the two sets of an answer that is not
+   * whole yet (what she wrote stays), the keypad's Check key, an open example.
+   */
+  const marks = (): string[] => {
+    const found: string[] = []
+    const texts = document.createTreeWalker(document.getElementById('main') ?? document.body, NodeFilter.SHOW_TEXT)
+    while (texts.nextNode()) {
+      if (!texts.currentNode.nodeValue?.includes('✓')) continue
+      let box = texts.currentNode.parentElement
+      if (box?.closest('button, [aria-label^="Example"]')) continue
+      while (box?.parentElement && (box.textContent ?? '').trim().length < 12) box = box.parentElement
+      if (/^✓ ?(Kept|This line is still equal|Interval matches|Solution set|Set-builder)/.test((box?.textContent ?? '').trim())) continue
+      found.push(`${box?.closest('section, form, fieldset, li, [data-work-line]')?.getAttribute('aria-label') ?? ''}: ${(box?.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 90)}`)
+    }
+    return found
+  }
   const steps = run.moduleId === null ? STEPS * 3 : STEPS
   for (let i = 0; i < steps && errors.length === 0; i++) {
+    if (REOPEN > 0 && r() < REOPEN) {
+      await restart()
+      did.push('close the app and open it again')
+    }
     const main = document.getElementById('main') ?? document.body
     const all = [...document.body.querySelectorAll(TAPPABLE)].filter(usable)
     const inside = all.filter((el) => main.contains(el) && (run.moduleId === null || el.tagName !== 'A'))
