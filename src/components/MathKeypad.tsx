@@ -79,6 +79,8 @@ function Key({
   const repeated = useRef(false)
   /** The browser took this finger for a scroll. */
   const scrolls = useRef(false)
+  /** When a finger last lifted from this key and the page had no say about a click. */
+  const lifted = useRef(Number.NEGATIVE_INFINITY)
   const stop = () => clearTimeout(timer.current)
   useEffect(() => stop, [])
   const press = () => {
@@ -91,8 +93,10 @@ function Key({
     onPress()
   }
   const onTouchEnd = (e: TouchEvent<HTMLButtonElement>) => {
-    if (scrolls.current || !e.cancelable) return
-    e.preventDefault() // so no click comes after it
+    if (scrolls.current) return
+    // So no click comes after it. (Chrome doesn't ask the page while another finger is down, or while the page still glides.)
+    if (e.cancelable) e.preventDefault()
+    else lifted.current = Date.now()
     const key = e.currentTarget
     // Two fingers that lift together come in one list, for each of their keys.
     const finger = Array.from(e.changedTouches).find((t) => t.target instanceof Node && key.contains(t.target))
@@ -127,7 +131,9 @@ function Key({
       onPointerLeave={stop}
       onMouseDown={keepFocus.onMouseDown}
       onTouchEnd={byClick ? undefined : onTouchEnd}
-      onClick={press}
+      onClick={() => {
+        if (Date.now() - lifted.current > 500) press()
+      }}
       style={area ? { gridArea: area } : undefined}
       className={`${KEY} ${TONE[tone]}`}
     >

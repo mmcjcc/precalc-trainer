@@ -190,9 +190,9 @@ describe('on a touch screen (coarse pointer)', () => {
   describe('a finger', () => {
     const key = (name: string) => within(keypad()).getByRole('button', { name })
     /** Lifts from these keys at the same moment. True for a key whose touch the browser may still make a click of. */
-    const lift = (names: string[], at = { clientX: 0, clientY: 0 }) => {
+    const lift = (names: string[], { cancelable = true, ...at } = { clientX: 0, clientY: 0 } as { clientX: number; clientY: number; cancelable?: boolean }) => {
       const changedTouches = names.map((name, identifier) => ({ identifier, target: key(name), ...at }))
-      return names.map((name) => fireEvent.touchEnd(key(name), { changedTouches }))
+      return names.map((name) => fireEvent.touchEnd(key(name), { changedTouches, cancelable }))
     }
 
     it('types as it lifts, and the browser makes no click of it', () => {
@@ -208,11 +208,21 @@ describe('on a touch screen (coarse pointer)', () => {
       renderWithKeypad(<Line />)
       tapBox(line())
       for (const name of ['1', '2']) fireEvent.pointerDown(key(name))
-      lift(['1'])
+      // Chrome: nobody may cancel the first finger's lift while the second is still down.
+      lift(['1'], { clientX: 0, clientY: 0, cancelable: false })
       lift(['2'])
       expect(line().value).toBe('12')
       lift(['3', '4'])
       expect(line().value).toBe('1234')
+    })
+
+    it('types once where the browser makes a click all the same', () => {
+      renderWithKeypad(<Line />)
+      tapBox(line())
+      fireEvent.pointerDown(key('7'))
+      expect(lift(['7'], { clientX: 0, clientY: 0, cancelable: false })).toEqual([true])
+      fireEvent.click(key('7'))
+      expect(line().value).toBe('7')
     })
 
     it('types nothing when it scrolls the row of keys or slides off its key', () => {
