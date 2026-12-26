@@ -124,16 +124,23 @@ final class SafariTests: XCTestCase {
             pause(2.5)
             if box.exists { throw Trouble("the problem is still open") }
             picture("14-another-page")
-            for way in 0..<4 {
-                swipeFromTheEdge(way)
-                if box.waitForExistence(timeout: 4) {
-                    say("note swipe \(way) went back")
-                    picture("15-swiped-back")
-                    return
-                }
-                picture("15-swipe-\(way)")
+            if let way = swipeBack(to: box) {
+                say("note swipe \(way) went back")
+                picture("15-swiped-back")
+                return
             }
-            throw Trouble("no swipe went back")
+            // Two pages without any code: do these swipes go back there?
+            safari.open(URL(string: "http://localhost:8123/bare")!)
+            let next = page.links["The next page"].firstMatch
+            try see(next, "the bare page")
+            next.tap()
+            try see(page.staticTexts["bare-next"].firstMatch, "the next bare page")
+            pause(1)
+            picture("16-bare")
+            let bare = swipeBack(to: next)
+            picture("17-bare")
+            if let bare { throw Trouble("swipe \(bare) goes back on a bare page, but not on ours") }
+            say("note no swipe of this test goes back on a bare page either: only a finger can try it")
         }
 
         say("done")
@@ -175,6 +182,15 @@ final class SafariTests: XCTestCase {
         if line.maxY > top || line.minY < 60 { throw Trouble("her newest line is not in sight") }
     }
 
+    /// Tries the swipes until one brings this back; says which.
+    private func swipeBack(to element: XCUIElement) -> Int? {
+        for way in 0..<6 {
+            swipeFromTheEdge(way)
+            if element.waitForExistence(timeout: 3) { return way }
+        }
+        return nil
+    }
+
     /// One finger from the left edge across most of the screen, faster or slower.
     private func swipeFromTheEdge(_ way: Int) {
         let size = safari.frame.size
@@ -185,13 +201,21 @@ final class SafariTests: XCTestCase {
         case 0: corner.withOffset(CGVector(dx: 0, dy: y)).press(forDuration: 0.05, thenDragTo: to)
         case 1: corner.withOffset(CGVector(dx: 2, dy: y)).press(forDuration: 0, thenDragTo: to, withVelocity: .fast, thenHoldForDuration: 0)
         case 2: corner.withOffset(CGVector(dx: 2, dy: y)).press(forDuration: 0.1, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 0.2)
+        case 3: corner.withOffset(CGVector(dx: -1, dy: y)).press(forDuration: 0, thenDragTo: to, withVelocity: 600, thenHoldForDuration: 0)
+        case 4: corner.withOffset(CGVector(dx: 0.5, dy: y)).press(forDuration: 0, thenDragTo: to, withVelocity: 250, thenHoldForDuration: 0)
         default: corner.withOffset(CGVector(dx: 8, dy: y)).press(forDuration: 0, thenDragTo: to, withVelocity: .default, thenHoldForDuration: 0.1)
         }
     }
 
+    /// This is in the box, once the letters have arrived: a Mac with much to do lets them come one by one.
     private func wrote(_ line: String) throws {
-        let found = (box.value as? String ?? "").replacingOccurrences(of: " ", with: "")
-        if found != line { throw Trouble("in the box is \(found), not \(line)") }
+        let end = Date(timeIntervalSinceNow: 6)
+        while true {
+            let found = (box.value as? String ?? "").replacingOccurrences(of: " ", with: "")
+            if found == line { return }
+            if Date() > end { throw Trouble("in the box is \(found), not \(line)") }
+            pause(0.3)
+        }
     }
 
     /// "Which property justified that step?" is a question that may be skipped.

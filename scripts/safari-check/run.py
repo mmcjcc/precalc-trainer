@@ -43,6 +43,10 @@ class Site(http.server.SimpleHTTPRequestHandler):
         if path in ('/', '/index.html'):
             with open(os.path.join(Site.folder, 'index.html'), encoding='utf-8') as f:
                 self.answer('text/html', f.read().replace('</head>', '<script type="module" src="/notes.js"></script></head>', 1))
+        elif path in ('/bare', '/bare-next'):
+            # Two pages without any code, to compare: what the site does not do there either is not the site's fault.
+            words = '<a href="/bare-next">The next page</a> <a href="#further">Further down</a>' if path == '/bare' else 'This is the next page.'
+            self.answer('text/html', f'<!doctype html><meta name="viewport" content="width=device-width"><title>Bare</title><h1>{path[1:]}</h1><p>{words}</p>')
         elif path == '/notes.js':
             with open(os.path.join(HERE, 'notes.js'), encoding='utf-8') as f:
                 self.answer('text/javascript', f.read())
