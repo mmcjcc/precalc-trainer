@@ -65,6 +65,9 @@ app lets her see any function she is working with, on the phone or a computer, w
     a list that scrolls on its own, keeping the row she types in above the keypad. A wide screen (768 px and up, the
     tablet layout to come included): the rows on the left (23rem), the plane on the right, the points under it. The page
     fills the screen exactly; nothing scrolls behind it.
+    A phone on its side (`useSideways`, since 2026-12-26) has the rows on the left and the plane on the right over the whole
+    height, out to the edges of the screen; the title is for a screen reader only, RADIAN | DEGREE stands with the rows. On top
+    of each other the plane was 125 px high and two of its four buttons were cut off. The exam's calculator does the same.
 11. **Accessibility.** Every row is a labelled field ("Row 1"), its error tied to it (`aria-describedby`,
     `aria-invalid`); the plane is an image named by its window ("Graph, x from −10 to 10, y from −10 to 10") with a text
     description of each row ("Row 1, navy: the curve y = x^2 - 4." "Row 2, red: shading below its edge, y < 2x + 1, the
