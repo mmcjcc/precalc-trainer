@@ -58,7 +58,7 @@ setInterval(() => {
 }, 2000)
 
 // Fingers on the math keypad's keys, with the time since the first: v down, ^ up, c a click, x taken away (a scroll); t: how many
-// fingers the page counts; ! where the page has no say any more.
+// fingers the page counts; ! where the page has no say any more; > the key under a finger that lifts over another one.
 let fingers = []
 let first = 0
 let rest
@@ -67,8 +67,12 @@ for (const [type, sign] of Object.entries({ pointerdown: 'v', touchstart: 't', p
     const key = e.target.closest?.('.math-keypad button')
     if (!key) return
     if (!fingers.length) first = performance.now()
-    const name = type === 'touchstart' ? e.touches.length : key.textContent.trim() || key.getAttribute('aria-label')
-    fingers.push(`${sign}${name}@${Math.round(performance.now() - first)}${type.startsWith('touch') && !e.cancelable ? '!' : ''}`)
+    const name = (k) => k.textContent.trim() || k.getAttribute('aria-label')
+    const at = type === 'touchend' && [...e.changedTouches].find((t) => key.contains(t.target))
+    const under = at && document.elementFromPoint(at.clientX, at.clientY)
+    const other = at && !key.contains(under) ? `>${under?.closest('.math-keypad button') ? name(under.closest('button')) : 'none'}` : ''
+    const no = type.startsWith('touch') && !e.cancelable ? '!' : ''
+    fingers.push(`${sign}${type === 'touchstart' ? e.touches.length : name(key)}${other}@${Math.round(performance.now() - first)}${no}`)
     clearTimeout(rest)
     rest = setTimeout(() => {
       tell(`fingers: ${fingers.join(' ')}`)

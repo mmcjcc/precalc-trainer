@@ -306,7 +306,6 @@ final class SafariTests: XCTestCase {
         let to = beside ? CGPoint(x: a.midX < b.midX ? b.minX + 9 : b.maxX - 9, y: b.midY) : CGPoint(x: b.midX, y: a.midY < b.midY ? b.minY + 9 : b.maxY - 9)
         let both = (first + second).replacingOccurrences(of: "equals", with: "=")
         try types("quick taps on \(both)", { $0 == both + both + both + both }) { tapQuickly(at: [from, to, from, to, from, to, from, to], in: safari) }
-        // Which of the two lifts first is the simulator's affair.
         try types("two thumbs on \(both)", { Set($0) == Set(both) }) { tapWithTwoThumbs(CGPoint(x: a.midX, y: a.midY), CGPoint(x: b.midX, y: b.midY), in: safari) }
     }
 

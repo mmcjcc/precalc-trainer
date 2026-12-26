@@ -16,12 +16,13 @@ func tapQuickly(at places: [CGPoint], in app: XCUIApplication) -> String? {
     return nil
 }
 
-/// Two thumbs that come down together, and one lifts before the other. (A thumb that comes down later touches twice in the
-/// simulator: once for a moment at the start, too.)
+/// Two thumbs that come down together; the second lifts before the first. The simulator knows its fingers by their number only:
+/// when the first one lifts first, the page sees the second one slide over to its key. And a thumb that comes down later touches
+/// twice, once for a moment at the start, too.
 @MainActor
 func tapWithTwoThumbs(_ a: CGPoint, _ b: CGPoint, in app: XCUIApplication) -> String? {
     let answers = Answers()
-    return send([(a, 0, 0.1), (b, 0, 0.18)], on: app.frame.size, to: answers) ?? answers.wait(for: 1)
+    return send([(a, 0, 0.18), (b, 0, 0.1)], on: app.frame.size, to: answers) ?? answers.wait(for: 1)
 }
 
 @MainActor
