@@ -4,6 +4,7 @@
  */
 import { useId, useMemo } from 'react'
 import { Link } from 'react-router-dom'
+import { EXAM } from '@/appInfo'
 import { satOpen } from '@/content/sat/gate'
 import { getSatSkill, satSkillIds } from '@/content/sat/skills'
 import type { SatSection } from '@/content/sat/types'
@@ -56,7 +57,7 @@ function Section({ results }: { results: readonly SatResult[] }) {
     <section aria-labelledby={titleId} className="space-y-4 rounded-2xl border border-navy-100 bg-white p-4" data-sat-progress="">
       <div>
         <h2 id={titleId} className="text-lg font-semibold text-navy">
-          SAT practice
+          {EXAM.practice}
         </h2>
         {answered > 0 && (
           <p className="mt-0.5 text-navy">

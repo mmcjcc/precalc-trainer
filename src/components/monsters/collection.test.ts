@@ -7,7 +7,7 @@ import { mistakeIsLive } from '@/content/sat/gate'
 import { ERROR_PATTERNS } from '@/engine'
 import { computeRewards, emptyRewards, type Ev } from '@/store'
 import { monsterCollection, monsterEntry, monsterStateWords, tallyLine } from './collection'
-import { SPECIES, speciesForEdition } from './species'
+import { SPECIES } from './species'
 
 const DAY = 86_400_000
 const NOW = new Date(2026, 9, 21, 12).getTime()
@@ -81,7 +81,7 @@ describe('a monster’s state', () => {
 })
 
 describe('the collection', () => {
-  it('every species of the edition, every variant she can meet once, the met ones first; "N squashed · M on the loose"', () => {
+  it('every species, every variant she can meet once, the met ones first; "N squashed · M on the loose"', () => {
     const events = [
       rejected('a', 'ineq.linear', at(6), 'flip_on_add'),
       done('b', 'ineq.linear', at(5)),
@@ -108,12 +108,7 @@ describe('the collection', () => {
     expect(c.species.filter((s) => s.squashed + s.onTheLoose === 0)).toHaveLength(SPECIES.length - 2)
   })
 
-  it('the store app’s collection has the math species only; a chemistry card has no monster there', () => {
-    const events = [wrongCheck('a', 'sf.count', at(1), 'sf_leading_zeros')]
-    const store = monsterCollection(cardsOf(events), speciesForEdition(true))
-    expect(store.species.every((s) => s.species.subject === 'math')).toBe(true)
-    expect(store.onTheLoose).toBe(0)
-    const family = monsterCollection(cardsOf(events), speciesForEdition(false))
-    expect(family.onTheLoose).toBe(1)
+  it('a chemistry card has its monster too', () => {
+    expect(monsterCollection(cardsOf([wrongCheck('a', 'sf.count', at(1), 'sf_leading_zeros')]), SPECIES).onTheLoose).toBe(1)
   })
 })

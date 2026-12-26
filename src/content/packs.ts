@@ -8,27 +8,15 @@ import { MODULE_OUTLINES } from './catalog.generated'
 import type { ModuleOutline, PackId } from './outline'
 import { getModule, moduleLoaded } from './registry'
 
-/**
- * The store app has no chemistry and no reading and writing (edition.ts), and its build leaves their files out. For that
- * the edition is tested in these words, which the build replaces; storeFiles.test.ts keeps the lists of folders right.
- */
-const store = import.meta.env.VITE_EDITION === 'store'
-const leftOut = () => Promise.reject(new Error('This edition does not have it'))
-
 const PACKS: Record<Exclude<PackId, 'lesson'>, () => Promise<unknown>> = {
   math: () => import('./modules/packs/math'),
   geometry: () => import('./modules/packs/geometry'),
-  chemistry: store ? leftOut : () => import('./modules/packs/chemistry'),
-  readingWriting: store ? leftOut : () => import('./modules/packs/readingWriting'),
+  chemistry: () => import('./modules/packs/chemistry'),
+  readingWriting: () => import('./modules/packs/readingWriting'),
 }
 
 /** Every lesson folder by itself: a new one is found by its folder. */
-const LESSON_FILES = store
-  ? import.meta.glob(['./lessons/*/index.ts', '!./lessons/{acidStrength,acidsBases,aqueous,colligative,electrochem,enthalpy,equilibrium,freeEnergy,gasLaws,heatFlow,hydrocarbons,idealGas,limitingReactants,matter,netIonic,nuclear,phScale,phaseChanges,reactionRates,redox,solubilityProduct,solutions,statesOfMatter,stoichiometry,titration,unitConversion}/index.ts'])
-  : import.meta.glob('./lessons/*/index.ts')
-
-/** Does this build have the folder? */
-export const hasLesson = (id: string): boolean => Object.hasOwn(LESSON_FILES, `./lessons/${id}/index.ts`)
+const LESSON_FILES = import.meta.glob('./lessons/*/index.ts')
 
 const OUTLINES: ReadonlyMap<string, ModuleOutline> = new Map(MODULE_OUTLINES.map((o) => [o.id, o]))
 

@@ -3,7 +3,6 @@ import { APP_NAME } from '@/appInfo'
 import { focusPageHeading } from '@/components/PageAnnouncer'
 import { COURSES, unitsWithModules, type CourseDef } from '@/content'
 import { satOpen } from '@/content/sat/gate'
-import { STORE } from '@/edition'
 import { classTypes } from '@/session/buildSet'
 import { CALC_LABEL, type CalcId } from '@/shared/types'
 import { useSettings, useStore } from '@/store'
@@ -21,6 +20,8 @@ function isTest(course: CourseDef): boolean {
 
 /** "Functions and their graphs, polynomial and rational functions, ...": what a class covers, from its units. */
 export function courseBlurb(course: CourseDef): string {
+  // One class for both sections, whose own units are math alone.
+  if (course.id === 'sat' && satOpen()) return 'Math, and Reading and Writing: short sets, every skill, and timed practice tests'
   const units = unitsWithModules(course)
   if (units.length === 0) {
     return course.units.map((u) => u.title).join(', ')
@@ -105,9 +106,7 @@ export function Welcome() {
             Welcome to {APP_NAME}
           </h1>
           <p className="text-navy/80">
-            {STORE
-              ? 'Practice that checks every line you write and names the mistake the moment it happens.'
-              : 'Practice that checks your work as you go and names a mistake the moment it happens.'}
+            Practice that checks your work as you go and names a mistake the moment it happens.
           </p>
         </header>
         <CalculatorChoice />

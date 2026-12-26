@@ -114,7 +114,7 @@ function sectionNeeds(section: SatSection): { skill: SatSkillId; need: number }[
 }
 
 export interface TestOffer {
-  /** False: this build has no such section (the store app has no reading), so show nothing about it. */
+  /** False: there are no questions for such a section, so show nothing about it. */
   exists: boolean
   /** She can start it. */
   ok: boolean

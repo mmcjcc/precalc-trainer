@@ -544,11 +544,11 @@ describe('Home: classes and units', () => {
     expect(row(geoCard, 'Area and volume')).toBe('Area and volume')
     expect(document.querySelector('[data-sat-home]')!.textContent).not.toMatch(/coming/i)
 
-    expect(screen.getByText(/SAT is a trademark registered by the College Board, which is not affiliated with/)).toBeTruthy()
+    expect(screen.getByText(/SAT® is a trademark registered by the College Board, which is not affiliated with/)).toBeTruthy()
   })
 
   it('shows the SAT notice on both SAT classes and nowhere else', () => {
-    const notice = () => screen.queryByText(/SAT is a trademark/)
+    const notice = () => screen.queryByText(/SAT® is a trademark/)
     renderHome('/c/satrw')
     expect(notice()).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Chemistry' }))

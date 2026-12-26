@@ -12,8 +12,6 @@ import { MOMENT_MS, useJuice } from './useJuice'
 vi.mock('@/edition', () => ({
   EDITION: 'store',
   STORE: true,
-  STORE_SKIPS_SUBJECTS: ['Chemistry'],
-  includesSubject: (subject: string | undefined) => subject !== 'Chemistry',
 }))
 
 let played: PlayedCue[] = []

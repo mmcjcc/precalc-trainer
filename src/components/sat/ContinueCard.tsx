@@ -1,5 +1,6 @@
 import { useId, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { EXAM } from '@/appInfo'
 import { satOpen } from '@/content/sat/gate'
 import { loadRun, runPosition, timeLeft, timeUp, type SatRunState } from '@/session/sat/run'
 import { clockText, runTitle, SECTION_TITLE } from './words'
@@ -31,7 +32,7 @@ export function SatContinueCard({ primary }: { primary: boolean }) {
     <section aria-labelledby={titleId} className="rounded-2xl border border-gold bg-gold-100 p-4" data-sat-continue="">
       <p className="text-xs font-semibold uppercase tracking-wide text-gold-text">Pick up where you left off</p>
       <h2 id={titleId} className="mt-1 text-lg font-semibold text-navy">
-        SAT practice
+        {EXAM.practice}
       </h2>
       <p className="mt-1 text-sm text-navy/80">{whereText(run)}</p>
       <Link

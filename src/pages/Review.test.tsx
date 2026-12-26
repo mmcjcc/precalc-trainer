@@ -92,7 +92,7 @@ describe('Unit 1 review', () => {
     expect(useStore.getState().settings.testMode).toBe(false)
     expect(useStore.getState().events.filter((e) => e.t === 'problem_abandoned')).toEqual([])
     // Not an SAT page.
-    expect(screen.queryByText(/SAT is a trademark/)).toBeNull()
+    expect(screen.queryByText(/SAT® is a trademark/)).toBeNull()
   }, 120000)
 
   it('an untimed set is not timed even when she has Test mode on, and leaves it on', async () => {
@@ -182,7 +182,7 @@ describe('SAT practice set review', () => {
   it('offers 8, 12 or 22 problems, scales the timer from 35 minutes for 22, and never stops her when time is up', async () => {
     const view = renderReview('/review/sat')
     expect(screen.getByRole('heading', { name: 'SAT practice set' })).toBeTruthy()
-    expect(screen.getByText(/SAT is a trademark/)).toBeTruthy()
+    expect(screen.getByText(/SAT® is a trademark/)).toBeTruthy()
     expect(screen.getByRole('radio', { name: '8' })).toBeTruthy()
     expect(screen.getByRole('radio', { name: '12' })).toBeTruthy()
     expect(screen.getByRole('radio', { name: '22', checked: true })).toBeTruthy()

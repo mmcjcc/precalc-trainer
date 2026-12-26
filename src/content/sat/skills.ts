@@ -3,7 +3,6 @@
  * skills, in lists of their own, because the class sets, the reviews and the quests walk the math lists.
  * The questions of a skill are the item files in content/sat/items; `types` only names the class lessons behind it.
  */
-import { includesSubject } from '@/edition'
 import type { ModuleId } from '@/shared/types'
 import { getModule, hasModule } from '../registry'
 import type { SatMathSkillId, SatRwSkillId, SatSkillId } from './types'
@@ -326,9 +325,9 @@ export function getSatSkill(id: string): AnySatSkillDef | undefined {
   return SAT_SKILLS.find((k) => k.id === id) ?? SAT_RW_SKILLS.find((k) => k.id === id)
 }
 
-/** The skills this edition practises: the store app has math only. */
+/** Every skill, math first. */
 export function satSkillIds(): SatSkillId[] {
-  return [...SAT_SKILLS.map((k) => k.id), ...(includesSubject('English') ? SAT_RW_SKILLS.map((k) => k.id) : [])]
+  return [...SAT_SKILLS, ...SAT_RW_SKILLS].map((k) => k.id)
 }
 
 export function getSatDomain(id: string): SatDomainDef | undefined {
@@ -356,8 +355,6 @@ export function domainTypeRefs(domainId: SatDomainId): SatTypeRef[] {
   for (const skill of skillsInDomain(domainId)) {
     for (const ref of skill.types) {
       if (!hasModule(ref.moduleId)) continue
-      const mod = getModule(ref.moduleId)
-      if (!includesSubject(mod.subject)) continue
       let set = byModule.get(ref.moduleId)
       if (!set) {
         set = new Set<string>()

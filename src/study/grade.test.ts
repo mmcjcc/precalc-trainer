@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { mulberry32 } from '@/content/rng'
-import { allStarterDecks } from './starterDecks'
+import { starterDecks } from './starterDecks'
 import { gradeStudyAnswer, normalizeStudyAnswer, pickTestCards, studyAnswersMatch, testAnswerSide } from './grade'
 
 describe('a typed answer', () => {
@@ -231,7 +231,7 @@ describe('a slip in the spelling, or another word', () => {
 })
 
 describe('the starter decks', () => {
-  it.each(allStarterDecks().map((d) => [d.id, d] as const))('%s: every card takes its own answer and no other card’s', (_, deck) => {
+  it.each(starterDecks().map((d) => [d.id, d] as const))('%s: every card takes its own answer and no other card’s', (_, deck) => {
     const side = testAnswerSide(deck.cards)
     const answers = deck.cards.map((c) => c[side])
     const bad: string[] = []

@@ -118,7 +118,7 @@ describe('the start', { timeout: 60_000 }, () => {
     expect(document.querySelectorAll('[data-sat-hub] [data-primary-action]')).toHaveLength(1)
     press('Take the Math test')
     const dialog = screen.getByRole('dialog', { name: 'Practice test, Math' })
-    expect(within(dialog).getByText(/SAT is a trademark/)).toBeTruthy()
+    expect(within(dialog).getByText(/SAT® is a trademark/)).toBeTruthy()
     expect(dialog.textContent).toMatch(/Finish it on this device/)
     // Nobody who is new has met any of them.
     expect(dialog.querySelector('[data-sat-seen]')).toBeNull()

@@ -10,8 +10,7 @@ import type { ErrorPatternId, ErrorPatternInfo } from '@/shared/types'
 import type { SatSlip, SatSlipsDef } from './types'
 
 const math = import.meta.glob<SatSlipsDef>('./items/math/*.slips.ts', { eager: true, import: 'default' })
-// The store edition is math only, so its build leaves the reading mistakes out.
-const reading = import.meta.env.VITE_EDITION === 'store' ? {} : import.meta.glob<SatSlipsDef>('./items/rw/*.slips.ts', { eager: true, import: 'default' })
+const reading = import.meta.glob<SatSlipsDef>('./items/rw/*.slips.ts', { eager: true, import: 'default' })
 
 export interface PlacedSlip extends SatSlip {
   wave: number

@@ -7,7 +7,6 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { getCourse, unitsWithModules } from '@/content'
-import { setSatGateForTests } from '@/content/sat/gate'
 import { CALC_LABEL } from '@/shared/types'
 import { resetStoreForTests, useStore } from '@/store'
 import { Home } from './Home'
@@ -16,15 +15,9 @@ import { courseBlurb } from './Welcome'
 vi.mock('@/edition', () => ({
   EDITION: 'store',
   STORE: true,
-  STORE_SKIPS_SUBJECTS: ['Chemistry'],
-  includesSubject: (subject: string | undefined) => subject !== 'Chemistry',
 }))
 
-beforeEach(() => {
-  // The old SAT sets, as they are until the new practice is live (pages/sat/Sat.test.tsx has what comes after).
-  setSatGateForTests(false)
-  resetStoreForTests()
-})
+beforeEach(resetStoreForTests)
 
 function renderHome(path = '/') {
   return render(
@@ -62,20 +55,18 @@ describe('the store app’s first run', () => {
     expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1, name: 'Math Trainer' }))
   })
 
-  it('offers SAT Math Prep in the Welcome picker and opens Home on the SAT tab when picked', { timeout: 120_000 }, () => {
+  it('offers every class; the exam practice asks for no unit and opens at once', { timeout: 120_000 }, async () => {
     renderHome()
-    expect(screen.getByRole('heading', { level: 1, name: 'Welcome to Math Trainer' })).toBeTruthy()
-    expect(screen.queryByRole('button', { name: /^Chemistry/ })).toBeNull()
-    const satBtn = screen.getByRole('button', { name: /^SAT Math Prep/ })
-    expect(satBtn.textContent).toMatch(/Algebra, Advanced Math/)
-    fireEvent.click(satBtn)
+    const classes = screen.getAllByRole('listitem').map((li) => li.querySelector('span')!.textContent)
+    expect(classes).toEqual(['Precalculus', 'Chemistry', 'Geometry', 'College Exam Prep'])
+    const exam = screen.getByRole('button', { name: /^College Exam Prep/ })
+    expect(exam.textContent).toMatch(/Math, and Reading and Writing: .*practice tests/)
+    fireEvent.click(exam)
 
-    const settings = useStore.getState().settings
-    expect(settings.courseId).toBe('sat')
-    expect(settings.unitByCourse?.sat).toBe('sat-algebra')
+    expect(useStore.getState().settings.courseId).toBe('sat')
     expect(screen.queryByRole('heading', { name: 'Welcome to Math Trainer' })).toBeNull()
-    expect(screen.getByRole('button', { name: 'SAT Math Prep', pressed: true })).toBeTruthy()
-    expect(screen.getByRole('heading', { name: 'SAT practice set' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'College Exam Prep', pressed: true })).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: 'Quick 10' }, { timeout: 60_000 })).toBeTruthy()
   })
 
   it('Back returns to the classes; "Not sure?" starts at the first unit', { timeout: 120_000 }, () => {
@@ -107,7 +98,8 @@ describe('the store app’s first run', () => {
   it('says what each class covers, from its units', () => {
     const blurb = courseBlurb(getCourse('precalc')!)
     expect(blurb.startsWith('Functions and their graphs, ')).toBe(true)
-    const satBlurb = courseBlurb(getCourse('sat')!)
-    expect(satBlurb).toBe('Algebra, Advanced Math, Problem-Solving and Data Analysis, Geometry and Trigonometry')
+    expect(courseBlurb(getCourse('chemistry')!)).toMatch(/^[A-Z][^A-Z]+, /)
+    // The practice has both sections, though the class's own units are math alone.
+    expect(courseBlurb(getCourse('sat')!)).toMatch(/Reading and Writing/)
   })
 })

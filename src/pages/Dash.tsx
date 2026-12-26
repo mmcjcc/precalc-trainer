@@ -11,9 +11,8 @@ import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { monsterCollection, type MonsterEntry } from '@/components/monsters/collection'
 import { MonsterArt } from '@/components/monsters/MonsterArt'
-import { speciesForEdition } from '@/components/monsters/species'
+import { SPECIES } from '@/components/monsters/species'
 import { DashGame } from '@/components/dash/DashGame'
-import { STORE } from '@/edition'
 import { DASH_DAY_CAP, dashBestOf, dashTokens, dayKey, useEvents, useRewards, useRewardsOn, useStore } from '@/store'
 
 type Screen = { kind: 'menu' } | { kind: 'running'; seed: number } | { kind: 'over'; score: number; recorded: boolean }
@@ -34,7 +33,7 @@ export default function DashPage() {
   const [runner, setRunner] = useState<string | null>(null)
 
   const caught = useMemo(() => {
-    const collection = monsterCollection(view.cards, speciesForEdition(STORE))
+    const collection = monsterCollection(view.cards, SPECIES)
     const out: { entry: MonsterEntry; speciesName: string }[] = []
     for (const s of collection.species) {
       for (const m of s.monsters) if (m.status !== 'unseen') out.push({ entry: m, speciesName: s.species.name })
@@ -47,7 +46,7 @@ export default function DashPage() {
   const demo = testMode && caught.length === 0
   const runners = useMemo(() => {
     if (!demo) return caught.map(({ entry, speciesName }) => ({ id: entry.id, label: `${speciesName}: ${entry.title}`, species: false }))
-    return speciesForEdition(STORE).map((s) => ({ id: s.id, label: s.name, species: true }))
+    return SPECIES.map((s) => ({ id: s.id, label: s.name, species: true }))
   }, [caught, demo])
 
   const today = dayKey(Date.now())

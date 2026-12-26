@@ -1,7 +1,6 @@
 /**
  * Can the saved attempt still be opened? A saved attempt can outlive its problem: a module or template renamed or
- * retired, a build without the class it was for (the store app has no chemistry), or a generator that no longer
- * builds that seed. Its problem route would send her straight back to Home (pages/Problem.tsx), so an attempt that
+ * retired, or a generator that no longer builds that seed. Its problem route would send her straight back to Home (pages/Problem.tsx), so an attempt that
  * fails this is never asked about when she opens another problem; the problem she opens replaces it. Home asks the
  * quicker attemptListed.ts. The lesson's files must be loaded (components/ContentGate.tsx). Her events, and so her mastery and progress, are untouched. Her own problem ("Check my own problem")
  * resolves when its constructor still builds her statement as the same problem.

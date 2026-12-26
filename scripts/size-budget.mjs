@@ -1,6 +1,5 @@
 /**
  * Keeps the first load small: `node scripts/size-budget.mjs [dist]`, after a build (.github/workflows/ci.yml, deploy.yml).
- * `--store` for the store app's build, which has no chemistry and no reading and writing (src/content/packs.ts).
  * Reads the build's manifest, follows the static imports from index.html, and fails when the JavaScript a phone must
  * fetch before the first screen is over the budget, gzipped. One careless import can bring back mathjs and every lesson:
  * docs/progress/content-on-demand.md says how to find it. The other rows are for the reader; they have no budget.
@@ -12,9 +11,7 @@ import { gzipSync } from 'node:zlib'
 /** kB (1,000 bytes), gzipped. Measured 246 on 2026-12-24; each new lesson's titles cost about 0.5. */
 const FIRST_LOAD_KB = 300
 
-const args = process.argv.slice(2)
-const store = args.includes('--store')
-const dist = args.find((a) => !a.startsWith('--')) ?? 'dist'
+const dist = process.argv[2] ?? 'dist'
 const manifest = JSON.parse(readFileSync(join(dist, '.vite', 'manifest.json'), 'utf8'))
 
 /** The files a chunk needs before it can run, itself included. */
@@ -55,10 +52,8 @@ const more = (label, sources) => {
 const problem = (pack, flow) => ['src/pages/Problem.tsx', `src/content/modules/packs/${pack}.ts`, `src/pages/flows/${flow}.tsx`]
 more('+ first problem, precalculus (inequality)', problem('math', 'InequalityFlow'))
 more('+ first problem, geometry', problem('geometry', 'GeometryFlow'))
-if (!store) {
-  more('+ first problem, chemistry (mole)', problem('chemistry', 'MoleFlow'))
-  more('+ first problem, SAT reading lesson', problem('readingWriting', 'SatRwFlow'))
-}
+more('+ first problem, chemistry (mole)', problem('chemistry', 'MoleFlow'))
+more('+ first problem, SAT reading lesson', problem('readingWriting', 'SatRwFlow'))
 more('+ Study', ['src/pages/Study.tsx'])
 more('+ Progress', ['src/pages/Progress.tsx'])
 more('+ SAT practice', ['src/pages/sat/SatHub.tsx'])

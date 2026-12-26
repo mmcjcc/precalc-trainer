@@ -6,19 +6,18 @@ import { describe, expect, it } from 'vitest'
 import { ionDisplay } from '@/engine'
 import { ELEMENTS } from '@/engine/chem/elements'
 import { transitionGlossary } from '@/content/modules/satrw/transitions'
-import { STORE_SKIPS_SUBJECTS } from '@/edition'
 import { checkTitle, prepareCards, STUDY_LIMITS } from '@/store/studySets'
-import { allStarterDecks, elementsForDeck, polyatomicIonsForDeck, starterDecks, UNIT_CIRCLE_VALUES } from './starterDecks'
+import { elementsForDeck, polyatomicIonsForDeck, starterDecks, UNIT_CIRCLE_VALUES } from './starterDecks'
 
 function deck(id: string) {
-  const found = allStarterDecks().find((d) => d.id === id)
+  const found = starterDecks().find((d) => d.id === id)
   if (!found) throw new Error(`no starter deck ${id}`)
   return found
 }
 
 describe('starter decks', () => {
   it('every deck fits the study-set limits with nothing dropped', () => {
-    const decks = allStarterDecks()
+    const decks = starterDecks()
     expect(decks.length).toBeGreaterThanOrEqual(8)
     expect(new Set(decks.map((d) => d.id)).size).toBe(decks.length)
     expect(new Set(decks.map((d) => d.title)).size).toBe(decks.length)
@@ -33,23 +32,6 @@ describe('starter decks', () => {
       expect(prepared.cards.length).toBe(d.cards.length)
       expect(new Set(d.cards.map((c) => c.term)).size).toBe(d.cards.length)
     }
-  })
-
-  it('only chemistry and SAT decks carry a store-skipped subject', () => {
-    for (const d of allStarterDecks()) {
-      if (d.subject !== undefined) expect(STORE_SKIPS_SUBJECTS).toContain(d.subject)
-    }
-    expect(deck('polyatomic-ions').subject).toBe('Chemistry')
-    expect(deck('chem-vocab').subject).toBe('Chemistry')
-    expect(deck('chem-electrons').subject).toBe('Chemistry')
-    expect(deck('element-symbols').subject).toBe('Chemistry')
-    expect(deck('sat-transitions').subject).toBe('English')
-    expect(deck('unit-circle').subject).toBeUndefined()
-    expect(deck('geometry-theorems').subject).toBeUndefined()
-  })
-
-  it('the family build shows every deck', () => {
-    expect(starterDecks()).toEqual(allStarterDecks())
   })
 
   it('unit-circle exact values agree with Math', () => {

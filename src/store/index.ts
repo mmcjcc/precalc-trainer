@@ -296,7 +296,7 @@ const UNREADABLE: Record<string, string> = {
   settings: 'your settings',
   attempt: 'the problem you had open',
   studySets: 'your study sets',
-  satResults: 'your SAT results',
+  satResults: 'your exam practice results',
 }
 let draftTimer: ReturnType<typeof setTimeout> | null = null
 let pendingDraft: string | null = null

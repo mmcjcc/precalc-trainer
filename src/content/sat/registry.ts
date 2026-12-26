@@ -2,7 +2,6 @@
  * Every SAT item in the app. Item files are found by their name (items/README.md), one chunk each, and load on the first
  * SAT screen: call `loadSatItems()` and wait for it before anything else here.
  */
-import { includesSubject } from '@/edition'
 import { bankItem, bankRef, parseRef, templateItem, templateRef } from './build'
 import { readBank } from './bankJson'
 import type { SatBankItem, SatItem, SatItemsDef, SatLevel, SatFormat, SatPool, SatSkillId, SatTemplate } from './types'
@@ -11,10 +10,8 @@ import type { SatBankItem, SatItem, SatItemsDef, SatLevel, SatFormat, SatPool, S
 type Load<T> = Record<string, () => Promise<T>>
 
 const mathFiles: Load<SatItemsDef> = import.meta.glob<SatItemsDef>('./items/math/*.items.ts', { import: 'default' })
-// Written as a test of the edition itself, so the store build carries no reading chunk.
-const store = import.meta.env.VITE_EDITION === 'store'
-const rwFiles: Load<SatItemsDef> = store ? {} : import.meta.glob<SatItemsDef>('./items/rw/*.items.ts', { import: 'default' })
-const bankFiles: Load<unknown> = store ? {} : import.meta.glob<unknown>('./items/rw/bank/*.json', { import: 'default' })
+const rwFiles: Load<SatItemsDef> = import.meta.glob<SatItemsDef>('./items/rw/*.items.ts', { import: 'default' })
+const bankFiles: Load<unknown> = import.meta.glob<unknown>('./items/rw/bank/*.json', { import: 'default' })
 
 interface Loaded {
   templates: Map<string, { skill: SatSkillId; template: SatTemplate }>
@@ -38,9 +35,8 @@ async function read(drafts: boolean): Promise<Loaded> {
   await import('../modules/satrw/mistakes')
   const { SAT_SLIP_CLASHES } = await import('./slips')
   const out: Loaded = { templates: new Map(), bank: new Map(), problems: [...SAT_SLIP_CLASHES] }
-  const reading = includesSubject('English')
   const all = async <T,>(files: Load<T>) => Promise.all(Object.entries(files).map(async ([path, load]) => [path, await load()] as const))
-  const [defs, banks] = await Promise.all([all(reading ? { ...mathFiles, ...rwFiles } : mathFiles), all(reading ? bankFiles : {})])
+  const [defs, banks] = await Promise.all([all({ ...mathFiles, ...rwFiles }), all(bankFiles)])
 
   const add = (path: string, def: SatItemsDef) => {
     if (def.skill !== skillOfFile(path)) out.problems.push(`${path} holds ${def.skill}: name the file for its skill`)

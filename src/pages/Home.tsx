@@ -4,7 +4,7 @@ import { APP_NAME } from '@/appInfo'
 import { A2HSCard } from '@/components/A2HSCard'
 import { focusPageHeading } from '@/components/PageAnnouncer'
 import { SaveNotice } from '@/components/SaveNotice'
-import { includesSubject, STORE } from '@/edition'
+import { STORE } from '@/edition'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { PageScreen } from '@/components/ErrorScreens'
 import { UnitPath } from '@/components/path/UnitPath'
@@ -110,16 +110,9 @@ function homeClass(id: string): string {
   return id === 'satrw' && satOpen() ? 'sat' : id
 }
 
-/** Courses that have something to practise in the active edition. A course with no problem types stays hidden. */
+/** Courses that have something to practise. A course with no problem types stays hidden. */
 function visibleCourses(): CourseDef[] {
-  return COURSES.filter((course) => {
-    if (homeClass(course.id) !== course.id) return false
-    const units = unitsWithModules(course)
-    if (units.length > 0) {
-      return units.some((unit) => modulesInUnit(unit).some((m) => includesSubject(m.subject)))
-    }
-    return classTypes(course).length > 0
-  })
+  return COURSES.filter((course) => homeClass(course.id) === course.id && (unitsWithModules(course).length > 0 || classTypes(course).length > 0))
 }
 
 function eventCourseId(event: Ev): string | null {
@@ -175,7 +168,6 @@ function courseTemplates(course: CourseDef): { module: ModuleDef; template: Temp
   if (unitsWithModules(course).length > 0) {
     for (const unit of course.units) {
       for (const module of modulesInUnit(unit)) {
-        if (!includesSubject(module.subject)) continue
         for (const template of module.templates) out.push({ module, template })
       }
     }
@@ -184,7 +176,6 @@ function courseTemplates(course: CourseDef): { module: ModuleDef; template: Temp
   for (const ct of classTypes(course)) {
     if (!hasModule(ct.moduleId)) continue
     const module = getModule(ct.moduleId)
-    if (!includesSubject(module.subject)) continue
     const template = module.templates.find((t) => t.id === ct.templateId)
     if (template) out.push({ module, template })
   }
@@ -755,9 +746,7 @@ function HomeScreen() {
         <h1 className={`${phone ? 'text-2xl' : 'text-3xl'} font-semibold text-navy`}>{APP_NAME}</h1>
         {!phone && (
           <p className="max-w-2xl text-navy/80">
-            {STORE
-              ? 'Practice that checks your work as you go. Every line is checked against the one before it, and a mistake gets named the moment it happens.'
-              : 'Practice that checks your work as you go. In math, every line is checked against the one before it; in science, every answer is checked with its units and figures. A mistake gets named the moment it happens.'}
+            Practice that checks your work as you go. In math, every line is checked against the one before it; in science, every answer is checked with its units and figures. A mistake gets named the moment it happens.
           </p>
         )}
       </header>
@@ -839,7 +828,7 @@ function HomeScreen() {
       {satHub ? (
         // A boundary of its own: when the hub or its questions do not load, the classes above stay, to choose another.
         <ErrorBoundary resetKey={satSection} fallback={(error, reset) => <PageScreen error={error} reset={reset} />}>
-          <Suspense fallback={<p role="status">Getting SAT practice…</p>}>
+          <Suspense fallback={<p role="status">Getting the practice questions…</p>}>
             <SatHub key={satSection} section={satSection} />
           </Suspense>
         </ErrorBoundary>

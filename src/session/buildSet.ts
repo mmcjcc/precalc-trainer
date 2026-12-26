@@ -19,7 +19,6 @@
  */
 import { domainTypeRefs, getModule, getSatDomainByUnit, hasModule, modulesInUnit, type CourseDef } from '@/content'
 import { mixSeed } from '@/content/rng'
-import { includesSubject } from '@/edition'
 import { stepByStepType } from '@/problem/solveStyle'
 import { defaultKnobs, flagsFromKnobs } from '@/problem/url'
 import { computeRewards, DEFAULT_DAILY_GOAL, openCards, REVIEW_AFTER_MS, skillRings, type RingLevel } from '@/store/rewards'
@@ -62,7 +61,6 @@ export function classTypes(course: CourseDef): ClassType[] {
     const unitMods = modulesInUnit(unit)
     if (unitMods.length > 0) {
       for (const module of unitMods) {
-        if (!includesSubject(module.subject)) continue
         for (const template of module.templates) {
           if (seen.has(template.id)) continue
           seen.add(template.id)

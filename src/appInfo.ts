@@ -22,7 +22,16 @@ export const FONT_FROM_GOOGLE: boolean = !STORE
 
 /** The same words wherever the app talks about the SAT. The SAT pages add whose questions theirs are (components/sat/SatNotice). */
 export const SAT_NOTICE =
-  'SAT is a trademark registered by the College Board, which is not affiliated with, and does not endorse, this app.'
+  'SAT® is a trademark registered by the College Board, which is not affiliated with, and does not endorse, this app.'
+
+/**
+ * What the app calls the exam practice. The exam's name belongs to the College Board. The family site simply says it. The
+ * store app is for strangers and keeps to their rules for the name: it is in no title, button or link, and where a sentence
+ * needs it, it says "the SAT® exam" on a page that has SAT_NOTICE too (pages/sat/SatStore.test.tsx looks at every page).
+ */
+export const EXAM = STORE
+  ? { prep: 'College Exam Prep', short: 'Exam Prep', practice: 'Exam practice', reading: 'Exam Reading & Writing', readingShort: 'Exam R&W' }
+  : { prep: 'SAT Prep', short: 'SAT', practice: 'SAT practice', reading: 'SAT Reading & Writing', readingShort: 'SAT R&W' }
 
 /**
  * The build's version: the first seven characters of its commit. The Docker build passes the commit as VITE_COMMIT

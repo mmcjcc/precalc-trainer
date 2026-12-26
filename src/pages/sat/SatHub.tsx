@@ -12,6 +12,7 @@ import { useStartRun } from '@/components/sat/useStartRun'
 import { lastText, minutesText, redoText, SECTION_TITLE } from '@/components/sat/words'
 import { getSatSkill } from '@/content/sat/skills'
 import type { SatSection, SatSkillId } from '@/content/sat/types'
+import { STORE } from '@/edition'
 import { APP_ITEMS, openMisses, practiceSkills } from '@/session/sat/assemble'
 import { PACE_SECS, PRACTICE_COUNT } from '@/session/sat/plan'
 import { settleRun } from '@/session/sat/run'
@@ -51,6 +52,8 @@ function Hub({ asked }: { asked: SatSection | 'both' }) {
 
   return (
     <div className="space-y-4" data-sat-hub="">
+      {/* The family's class has the name already. */}
+      {STORE && <p className="text-navy/80">Practice for the SAT® exam: Math, and Reading and Writing.</p>}
       <section aria-labelledby={quickId} className={card}>
         <h2 id={quickId} className="text-lg font-semibold text-navy">
           Quick 10
@@ -165,7 +168,7 @@ function Hub({ asked }: { asked: SatSection | 'both' }) {
   )
 }
 
-/** The skills of a domain this edition has (the store app: math only). */
+/** The skills of a domain that have questions. */
 function skillsOf(domain: (typeof ALL_DOMAINS)[number]): SatSkillId[] {
   return APP_ITEMS.skills().filter((k) => domainOfSkill(k) === domain)
 }

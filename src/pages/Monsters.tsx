@@ -5,9 +5,8 @@ import { useMotionAllowed } from '@/components/juice/motion'
 import { monsterCollection, monsterStateWords, tallyLine, type MonsterEntry, type SpeciesEntry } from '@/components/monsters/collection'
 import { MonsterArt } from '@/components/monsters/MonsterArt'
 import { MonsterCardDialog, RareSparkles, SquashPips } from '@/components/monsters/MonsterCard'
-import { speciesForEdition } from '@/components/monsters/species'
+import { SPECIES } from '@/components/monsters/species'
 import { useBreakpoint } from '@/components/useBreakpoint'
-import { STORE } from '@/edition'
 import { useRewards, useRewardsOn } from '@/store'
 
 /** A monster's tile in words (its accessible name): rare or not, its species, its mistake, how it stands. */
@@ -100,14 +99,14 @@ function SpeciesSection({ entry, motion, onOpen }: { entry: SpeciesEntry; motion
  * The Monsters tab (docs/progress/phone-monsters.md): every named mistake is a monster. Making a mistake catches it,
  * three clean problems of its type squash it, and the collection fills in, species by species: caught in colour with
  * how many times and its squash pips, squashed in a gold frame, not seen yet as a dark outline with a "?". A tile opens
- * the monster's card. The store app shows the math species; rewards off, it is the same collection with no XP.
+ * the monster's card. Rewards off, it is the same collection with no XP.
  */
 export function MonstersPage() {
   const view = useRewards()
   const rewards = useRewardsOn()
   const motion = useMotionAllowed()
   const phone = useBreakpoint() === 'mobile'
-  const collection = useMemo(() => monsterCollection(view.cards, speciesForEdition(STORE)), [view.cards])
+  const collection = useMemo(() => monsterCollection(view.cards, SPECIES), [view.cards])
   const [open, setOpen] = useState<{ id: string; from: HTMLElement } | null>(null)
   const onOpen = useCallback((id: string, from: HTMLElement) => setOpen({ id, from }), [])
   const close = useCallback(() => setOpen(null), [])

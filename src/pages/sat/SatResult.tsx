@@ -4,6 +4,7 @@
  */
 import { useId, useMemo, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { EXAM } from '@/appInfo'
 import { Choices } from '@/components/sat/Choices'
 import { Explain, RightAnswer } from '@/components/sat/Explain'
 import { ItemsGate } from '@/components/sat/ItemsGate'
@@ -41,7 +42,7 @@ function ResultScreen({ result }: { result: SatResult }) {
   return (
     <div className="mx-auto max-w-3xl space-y-4" data-sat-result={result.kind}>
       <Link to="/c/sat" className="-ml-1 inline-flex min-h-11 items-center px-1 font-semibold text-navy">
-        <span aria-hidden>←&nbsp;</span>SAT practice
+        <span aria-hidden>←&nbsp;</span>{EXAM.practice}
       </Link>
       <header className="space-y-1">
         <p className="text-sm font-semibold uppercase tracking-wide text-coral-700">
@@ -106,7 +107,7 @@ function XpLine({ id }: { id: string }) {
 function EarlierDomains({ result }: { result: SatResult }) {
   return (
     <section className={card}>
-      <p className="text-navy/80">A set from before SAT practice had questions of its own. It shows here for your records and does not steer what you get next.</p>
+      <p className="text-navy/80">A set from before this practice had questions of its own. It shows here for your records and does not steer what you get next.</p>
       <ul className="space-y-1 text-navy">
         {result.earlier?.map((e) => (
           <li key={e.domain}>

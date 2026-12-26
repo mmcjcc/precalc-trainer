@@ -9,7 +9,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { lastPage, lastProblem } from '@/about/lastPage'
-import { APP_NAME, FONT_FROM_GOOGLE, SAT_NOTICE, STORE_CONTACT, VERSION } from '@/appInfo'
+import { APP_NAME, EXAM, FONT_FROM_GOOGLE, SAT_NOTICE, STORE_CONTACT, VERSION } from '@/appInfo'
 import { STORE } from '@/edition'
 import { attemptPath } from '@/problem/ownUrl'
 import type { TutorStatus } from '@/shared/tutor'
@@ -215,9 +215,8 @@ export function AboutPage() {
 
       <Card title="What it is, and what it is not">
         <p>
-          {STORE
-            ? `${APP_NAME} is practice for high-school math. You work a problem, the app checks each line or answer, and when something slips it names the mistake and explains it.`
-            : `${APP_NAME} is practice for high-school math, chemistry and the SAT. You work a problem, the app checks each line or answer, and when something slips it names the mistake and explains it.`}
+          {APP_NAME} is practice for {STORE ? 'high-school math and chemistry and for college entrance exams' : 'high-school math, chemistry and the SAT'}. You
+          work a problem, the app checks each line or answer, and when something slips it names the mistake and explains it.
         </p>
         <p>
           It is extra practice, not your class. Nothing here is a grade, and it does not replace your teacher or your textbook.
@@ -273,8 +272,11 @@ export function AboutPage() {
         </Card>
       )}
 
-      <Card title="SAT practice">
-        <p>{SAT_NOTICE}</p>
+      <Card title={EXAM.practice}>
+        <p>
+          {STORE && 'The exam practice is for the SAT® exam. Every question in it is our own. '}
+          {SAT_NOTICE}
+        </p>
       </Card>
 
       {canReport && <ReportCard />}

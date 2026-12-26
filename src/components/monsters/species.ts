@@ -10,7 +10,7 @@
 import { satVariants } from '@/content/sat/slipNames'
 import { lessonMistakeNames, onLessonPatterns } from '@/engine/matchers/mistakeNames'
 
-/** Which classes a species comes from: the store app (math only) shows the math species. 'english' is SAT reading and writing. */
+/** Which classes a species comes from. 'english' is SAT reading and writing. */
 export type MonsterSubject = 'math' | 'chemistry' | 'english'
 
 export type BodyShape =
@@ -1337,10 +1337,5 @@ export function isMonster(patternId: string): boolean {
 
 export function isRare(patternId: string): boolean {
   return RARE.has(patternId)
-}
-
-/** The species an edition shows: the store app (math only) leaves out the chemistry and the language species. */
-export function speciesForEdition(store: boolean): Species[] {
-  return SPECIES.filter((s) => !store || s.subject === 'math')
 }
 

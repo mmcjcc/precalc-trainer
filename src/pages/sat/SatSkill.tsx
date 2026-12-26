@@ -1,6 +1,7 @@
 /** One SAT skill (`/sat/skill/:skillId`): how she does in it, its lessons, and a set of it. It starts nothing by itself. */
 import { useMemo, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
+import { EXAM } from '@/appInfo'
 import { ItemsGate } from '@/components/sat/ItemsGate'
 import { SatNotice } from '@/components/sat/SatNotice'
 import { useStartRun } from '@/components/sat/useStartRun'
@@ -23,7 +24,7 @@ export default function SatSkillPage() {
   return (
     <div className="mx-auto max-w-2xl space-y-4">
       <Link to="/c/sat" className="-ml-1 inline-flex min-h-11 items-center px-1 font-semibold text-navy">
-        <span aria-hidden>←&nbsp;</span>SAT practice
+        <span aria-hidden>←&nbsp;</span>{EXAM.practice}
       </Link>
       <header>
         <p className="text-sm font-semibold uppercase tracking-wide text-coral-700">

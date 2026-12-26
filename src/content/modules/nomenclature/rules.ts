@@ -29,7 +29,7 @@ export const NM_RULES: readonly RuleCard[] = [
   {
     id: 'nm.polyatomic',
     title: 'Polyatomic ions keep their table names',
-    body: 'A polyatomic ion is a group of atoms with one charge for the whole group. Its name, formula and charge come from the table and never change inside a compound. Of two ions with the same element, -ate has one more oxygen than -ite; per-…-ate has one more than -ate, and hypo-…-ite one fewer than -ite. An H in front adds hydrogen (or dihydrogen) to the name. The -ide ending is for one-atom anions, apart from two table ions that keep it.',
+    body: 'A polyatomic ion is several atoms that carry one charge together. Its name, formula and charge come from the table and never change inside a compound. Of two ions with the same element, -ate has one more oxygen than -ite; per-…-ate has one more than -ate, and hypo-…-ite one fewer than -ite. An H in front adds hydrogen (or dihydrogen) to the name. The -ide ending is for one-atom anions, apart from two table ions that keep it.',
     example: 'SeO₄²⁻: selenite ✗ → selenate',
   },
   {

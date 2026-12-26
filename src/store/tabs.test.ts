@@ -230,7 +230,7 @@ describe('SAT results', () => {
     web.data.set('pct.satResults', cut)
     const b = await web.open('b')
     expect(idsIn(b)).toEqual(['one'])
-    expect(b.state().toasts[0]!.message).toBe('Part of your SAT results could not be read.')
+    expect(b.state().toasts[0]!.message).toBe('Part of your exam practice results could not be read.')
     expect(web.data.get('pct.bad.satResults')).toBe(cut)
     await b.run((s) => s.addSatResult(run('three', NOW)))
     await a.show()

@@ -3,20 +3,14 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { getCourse, getModule, getReview, resolveReview, SAT_SKILLS } from '@/content'
 import { setSatGateForTests } from '@/content/sat/gate'
-import type { ModuleId } from '@/shared/types'
-import { classTypes } from '@/session/buildSet'
 import { resetStoreForTests, useStore } from '@/store'
-import { allStarterDecks, starterDecks } from '@/study/starterDecks'
 import { Home } from '@/pages/Home'
 import { SettingsPage } from '@/pages/Settings'
 
 vi.mock('@/edition', () => ({
   EDITION: 'store',
   STORE: true,
-  STORE_SKIPS_SUBJECTS: ['Chemistry', 'English'],
-  includesSubject: (subject: string | undefined) => subject !== 'Chemistry' && subject !== 'English',
 }))
 
 beforeEach(() => {
@@ -39,7 +33,7 @@ describe('the store app', () => {
           </MemoryRouter>,
         )
       const first = home()
-      expect(screen.getAllByText(/SAT is a trademark registered by the College Board/)).toHaveLength(1)
+      expect(screen.getAllByText(/SAT® is a trademark registered by the College Board/)).toHaveLength(1)
       // The switch starts where her setting is: turn it to the other one.
       fireEvent.click(screen.getByRole('switch', { name: 'Optional timer' }))
       fireEvent.click(screen.getByRole('button', { name: 'Start SAT practice set' }))
@@ -56,18 +50,6 @@ describe('the store app', () => {
     localStorage.removeItem('pct.review.sat')
     localStorage.removeItem('pct.review.sat-algebra')
   })
-
-  it('starter decks keep the math-only scope', () => {
-    const decks = starterDecks()
-    expect(decks.length).toBeLessThan(allStarterDecks().length)
-    expect(decks.every((deck) => deck.subject === undefined)).toBe(true)
-    const ids = decks.map((deck) => deck.id)
-    expect(ids).toContain('unit-circle')
-    expect(ids).toContain('geometry-theorems')
-    expect(ids).not.toContain('polyatomic-ions')
-    expect(ids).not.toContain('sat-transitions')
-  })
-
 
   it('shows the rewards on Home by default, and the Settings switch can turn them off', { timeout: 120_000 }, () => {
     // A class chosen (a brand-new user first sees the class picker, pages/Welcome.tsx).
@@ -93,7 +75,8 @@ describe('the store app', () => {
     expect(screen.queryByRole('group', { name: 'Daily goal' })).toBeNull()
   })
 
-  it('shows the SAT Math Prep class and never a Chemistry type', () => {
+  it('has every class', () => {
+    setSatGateForTests(true)
     useStore.getState().setSettings({ courseId: 'sat' })
     render(
       <MemoryRouter>
@@ -102,28 +85,7 @@ describe('the store app', () => {
     )
 
     const tabs = within(screen.getByRole('group', { name: 'Classes' })).getAllByRole('button').map((b) => b.textContent)
-    expect(tabs).toEqual(['Precalculus', 'Geometry', 'SAT Math Prep'])
-    expect(tabs).not.toContain('Chemistry')
-    expect(screen.getByRole('button', { name: 'SAT Math Prep', pressed: true })).toBeTruthy()
-    expect(screen.getByRole('heading', { name: 'SAT practice set' })).toBeTruthy()
-
-    const sat = getCourse('sat')!
-    const types = classTypes(sat)
-    expect(types.length).toBeGreaterThan(0)
-    for (const ref of types) {
-      expect(getModule(ref.moduleId as ModuleId)?.subject).not.toBe('Chemistry')
-    }
-
-    for (const skill of SAT_SKILLS) {
-      for (const ref of skill.types) {
-        expect(getModule(ref.moduleId)?.subject).not.toBe('Chemistry')
-      }
-    }
-
-    const reviewTopics = resolveReview(getReview('sat')!)
-    expect(reviewTopics.length).toBeGreaterThan(0)
-    for (const topic of reviewTopics) {
-      expect(getModule(topic.moduleId)?.subject).not.toBe('Chemistry')
-    }
+    expect(tabs).toEqual(['Precalculus', 'Chemistry', 'Geometry', 'College Exam Prep'])
+    expect(screen.getByRole('button', { name: 'College Exam Prep', pressed: true })).toBeTruthy()
   })
 })

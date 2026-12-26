@@ -41,7 +41,6 @@
 import { COURSES, allTemplates, mulberry32, retiredTemplate, unitsWithModules, type CourseDef } from '@/content'
 import { OWN_MODULES } from '@/content/own/modules'
 import { satOpen } from '@/content/sat/gate'
-import { includesSubject } from '@/edition'
 import { isFirstTryRight, slotEvents } from '@/pages/review/session'
 import { chestOpenings, hashString } from '@/store/chest'
 import { addDays, computeRewards, skillRings, SQUASH_AFTER, type XpAward } from '@/store/rewards'
@@ -153,13 +152,11 @@ export function ownQuestWeekday(day: string): number {
 
 let practicable: { size: number; skills: Set<string> } | null = null
 
-/** A registered problem type of a module this app includes (the store app leaves chemistry out). */
+/** A problem type the app has now: her log can name one that is gone. */
 export function canPractise(skill: string): boolean {
   const n = allTemplates().length
   if (!practicable || practicable.size !== n) {
-    const skills = new Set<string>()
-    for (const { module, template } of allTemplates()) if (includesSubject(module.subject)) skills.add(template.id)
-    practicable = { size: n, skills }
+    practicable = { size: n, skills: new Set(allTemplates().map(({ template }) => template.id)) }
   }
   return practicable.skills.has(skill)
 }

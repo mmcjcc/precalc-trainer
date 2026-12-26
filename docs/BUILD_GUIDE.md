@@ -331,7 +331,7 @@ nothing under reduced motion, nothing on a device's first visit); "You are here"
 Mistake Monsters (works with rewards on or off; `components/monsters`, every screen size): every named mistake is a
 variant of one of 33 species (`species.ts`: a hand-written table that places every catalog id, and a test fails on an
 id with no place, so a new mistake must be placed there; `NOT_MONSTERS` lists the three catalog entries that are never
-mistakes; the store app shows the 26 math species). The art is drawn in code (`art.ts`, pure, deterministic: the species
+mistakes). The art is drawn in code (`art.ts`, pure, deterministic: the species
 fixes the body, colours, top, eyes, mouth, feet and its own sign; each id adds a pattern, an accessory, an eye count and
 a colour shift that no sibling shares; an unseen variant is its species' silhouette with a "?"), rendered by `MonsterArt`
 (decorative). The first time she makes a mistake she never made before (`store/catches.ts` `firstCatches`: not in her

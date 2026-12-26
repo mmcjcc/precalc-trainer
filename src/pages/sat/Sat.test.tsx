@@ -352,7 +352,7 @@ describe('to the end', () => {
     await waitFor(() => expect(path()).toBe(`/sat/result/${run.id}`))
     expect(screen.getByRole('heading', { level: 1 }).textContent).toContain('2 of 3 right')
     expect(screen.getByText(/^This is not a score\./)).toBeTruthy()
-    expect(screen.getByText(/SAT is a trademark/)).toBeTruthy()
+    expect(screen.getByText(/SAT® is a trademark/)).toBeTruthy()
     expect(await screen.findByRole('button', { name: 'Redo the one I missed' })).toBeTruthy()
     press('Missed (1)')
     const rows = document.querySelectorAll('[data-sat-row]')
@@ -460,7 +460,7 @@ describe('the hub', () => {
     expect(document.querySelectorAll('[data-sat-hub] [data-primary-action]')).toHaveLength(1)
     expect(screen.queryByRole('button', { name: /^Start a set/ })).toBeNull()
     expect(screen.queryByText(/Redo what I missed/)).toBeNull()
-    expect(screen.getAllByText(/SAT is a trademark/)).toHaveLength(1)
+    expect(screen.getAllByText(/SAT® is a trademark/)).toHaveLength(1)
     // A skill with questions has a button, one without has none and says nothing about it.
     expect(screen.getAllByRole('button', { name: 'Practice Percentages', hidden: true }).length).toBeGreaterThan(0)
     expect(screen.queryByText(/coming/i)).toBeNull()

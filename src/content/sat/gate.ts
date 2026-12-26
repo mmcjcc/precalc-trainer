@@ -8,11 +8,9 @@ import { SAT_RW_SKILLS, SAT_SKILLS } from './skills'
 
 // Only the names are read here, and from a bank how many rows passed: the questions themselves load with registry.ts.
 const mathFiles = Object.keys(import.meta.glob('./items/math/*.items.ts'))
-// Written as a test of the edition itself, as in registry.ts, so the store build carries no reading chunk.
-const store = import.meta.env.VITE_EDITION === 'store'
-const rwFiles = store ? [] : Object.keys(import.meta.glob('./items/rw/*.items.ts'))
+const rwFiles = Object.keys(import.meta.glob('./items/rw/*.items.ts'))
 // A bank file may hold only rows nobody has passed yet: the build ships none of them (bankShip.ts), so it does not count.
-const passed: Record<string, number> = store ? {} : import.meta.glob<number>('./items/rw/bank/*.json', { query: '?passed', import: 'default', eager: true })
+const passed: Record<string, number> = import.meta.glob<number>('./items/rw/bank/*.json', { query: '?passed', import: 'default', eager: true })
 const bankFiles = Object.keys(passed).filter((path) => passed[path]! > 0)
 
 /** The skills of a list that no file is named for. */

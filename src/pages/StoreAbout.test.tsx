@@ -11,8 +11,6 @@ import { SettingsPage } from './Settings'
 vi.mock('@/edition', () => ({
   EDITION: 'store',
   STORE: true,
-  STORE_SKIPS_SUBJECTS: ['Chemistry'],
-  includesSubject: (subject: string | undefined) => subject !== 'Chemistry',
 }))
 
 beforeEach(() => resetStoreForTests())
@@ -26,8 +24,8 @@ describe('the store app about itself', () => {
     )
     const text = document.body.textContent ?? ''
     expect(screen.getByRole('region', { name: 'No account and no AI' })).toBeTruthy()
-    expect(text).toContain('Math Trainer is practice for high-school math.')
-    expect(text).not.toMatch(/chemistry|parent|signed in|Gemini|Claude|flashcards from a photo/i)
+    expect(text).toContain('Math Trainer is practice for high-school math and chemistry and for college entrance exams.')
+    expect(text).not.toMatch(/parent|signed in|Gemini|Claude|flashcards from a photo/i)
     // Nobody to write to yet: no report that would lead nowhere.
     expect(STORE_CONTACT).toBe('')
     expect(screen.queryByRole('region', { name: 'Report a problem' })).toBeNull()

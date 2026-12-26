@@ -2,7 +2,6 @@
 import { cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { generateProblem } from '@/content'
-import { hasModule } from '@/content/registry'
 import { MathLines } from './MathText'
 import { WorkedColumn } from './WorkedColumn'
 import { WorkedExample } from './WorkedExample'
@@ -27,8 +26,7 @@ describe('captions in capitals', () => {
     ['netIonic', 'ni.soluble'],
     ['inequalities', 'ineq.distribute'],
   ] as const
-  // The store app has no chemistry.
-  it.each(types.filter(([moduleId]) => hasModule(moduleId)))('a worked example of %s/%s prints its title and labels as they are written', (moduleId, templateId) => {
+  it.each(types)('a worked example of %s/%s prints its title and labels as they are written', (moduleId, templateId) => {
     const { container } = render(<WorkedExample instance={generateProblem(moduleId, templateId, 7)} />)
     expect(container.querySelector('[data-worked-example]')).toBeTruthy()
     const texts = capitals(container)

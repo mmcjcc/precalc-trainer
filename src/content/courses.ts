@@ -12,6 +12,7 @@
  *
  * Home shows a unit's modules in `ModuleDef.order`, not in the order written below.
  */
+import { EXAM } from '@/appInfo'
 import { STORE } from '@/edition'
 import { isLessonId } from '@/shared/lessons'
 import type { ModuleDef } from './types'
@@ -364,11 +365,11 @@ export const COURSES: readonly CourseDef[] = [
   },
   {
     id: 'sat',
-    // With the new SAT practice this class has both sections, except in the store app, which is math only.
+    // With the new SAT practice this class has both sections.
     get title() {
-      return satOpen() && !STORE ? 'SAT Prep' : 'SAT Math Prep'
+      return STORE || satOpen() ? EXAM.prep : 'SAT Math Prep'
     },
-    short: 'SAT',
+    short: EXAM.short,
     units: [
       {
         id: 'sat-algebra',
@@ -402,8 +403,8 @@ export const COURSES: readonly CourseDef[] = [
   },
   {
     id: 'satrw',
-    title: 'SAT Reading & Writing',
-    short: 'SAT R&W',
+    title: EXAM.reading,
+    short: EXAM.readingShort,
     units: [
       {
         id: 'satrw-info',

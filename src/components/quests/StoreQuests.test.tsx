@@ -11,8 +11,6 @@ import { resetStoreForTests, useStore } from '@/store'
 vi.mock('@/edition', () => ({
   EDITION: 'store',
   STORE: true,
-  STORE_SKIPS_SUBJECTS: ['Chemistry'],
-  includesSubject: (subject: string | undefined) => subject !== 'Chemistry',
 }))
 
 beforeEach(() => {

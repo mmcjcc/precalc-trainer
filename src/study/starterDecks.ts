@@ -4,15 +4,11 @@
  * already has the data — polyatomic ions and element symbols from the chemistry engine, transition
  * words from the SAT module — and from small tables here that the tests re-check numerically.
  * Chemistry definitions are facts in our own words, never copied from a textbook.
- *
- * The store build keeps its math-only scope: a deck's subject runs through `includesSubject`,
- * the same gate the module registry uses.
  */
 import { ELEMENTS, type ElementInfo } from '@/engine/chem/elements'
 import { ionDisplay, nmIons } from '@/engine/nomenclature/ions'
 import type { NmIon } from '@/engine/nomenclature/types'
 import { transitionGlossary } from '@/content/modules/satrw/transitions'
-import { includesSubject } from '@/edition'
 import type { StudyDraftCard } from '@/store/studySets'
 
 export interface StarterDeck {
@@ -21,8 +17,6 @@ export interface StarterDeck {
   title: string
   /** One line under the title in the starter list. */
   blurb: string
-  /** A subject the store build skips ('Chemistry', 'English'); math decks carry none. */
-  subject?: string
   cards: readonly StudyDraftCard[]
 }
 
@@ -223,7 +217,7 @@ const CHEM_VOCAB_CARDS: readonly StudyDraftCard[] = [
   card('Noble-gas configuration', 'A full outer shell of 8 electrons (2 for helium) - the stable arrangement ions reach for.'),
   card('Lewis dot symbol', "An element's symbol with one dot for each valence electron."),
   card('Ionic bond', 'The attraction between oppositely charged ions after electrons transfer from a metal to a nonmetal.'),
-  card('Covalent bond', 'A bond in which two nonmetal atoms share one or more pairs of electrons.'),
+  card('Covalent bond', 'A bond made by sharing: two nonmetal atoms hold one, two or three pairs of electrons in common.'),
   card('Metallic bond', 'The attraction between metal cations and a sea of free-moving valence electrons.'),
   card('Electron sea model', 'Metal atoms pool their valence electrons into a shared sea that moves freely - why metals conduct and bend instead of shattering.'),
   card('Polyatomic ion', 'A charged group of covalently bonded atoms that acts as one unit, like SO₄²⁻ or NH₄⁺.'),
@@ -270,9 +264,9 @@ const CHEM_ELECTRON_CARDS: readonly StudyDraftCard[] = [
   // The quantum mechanical model
   card('Quantum mechanical model', 'The modern model of the atom: mathematics that gives the probability of finding an electron in a region, not a path it follows.'),
   card('How the quantum model differs from Bohr', 'Electrons do not orbit in perfect circles. They occupy orbitals - fuzzy regions where they are likely to be found.'),
-  card('Heisenberg uncertainty principle', 'It is impossible to know both the position and the velocity of a particle exactly at the same time.'),
+  card('Heisenberg uncertainty principle', 'Where a particle is and how fast it is moving cannot both be pinned down exactly. The sharper you know one, the less sharply you can know the other.'),
   card('Electron cloud', 'A picture of where an electron spends its time: the darker the region, the higher the probability of finding the electron there.'),
-  card('Orbital', 'A three-dimensional region around the nucleus where there is a high probability of finding an electron. One orbital holds at most 2 electrons.'),
+  card('Orbital', 'A region of space around the nucleus, with a shape of its own, that an electron is very likely to be in. One orbital holds at most 2 electrons.'),
   card('The four quantum numbers', "Principal (energy level), angular momentum (sublevel shape), magnetic (orientation), and spin (direction): together they describe one electron, and no two electrons in an atom share all four."),
   card('Principal quantum number (n)', 'The main energy level of an electron. Larger n means larger orbitals, farther from the nucleus, with more energy.'),
   card('Angular momentum quantum number (l)', 'Which sublevel the electron is in - the orbital shape. l runs from 0 to n − 1, so level n has n sublevels, designated s, p, d, or f.'),
@@ -284,7 +278,7 @@ const CHEM_ELECTRON_CARDS: readonly StudyDraftCard[] = [
   card('Shape of an s orbital', 'A sphere centered on the nucleus.'),
   card('Shape of a p orbital', 'A dumbbell (figure eight) along one of three axes - which is why there are three p orbitals.'),
   // Rules and configurations
-  card('Pauli exclusion principle', 'No two electrons in an atom can have the same four quantum numbers - so an orbital holds at most two electrons, and they must have opposite spins.'),
+  card('Pauli exclusion principle', 'Every electron in an atom has a set of four quantum numbers all its own. So an orbital holds at most two electrons, and they must have opposite spins.'),
   card('Aufbau principle', 'Electrons fill the lowest-energy orbitals first. Because the sublevels of different levels overlap, 4s fills before 3d.'),
   card("Hund's rule", 'In orbitals of equal energy, every orbital gets one electron - all spinning the same way - before any orbital gets a second.'),
   card('Orbital filling order', '1s 2s 2p 3s 3p 4s 3d 4p 5s 4d 5p 6s 4f 5d 6p 7s 5f 6d 7p (the diagonal chart).'),
@@ -354,47 +348,36 @@ function buildDecks(): StarterDeck[] {
       id: 'polyatomic-ions',
       title: 'Polyatomic ions',
       blurb: 'Name to formula and charge, straight from the naming chapters.',
-      subject: 'Chemistry',
       cards: polyatomicCards(),
     },
     {
       id: 'chem-vocab',
       title: 'Chemistry vocabulary: bonding & compounds',
       blurb: 'The chapter 7-8 terms, defined in plain words.',
-      subject: 'Chemistry',
       cards: CHEM_VOCAB_CARDS,
     },
     {
       id: 'chem-electrons',
       title: 'Electrons in atoms: the quantum model',
       blurb: 'Photons, orbitals, the four quantum numbers, and electron configurations.',
-      subject: 'Chemistry',
       cards: CHEM_ELECTRON_CARDS,
     },
     {
       id: 'element-symbols',
       title: 'Element symbols',
       blurb: 'Hydrogen through calcium, plus the heavier ones worth knowing.',
-      subject: 'Chemistry',
       cards: elementCards(),
     },
     {
       id: 'sat-transitions',
-      title: 'SAT transition words',
-      blurb: 'Every transition the SAT questions draw from, by relationship.',
-      subject: 'English',
+      title: 'Transition words',
+      blurb: 'Every transition the exam questions draw from, by relationship.',
       cards: transitionCards(),
     },
   ]
 }
 
-/** Every starter deck, chemistry and SAT included (tests check them all). */
-export function allStarterDecks(): readonly StarterDeck[] {
+export function starterDecks(): readonly StarterDeck[] {
   DECKS ??= buildDecks()
   return DECKS
-}
-
-/** The decks this build shows: the store app keeps its math-only scope. */
-export function starterDecks(): readonly StarterDeck[] {
-  return allStarterDecks().filter((deck) => includesSubject(deck.subject))
 }

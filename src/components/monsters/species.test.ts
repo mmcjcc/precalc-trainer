@@ -9,7 +9,7 @@ import '@/content/lessons'
 import '@/content/modules/satrw/mistakes'
 import '@/content/sat/slips'
 import { lessonSubject } from '@/content/parts/define'
-import { NOT_MONSTERS, RARE, SPECIES, isMonster, speciesForEdition, speciesOf, variantIndex } from './species'
+import { NOT_MONSTERS, RARE, SPECIES, isMonster, speciesOf, variantIndex } from './species'
 
 const CATALOG = Object.keys(ERROR_PATTERNS)
 /** The chemistry modules' mistakes: significant figures, atoms, light, configurations, quantum numbers, the table, nomenclature, bonding (ionic and covalent), the mole, reactions. */
@@ -71,27 +71,15 @@ describe('the species table', () => {
   })
 })
 
-describe('the editions', () => {
+describe('the subjects', () => {
   it('chemistry mistakes are chemistry species, language mistakes the language species, and every other mistake is a math species', () => {
     for (const s of SPECIES) {
       for (const id of s.variants) expect(subjectOf(id), `${id} in ${s.id}`).toBe(s.subject)
     }
   })
 
-  it('the store app (math only) shows the math species and places every math mistake', () => {
-    const shown = speciesForEdition(true)
-    expect(shown.every((s) => s.subject === 'math')).toBe(true)
-    expect(shown.map((s) => s.id)).not.toContain('clause')
-    const ids = new Set(shown.flatMap((s) => s.variants))
-    const math = CATALOG.filter((id) => subjectOf(id) === 'math' && !(id in NOT_MONSTERS))
-    expect(math.filter((id) => !ids.has(id))).toEqual([])
-    expect(math.length).toBe(ids.size)
-  })
-
-  it('the family app shows every species and places every mistake', () => {
-    const shown = speciesForEdition(false)
-    expect(shown).toHaveLength(SPECIES.length)
-    const ids = new Set(shown.flatMap((s) => s.variants))
+  it('every mistake has its place', () => {
+    const ids = new Set(SPECIES.flatMap((s) => s.variants))
     expect(CATALOG.filter((id) => !(id in NOT_MONSTERS) && !ids.has(id))).toEqual([])
   })
 })
