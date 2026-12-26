@@ -193,11 +193,11 @@ export function DashGame({ runner, seed, bare = false, onDone }: DashGameProps) 
             : 'mt-2 flex items-start justify-between gap-3'
         }
       >
-        {!bare && <p className="text-sm text-navy-600">Tap anywhere, click, or press Space to jump.</p>}
+        {!bare && <p className="text-sm text-navy-600">Tap anywhere or press Space to jump.</p>}
         <button
           type="button"
           onClick={() => stopRef.current()}
-          className="min-h-11 rounded-xl border border-navy-100 bg-white px-3 text-sm font-semibold text-navy hover:bg-navy-50"
+          className="min-h-11 shrink-0 rounded-xl border border-navy-100 bg-white px-3 text-sm font-semibold text-navy hover:bg-navy-50"
         >
           Stop
         </button>
