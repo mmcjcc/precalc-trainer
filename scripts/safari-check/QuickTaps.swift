@@ -5,12 +5,13 @@ import XCTest
 /// in another way (src/quickTaps.test.ts). This goes through XCTest's inner classes, as Appium does. Says what went wrong, nil if
 /// nothing did.
 @MainActor
-func tapQuickly(at places: [CGPoint]) -> String? {
+func tapQuickly(at places: [CGPoint], in app: XCUIApplication) -> String? {
+    let screen = app.frame.size
     for place in places {
         // Each tap is an event of its own, and the simulator takes one event at a time. (Several taps in one event come about
         // 0.07 s apart, whatever times they are given, and every second one is lost.)
         let answers = Answers()
-        if let trouble = send([(place, 0, 0.05)], to: answers) ?? answers.wait(for: 1) { return trouble }
+        if let trouble = send([(place, 0, 0.05)], on: screen, to: answers) ?? answers.wait(for: 1) { return trouble }
     }
     return nil
 }
@@ -18,13 +19,13 @@ func tapQuickly(at places: [CGPoint]) -> String? {
 /// Two thumbs that come down together, and one lifts before the other. (A thumb that comes down later touches twice in the
 /// simulator: once for a moment at the start, too.)
 @MainActor
-func tapWithTwoThumbs(_ a: CGPoint, _ b: CGPoint) -> String? {
+func tapWithTwoThumbs(_ a: CGPoint, _ b: CGPoint, in app: XCUIApplication) -> String? {
     let answers = Answers()
-    return send([(a, 0, 0.1), (b, 0, 0.18)], to: answers) ?? answers.wait(for: 1)
+    return send([(a, 0, 0.1), (b, 0, 0.18)], on: app.frame.size, to: answers) ?? answers.wait(for: 1)
 }
 
 @MainActor
-private func send(_ touches: [(CGPoint, Double, Double)], to answers: Answers) -> String? {
+private func send(_ touches: [(CGPoint, Double, Double)], on screen: CGSize, to answers: Answers) -> String? {
     guard let recordType: AnyClass = NSClassFromString("XCSynthesizedEventRecord"), let pathType: AnyClass = NSClassFromString("XCPointerEventPath") else {
         return "this XCTest has no such classes"
     }
@@ -43,11 +44,12 @@ private func send(_ touches: [(CGPoint, Double, Double)], to answers: Answers) -
     guard class_respondsToSelector(recordType, named), class_respondsToSelector(recordType, add), class_respondsToSelector(pathType, touch), class_respondsToSelector(pathType, lift) else {
         return "XCTest's classes have other methods: \(methods(recordType)) / \(methods(pathType))"
     }
-    // A device on its side and its screen have the same numbers here: 1 upright, 3 and 4 on a side.
-    let way = max(XCUIDevice.shared.orientation.rawValue, 1)
     guard let empty = (recordType as AnyObject).perform(alloc)?.takeUnretainedValue(),
-          let record = unsafeBitCast(class_getMethodImplementation(recordType, named)!, to: MakeRecord.self)(empty, named, "a quick tap" as NSString, way) else { return "no record" }
+          let record = unsafeBitCast(class_getMethodImplementation(recordType, named)!, to: MakeRecord.self)(empty, named, "a quick tap" as NSString, 1) else { return "no record" }
     for (place, down, up) in touches {
+        // The event counts on the device as it is upright. On its side it is turned to the left (.landscapeLeft) in these tests:
+        // the screen's top edge is the device's right one.
+        let place = screen.width > screen.height ? CGPoint(x: screen.height - place.y, y: place.x) : place
         guard let empty = (pathType as AnyObject).perform(alloc)?.takeUnretainedValue(),
               let path = unsafeBitCast(class_getMethodImplementation(pathType, touch)!, to: MakePath.self)(empty, touch, place, down) else { return "no path" }
         unsafeBitCast(class_getMethodImplementation(pathType, lift)!, to: Lift.self)(path, lift, up)

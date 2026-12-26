@@ -305,9 +305,9 @@ final class SafariTests: XCTestCase {
         let from = beside ? CGPoint(x: a.midX < b.midX ? a.maxX - 9 : a.minX + 9, y: a.midY) : CGPoint(x: a.midX, y: a.midY < b.midY ? a.maxY - 9 : a.minY + 9)
         let to = beside ? CGPoint(x: a.midX < b.midX ? b.minX + 9 : b.maxX - 9, y: b.midY) : CGPoint(x: b.midX, y: a.midY < b.midY ? b.minY + 9 : b.maxY - 9)
         let both = (first + second).replacingOccurrences(of: "equals", with: "=")
-        try types("quick taps on \(both)", { $0 == both + both + both + both }) { tapQuickly(at: [from, to, from, to, from, to, from, to]) }
+        try types("quick taps on \(both)", { $0 == both + both + both + both }) { tapQuickly(at: [from, to, from, to, from, to, from, to], in: safari) }
         // Which of the two lifts first is the simulator's affair.
-        try types("two thumbs on \(both)", { Set($0) == Set(both) }) { tapWithTwoThumbs(CGPoint(x: a.midX, y: a.midY), CGPoint(x: b.midX, y: b.midY)) }
+        try types("two thumbs on \(both)", { Set($0) == Set(both) }) { tapWithTwoThumbs(CGPoint(x: a.midX, y: a.midY), CGPoint(x: b.midX, y: b.midY), in: safari) }
     }
 
     /// A finger that scrolls the row of extra keys, or slides from one key to another, types nothing.
