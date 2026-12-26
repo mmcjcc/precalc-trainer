@@ -31,6 +31,12 @@ describe('where Inter comes from', () => {
     if (bundled) expect(read('index.html')).toMatch(/rel="preload"[^>]*inter-latin-wght-normal\.woff2/)
   })
 
+  it('the typewriter font and the formula font go on to the text font: without it Android draws empty boxes for ⁻, ⁺ and ₁', () => {
+    const css = read('src/index.css')
+    expect(css).toMatch(/--font-mono:[^;]*monospace, system-ui, sans-serif;/)
+    expect(css).toMatch(/span\.katex \{ font-family: KaTeX_Main,[^;]*system-ui, sans-serif; \}/)
+  })
+
   it('the store app asks Google for nothing, and its page keeps everything else', () => {
     const page = withoutGoogleFonts(read('index.html'))
     expect(page).not.toMatch(HOSTS)

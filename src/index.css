@@ -30,7 +30,9 @@
   --color-bad-100: #fbe4e1;
   --color-ink: #1a1f36;
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  /* The text font once more at the end: Android's monospace has no ⁻, ⁺, ₁ or ⅓, and where they stand Android finds no other font
+     by itself. It drew empty boxes in the rule cards and in the calculator's steps (2026-12-26). */
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace, system-ui, sans-serif;
 }
 
 html { height: 100%; -webkit-text-size-adjust: 100%; }
@@ -255,6 +257,8 @@ kbd.keycap {
 /* KaTeX: a formula too long for the screen goes on in a second line, after a + or an = (KaTeX's own sheet, which comes later,
    forbids that in large formulas: on a phone the end of a long polynomial was out of sight). What cannot break scrolls. */
 span.katex-display > span.katex { white-space: normal; }
+/* Its fonts, and after them the text font, for the same characters as --font-mono. */
+span.katex { font-family: KaTeX_Main, "Times New Roman", serif, system-ui, sans-serif; }
 .katex-display { margin: 0.25rem 0; overflow-x: auto; overflow-y: hidden; }
 /* Two or three equations under each other in a lesson stand together (KaTeX's own sheet comes later, with 1em). */
 [data-parts-display] .katex-display { margin: 0.25rem 0; }

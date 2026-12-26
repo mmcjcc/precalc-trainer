@@ -55,6 +55,12 @@ The layout follows the window, never the device or its user agent (`components/u
     keypad docked at the bottom of the pane, not across the screen. The work follows her newest line when it grows (and
     when the keypad docks and the pane gets shorter), unless she scrolled up to read. A parts flow's box scrolls into view
     inside the pane above the keypad.
+    (2026-12-26: on an iPad held sideways that pane is only 219 px high over the docked keypad, and its end was the
+    answer's card: her newest line and the message "Not accepted" were out of sight above it. Now the pane ends where her
+    work does, before the next card with a box, or begins with her newest line if the message is long: `endOfWork` in
+    `keypadDom.ts`, `useFollowWork` in `PageLayout.tsx`, `workPane.test.tsx`.)
+    Every pane that scrolls is `relative`: hidden words for a screen reader (`sr-only` is `absolute`) otherwise hang on the
+    page, below its end, and the page can be scrolled; a turned iPad stood 147 px too high (`scrollingPanes.test.ts`).
   - The flows are the same components: only the frame places them. No phone pieces here (no compact header, no pinned
     strip, no Stuck?: the hints are beside the problem).
 - **A drawing gives way to a low window** (2026-12-24): in the gold card of the two-pane layout a drawing is at most the

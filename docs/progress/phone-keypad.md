@@ -145,5 +145,9 @@ built on the same WebKit, so the site has the same rules:
   (`useBreakpoint.ts`): the page used to jump to the phone layout, where the box was a new one, back on the keypad, with
   Android's keyboard still open and no 123 key. On an iPad the window stays and the screen shows less of it. The panes end above the keyboard and above the abc
   bar (`useFillHeight` in `PageLayout.tsx`, and in `Grapher.tsx`), however little is left. `tabletKeyboard.test.tsx`.
+- **A turned iPhone or iPad:** while it turns, iOS ignores what the page scrolls and puts the page somewhere itself, often at
+  its top (WebKit: no scrolling by the page during a "dynamic viewport update"). Nobody tells the page when that is over. So
+  the keypad brings her box into view again 0.5, 1 and 1.8 s after the width changed, until she touches the screen; what is
+  right already doesn't move. Android needs none of it.
 - **Try it:** Safari on an iPhone and an iPad, with a finger, in Apple's simulators: `git push origin HEAD:safari-check`
   (`scripts/safari-check`). Android: the store app on the emulator (`docs/store` in the store fork).
