@@ -136,9 +136,9 @@ built on the same WebKit, so the site has the same rules:
   `html` now and holds for every button of the app; on the keys alone it was no help. Pinching still zooms. Nothing in the app
   may wait for a double click: `quickTaps.test.ts`.
 - **Two thumbs.** A browser makes no click of touches that overlap, and both keys were lost: on Android and on an iPhone and an
-  iPad. So a key types as the finger lifts (`touchend`) and asks for no click. A mouse, a pen and a screen reader still click,
-  and so does abc, because a phone opens its own keyboard for nothing less. A finger that scrolls the row of keys
-  (`pointercancel`) or lifts more than 8 px past its key types nothing, as before.
+  iPad. So a key types as the finger lifts (`touchend`) and asks for no click. What sends no touches, such as a mouse, still
+  clicks, and abc waits for the click, because a phone opens its own keyboard for nothing less. A finger that scrolls the row
+  of keys (`pointercancel`) or lifts more than 8 px past its key types nothing, as before.
 - **Chrome doesn't ask the page** about the first finger's lift while the second is still down (`cancelable` is false). The key
   types all the same, and a click within half a second after it doesn't count.
 - **Try it:** XCUITest's own taps are too slow to show any of this. `scripts/safari-check/QuickTaps.swift` taps as fast as a

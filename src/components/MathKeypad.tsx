@@ -54,7 +54,7 @@ const SLIP = 8
 /**
  * With a finger a key types as the finger lifts, and the browser makes no click of that touch. It would make none anyway when
  * two touches overlap, as with two quick thumbs, and both keys were lost. As with a click, a finger that scrolls the row
- * of keys or slides off its key types nothing. A mouse, a pen and a screen reader still click.
+ * of keys or slides off its key types nothing. What sends no touches, such as a mouse, still clicks.
  */
 function Key({
   name,

@@ -109,6 +109,7 @@ final class SafariTests: XCTestCase {
         step("quick taps on neighbouring keys") {
             try quickTaps("4", "5")
             try quickTaps("5", "2")
+            try swipeOverTheKeys()
         }
 
         step("on its side") {
@@ -307,6 +308,20 @@ final class SafariTests: XCTestCase {
         try types("quick taps on \(both)", { $0 == both + both + both + both }) { tapQuickly(at: [from, to, from, to, from, to, from, to]) }
         // Which of the two lifts first is the simulator's affair.
         try types("two thumbs on \(both)", { Set($0) == Set(both) }) { tapWithTwoThumbs(CGPoint(x: a.midX, y: a.midY), CGPoint(x: b.midX, y: b.midY)) }
+    }
+
+    /// A finger that scrolls the row of extra keys, or slides from one key to another, types nothing.
+    private func swipeOverTheKeys() throws {
+        button("4").tap()
+        let key = button("natural log").frame
+        let corner = safari.coordinate(withNormalizedOffset: .zero)
+        let start = corner.withOffset(CGVector(dx: key.midX, dy: key.midY))
+        for dx in [-120.0, 120.0] {
+            start.press(forDuration: 0, thenDragTo: corner.withOffset(CGVector(dx: key.midX + dx, dy: key.midY)), withVelocity: .fast, thenHoldForDuration: 0)
+            pause(1)
+        }
+        try wrote("4")
+        button("delete").tap()
     }
 
     /// These taps write into the empty box what is right. It is empty again afterwards, whatever came. A slow simulator loses a tap
