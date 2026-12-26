@@ -17,8 +17,8 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 PORT = 8123
 PROBLEM = f'http://localhost:{PORT}/#/p/expLogEquations/ee.exponential/5'
-# A slow Mac took 100 seconds before the test began.
-SECONDS = 480
+# A slow Mac took 100 seconds before the test began, and another waited a minute, twice, for something to come to rest.
+SECONDS = 900
 
 
 class Site(http.server.SimpleHTTPRequestHandler):

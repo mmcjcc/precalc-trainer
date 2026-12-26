@@ -199,6 +199,32 @@ final class SafariTests: XCTestCase {
             if button("abc keyboard").exists || verdict.frame.minY < strip.frame.maxY || verdict.frame.maxY > page.frame.maxY { throw Trouble("the message about her answer is not in sight") }
         }
 
+        // The rows left, the plane right: its four buttons keep their room, also over the keypad.
+        step("the graph, on its side") {
+            if onPad { return }
+            if button("hide keypad").exists { button("hide keypad").tap() }
+            say("open /#/graph")
+            if button("Leave").waitForExistence(timeout: 8) { button("Leave").tap() }
+            let row = page.textFields["Row 1"].firstMatch
+            try see(row, "the first row", 20)
+            pause(1.5)
+            picture("20-graph")
+            row.tap()
+            if !button("abc keyboard").waitForExistence(timeout: 5) { row.tap() }
+            try see(button("abc keyboard"), "the math keypad")
+            for key in ["x", "squared"] { button(key).tap() }
+            pause(1.5)
+            picture("21-graph-row")
+            let top = button("x").frame.minY
+            let zoom = ["Zoom in", "Zoom out", "Zoom to fit", "Standard window"].map { button($0).frame }
+            say("note the row \(row.frame), the keys from \(top), the buttons of the plane \(zoom)")
+            for (i, one) in zoom.enumerated() {
+                if one.minY < 0 || one.maxY > top || one.maxX > safari.frame.maxX || one.height < 30 { throw Trouble("a button of the plane is cut off") }
+                if zoom[..<i].contains(where: { $0.intersects(one.insetBy(dx: 1, dy: 1)) }) { throw Trouble("two buttons of the plane lie on each other") }
+            }
+            if row.frame.maxY > top { throw Trouble("the row is under the keypad") }
+        }
+
         say("done")
     }
 
