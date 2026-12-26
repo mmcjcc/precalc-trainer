@@ -87,6 +87,16 @@ describe('plays', () => {
     expect(screen.getByText(/press Space to jump/)).toBeTruthy()
   })
 
+  it('Stop before the first tap: back to the runners, and no play is spent', () => {
+    useStore.setState({ events: [rejected('a', dayAt(-3), 'flip_on_add'), setDone(dayAt(0, 8))] })
+    renderPage()
+    fireEvent.click(screen.getByRole('button', { name: /Play · 1 play/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Stop' }))
+    expect(screen.getByRole('button', { name: /^Run as / })).toBeTruthy()
+    expect(screen.getByText(/1 play left today/)).toBeTruthy()
+    expect(useStore.getState().events.some((e) => e.t === 'dash_run')).toBe(false)
+  })
+
   describe('on a phone', () => {
     afterEach(resetWindowSize)
 
@@ -100,6 +110,7 @@ describe('plays', () => {
       expect(fullScreenPageIsShown()).toBe(true)
       expect(title().className).toBe('sr-only')
       expect(screen.queryByText(/press Space to jump/)).toBeNull()
+      expect(screen.getByRole('button', { name: 'Stop' })).toBeTruthy()
       const canvas = document.querySelector('[data-dash-canvas]')
       // Turned upright in the middle of a run: the same run goes on.
       setWindowSize(350, 825)

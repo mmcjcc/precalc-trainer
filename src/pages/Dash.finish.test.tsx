@@ -5,7 +5,7 @@
  * DashGame is stubbed with a button that ends the run; the game itself is proven in
  * src/dash/engine.test.ts.
  */
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { resetStoreForTests, useStore, type Ev } from '@/store'
@@ -60,6 +60,23 @@ describe('ending a run', () => {
     expect(s.events.filter((e) => e.t === 'dash_run').length).toBe(1)
     expect(s.rewards.dashBest).toBe(42)
     expect(screen.getByText(/0 plays left today/)).toBeTruthy()
+  })
+
+  it('the score and Play again come first, and a thumb that still taps hits nothing for a moment', () => {
+    vi.useFakeTimers()
+    try {
+      renderPage('/dash?test=1')
+      fireEvent.click(screen.getByRole('button', { name: 'Play' }))
+      fireEvent.click(screen.getByRole('button', { name: 'end run' }))
+      const again = screen.getByRole('button', { name: 'Play again' })
+      const runner = screen.getAllByRole('button', { name: /^Run as / })[0]
+      expect(again.compareDocumentPosition(runner) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+      expect(document.querySelector('[data-dash-rest]')).toBeTruthy()
+      act(() => void vi.advanceTimersByTime(800))
+      expect(document.querySelector('[data-dash-rest]')).toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('a ?test=1 practice run spends and records nothing', () => {

@@ -7,7 +7,7 @@
  * `#/dash?test=1` is the parent's practice entrance: no rewards, catches or plays needed, and
  * nothing is spent or recorded — for trying the game out, not for playing around the economy.
  */
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { monsterCollection, type MonsterEntry } from '@/components/monsters/collection'
 import { MonsterArt } from '@/components/monsters/MonsterArt'
@@ -37,6 +37,13 @@ export default function DashPage() {
   const running = screen.kind === 'running'
   useFullScreenPage(running)
   const bare = useSideways() && running
+  // Her thumb is still tapping when a run ends: for a moment the page takes no tap.
+  const [resting, setResting] = useState(false)
+  useEffect(() => {
+    if (!resting) return
+    const id = setTimeout(() => setResting(false), 700)
+    return () => clearTimeout(id)
+  }, [resting])
 
   const caught = useMemo(() => {
     const collection = monsterCollection(view.cards, SPECIES)
@@ -72,10 +79,35 @@ export default function DashPage() {
     )
   }
 
-  const finish = (score: number) => {
+  const finish = (score: number | null) => {
+    // Stopped before her first tap: that was no run, and it costs nothing.
+    if (score === null) return setScreen({ kind: 'menu' })
     const recorded = testMode ? false : noteDashRun({ runner: picked ?? 'monster', score })
     setScreen({ kind: 'over', score, recorded })
+    setResting(true)
   }
+
+  const play = (
+    <div className="mt-4 flex flex-wrap items-center gap-3">
+      <button
+        type="button"
+        disabled={!testMode && tokens === 0}
+        onClick={() => setScreen({ kind: 'running', seed: Date.now() >>> 0 })}
+        className="rounded-xl bg-navy px-5 py-2.5 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
+      >
+        {screen.kind === 'over' ? 'Play again' : 'Play'}
+        {testMode ? '' : ' · 1 play'}
+      </button>
+      {!testMode && tokens === 0 && (
+        <p className="text-sm text-navy-600">
+          Finish a practice set (nothing skipped) to earn a play — up to {DASH_DAY_CAP} a day.{' '}
+          <Link to="/set" className="font-semibold text-navy underline">
+            Start a set
+          </Link>
+        </p>
+      )}
+    </div>
+  )
 
   return (
     <div className={`mx-auto max-w-2xl px-4 ${bare ? '' : 'py-6'}`}>
@@ -96,12 +128,33 @@ export default function DashPage() {
           </Link>
         </div>
       ) : screen.kind === 'running' ? (
-        <div className={bare ? undefined : 'mt-4'}>
-          <DashGame runner={picked!} seed={screen.seed} onDone={finish} />
-          {!bare && <p className="mt-2 text-sm text-navy-600">Tap the game, click, or press Space to jump.</p>}
+        <div
+          className={
+            bare
+              ? 'fixed inset-0 z-[31] grid touch-none place-items-center bg-white pb-[env(safe-area-inset-bottom,0px)] pt-[env(safe-area-inset-top,0px)]'
+              : 'mt-4'
+          }
+        >
+          <DashGame runner={picked!} seed={screen.seed} bare={bare} onDone={finish} />
         </div>
       ) : (
         <>
+          {resting && <div className="fixed inset-0 z-50" data-dash-rest />}
+          {screen.kind === 'over' && (
+            <div className="mt-4 rounded-2xl border border-navy-100 bg-white px-4 py-3" role="status">
+              <p className="font-semibold text-navy">
+                Run over — score {screen.score}
+                {!testMode && screen.score >= best && screen.score > 0 ? ' · new best!' : ''}
+              </p>
+              {testMode ? (
+                <p className="mt-1 text-sm text-navy-600">Practice run — nothing saved.</p>
+              ) : (
+                !screen.recorded && <p className="mt-1 text-sm text-navy-600">That run was on the house (no plays left today).</p>
+              )}
+            </div>
+          )}
+          {screen.kind === 'over' && play}
+
           <section aria-label="Pick your runner" className="mt-4 rounded-2xl border border-navy-100 bg-white px-4 py-3">
             <h2 className="text-sm font-semibold text-navy">Your runner</h2>
             <ul className="mt-2 flex flex-wrap gap-2">
@@ -121,39 +174,7 @@ export default function DashPage() {
             </ul>
           </section>
 
-          {screen.kind === 'over' && (
-            <div className="mt-4 rounded-2xl border border-navy-100 bg-white px-4 py-3" role="status">
-              <p className="font-semibold text-navy">
-                Run over — score {screen.score}
-                {!testMode && screen.score >= best && screen.score > 0 ? ' · new best!' : ''}
-              </p>
-              {testMode ? (
-                <p className="mt-1 text-sm text-navy-600">Practice run — nothing saved.</p>
-              ) : (
-                !screen.recorded && <p className="mt-1 text-sm text-navy-600">That run was on the house (no plays left today).</p>
-              )}
-            </div>
-          )}
-
-          <div className="mt-4 flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              disabled={!testMode && tokens === 0}
-              onClick={() => setScreen({ kind: 'running', seed: Date.now() >>> 0 })}
-              className="rounded-xl bg-navy px-5 py-2.5 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              {screen.kind === 'over' ? 'Play again' : 'Play'}
-              {testMode ? '' : ' · 1 play'}
-            </button>
-            {!testMode && tokens === 0 && (
-              <p className="text-sm text-navy-600">
-                Finish a practice set (nothing skipped) to earn a play — up to {DASH_DAY_CAP} a day.{' '}
-                <Link to="/set" className="font-semibold text-navy underline">
-                  Start a set
-                </Link>
-              </p>
-            )}
-          </div>
+          {screen.kind === 'menu' && play}
         </>
       )}
     </div>

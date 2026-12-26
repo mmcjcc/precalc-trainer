@@ -2,7 +2,8 @@
  * The Monster Dash canvas: one run of the pure game (src/dash/engine.ts) drawn 8-bit — a 320x180
  * world scaled up with `image-rendering: pixelated`, the runner rasterized from her monster's own
  * art (src/dash/sprite.ts). One input: tap, click, Space or ArrowUp. The run starts on the first
- * input and `onDone(score)` fires once when it ends; "play again" remounts the component.
+ * input and `onDone(score)` fires once when it ends, or when she stops it (null: before her first
+ * input); "play again" remounts the component. `bare`: a phone on its side, the picture alone.
  */
 import { useEffect, useRef } from 'react'
 import { createDash, dashScore, DASH_H, DASH_W, GROUND_Y, OBSTACLE_BOX, RUNNER_SIZE, RUNNER_X, stepDash, type DashObstacle, type DashState } from '@/dash/engine'
@@ -98,10 +99,18 @@ function draw(ctx: CanvasRenderingContext2D, s: DashState, sprite: HTMLCanvasEle
   }
 }
 
-export function DashGame({ runner, seed, onDone }: { runner: string; seed: number; onDone: (score: number) => void }) {
+interface DashGameProps {
+  runner: string
+  seed: number
+  bare?: boolean
+  onDone: (score: number | null) => void
+}
+
+export function DashGame({ runner, seed, bare = false, onDone }: DashGameProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const doneRef = useRef(onDone)
   doneRef.current = onDone
+  const stopRef = useRef(() => onDone(null))
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -137,8 +146,13 @@ export function DashGame({ runner, seed, onDone }: { runner: string; seed: numbe
     }
     window.addEventListener('pointerdown', onPointer)
     window.addEventListener('keydown', onKey)
-    // The Play button may have been further down the page than the picture is.
-    canvas.scrollIntoView({ block: 'center' })
+
+    const end = () => {
+      if (ended) return
+      ended = true
+      doneRef.current(started ? dashScore(state) : null)
+    }
+    stopRef.current = end
 
     const frame = (t: number) => {
       if (document.hidden || lastT === null || !started) {
@@ -149,13 +163,7 @@ export function DashGame({ runner, seed, onDone }: { runner: string; seed: numbe
         lastT = t
       }
       draw(ctx, state, sprite, started)
-      if (state.over) {
-        if (!ended) {
-          ended = true
-          doneRef.current(dashScore(state))
-        }
-        return
-      }
+      if (state.over) return end()
       raf = requestAnimationFrame(frame)
     }
     raf = requestAnimationFrame(frame)
@@ -168,14 +176,32 @@ export function DashGame({ runner, seed, onDone }: { runner: string; seed: numbe
   }, [runner, seed])
 
   return (
-    <canvas
-      ref={canvasRef}
-      width={DASH_W}
-      height={DASH_H}
-      data-dash-canvas
-      aria-label="Monster Dash: tap, click, or press Space to jump over the obstacles"
-      className="dash-canvas mx-auto block w-full touch-none select-none rounded-xl border border-navy-100"
-      style={{ imageRendering: 'pixelated' }}
-    />
+    <>
+      <canvas
+        ref={canvasRef}
+        width={DASH_W}
+        height={DASH_H}
+        data-dash-canvas
+        aria-label="Monster Dash: tap, click, or press Space to jump over the obstacles"
+        className="dash-canvas mx-auto block w-full touch-none select-none rounded-xl border border-navy-100"
+        style={{ imageRendering: 'pixelated' }}
+      />
+      <div
+        className={
+          bare
+            ? 'absolute left-[max(0.75rem,env(safe-area-inset-left,0px))] top-[max(0.75rem,env(safe-area-inset-top,0px))]'
+            : 'mt-2 flex items-start justify-between gap-3'
+        }
+      >
+        {!bare && <p className="text-sm text-navy-600">Tap anywhere, click, or press Space to jump.</p>}
+        <button
+          type="button"
+          onClick={() => stopRef.current()}
+          className="min-h-11 rounded-xl border border-navy-100 bg-white px-3 text-sm font-semibold text-navy hover:bg-navy-50"
+        >
+          Stop
+        </button>
+      </div>
+    </>
   )
 }
