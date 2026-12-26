@@ -22,9 +22,9 @@ const TABLET = `(min-width: ${TABLET_LAYOUT_MIN}px) and (min-height: ${TABLET_LA
 const DESKTOP = `(min-width: 1024px) and (min-height: ${TABLET_LAYOUT_MIN_HEIGHT}px)`
 
 /**
- * On Android a tablet's own keyboard makes the window shorter, often under 480 px. That is no phone on its side: in the
- * other layout the box she types in would be a new one, without the focus, and the keyboard would go away again. So a
- * window that had the tablet layout keeps it when it only got shorter, on a touch screen and with her in a text box.
+ * On Android a tablet's own keyboard makes the window shorter, often under 480 px. That is no phone on its side: the page
+ * would jump, and in the other layout the box she types in is a new one, back on the math keypad. So a window that had the
+ * tablet layout keeps it when it only got shorter, on a touch screen and with her in a text box.
  *
  * The answer belongs to the window's size, not to where the focus is at the moment: every part of the page gets the same
  * one, whenever it asks, until the window changes again.

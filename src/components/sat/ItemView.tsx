@@ -44,7 +44,7 @@ export function ItemView({
       </div>
     )
   }
-  const pane = 'max-h-[calc(100dvh-11rem)] min-w-0 overflow-y-auto'
+  const pane = 'relative max-h-[calc(100dvh-11rem)] min-w-0 overflow-y-auto'
   return (
     <div className="grid grid-cols-2 items-start gap-8" data-sat-panes="">
       {left ? (

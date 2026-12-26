@@ -255,7 +255,7 @@ export function CalculatorPanel({ number, clock, onClose, under }: Props) {
           </header>
           {/* Out of the way while she types on the keypad, which leaves little room. */}
           {hint && !keypadUp && <Hint onDone={() => setHint(false)} />}
-          <div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+          <div ref={bodyRef} className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain">
             {Grapher === 'failed' ? (
               <NotLoaded onRetry={load} />
             ) : Grapher === 'loading' ? (

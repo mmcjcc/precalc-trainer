@@ -541,6 +541,61 @@ describe('on a touch screen (coarse pointer)', () => {
     }
   })
 
+  describe('the device is turned while she writes: an iPhone puts the page somewhere itself, and only later may the page scroll', () => {
+    const scrollBy = vi.fn()
+    let bottom = 0
+    const wide = window.innerWidth
+    const turn = (width: number) =>
+      act(() => {
+        window.innerWidth = width
+        window.dispatchEvent(new Event('resize'))
+      })
+    beforeEach(() => {
+      vi.useFakeTimers()
+      window.scrollBy = scrollBy as unknown as typeof window.scrollBy
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+        const rect = (top: number, end: number) => ({ top, bottom: end, height: end - top, left: 0, right: 360, width: 360, x: 0, y: top, toJSON: () => ({}) }) as DOMRect
+        if (this.classList.contains('math-keypad')) return rect(468, 768)
+        if (this.tagName === 'INPUT') return rect(bottom - 100, bottom - 52)
+        if (this.tagName === 'FORM') return rect(bottom - 140, bottom)
+        return rect(0, 0)
+      })
+      bottom = 400
+      renderWithKeypad(<Line />)
+      tapBox(line())
+      scrollBy.mockClear()
+    })
+    afterEach(() => {
+      window.innerWidth = wide
+      vi.useRealTimers()
+    })
+
+    it('her box comes into view when the turn is over, however long that takes', () => {
+      turn(wide + 300)
+      expect(scrollBy).not.toHaveBeenCalled()
+      // The phone has put the page elsewhere: the box is behind the keypad now, whose top is at 468.
+      bottom = 700
+      act(() => void vi.advanceTimersByTime(600))
+      expect(scrollBy).toHaveBeenCalledExactlyOnceWith({ top: 240, behavior: 'smooth' })
+      // Not heard while it turned: said again.
+      act(() => void vi.advanceTimersByTime(500))
+      expect(scrollBy).toHaveBeenCalledTimes(2)
+      bottom = 400
+      act(() => void vi.advanceTimersByTime(3000))
+      expect(scrollBy).toHaveBeenCalledTimes(2)
+    })
+
+    it('not once she has touched the screen, and not when only the height has changed (her browser’s bars)', () => {
+      turn(wide + 300)
+      bottom = 700
+      fireEvent.pointerDown(document.body)
+      act(() => void vi.advanceTimersByTime(3000))
+      turn(wide + 300)
+      act(() => void vi.advanceTimersByTime(3000))
+      expect(scrollBy).not.toHaveBeenCalled()
+    })
+  })
+
   it('123 where no phone’s keyboard was open (a tablet with keys of its own): a moment later', () => {
     const scrollBy = vi.fn()
     window.scrollBy = scrollBy as unknown as typeof window.scrollBy

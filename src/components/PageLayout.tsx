@@ -228,7 +228,7 @@ export function PageLayout({
           <section
             aria-label="Problem and tools"
             data-pane="problem"
-            className="min-h-0 max-w-2xl space-y-4 overflow-y-auto overscroll-contain pb-4 pr-1"
+            className="relative min-h-0 max-w-2xl space-y-4 overflow-y-auto overscroll-contain pb-4 pr-1"
           >
             {problem}
             {(scratch || example) && (
@@ -274,7 +274,7 @@ export function PageLayout({
           </section>
 
           <section aria-label="Your working" data-pane="work" className="flex min-h-0 max-w-3xl flex-col">
-            <div ref={workRef} data-pane-scroll="" className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain pb-3 pr-1">
+            <div ref={workRef} data-pane-scroll="" className="relative min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain pb-3 pr-1">
               {children}
               {after}
             </div>
@@ -287,7 +287,7 @@ export function PageLayout({
               aria-label="Scratch pad"
               data-pane="scratch"
               data-docked-panel="scratch"
-              className="flex min-h-0 flex-col overflow-y-auto overscroll-contain rounded-2xl border border-navy-100 bg-white p-4"
+              className="relative flex min-h-0 flex-col overflow-y-auto overscroll-contain rounded-2xl border border-navy-100 bg-white p-4"
             >
               <div className="mb-2 flex items-center justify-between gap-2">
                 <h2 className="font-semibold text-navy">Scratch pad</h2>
@@ -309,7 +309,7 @@ export function PageLayout({
               aria-label="Example — see one like it"
               data-pane="example"
               data-docked-panel="example"
-              className="flex min-h-0 flex-col overflow-y-auto overscroll-contain rounded-2xl border border-navy-100 bg-white p-4"
+              className="relative flex min-h-0 flex-col overflow-y-auto overscroll-contain rounded-2xl border border-navy-100 bg-white p-4"
             >
               <div className="mb-2 flex items-center justify-between gap-2">
                 <h2 className="font-semibold text-navy">Example — see one like it</h2>
@@ -347,7 +347,7 @@ export function PageLayout({
           className="grid grid-cols-[minmax(0,9fr)_minmax(0,11fr)] gap-5"
           style={{ height, marginBottom: pad ? -pad + 16 : undefined }}
         >
-          <section aria-label="Problem and tools" data-pane="problem" className="min-h-0 space-y-4 overflow-y-auto overscroll-contain pb-4 pr-1">
+          <section aria-label="Problem and tools" data-pane="problem" className="relative min-h-0 space-y-4 overflow-y-auto overscroll-contain pb-4 pr-1">
             {problem}
             {scratch ? (
               <>
@@ -455,7 +455,7 @@ export function PageLayout({
             )}
           </section>
           <section aria-label="Your working" data-pane="work" className="flex min-h-0 flex-col">
-            <div ref={workRef} data-pane-scroll="" className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain pb-3 pr-1">
+            <div ref={workRef} data-pane-scroll="" className="relative min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain pb-3 pr-1">
               {children}
               {after}
             </div>

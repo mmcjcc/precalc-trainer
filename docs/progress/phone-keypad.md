@@ -134,11 +134,16 @@ built on the same WebKit, so the site has the same rules:
   for that `submit` and does the same.
 - **123 waits** until the phone's keyboard is gone (at most 600 ms if none was there) before it scrolls. The bit of screen
   above that keyboard is no measure, and on a phone held sideways her last line went far too high.
+- **Android closes no keyboard for `inputmode="none"`**, it only opens none (Chrome 133 in the store app; the same engine as the
+  browser's). A blur and a focus in one go it doesn't see: it looks at the box once, at the end of a frame. So Android's
+  keyboard stayed open under ours, after 123 and after a step from a box on that keyboard straight to one with the keypad.
+  It does close it for a box that can't be written in: `closePhoneKeyboard` makes the box read-only for two frames, and the
+  focus stays. `navigator.virtualKeyboard.hide()` does nothing there. iOS closes its keyboard by itself.
 - **The page keeps no safe-area band under the composer** with the abc bar either (`data-keypad-open`): at the end of a page
   a strip of the page showed between the composer and the bar.
 - **A tablet held sideways:** Android makes the window shorter for the keyboard, under 480 px. The layout stays all the same
-  (`useBreakpoint.ts`): the phone layout's box would be a new one without the focus, and the keyboard went away as soon as
-  it came. On an iPad the window stays and the screen shows less of it. The panes end above the keyboard and above the abc
+  (`useBreakpoint.ts`): the page used to jump to the phone layout, where the box was a new one, back on the keypad, with
+  Android's keyboard still open and no 123 key. On an iPad the window stays and the screen shows less of it. The panes end above the keyboard and above the abc
   bar (`useFillHeight` in `PageLayout.tsx`, and in `Grapher.tsx`), however little is left. `tabletKeyboard.test.tsx`.
 - **Try it:** Safari on an iPhone and an iPad, with a finger, in Apple's simulators: `git push origin HEAD:safari-check`
   (`scripts/safari-check`). Android: the store app on the emulator (`docs/store` in the store fork).

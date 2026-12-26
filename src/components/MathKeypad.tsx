@@ -330,6 +330,9 @@ function useMeasuredHeight(ref: RefObject<HTMLDivElement | null>) {
   }, [ref, setHeight])
 }
 
+/** When a turned screen may stand still: a phone needs about half a second, a slow one more. */
+const TURNED_MS = [500, 1000, 1800]
+
 /**
  * The math keypad: one fixed panel at the bottom of the screen, for whichever math box has focus.
  * Mount it once (the app shell). It does not know which page it is on: a box tells it, through
@@ -408,6 +411,35 @@ export function MathKeypad() {
       end()
     }
   }, [open, targetEl, height])
+
+  // The device was turned while she writes. An iPhone ignores what a page scrolls as it turns and puts the page somewhere
+  // itself, often at its top. So her box comes into view when that is over, which nobody tells: a few times, and only until
+  // she touches the screen. (Where it is right already, nothing moves.)
+  useEffect(() => {
+    let width = window.innerWidth
+    let timers: ReturnType<typeof setTimeout>[] = []
+    const stop = () => {
+      timers.forEach(clearTimeout)
+      timers = []
+    }
+    const reveal = () => {
+      const s = useKeypadStore.getState()
+      if (s.target) revealAboveKeypad(s.target.el, s.height, 'open')
+    }
+    const onResize = () => {
+      if (window.innerWidth === width) return
+      width = window.innerWidth
+      stop()
+      timers = TURNED_MS.map((ms) => setTimeout(reveal, ms))
+    }
+    window.addEventListener('resize', onResize)
+    window.addEventListener('pointerdown', stop, true)
+    return () => {
+      stop()
+      window.removeEventListener('resize', onResize)
+      window.removeEventListener('pointerdown', stop, true)
+    }
+  }, [])
 
   // A Check is a Check however she makes it: with the keypad's key, with the page's own button or with Enter on the phone's
   // keyboard. Each of them sends the box's form.

@@ -246,7 +246,7 @@ export function GrapherView({ height, stacked, tools }: Props) {
           ref={listRef}
           aria-label="Expression list"
           data-pane-scroll=""
-          className={`min-h-0 space-y-3 overflow-y-auto overscroll-contain pb-2 ${stacked ? 'flex-1' : 'order-1 w-[23rem] flex-none pr-1'}`}
+          className={`relative min-h-0 space-y-3 overflow-y-auto overscroll-contain pb-2 ${stacked ? 'flex-1' : 'order-1 w-[23rem] flex-none pr-1'}`}
         >
           {stacked && points}
           <RowList model={model} current={current} names={names} />

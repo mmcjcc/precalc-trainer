@@ -194,7 +194,7 @@ export function TutorChatPanel({
   return (
     <div className="space-y-3">
       <p className="text-sm text-navy/80">{NOTE}</p>
-      <div className="max-h-80 space-y-3 overflow-y-auto" aria-live="polite">
+      <div className="relative max-h-80 space-y-3 overflow-y-auto" aria-live="polite">
         {turns.map((turn, index) => (
           <div key={`${turn.id ?? 'turn'}-${index}`} className="space-y-1">
             <p className="rounded-xl bg-gold-100 px-3 py-2 text-sm text-navy">
