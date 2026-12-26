@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useSideways } from '@/components/useBreakpoint'
+import { useLowScreen } from '@/components/useBreakpoint'
 import { mulberry32 } from '@/content/rng'
 import { celebrateRound, MATCH_PAUSE_MS, soundRight, soundWrong } from '@/study/effects'
 import { formatMatchTime, planBoards, tapTile, tilesFor, type MatchTile } from '@/study/match'
@@ -22,7 +22,7 @@ export function MatchMode({ set }: { set: StudySet }) {
 }
 
 function Board({ set, onAgain }: { set: StudySet; onAgain: () => void }) {
-  const low = useSideways()
+  const low = useLowScreen()
   const recordStudyMatch = useStore((s) => s.recordStudyMatch)
   const noteStudyLearned = useStore((s) => s.noteStudyLearned)
   const noteStudyRound = useStore((s) => s.noteStudyRound)

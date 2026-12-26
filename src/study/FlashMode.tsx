@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useSideways } from '@/components/useBreakpoint'
+import { useLowScreen } from '@/components/useBreakpoint'
 import { celebrateRound, soundRight } from '@/study/effects'
 import { btnPrimary, btnSecondary, textClass } from '@/study/ui'
 import { useStore } from '@/store'
@@ -22,7 +22,7 @@ function shuffleIds(ids: readonly string[]): string[] {
  * running count shows both piles. Afterwards she can run the still-learning pile again.
  */
 export function FlashMode({ set }: { set: StudySet }) {
-  const low = useSideways()
+  const low = useLowScreen()
   const noteStudyLearned = useStore((s) => s.noteStudyLearned)
   const noteStudyRound = useStore((s) => s.noteStudyRound)
   const learned = useRef(new Set<string>())

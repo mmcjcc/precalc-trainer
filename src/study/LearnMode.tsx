@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ComboPill } from '@/components/juice/ComboPill'
-import { useSideways } from '@/components/useBreakpoint'
+import { useLowScreen } from '@/components/useBreakpoint'
 import { mulberry32 } from '@/content/rng'
 import { celebrateRound, RIGHT_PAUSE_MS, soundRight, soundWrong } from '@/study/effects'
 import { answerLearn, learnChoices, learnSeed, startLearn, type LearnChoice } from '@/study/learn'
@@ -19,7 +19,7 @@ function newSeed(): number {
  * line says which it was. A right answer moves on by itself; after a miss she reads, then taps Next.
  */
 export function LearnMode({ set }: { set: StudySet }) {
-  const low = useSideways()
+  const low = useLowScreen()
   const noteStudyLearned = useStore((s) => s.noteStudyLearned)
   const noteStudyRound = useStore((s) => s.noteStudyRound)
   const rewards = useRewardsOn()

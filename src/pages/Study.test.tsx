@@ -500,8 +500,11 @@ describe('study sets', () => {
     await waitFor(() => expect(bar()).toBeTruthy(), { timeout: 60_000 })
   })
 
-  it('on a phone on its side a round stands closer together: one line at the top, the board in four columns, the card buttons in a row', () => {
-    setWindowSize(825, 350)
+  it.each([
+    ['a phone', 825, 350],
+    ['a small tablet', ...WINDOWS.low],
+  ] as const)('on %s on its side a round stands closer together: one line at the top, the board in four columns, the card buttons in a row', (_, width, height) => {
+    setWindowSize(width, height)
     const set = makeCells()
     const match = renderStudy(`/study/${set.id}/match`)
     const top = screen.getByRole('link', { name: 'Back to Cells' }).parentElement!

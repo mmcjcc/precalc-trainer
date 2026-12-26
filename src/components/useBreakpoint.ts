@@ -158,6 +158,13 @@ export function useLowPanes(): boolean {
   return useWindow(readLowPanes, `${TABLET}; ${LOW}`)
 }
 
+/** Either of the two: a wide and low window, where a page puts beside each other what else stands one under the other. */
+export function useLowScreen(): boolean {
+  const phone = useSideways()
+  const tablet = useLowPanes()
+  return phone || tablet
+}
+
 /** Standalone (installed) PWA? */
 export function isStandalone(): boolean {
   if (typeof window === 'undefined') return false
