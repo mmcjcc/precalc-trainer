@@ -127,6 +127,8 @@ export const WINDOWS = {
   wide: [1280, 800],
   /** A tablet on its side. */
   landscape: [1024, 768],
+  /** An 8-inch tablet on its side, in the app: the tablet layout with the least room. */
+  low: [961, 528],
   /** A tablet held upright: the phone layout with a wider reading column. */
   upright: [800, 1280],
   /** A phone. */

@@ -6,9 +6,13 @@
  * (a tablet upright) and 375 x 812 the phone layout. The flows are the same components in both: only the frame places them.
  */
 import { fireEvent, render, screen, within } from '@testing-library/react'
+import { readFileSync } from 'node:fs'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { Composer, ComposerExtra } from '@/components/Composer'
+import { MathInput } from '@/components/MathInput'
 import { readMath } from '@/components/powers'
+import { LOW_PANES_HEIGHT } from '@/components/useBreakpoint'
 import { generateProblem } from '@/content'
 import { ERROR_PATTERNS } from '@/engine'
 import { resetKeypadForTests } from '@/components/keypadStore'
@@ -194,6 +198,64 @@ describe.each([WINDOWS.wide, WINDOWS.landscape])('the tablet layout at %i x %i',
     },
     FLOW_TIMEOUT,
   )
+})
+
+describe('a low window: an 8-inch tablet on its side, or its browser\'s tabs over the page', () => {
+  beforeEach(() => setWindowSize(...WINDOWS.low))
+
+  it('while she writes, the composer keeps to her line; with the keypad down, or in a higher window, all of it is there', { timeout: FLOW_TIMEOUT }, () => {
+    renderAt(problemPath('expLogEquations', 'ee.exponential', 5))
+    const guide = () => within(right()).queryByRole('switch', { name: 'Guide me' })
+    expect(guide()).toBeTruthy()
+    const line = within(right()).getByRole('textbox', { name: 'Next line' })
+    tapBox(line)
+    expectDockedKeypad()
+    expect(guide()).toBeNull()
+    tap('hide keypad')
+    expect(guide()).toBeTruthy()
+    tapBox(line)
+    expect(guide()).toBeNull()
+    setWindowSize(WINDOWS.low[0], LOW_PANES_HEIGHT)
+    expectDockedKeypad()
+    expect(guide()).toBeTruthy()
+  })
+
+  it('"Check my answer" stays with her line, and so does the nudge', { timeout: FLOW_TIMEOUT }, () => {
+    const { unmount } = renderAt(problemPath('expLogEquations', 'ee.exponential', 5))
+    const line = within(right()).getByRole('textbox', { name: 'Next line' })
+    tapBox(line)
+    for (const text of ['5e^(2x) = 30', 'e^(2x) = 6', '2x = ln(6)', 'x = ln(6)/2']) {
+      fireEvent.change(line, { target: { value: text } })
+      tap('check')
+    }
+    expect(within(right()).getByRole('button', { name: 'Check my answer' })).toBeTruthy()
+    unmount()
+    render(
+      <>
+        <MathKeypad />
+        <Composer banner={<p>Still here?</p>}>
+          <ComposerExtra>
+            <p>You saw the cards.</p>
+          </ComposerExtra>
+          <MathInput value="" onChange={() => {}} onSubmit={() => {}} label="Next line" />
+        </Composer>
+      </>,
+    )
+    expect(screen.getByText('You saw the cards.')).toBeTruthy()
+    tapBox(screen.getByRole('textbox', { name: 'Next line' }))
+    expect(queryKeypad()).toBeTruthy()
+    expect(screen.queryByText('You saw the cards.')).toBeNull()
+    expect(screen.getByText('Still here?')).toBeTruthy()
+  })
+
+  it('the keypad with three wide rows begins at the same height (index.css), and the composer gives way to it', { timeout: FLOW_TIMEOUT }, () => {
+    const css = readFileSync('src/index.css', 'utf8').replace(/\r\n/g, '\n')
+    expect(css).toContain(`@media (max-height: ${LOW_PANES_HEIGHT - 0.02}px) {\n  .math-keypad[data-docked] .kp-grid {`)
+    renderAt(problemPath('expLogEquations', 'ee.exponential', 5))
+    const around = within(right()).getByRole('textbox', { name: 'Next line' }).closest('[data-keypad-region]')!.parentElement!
+    for (const name of ['min-h-0', 'overflow-y-auto', 'flex-col-reverse', 'relative']) expect(around.className.split(' ')).toContain(name)
+    expect(slot().className.split(' ')).toContain('shrink-0')
+  })
 })
 
 describe('the phone layout below 840 px', () => {

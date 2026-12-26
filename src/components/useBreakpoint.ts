@@ -20,6 +20,9 @@ export const TABLET_LAYOUT_MIN_HEIGHT = 480
 
 const TABLET = `(min-width: ${TABLET_LAYOUT_MIN}px) and (min-height: ${TABLET_LAYOUT_MIN_HEIGHT}px)`
 const DESKTOP = `(min-width: 1024px) and (min-height: ${TABLET_LAYOUT_MIN_HEIGHT}px)`
+/** The two panes of a problem in a window lower than this: too little room for everything over the docked keypad. */
+export const LOW_PANES_HEIGHT = 700
+const LOW = `(max-height: ${LOW_PANES_HEIGHT - 0.02}px)`
 
 /**
  * On Android a tablet's own keyboard makes the window shorter, often under 480 px. That is no phone on its side: the page
@@ -116,12 +119,17 @@ function readDesktopProblem(): boolean {
  * Returns `false` at `WINDOWS.wide` (1280x800), `WINDOWS.landscape` (1024x768), and when `matchMedia` is absent.
  */
 export function useDesktopProblemLayout(): boolean {
-  const [wide, setWide] = useState<boolean>(readDesktopProblem)
+  return useWindow(readDesktopProblem, DESKTOP_PROBLEM)
+}
+
+/** What `read` says of the window, now and whenever one of the queries (separated by "; ") or the window's size changes. */
+function useWindow(read: () => boolean, queries: string): boolean {
+  const [is, setIs] = useState<boolean>(read)
   useEffect(() => {
     if (typeof window.matchMedia !== 'function') return
-    return onWindow([DESKTOP_PROBLEM], () => setWide(readDesktopProblem()))
-  }, [])
-  return wide
+    return onWindow(queries.split('; '), () => setIs(read()))
+  }, [read, queries])
+  return is
 }
 
 /** A phone on its side: wide enough for two things beside each other, too low for them on top of each other (index.css, too). */
@@ -134,12 +142,20 @@ function readSideways(): boolean {
 
 /** The phone layout in a wide and low window. A tablet on its side with its own keyboard open is none. */
 export function useSideways(): boolean {
-  const [side, setSide] = useState<boolean>(readSideways)
-  useEffect(() => {
-    if (typeof window.matchMedia !== 'function') return
-    return onWindow([TABLET, SIDEWAYS], () => setSide(readSideways()))
-  }, [])
-  return side
+  return useWindow(readSideways, `${TABLET}; ${SIDEWAYS}`)
+}
+
+function readLowPanes(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false
+  return matches(TABLET) && window.matchMedia(LOW).matches
+}
+
+/**
+ * The tablet layout in a low window: an 8-inch tablet on its side, a larger one with its browser's tabs over the page. While
+ * she writes, the composer keeps to what she needs for that, and the docked keypad has three wide rows (index.css).
+ */
+export function useLowPanes(): boolean {
+  return useWindow(readLowPanes, `${TABLET}; ${LOW}`)
 }
 
 /** Standalone (installed) PWA? */

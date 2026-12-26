@@ -134,6 +134,17 @@ html[data-keypad-open] #root { padding-bottom: 0; }
   }
   .kp-key { height: 40px; min-height: 40px; }
 }
+/* The two panes in a low window (useLowPanes): docked in the right one, the keypad has three wide rows as well, 100 px less.
+   On an 8-inch tablet its Check key was below the screen, and her work had no room at all. */
+@media (max-height: 699.98px) {
+  .math-keypad[data-docked] .kp-grid {
+    grid-template-columns: repeat(11, minmax(0, 1fr));
+    grid-template-areas:
+      "d1 d2 d3 d4 d5 d6 d7 d8 d9 d0 dot"
+      "var pow sq lp rp comma eq add sub mul div"
+      "abc hide left right del del check check check check check";
+  }
+}
 /* While a box is on the phone's keyboard (abc): one slim bar right above that keyboard, its 123 key bringing
    the keypad back. Translated up with the visual viewport, so no safe-area padding (the keyboard covers it). */
 .kp-abc-bar {

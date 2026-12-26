@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, type R
 import { useDockedComposer } from './appChrome'
 import { LOW_WINDOW } from './keypadDom'
 import { useKeypadStore } from './keypadStore'
-import { useLayout } from './useBreakpoint'
+import { useLayout, useLowPanes } from './useBreakpoint'
 
 /**
  * translateY (px) that pins a bottom-anchored element to the VISUAL viewport while the on-screen
@@ -41,6 +41,10 @@ export function useVisualViewportOffset(enabled: boolean): number {
  * (docs/progress/app-tablet.md). A tap on that line (or its ⌄ button) unfolds them; they fold again after her next
  * Check, and whenever the keypad goes down or comes back. In a low window they push her box out of sight, so there they
  * fold as she goes on typing, too.
+ *
+ * On a tablet everything stays in sight, but in a low window (useLowPanes) the extras are away while the keypad is up: over
+ * it there is room for her work or for them. Her work and the hints stand beside each other there, so no line is needed
+ * in their place, and with the keypad down they are back.
  */
 export interface ComposerFold {
   /** A phone composer (the extras are wrapped so they can fold). */
@@ -63,11 +67,11 @@ export function useComposerFold(): ComposerFold {
 
 /**
  * A part of the composer that folds away with the extras (a flow's note, the nudge, the tools row). On a wide screen it
- * is its children, unwrapped.
+ * is its children, unwrapped, or nothing.
  */
 export function ComposerExtra({ children }: { children: ReactNode }) {
   const { phone, folded } = useComposerFold()
-  if (!phone) return <>{children}</>
+  if (!phone) return folded ? null : <>{children}</>
   return (
     <div hidden={folded} data-composer-extra="">
       {children}
@@ -95,6 +99,7 @@ type Props = {
  */
 export function Composer({ children, toolbar, banner, status }: Props) {
   const mobile = useLayout() === 'phone'
+  const low = useLowPanes()
   const offset = useVisualViewportOffset(mobile)
   useDockedComposer(mobile)
   const root = useRef<HTMLDivElement>(null)
@@ -107,8 +112,8 @@ export function Composer({ children, toolbar, banner, status }: Props) {
     setOpen(false)
   }, [foldable, checks])
   const fold = useMemo<ComposerFold>(
-    () => ({ phone: mobile, foldable, folded: foldable && !open, toggle: () => setOpen((o) => !o) }),
-    [mobile, foldable, open],
+    () => ({ phone: mobile, foldable, folded: mobile ? foldable && !open : low && keypadUp, toggle: () => setOpen((o) => !o) }),
+    [mobile, foldable, open, low, keypadUp],
   )
   return (
     <FoldContext.Provider value={fold}>
@@ -129,7 +134,8 @@ export function Composer({ children, toolbar, banner, status }: Props) {
           if (window.innerHeight < LOW_WINDOW) setOpen(false)
         }}
       >
-        {banner && <ComposerExtra>{banner}</ComposerExtra>}
+        {/* A phone has the nudge in its folded line. */}
+        {banner && (mobile ? <ComposerExtra>{banner}</ComposerExtra> : banner)}
         {toolbar && (
           <ComposerExtra>
             <div className="mb-2 flex flex-wrap gap-2">{toolbar}</div>

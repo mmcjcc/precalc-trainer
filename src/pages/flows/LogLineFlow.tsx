@@ -459,12 +459,12 @@ function Body({ instance, attempt, flags, templateTitle, completion, finish, mod
             inputRef={inputRef}
           >
             {answerReady && (
-              <div className="mb-2 space-y-2 rounded-xl border border-navy-100 bg-navy-50 px-3 py-2" data-answer-ready="">
-                <p className="text-sm text-navy">Your last line is in the answer box.</p>
+              <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-navy-100 bg-navy-50 px-3 py-2" data-answer-ready="">
+                <p className="grow text-sm text-navy">Your last line is in the answer box.</p>
                 <button
                   type="button"
                   onClick={checkAnswer}
-                  className="btn-chunky min-h-12 w-full rounded-xl bg-navy px-4 font-semibold text-white hover:bg-navy-600"
+                  className="btn-chunky min-h-12 grow basis-40 rounded-xl bg-navy px-4 font-semibold text-white hover:bg-navy-600"
                 >
                   Check my answer
                 </button>

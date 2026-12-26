@@ -470,7 +470,8 @@ export function PageLayout({
               {children}
               {after}
             </div>
-            {composer && <div className="shrink-0 pt-3">{composer}</div>}
+            {/* If all else fails (a low window, large letters) the composer scrolls, from its end: never keys below the screen. */}
+            {composer && <div className="relative flex min-h-0 flex-col-reverse overflow-y-auto overscroll-contain pt-3">{composer}</div>}
             <div ref={slotRef} data-keypad-slot="" className="shrink-0 [&:not(:empty)]:pt-3" />
           </section>
         </div>
