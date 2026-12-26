@@ -149,11 +149,30 @@ function paneScroller(el: Element): HTMLElement | null {
   return el.closest('[data-pane]')?.querySelector<HTMLElement>('[data-pane-scroll]') ?? null
 }
 
+/**
+ * Where the work pane has to stand (its scrollTop) for the line she is writing in the composer under it: at its end, if her
+ * newest line is in sight there. In a short pane, with the keypad docked under it, the answer's card at the end pushes that
+ * line out of sight, and with it the message about her last try. Then the pane ends where her work does, before the next
+ * card with a box; and if line and message are too much for it, it begins with the line.
+ */
+export function endOfWork(pane: HTMLElement): number {
+  const end = Math.max(0, pane.scrollHeight - pane.clientHeight)
+  const lines = pane.querySelectorAll<HTMLElement>('[data-work-line]')
+  const last = lines[lines.length - 1]
+  if (!last) return end
+  const start = pane.getBoundingClientRect().top - pane.scrollTop
+  const line = Math.max(0, last.getBoundingClientRect().top - start - MARGIN)
+  if (end <= line) return end
+  const box = [...pane.querySelectorAll('input, textarea')].find((b) => !last.contains(b) && (last.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0)
+  const card = [box?.closest('section'), box?.closest('form'), box].find((c) => c && !c.contains(last))
+  if (!card) return line
+  return Math.round(Math.max(0, Math.min(line, card.getBoundingClientRect().top - start - MARGIN - pane.clientHeight)))
+}
+
 function revealInPane(el: HTMLInputElement, scroller: HTMLElement, reason: 'open' | 'check'): void {
   if (!scroller.contains(el)) {
-    // The box is in the composer docked under the work: after a Check her newest line and its message, at the end of the
-    // work, come into view.
-    if (reason === 'check' && el.closest('[data-keypad-scroll="end"]')) scrollElementBy(scroller, scroller.scrollHeight)
+    // The box is in the composer docked under the work.
+    if (reason === 'check' && el.closest('[data-keypad-scroll="end"]')) scrollElementBy(scroller, endOfWork(scroller) - scroller.scrollTop)
     return
   }
   const region = el.closest('[data-keypad-region]') ?? el.closest('section') ?? el.closest('form') ?? el

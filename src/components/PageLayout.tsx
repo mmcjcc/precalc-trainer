@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { BottomSheet } from './BottomSheet'
+import { endOfWork } from './keypadDom'
 import { useKeypadStore } from './keypadStore'
 import { TABLET_LAYOUT_MIN_HEIGHT, useDesktopProblemLayout, useLayout } from './useBreakpoint'
 
@@ -86,33 +87,43 @@ function useFillHeight(ref: RefObject<HTMLElement | null>, on: boolean): { heigh
 }
 
 /**
- * The work pane keeps her newest line in view: when her work grows (a line kept, a verdict) while she was at its end,
- * the pane follows it to its new end, as a conversation does. Scrolled up to read, it stays where she is.
+ * The work pane keeps her newest line in view, and the message about her last try (endOfWork): when her work grows, the pane
+ * follows, as a conversation does. At its very end, by the answer's card, it stays at the end. Scrolled up to read, it stays
+ * where she is, until she sends a line.
  */
-function useFollowEnd(ref: RefObject<HTMLElement | null>, on: boolean): void {
+function useFollowWork(ref: RefObject<HTMLElement | null>, on: boolean): void {
   useEffect(() => {
     const el = ref.current
     if (!on || !el || typeof MutationObserver !== 'function') return
-    let atEnd = true
-    const toEnd = () => {
-      el.scrollTop = el.scrollHeight
+    let at: 'work' | 'end' | null = 'work'
+    const end = () => el.scrollHeight - el.clientHeight
+    // The composer is gone once the problem is done: then the end counts, with what comes next.
+    const composer = () => el.closest('[data-pane]')?.querySelector('[data-keypad-scroll="end"]') ?? null
+    const follow = () => {
+      if (at === 'end' || (at === 'work' && !composer())) el.scrollTop = end()
+      // Not while she writes in the answer's box: that has to stay where it is.
+      else if (at === 'work' && !(document.activeElement?.matches('input, textarea') && el.contains(document.activeElement))) el.scrollTop = endOfWork(el)
     }
-    toEnd()
+    follow()
     const onScroll = () => {
-      atEnd = el.scrollHeight - el.scrollTop - el.clientHeight < 64
+      const near = (top: number) => Math.abs(top - el.scrollTop) < 64
+      at = near(endOfWork(el)) ? 'work' : near(end()) ? 'end' : null
     }
-    const observer = new MutationObserver(() => {
-      if (atEnd) toEnd()
-    })
+    const onSubmit = (e: Event) => {
+      if (e.target instanceof Node && composer()?.contains(e.target)) at = 'work'
+    }
+    const observer = new MutationObserver(follow)
     observer.observe(el, { childList: true, subtree: true, characterData: true })
-    // The pane gets shorter when the keypad docks under it (or the window turns): at the end it stays at the end.
-    const resized = typeof ResizeObserver === 'function' ? new ResizeObserver(() => atEnd && toEnd()) : null
+    // The pane gets shorter when the keypad docks under it (or the window turns).
+    const resized = typeof ResizeObserver === 'function' ? new ResizeObserver(follow) : null
     resized?.observe(el)
     el.addEventListener('scroll', onScroll, { passive: true })
+    document.addEventListener('submit', onSubmit, true)
     return () => {
       observer.disconnect()
       resized?.disconnect()
       el.removeEventListener('scroll', onScroll)
+      document.removeEventListener('submit', onSubmit, true)
     }
   }, [ref, on])
 }
@@ -180,7 +191,7 @@ export function PageLayout({
   const panesRef = useRef<HTMLDivElement>(null)
   const workRef = useRef<HTMLDivElement>(null)
   const { height, pad } = useFillHeight(panesRef, tablet)
-  useFollowEnd(workRef, tablet && Boolean(composer))
+  useFollowWork(workRef, tablet && Boolean(composer))
   const slotRef = useKeypadSlot()
   // The left pane shows its tools or the scratch pad; asking for a tool (a shortcut, Stuck?) brings the tools back.
   const [view, setView] = useState<'tools' | 'scratch'>('tools')
