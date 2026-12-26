@@ -112,9 +112,8 @@ Not edited: `src/store/compaction.ts`, `src/session/breaks.ts`, problem flows, `
 
 Eight ready-made decks on `/study`, under "Starter sets". Adding one copies it into her own sets
 (`source: 'made'`, fully editable); a deck whose exact title is already among her sets shows
-"In your sets" instead of the button. The store build keeps its math-only scope: a deck's
-`subject` runs through `includesSubject`, so the chemistry and SAT decks exist only in the
-family app.
+"In your sets" instead of the button. The store app has the same decks (at first only
+the math ones; every class since 2026-12-26).
 
 Decks (`src/study/starterDecks.ts`):
 

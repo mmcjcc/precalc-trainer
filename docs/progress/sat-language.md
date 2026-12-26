@@ -38,7 +38,8 @@ never saw cross-cutting results or wrote this doc. Everything after that point i
   1. The store edition is math-only (Jason's standing decision), so the three rw modules now carry
      `subject: 'English'` and `STORE_SKIPS_SUBJECTS` adds `'English'` — the store app's class tabs
      stay Precalculus / Geometry / SAT Math Prep; the family app shows the new class. One-line flip
-     if SAT R&W should ever join the store app.
+     if SAT R&W should ever join the store app. (It did on 2026-12-26: the store app has every class, and that
+     list of subjects is gone.)
   2. `generators.test.ts`: the registry list grows to sixty-one with the three rw ids.
   3. `AskAnything.test.tsx`: the Ask page's class list gains "SAT Reading & Writing".
 
