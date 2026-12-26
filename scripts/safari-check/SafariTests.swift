@@ -330,8 +330,8 @@ final class SafariTests: XCTestCase {
         for _ in 0..<3 {
             if let trouble = taps() { throw Trouble("\(what): \(trouble)") }
             let end = Date(timeIntervalSinceNow: 3)
-            while !right(box.value as? String ?? "") && Date() < end { pause(0.2) }
-            came.append(box.value as? String ?? "nothing")
+            while !right(written()) && Date() < end { pause(0.2) }
+            came.append(written())
             button("delete").press(forDuration: 2)
             pause(0.5)
             if right(came.last!) { break }
@@ -365,11 +365,14 @@ final class SafariTests: XCTestCase {
         }
     }
 
+    /// What the box says, without the spaces: the "=" key writes one on either side.
+    private func written() -> String { (box.value as? String ?? "").replacingOccurrences(of: " ", with: "") }
+
     /// This is in the box, once the letters have arrived: a Mac with much to do lets them come one by one.
     private func wrote(_ line: String) throws {
         let end = Date(timeIntervalSinceNow: 6)
         while true {
-            let found = (box.value as? String ?? "").replacingOccurrences(of: " ", with: "")
+            let found = written()
             if found == line { return }
             if Date() > end { throw Trouble("in the box is \(found), not \(line)") }
             pause(0.3)
