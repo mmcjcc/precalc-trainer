@@ -91,8 +91,11 @@ def touch(device, out, built):
     with open(os.path.join(out, 'log.txt'), 'w', encoding='utf-8') as log:
         for line in test.stdout:
             log.write(line)
-            found = re.search(r'CHECK (ok|FAILED|note|done)\b *(.*)', line)
+            found = re.search(r'CHECK (ok|FAILED|note|done|open)\b *(.*)', line)
             if not found:
+                continue
+            if found[1] == 'open':
+                simctl('openurl', device, f'http://localhost:{PORT}{found[2].strip()}', check=False)
                 continue
             print(f'  {time.time() - started:5.0f} s  {found[1]} {found[2].strip()}', flush=True)
             if found[1] == 'FAILED':

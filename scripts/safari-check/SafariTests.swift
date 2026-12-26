@@ -98,9 +98,11 @@ final class SafariTests: XCTestCase {
 
         step("on its side") {
             XCUIDevice.shared.orientation = .landscapeLeft
-            pause(2.5)
+            pause(3.5)
             try see(button("abc keyboard"), "the math keypad after the turn")
             picture("11-side")
+            try overTheBox()
+            try titled()
             button("abc keyboard").tap()
             try see(safari.keyboards.firstMatch, "Apple's keyboard")
             pause(2)
@@ -109,9 +111,24 @@ final class SafariTests: XCTestCase {
             button("show math keypad").tap()
             pause(3)
             picture("12b-side-keypad-again")
+            if onPad {
+                // Here the keypad stands under her work and leaves it little room.
+                try titled()
+                for key in ["e to a power", "2", "x", "right", "equals", "5"] { button(key).tap() }
+                try wrote("e^(2x)=5")
+                button("Check this line").tap()
+                pause(2)
+                picture("12c-side-wrong-line")
+                try overTheBox()
+                let verdict = page.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Not accepted'")).firstMatch
+                try see(verdict, "the message about a wrong line")
+                say("note the message about her line \(verdict.frame)")
+                if verdict.frame.minY < 60 || verdict.frame.minY > box.frame.minY { throw Trouble("the message about her line is not in sight") }
+            }
             XCUIDevice.shared.orientation = .portrait
-            pause(2.5)
+            pause(3.5)
             picture("13-upright")
+            try overTheBox()
         }
 
         // Which finger does it here, the app's own test wants to know: there, too, a swipe from the edge goes back.
@@ -129,10 +146,10 @@ final class SafariTests: XCTestCase {
                 picture("15-swiped-back")
                 return
             }
-            // Two pages without any code: do these swipes go back there?
-            safari.open(URL(string: "http://localhost:8123/bare")!)
+            // Two pages without any code: do these swipes go back there? (`safari.open` waited for ever: run.py opens it.)
+            say("open /bare")
             let next = page.links["The next page"].firstMatch
-            try see(next, "the bare page")
+            try see(next, "the bare page", 20)
             next.tap()
             try see(page.staticTexts["bare-next"].firstMatch, "the next bare page")
             pause(1)
@@ -162,6 +179,17 @@ final class SafariTests: XCTestCase {
     }
 
     private func button(_ name: String) -> XCUIElement { page.buttons[name].firstMatch }
+
+    private var onPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
+
+    /// The tablet layout is as high as the window: nothing of it may be scrolled away, above all not the problem's title.
+    private func titled() throws {
+        if !onPad { return }
+        let title = page.staticTexts["Solve an exponential equation"].firstMatch
+        try see(title, "the problem's title")
+        say("note the title \(title.frame)")
+        if title.frame.minY < 60 { throw Trouble("the problem's title is cut off") }
+    }
 
     /// The box stands above our bar with 123, and that above Apple's keyboard. (`isHittable` says yes to a box under the bar.)
     private func overTheKeyboard() throws {
