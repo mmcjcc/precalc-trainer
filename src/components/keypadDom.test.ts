@@ -3,21 +3,30 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { LINE_GAP, revealAboveKeypad, shownSpan } from './keypadDom'
 import { removeView } from './keypadTesting'
 
-const WINDOW_TOP = 200
 const SHOWN = 498
 const BAR = 58
 const real = { scrollTo: window.scrollTo, scrollBy: window.scrollBy, rect: document.documentElement.getBoundingClientRect }
 
 /**
  * A phone with its own keyboard open: a window of 874 px, 200 px down a long page, and a screen that shows 498 px of it.
- * Everything has its place on the page; `from` says what the browser counts from, Apple's from the shown part.
+ * Everything has its place on the page. Apple's browser counts from the shown part, in its scroll commands as well, and
+ * moves that part down the window first. Chrome counts from the window and scrolls the window; the shown part stays
+ * where it is in there (here 74 px down). Measured in both on 2026-12-26 (iOS 26.5, Chrome 133).
  */
-function phone(from: 'the shown part' | 'the window') {
-  let shown = WINDOW_TOP
+function phone(browser: 'iPhone' | 'Chrome') {
+  const apple = browser === 'iPhone'
+  let windowTop = 200
+  let inWindow = apple ? 0 : 74
   const moves: number[] = []
-  const origin = () => (from === 'the window' ? WINDOW_TOP : shown)
+  const shown = () => windowTop + inWindow
+  const from = () => (apple ? shown() : windowTop)
+  const goTo = (top: number) => {
+    moves.push(top - from())
+    if (apple) inWindow = top - windowTop
+    else windowTop = top
+  }
   const place = (el: Element, top: number, bottom: number) => {
-    el.getBoundingClientRect = () => ({ top: top - origin(), bottom: bottom - origin(), height: bottom - top, left: 0, right: 402, width: 402, x: 0, y: top - origin(), toJSON: () => ({}) }) as DOMRect
+    el.getBoundingClientRect = () => ({ top: top - from(), bottom: bottom - from(), height: bottom - top, left: 0, right: 402, width: 402, x: 0, y: top - from(), toJSON: () => ({}) }) as DOMRect
   }
   place(document.documentElement, 0, 2400)
   Object.defineProperty(window, 'visualViewport', {
@@ -26,20 +35,16 @@ function phone(from: 'the shown part' | 'the window') {
       height: SHOWN,
       scale: 1,
       get offsetTop() {
-        return shown - WINDOW_TOP
+        return inWindow
       },
       get pageTop() {
-        return shown
+        return shown()
       },
     },
   })
-  const goTo = (top: number) => {
-    shown = top
-    moves.push(top)
-  }
   window.scrollTo = ((to: ScrollToOptions) => goTo(to.top ?? 0)) as typeof window.scrollTo
-  window.scrollBy = ((by: ScrollToOptions) => goTo(origin() + (by.top ?? 0))) as typeof window.scrollBy
-  return { place, moves, shown: () => shown }
+  window.scrollBy = ((by: ScrollToOptions) => goTo(from() + (by.top ?? 0))) as typeof window.scrollBy
+  return { place, moves, shown }
 }
 
 afterEach(() => {
@@ -50,12 +55,12 @@ afterEach(() => {
   removeView()
 })
 
-describe.each(['the shown part', 'the window'] as const)("a phone's own keyboard is open, and places count from %s", (from) => {
+describe.each(['iPhone', 'Chrome'] as const)("a phone's own keyboard is open (%s)", (browser) => {
   it('her last line of work comes to stand right above the composer, and stays there', () => {
     document.body.innerHTML = `
       <div data-work-line=""></div>
       <div data-keypad-region="" data-keypad-scroll="end" data-keypad-dock=""><form><input id="box" /></form></div>`
-    const { place, moves, shown } = phone(from)
+    const { place, moves, shown } = phone(browser)
     const lineEnd = 700
     const composer = 150
     place(document.querySelector('[data-work-line]')!, lineEnd - 40, lineEnd)
@@ -70,7 +75,7 @@ describe.each(['the shown part', 'the window'] as const)("a phone's own keyboard
 
   it('an answer box under the work comes into view once, too', () => {
     document.body.innerHTML = '<section><form><input id="box" /></form></section>'
-    const { place, moves, shown } = phone(from)
+    const { place, moves, shown } = phone(browser)
     place(document.querySelector('section')!, 760, 900)
     place(document.querySelector('form')!, 800, 880)
     const box = document.getElementById('box') as HTMLInputElement
@@ -83,10 +88,10 @@ describe.each(['the shown part', 'the window'] as const)("a phone's own keyboard
   })
 
   it('knows which part of the page is on the screen', () => {
-    const { place } = phone(from)
-    window.scrollTo({ top: 260 })
+    const { place, shown } = phone(browser)
+    window.scrollBy({ top: 60 })
     const el = document.body.appendChild(document.createElement('div'))
-    place(el, 260, 260 + SHOWN)
+    place(el, shown(), shown() + SHOWN)
     const r = el.getBoundingClientRect()
     expect(shownSpan()).toEqual({ top: r.top, bottom: r.bottom })
   })

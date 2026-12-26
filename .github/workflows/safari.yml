@@ -1,0 +1,56 @@
+# The site in Safari on an iPhone and an iPad, in Apple's simulators on a Mac at GitHub (there is none here; free for a public
+# project). Only by hand:
+#   gh workflow run safari --ref <branch>       (once this file is on main)
+#   git push origin HEAD:safari-check           (from any branch, before that)
+# What it does: scripts/safari-check. The pictures and notes: gh run download <id> --name safari-check --dir <folder>
+name: safari
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [safari-check]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: safari
+  cancel-in-progress: true
+
+jobs:
+  safari:
+    name: iPhone and iPad
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      # Apple's simulators take a while to start for the first time: let the first one do it meanwhile.
+      - run: xcrun simctl boot "iPhone 17"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci --no-audit --no-fund
+
+      - run: node node_modules/vite/bin/vite.js build
+
+      - name: Build the test
+        run: |
+          xcodebuild build-for-testing -project scripts/safari-check/Safari.xcodeproj -scheme Safari \
+            -destination 'generic/platform=iOS Simulator' ARCHS=arm64 -derivedDataPath touch > touch.log 2>&1 \
+            || { grep -E "error:|FAILED" touch.log | sort -u | head -40; tail -20 touch.log; exit 1; }
+
+      - name: Use the site in Safari with a finger
+        run: python3 scripts/safari-check/run.py dist out touch "iPhone 17" "iPad (A16)"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: safari-check
+          path: |
+            out
+            touch.log
+          retention-days: 7

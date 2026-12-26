@@ -17,8 +17,9 @@ export function useVisualViewportOffset(enabled: boolean): number {
     const vv = window.visualViewport
     if (!vv) return
     const update = () => {
-      // Near the end of the page an iPhone's innerHeight stops there; the window that things are pinned to does not.
-      const windowHeight = Math.max(window.innerHeight, document.documentElement.clientHeight)
+      // With its own keyboard open an iPhone's innerHeight gets shorter near the end of the page; the window that things are
+      // pinned to does not.
+      const windowHeight = vv.offsetTop > 0 ? Math.max(window.innerHeight, document.documentElement.clientHeight) : window.innerHeight
       const next = Math.round(vv.offsetTop + vv.height - windowHeight)
       setOffset(Math.min(0, next))
     }

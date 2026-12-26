@@ -116,13 +116,11 @@ export function shownSpan(): Span {
 }
 
 /**
- * Scroll the page by `delta` px. Where the shown part has moved down the window, by naming the place it goes to: what
- * scrollBy counts from is one more thing browsers do not agree on.
+ * Move what the screen shows by `delta` px. With scrollBy, never with scrollTo: while a phone's own keyboard is open
+ * scrollTo takes its number for the window in Chrome and for the shown part on an iPhone.
  */
 export function scrollPageBy(delta: number): void {
-  const view = window.visualViewport
-  if (view && view.offsetTop !== 0 && view.scale <= 1.01) window.scrollTo({ top: Math.round(view.pageTop + delta), behavior: 'smooth' })
-  else window.scrollBy({ top: delta, behavior: 'smooth' })
+  window.scrollBy({ top: delta, behavior: 'smooth' })
 }
 
 /** Scroll an element (a pane) by `delta` px; jsdom and old browsers have no Element.scrollBy. */
