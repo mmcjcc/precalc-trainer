@@ -18,6 +18,7 @@ import { useRewardTicks } from '@/components/rewards/haptics'
 import { TabBar } from '@/components/TabBar'
 import { Toasts } from '@/components/Toast'
 import { useLayout } from '@/components/useBreakpoint'
+import { useViewTop } from '@/components/useViewTop'
 import { lazyRetry } from '@/lazyRetry'
 import { Home } from '@/pages/Home'
 import {
@@ -256,6 +257,7 @@ function UnlockedShell() {
 
 /** Everything inside the router: PIN gate, navigation, routes, toast host. Tests mount this in a MemoryRouter. */
 export function AppShell() {
+  useViewTop()
   const unlocked = useStore((s) => s.auth.ok)
   const pinHash = configuredPinHash()
   return (

@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, type MouseEvent, type PointerEvent, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { useVisualViewportOffset } from './Composer'
-import { pressBackspace, pressInsert, pressMove, revealAboveKeypad, submitLikeEnter } from './keypadDom'
-import { notePress, useKeypadStore, type KeypadMode, type KeypadTarget } from './keypadStore'
+import { pressBackspace, pressInsert, pressMove, redrawCaret, revealAboveKeypad, submitLikeEnter } from './keypadDom'
+import { forgetPress, notePress, useKeypadStore, type KeypadMode, type KeypadTarget } from './keypadStore'
 import { GRID_KEYS, allKeys, keypadLayout } from './keypadKeys'
 import type { StripKey } from './symbolStrip'
 
@@ -171,6 +171,7 @@ function KeypadPanel({ target, docked }: { target: KeypadTarget; docked: boolean
             area={area}
             tone="control"
             onPress={() => {
+              forgetPress()
               el.blur()
               useKeypadStore.getState().deactivate(target.id)
             }}
@@ -270,6 +271,13 @@ function AbcBar({ target }: { target: KeypadTarget }) {
       vv.removeEventListener('resize', onResize)
     }
   }, [el])
+
+  // The bar and the composer have moved with the keyboard: once they stand still, the caret goes where the box is now.
+  useEffect(() => {
+    if (offset === 0) return
+    const timer = setTimeout(() => redrawCaret(el), 150)
+    return () => clearTimeout(timer)
+  }, [el, offset])
 
   return (
     <div ref={bar} data-math-keypad="" className="kp-abc-bar" style={offset ? { transform: `translateY(${offset}px)` } : undefined}>

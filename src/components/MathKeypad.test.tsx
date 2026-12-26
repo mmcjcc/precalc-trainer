@@ -7,7 +7,7 @@ import { SettingsPage } from '@/pages/Settings'
 import { resetStoreForTests, useStore } from '@/store'
 import { Composer } from './Composer'
 import { resetKeypadForTests } from './keypadStore'
-import { focusBox, installPointer, keypad, queryKeypad, removePointer, settle, tap, tapBox, typeOnKeypad } from './keypadTesting'
+import { focusBox, installPointer, installView, keypad, queryKeypad, removePointer, removeView, settle, tap, tapBox, typeOnKeypad } from './keypadTesting'
 import { MathInput } from './MathInput'
 import { MathKeypad } from './MathKeypad'
 import { MathTextInput } from './MathTextInput'
@@ -251,6 +251,46 @@ describe('on a touch screen (coarse pointer)', () => {
     expect(keypad()).toBeTruthy()
   })
 
+  it('abc on an iPhone: once the box has moved up with the keyboard the caret is drawn again, and her line stays', () => {
+    const move = installView()
+    vi.useFakeTimers()
+    try {
+      const changed = vi.fn()
+      function Watched() {
+        const [value, setValue] = useState('')
+        return (
+          <MathInput
+            value={value}
+            label="Next line"
+            onChange={(v) => {
+              changed(v)
+              setValue(v)
+            }}
+          />
+        )
+      }
+      renderWithKeypad(<Watched />)
+      const box = line()
+      tapBox(box)
+      typeOnKeypad('x+1')
+      box.setSelectionRange(1, 1)
+      tap('abc keyboard')
+      changed.mockClear()
+      const drawn = vi.spyOn(box, 'setSelectionRange')
+      move({ height: window.innerHeight - 380 }, 'resize')
+      move({ offsetTop: 34 })
+      expect(document.querySelector<HTMLElement>('.kp-abc-bar')!.style.transform).toBe('translateY(-346px)')
+      act(() => void vi.advanceTimersByTime(300))
+      expect(drawn).toHaveBeenCalledTimes(1)
+      expect(drawn).toHaveBeenCalledWith(1, 1)
+      expect(box.value).toBe('x+1')
+      expect(changed).not.toHaveBeenCalled()
+    } finally {
+      vi.useRealTimers()
+      removeView()
+    }
+  })
+
   it('hide closes the keypad; tapping the box opens it again', async () => {
     renderWithKeypad(<Line />)
     tapBox(line())
@@ -260,6 +300,75 @@ describe('on a touch screen (coarse pointer)', () => {
     expect(queryKeypad()).toBeNull()
     tapBox(line())
     expect(keypad()).toBeTruthy()
+  })
+
+  it('a tap that brings no click (an iPad keeps it for Paste and AutoFill) opens the keypad all the same', () => {
+    vi.useFakeTimers()
+    try {
+      renderWithKeypad(<Line />)
+      // The finger goes up over a box without the caret: its click is on the way, nothing happens yet or later.
+      fireEvent.pointerUp(line())
+      act(() => void vi.advanceTimersByTime(1000))
+      expect(queryKeypad()).toBeNull()
+      // The box has the caret, from the page, and no keypad.
+      focusBox(line())
+      expect(queryKeypad()).toBeNull()
+      fireEvent.pointerUp(line())
+      expect(queryKeypad()).toBeNull()
+      act(() => void vi.advanceTimersByTime(300))
+      expect(keypad()).toBeTruthy()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('a tap with a click opens it at once, and hiding it right after stays hidden', () => {
+    vi.useFakeTimers()
+    try {
+      renderWithKeypad(<Line />)
+      focusBox(line())
+      fireEvent.pointerUp(line())
+      fireEvent.click(line())
+      expect(keypad()).toBeTruthy()
+      tap('hide keypad')
+      act(() => void vi.advanceTimersByTime(1000))
+      expect(queryKeypad()).toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('a tablet is turned while she writes: the box of the other layout keeps the keypad and her line', async () => {
+    function Page({ wide }: { wide: boolean }) {
+      const [value, setValue] = useState('')
+      const box = <MathInput value={value} onChange={setValue} label="Next line" autoFocus />
+      return wide ? <section>{box}</section> : <div>{box}</div>
+    }
+    const view = renderWithKeypad(<Page wide={false} />)
+    tapBox(line())
+    tap('4')
+    const before = line()
+    view.rerender(
+      <>
+        <MathKeypad />
+        <Page wide />
+      </>,
+    )
+    await settle()
+    expect(line()).not.toBe(before)
+    expect(document.activeElement).toBe(line())
+    tap('5')
+    expect(line().value).toBe('45')
+    // Turned with the keypad down, it stays down.
+    tap('hide keypad')
+    view.rerender(
+      <>
+        <MathKeypad />
+        <Page wide={false} />
+      </>,
+    )
+    await settle()
+    expect(queryKeypad()).toBeNull()
   })
 
   it('one keypad for every box: moving to another box swaps the context row', async () => {

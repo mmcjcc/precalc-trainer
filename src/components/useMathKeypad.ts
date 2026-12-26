@@ -11,7 +11,7 @@
  *
  * (`MathTextInput` does exactly this for any `<input>`; `MathInput` does it for itself.)
  */
-import { useCallback, useEffect, useId, useRef, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useSyncExternalStore } from 'react'
 import { useStore } from '@/store'
 import { pressedRecently, useKeypadStore, type InputMode, type KeypadEnter } from './keypadStore'
 import type { StripKey } from './symbolStrip'
@@ -79,6 +79,9 @@ export interface MathKeypadBinding {
 
 const NO_KEYS: readonly StripKey[] = []
 
+/** How long a tap's click may take to follow the finger going up. */
+const CLICK_FOLLOWS_MS = 250
+
 export function useMathKeypad({ keys = NO_KEYS, vars, inputMode = 'text', disabled = false, enabled = true, enter }: MathKeypadOptions = {}): MathKeypadBinding {
   const id = useId()
   const on = useMathKeypadOn() && enabled
@@ -95,9 +98,31 @@ export function useMathKeypad({ keys = NO_KEYS, vars, inputMode = 'text', disabl
     useKeypadStore.getState().activate({ id, el, keys: s.keys, vars: s.vars, inputMode: s.inputMode, ...(s.enter ? { enter: s.enter } : {}) })
   }, [id])
 
-  const ref = useCallback((el: HTMLInputElement | null) => {
-    elRef.current = el
-  }, [])
+  // An iPad keeps some taps on a box that already has the caret to itself (it offers Paste and AutoFill): the page gets no
+  // click then, only the finger going up, and the box would stay without any keys. So that opens the keypad, too, unless
+  // the click follows, which does it at once.
+  const tapTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const onFingerUp = useCallback(() => {
+    const focused = () => elRef.current !== null && document.activeElement === elRef.current
+    if (!focused() || useKeypadStore.getState().target?.id === id) return
+    clearTimeout(tapTimer.current)
+    tapTimer.current = setTimeout(() => {
+      if (focused()) activate()
+    }, CLICK_FOLLOWS_MS)
+  }, [activate, id])
+  const onClick = useCallback(() => {
+    clearTimeout(tapTimer.current)
+    activate()
+  }, [activate])
+
+  const ref = useCallback(
+    (el: HTMLInputElement | null) => {
+      elRef.current?.removeEventListener('pointerup', onFingerUp)
+      elRef.current = el
+      el?.addEventListener('pointerup', onFingerUp)
+    },
+    [onFingerUp],
+  )
 
   // Focus opens the keypad when it carries on from the keypad: it is already open (focus moving from
   // box to box) or a key was just pressed (Check, then the next part's box). Focus the page gives on
@@ -106,6 +131,12 @@ export function useMathKeypad({ keys = NO_KEYS, vars, inputMode = 'text', disabl
   const onFocus = useCallback(() => {
     if (useKeypadStore.getState().target !== null || pressedRecently()) activate()
   }, [activate])
+
+  // A tablet is turned while she writes, the page takes its other layout, and this box replaces the one with the keypad: it
+  // got the focus as it was made, before `ref` knew it. The keypad stays open for it.
+  useLayoutEffect(() => {
+    if (elRef.current !== null && document.activeElement === elRef.current) onFocus()
+  }, [onFocus])
 
   const onBlur = useCallback(() => {
     // Focus may be on its way to another math box (which takes the keypad over) or, with a screen
@@ -132,7 +163,13 @@ export function useMathKeypad({ keys = NO_KEYS, vars, inputMode = 'text', disabl
     if (store.target?.id === id) activate()
   }, [live, signature, activate, id])
 
-  useEffect(() => () => useKeypadStore.getState().forget(id), [id])
+  useEffect(
+    () => () => {
+      clearTimeout(tapTimer.current)
+      useKeypadStore.getState().forget(id)
+    },
+    [id],
+  )
 
-  return { on, ref, inputMode: live && mode === 'keypad' ? 'none' : inputMode, onFocus, onBlur, onClick: activate }
+  return { on, ref, inputMode: live && mode === 'keypad' ? 'none' : inputMode, onFocus, onBlur, onClick }
 }

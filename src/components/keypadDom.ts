@@ -33,6 +33,24 @@ export function typeInto(el: HTMLInputElement, value: string, caret: number): vo
   setCaret(el, caret)
 }
 
+/**
+ * An iPhone draws the caret itself and does not follow a box that the page moves (the composer going up with the phone's
+ * keyboard): the caret stood over the box until the next letter. A letter written and taken back in one go, unseen by
+ * the box's own onChange, makes the phone look again.
+ */
+export function redrawCaret(el: HTMLInputElement): void {
+  if (document.activeElement !== el) return
+  const [start, end] = selection(el)
+  const value = el.value
+  el.value = `${value} `
+  el.value = value
+  try {
+    el.setSelectionRange(start, end)
+  } catch {
+    /* some input types refuse a selection; harmless */
+  }
+}
+
 export function pressInsert(el: HTMLInputElement, key: StripKey): void {
   const [start, end] = selection(el)
   const r = insertKey(el.value, start, end, key)

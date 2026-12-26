@@ -55,7 +55,7 @@ body { min-height: 100%; background: #fff; color: var(--color-ink); overflow-wra
 }
 #root::before,
 #root::after { content: ""; position: fixed; left: 0; right: 0; z-index: 30; background: #fff; pointer-events: none; }
-#root::before { top: 0; height: env(safe-area-inset-top, 0px); }
+#root::before { top: var(--view-top, 0px); height: env(safe-area-inset-top, 0px); }
 #root::after { bottom: 0; height: env(safe-area-inset-bottom, 0px); }
 
 /* iOS auto-zooms on focus when an input is under 16px. Keep every field at ≥16px. */
@@ -152,6 +152,9 @@ html[data-keypad-open] #root { padding-bottom: 0; }
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
+/* An iPhone's keyboard is of glass, and a row of its own arrows floats between it and this bar: the page scrolling by
+   behind them looked torn. The bar's colour goes on under both; elsewhere that is below the edge of the screen. */
+.kp-abc-bar::after { content: ""; position: absolute; top: 100%; left: 0; right: 0; height: 60dvh; background: inherit; }
 /* The keypad docked at the bottom of the problem screen's right pane (the tablet layout): part of the pane, not over
    the screen. The pane keeps its room (it is in the pane's column), so the page keeps none (no --keypad-h). */
 .math-keypad[data-docked] {
@@ -219,7 +222,7 @@ body { padding-left: var(--rail-w, 0px); }
 /* Phone problem screen (pages/flows/ProblemFrame.tsx). Once the gold problem card scrolls out of view, a slim strip
    pins the problem to the top of the screen, right under the status bar (z-30, like the safe-area bands, which it
    never overlaps; under the keypad, the sheets and the toasts). Scrolling back to the card stops below the bar. */
-.pinned-problem { top: env(safe-area-inset-top, 0px); }
+.pinned-problem { top: calc(env(safe-area-inset-top, 0px) + var(--view-top, 0px)); }
 .problem-card { scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 0.75rem); }
 
 /* The problem card of the two-pane layout (a tablet on its side, a laptop). A square drawing across the pane is 450 px tall:

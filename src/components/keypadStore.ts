@@ -131,8 +131,13 @@ export function pressedRecently(now = Date.now()): boolean {
   return now - lastPress < PRESS_CARRIES_MS
 }
 
+/** She put the keypad away: focus that follows this press waits for a tap again. */
+export function forgetPress(): void {
+  lastPress = Number.NEGATIVE_INFINITY
+}
+
 /** Tests: back to no keypad, no target. */
 export function resetKeypadForTests(): void {
-  lastPress = Number.NEGATIVE_INFINITY
+  forgetPress()
   useKeypadStore.setState({ hosts: 0, target: null, modes: {}, height: 0, checks: 0, dock: null })
 }
