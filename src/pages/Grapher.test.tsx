@@ -506,6 +506,27 @@ describe('the math keypad', () => {
     }
   })
 
+  it('the formula that appears over her box pushes it down: the box comes into view again', { timeout: PAGE_TIMEOUT }, async () => {
+    installPointer(true)
+    const shown: Element[] = []
+    Element.prototype.scrollIntoView = function (this: Element) {
+      shown.push(this)
+    }
+    try {
+      renderPage(true)
+      tapBox(row(1))
+      act(() => useKeypadStore.getState().setHeight(188)) // jsdom lays nothing out
+      await settle()
+      shown.length = 0
+      type(1, 'y = x^2')
+      await waitFor(() => expect(document.querySelector('[data-graph-row] .katex')).toBeTruthy())
+      await settle()
+      expect(shown.at(-1)).toBe(row(1))
+    } finally {
+      delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView
+    }
+  })
+
   it('on a touch screen a row opens the keypad with the graphing keys; Next goes to a new row', async () => {
     installPointer(true)
     renderPage(true)

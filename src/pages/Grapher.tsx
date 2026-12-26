@@ -77,7 +77,18 @@ export function GrapherPage() {
         )}
       </header>
 
-      <GrapherView height={height} stacked={phone && !low} low={low} tools={low && <ModeSwitch />} />
+      <GrapherView
+        height={height}
+        stacked={phone && !low}
+        low={low}
+        tools={
+          low && (
+            <div className="ml-auto">
+              <ModeSwitch />
+            </div>
+          )
+        }
+      />
     </div>
   )
 }

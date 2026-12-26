@@ -53,8 +53,12 @@ function describePlane(rows: readonly GraphRowState[], model: GraphModel, drawn:
   return parts.join(' ')
 }
 
-/** Scroll what scrolls inside the panel until `el` shows. `scrollIntoView` would move the page with the question too. */
-function showInPanel(el: Element) {
+/** Scroll the list until `el` shows. In a panel `scrollIntoView` would move the page with the question, too. */
+function showInList(el: Element, inPanel: boolean) {
+  if (!inPanel) {
+    if (typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'nearest' })
+    return
+  }
   for (let p = el.parentElement; p && !p.matches('[data-pane]'); p = p.parentElement) {
     if (p.scrollHeight <= p.clientHeight) continue
     const r = el.getBoundingClientRect()
@@ -193,22 +197,14 @@ export function GrapherView({ height, stacked, low = false, tools }: Props) {
     return ns.length === 1 ? `From your problem: row ${ns[0]}.` : `From your problem: rows ${ns.join(' and ')}.`
   }, [arrived, rows])
 
-  // With the keypad up the list is shorter: keep the box she is typing in in view.
+  // With the keypad up the list is shorter: the box she is typing in stays in view, also when the formula over it pushes it
+  // down. And what a row of plain numbers comes to is what she typed it for: it shows over the keypad as soon as there is one.
   useEffect(() => {
-    if (!keypadOpen) return
-    const active = document.activeElement
-    if (!(active instanceof HTMLElement) || !listRef.current?.contains(active)) return
-    if (inPanel) showInPanel(active)
-    else if (typeof active.scrollIntoView === 'function') active.scrollIntoView({ block: 'nearest' })
-  }, [keypadOpen, height, inPanel])
-
-  // What a row of plain numbers comes to is what she typed it for: it shows over the keypad as soon as there is one.
-  useEffect(() => {
-    if (!keypadOpen) return
-    const value = document.activeElement?.closest('[data-graph-row]')?.querySelector('[data-row-value]')
-    if (!value) return
-    if (inPanel) showInPanel(value)
-    else if (typeof value.scrollIntoView === 'function') value.scrollIntoView({ block: 'nearest' })
+    const box = document.activeElement
+    if (!keypadOpen || !box || !listRef.current?.contains(box)) return
+    showInList(box, inPanel)
+    const value = box.closest('[data-graph-row]')?.querySelector('[data-row-value]')
+    if (value) showInList(value, inPanel)
   }, [inPanel, keypadOpen, height, model, stamp])
 
   const planeHeight = stacked ? Math.round(height * (keypadOpen ? 0.45 : 0.55)) : undefined

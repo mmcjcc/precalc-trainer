@@ -151,7 +151,7 @@ function GraphRow({ row, n, total, modelRow, current, names, arrived, onOptions,
           enterKeyHint="next"
           aria-invalid={Boolean(error)}
           aria-describedby={error ? errorId : curve ? noteId : undefined}
-          className={`min-h-11 w-full min-w-0 rounded-lg border-2 bg-white px-2.5 py-1.5 font-mono text-[max(16px,1rem)] text-ink outline-none focus:border-navy ${row.hidden ? 'border-dashed border-navy-100 text-navy/80' : 'border-navy-100'}`}
+          className={`min-h-11 w-full min-w-0 scroll-my-1.5 rounded-lg border-2 bg-white px-2.5 py-1.5 font-mono text-[max(16px,1rem)] text-ink outline-none focus:border-navy ${row.hidden ? 'border-dashed border-navy-100 text-navy/80' : 'border-navy-100'}`}
         />
         {error && (
           <p id={errorId} className="mt-1 text-sm text-navy/80" data-row-error="">
