@@ -485,6 +485,38 @@ describe('study sets', () => {
     expect(study.querySelector('svg')).toBeTruthy()
   })
 
+  it('a round has a phone to itself: no tabs under it, and the way back at its top leads to the set, which has them', { timeout: 120_000 }, async () => {
+    setWindowSize(...WINDOWS.phone)
+    const set = makeCells()
+    render(
+      <MemoryRouter initialEntries={[`/study/${set.id}/match`]}>
+        <AppShell />
+      </MemoryRouter>,
+    )
+    const bar = () => document.querySelector('[data-tab-bar]')
+    await screen.findByRole('heading', { level: 1, name: 'Match' }, { timeout: 60_000 })
+    expect(bar()).toBeNull()
+    fireEvent.click(screen.getByRole('link', { name: 'Back to Cells' }))
+    await waitFor(() => expect(bar()).toBeTruthy(), { timeout: 60_000 })
+  })
+
+  it('on a phone on its side a round stands closer together: one line at the top, the board in four columns, the card buttons in a row', () => {
+    setWindowSize(825, 350)
+    const set = makeCells()
+    const match = renderStudy(`/study/${set.id}/match`)
+    const top = screen.getByRole('link', { name: 'Back to Cells' }).parentElement!
+    expect(top.contains(screen.getByRole('heading', { level: 1, name: 'Match' }))).toBe(true)
+    expect(top.className).toContain('justify-between')
+    expect(screen.getByRole('list').className).toContain('grid-cols-4')
+    match.unmount()
+    renderStudy(`/study/${set.id}/flash`)
+    const row = screen.getByRole('button', { name: 'Got it' }).parentElement!.parentElement!
+    expect(row.className).toContain('grid-cols-[')
+    expect(within(row).getAllByRole('button').map((b) => b.textContent)).toEqual(['Still learning', 'Got it', 'Back', 'Skip', 'Shuffle'])
+    setWindowSize(...WINDOWS.phone)
+    expect(row.className).toBe('contents')
+  })
+
   it('the phone tab bar marks Study', { timeout: 120_000 }, () => {
     setWindowSize(...WINDOWS.phone)
     render(

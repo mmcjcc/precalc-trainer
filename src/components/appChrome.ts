@@ -17,6 +17,11 @@ export function isFullScreenPath(pathname: string): boolean {
   return pathname.startsWith('/p/') || pathname.startsWith('/g/') || pathname === '/set' || pathname.startsWith('/set/') || ownProblem
 }
 
+/** A round of a study set (flashcards, learn, match, test): a phone shows no tabs under it; the way back is at its top. */
+export function isStudyRound(pathname: string): boolean {
+  return /^\/study\/[^/]+\/(flash|learn|match|test)$/.test(pathname)
+}
+
 /**
  * A page that is a problem screen (ProblemFrame) or part of a running set calls this while it is mounted, so a phone
  * shows it full screen: the unit review's problems, for one, live on a route that also has menu-like screens.

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ComboPill } from '@/components/juice/ComboPill'
+import { useSideways } from '@/components/useBreakpoint'
 import { mulberry32 } from '@/content/rng'
 import { celebrateRound, RIGHT_PAUSE_MS, soundRight, soundWrong } from '@/study/effects'
 import { answerLearn, learnChoices, learnSeed, startLearn, type LearnChoice } from '@/study/learn'
@@ -18,6 +19,7 @@ function newSeed(): number {
  * line says which it was. A right answer moves on by itself; after a miss she reads, then taps Next.
  */
 export function LearnMode({ set }: { set: StudySet }) {
+  const low = useSideways()
   const noteStudyLearned = useStore((s) => s.noteStudyLearned)
   const noteStudyRound = useStore((s) => s.noteStudyRound)
   const rewards = useRewardsOn()
@@ -175,14 +177,14 @@ export function LearnMode({ set }: { set: StudySet }) {
           <div className="h-full rounded-full bg-ok transition-[width] duration-300" style={{ width: `${(done / total) * 100}%` }} />
         </div>
       </div>
-      <div className="rounded-2xl border border-navy-100 bg-white p-6 text-center">
+      <div className={`rounded-2xl border border-navy-100 bg-white text-center ${low ? 'p-2' : 'p-6'}`}>
         <p className="text-xs font-semibold uppercase tracking-wide text-navy/80">Term</p>
-        <p className={`mt-2 text-2xl font-semibold text-navy ${textClass}`}>{card.term}</p>
+        <p className={`${low ? '' : 'mt-2'} text-2xl font-semibold text-navy ${textClass}`}>{card.term}</p>
       </div>
       {choices ? (
         <>
           {!picked && <p className="text-sm text-navy/80">Pick the definition that matches.</p>}
-          <div className="flex flex-col gap-2" role="group" aria-label="Choices">
+          <div className={low ? 'grid grid-cols-2 gap-2' : 'flex flex-col gap-2'} role="group" aria-label="Choices">
             {choices.map((choice) => {
               const mine = picked?.text === choice.text
               const show = picked !== null

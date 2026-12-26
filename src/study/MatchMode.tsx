@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useSideways } from '@/components/useBreakpoint'
 import { mulberry32 } from '@/content/rng'
 import { celebrateRound, MATCH_PAUSE_MS, soundRight, soundWrong } from '@/study/effects'
 import { formatMatchTime, planBoards, tapTile, tilesFor, type MatchTile } from '@/study/match'
@@ -21,6 +22,7 @@ export function MatchMode({ set }: { set: StudySet }) {
 }
 
 function Board({ set, onAgain }: { set: StudySet; onAgain: () => void }) {
+  const low = useSideways()
   const recordStudyMatch = useStore((s) => s.recordStudyMatch)
   const noteStudyLearned = useStore((s) => s.noteStudyLearned)
   const noteStudyRound = useStore((s) => s.noteStudyRound)
@@ -147,12 +149,15 @@ function Board({ set, onAgain }: { set: StudySet; onAgain: () => void }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-sm font-semibold text-navy/80">
-        Board {boardIndex + 1} of {boards.length}. Time {formatMatchTime(elapsed)}.
-        {best !== undefined ? ` Best ${formatMatchTime(best)}.` : ''}
-      </p>
-      <p className="text-sm text-navy/80">{selected ? 'Now tap its definition.' : 'Tap a term, then its definition.'}</p>
-      <ul className="grid grid-cols-2 gap-2 min-[560px]:grid-cols-3">
+      <div className={low ? 'flex justify-between gap-4' : 'contents'}>
+        <p className="text-sm font-semibold text-navy/80">
+          Board {boardIndex + 1} of {boards.length}. Time {formatMatchTime(elapsed)}.
+          {best !== undefined ? ` Best ${formatMatchTime(best)}.` : ''}
+        </p>
+        <p className="text-sm text-navy/80">{selected ? 'Now tap its definition.' : 'Tap a term, then its definition.'}</p>
+      </div>
+      {/* All twelve in sight, if it can be: it runs against the clock. */}
+      <ul className={`grid gap-2 ${low ? 'grid-cols-4' : 'grid-cols-2 min-[560px]:grid-cols-3'}`}>
         {tiles
           .filter((tile) => !gone.has(tile.key) || leaving.includes(tile.key))
           .map((tile) => {
@@ -170,7 +175,7 @@ function Board({ set, onAgain }: { set: StudySet; onAgain: () => void }) {
                   data-miss={missed ? '' : undefined}
                   data-matched={matched ? '' : undefined}
                   onClick={() => onTap(tile.key)}
-                  className={`flex min-h-20 w-full flex-col items-center justify-center gap-1 rounded-xl border px-2 py-2 text-center ${
+                  className={`flex ${low ? 'h-full min-h-16' : 'min-h-20'} w-full flex-col items-center justify-center gap-1 rounded-xl border px-2 py-2 text-center ${
                     matched
                       ? 'study-pop border-2 border-ok bg-ok-100'
                       : missed

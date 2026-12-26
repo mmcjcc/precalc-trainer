@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useSideways } from '@/components/useBreakpoint'
 import { celebrateRound, soundRight } from '@/study/effects'
 import { btnPrimary, btnSecondary, textClass } from '@/study/ui'
 import { useStore } from '@/store'
@@ -21,6 +22,7 @@ function shuffleIds(ids: readonly string[]): string[] {
  * running count shows both piles. Afterwards she can run the still-learning pile again.
  */
 export function FlashMode({ set }: { set: StudySet }) {
+  const low = useSideways()
   const noteStudyLearned = useStore((s) => s.noteStudyLearned)
   const noteStudyRound = useStore((s) => s.noteStudyRound)
   const learned = useRef(new Set<string>())
@@ -153,7 +155,7 @@ export function FlashMode({ set }: { set: StudySet }) {
         type="button"
         aria-label={`${flipped ? 'Definition' : 'Term'}: ${showing}`}
         onClick={() => setFlipped((v) => !v)}
-        className={`flex min-h-48 flex-col items-center justify-center rounded-2xl border p-6 text-center ${flipped ? 'border-gold bg-gold-100' : 'border-navy-100 bg-white'}`}
+        className={`flex flex-col items-center justify-center rounded-2xl border text-center ${low ? 'min-h-28 p-3' : 'min-h-48 p-6'} ${flipped ? 'border-gold bg-gold-100' : 'border-navy-100 bg-white'}`}
       >
         <span key={flipped ? 'back' : 'front'} className="study-flip flex flex-col items-center gap-2">
           <span className="text-xs font-semibold uppercase tracking-wide text-navy/80">{flipped ? 'Definition' : 'Term'}</span>
@@ -163,35 +165,38 @@ export function FlashMode({ set }: { set: StudySet }) {
       <p className="text-sm text-navy/80">
         {flipped ? 'Did you know it? Sort the card.' : 'Say the answer to yourself, then tap the card (or press Space) to turn it over.'}
       </p>
-      <div className="grid grid-cols-2 gap-2">
-        <button type="button" className={btnSecondary} onClick={() => mark('learning')}>
-          Still learning
-        </button>
-        <button type="button" className={btnPrimary} onClick={() => mark('got')}>
-          Got it
-        </button>
-      </div>
-      <div className="grid grid-cols-3 gap-2">
-        <button type="button" className={btnSecondary} onClick={() => go(index - 1)} disabled={index === 0}>
-          Back
-        </button>
-        <button type="button" className={btnSecondary} onClick={() => go(index + 1)}>
-          {index === order.length - 1 ? 'Finish' : 'Skip'}
-        </button>
-        <button
-          type="button"
-          aria-pressed={shuffled}
-          className={`${btnSecondary} ${shuffled ? 'border-2 border-navy bg-navy-100' : ''}`}
-          onClick={() => {
-            const next = !shuffled
-            setShuffled(next)
-            setOrder(next ? shuffleIds(order) : set.cards.map((c) => c.id).filter((id) => order.includes(id)))
-            setIndex(0)
-            setFlipped(false)
-          }}
-        >
-          Shuffle
-        </button>
+      {/* On a phone's side all five in one row. */}
+      <div className={low ? 'grid grid-cols-[2fr_2fr_1fr_1fr_1.2fr] gap-2' : 'contents'}>
+        <div className={low ? 'contents' : 'grid grid-cols-2 gap-2'}>
+          <button type="button" className={btnSecondary} onClick={() => mark('learning')}>
+            Still learning
+          </button>
+          <button type="button" className={btnPrimary} onClick={() => mark('got')}>
+            Got it
+          </button>
+        </div>
+        <div className={low ? 'contents' : 'grid grid-cols-3 gap-2'}>
+          <button type="button" className={btnSecondary} onClick={() => go(index - 1)} disabled={index === 0}>
+            Back
+          </button>
+          <button type="button" className={btnSecondary} onClick={() => go(index + 1)}>
+            {index === order.length - 1 ? 'Finish' : 'Skip'}
+          </button>
+          <button
+            type="button"
+            aria-pressed={shuffled}
+            className={`${btnSecondary} ${shuffled ? 'border-2 border-navy bg-navy-100' : ''}`}
+            onClick={() => {
+              const next = !shuffled
+              setShuffled(next)
+              setOrder(next ? shuffleIds(order) : set.cards.map((c) => c.id).filter((id) => order.includes(id)))
+              setIndex(0)
+              setFlipped(false)
+            }}
+          >
+            Shuffle
+          </button>
+        </div>
       </div>
     </div>
   )

@@ -1,6 +1,6 @@
 import { useEffect, type ReactNode } from 'react'
 import { HashRouter, Link, Navigate, Route, useLocation, useNavigationType, useParams } from 'react-router-dom'
-import { isFullScreenPath, useDockedComposerShown, useFullScreenPageShown } from '@/components/appChrome'
+import { isFullScreenPath, isStudyRound, useDockedComposerShown, useFullScreenPageShown } from '@/components/appChrome'
 import { ProblemRoute } from '@/components/ContentGate'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { PageScreen } from '@/components/ErrorScreens'
@@ -171,16 +171,17 @@ function UnlockedShell() {
   const phone = useLayout() === 'phone'
   const fullScreenPage = useFullScreenPageShown()
   const dockedComposer = useDockedComposerShown()
-  const tabs = phone && !fullScreenPage && !isFullScreenPath(pathname)
+  const round = isStudyRound(pathname)
+  const tabs = phone && !fullScreenPage && !isFullScreenPath(pathname) && !round
   // The phone's composer sits right on the keypad (or the bottom of the screen): no padding under the page.
-  const bottom = tabs ? 'pb-6' : phone && dockedComposer ? 'pb-0' : 'pb-24'
+  const bottom = tabs || (phone && round) ? 'pb-6' : phone && dockedComposer ? 'pb-0' : 'pb-24'
   // Home is a dashboard of cards, so on a desktop it gets a wider page (its cards then pair up side by side);
   // reading pages (a problem, a review, Settings) keep the book-ish 6xl measure. Review 2026-10-26: at 1900 px
   // a third of the window was empty gutter while Home's class column was squeezed to 720 px.
   const home = pathname === '/' || pathname.startsWith('/c/')
   const problem = fullScreenPage || isFullScreenPath(pathname)
-  // On a phone on its side the grapher has its rows beside the plane, and takes the whole screen.
-  const column = useSideways() && pathname === '/graph' ? 'px-4 pt-2' : 'max-w-2xl px-4 pt-4'
+  // On a phone on its side the grapher (its rows beside the plane) and a study round take the whole width.
+  const column = useSideways() && (pathname === '/graph' || round) ? 'px-4 pt-2' : 'max-w-2xl px-4 pt-4'
   return (
     <>
       <ScrollToTopOnNavigate />
