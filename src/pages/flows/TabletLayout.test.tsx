@@ -275,7 +275,9 @@ describe('a low window: an 8-inch tablet on its side, or its browser\'s tabs ove
 
   it('the keypad with three wide rows begins at the same height (index.css), and the composer gives way to it', { timeout: FLOW_TIMEOUT }, () => {
     const css = readFileSync('src/index.css', 'utf8').replace(/\r\n/g, '\n')
-    expect(css).toContain(`@media (max-height: ${LOW_PANES_HEIGHT - 0.02}px) {\n  .math-keypad[data-docked] .kp-grid {`)
+    const at = css.indexOf(`@media (orientation: landscape) and (max-height: ${LOW_PANES_HEIGHT - 0.02}px) {`)
+    expect(at).toBeGreaterThan(0)
+    expect(css.slice(at, css.indexOf('\n}', at))).toContain('repeat(11, minmax(0, 1fr))')
     renderAt(problemPath('expLogEquations', 'ee.exponential', 5))
     const around = within(right()).getByRole('textbox', { name: 'Next line' }).closest('[data-keypad-region]')!.parentElement!
     for (const name of ['min-h-0', 'overflow-y-auto', 'flex-col-reverse', 'relative']) expect(around.className.split(' ')).toContain(name)

@@ -175,11 +175,11 @@ it('a phone on its side, 350 px high: the strip, the folded composer with its me
     return CSS.slice(at, CSS.indexOf('\n}', at))
   }
   const num = (text: string, what: RegExp) => Number(what.exec(text)![1])
-  const side = block('@media (orientation: landscape) and (max-height: 500px)')
+  const side = block('@media (orientation: landscape) and (max-height: 699.98px)')
   const low = block('@media (max-height: 479.98px)')
   const wide = block('@media (min-width: 560px) and (max-height: 479.98px)')
   // The row of letters over three rows of keys.
-  const key = num(side, /\.kp-key \{ height: (\d+)px; min-height: \1px; \}/)
+  const key = num(block('@media (orientation: landscape) and (max-height: 500px)'), /\.kp-key \{ height: (\d+)px; min-height: \1px; \}/)
   const rows = (side.match(/"[^"]+"/g) ?? []).length
   expect(rows).toBe(3)
   const keys = 1 + 2 * 6 + (rows + 1) * key + rows * 5

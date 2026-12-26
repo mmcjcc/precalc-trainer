@@ -122,9 +122,11 @@ html[data-keypad-open] #root { padding-bottom: 0; }
     "left right del check check check";
 }
 .kp-key { min-height: 44px; height: 46px; height: clamp(44px, 5.6dvh, 52px); }
-/* A phone on its side: three wide rows, so the keypad leaves room for the problem. */
-@media (orientation: landscape) and (max-height: 500px) {
-  .kp-inner { max-width: none; }
+/* A window on its side and low: three wide rows, so the keypad leaves room for the problem. A phone; an 8-inch tablet, where
+   the keypad docked under her work left it none, with its own Check key below the screen; a larger tablet with its browser's
+   tabs over the page (useLowPanes in useBreakpoint.ts, LOW_PANES_HEIGHT). */
+@media (orientation: landscape) and (max-height: 699.98px) {
+  .kp-inner { max-width: 56rem; }
   .kp-grid {
     grid-template-columns: repeat(11, minmax(0, 1fr));
     grid-template-areas:
@@ -132,20 +134,11 @@ html[data-keypad-open] #root { padding-bottom: 0; }
       "var pow sq lp rp comma eq add sub mul div"
       "abc hide left right del del check check check check check";
   }
-  .kp-key { height: 40px; min-height: 40px; }
-}
-/* The two panes in a low window (useLowPanes): docked in the right one, the keypad has three wide rows as well, 100 px less.
-   On an 8-inch tablet its Check key was below the screen, and her work had no room at all. */
-@media (max-height: 699.98px) {
-  .math-keypad[data-docked] .kp-grid {
-    grid-template-columns: repeat(11, minmax(0, 1fr));
-    grid-template-areas:
-      "d1 d2 d3 d4 d5 d6 d7 d8 d9 d0 dot"
-      "var pow sq lp rp comma eq add sub mul div"
-      "abc hide left right del del check check check check check";
-  }
-  /* 33 px wide on an 8-inch tablet: "abc" needs them all. */
+  /* 33 px wide in an 8-inch tablet's pane: the word abc needs them all. */
   .math-keypad[data-docked] .kp-grid .kp-key { padding-inline: 0; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .kp-key { height: 40px; min-height: 40px; }
 }
 /* While a box is on the phone's keyboard (abc): one slim bar right above that keyboard, its 123 key bringing
    the keypad back. Translated up with the visual viewport, so no safe-area padding (the keyboard covers it). */

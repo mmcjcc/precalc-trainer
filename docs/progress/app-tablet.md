@@ -62,7 +62,7 @@ The layout follows the window, never the device or its user agent (`components/u
     **A low window, under 700 px** (2026-12-26, `useLowPanes`): an 8-inch tablet on its side (about 960 x 530 in the app), a
     10-inch one or an iPad mini with its browser's tabs over the page. The keypad (303 px) and the composer (174, with
     "Check my answer" 276) left her work no room there, and the keypad's last row, with Check, was below the screen. Now
-    the docked keypad has three wide rows (205 px, index.css); while the keypad is up the composer keeps to her line and
+    the keypad has three wide rows, as on a phone on its side (205 px, index.css; on the Graph page, too); while the keypad is up the composer keeps to her line and
     what she needs next ("Guide me" and a flow's notes are back with the keypad down, the nudge stays); and while she writes
     in the answer's box the composer is out of sight, because that card has a Check of its own (`sr-only`, not gone: Undo's
     focus still gets into its box, and shows it). At 961 x 517 her work has 134 px and the answer's card 268. Should all
