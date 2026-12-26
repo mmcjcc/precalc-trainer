@@ -35,7 +35,7 @@ function switchMode(target: KeypadTarget, mode: KeypadMode) {
   }
 }
 
-const KEY = 'kp-key flex items-center justify-center rounded-lg border text-navy active:border-gold active:bg-gold'
+const KEY = 'kp-key flex items-center justify-center whitespace-nowrap rounded-lg border text-navy active:border-gold active:bg-gold'
 const TONE = {
   digit: 'border-navy-100 bg-white px-1 font-mono text-xl',
   op: 'border-navy-100 bg-navy-100 px-1 font-mono text-lg',

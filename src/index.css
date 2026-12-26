@@ -144,6 +144,8 @@ html[data-keypad-open] #root { padding-bottom: 0; }
       "var pow sq lp rp comma eq add sub mul div"
       "abc hide left right del del check check check check check";
   }
+  /* 33 px wide on an 8-inch tablet: "abc" needs them all. */
+  .math-keypad[data-docked] .kp-grid .kp-key { padding-inline: 0; }
 }
 /* While a box is on the phone's keyboard (abc): one slim bar right above that keyboard, its 123 key bringing
    the keypad back. Translated up with the visual viewport, so no safe-area padding (the keyboard covers it). */

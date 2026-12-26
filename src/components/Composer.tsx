@@ -44,7 +44,8 @@ export function useVisualViewportOffset(enabled: boolean): number {
  *
  * On a tablet everything stays in sight, but in a low window (useLowPanes) the extras are away while the keypad is up: over
  * it there is room for her work or for them. Her work and the hints stand beside each other there, so no line is needed
- * in their place, and with the keypad down they are back.
+ * in their place, and with the keypad down they are back. While she writes in another box there, the answer's under her
+ * work, the whole composer is away: that card needs the room, and it has a Check of its own.
  */
 export interface ComposerFold {
   /** A phone composer (the extras are wrapped so they can fold). */
@@ -107,6 +108,8 @@ export function Composer({ children, toolbar, banner, status }: Props) {
   const writing = useKeypadStore((s) => s.target !== null && root.current !== null && root.current.contains(s.target.el))
   const checks = useKeypadStore((s) => s.checks)
   const foldable = mobile && keypadUp
+  // Out of sight, not gone: focus the page gives it (Undo puts her line back into its box) still gets there, and shows it.
+  const away = low && keypadUp && !writing
   const [open, setOpen] = useState(false)
   useEffect(() => {
     setOpen(false)
@@ -124,10 +127,13 @@ export function Composer({ children, toolbar, banner, status }: Props) {
         data-keypad-dock={mobile ? '' : undefined}
         data-folded={fold.folded ? '' : undefined}
         data-rest={mobile && !writing ? '' : undefined}
+        data-away={away ? '' : undefined}
         className={
-          mobile
-            ? `composer-sticky sticky z-20 -mx-4 mt-auto border-t border-navy-100 bg-white px-4 ${fold.folded ? 'pt-1' : 'pt-2'}`
-            : 'rounded-2xl border border-navy-100 bg-white p-3'
+          away
+            ? 'sr-only'
+            : mobile
+              ? `composer-sticky sticky z-20 -mx-4 mt-auto border-t border-navy-100 bg-white px-4 ${fold.folded ? 'pt-1' : 'pt-2'}`
+              : 'rounded-2xl border border-navy-100 bg-white p-3'
         }
         style={mobile && offset ? { transform: `translateY(${offset}px)` } : undefined}
         onInput={() => {

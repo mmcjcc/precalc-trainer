@@ -220,16 +220,41 @@ describe('a low window: an 8-inch tablet on its side, or its browser\'s tabs ove
     expect(guide()).toBeTruthy()
   })
 
-  it('"Check my answer" stays with her line, and so does the nudge', { timeout: FLOW_TIMEOUT }, () => {
-    const { unmount } = renderAt(problemPath('expLogEquations', 'ee.exponential', 5))
+  it('while she writes in the answer\'s box its card has the room: the composer is out of sight, and back with the keypad down', { timeout: FLOW_TIMEOUT }, () => {
+    renderAt(problemPath('expLogEquations', 'ee.exponential', 5))
     const line = within(right()).getByRole('textbox', { name: 'Next line' })
+    const composer = line.closest<HTMLElement>('[data-keypad-region]')!
+    const lookingAt = () => ({ composer: !composer.matches('.sr-only'), room: composer.parentElement!.className.includes('has-[>[data-away]]:pt-0') && !composer.hasAttribute('data-away') })
     tapBox(line)
     for (const text of ['5e^(2x) = 30', 'e^(2x) = 6', '2x = ln(6)', 'x = ln(6)/2']) {
+      expect(lookingAt()).toEqual({ composer: true, room: true })
       fireEvent.change(line, { target: { value: text } })
       tap('check')
     }
-    expect(within(right()).getByRole('button', { name: 'Check my answer' })).toBeTruthy()
-    unmount()
+    // The last line is the solution: it stands in the answer's box, which has the focus and the keypad now.
+    const answer = within(workArea()).getByRole<HTMLInputElement>('textbox', { name: 'Answer' })
+    expect(document.activeElement).toBe(answer)
+    expect(answer.value).toBe('x = ln(6)/2')
+    expect(lookingAt()).toEqual({ composer: false, room: false })
+    expectDockedKeypad()
+    tap('hide keypad')
+    expect(lookingAt()).toEqual({ composer: true, room: true })
+    expect(within(composer).getByRole('button', { name: 'Check my answer' })).toBeTruthy()
+    // Undo puts the line back into the composer's box, which shows itself again.
+    tapBox(answer)
+    expect(lookingAt()).toEqual({ composer: false, room: false })
+    fireEvent.click(within(workArea()).getByRole('button', { name: /^Undo/ }))
+    expect(document.activeElement).toBe(line)
+    expect((line as HTMLInputElement).value).toBe('x = ln(6)/2')
+    expect(lookingAt()).toEqual({ composer: true, room: true })
+    // In a higher window it always stays.
+    tapBox(within(workArea()).getByRole('textbox', { name: 'Answer' }))
+    expect(lookingAt().composer).toBe(false)
+    setWindowSize(...WINDOWS.wide)
+    expect(lookingAt().composer).toBe(true)
+  })
+
+  it('the nudge stays while she writes; a flow\'s note does not', { timeout: FLOW_TIMEOUT }, () => {
     render(
       <>
         <MathKeypad />
