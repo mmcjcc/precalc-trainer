@@ -17,7 +17,7 @@ import { useAppliedTheme } from '@/components/quests/theme'
 import { useRewardTicks } from '@/components/rewards/haptics'
 import { TabBar } from '@/components/TabBar'
 import { Toasts } from '@/components/Toast'
-import { useLayout } from '@/components/useBreakpoint'
+import { useLayout, useSideways } from '@/components/useBreakpoint'
 import { useViewTop } from '@/components/useViewTop'
 import { lazyRetry } from '@/lazyRetry'
 import { Home } from '@/pages/Home'
@@ -179,6 +179,8 @@ function UnlockedShell() {
   // a third of the window was empty gutter while Home's class column was squeezed to 720 px.
   const home = pathname === '/' || pathname.startsWith('/c/')
   const problem = fullScreenPage || isFullScreenPath(pathname)
+  // On a phone on its side the grapher has its rows beside the plane, and takes the whole screen.
+  const column = useSideways() && pathname === '/graph' ? 'px-4 pt-2' : 'max-w-2xl px-4 pt-4'
   return (
     <>
       <ScrollToTopOnNavigate />
@@ -194,7 +196,7 @@ function UnlockedShell() {
         id="main"
         tabIndex={-1}
         data-layout={phone ? 'phone' : 'tablet'}
-        className={`mx-auto w-full flex-1 outline-none ${phone ? 'max-w-2xl px-4 pt-4' : home || problem ? 'max-w-[88rem] px-6 pt-6' : 'max-w-6xl px-6 pt-6'} ${bottom}`}
+        className={`mx-auto w-full flex-1 outline-none ${phone ? column : home || problem ? 'max-w-[88rem] px-6 pt-6' : 'max-w-6xl px-6 pt-6'} ${bottom}`}
       >
         {/* A page that fails takes only itself down: the navigation stays, and going anywhere else clears it. */}
         <ErrorBoundary resetKey={pathname} fallback={(error, reset) => <PageScreen error={error} reset={reset} />}>

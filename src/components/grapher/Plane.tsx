@@ -342,7 +342,8 @@ export function Plane(props: Props) {
           {props.marker?.text}
         </div>
       </div>
-      <div className="absolute right-2 top-2 flex flex-col gap-1.5" role="group" aria-label="Zoom">
+      {/* On a low plane (a phone on its side) they go on in a second column, to the left. */}
+      <div className="absolute right-2 top-2 flex max-h-[calc(100%-1rem)] flex-col flex-wrap-reverse content-start gap-1.5" role="group" aria-label="Zoom">
         <button type="button" className={CONTROL} aria-label="Zoom in" onClick={() => zoomBy(ZOOM_STEP)}>
           <ZoomIcon kind="in" />
         </button>

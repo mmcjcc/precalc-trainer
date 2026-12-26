@@ -124,6 +124,24 @@ export function useDesktopProblemLayout(): boolean {
   return wide
 }
 
+/** A phone on its side: wide enough for two things beside each other, too low for them on top of each other (index.css, too). */
+const SIDEWAYS = '(min-width: 560px) and (max-height: 479.98px)'
+
+function readSideways(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false
+  return !matches(TABLET) && window.matchMedia(SIDEWAYS).matches
+}
+
+/** The phone layout in a wide and low window. A tablet on its side with its own keyboard open is none. */
+export function useSideways(): boolean {
+  const [side, setSide] = useState<boolean>(readSideways)
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return
+    return onWindow([TABLET, SIDEWAYS], () => setSide(readSideways()))
+  }, [])
+  return side
+}
+
 /** Standalone (installed) PWA? */
 export function isStandalone(): boolean {
   if (typeof window === 'undefined') return false

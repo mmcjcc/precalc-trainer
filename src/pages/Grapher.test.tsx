@@ -7,6 +7,7 @@ import { installFakeCanvas, type FakeCanvas } from '@/components/grapher/canvasT
 import { flushGraphSave, reloadGraphStoreForTests, resetGraphStoreForTests, useGraphStore } from '@/components/grapher/graphStore'
 import { resetKeypadForTests, useKeypadStore } from '@/components/keypadStore'
 import { installPointer, keypad, removePointer, tap, tapBox } from '@/components/keypadTesting'
+import { resetWindowSize, setWindowSize } from '@/components/layoutTesting'
 import { MathKeypad } from '@/components/MathKeypad'
 import { GRAPH_STORAGE_KEY } from '@/grapher/state'
 import { STANDARD_WINDOW } from '@/grapher/view'
@@ -410,6 +411,56 @@ describe('kept on the device', () => {
     fireEvent.click(within(screen.getByRole('dialog', { name: 'Clear the graph?' })).getByRole('button', { name: 'Clear all' }))
     expect(useGraphStore.getState().rows.map((r) => r.text)).toEqual([''])
     expect(useGraphStore.getState().window).toEqual(STANDARD_WINDOW)
+  })
+})
+
+describe('a phone on its side', () => {
+  afterEach(resetWindowSize)
+  const graph = () => screen.getByRole('region', { name: 'The graph' })
+  const list = () => screen.getByRole('region', { name: 'Expression list' })
+
+  it('the plane stands beside the rows with the whole height; turned upright it is on top of them again', { timeout: PAGE_TIMEOUT }, async () => {
+    setWindowSize(825, 350)
+    render(
+      <MemoryRouter initialEntries={['/graph']}>
+        <AppShell />
+      </MemoryRouter>,
+    )
+    const title = await screen.findByRole('heading', { level: 1, name: 'Graph' }, LAZY)
+    expect(graph().parentElement!.className).toContain('flex-row')
+    expect(graph().style.height).toBe('')
+    expect(title.className).toContain('sr-only')
+    // What stood over and under the plane is with the rows now.
+    expect(within(list()).getByRole('group', { name: 'Angle mode' })).toBeTruthy()
+    expect(list().contains(document.querySelector('[data-graph-points]'))).toBe(true)
+    // Out to the edges of the screen, not the width of a page of text.
+    expect(document.getElementById('main')!.className).not.toContain('max-w')
+
+    setWindowSize(350, 825)
+    expect(graph().parentElement!.className).toContain('flex-col')
+    expect(graph().style.height).not.toBe('')
+    expect(screen.getByRole('heading', { level: 1, name: 'Graph' }).className).not.toContain('sr-only')
+    expect(document.getElementById('main')!.className).toContain('max-w-2xl')
+  })
+
+  it('the way back to her problem stays, and makes room while she types', { timeout: PAGE_TIMEOUT }, () => {
+    setWindowSize(825, 350)
+    render(
+      <MemoryRouter initialEntries={[{ pathname: '/graph', state: { graphFrom: '/p/quadratics/cs.form/3' } }]}>
+        <Routes>
+          <Route path="/graph" element={<GrapherPage />} />
+        </Routes>
+        <MathKeypad />
+      </MemoryRouter>,
+    )
+    const back = () => screen.queryByRole('button', { name: /Back to the problem/ })
+    expect(back()).toBeTruthy()
+    tapBox(row(1))
+    act(() => useKeypadStore.getState().setHeight(188)) // jsdom lays nothing out
+    expect(back()).toBeNull()
+    expect(document.querySelector<HTMLElement>('[data-grapher]')!.style.height).toBe('154px')
+    act(() => useKeypadStore.setState({ target: null, height: 0 }))
+    expect(back()).toBeTruthy()
   })
 })
 

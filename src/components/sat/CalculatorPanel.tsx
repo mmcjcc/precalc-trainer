@@ -3,7 +3,8 @@
  * plain numbers. It opens with her own last graph, and nothing is copied from the question.
  *
  * On a phone it covers the screen down to the math keypad, and under the keypad's layer (z-index 34, the keypad has 35; a
- * BottomSheet is at 40 and would cover the keys). From 840 px on it stands where the page puts it, beside the question.
+ * BottomSheet is at 40 and would cover the keys); on its side it has the plane beside the rows. From 840 px on it stands
+ * where the page puts it, beside the question.
  * It knows nothing of the run: the page gives it the question's number and its clock, and keeps it mounted while it is
  * open. Keys typed in it stay in it, so a letter in a row never answers the question.
  */
@@ -11,7 +12,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Keyboar
 import { InPanel } from '@/components/grapher/GraphSheet'
 import { ModeSwitch } from '@/components/grapher/ModeSwitch'
 import { useKeypadStore } from '@/components/keypadStore'
-import { useLayout } from '@/components/useBreakpoint'
+import { useLayout, useSideways } from '@/components/useBreakpoint'
 import { importWithRetry, reloadPage } from '@/lazyRetry'
 import { safeRead, safeWrite } from '@/store/storage'
 
@@ -20,6 +21,8 @@ export const CALC_HINT_KEY = 'pct.sat.calcHint'
 
 /** Below this the plane and the rows do not fit together: the panel's body scrolls instead (as the Graph page does). */
 const MIN_VIEW = 300
+/** The same for the plane beside the rows, on a phone on its side. */
+const LOW_VIEW = 100
 
 interface Props {
   /** The question's number in its module: "Back to question 9". */
@@ -171,11 +174,12 @@ function NotLoaded({ onRetry }: { onRetry: () => void }) {
 
 export function CalculatorPanel({ number, clock, onClose, under }: Props) {
   const docked = useLayout() === 'tablet'
+  const low = useSideways()
   const outerRef = useRef<HTMLDivElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const bodyRef = useRef<HTMLDivElement>(null)
   const height = usePanelHeight(outerRef, docked)
-  const viewHeight = Math.max(MIN_VIEW, useOwnHeight(bodyRef))
+  const viewHeight = Math.max(low ? LOW_VIEW : MIN_VIEW, useOwnHeight(bodyRef))
   const keypadUp = useKeypadStore((s) => s.target !== null && s.height > 0)
   useFocus(panelRef, !docked, onClose)
 
@@ -226,8 +230,8 @@ export function CalculatorPanel({ number, clock, onClose, under }: Props) {
             : `fixed inset-x-0 top-0 z-[34] flex flex-col bg-white pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)] pt-[env(safe-area-inset-top,0px)] outline-none ${keypadUp ? '' : 'pb-[env(safe-area-inset-bottom,0px)]'}`
         }
       >
-        <div className={`flex min-h-0 flex-1 flex-col ${docked ? '' : 'mx-auto w-full max-w-2xl px-4 pt-1'}`}>
-          <header className="mb-2 flex flex-none flex-wrap items-center gap-x-[8px]">
+        <div className={`flex min-h-0 flex-1 flex-col ${docked ? '' : `mx-auto w-full px-4 pt-1 ${low ? '' : 'max-w-2xl'}`}`}>
+          <header className={`${low ? 'mb-1' : 'mb-2'} flex flex-none flex-wrap items-center gap-x-[8px]`}>
             {!docked ? (
               <>
                 <button type="button" onClick={onClose} className="-ml-[4px] min-h-[44px] rounded-lg px-[4px] text-left font-semibold text-navy underline hover:bg-navy-50">
@@ -267,7 +271,8 @@ export function CalculatorPanel({ number, clock, onClose, under }: Props) {
                 <div className="flex flex-col gap-2" style={{ height: viewHeight }} data-grapher="">
                   <Grapher.View
                     height={viewHeight}
-                    stacked
+                    stacked={!low}
+                    low={low}
                     tools={
                       <div className="ml-auto">
                         <ModeSwitch />

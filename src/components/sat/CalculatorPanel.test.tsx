@@ -65,6 +65,16 @@ afterEach(() => {
   resetWindowSize()
 })
 
+it('on a phone on its side the plane stands beside the rows', { timeout: 90_000 }, async () => {
+  setWindowSize(825, 350)
+  render(<Page />)
+  await openPanel()
+  const graph = within(panel()).getByRole('region', { name: 'The graph' })
+  expect(graph.parentElement!.className).toContain('flex-row')
+  expect(graph.style.height).toBe('')
+  expect(within(panel()).getByRole('button', { name: 'Back to question 9' })).toBeTruthy()
+})
+
 describe('on a phone', { timeout: 90_000 }, () => {
   beforeEach(() => setWindowSize(...WINDOWS.phone))
 

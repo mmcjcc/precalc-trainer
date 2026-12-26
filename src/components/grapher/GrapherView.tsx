@@ -69,6 +69,8 @@ interface Props {
   height: number
   /** The plane on top and the rows under it. Otherwise side by side: the page asks useLayout(), never the CSS. */
   stacked: boolean
+  /** Side by side on a phone on its side (useSideways): the plane gets the whole height, the points stand with the rows. */
+  low?: boolean
   /** Goes beside "+ Add a row": the angle mode, where there is no header to hold it. */
   tools?: ReactNode
 }
@@ -78,7 +80,7 @@ interface Props {
  * column it stands in. The Graph tab (pages/Grapher.tsx) and the SAT calculator (components/sat/CalculatorPanel.tsx) show
  * it, one at a time, on the one graph this device keeps.
  */
-export function GrapherView({ height, stacked, tools }: Props) {
+export function GrapherView({ height, stacked, low = false, tools }: Props) {
   const rows = useGraphStore((s) => s.rows)
   const sliders = useGraphStore((s) => s.sliders)
   const committed = useGraphStore((s) => s.window)
@@ -236,19 +238,19 @@ export function GrapherView({ height, stacked, tools }: Props) {
           <p id={descId} className="sr-only">
             {description}
           </p>
-          <p role="status" aria-live="polite" className="min-h-5 text-sm text-navy" data-graph-status="">
+          <p role="status" aria-live="polite" className={low && keypadOpen ? 'sr-only' : 'min-h-5 text-sm text-navy'} data-graph-status="">
             {picked?.say ?? (arrivedWords || <span className="text-navy/80">Tap a curve or a dot to see its coordinates.</span>)}
           </p>
-          {!stacked && points}
+          {!stacked && !low && points}
         </section>
 
         <section
           ref={listRef}
           aria-label="Expression list"
           data-pane-scroll=""
-          className={`relative min-h-0 space-y-3 overflow-y-auto overscroll-contain pb-2 ${stacked ? 'flex-1' : 'order-1 w-[23rem] flex-none pr-1'}`}
+          className={`relative min-h-0 space-y-3 overflow-y-auto overscroll-contain pb-2 ${stacked ? 'flex-1' : `order-1 flex-none pr-1 ${low ? 'w-[46%]' : 'w-[23rem]'}`}`}
         >
-          {stacked && points}
+          {(stacked || low) && points}
           <RowList model={model} current={current} names={names} />
           <div className="flex flex-wrap items-center gap-2">
             <button
