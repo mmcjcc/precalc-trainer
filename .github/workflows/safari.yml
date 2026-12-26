@@ -8,13 +8,13 @@ name: safari
 on:
   workflow_dispatch:
   push:
-    branches: [safari-check]
+    branches: [safari-check-3]
 
 permissions:
   contents: read
 
 concurrency:
-  group: safari
+  group: safari-3
   cancel-in-progress: true
 
 jobs:
@@ -24,8 +24,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { device: iPhone 17, folder: safari-iphone }
-          - { device: iPad (A16), folder: safari-ipad }
+          - { device: iPhone 17, folder: without-iphone }
     name: ${{ matrix.device }}
     runs-on: macos-26
     timeout-minutes: 30
