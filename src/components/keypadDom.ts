@@ -6,6 +6,7 @@
  */
 import { deleteBackward, insertKey, moveCaret, revealDelta, type Span } from './keypadKeys'
 import type { StripKey } from './symbolStrip'
+import { isIos } from './useBreakpoint'
 
 function selection(el: HTMLInputElement): [number, number] {
   const len = el.value.length
@@ -49,6 +50,17 @@ export function redrawCaret(el: HTMLInputElement): void {
   } catch {
     /* some input types refuse a selection; harmless */
   }
+}
+
+/**
+ * Closes the phone's own keyboard as the focus is in a box with the math keypad (inputmode "none"). An iPhone does it by
+ * itself. Android's browser only opens none for such a box: one that is open stays, under our keypad. It does close it for
+ * a box that can't be written in, so the box is one until the browser has looked, which it does at the end of a frame.
+ */
+export function closePhoneKeyboard(el: HTMLInputElement): void {
+  if (el.readOnly || isIos()) return
+  el.readOnly = true
+  requestAnimationFrame(() => requestAnimationFrame(() => (el.readOnly = false)))
 }
 
 export function pressInsert(el: HTMLInputElement, key: StripKey): void {

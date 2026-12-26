@@ -251,6 +251,71 @@ describe('on a touch screen (coarse pointer)', () => {
     expect(keypad()).toBeTruthy()
   })
 
+  // Android's browser closes a keyboard that is open only for a box that can't be written in, and looks once a frame.
+  describe('the phone’s own keyboard goes away as the keypad comes', () => {
+    const frame = () => act(() => new Promise<void>((done) => requestAnimationFrame(() => done())))
+    const two = () => {
+      renderWithKeypad(
+        <>
+          <Line />
+          <Box label="Other" />
+        </>,
+      )
+      return [line(), screen.getByRole<HTMLInputElement>('textbox', { name: 'Other' })] as const
+    }
+
+    it('after 123: the box is read-only until a frame has passed, and keeps the focus and the keypad', async () => {
+      const [box] = two()
+      tapBox(box)
+      tap('abc keyboard')
+      expect(box.readOnly).toBe(false)
+      fireEvent.click(screen.getByRole('button', { name: 'show math keypad' }))
+      expect(box.readOnly).toBe(true)
+      await frame()
+      await frame()
+      await frame()
+      expect(box.readOnly).toBe(false)
+      expect(document.activeElement).toBe(box)
+      expect(keypad()).toBeTruthy()
+    })
+
+    it('from a box on the phone’s keyboard straight to one with the keypad', async () => {
+      const [box, other] = two()
+      tapBox(box)
+      tap('abc keyboard')
+      tapBox(other)
+      expect(other.readOnly).toBe(true)
+      expect(keypad()).toBeTruthy()
+      await frame()
+      await frame()
+      await frame()
+      expect(other.readOnly).toBe(false)
+      // Back in the first box the phone's keyboard may open: nothing to close.
+      tapBox(box)
+      expect(box.readOnly).toBe(false)
+    })
+
+    it('from one box with the keypad to the next nothing is open, and no letter from a keyboard with keys may be lost', () => {
+      const [box, other] = two()
+      tapBox(box)
+      expect(box.readOnly).toBe(false)
+      tapBox(other)
+      expect(other.readOnly).toBe(false)
+    })
+
+    it('an iPhone does it by itself', () => {
+      vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1')
+      const [box, other] = two()
+      tapBox(box)
+      tap('abc keyboard')
+      fireEvent.click(screen.getByRole('button', { name: 'show math keypad' }))
+      expect(box.readOnly).toBe(false)
+      tap('abc keyboard')
+      tapBox(other)
+      expect(other.readOnly).toBe(false)
+    })
+  })
+
   it('abc on an iPhone: once the box has moved up with the keyboard the caret is drawn again, and her line stays', () => {
     const move = installView()
     vi.useFakeTimers()

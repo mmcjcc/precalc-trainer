@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, type MouseEvent, type PointerEvent, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { useVisualViewportOffset } from './Composer'
-import { pressBackspace, pressInsert, pressMove, redrawCaret, revealAboveKeypad, submitLikeEnter } from './keypadDom'
+import { closePhoneKeyboard, pressBackspace, pressInsert, pressMove, redrawCaret, revealAboveKeypad, submitLikeEnter } from './keypadDom'
 import { forgetPress, notePress, useKeypadStore, type KeypadMode, type KeypadTarget } from './keypadStore'
 import { GRID_KEYS, allKeys, keypadLayout } from './keypadKeys'
 import type { StripKey } from './symbolStrip'
@@ -25,6 +25,7 @@ function switchMode(target: KeypadTarget, mode: KeypadMode) {
   el.setAttribute('inputmode', mode === 'keypad' ? 'none' : target.inputMode)
   el.blur()
   el.focus({ preventScroll: true })
+  if (mode === 'keypad') closePhoneKeyboard(el)
   if (start !== null) {
     try {
       el.setSelectionRange(start, end ?? start)
@@ -350,6 +351,16 @@ export function MathKeypad() {
   const targetEl = target?.el ?? null
 
   useEffect(() => useKeypadStore.getState().addHost(), [])
+
+  // From a box with the phone's own keyboard straight to one with the keypad: to the next part's box, or with a tap.
+  useEffect(() => {
+    const onFocusIn = ({ target: to, relatedTarget: from }: FocusEvent) => {
+      const phone = from instanceof HTMLElement && from.matches('input, textarea') && from.getAttribute('inputmode') !== 'none'
+      if (phone && to instanceof HTMLInputElement && to.getAttribute('inputmode') === 'none') closePhoneKeyboard(to)
+    }
+    document.addEventListener('focusin', onFocusIn)
+    return () => document.removeEventListener('focusin', onFocusIn)
+  }, [])
 
   // The keypad (or the abc bar) keeps its room at the bottom of the page; a docked keypad has its room in its pane.
   useLayoutEffect(() => {
