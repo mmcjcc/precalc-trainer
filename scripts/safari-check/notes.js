@@ -56,3 +56,24 @@ setInterval(() => {
   const now = moving.join(', ') || 'nothing'
   if (now !== moved) tell(`moving: ${(moved = now)}`)
 }, 2000)
+
+// Fingers on the math keypad's keys, with the time since the first: v down, ^ up, c a click, x taken away (a scroll); t: how many
+// fingers the page counts; ! where the page has no say any more.
+let fingers = []
+let first = 0
+let rest
+for (const [type, sign] of Object.entries({ pointerdown: 'v', touchstart: 't', pointercancel: 'x', touchcancel: 'X', touchend: '^', click: 'c' })) {
+  const hear = (e) => {
+    const key = e.target.closest?.('.math-keypad button')
+    if (!key) return
+    if (!fingers.length) first = performance.now()
+    const name = type === 'touchstart' ? e.touches.length : key.textContent.trim() || key.getAttribute('aria-label')
+    fingers.push(`${sign}${name}@${Math.round(performance.now() - first)}${type.startsWith('touch') && !e.cancelable ? '!' : ''}`)
+    clearTimeout(rest)
+    rest = setTimeout(() => {
+      tell(`fingers: ${fingers.join(' ')}`)
+      fingers = []
+    }, 700)
+  }
+  addEventListener(type, hear, { capture: true, passive: true })
+}
