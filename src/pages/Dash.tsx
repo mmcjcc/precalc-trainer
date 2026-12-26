@@ -131,7 +131,7 @@ export default function DashPage() {
         <div
           className={
             bare
-              ? 'fixed inset-0 z-[31] grid touch-none place-items-center bg-white pb-[env(safe-area-inset-bottom,0px)] pt-[env(safe-area-inset-top,0px)]'
+              ? 'fixed inset-0 z-[31] m-0 grid touch-none place-items-center bg-white pb-[env(safe-area-inset-bottom,0px)] pt-[env(safe-area-inset-top,0px)]'
               : 'mt-4'
           }
         >
@@ -139,7 +139,7 @@ export default function DashPage() {
         </div>
       ) : (
         <>
-          {resting && <div className="fixed inset-0 z-50" data-dash-rest />}
+          {resting && <div className="fixed inset-0 z-50 m-0" data-dash-rest />}
           {screen.kind === 'over' && (
             <div className="mt-4 rounded-2xl border border-navy-100 bg-white px-4 py-3" role="status">
               <p className="font-semibold text-navy">
