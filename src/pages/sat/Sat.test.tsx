@@ -6,6 +6,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { installFakeCanvas } from '@/components/grapher/canvasTesting'
 import { useKeypadStore } from '@/components/keypadStore'
 import { resetWindowSize, setWindowSize, WINDOWS } from '@/components/layoutTesting'
+import { ACTION_BUTTONS } from '@/components/sat/useKeypadRoom'
 import { setSatGateForTests } from '@/content/sat/gate'
 import { loadSatItems, satPool } from '@/content/sat/registry'
 import { satSkillIds } from '@/content/sat/skills'
@@ -262,6 +263,8 @@ describe('the run', () => {
       expect(path()).toBe('/sat/run')
       expect(radio('C').checked).toBe(true)
       expect(screen.getByRole('button', { name: 'Calculator', pressed: true })).toBeTruthy()
+      // While she types in it in a low window the run's buttons give way (useKeypadRoom.ts).
+      expect(document.querySelector('[data-sat-actions] > div')!.className).toContain(ACTION_BUTTONS)
     } finally {
       canvas.restore()
     }

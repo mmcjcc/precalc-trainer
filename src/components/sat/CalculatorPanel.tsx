@@ -12,7 +12,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Keyboar
 import { InPanel } from '@/components/grapher/GraphSheet'
 import { ModeSwitch } from '@/components/grapher/ModeSwitch'
 import { useKeypadStore } from '@/components/keypadStore'
-import { useLayout, useSideways } from '@/components/useBreakpoint'
+import { useLayout, useLowPanes, useSideways } from '@/components/useBreakpoint'
 import { importWithRetry, reloadPage } from '@/lazyRetry'
 import { safeRead, safeWrite } from '@/store/storage'
 
@@ -23,6 +23,10 @@ export const CALC_HINT_KEY = 'pct.sat.calcHint'
 const MIN_VIEW = 300
 /** The same for the plane beside the rows, on a phone on its side. */
 const LOW_VIEW = 100
+/** Beside the question, while she types in a row: with less than this the rows have the panel's body to themselves. */
+const ROWS_ONLY = 220
+/** What the panel beside the question keeps over the keypad in any window: its head and a row. */
+const MIN_TYPING = 160
 
 interface Props {
   /** The question's number in its module: "Back to question 9". */
@@ -42,11 +46,19 @@ export async function loadCalculator(): Promise<void> {
   loaded ??= (await importWithRetry(() => import('@/components/grapher/GrapherView'), 'Calculator')).GrapherView
 }
 
-/** What the screen has left for the panel: down to the keypad, and beside the question to the row of buttons over it. */
+/**
+ * What the screen has left for the panel: down to the keypad, and beside the question to the row of buttons over it. While
+ * she types in here in a low window (a tablet on its side) those buttons go until the keypad closes, as they do for the
+ * answer's box (useKeypadRoom): the panel went on behind them and the keypad, with the row she was typing in.
+ */
 function usePanelHeight(outer: RefObject<HTMLElement | null>, docked: boolean): number {
   const [height, setHeight] = useState(600)
   const keypadH = useKeypadStore((s) => (s.target ? s.height : 0))
+  const box = useKeypadStore((s) => s.target?.el ?? null)
   useLayoutEffect(() => {
+    const row = docked ? document.querySelector('[data-sat-actions]') : null
+    const typing = keypadH > 0 && box !== null && outer.current?.contains(box) === true
+    const rowHeight = () => row?.getBoundingClientRect().height ?? 0
     const measure = () => {
       const vv = window.visualViewport
       // The phone's own keyboard makes the visual viewport smaller, and so does a pinch, which must not count.
@@ -56,8 +68,12 @@ function usePanelHeight(outer: RefObject<HTMLElement | null>, docked: boolean): 
         return
       }
       const top = (outer.current?.getBoundingClientRect().top ?? 0) + window.scrollY
-      const buttons = document.querySelector('[data-sat-actions]')?.getBoundingClientRect().height ?? 0
-      setHeight(Math.max(MIN_VIEW, Math.floor(view - top - keypadH - buttons - 8)))
+      const room = view - top - keypadH - 8
+      if (typing) {
+        row?.removeAttribute('data-gives-way')
+        row?.toggleAttribute('data-gives-way', room - rowHeight() < MIN_VIEW)
+      }
+      setHeight(Math.max(keypadH > 0 ? MIN_TYPING : MIN_VIEW, Math.floor(room - rowHeight())))
     }
     measure()
     window.addEventListener('resize', measure)
@@ -65,8 +81,9 @@ function usePanelHeight(outer: RefObject<HTMLElement | null>, docked: boolean): 
     return () => {
       window.removeEventListener('resize', measure)
       window.visualViewport?.removeEventListener('resize', measure)
+      if (typing) row?.removeAttribute('data-gives-way')
     }
-  }, [outer, docked, keypadH])
+  }, [outer, docked, keypadH, box])
   return height
 }
 
@@ -179,8 +196,11 @@ export function CalculatorPanel({ number, clock, onClose, under }: Props) {
   const panelRef = useRef<HTMLDivElement>(null)
   const bodyRef = useRef<HTMLDivElement>(null)
   const height = usePanelHeight(outerRef, docked)
-  const viewHeight = Math.max(low ? LOW_VIEW : MIN_VIEW, useOwnHeight(bodyRef))
+  const lowPanes = useLowPanes()
   const keypadUp = useKeypadStore((s) => s.target !== null && s.height > 0)
+  const typing = useKeypadStore((s) => s.target !== null && s.height > 0 && s.target.el.closest('[data-sat-calculator="docked"]') !== null)
+  const bodyHeight = useOwnHeight(bodyRef)
+  const viewHeight = Math.max(low || typing ? LOW_VIEW : MIN_VIEW, bodyHeight)
   useFocus(panelRef, !docked, onClose)
 
   const [hint, setHint] = useState(() => safeRead<boolean>(CALC_HINT_KEY) !== true)
@@ -273,6 +293,8 @@ export function CalculatorPanel({ number, clock, onClose, under }: Props) {
                     height={viewHeight}
                     stacked={!low}
                     low={low}
+                    rowsFirst={lowPanes}
+                    rowsOnly={typing && bodyHeight > 0 && bodyHeight < ROWS_ONLY}
                     tools={
                       <div className="ml-auto">
                         <ModeSwitch />

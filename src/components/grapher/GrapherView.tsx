@@ -75,6 +75,10 @@ interface Props {
   stacked: boolean
   /** Side by side on a phone on its side (useSideways): the plane gets the whole height, the points stand with the rows. */
   low?: boolean
+  /** Stacked in a low panel: a smaller plane, and the points of interest after the rows, so that a box is in sight. */
+  rowsFirst?: boolean
+  /** No plane for now: there is room for the row she types in and what it comes to, and no more. */
+  rowsOnly?: boolean
   /** Goes beside "+ Add a row": the angle mode, where there is no header to hold it. */
   tools?: ReactNode
 }
@@ -84,7 +88,7 @@ interface Props {
  * column it stands in. The Graph tab (pages/Grapher.tsx) and the SAT calculator (components/sat/CalculatorPanel.tsx) show
  * it, one at a time, on the one graph this device keeps.
  */
-export function GrapherView({ height, stacked, low = false, tools }: Props) {
+export function GrapherView({ height, stacked, low = false, rowsFirst = false, rowsOnly = false, tools }: Props) {
   const rows = useGraphStore((s) => s.rows)
   const sliders = useGraphStore((s) => s.sliders)
   const committed = useGraphStore((s) => s.window)
@@ -207,13 +211,18 @@ export function GrapherView({ height, stacked, low = false, tools }: Props) {
     if (value) showInList(value, inPanel)
   }, [inPanel, keypadOpen, height, model, stamp])
 
-  const planeHeight = stacked ? Math.round(height * (keypadOpen ? 0.45 : 0.55)) : undefined
+  const planeHeight = stacked ? Math.round(height * (keypadOpen || rowsFirst ? 0.45 : 0.55)) : undefined
   const points = <PointsPanel pois={pois} rowNumber={rowNumber} selection={selection} onPick={(p) => select({ kind: 'poi', x: p.x, y: p.y, kinds: p.kinds, rows: p.rows })} />
 
   return (
     <>
       <div className={`flex min-h-0 flex-1 ${stacked ? 'flex-col gap-2' : 'flex-row gap-4'}`}>
-        <section aria-label="The graph" className={`flex flex-col gap-1 ${stacked ? 'flex-none' : 'order-2 min-w-0 flex-1'}`} style={planeHeight ? { height: planeHeight } : undefined}>
+        <section
+          aria-label="The graph"
+          hidden={rowsOnly}
+          className={`flex flex-col gap-1 ${stacked ? 'flex-none' : 'order-2 min-w-0 flex-1'}`}
+          style={planeHeight ? { height: planeHeight } : undefined}
+        >
           <div className="min-h-0 flex-1">
             <Plane
               model={model}
@@ -247,7 +256,7 @@ export function GrapherView({ height, stacked, low = false, tools }: Props) {
           data-pane-scroll=""
           className={`relative min-h-0 space-y-3 overflow-y-auto overscroll-contain pb-2 ${stacked ? 'flex-1' : `order-1 flex-none pr-1 ${low ? 'w-[46%]' : 'w-[23rem]'}`}`}
         >
-          {(stacked || low) && points}
+          {(stacked || low) && !rowsFirst && points}
           <RowList model={model} current={current} names={names} />
           <div className="flex flex-wrap items-center gap-2">
             <button
@@ -264,6 +273,7 @@ export function GrapherView({ height, stacked, low = false, tools }: Props) {
             {!keypadOn && <p className="text-xs text-navy/80">Type like a calculator: x^2, sqrt(x), |x|, pi, &lt;=, f(x) = …</p>}
           </div>
           <SliderList letters={model.sliders} />
+          {rowsFirst && points}
           <TablePanel model={model} rows={rows} stamp={stamp} />
           <button
             type="button"

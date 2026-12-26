@@ -16,7 +16,7 @@ import { ReferenceSheet } from '@/components/sat/ReferenceSheet'
 import { MoreIcon, PencilIcon, RunBar, RunClock, type BarTool } from '@/components/sat/RunBar'
 import { TypedBox } from '@/components/sat/TypedBox'
 import { useCalculator, useCalculatorReady } from '@/components/sat/useCalculator'
-import { ACTION_ROW } from '@/components/sat/useKeypadRoom'
+import { ACTION_BUTTONS, ACTION_ROW } from '@/components/sat/useKeypadRoom'
 import { useRun } from '@/components/sat/useRun'
 import { runTitle } from '@/components/sat/words'
 import { ScratchPad } from '@/components/scratch/ScratchPad'
@@ -248,7 +248,7 @@ function RunScreen({ opened }: { opened: SatRunState }) {
         <p role="status" aria-live="polite" className={nudge && !typing ? 'pb-2 font-semibold text-navy' : 'sr-only'}>
           {typing ? '' : (nudge ?? '')}
         </p>
-        <div className={typing ? 'hidden' : 'flex gap-2'}>
+        <div className={typing ? 'hidden' : `flex gap-2 ${ACTION_BUTTONS}`}>
           {item && (
             <button
               type="button"

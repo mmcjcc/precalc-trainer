@@ -13,6 +13,7 @@ import { MathTextInput } from '@/components/MathTextInput'
 import { GRAPH_STORAGE_KEY } from '@/grapher/state'
 import { resetStoreForTests } from '@/store'
 import { CALC_HINT_KEY, CalculatorPanel } from './CalculatorPanel'
+import { ACTION_BUTTONS, ACTION_ROW } from './useKeypadRoom'
 
 const LAZY = { timeout: 60_000 }
 let canvas: FakeCanvas
@@ -199,6 +200,103 @@ describe('on a phone', { timeout: 90_000 }, () => {
     fireEvent.click(within(panel()).getByRole('button', { name: 'DEGREE' }))
     flushGraphSave()
     expect(JSON.parse(localStorage.getItem(GRAPH_STORAGE_KEY)!)).toMatchObject({ mode: 'deg', rows: [{ text: 'y = x^2 - 4' }] })
+  })
+})
+
+/**
+ * An 8-inch tablet on its side: the row she typed in was behind the run's buttons and the keypad, so she did not see what
+ * she typed. jsdom has no layout: the panel begins at 72 px, its head and rim take 76, the run's buttons 57.
+ */
+describe('beside the question in a low window', { timeout: 90_000 }, () => {
+  const [TOP, HEAD, BUTTONS, KEYS] = [72, 76, 57, 204]
+  const observers = new Set<() => void>()
+  const buttons = () => document.querySelector<HTMLElement>('[data-sat-actions]')!
+  const high = () => Number.parseInt(panel().style.height, 10)
+  /** The keypad opens for a box (null: it closes), and the browser tells who has a new size. */
+  const keypadFor = (el: HTMLInputElement | null, height = KEYS) => {
+    act(() => useKeypadStore.setState({ target: el ? { id: 'k', el, keys: [], inputMode: 'text' } : null, height: el ? height : 0 }))
+    act(() => observers.forEach((tell) => tell()))
+  }
+  async function open(width: number, height: number) {
+    setWindowSize(width, height)
+    render(
+      <>
+        <CalculatorPanel number={9} clock={null} onClose={() => {}} />
+        <input aria-label="Your answer" />
+        <div className={ACTION_ROW} data-sat-actions="">
+          <div className={ACTION_BUTTONS}>Check</div>
+        </div>
+      </>,
+    )
+    await screen.findByLabelText('Row 1', {}, LAZY)
+    keypadFor(null)
+  }
+  const graph = () => panel().querySelector<HTMLElement>('[aria-label="The graph"]')!
+
+  beforeEach(() => {
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(private tell: () => void) {}
+        observe() {
+          observers.add(this.tell)
+        }
+        disconnect() {
+          observers.delete(this.tell)
+        }
+      },
+    )
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      const at = (top: number, h: number) => ({ top, bottom: top + h, height: h, left: 0, right: 0, width: 0, x: 0, y: top }) as DOMRect
+      if (this.matches('[data-sat-actions]')) return at(0, this.hasAttribute('data-gives-way') ? 0 : BUTTONS)
+      return at(this.querySelector('[data-sat-calculator]') ? TOP : 0, 0)
+    })
+    vi.spyOn(Element.prototype, 'clientHeight', 'get').mockImplementation(function (this: Element) {
+      return this.parentElement?.parentElement?.hasAttribute('data-sat-calculator') ? high() - HEAD : 0
+    })
+  })
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+    observers.clear()
+  })
+
+  it('ends at the keypad while she types in a row: the run’s buttons go, and the rows have the room', async () => {
+    await open(...WINDOWS.low)
+    const [, h] = WINDOWS.low
+    expect(high()).toBe(h - TOP - BUTTONS - 8)
+    expect(graph().hidden).toBe(false)
+    // A box is in sight as she opens it: the points of interest come after the rows.
+    const points = within(panel()).getByText(/^Points of interest/)
+    expect(row(1).compareDocumentPosition(points) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+
+    keypadFor(row(1))
+    expect(buttons().hasAttribute('data-gives-way')).toBe(true)
+    expect(high()).toBe(h - TOP - KEYS - 8)
+    expect(graph().hidden).toBe(true)
+
+    keypadFor(null)
+    expect(buttons().hasAttribute('data-gives-way')).toBe(false)
+    expect(high()).toBe(h - TOP - BUTTONS - 8)
+    expect(graph().hidden).toBe(false)
+  })
+
+  it('leaves the buttons to the answer’s own box, and in a taller window where they are', async () => {
+    await open(...WINDOWS.low)
+    const [, h] = WINDOWS.low
+    keypadFor(screen.getByLabelText<HTMLInputElement>('Your answer'), 155)
+    expect(buttons().hasAttribute('data-gives-way')).toBe(false)
+    expect(high()).toBe(h - TOP - 155 - BUTTONS - 8)
+    expect(graph().hidden).toBe(false)
+    keypadFor(null)
+
+    setWindowSize(1180, 820)
+    keypadFor(row(1), 311)
+    expect(buttons().hasAttribute('data-gives-way')).toBe(false)
+    expect(high()).toBe(820 - TOP - 311 - BUTTONS - 8)
+    expect(graph().hidden).toBe(false)
+    // There the points of interest come first, as they did.
+    expect(row(1).compareDocumentPosition(within(panel()).getByText(/^Points of interest/)) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy()
   })
 })
 
