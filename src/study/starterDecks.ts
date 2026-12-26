@@ -9,6 +9,7 @@ import { ELEMENTS, type ElementInfo } from '@/engine/chem/elements'
 import { ionDisplay, nmIons } from '@/engine/nomenclature/ions'
 import type { NmIon } from '@/engine/nomenclature/types'
 import { transitionGlossary } from '@/content/modules/satrw/transitions'
+import { STORE } from '@/edition'
 import type { StudyDraftCard } from '@/store/studySets'
 
 export interface StarterDeck {
@@ -370,8 +371,9 @@ function buildDecks(): StarterDeck[] {
     },
     {
       id: 'sat-transitions',
-      title: 'Transition words',
-      blurb: 'Every transition the exam questions draw from, by relationship.',
+      // A set she has added is found again by its title, so the family site keeps the one it always had.
+      title: STORE ? 'Transition words' : 'SAT transition words',
+      blurb: `Every transition the ${STORE ? 'exam' : 'SAT'} questions draw from, by relationship.`,
       cards: transitionCards(),
     },
   ]
