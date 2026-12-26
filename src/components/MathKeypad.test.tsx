@@ -187,6 +187,78 @@ describe('on a touch screen (coarse pointer)', () => {
     }
   })
 
+  describe('a finger', () => {
+    const key = (name: string) => within(keypad()).getByRole('button', { name })
+    /** Lifts from these keys at the same moment. True for a key whose touch the browser may still make a click of. */
+    const lift = (names: string[], at = { clientX: 0, clientY: 0 }) => {
+      const changedTouches = names.map((name, identifier) => ({ identifier, target: key(name), ...at }))
+      return names.map((name) => fireEvent.touchEnd(key(name), { changedTouches }))
+    }
+
+    it('types as it lifts, and the browser makes no click of it', () => {
+      renderWithKeypad(<Line />)
+      tapBox(line())
+      fireEvent.pointerDown(key('7'))
+      expect(line().value).toBe('')
+      expect(lift(['7'])).toEqual([false])
+      expect(line().value).toBe('7')
+    })
+
+    it('two thumbs that overlap type both keys', () => {
+      renderWithKeypad(<Line />)
+      tapBox(line())
+      for (const name of ['1', '2']) fireEvent.pointerDown(key(name))
+      lift(['1'])
+      lift(['2'])
+      expect(line().value).toBe('12')
+      lift(['3', '4'])
+      expect(line().value).toBe('1234')
+    })
+
+    it('types nothing when it scrolls the row of keys or slides off its key', () => {
+      renderWithKeypad(<Line />)
+      tapBox(line())
+      fireEvent.pointerDown(key('7'))
+      fireEvent.pointerCancel(key('7'))
+      expect(lift(['7'])).toEqual([true])
+      fireEvent.pointerDown(key('7'))
+      lift(['7'], { clientX: 0, clientY: 40 })
+      expect(line().value).toBe('')
+      fireEvent.pointerDown(key('7'))
+      lift(['7'], { clientX: 5, clientY: 5 })
+      expect(line().value).toBe('7')
+    })
+
+    it('that held delete does not delete once more as it lifts', () => {
+      renderWithKeypad(<Line />)
+      tapBox(line())
+      typeOnKeypad('12345')
+      vi.useFakeTimers()
+      try {
+        fireEvent.pointerDown(key('delete'))
+        act(() => {
+          vi.advanceTimersByTime(450 + 2 * 70)
+        })
+        fireEvent.pointerUp(key('delete'))
+        lift(['delete'])
+        expect(line().value).toBe('12')
+        fireEvent.pointerDown(key('delete'))
+        fireEvent.pointerUp(key('delete'))
+        lift(['delete'])
+        expect(line().value).toBe('1')
+      } finally {
+        vi.useRealTimers()
+      }
+    })
+
+    it('leaves abc to the click, without which a phone does not open its keyboard', () => {
+      renderWithKeypad(<Line />)
+      tapBox(line())
+      expect(lift(['abc keyboard'])).toEqual([true])
+      expect(line().getAttribute('inputmode')).toBe('none')
+    })
+  })
+
   it('Check does what Enter does: the box’s form is submitted', () => {
     const onSubmit = vi.fn()
     renderWithKeypad(<Line onSubmit={onSubmit} />)

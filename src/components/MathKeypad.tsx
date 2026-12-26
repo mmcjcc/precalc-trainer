@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, type MouseEvent, type PointerEvent, type ReactNode, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, type MouseEvent, type PointerEvent, type ReactNode, type RefObject, type TouchEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { useVisualViewportOffset } from './Composer'
 import { closePhoneKeyboard, pressBackspace, pressInsert, pressMove, redrawCaret, revealAboveKeypad, submitLikeEnter } from './keypadDom'
@@ -48,12 +48,21 @@ const TONE = {
 const REPEAT_AFTER_MS = 450
 const REPEAT_EVERY_MS = 70
 
+/** How far past the key's edge (px) a finger may lift and still mean this key. */
+const SLIP = 8
+
+/**
+ * With a finger a key types as the finger lifts, and the browser makes no click of that touch. It would make none anyway when
+ * two touches overlap, as with two quick thumbs, and both keys were lost. As with a click, a finger that scrolls the row
+ * of keys or slides off its key types nothing. A mouse, a pen and a screen reader still click.
+ */
 function Key({
   name,
   area,
   tone,
   onPress,
   repeat = false,
+  byClick = false,
   children,
 }: {
   name: string
@@ -62,12 +71,36 @@ function Key({
   onPress: () => void
   /** Held down, the key repeats (delete). */
   repeat?: boolean
+  /** Only on a real click: a phone opens its own keyboard for nothing less (abc). */
+  byClick?: boolean
   children: ReactNode
 }) {
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const repeated = useRef(false)
+  /** The browser took this finger for a scroll. */
+  const scrolls = useRef(false)
   const stop = () => clearTimeout(timer.current)
   useEffect(() => stop, [])
+  const press = () => {
+    notePress()
+    // What ends a held, repeating key has already been counted.
+    if (repeated.current) {
+      repeated.current = false
+      return
+    }
+    onPress()
+  }
+  const onTouchEnd = (e: TouchEvent<HTMLButtonElement>) => {
+    if (scrolls.current || !e.cancelable) return
+    e.preventDefault() // so no click comes after it
+    const key = e.currentTarget
+    // Two fingers that lift together come in one list, for each of their keys.
+    const finger = Array.from(e.changedTouches).find((t) => t.target instanceof Node && key.contains(t.target))
+    if (!finger) return
+    const { left, right, top, bottom } = key.getBoundingClientRect()
+    const { clientX: x, clientY: y } = finger
+    if (x >= left - SLIP && x <= right + SLIP && y >= top - SLIP && y <= bottom + SLIP) press()
+  }
   return (
     <button
       type="button"
@@ -75,6 +108,7 @@ function Key({
       aria-label={name}
       onPointerDown={(e) => {
         e.preventDefault()
+        scrolls.current = false
         if (!repeat) return
         stop()
         repeated.current = false
@@ -86,18 +120,14 @@ function Key({
         timer.current = setTimeout(tick, REPEAT_AFTER_MS)
       }}
       onPointerUp={stop}
-      onPointerCancel={stop}
+      onPointerCancel={() => {
+        stop()
+        scrolls.current = true
+      }}
       onPointerLeave={stop}
       onMouseDown={keepFocus.onMouseDown}
-      onClick={() => {
-        notePress()
-        // The click that ends a held, repeating key has already been counted.
-        if (repeated.current) {
-          repeated.current = false
-          return
-        }
-        onPress()
-      }}
+      onTouchEnd={byClick ? undefined : onTouchEnd}
+      onClick={press}
       style={area ? { gridArea: area } : undefined}
       className={`${KEY} ${TONE[tone]}`}
     >
@@ -160,7 +190,7 @@ function KeypadPanel({ target, docked }: { target: KeypadTarget; docked: boolean
         )
       case 'abc':
         return (
-          <Key key={area} name="abc keyboard" area={area} tone="control" onPress={() => switchMode(target, 'abc')}>
+          <Key key={area} name="abc keyboard" area={area} tone="control" byClick onPress={() => switchMode(target, 'abc')}>
             abc
           </Key>
         )

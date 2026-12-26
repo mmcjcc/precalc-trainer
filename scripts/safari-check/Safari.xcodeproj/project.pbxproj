@@ -8,10 +8,12 @@
 
 /* Begin PBXBuildFile section */
 		7C1000000000000000000001 /* SafariTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C1000000000000000000002 /* SafariTests.swift */; };
+		7C100000000000000000000D /* QuickTaps.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C100000000000000000000E /* QuickTaps.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		7C1000000000000000000002 /* SafariTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafariTests.swift; sourceTree = "<group>"; };
+		7C100000000000000000000E /* QuickTaps.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickTaps.swift; sourceTree = "<group>"; };
 		7C1000000000000000000003 /* Safari.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = Safari.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -20,6 +22,7 @@
 			isa = PBXGroup;
 			children = (
 				7C1000000000000000000002 /* SafariTests.swift */,
+				7C100000000000000000000E /* QuickTaps.swift */,
 				7C1000000000000000000005 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -83,6 +86,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				7C1000000000000000000001 /* SafariTests.swift in Sources */,
+				7C100000000000000000000D /* QuickTaps.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -35,7 +35,10 @@
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace, system-ui, sans-serif;
 }
 
-html { height: 100%; -webkit-text-size-adjust: 100%; }
+/* touch-action: no double taps, for the whole page. React listens at its root for every kind of event, a double click too, and
+   that alone makes an iPhone and an iPad give two quick taps on neighbouring buttons to the first one: "=" and "7" typed fast
+   on the keypad came out as "= =" (WebKit bug 216681, open since 2020). Pinching still zooms. src/quickTaps.test.ts */
+html { height: 100%; -webkit-text-size-adjust: 100%; touch-action: manipulation; }
 body { min-height: 100%; background: #fff; color: var(--color-ink); overflow-wrap: anywhere; }
 /* The room that the open keypad or the tab bar takes at the bottom of the page (body, below). The bar's height counts the
    phone's navigation bar, and #root keeps clear of that one already: it counts once. */

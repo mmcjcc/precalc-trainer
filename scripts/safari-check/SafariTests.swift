@@ -106,6 +106,11 @@ final class SafariTests: XCTestCase {
             picture("10-keypad")
         }
 
+        step("quick taps on neighbouring keys") {
+            try quickTaps("4", "5")
+            try quickTaps("5", "2")
+        }
+
         step("on its side") {
             XCUIDevice.shared.orientation = .landscapeLeft
             pause(3.5)
@@ -123,6 +128,7 @@ final class SafariTests: XCTestCase {
             picture("12b-side-keypad-again")
             // The keypad leaves her work little room here, on an iPhone none.
             try titled()
+            if onPad { try quickTaps("5", "2") } else { try quickTaps("equals", "7") }
             for key in ["e to a power", "2", "x", "right", "equals", "5"] { button(key).tap() }
             try wrote("e^(2x)=5")
             button(onPad ? "Check this line" : "check").tap()
@@ -287,6 +293,29 @@ final class SafariTests: XCTestCase {
         let top = stuck.exists ? stuck.frame.minY : box.frame.minY
         say("note her newest line \(line), the composer from \(top)")
         if line.maxY > top || line.minY < 60 { throw Trouble("her newest line is not in sight") }
+    }
+
+    /// Two neighbouring keys as a fast typist uses them: in turn, a fifth of a second apart and near the edge they share, then with
+    /// two thumbs, the second down before the first is up. Every touch has to type its own key. An iPhone made a double click on the
+    /// first key of two quick taps ("= 7" gave "= ="), and no click at all of two touches that overlap (docs/progress/phone-keypad.md).
+    private func quickTaps(_ first: String, _ second: String) throws {
+        let a = button(first).frame, b = button(second).frame
+        let beside = abs(a.midY - b.midY) < 5
+        let from = beside ? CGPoint(x: a.midX < b.midX ? a.maxX - 9 : a.minX + 9, y: a.midY) : CGPoint(x: a.midX, y: a.midY < b.midY ? a.maxY - 9 : a.minY + 9)
+        let to = beside ? CGPoint(x: a.midX < b.midX ? b.minX + 9 : b.maxX - 9, y: b.midY) : CGPoint(x: b.midX, y: a.midY < b.midY ? b.minY + 9 : b.maxY - 9)
+        let both = (first + second).replacingOccurrences(of: "equals", with: "=")
+        try types(both + both + both + both) { tapQuickly(at: [from, to, from, to, from, to, from, to], gap: 0.2) }
+        try types(both) { tapWithTwoThumbs(CGPoint(x: a.midX, y: a.midY), CGPoint(x: b.midX, y: b.midY)) }
+    }
+
+    /// These taps write this line into the empty box. It is empty again afterwards, whatever came.
+    private func types(_ line: String, _ taps: () -> String?) throws {
+        if let trouble = taps() { throw Trouble("quick taps: \(trouble)") }
+        var missed: Error?
+        do { try wrote(line) } catch { missed = error }
+        button("delete").press(forDuration: 2)
+        pause(0.5)
+        if let missed { throw missed }
     }
 
     /// Tries the swipes until one brings this back; says which.
