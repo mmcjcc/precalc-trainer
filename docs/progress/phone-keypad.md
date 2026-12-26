@@ -127,6 +127,24 @@ built on the same WebKit, so the site has the same rules:
   - The caret is drawn by iOS and stays behind when the box moves: `redrawCaret`.
 - `keypadDom.test.ts` has a small model of such a screen, for both ways of counting.
 
+## Fast fingers (2026-12-26)
+
+- **Two quick taps on neighbouring keys.** An iPhone or iPad makes one double click of them, on the first key, as soon as
+  anything around them listens for `dblclick` (WebKit bug 216681, open since 2020), and React's root listens for every kind of
+  event. "5252", tapped 0.3 s from touch to touch near the edge between the two keys, came out as "5555" on both devices
+  (simulator, iOS 26.5). `touch-action: manipulation` has to stand on the element with the listener or above it, so it is on
+  `html` now and holds for every button of the app; on the keys alone it was no help. Pinching still zooms. Nothing in the app
+  may wait for a double click: `quickTaps.test.ts`.
+- **Two thumbs.** A browser makes no click of touches that overlap, and both keys were lost: on Android and on an iPhone and an
+  iPad. So a key types as the finger lifts (`touchend`) and asks for no click. A mouse, a pen and a screen reader still click,
+  and so does abc, because a phone opens its own keyboard for nothing less. A finger that scrolls the row of keys
+  (`pointercancel`) or lifts more than 8 px past its key types nothing, as before.
+- **Chrome doesn't ask the page** about the first finger's lift while the second is still down (`cancelable` is false). The key
+  types all the same, and a click within half a second after it doesn't count.
+- **Try it:** XCUITest's own taps are too slow to show any of this. `scripts/safari-check/QuickTaps.swift` taps as fast as a
+  person types, and with two thumbs. On the Android emulator `adb emu event send` sends real touches, several fingers too
+  (`adb shell input` can't).
+
 ## The phone's own keyboard (abc), everywhere (2026-12-26)
 
 - **A Check is a Check however she makes it.** The page used to bring her newest line above the composer only after the

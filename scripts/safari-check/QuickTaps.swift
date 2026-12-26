@@ -1,27 +1,26 @@
 import XCTest
 
-/// Taps at these places of the screen, each `gap` seconds after the one before. XCUITest's own taps come about half a second
-/// apart, because each waits for the page to rest; a person typing is quicker, and an iPhone treats quick taps in another way
-/// (src/quickTaps.test.ts). This goes through XCTest's inner classes, as Appium does. Says what went wrong, nil if nothing did.
+/// Taps at these places of the screen, one straight after the other: about 0.3 s from touch to touch. XCUITest's own taps come
+/// about half a second apart, because each waits for the page to rest; a person typing is quicker, and an iPhone treats quick taps
+/// in another way (src/quickTaps.test.ts). This goes through XCTest's inner classes, as Appium does. Says what went wrong, nil if
+/// nothing did.
 @MainActor
-func tapQuickly(at places: [CGPoint], gap: Double) -> String? {
-    let answers = Answers()
-    let start = Date(timeIntervalSinceNow: 0.05)
-    for (i, place) in places.enumerated() {
-        // Each tap is an event of its own: within one event the simulator leaves out the time between two taps.
-        let at = start.addingTimeInterval(Double(i) * gap)
-        while Date() < at { RunLoop.current.run(until: min(at, Date(timeIntervalSinceNow: 0.005))) }
-        if let trouble = send([(place, 0, 0.06)], to: answers) { return trouble }
+func tapQuickly(at places: [CGPoint]) -> String? {
+    for place in places {
+        // Each tap is an event of its own, and the simulator takes one event at a time. (Several taps in one event come about
+        // 0.07 s apart, whatever times they are given, and every second one is lost.)
+        let answers = Answers()
+        if let trouble = send([(place, 0, 0.05)], to: answers) ?? answers.wait(for: 1) { return trouble }
     }
-    return answers.wait(for: places.count)
+    return nil
 }
 
-/// Two thumbs: the second comes down while the first is still there.
+/// Two thumbs that come down together, and one lifts before the other. (A thumb that comes down later touches twice in the
+/// simulator: once for a moment at the start, too.)
 @MainActor
 func tapWithTwoThumbs(_ a: CGPoint, _ b: CGPoint) -> String? {
     let answers = Answers()
-    if let trouble = send([(a, 0, 0.12), (b, 0.07, 0.19)], to: answers) { return trouble }
-    return answers.wait(for: 1)
+    return send([(a, 0, 0.1), (b, 0, 0.18)], to: answers) ?? answers.wait(for: 1)
 }
 
 @MainActor
