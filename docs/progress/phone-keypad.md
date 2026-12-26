@@ -147,8 +147,16 @@ built on the same WebKit, so the site has the same rules:
   bar (`useFillHeight` in `PageLayout.tsx`, and in `Grapher.tsx`), however little is left. `tabletKeyboard.test.tsx`.
 - **A phone held sideways** (402 px high on an iPhone): the strip at the top, the composer and the keypad fill the screen, and
   her newest line has no room. The next line follows from that one and not from the problem, so the strip shows it then
-  ("Your last line"; a tap opens the problem as before). `useNoRoomForWork` in `PinnedProblem.tsx` measures it: the same goes
-  for a small phone with its own keyboard open.
+  ("Your last line"; a tap opens the problem as before). `useStripRole` in `PinnedProblem.tsx` measures it: the same goes
+  for a small phone with its own keyboard open. Where not even the box has room under it (Android's own keyboard leaves 113 px
+  of the page), the strip goes away.
+- **Android phones are lower than that:** 350 px in the app, 332 in Chrome with its bar. There the message about her line
+  stands beside the preview and not above it, and the keys are 40 px high (`index.css`, `max-height: 479.98px`). The unfolded
+  tools scroll, and fold as she types: they push her box out of sight.
+- **A box in the page** (a part, the answer under the work) comes to stand between the strip and the keypad
+  (`revealAboveKeypad`), and the composer waits at the end of the page while she writes there (`data-rest`). A message about
+  her answer has no room over the keypad, so the keypad goes and the message comes into view (`verdictReveal.ts`): she pressed
+  Check and nothing seemed to happen.
 - **A turned iPhone or iPad:** while it turns, iOS ignores what the page scrolls and puts the page somewhere itself, often at
   its top (WebKit: no scrolling by the page during a "dynamic viewport update"). Nobody tells the page when that is over. So
   the keypad brings her box into view again 0.5, 1 and 1.8 s after the width changed, until she touches the screen; what is

@@ -20,8 +20,9 @@ final class SafariTests: XCTestCase {
     func testWithAFinger() {
         continueAfterFailure = true
         safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
-        XCUIDevice.shared.orientation = .portrait
         safari.activate()
+        // Upright from the start as a rule; a slow Mac answered this so late that the test was over before it began.
+        if safari.frame.width > safari.frame.height { XCUIDevice.shared.orientation = .portrait }
 
         step("the problem is open") {
             // A new Safari may have something to say first.
@@ -120,20 +121,21 @@ final class SafariTests: XCTestCase {
             button("show math keypad").tap()
             pause(3)
             picture("12b-side-keypad-again")
-            if onPad {
-                // Here the keypad stands under her work and leaves it little room.
-                try titled()
-                for key in ["e to a power", "2", "x", "right", "equals", "5"] { button(key).tap() }
-                try wrote("e^(2x)=5")
-                button("Check this line").tap()
-                pause(2)
-                picture("12c-side-wrong-line")
-                try overTheBox()
-                let verdict = page.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Not accepted'")).firstMatch
-                try see(verdict, "the message about a wrong line")
-                say("note the message about her line \(verdict.frame)")
-                if verdict.frame.minY < 60 || verdict.frame.minY > box.frame.minY { throw Trouble("the message about her line is not in sight") }
-            }
+            // The keypad leaves her work little room here, on an iPhone none.
+            try titled()
+            for key in ["e to a power", "2", "x", "right", "equals", "5"] { button(key).tap() }
+            try wrote("e^(2x)=5")
+            button(onPad ? "Check this line" : "check").tap()
+            pause(2)
+            picture("12c-side-wrong-line")
+            try overTheBox()
+            // An iPad has the message under her line, an iPhone in the row above the box, with Why? in it.
+            let about = onPad ? "label CONTAINS 'Not accepted'" : "label BEGINSWITH 'Why?'"
+            let verdict = page.descendants(matching: .any).matching(NSPredicate(format: about)).firstMatch
+            try see(verdict, "the message about a wrong line")
+            let top = strip.exists ? strip.frame.maxY : 60
+            say("note the message about her line \(verdict.frame), from \(top) to the box \(box.frame)")
+            if verdict.frame.minY < top - 1 || verdict.frame.minY > box.frame.minY { throw Trouble("the message about her line is not in sight") }
             XCUIDevice.shared.orientation = .portrait
             pause(3.5)
             picture("13-upright")
@@ -169,6 +171,34 @@ final class SafariTests: XCTestCase {
             say("note no swipe of this test goes back on a bare page either: only a finger can try it")
         }
 
+        // Its box is in a card of the page, and the message about an answer comes under it, where the keypad was.
+        step("a problem in parts, on its side") {
+            if onPad { return }
+            XCUIDevice.shared.orientation = .landscapeLeft
+            pause(3)
+            say("open /#/p/redox/ox.number/2")
+            if button("Leave").waitForExistence(timeout: 10) { button("Leave").tap() }
+            try see(page.staticTexts.matching(NSPredicate(format: "label CONTAINS 'oxidation number'")).firstMatch, "the problem about oxidation numbers", 20)
+            pause(1.5)
+            let part = page.textFields.firstMatch
+            part.tap()
+            if !button("abc keyboard").waitForExistence(timeout: 5) { part.tap() }
+            try see(button("abc keyboard"), "the math keypad")
+            pause(1.5)
+            picture("18-part")
+            let keys = button("7").frame
+            say("note the box \(part.frame), the strip \(strip.exists ? strip.frame : .zero), the key 7 \(keys)")
+            if part.frame.maxY > keys.minY || (strip.exists && part.frame.minY < strip.frame.maxY) { throw Trouble("the box is not between the strip and the keypad") }
+            button("7").tap()
+            button("check").tap()
+            pause(2.5)
+            picture("19-part-wrong")
+            let verdict = page.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Not quite'")).firstMatch
+            try see(verdict, "the message about a wrong answer")
+            say("note the message \(verdict.frame), the page \(page.frame), keypad \(button("abc keyboard").exists)")
+            if button("abc keyboard").exists || verdict.frame.minY < strip.frame.maxY || verdict.frame.maxY > page.frame.maxY { throw Trouble("the message about her answer is not in sight") }
+        }
+
         say("done")
     }
 
@@ -191,6 +221,11 @@ final class SafariTests: XCTestCase {
 
     private var onPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
 
+    /// The strip at the top of a phone's screen: the problem, or her newest line where that has no other room.
+    private var strip: XCUIElement {
+        page.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Your last line' OR label BEGINSWITH 'Show the problem'")).firstMatch
+    }
+
     /// The tablet layout is as high as the window: nothing of it may be scrolled away, above all not the problem's title.
     private func titled() throws {
         if !onPad { return }
@@ -206,13 +241,13 @@ final class SafariTests: XCTestCase {
         let keys = safari.keyboards.firstMatch.frame
         say("note the box \(box.frame), the key 123 \(bar), Apple's keyboard \(keys)")
         if box.frame.maxY > bar.minY || bar.maxY > keys.minY { throw Trouble("the box is not above the bar and Apple's keyboard") }
+        if strip.exists && strip.frame.maxY > box.frame.minY { throw Trouble("the strip \(strip.frame) covers the box") }
     }
 
     /// Her newest line, by its "accepted", stands above the composer, whose top row has Stuck? in it. Where there is no room
     /// for it (an iPhone on its side), the strip at the top shows that line.
     private func overTheBox() throws {
-        let strip = page.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Your last line'")).firstMatch
-        if strip.exists {
+        if strip.exists && strip.label.hasPrefix("Your last line") {
             say("note the strip: \(strip.label) \(strip.frame)")
             if strip.frame.minY < -1 || strip.frame.maxY > box.frame.minY { throw Trouble("the strip with her line is not in sight") }
             return
