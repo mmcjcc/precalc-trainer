@@ -201,9 +201,9 @@ describe('from 840 px', { timeout: 90_000 }, () => {
     expect(p.className).not.toMatch(/(^| )fixed( |$)/)
     expect(document.documentElement.style.overflow).toBe('')
     expect(within(p).queryByText('12:34')).toBeNull()
-    // Stacked: no side-by-side classes, and the plane has a height of its own.
+    // Stacked: the plane keeps a height of its own instead of filling the row beside the list.
     const plane = within(p).getByRole('region', { name: 'The graph' })
-    expect(plane.className).not.toContain('tab:')
+    expect(plane.className).toMatch(/(^| )flex-none( |$)/)
     expect(plane.style.height).not.toBe('')
     // The question can still be answered, and its keys work outside the calculator only.
     const answer = screen.getByLabelText('Your answer')

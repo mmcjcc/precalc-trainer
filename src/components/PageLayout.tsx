@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { BottomSheet } from './BottomSheet'
 import { useKeypadStore } from './keypadStore'
-import { useDesktopProblemLayout, useLayout } from './useBreakpoint'
+import { TABLET_LAYOUT_MIN_HEIGHT, useDesktopProblemLayout, useLayout } from './useBreakpoint'
 
 export interface RailPanel {
   id: string
@@ -54,9 +54,14 @@ type Props = {
   overlays?: ReactNode
 }
 
-/** The panes fill the window from where they start down to its bottom; returns that height and the page's padding. */
+/**
+ * The panes fill the window from where they start down to its bottom; returns that height and the page's padding. With
+ * the tablet's own keyboard open they end above it, and above the bar with the 123 key on top of it: her box stays in
+ * sight, however little is left (a tablet held sideways has about 400 px over its keyboard).
+ */
 function useFillHeight(ref: RefObject<HTMLElement | null>, on: boolean): { height: number; pad: number } {
   const [size, setSize] = useState({ height: 640, pad: 0 })
+  const bar = useKeypadStore((s) => (s.target && s.modes[s.target.id] === 'abc' ? s.height : 0))
   useLayoutEffect(() => {
     if (!on) return
     const measure = () => {
@@ -66,7 +71,7 @@ function useFillHeight(ref: RefObject<HTMLElement | null>, on: boolean): { heigh
       const view = window.visualViewport?.height ?? window.innerHeight
       const main = el.closest('main')
       const pad = main ? Number.parseFloat(getComputedStyle(main).paddingBottom) || 0 : 0
-      const height = Math.max(360, Math.floor(view - top - 16))
+      const height = Math.max(view < TABLET_LAYOUT_MIN_HEIGHT ? 200 : 360, Math.floor(view - top - (bar > 0 ? bar + 8 : 16)))
       setSize((s) => (s.height === height && s.pad === pad ? s : { height, pad }))
     }
     measure()
@@ -76,7 +81,7 @@ function useFillHeight(ref: RefObject<HTMLElement | null>, on: boolean): { heigh
       window.removeEventListener('resize', measure)
       window.visualViewport?.removeEventListener('resize', measure)
     }
-  }, [ref, on])
+  }, [ref, on, bar])
   return size
 }
 

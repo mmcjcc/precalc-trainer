@@ -4,7 +4,7 @@ import type { GraphFromState } from '@/components/grapher/GraphItButton'
 import { GrapherView } from '@/components/grapher/GrapherView'
 import { ModeSwitch } from '@/components/grapher/ModeSwitch'
 import { useKeypadStore } from '@/components/keypadStore'
-import { useBreakpoint } from '@/components/useBreakpoint'
+import { TABLET_LAYOUT_MIN_HEIGHT, useBreakpoint } from '@/components/useBreakpoint'
 
 /**
  * The page fills the screen between its top and whatever covers the bottom (the tab bar, or the keypad while it is
@@ -23,7 +23,7 @@ function useFillHeight(ref: RefObject<HTMLElement | null>): { height: number; pa
       const bar = document.querySelector('[data-tab-bar]')?.getBoundingClientRect().height ?? 0
       const main = el.closest('main')
       const pad = main ? Number.parseFloat(getComputedStyle(main).paddingBottom) || 0 : 0
-      const height = Math.max(300, Math.floor(view - top - Math.max(keypadH, bar) - 8))
+      const height = Math.max(view < TABLET_LAYOUT_MIN_HEIGHT ? 200 : 300, Math.floor(view - top - Math.max(keypadH, bar) - 8))
       setSize((s) => (s.height === height && s.pad === pad ? s : { height, pad }))
     }
     measure()

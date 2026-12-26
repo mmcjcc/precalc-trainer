@@ -21,10 +21,52 @@ export const TABLET_LAYOUT_MIN_HEIGHT = 480
 const TABLET = `(min-width: ${TABLET_LAYOUT_MIN}px) and (min-height: ${TABLET_LAYOUT_MIN_HEIGHT}px)`
 const DESKTOP = `(min-width: 1024px) and (min-height: ${TABLET_LAYOUT_MIN_HEIGHT}px)`
 
+/**
+ * On Android a tablet's own keyboard makes the window shorter, often under 480 px. That is no phone on its side: in the
+ * other layout the box she types in would be a new one, without the focus, and the keyboard would go away again. So a
+ * window that matched at this width still does while she is in a text box, and for the moment a keyboard takes to go.
+ */
+const matchedAt = new Map<string, number>()
+const KEYBOARD_GOES_MS = 1000
+let leftBox = Number.NEGATIVE_INFINITY
+
+function isTextBox(el: EventTarget | null): boolean {
+  return el instanceof HTMLElement && (el.isContentEditable || el.matches('input, textarea'))
+}
+
+function matches(query: string): boolean {
+  if (window.matchMedia(query).matches) {
+    matchedAt.set(query, window.innerWidth)
+    return true
+  }
+  return matchedAt.get(query) === window.innerWidth && (isTextBox(document.activeElement) || Date.now() - leftBox < KEYBOARD_GOES_MS)
+}
+
+/** Calls `update` now, when the window starts or stops to match one of the queries, and once a keyboard has had the time to go. */
+function onWindow(queries: readonly string[], update: () => void): () => void {
+  const mqs = queries.map((q) => window.matchMedia(q))
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const onLeave = (e: FocusEvent) => {
+    if (!isTextBox(e.target)) return
+    leftBox = Date.now()
+    clearTimeout(timer)
+    timer = setTimeout(update, KEYBOARD_GOES_MS + 50)
+  }
+  // The window may have changed between the first render and the effect that calls this (a rotation, a test resizing it).
+  update()
+  for (const mq of mqs) mq.addEventListener('change', update)
+  document.addEventListener('focusout', onLeave)
+  return () => {
+    clearTimeout(timer)
+    for (const mq of mqs) mq.removeEventListener('change', update)
+    document.removeEventListener('focusout', onLeave)
+  }
+}
+
 function read(): Breakpoint {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return 'desktop'
-  if (window.matchMedia(DESKTOP).matches) return 'desktop'
-  if (window.matchMedia(TABLET).matches) return 'tablet'
+  if (matches(DESKTOP)) return 'desktop'
+  if (matches(TABLET)) return 'tablet'
   return 'mobile'
 }
 
@@ -32,14 +74,7 @@ export function useBreakpoint(): Breakpoint {
   const [bp, setBp] = useState<Breakpoint>(read)
   useEffect(() => {
     if (typeof window.matchMedia !== 'function') return
-    const mqs = [window.matchMedia(TABLET), window.matchMedia(DESKTOP)]
-    const update = () => setBp(read())
-    // The window may have changed between the first render and this effect (a rotation, a test resizing it).
-    update()
-    for (const mq of mqs) mq.addEventListener('change', update)
-    return () => {
-      for (const mq of mqs) mq.removeEventListener('change', update)
-    }
+    return onWindow([TABLET, DESKTOP], () => setBp(read()))
   }, [])
   return bp
 }
@@ -65,7 +100,7 @@ const DESKTOP_PROBLEM = `(min-width: ${DESKTOP_PROBLEM_MIN}px) and (min-height: 
 
 function readDesktopProblem(): boolean {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false
-  return window.matchMedia(DESKTOP_PROBLEM).matches
+  return matches(DESKTOP_PROBLEM)
 }
 
 /**
@@ -77,11 +112,7 @@ export function useDesktopProblemLayout(): boolean {
   const [wide, setWide] = useState<boolean>(readDesktopProblem)
   useEffect(() => {
     if (typeof window.matchMedia !== 'function') return
-    const mq = window.matchMedia(DESKTOP_PROBLEM)
-    const update = () => setWide(readDesktopProblem())
-    update()
-    mq.addEventListener('change', update)
-    return () => mq.removeEventListener('change', update)
+    return onWindow([DESKTOP_PROBLEM], () => setWide(readDesktopProblem()))
   }, [])
   return wide
 }

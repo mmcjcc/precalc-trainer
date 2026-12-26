@@ -67,7 +67,7 @@ function showInPanel(el: Element) {
 interface Props {
   /** The room the screen has for the grapher, in px. Stacked, the plane takes 55% of it (45% while the keypad is up). */
   height: number
-  /** The plane on top and the rows under it, whatever the window's width. Otherwise side by side from 840 px on. */
+  /** The plane on top and the rows under it. Otherwise side by side: the page asks useLayout(), never the CSS. */
   stacked: boolean
   /** Goes beside "+ Add a row": the angle mode, where there is no header to hold it. */
   tools?: ReactNode
@@ -214,8 +214,8 @@ export function GrapherView({ height, stacked, tools }: Props) {
 
   return (
     <>
-      <div className={`flex min-h-0 flex-1 flex-col gap-2${stacked ? '' : ' tab:flex-row tab:gap-4'}`}>
-        <section aria-label="The graph" className={`flex flex-none flex-col gap-1${stacked ? '' : ' tab:order-2 tab:min-w-0 tab:flex-1'}`} style={planeHeight ? { height: planeHeight } : undefined}>
+      <div className={`flex min-h-0 flex-1 ${stacked ? 'flex-col gap-2' : 'flex-row gap-4'}`}>
+        <section aria-label="The graph" className={`flex flex-col gap-1 ${stacked ? 'flex-none' : 'order-2 min-w-0 flex-1'}`} style={planeHeight ? { height: planeHeight } : undefined}>
           <div className="min-h-0 flex-1">
             <Plane
               model={model}
@@ -246,7 +246,7 @@ export function GrapherView({ height, stacked, tools }: Props) {
           ref={listRef}
           aria-label="Expression list"
           data-pane-scroll=""
-          className={`min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain pb-2${stacked ? '' : ' tab:order-1 tab:w-[23rem] tab:flex-none tab:pr-1'}`}
+          className={`min-h-0 space-y-3 overflow-y-auto overscroll-contain pb-2 ${stacked ? 'flex-1' : 'order-1 w-[23rem] flex-none pr-1'}`}
         >
           {stacked && points}
           <RowList model={model} current={current} names={names} />

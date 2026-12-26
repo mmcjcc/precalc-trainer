@@ -33,10 +33,6 @@
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
 }
 
-/* The tablet layout's window (components/useBreakpoint.ts: 840 px wide and 480 px tall or more) as `tab:` in class
-   names, for the few rules that are pure CSS. Layouts that render differently ask useLayout() instead. */
-@custom-variant tab (@media (min-width: 840px) and (min-height: 480px));
-
 html { height: 100%; -webkit-text-size-adjust: 100%; }
 body { min-height: 100%; background: #fff; color: var(--color-ink); overflow-wrap: anywhere; }
 /* The room that the open keypad or the tab bar takes at the bottom of the page (body, below). The bar's height counts the
