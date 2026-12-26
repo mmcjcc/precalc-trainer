@@ -23,7 +23,8 @@ function useFillHeight(ref: RefObject<HTMLElement | null>, low: boolean): { heig
       const bar = document.querySelector('[data-tab-bar]')?.getBoundingClientRect().height ?? 0
       const main = el.closest('main')
       const pad = main ? Number.parseFloat(getComputedStyle(main).paddingBottom) || 0 : 0
-      const least = low ? 120 : view < TABLET_LAYOUT_MIN_HEIGHT ? 200 : 300
+      // While she types on a phone's side: her box with its formula, no more (Safari's bars can leave 75 px).
+      const least = low ? (keypadH > 0 ? 72 : 120) : view < TABLET_LAYOUT_MIN_HEIGHT ? 200 : 300
       const height = Math.max(least, Math.floor(view - top - Math.max(keypadH, bar) - 8))
       setSize((s) => (s.height === height && s.pad === pad ? s : { height, pad }))
     }

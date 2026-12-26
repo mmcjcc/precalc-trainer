@@ -20,6 +20,8 @@ interface Props {
   describedBy: string
   onFit: () => void
   onStandard: () => void
+  /** The zoom buttons; they make room while she types on a phone's side. */
+  buttons: boolean
   /** Zooms glide (motion allowed); under reduced motion they jump. */
   animate: boolean
 }
@@ -343,20 +345,22 @@ export function Plane(props: Props) {
         </div>
       </div>
       {/* On a low plane (a phone on its side) they go on in a second column, to the left. */}
-      <div className="absolute right-2 top-2 flex max-h-[calc(100%-1rem)] flex-col flex-wrap-reverse content-start gap-1.5" role="group" aria-label="Zoom">
-        <button type="button" className={CONTROL} aria-label="Zoom in" onClick={() => zoomBy(ZOOM_STEP)}>
-          <ZoomIcon kind="in" />
-        </button>
-        <button type="button" className={CONTROL} aria-label="Zoom out" onClick={() => zoomBy(1 / ZOOM_STEP)}>
-          <ZoomIcon kind="out" />
-        </button>
-        <button type="button" className={CONTROL} aria-label="Zoom to fit" onClick={props.onFit}>
-          <ZoomIcon kind="fit" />
-        </button>
-        <button type="button" className={CONTROL} aria-label="Standard window" onClick={props.onStandard}>
-          <ZoomIcon kind="home" />
-        </button>
-      </div>
+      {props.buttons && (
+        <div className="absolute right-2 top-2 flex max-h-[calc(100%-1rem)] flex-col flex-wrap-reverse content-start gap-1.5" role="group" aria-label="Zoom">
+          <button type="button" className={CONTROL} aria-label="Zoom in" onClick={() => zoomBy(ZOOM_STEP)}>
+            <ZoomIcon kind="in" />
+          </button>
+          <button type="button" className={CONTROL} aria-label="Zoom out" onClick={() => zoomBy(1 / ZOOM_STEP)}>
+            <ZoomIcon kind="out" />
+          </button>
+          <button type="button" className={CONTROL} aria-label="Zoom to fit" onClick={props.onFit}>
+            <ZoomIcon kind="fit" />
+          </button>
+          <button type="button" className={CONTROL} aria-label="Standard window" onClick={props.onStandard}>
+            <ZoomIcon kind="home" />
+          </button>
+        </div>
+      )}
     </div>
   )
 }

@@ -454,13 +454,17 @@ describe('a phone on its side', () => {
       </MemoryRouter>,
     )
     const back = () => screen.queryByRole('button', { name: /Back to the problem/ })
+    const zoom = () => screen.queryByRole('group', { name: 'Zoom' })
     expect(back()).toBeTruthy()
+    expect(zoom()).toBeTruthy()
     tapBox(row(1))
     act(() => useKeypadStore.getState().setHeight(188)) // jsdom lays nothing out
     expect(back()).toBeNull()
+    expect(zoom()).toBeNull()
     expect(document.querySelector<HTMLElement>('[data-grapher]')!.style.height).toBe('154px')
     act(() => useKeypadStore.setState({ target: null, height: 0 }))
     expect(back()).toBeTruthy()
+    expect(zoom()).toBeTruthy()
   })
 })
 

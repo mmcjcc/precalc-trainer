@@ -228,6 +228,7 @@ export function GrapherView({ height, stacked, low = false, tools }: Props) {
               describedBy={descId}
               onFit={fit}
               onStandard={() => setWindow({ ...STANDARD_WINDOW })}
+              buttons={!(low && keypadOpen)}
               animate={animate}
             />
           </div>
