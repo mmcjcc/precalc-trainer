@@ -196,6 +196,8 @@ html[data-keypad-open] #root { padding-bottom: 0; }
 .phone-problem-column {
   min-height: calc(100dvh - max(var(--keypad-h, 0px), env(safe-area-inset-bottom, 0px)) - env(safe-area-inset-top, 0px) - 1rem);
 }
+/* Monster Dash: as wide as the page's column, and never higher than the screen (a phone on its side). */
+.dash-canvas { max-width: min(40rem, (100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 2rem) * 16 / 9); }
 .toast-host { bottom: calc(max(1rem, env(safe-area-inset-bottom, 0px)) + max(var(--keypad-h, 0px), var(--tabbar-h, 0px))); padding-left: calc(1rem + var(--rail-w, 0px)); }
 
 /* Bottom tab bar (components/TabBar.tsx): a phone's menu screens only. Fixed to the bottom and painted over the white

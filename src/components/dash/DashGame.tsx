@@ -123,7 +123,9 @@ export function DashGame({ runner, seed, onDone }: { runner: string; seed: numbe
       if (!started) started = true
       jumpQueued = true
     }
+    // On a phone on its side her thumbs are beside the picture: a tap anywhere is a jump, unless it is on something to press.
     const onPointer = (e: PointerEvent) => {
+      if (e.target instanceof Element && e.target.closest('a, button, input, nav')) return
       e.preventDefault()
       press()
     }
@@ -133,8 +135,10 @@ export function DashGame({ runner, seed, onDone }: { runner: string; seed: numbe
         press()
       }
     }
-    canvas.addEventListener('pointerdown', onPointer)
+    window.addEventListener('pointerdown', onPointer)
     window.addEventListener('keydown', onKey)
+    // The Play button may have been further down the page than the picture is.
+    canvas.scrollIntoView({ block: 'center' })
 
     const frame = (t: number) => {
       if (document.hidden || lastT === null || !started) {
@@ -158,7 +162,7 @@ export function DashGame({ runner, seed, onDone }: { runner: string; seed: numbe
 
     return () => {
       cancelAnimationFrame(raf)
-      canvas.removeEventListener('pointerdown', onPointer)
+      window.removeEventListener('pointerdown', onPointer)
       window.removeEventListener('keydown', onKey)
     }
   }, [runner, seed])
@@ -170,7 +174,7 @@ export function DashGame({ runner, seed, onDone }: { runner: string; seed: numbe
       height={DASH_H}
       data-dash-canvas
       aria-label="Monster Dash: tap, click, or press Space to jump over the obstacles"
-      className="w-full max-w-[40rem] touch-none select-none rounded-xl border border-navy-100"
+      className="dash-canvas mx-auto block w-full touch-none select-none rounded-xl border border-navy-100"
       style={{ imageRendering: 'pixelated' }}
     />
   )

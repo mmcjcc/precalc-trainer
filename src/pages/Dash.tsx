@@ -12,7 +12,9 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { monsterCollection, type MonsterEntry } from '@/components/monsters/collection'
 import { MonsterArt } from '@/components/monsters/MonsterArt'
 import { SPECIES } from '@/components/monsters/species'
+import { useFullScreenPage } from '@/components/appChrome'
 import { DashGame } from '@/components/dash/DashGame'
+import { useSideways } from '@/components/useBreakpoint'
 import { DASH_DAY_CAP, dashBestOf, dashTokens, dayKey, useEvents, useRewards, useRewardsOn, useStore } from '@/store'
 
 type Screen = { kind: 'menu' } | { kind: 'running'; seed: number } | { kind: 'over'; score: number; recorded: boolean }
@@ -31,6 +33,10 @@ export default function DashPage() {
   const testMode = search.get('test') === '1'
   const [screen, setScreen] = useState<Screen>({ kind: 'menu' })
   const [runner, setRunner] = useState<string | null>(null)
+  // While she runs a phone has no tabs that a thumb could hit, and on its side it has room for the picture alone.
+  const running = screen.kind === 'running'
+  useFullScreenPage(running)
+  const bare = useSideways() && running
 
   const caught = useMemo(() => {
     const collection = monsterCollection(view.cards, SPECIES)
@@ -72,8 +78,8 @@ export default function DashPage() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-6">
-      <div className="flex items-baseline justify-between gap-3">
+    <div className={`mx-auto max-w-2xl px-4 ${bare ? '' : 'py-6'}`}>
+      <div className={bare ? 'sr-only' : 'flex items-baseline justify-between gap-3'}>
         <h1 className="text-xl font-bold text-navy">Monster Dash</h1>
         <p className="text-sm text-navy-600" data-dash-tokens>
           {testMode ? 'practice mode — nothing saved' : `${tokenWord(tokens)} left today${best > 0 ? ` · best ${best}` : ''}`}
@@ -90,9 +96,9 @@ export default function DashPage() {
           </Link>
         </div>
       ) : screen.kind === 'running' ? (
-        <div className="mt-4">
+        <div className={bare ? undefined : 'mt-4'}>
           <DashGame runner={picked!} seed={screen.seed} onDone={finish} />
-          <p className="mt-2 text-sm text-navy-600">Tap the game, click, or press Space to jump.</p>
+          {!bare && <p className="mt-2 text-sm text-navy-600">Tap the game, click, or press Space to jump.</p>}
         </div>
       ) : (
         <>

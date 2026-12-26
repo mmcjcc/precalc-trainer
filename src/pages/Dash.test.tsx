@@ -6,7 +6,9 @@
  */
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { fullScreenPageIsShown } from '@/components/appChrome'
+import { resetWindowSize, setWindowSize } from '@/components/layoutTesting'
 import { resetStoreForTests, useStore, type Ev } from '@/store'
 import DashPage from './Dash'
 
@@ -83,6 +85,28 @@ describe('plays', () => {
     fireEvent.click(screen.getByRole('button', { name: /Play · 1 play/ }))
     expect(container.querySelector('[data-dash-canvas]')).toBeTruthy()
     expect(screen.getByText(/press Space to jump/)).toBeTruthy()
+  })
+
+  describe('on a phone', () => {
+    afterEach(resetWindowSize)
+
+    it('a run has the screen to itself, and on its side only the picture is on it', () => {
+      setWindowSize(825, 350)
+      renderPage('/dash?test=1')
+      const title = () => screen.getByRole('heading', { level: 1, name: 'Monster Dash' }).parentElement!
+      expect(fullScreenPageIsShown()).toBe(false)
+      expect(title().className).not.toContain('sr-only')
+      fireEvent.click(screen.getByRole('button', { name: 'Play' }))
+      expect(fullScreenPageIsShown()).toBe(true)
+      expect(title().className).toBe('sr-only')
+      expect(screen.queryByText(/press Space to jump/)).toBeNull()
+      const canvas = document.querySelector('[data-dash-canvas]')
+      // Turned upright in the middle of a run: the same run goes on.
+      setWindowSize(350, 825)
+      expect(title().className).not.toContain('sr-only')
+      expect(screen.getByText(/press Space to jump/)).toBeTruthy()
+      expect(document.querySelector('[data-dash-canvas]')).toBe(canvas)
+    })
   })
 
   it('the best score shows beside the plays', () => {
