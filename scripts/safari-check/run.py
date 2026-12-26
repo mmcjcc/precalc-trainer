@@ -19,6 +19,7 @@ PORT = 8123
 PROBLEM = f'http://localhost:{PORT}/#/p/expLogEquations/ee.exponential/5'
 # A slow Mac took 100 seconds before the test began, and another waited a minute, twice, for something to come to rest.
 SECONDS = 900
+NOT_DONE = 'the test did not reach its end (log.txt)'
 
 
 class Site(http.server.SimpleHTTPRequestHandler):
@@ -69,6 +70,17 @@ def simctl(*args, check=True):
     return done.stdout
 
 
+def open_page(device, url):
+    """The first page after a start can take longer than simctl waits."""
+    for pause in (10, 20, 40, 0):
+        done = subprocess.run(['xcrun', 'simctl', 'openurl', device, url], capture_output=True, text=True)
+        if done.returncode == 0:
+            return
+        print('  the page did not open: ' + (done.stderr.strip().splitlines() or ['?'])[-1].strip(), flush=True)
+        time.sleep(pause)
+    raise SystemExit(f'{url} did not open')
+
+
 def find(name):
     """The device with this name on the newest system."""
     found = []
@@ -108,7 +120,7 @@ def touch(device, out, built):
     test.kill()
     test.wait(timeout=30)
     if not done:
-        bad.append('the test did not reach its end (log.txt)')
+        bad.append(NOT_DONE)
         print('  FAILED ' + bad[-1], flush=True)
     return bad
 
@@ -127,8 +139,16 @@ def main():
         print(f'{name}, iOS {".".join(map(str, version))}', flush=True)
         simctl('boot', device, check=False)
         simctl('bootstatus', device, '-b')
-        simctl('openurl', device, PROBLEM)
-        bad += [f'{name}: {what}' for what in touch(device, folder, os.path.abspath(built))]
+        open_page(device, PROBLEM)
+        began = time.time()
+        found = touch(device, folder, os.path.abspath(built))
+        if NOT_DONE in found and time.time() - began < 300:
+            # A Mac with much to do could not even take its own picture. Once more, now that everything has started.
+            print('  once more', flush=True)
+            os.replace(os.path.join(folder, 'log.txt'), os.path.join(folder, 'log-first.txt'))
+            open_page(device, PROBLEM)
+            found = touch(device, folder, os.path.abspath(built))
+        bad += [f'{name}: {what}' for what in found]
         with open(Site.notes, encoding='utf-8') as f:
             print('\n'.join('    ' + line for line in f.read().splitlines()), flush=True)
         simctl('shutdown', device, check=False)
