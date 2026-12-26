@@ -2,6 +2,7 @@ import { useId, useMemo, useRef, useState, type ChangeEvent } from 'react'
 import { CardColumns } from '@/components/CardColumns'
 import { Link } from 'react-router-dom'
 import { COURSES, courseOfSkill } from '@/content'
+import { FILE_NAME } from '@/appInfo'
 import { STORE } from '@/edition'
 import { mistakeTitle as patternTitle } from '@/engine/matchers/mistakeNames'
 import { isNativeApp } from '@/components/nativeApp'
@@ -256,7 +257,7 @@ function BackupSection() {
     const json = exportJson({ kept: false })
     setExportStatus(null)
     try {
-      const outcome = await saveFile(`${STORE ? 'math' : 'math-science'}-trainer-backup-${dayKey(Date.now())}.json`, json)
+      const outcome = await saveFile(`${FILE_NAME}-backup-${dayKey(Date.now())}.json`, json)
       if (outcome === 'cancelled') return
       setExportStatus(`Backup file ${native ? 'saved' : 'downloaded'}. Keep it somewhere safe, or import it on your other device.`)
     } catch {

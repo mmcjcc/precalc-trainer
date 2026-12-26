@@ -160,7 +160,7 @@ LeaveProblemSheet.tsx}`, `src/pages/Review.tsx` (one line), `src/pages/review/se
 Built by one Claude agent (about 0.54M tokens, 55 minutes), no rework of its design. Read in full: the set builder,
 the active set, the ad seam, the summary, the set runner, the tab bar and the app shell. Checked on the Android 16
 emulator in a store-app build with the fork's interstitial registered:
-- Home on a phone: "Math Trainer", the Today card, one big "Start a set" with "3 problems, about 5 minutes", the
+- Home on a phone: the app's name, the Today card, one big "Start a set" with "3 problems, about 5 minutes", the
   classes as "Precalculus" and "Geometry", outlined secondary buttons, and the tab bar (Home, Drill, Progress,
   Settings) above Android's gesture bar.
 - A whole set: the compact row (×, three dots, "1 of 3", ⋯) on a full-screen problem with no tab bar; a sign slip on
@@ -175,8 +175,8 @@ Changed in review:
 - Rule (c) took her in-progress types in the unit's order, so every set gave her the same first three types until
   they were mastered, and the next set repeated the last one. Practiced and Solid types now go least recently
   practiced first, so set after set goes round them; New types keep the unit's order (a test shows the rotation).
-- The store app's names moved upstream behind STORE so the fork merges cleanly: "Math Trainer" in the header and on
-  Home, its own Home paragraph, no add-to-home-screen card, no Sandbox tab.
+- The store app's names moved upstream behind STORE so the fork merges cleanly: "High School Helper" ("Math Trainer"
+  until December 26, 2026) in the header and on Home, its own Home paragraph, no add-to-home-screen card, no Sandbox tab.
 - Found on the emulator, fixed outside this phase's files: the drill's commutative and associative lines lost their
   brackets ("(1 + x) + 8" and "1 + (x + 8)" both showed as "1 + x + 8"); a log sign slip's lesson ended with the
   answer ("... log(0.1) = −1."), because the leak guard read the sentence's period as a decimal point (fixed for

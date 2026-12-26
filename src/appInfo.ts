@@ -4,7 +4,10 @@
  */
 import { STORE } from '@/edition'
 
-export const APP_NAME = STORE ? 'Math Trainer' : 'Math & Science Trainer'
+export const APP_NAME = STORE ? 'High School Helper' : 'Math & Science Trainer'
+
+/** The name as the start of a file's name: "math-science-trainer-backup-2026-12-26.json". */
+export const FILE_NAME = APP_NAME.toLowerCase().replace(/[^a-z]+/g, '-')
 
 /**
  * Where someone using the store app can write to: an email address. Empty: the About page shows no contact and no

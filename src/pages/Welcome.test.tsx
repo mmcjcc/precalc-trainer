@@ -35,7 +35,7 @@ function renderHome(path = '/') {
 describe('the store app’s first run', () => {
   it('asks for the calculator and the class, then the unit, and Home opens on that choice', { timeout: 120_000 }, () => {
     renderHome()
-    expect(screen.getByRole('heading', { level: 1, name: 'Welcome to Math Trainer' })).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 1, name: 'Welcome to High School Helper' })).toBeTruthy()
     // No focus is taken on the first load.
     expect(document.activeElement).toBe(document.body)
     // A calculator alone does not end the picker.
@@ -50,9 +50,9 @@ describe('the store app’s first run', () => {
     expect(settings.unitByCourse?.geometry).toBe(third.id)
     expect(settings.calculator).toBe('nspire')
     // Home itself now, on that class, with focus on its heading.
-    expect(screen.queryByRole('heading', { name: 'Welcome to Math Trainer' })).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'Welcome to High School Helper' })).toBeNull()
     expect(screen.getByRole('button', { name: /Start a set/ })).toBeTruthy()
-    expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1, name: 'Math Trainer' }))
+    expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1, name: 'High School Helper' }))
   })
 
   it('offers every class; the exam practice asks for no unit and opens at once', { timeout: 120_000 }, async () => {
@@ -64,7 +64,7 @@ describe('the store app’s first run', () => {
     fireEvent.click(exam)
 
     expect(useStore.getState().settings.courseId).toBe('sat')
-    expect(screen.queryByRole('heading', { name: 'Welcome to Math Trainer' })).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'Welcome to High School Helper' })).toBeNull()
     expect(screen.getByRole('button', { name: 'College Exam Prep', pressed: true })).toBeTruthy()
     expect(await screen.findByRole('heading', { name: 'Quick 10' }, { timeout: 60_000 })).toBeTruthy()
   })
@@ -73,7 +73,7 @@ describe('the store app’s first run', () => {
     renderHome()
     fireEvent.click(screen.getByRole('button', { name: /^Precalculus/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Back' }))
-    expect(screen.getByRole('heading', { level: 1, name: 'Welcome to Math Trainer' })).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 1, name: 'Welcome to High School Helper' })).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: /^Precalculus/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Not sure? Start at the beginning' }))
     const precalc = getCourse('precalc')!
@@ -83,16 +83,16 @@ describe('the store app’s first run', () => {
   it('never shows once she has chosen a class, done anything, or followed a class link', { timeout: 120_000 }, () => {
     useStore.getState().setSettings({ courseId: 'precalc' })
     const a = renderHome()
-    expect(screen.queryByRole('heading', { name: 'Welcome to Math Trainer' })).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'Welcome to High School Helper' })).toBeNull()
     a.unmount()
     resetStoreForTests()
     useStore.setState({ events: [{ t: 'drill_answer', at: Date.now(), skill: 'f', correct: true, kind: 'legal' }] })
     const b = renderHome()
-    expect(screen.queryByRole('heading', { name: 'Welcome to Math Trainer' })).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'Welcome to High School Helper' })).toBeNull()
     b.unmount()
     resetStoreForTests()
     renderHome('/c/geometry')
-    expect(screen.queryByRole('heading', { name: 'Welcome to Math Trainer' })).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'Welcome to High School Helper' })).toBeNull()
   })
 
   it('says what each class covers, from its units', () => {

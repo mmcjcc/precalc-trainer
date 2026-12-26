@@ -79,7 +79,7 @@ dialog on top.
 - The class row is a group of toggle buttons (`aria-pressed`) instead of tabs without panels. All are in the Tab order;
   the arrow keys no longer move between them.
 - "Family PIN" is "PIN", the refused-account page has the app's name, chemistry blurbs no longer end in "Chapter 7."
-- The backup is `math-science-trainer-backup-<day>.json` (store: `math-trainer-backup-...`) and the page says what it holds
+- The backup is `math-science-trainer-backup-<day>.json` (store: `high-school-helper-backup-...`) and the page says what it holds
   and what it does not.
 - Settings: "Where a problem shows calculator steps, they use the keys of this model." and progress "is not sent anywhere",
   with the tutor named as the exception.
