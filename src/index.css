@@ -39,7 +39,11 @@
 
 html { height: 100%; -webkit-text-size-adjust: 100%; }
 body { min-height: 100%; background: #fff; color: var(--color-ink); overflow-wrap: anywhere; }
-#root { min-height: 100dvh; display: flex; flex-direction: column; }
+/* The room that the open keypad or the tab bar takes at the bottom of the page (body, below). The bar's height counts the
+   phone's navigation bar, and #root keeps clear of that one already: it counts once. */
+:root { --bottom-room: max(var(--keypad-h, 0px), calc(var(--tabbar-h, 0px) - env(safe-area-inset-bottom, 0px)), 0px); }
+/* With that room a short page is as tall as the screen, not taller: else it slid up and left a blank strip over the tabs. */
+#root { min-height: calc(100dvh - var(--bottom-room)); display: flex; flex-direction: column; }
 
 /* Edge to edge (viewport-fit=cover): the phone app is drawn under the status bar and the navigation bar, and a
    notched iPhone under its notch. Keep the page inside the safe area, and put white bands behind the two bars so
@@ -84,7 +88,7 @@ input[type="text"], input[type="password"], input:not([type]), textarea { font-s
    The phone's bottom tab bar (components/TabBar.tsx) keeps its room the same way with --tabbar-h; the keypad opens
    over the bar, so the room is the larger of the two. */
 html { scroll-padding-bottom: max(var(--keypad-h, 0px), var(--tabbar-h, 0px)); }
-body { padding-bottom: max(var(--keypad-h, 0px), var(--tabbar-h, 0px)); }
+body { padding-bottom: var(--bottom-room); }
 /* While the keypad is up it covers the bottom of the screen and pads itself for the navigation bar, so the page keeps
    no safe-area band of its own under it: the phone composer sits right on the keypad (docs/progress/app-tablet.md). */
 html[data-keypad-open] #root { padding-bottom: 0; }
@@ -161,10 +165,11 @@ html[data-keypad-open] #root { padding-bottom: 0; }
   box-shadow: none;
   padding: 6px;
 }
-/* The phone composer: sticky to the bottom of the screen, or to the top of the open keypad. */
+/* The phone composer: sticky to the bottom of the screen, or to the top of the open keypad. Its button stands on a rim of
+   4 px (btn-chunky), which has to clear the white band over the phone's navigation bar, too. */
 .composer-sticky {
   bottom: var(--keypad-h, 0px);
-  padding-bottom: max(0.5rem, calc(env(safe-area-inset-bottom, 0px) - var(--keypad-h, 0px)));
+  padding-bottom: calc(0.25rem + max(0.25rem, env(safe-area-inset-bottom, 0px) - var(--keypad-h, 0px)));
 }
 /* A phone on its side, or half a screen: with its tools the composer is some 260 px tall and would hide the problem. While
    no keypad is up it is the end of the page there, not stuck to the bottom (nor moved up by the phone's own keyboard: the

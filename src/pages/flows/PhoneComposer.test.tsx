@@ -101,9 +101,9 @@ function foldedComposerHeight(composer: HTMLElement): number {
   const form = composer.querySelector('form')!
   const preview = form.querySelector('[aria-label="Preview"]')!
   const box = form.querySelector('input')!
-  const bottom = /padding-bottom: max\(([\d.]+)rem/.exec(rule('.composer-sticky'))!
+  const bottom = /padding-bottom: calc\(([\d.]+)rem \+ max\(([\d.]+)rem/.exec(rule('.composer-sticky'))!
   expect(composer.className).toContain('border-t')
-  return 1 + px(composer, 'pt') + px(status, 'mb') + px(line, 'h') + px(preview, 'min-h') + px(form, 'space-y') + px(box, 'min-h') + Number(bottom[1]) * 16
+  return 1 + px(composer, 'pt') + px(status, 'mb') + px(line, 'h') + px(preview, 'min-h') + px(form, 'space-y') + px(box, 'min-h') + (Number(bottom[1]) + Number(bottom[2])) * 16
 }
 
 /** A row of her work (WorkedColumn): its border and padding round the tallest of its number, its math and its Undo. */

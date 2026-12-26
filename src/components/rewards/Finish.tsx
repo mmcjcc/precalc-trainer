@@ -206,16 +206,24 @@ export function FinishSheet({
           </p>
         </div>
         <FinishRewards data={data} templateTitle={templateTitle} size="sheet" inSet={inSet} />
-        <button
-          type="button"
-          onClick={onNext}
-          className="btn-chunky min-h-14 w-full rounded-2xl bg-navy px-4 text-lg font-semibold text-white hover:bg-navy-600"
+        {/* The ways on stay in view while the rewards scroll: on many phones the sheet holds more than fits. (Not on a phone
+            on its side: there they would take half of the sheet.) Their own padding replaces the sheet's at its bottom, and they
+            stick to its edge: `bottom` counts from inside that padding. */}
+        <div
+          data-finish-actions=""
+          className="relative z-10 -mx-4 -mb-[max(1rem,env(safe-area-inset-bottom))] space-y-2 bg-white px-4 pb-[max(1rem,env(safe-area-inset-bottom))] [@media(min-height:560px)]:sticky [@media(min-height:560px)]:-bottom-[max(1rem,env(safe-area-inset-bottom))] before:pointer-events-none before:absolute before:inset-x-0 before:-top-4 before:h-4 before:bg-linear-to-t before:from-white before:to-transparent"
         >
-          {nextLabel}
-        </button>
-        <DoneLink to="/" offered={!inSet} className="flex min-h-11 items-center justify-center font-semibold text-navy underline">
-          Done for today
-        </DoneLink>
+          <button
+            type="button"
+            onClick={onNext}
+            className="btn-chunky min-h-14 w-full rounded-2xl bg-navy px-4 text-lg font-semibold text-white hover:bg-navy-600"
+          >
+            {nextLabel}
+          </button>
+          <DoneLink to="/" offered={!inSet} className="flex min-h-11 items-center justify-center font-semibold text-navy underline">
+            Done for today
+          </DoneLink>
+        </div>
       </div>
     </BottomSheet>
   )

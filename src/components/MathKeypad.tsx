@@ -298,7 +298,8 @@ function useMeasuredHeight(ref: RefObject<HTMLDivElement | null>) {
   useLayoutEffect(() => {
     const node = ref.current
     if (!node) return
-    const measure = () => setHeight(Math.round(node.getBoundingClientRect().height))
+    // Rounded down: what sits on the keypad may reach a hair under it, never leave a gap that shows the page.
+    const measure = () => setHeight(Math.floor(node.getBoundingClientRect().height))
     measure()
     if (typeof ResizeObserver === 'undefined') return () => setHeight(0)
     const observer = new ResizeObserver(measure)

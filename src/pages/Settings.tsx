@@ -101,7 +101,7 @@ function ThemePicker() {
           ? `Navy is always yours. A daily chest gives a new color now and then (${left} more to find).`
           : 'You have found every color. Navy is always here too.'}
       </p>
-      <div className="mt-2 grid max-w-md grid-cols-2 gap-1 sm:grid-cols-4">
+      <div className="mt-2 grid max-w-md grid-cols-2 gap-1 sm:max-w-xl sm:grid-cols-4">
         {options.map((id) => {
           const checked = current === id
           const theme = THEMES[id]

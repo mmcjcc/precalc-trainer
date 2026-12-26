@@ -325,6 +325,16 @@ describe('on a touch screen (coarse pointer)', () => {
     expect(document.documentElement.style.getPropertyValue('--keypad-h')).toBe('')
   })
 
+  it('a keypad whose height is no whole number counts less, not more: what sits on it leaves no gap', () => {
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      const height = this.classList.contains('math-keypad') ? 326.72 : 0
+      return { top: 768 - height, bottom: 768, height, left: 0, right: 360, width: 360, x: 0, y: 0, toJSON: () => ({}) } as DOMRect
+    })
+    renderWithKeypad(<Line />)
+    tapBox(line())
+    expect(document.documentElement.style.getPropertyValue('--keypad-h')).toBe('326px')
+  })
+
   it('a box under the work is kept above the composer docked on top of the keypad', () => {
     const scrollBy = vi.fn()
     window.scrollBy = scrollBy as unknown as typeof window.scrollBy
