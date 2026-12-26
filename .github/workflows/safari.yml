@@ -8,13 +8,13 @@ name: safari
 on:
   workflow_dispatch:
   push:
-    branches: [safari-check]
+    branches: [safari-check-2]
 
 permissions:
   contents: read
 
 concurrency:
-  group: safari
+  group: safari-2
   cancel-in-progress: true
 
 jobs:

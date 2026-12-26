@@ -106,6 +106,29 @@ final class SafariTests: XCTestCase {
             picture("10-keypad")
         }
 
+        step("two thumbs, in several ways") {
+            func middle(_ name: String) -> CGPoint { let f = button(name).frame; return CGPoint(x: f.midX, y: f.midY) }
+            let ways: [(String, String, String, (Double, Double), (Double, Double))] = [
+                ("together, the first lifts first", "4", "5", (0, 0.1), (0, 0.18)),
+                ("together, the second lifts first", "4", "5", (0, 0.18), (0, 0.1)),
+                ("together, lifted together", "4", "5", (0, 0.12), (0, 0.12)),
+                ("one after the other", "4", "5", (0, 0.12), (0.07, 0.19)),
+                ("one inside the other", "4", "5", (0, 0.24), (0.07, 0.15)),
+                ("far apart, the first lifts first", "1", "9", (0, 0.1), (0, 0.18)),
+                ("slower, the first lifts first", "4", "5", (0, 0.25), (0, 0.45)),
+            ]
+            for (what, one, other, a, b) in ways {
+                let p = middle(one), q = middle(other)
+                for _ in 0..<2 {
+                    let trouble = tapThumbs([(p, a.0, a.1), (q, b.0, b.1)], in: safari)
+                    pause(1.2)
+                    say("note thumbs \(what): \(box.value as? String ?? "nothing") \(trouble ?? "")")
+                    button("delete").press(forDuration: 1.5)
+                    pause(0.8)
+                }
+            }
+        }
+
         step("quick taps on neighbouring keys") {
             try quickTaps("4", "5")
             try quickTaps("5", "2")

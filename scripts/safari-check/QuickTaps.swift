@@ -25,6 +25,12 @@ func tapWithTwoThumbs(_ a: CGPoint, _ b: CGPoint, in app: XCUIApplication) -> St
 }
 
 @MainActor
+func tapThumbs(_ touches: [(CGPoint, Double, Double)], in app: XCUIApplication) -> String? {
+    let answers = Answers()
+    return send(touches, on: app.frame.size, to: answers) ?? answers.wait(for: 1)
+}
+
+@MainActor
 private func send(_ touches: [(CGPoint, Double, Double)], on screen: CGSize, to answers: Answers) -> String? {
     guard let recordType: AnyClass = NSClassFromString("XCSynthesizedEventRecord"), let pathType: AnyClass = NSClassFromString("XCPointerEventPath") else {
         return "this XCTest has no such classes"
