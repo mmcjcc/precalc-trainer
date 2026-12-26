@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, type MouseEvent, type Poin
 import { createPortal } from 'react-dom'
 import { useVisualViewportOffset } from './Composer'
 import { closePhoneKeyboard, pressBackspace, pressInsert, pressMove, redrawCaret, revealAboveKeypad, submitLikeEnter } from './keypadDom'
-import { forgetPress, notePress, useKeypadStore, type KeypadMode, type KeypadTarget } from './keypadStore'
+import { notePress, putKeysAway, useKeypadStore, type KeypadMode, type KeypadTarget } from './keypadStore'
 import { GRID_KEYS, allKeys, keypadLayout } from './keypadKeys'
 import type { StripKey } from './symbolStrip'
 
@@ -171,11 +171,7 @@ function KeypadPanel({ target, docked }: { target: KeypadTarget; docked: boolean
             name="hide keypad"
             area={area}
             tone="control"
-            onPress={() => {
-              forgetPress()
-              el.blur()
-              useKeypadStore.getState().deactivate(target.id)
-            }}
+            onPress={putKeysAway}
           >
             <Icon d={ICON.hide} />
           </Key>

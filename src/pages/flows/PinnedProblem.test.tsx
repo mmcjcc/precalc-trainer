@@ -70,14 +70,20 @@ describe('useScrolledPast', () => {
 
 describe('useStripRole: what the strip does while keys are up', () => {
   const { innerHeight } = window
-  /** The composer as the phone has it, this high. */
+  /** The composer as the phone has it, this high, with the box for her next line. */
   function composer(height: number) {
     const el = document.body.appendChild(document.createElement('div'))
     el.setAttribute('data-keypad-scroll', 'end')
     el.setAttribute('data-keypad-dock', '')
     el.getBoundingClientRect = () => ({ height }) as DOMRect
+    el.append(document.createElement('input'))
+    return el
   }
-  const keys = (height: number) => useKeypadStore.setState({ target: { el: document.createElement('input') } as never, height })
+  /** The keys are up for the composer's box, or for one in the page. */
+  const keys = (height: number, inPage = false) => {
+    const el = (inPage ? null : document.querySelector('[data-keypad-dock] input')) ?? document.body.appendChild(document.createElement('input'))
+    useKeypadStore.setState({ target: { el } as never, height })
+  }
   beforeEach(resetKeypadForTests)
   afterEach(() => {
     document.body.innerHTML = ''
@@ -104,6 +110,16 @@ describe('useStripRole: what the strip does while keys are up', () => {
     if (room) composer(room)
     keys(height)
     expect(renderHook(() => useStripRole(true)).result.current).toBe(role)
+  })
+
+  it('she writes in the box for the answer: the composer takes room only where it stands on the keys', () => {
+    window.innerHeight = 350
+    const el = composer(109)
+    keys(188, true)
+    expect(renderHook(() => useStripRole(true)).result.current).toBe('away')
+    // On its side a phone has it at the end of the page then (index.css).
+    el.style.position = 'static'
+    expect(renderHook(() => useStripRole(true)).result.current).toBe('problem')
   })
 
   it('follows the phone as it is turned, and shows the problem when the keys go', () => {

@@ -55,6 +55,41 @@ afterEach(() => {
   removeView()
 })
 
+describe('the strip with the problem at the top of a phone', () => {
+  const { innerHeight } = window
+  /** A part's card in a window this high, 188 px of it under the keypad. Where the box stands after the scroll. */
+  function boxTop(windowHeight: number, problemScreen: boolean): number {
+    window.innerHeight = windowHeight
+    document.body.innerHTML = `${problemScreen ? '<div class="problem-card"></div>' : ''}<section><form><input id="box" /><button>Check</button></form></section>`
+    let y = 0
+    const place = (el: Element, top: number, bottom: number) => {
+      el.getBoundingClientRect = () => ({ top: top - y, bottom: bottom - y, height: bottom - top }) as DOMRect
+    }
+    window.scrollBy = ((by: ScrollToOptions) => (y += by.top ?? 0)) as typeof window.scrollBy
+    place(document.querySelector('section')!, 400, 620)
+    place(document.querySelector('form')!, 460, 600)
+    const box = document.getElementById('box') as HTMLInputElement
+    place(box, 470, 518)
+    revealAboveKeypad(box, 188, 'open')
+    return box.getBoundingClientRect().top
+  }
+  afterEach(() => {
+    window.innerHeight = innerHeight
+  })
+
+  it('sideways, box and Check do not fit under it: the box stands right above the keypad, the question over it in sight', () => {
+    expect(boxTop(350, true)).toBe(350 - 188 - 8 - 48)
+  })
+
+  it('no strip on a page without a problem: box and Check, from the top', () => {
+    expect(boxTop(350, false)).toBe(350 - 188 - 8 - 130)
+  })
+
+  it('upright the whole card fits under it', () => {
+    expect(boxTop(700, true)).toBe(700 - 188 - 8 - 150)
+  })
+})
+
 describe.each(['iPhone', 'Chrome'] as const)("a phone's own keyboard is open (%s)", (browser) => {
   it('her last line of work comes to stand right above the composer, and stays there', () => {
     document.body.innerHTML = `
@@ -84,6 +119,21 @@ describe.each(['iPhone', 'Chrome'] as const)("a phone's own keyboard is open (%s
     expect(shown() + SHOWN - BAR).toBeGreaterThanOrEqual(900)
     expect(shown()).toBeLessThanOrEqual(760)
     for (let i = 0; i < 4; i++) revealAboveKeypad(box, BAR, 'open')
+    expect(moves).toHaveLength(1)
+  })
+
+  it('sideways the shown part is hardly higher than the box: it stands in there, not half under the bar', () => {
+    document.body.innerHTML = '<div class="problem-card"></div><section><form><input id="box" /></form></section>'
+    const { place, moves, shown } = phone(browser)
+    // 113 px of the page show, as measured on an Android phone.
+    Object.defineProperty(window.visualViewport, 'height', { value: 113 })
+    place(document.querySelector('section')!, 700, 1000)
+    place(document.querySelector('form')!, 760, 940)
+    const box = document.getElementById('box') as HTMLInputElement
+    place(box, 780, 828)
+    revealAboveKeypad(box, 49, 'open')
+    expect(shown()).toBeLessThanOrEqual(780)
+    expect(shown() + 113 - 49).toBeGreaterThanOrEqual(828)
     expect(moves).toHaveLength(1)
   })
 

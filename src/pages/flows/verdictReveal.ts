@@ -5,11 +5,18 @@
  * the box, which can leave the verdict behind the keypad. This runs after the keypad's own scroll and works from where
  * the page is at that moment: the box and the whole verdict (with the Stuck? chip) when they fit; else the box at the top
  * of the band and as much of the verdict as fits under it. The band starts under the pinned problem strip.
+ *
+ * On a phone held sideways the keys leave no room for a verdict under the box: she pressed Check and nothing seemed to
+ * happen. There the keys go, as a phone's own keyboard does when something was sent; a tap on the box brings them back.
  */
-import { scrollPageBy, shownSpan } from '@/components/keypadDom'
-import { useKeypadStore } from '@/components/keypadStore'
+import { LOW_WINDOW, scrollPageBy, shownSpan } from '@/components/keypadDom'
+import { putKeysAway, useKeypadStore } from '@/components/keypadStore'
 
 const MARGIN = 8
+/** What has to be in sight of a verdict: its title and a line (px). */
+const TITLE_ROOM = 64
+/** When the keypad is gone, and when a phone's own keyboard is (ms). */
+const GONE_MS = [80, 450]
 /** After the keypad's own scroll has started (it waits 60 ms for the page to answer). */
 export const VERDICT_REVEAL_MS = 140
 
@@ -33,6 +40,17 @@ export function revealVerdictAboveKeypad(strip: HTMLElement | null): void {
   const band = { top: Math.max(shown.top, stripBottom) + MARGIN, bottom: shown.bottom - s.height - MARGIN }
   if (band.bottom - band.top < 48) return
   const box = el.getBoundingClientRect()
+  const verdict = notes.map((n) => n.getBoundingClientRect()).find((r) => r.height > 0)
+  if (window.innerHeight < LOW_WINDOW && verdict && verdict.top + Math.min(TITLE_ROOM, verdict.height) - box.top > band.bottom - band.top) {
+    putKeysAway()
+    const toTop = () => {
+      const under = document.querySelector('[data-pinned-problem]')?.getBoundingClientRect().bottom ?? shownSpan().top
+      const delta = Math.round(el.getBoundingClientRect().top - Math.max(shownSpan().top, under) - MARGIN)
+      if (el.isConnected && useKeypadStore.getState().target === null && delta !== 0) scrollPageBy(delta)
+    }
+    for (const ms of GONE_MS) setTimeout(toTop, ms)
+    return
+  }
   const whole = { top: box.top, bottom: Math.max(box.bottom, last.getBoundingClientRect().bottom) }
   let delta = 0
   if (whole.bottom - whole.top <= band.bottom - band.top) {

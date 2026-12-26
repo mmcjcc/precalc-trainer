@@ -136,6 +136,15 @@ export function forgetPress(): void {
   lastPress = Number.NEGATIVE_INFINITY
 }
 
+/** Closes the keys that are open, the keypad or the phone's own keyboard. A tap on the box brings them back. */
+export function putKeysAway(): void {
+  const { target, deactivate } = useKeypadStore.getState()
+  if (!target) return
+  forgetPress()
+  target.el.blur()
+  deactivate(target.id)
+}
+
 /** Tests: back to no keypad, no target. */
 export function resetKeypadForTests(): void {
   forgetPress()

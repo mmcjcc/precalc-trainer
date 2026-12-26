@@ -5,6 +5,7 @@ import { statementTex, statementWords } from '@/problem/parts'
 import { safeLatex } from '@/problem/stepEngine'
 import { firstSentence } from '@/components/ComposerVerdict'
 import { Katex } from '@/components/Katex'
+import { BOX_ROOM, roomUnderStrip, safeAreaTop } from '@/components/keypadDom'
 import { useKeypadStore } from '@/components/keypadStore'
 import { mathWords } from '@/shared/mathText'
 import type { AttemptStep } from '@/store'
@@ -75,15 +76,6 @@ export function lineSummary(step: Pick<AttemptStep, 'latex' | 'text'>): PinnedSu
   return { tex, text: tex ? mathWords('$' + tex + '$') : step.text }
 }
 
-/** The page's top safe-area inset in px (the root's padding: env(safe-area-inset-top)); 0 in a browser tab. */
-function safeAreaTop(): number {
-  if (typeof document === 'undefined') return 0
-  const root = document.getElementById('root')
-  if (!root || typeof getComputedStyle !== 'function') return 0
-  const v = parseFloat(getComputedStyle(root).paddingTop)
-  return Number.isFinite(v) ? v : 0
-}
-
 /** Room the strip takes at the top of the screen; the card counts as gone once it is under it. */
 const STRIP_ROOM = 48
 
@@ -114,9 +106,8 @@ export function useScrolledPast(ref: RefObject<HTMLElement | null>, enabled: boo
   return past
 }
 
-/** What a row of her work takes at least, and a box with its rim (px). */
+/** What a row of her work takes at least (px). */
 const LINE_ROOM = 60
-const BOX_ROOM = 56
 /** The strip may lie this far over the composer: its padding and the edge of its first row (px). */
 const OVERLAP = 8
 
@@ -131,25 +122,20 @@ const OVERLAP = 8
 export type StripRole = 'problem' | 'line' | 'away'
 
 export function useStripRole(enabled: boolean): StripRole {
-  const up = useKeypadStore((s) => s.target !== null)
+  const box = useKeypadStore((s) => s.target?.el ?? null)
   const keys = useKeypadStore((s) => s.height)
   const [role, setRole] = useState<StripRole>('problem')
   useEffect(() => {
-    if (!enabled || !up) {
+    if (!enabled || !box) {
       setRole('problem')
       return
     }
     const composer = document.querySelector('[data-keypad-scroll="end"][data-keypad-dock]')
+    // Her next line, or a box of its own in the page, which needs room there.
+    const line = composer?.contains(box) ?? false
     const measure = () => {
-      const shown = window.visualViewport?.height ?? window.innerHeight
-      // The strip itself is as high as index.css makes it, and lower in a low window.
-      const room = shown - safeAreaTop() - (window.innerHeight < 480 ? 37 : 45) - keys
-      if (!composer) {
-        setRole(room < BOX_ROOM ? 'away' : 'problem')
-        return
-      }
-      const left = room - composer.getBoundingClientRect().height
-      setRole(left < -OVERLAP ? 'away' : left < LINE_ROOM ? 'line' : 'problem')
+      const left = roomUnderStrip(keys, composer)
+      setRole(left < (line ? -OVERLAP : BOX_ROOM) ? 'away' : line && left < LINE_ROOM ? 'line' : 'problem')
     }
     measure()
     const view = window.visualViewport ?? window
@@ -161,7 +147,7 @@ export function useStripRole(enabled: boolean): StripRole {
       view.removeEventListener('resize', measure)
       resized?.disconnect()
     }
-  }, [enabled, up, keys])
+  }, [enabled, box, keys])
   return role
 }
 

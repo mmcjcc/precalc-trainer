@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useDockedComposer } from './appChrome'
 import { useKeypadStore } from './keypadStore'
 import { useLayout } from './useBreakpoint'
@@ -86,15 +86,18 @@ type Props = {
 /**
  * Mobile composer: sticky to the visual viewport bottom on phones (or to the top of the math keypad
  * while it is open), at the end of a column that fills the screen, so it always sits on the keypad (no
- * blank band between them); a plain block on wider screens, and at rest (no keypad) in a window under 480 px tall, where it
- * would cover the problem (index.css). Put the live preview + MathInput inside.
+ * blank band between them); a plain block on wider screens, and at rest (no keypad, or one for another box, such as the
+ * answer's) in a window under 480 px tall, where it would cover the problem (index.css). Put the live preview + MathInput
+ * inside.
  * The keypad treats it as one region, and after a Check brings her newest line of work right above it.
  */
 export function Composer({ children, toolbar, banner, status }: Props) {
   const mobile = useLayout() === 'phone'
   const offset = useVisualViewportOffset(mobile)
   useDockedComposer(mobile)
+  const root = useRef<HTMLDivElement>(null)
   const keypadUp = useKeypadStore((s) => s.target !== null)
+  const writing = useKeypadStore((s) => s.target !== null && root.current !== null && root.current.contains(s.target.el))
   const checks = useKeypadStore((s) => s.checks)
   const foldable = mobile && keypadUp
   const [open, setOpen] = useState(false)
@@ -108,11 +111,12 @@ export function Composer({ children, toolbar, banner, status }: Props) {
   return (
     <FoldContext.Provider value={fold}>
       <div
+        ref={root}
         data-keypad-region=""
         data-keypad-scroll="end"
         data-keypad-dock={mobile ? '' : undefined}
         data-folded={fold.folded ? '' : undefined}
-        data-rest={mobile && !keypadUp ? '' : undefined}
+        data-rest={mobile && !writing ? '' : undefined}
         className={
           mobile
             ? `composer-sticky sticky z-20 -mx-4 mt-auto border-t border-navy-100 bg-white px-4 ${fold.folded ? 'pt-1' : 'pt-2'}`

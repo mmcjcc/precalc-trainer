@@ -192,6 +192,11 @@ describe('a phone held sideways: strip, composer and keypad fill the screen', ()
         expect(dialog('The problem')!.querySelector('.katex')).toBeTruthy()
         await settle()
         closeSheet('The problem')
+        // The keys are for the answer's box now: the composer goes to the end of the page (index.css) and leaves it the room.
+        tapBox(textbox('Next line'))
+        expect(composer.hasAttribute('data-rest')).toBe(false)
+        tapBox(textbox('Answer'))
+        expect(composer.hasAttribute('data-rest')).toBe(true)
       } finally {
         window.innerHeight = innerHeight
       }

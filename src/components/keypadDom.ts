@@ -127,6 +127,34 @@ export function shownSpan(): Span {
   return { top, bottom: top + view.height }
 }
 
+/** A lower window is a phone on its side, or one with its own keyboard open: index.css has the same number (px). */
+export const LOW_WINDOW = 480
+
+/** The strip with the problem at the top of a phone's screen, as high as index.css makes it (px). */
+export const stripHeight = (): number => (window.innerHeight < LOW_WINDOW ? 37 : 45)
+
+/** What a box with its rim takes (px). */
+export const BOX_ROOM = 56
+
+/** The page's top safe-area inset in px (the root's padding: env(safe-area-inset-top)); 0 in a browser tab. */
+export function safeAreaTop(): number {
+  const root = typeof document === 'undefined' ? null : document.getElementById('root')
+  if (!root || typeof getComputedStyle !== 'function') return 0
+  const v = parseFloat(getComputedStyle(root).paddingTop)
+  return Number.isFinite(v) ? v : 0
+}
+
+/** What the phone's composer takes of the page over the keys (px): nothing where it is the page's end (index.css, data-rest). */
+function dockedHeight(composer: Element | null): number {
+  return composer && getComputedStyle(composer).position !== 'static' ? composer.getBoundingClientRect().height : 0
+}
+
+/** How much of the page shows between the strip at the top of a phone's problem screen and what stands on the keys (px). */
+export function roomUnderStrip(keypadHeight: number, composer: Element | null): number {
+  const shown = shownSpan()
+  return shown.bottom - shown.top - safeAreaTop() - stripHeight() - keypadHeight - dockedHeight(composer)
+}
+
 /**
  * Move what the screen shows by `delta` px. With scrollBy, never with scrollTo: while a phone's own keyboard is open
  * scrollTo takes its number for the window in Chrome and for the shown part on an iPhone.
@@ -213,8 +241,9 @@ function revealLastLines(el: HTMLInputElement, keypadHeight: number): void {
  * After a Check, a box in a container marked `data-keypad-scroll="end"` (the line-by-line composer)
  * scrolls her newest line of work to just above the composer (revealLastLines). A bar docked on top
  * of the keypad (`data-keypad-dock`: the phone composer) takes its height off the band for every other
- * box, such as the answer box under the work. In the tablet layout's two panes the keypad is docked
- * under the work and the work's own area scrolls instead of the page.
+ * box, such as the answer box under the work. On a phone's problem screen the band begins under the strip with the
+ * problem, whether it is there yet or comes as the page scrolls, unless there is no room for it (useStripRole). In the
+ * tablet layout's two panes the keypad is docked under the work and the work's own area scrolls instead of the page.
  */
 export function revealAboveKeypad(el: HTMLInputElement, keypadHeight: number, reason: 'open' | 'check'): void {
   if (!el.isConnected) return
@@ -234,11 +263,14 @@ export function revealAboveKeypad(el: HTMLInputElement, keypadHeight: number, re
   const block = el.closest('form') ?? el
   const shown = shownSpan()
   const dock = document.querySelector('[data-keypad-dock]')
-  const over = keypadHeight + (dock && !dock.contains(el) ? dock.getBoundingClientRect().height : 0)
+  const composer = dock?.contains(el) ? null : dock
+  let top = shown.top
+  if (document.querySelector('.problem-card')) top += safeAreaTop() + (roomUnderStrip(keypadHeight, composer) < BOX_ROOM ? 0 : stripHeight())
+  const bottom = shown.bottom - keypadHeight - dockedHeight(composer)
   // Sideways with its own keyboard open a phone shows 60 px of the page: the box needs them, not the margins.
-  const margin = Math.min(MARGIN, (shown.bottom - over - shown.top - 48) / 2)
+  const margin = Math.min(MARGIN, (bottom - top - 48) / 2)
   if (margin < 0) return
-  const band = { top: shown.top + margin, bottom: shown.bottom - over - margin }
+  const band = { top: top + margin, bottom: bottom - margin }
   const delta = revealDelta(span(el), span(region.contains(block) ? block : el), span(region), band)
   if (delta !== 0) scrollPageBy(delta)
 }

@@ -88,6 +88,50 @@ describe('after a Check on the keypad, the verdict under the part comes into vie
     expect(scrollBy).toHaveBeenCalledWith({ top: 500 - (440 - 55 - 8), behavior: 'smooth' })
   })
 
+  describe('a phone held sideways (350 px high, the keypad 188)', () => {
+    const sideways = (verdict: [number, number]) => {
+      vi.useFakeTimers()
+      const el = part([106, 154], verdict)
+      const blur = vi.spyOn(el, 'blur')
+      useKeypadStore.setState({ height: 188 })
+      Object.defineProperty(window, 'innerHeight', { configurable: true, value: 350 })
+      const strip = document.body.appendChild(document.createElement('div'))
+      strip.setAttribute('data-pinned-problem', '')
+      place(strip, 0, 37)
+      revealVerdictAboveKeypad(strip)
+      return { el, blur }
+    }
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+
+    it('no room for a verdict: the keys go, and it comes into view under the box', () => {
+      const { el, blur } = sideways([250, 380])
+      expect(blur).toHaveBeenCalled()
+      expect(useKeypadStore.getState().target).toBeNull()
+      expect(scrollBy).not.toHaveBeenCalled()
+      vi.advanceTimersByTime(100)
+      expect(scrollBy).toHaveBeenCalledExactlyOnceWith({ top: 106 - (37 + 8), behavior: 'smooth' })
+      // There now: the second look, for a phone's own keyboard that took its time, moves nothing.
+      place(el, 45, 93)
+      vi.advanceTimersByTime(1000)
+      expect(scrollBy).toHaveBeenCalledTimes(1)
+    })
+
+    it('she taps the box again at once: the page is hers', () => {
+      const { el } = sideways([250, 380])
+      useKeypadStore.setState({ target: { id: 'k', el, keys: [], inputMode: 'text' } })
+      vi.advanceTimersByTime(1000)
+      expect(scrollBy).not.toHaveBeenCalled()
+    })
+
+    it('a verdict that has room stays with the keys', () => {
+      sideways([160, 200])
+      expect(useKeypadStore.getState().target).not.toBeNull()
+      expect(scrollBy).toHaveBeenCalledWith({ top: 200 - 154, behavior: 'smooth' })
+    })
+  })
+
   it('a part with no verdict yet (Check moved her to the next part): nothing to do', () => {
     part([300, 348], [420, 600])
     document.querySelector('[role="alert"]')!.remove()
