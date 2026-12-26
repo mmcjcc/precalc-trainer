@@ -97,6 +97,8 @@ phase; this phase adds the session loop around them, in the family web app too (
   Sandbox is in the bar because it is in the top navigation (five tabs, six with Ask); the store app can drop it there.
 - **The review in progress registers as full screen** (`useFullScreenPage()` in `Review.tsx`'s running set, one line), so
   a phone shows no tab bar between its problems either. How reviews build, run, time and summarize is unchanged.
+  So does a run of Monster Dash (2026-12-26): a tap anywhere is a jump, so no tab may be under a thumb; "Stop" is the way out, and
+  for 0.7 s after a run the page takes no tap. On its side only the picture is on the screen.
 - **Home's other actions are outlined on a phone** (Continue, Resume, Practice weak spots, Random problem, the review
   link, the iOS "Got it") so "Start a set" is the one filled action; selected class and unit chips stay filled (they are
   choices, not actions).

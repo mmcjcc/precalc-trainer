@@ -108,6 +108,13 @@ Edited:
 
 Not edited: `src/store/compaction.ts`, `src/session/breaks.ts`, problem flows, `ProblemFrame`, engines, content modules, `workedExample.*`, `session/buildSet`, ads, and `src/components/ptable/`.
 
+## A round on a phone (2026-12-26)
+
+Flashcards, Learn, Match and Test have a phone to themselves: no tab bar (`isStudyRound` in `components/appChrome.ts`); the way
+back to the set is at the top. On a phone on its side (`useSideways`) the way back and the title share a line, the page takes the
+whole width, and a round fits in 350 px without scrolling: the card is lower with its five buttons in a row, the four choices
+stand two by two, and Match shows its twelve tiles in four columns (three on a tablet, two on a phone held upright).
+
 ## Starter sets (2026-11-06)
 
 Eight ready-made decks on `/study`, under "Starter sets". Adding one copies it into her own sets
