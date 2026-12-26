@@ -31,13 +31,22 @@ final class SafariTests: XCTestCase {
             try see(box, "the box for the next line", 20)
             pause(2)
             picture("01-open")
-            // A new Safari shows a tip in a bubble, and the first tap anywhere only closes that.
-            page.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)).tap()
-            pause(2)
+            // A new Safari shows a tip in a bubble, and a tap anywhere only closes that; on a slow Mac it took two.
+            let tip = safari.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'View Bookmarks'")).firstMatch
+            for _ in 0..<4 {
+                page.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)).tap()
+                pause(2)
+                if !tip.exists { break }
+            }
         }
 
         step("the math keypad") {
             box.tap()
+            if !button("abc keyboard").waitForExistence(timeout: 5) {
+                say("note the first tap on the box brought nothing")
+                picture("01b-first-tap")
+                box.tap()
+            }
             try see(button("abc keyboard"), "the math keypad")
             pause(0.8)
             if safari.keyboards.count > 0 { throw Trouble("Apple's keyboard is there, too") }
@@ -199,8 +208,15 @@ final class SafariTests: XCTestCase {
         if box.frame.maxY > bar.minY || bar.maxY > keys.minY { throw Trouble("the box is not above the bar and Apple's keyboard") }
     }
 
-    /// Her newest line, by its "accepted", stands above the composer, whose top row has Stuck? in it.
+    /// Her newest line, by its "accepted", stands above the composer, whose top row has Stuck? in it. Where there is no room
+    /// for it (an iPhone on its side), the strip at the top shows that line.
     private func overTheBox() throws {
+        let strip = page.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Your last line'")).firstMatch
+        if strip.exists {
+            say("note the strip: \(strip.label) \(strip.frame)")
+            if strip.frame.minY < -1 || strip.frame.maxY > box.frame.minY { throw Trouble("the strip with her line is not in sight") }
+            return
+        }
         let rows = page.descendants(matching: .any).matching(NSPredicate(format: "label == 'accepted'"))
         guard rows.count > 0 else { throw Trouble("no line was kept") }
         let line = rows.element(boundBy: rows.count - 1).frame

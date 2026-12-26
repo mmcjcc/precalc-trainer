@@ -169,6 +169,37 @@ afterEach(() => {
   window.scrollBy = realScrollBy
 })
 
+describe('a phone held sideways: strip, composer and keypad fill the screen', () => {
+  it(
+    'the strip shows her newest line instead of the problem, and a tap still opens the problem',
+    async () => {
+      const { innerHeight } = window
+      window.innerHeight = 402
+      try {
+        renderAt(problemPath('expLogEquations', 'ee.exponential', 24))
+        const line = textbox('Next line')
+        tapBox(line)
+        const composer = line.closest<HTMLElement>('[data-keypad-dock]')!
+        composer.getBoundingClientRect = () => ({ height: 330 }) as DOMRect
+        scrollCard(true)
+        // No line of work yet: the next one follows from the problem.
+        expect(strip()!.getAttribute('aria-label')).toBe('Show the problem: 7^(x + 2) = 2^x')
+        fireEvent.change(line, { target: { value: '(x+2)log(7) = xlog(2)' } })
+        tap('check')
+        expect(strip()!.getAttribute('aria-label')).toBe('Your last line: (x+2)log(7) = x log(2). Show the problem')
+        expect(strip()!.querySelector('.katex')).toBeTruthy()
+        fireEvent.click(strip()!)
+        expect(dialog('The problem')!.querySelector('.katex')).toBeTruthy()
+        await settle()
+        closeSheet('The problem')
+      } finally {
+        window.innerHeight = innerHeight
+      }
+    },
+    FLOW_TIMEOUT,
+  )
+})
+
 describe('the problem screen on a phone', () => {
   it(
     'a line-by-line equation: 7^(x + 2) = 2^x with the verdict in the composer, Why?, Stuck? and the pinned problem',

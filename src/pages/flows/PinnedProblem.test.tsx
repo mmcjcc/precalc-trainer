@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 import { render, renderHook, screen } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { PinnedProblemStrip, pinnedSummary, useScrolledPast } from './PinnedProblem'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { resetKeypadForTests, useKeypadStore } from '@/components/keypadStore'
+import { installView, removeView } from '@/components/keypadTesting'
+import { PinnedProblemStrip, pinnedSummary, useNoRoomForWork, useScrolledPast } from './PinnedProblem'
 
 describe('pinnedSummary: the problem in one line', () => {
   it('a statement that is math becomes KaTeX', () => {
@@ -66,7 +68,63 @@ describe('useScrolledPast', () => {
   })
 })
 
+describe('useNoRoomForWork: is there room for her newest line between the strip and the composer?', () => {
+  /** The composer as the phone has it, this high. */
+  function composer(height: number) {
+    const el = document.body.appendChild(document.createElement('div'))
+    el.setAttribute('data-keypad-scroll', 'end')
+    el.setAttribute('data-keypad-dock', '')
+    el.getBoundingClientRect = () => ({ height }) as DOMRect
+  }
+  const keys = (height: number) => useKeypadStore.setState({ target: { el: document.createElement('input') } as never, height })
+  beforeEach(resetKeypadForTests)
+  afterEach(() => {
+    document.body.innerHTML = ''
+    removeView()
+    resetKeypadForTests()
+  })
+
+  // The sizes of an iPhone 17 in Safari: the part of the page that shows, the keypad or our bar with 123, the composer.
+  it.each([
+    ['upright, on the keypad', 714, 302, 138, false],
+    ['upright, on its own keyboard', 404, 53, 138, false],
+    ['on its side, on the keypad', 402, 218, 138, true],
+    ['on its side, on its own keyboard', 170, 44, 96, true],
+  ])('%s', (_, shown, height, room, none) => {
+    installView()({ height: shown })
+    composer(room)
+    keys(height)
+    expect(renderHook(() => useNoRoomForWork(true)).result.current).toBe(none)
+  })
+
+  it('follows the phone as it is turned; nothing where there is no composer, or no line of work yet', () => {
+    const view = installView()
+    view({ height: 714 })
+    composer(138)
+    keys(218)
+    const { result, rerender } = renderHook(({ on }) => useNoRoomForWork(on), { initialProps: { on: true } })
+    expect(result.current).toBe(false)
+    view({ height: 402 }, 'resize')
+    expect(result.current).toBe(true)
+    rerender({ on: false })
+    expect(result.current).toBe(false)
+    document.body.innerHTML = ''
+    rerender({ on: true })
+    expect(result.current).toBe(false)
+  })
+})
+
 describe('PinnedProblemStrip', () => {
+  it('with her newest line: that line, and the way to the problem', () => {
+    const onShow = vi.fn()
+    render(<PinnedProblemStrip summary={{ tex: '2x+8 > 10', text: '2x + 8 > 10' }} line={{ tex: '2x > 2', text: '2x > 2' }} figure onShow={onShow} />)
+    const strip = screen.getByRole('button', { name: 'Your last line: 2x > 2. Show the problem' })
+    expect(strip.textContent).toMatch(/^Your last line.*Show the problem$/)
+    expect(strip.textContent).not.toContain('10')
+    strip.click()
+    expect(onShow).toHaveBeenCalledTimes(1)
+  })
+
   it('math as KaTeX; a figure problem says "Show the figure"', () => {
     const onShow = vi.fn()
     const view = render(<PinnedProblemStrip summary={{ tex: '2x+8 > 10', text: '2x + 8 > 10' }} figure={false} onShow={onShow} />)

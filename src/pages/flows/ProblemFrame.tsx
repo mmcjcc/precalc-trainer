@@ -50,7 +50,7 @@ import { TutorAskPanel } from '@/tutor/TutorPanel'
 import { dropFinishedThreads, markThreadFinished } from '@/tutor/threadStorage'
 import { useTutorStatus } from '@/tutor/useTutorStatus'
 import { PhoneHeader } from './PhoneHeader'
-import { PinnedProblemStrip, problemSummary, useScrolledPast } from './PinnedProblem'
+import { lineSummary, PinnedProblemStrip, problemSummary, useNoRoomForWork, useScrolledPast } from './PinnedProblem'
 import { revealVerdictAboveKeypad, VERDICT_REVEAL_MS } from './verdictReveal'
 
 export interface FrameKeymap {
@@ -363,6 +363,8 @@ export function ProblemFrame({ instance, attempt, flags, templateTitle, progress
   const pinnedOn = phone && !review
   const scrolledPast = useScrolledPast(cardRef, pinnedOn)
   const summary = useMemo(() => problemSummary(instance), [instance])
+  const newest = attempt?.steps[attempt.steps.length - 1]
+  const lineInStrip = useNoRoomForWork(pinnedOn && scrolledPast && newest !== undefined) && newest !== undefined
   const [figure, setFigure] = useState(false)
   useEffect(() => {
     if (scrolledPast) setFigure(holdsFigure(cardRef.current))
@@ -632,7 +634,15 @@ export function ProblemFrame({ instance, attempt, flags, templateTitle, progress
         }
         overlays={
           <>
-            {pinnedOn && scrolledPast && <PinnedProblemStrip summary={summary} figure={figure} onShow={showProblem} stripRef={stripRef} />}
+            {pinnedOn && scrolledPast && (
+              <PinnedProblemStrip
+                summary={summary}
+                line={lineInStrip ? lineSummary(newest) : null}
+                figure={figure}
+                onShow={showProblem}
+                stripRef={stripRef}
+              />
+            )}
             <BottomSheet open={sheet?.kind === 'problem'} onClose={closeSheet} title="The problem">
               <div className="rounded-2xl bg-gold-100 px-4 py-3 text-navy">{statementNode}</div>
             </BottomSheet>

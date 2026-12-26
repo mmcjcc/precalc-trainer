@@ -5,6 +5,9 @@ import { statementTex, statementWords } from '@/problem/parts'
 import { safeLatex } from '@/problem/stepEngine'
 import { firstSentence } from '@/components/ComposerVerdict'
 import { Katex } from '@/components/Katex'
+import { useKeypadStore } from '@/components/keypadStore'
+import { mathWords } from '@/shared/mathText'
+import type { AttemptStep } from '@/store'
 
 /** The problem in one line: its math as KaTeX when the statement is math, else its first sentence. */
 export interface PinnedSummary {
@@ -66,6 +69,12 @@ export function problemSummary(instance: ProblemInstance): PinnedSummary {
   return tex !== null ? { tex, text: words } : { tex: null, text: firstSentence(words) ?? words }
 }
 
+/** The strip's line for a line of her work. */
+export function lineSummary(step: Pick<AttemptStep, 'latex' | 'text'>): PinnedSummary {
+  const tex = step.latex || safeLatex(step.text) || null
+  return { tex, text: tex ? mathWords('$' + tex + '$') : step.text }
+}
+
 /** The page's top safe-area inset in px (the root's padding: env(safe-area-inset-top)); 0 in a browser tab. */
 function safeAreaTop(): number {
   if (typeof document === 'undefined') return 0
@@ -105,6 +114,41 @@ export function useScrolledPast(ref: RefObject<HTMLElement | null>, enabled: boo
   return past
 }
 
+/** What a row of her work takes at least (px). */
+const LINE_ROOM = 60
+
+/**
+ * True when her newest line of work has no room between this strip and the composer on its keys: a phone held sideways, or
+ * a small one with its own keyboard open. Then the strip shows her that line, for the next one follows from it, and not from
+ * the problem.
+ */
+export function useNoRoomForWork(enabled: boolean): boolean {
+  const keys = useKeypadStore((s) => (s.target ? s.height : 0))
+  const [none, setNone] = useState(false)
+  useEffect(() => {
+    const composer = enabled ? document.querySelector('[data-keypad-scroll="end"][data-keypad-dock]') : null
+    if (!composer) {
+      setNone(false)
+      return
+    }
+    const measure = () => {
+      const shown = window.visualViewport?.height ?? window.innerHeight
+      setNone(shown - safeAreaTop() - STRIP_ROOM - keys - composer.getBoundingClientRect().height < LINE_ROOM)
+    }
+    measure()
+    const view = window.visualViewport ?? window
+    view.addEventListener('resize', measure)
+    // The composer folds, and its lines come and go.
+    const resized = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null
+    resized?.observe(composer)
+    return () => {
+      view.removeEventListener('resize', measure)
+      resized?.disconnect()
+    }
+  }, [enabled, keys])
+  return none
+}
+
 /** A tap on the strip leaves focus in her box (the keypad stays up, so the problem opens in a sheet). */
 const keepFocus = {
   onPointerDown: (e: PointerEvent) => e.preventDefault(),
@@ -113,31 +157,36 @@ const keepFocus = {
 
 /**
  * The pinned problem: a slim strip at the top of the screen (under the status bar) while the gold problem card is
- * scrolled out of view. A tap brings the card back.
+ * scrolled out of view. A tap brings the card back. With `line` it shows her newest line instead (useNoRoomForWork).
  */
 export function PinnedProblemStrip({
   summary,
+  line = null,
   figure,
   onShow,
   stripRef,
 }: {
   summary: PinnedSummary
+  line?: PinnedSummary | null
   /** The card holds a figure or a graph: say so, since one line cannot show it. */
   figure: boolean
   onShow: () => void
   stripRef?: RefObject<HTMLDivElement | null>
 }) {
+  const shown = line ?? summary
+  const more = line ? 'Show the problem' : figure ? 'Show the figure' : null
   return (
     <div ref={stripRef} className="pinned-problem fixed inset-x-0 z-30 border-b border-gold bg-gold-100 shadow-sm" data-pinned-problem="">
       <button
         type="button"
         {...keepFocus}
         onClick={onShow}
-        aria-label={figure ? `${summary.text} Show the figure` : `Show the problem: ${summary.text}`}
+        aria-label={line ? `Your last line: ${line.text}. Show the problem` : figure ? `${summary.text} Show the figure` : `Show the problem: ${summary.text}`}
         className="mx-auto flex min-h-11 w-full max-w-2xl items-center gap-3 px-4 py-1 text-left text-navy"
       >
-        <span className="min-w-0 flex-1 truncate text-sm">{summary.tex ? <Katex tex={summary.tex} /> : summary.text}</span>
-        {figure && <span className="shrink-0 text-sm font-semibold underline">Show the figure</span>}
+        {line && <span className="shrink-0 text-sm font-semibold">Your last line</span>}
+        <span className="min-w-0 flex-1 truncate text-sm">{shown.tex ? <Katex tex={shown.tex} /> : shown.text}</span>
+        {more && <span className="shrink-0 text-sm font-semibold underline">{more}</span>}
       </button>
     </div>
   )
