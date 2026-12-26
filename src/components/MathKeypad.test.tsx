@@ -434,6 +434,46 @@ describe('on a touch screen (coarse pointer)', () => {
     expect(document.documentElement.style.getPropertyValue('--keypad-h')).toBe('')
   })
 
+  it('123: her box is brought into view again once the phone’s own keyboard is gone', () => {
+    const move = installView()
+    const scrollBy = vi.fn()
+    window.scrollBy = scrollBy as unknown as typeof window.scrollBy
+    vi.useFakeTimers()
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      const rect = (top: number, bottom: number) => ({ top, bottom, height: bottom - top, left: 0, right: 360, width: 360, x: 0, y: top, toJSON: () => ({}) }) as DOMRect
+      if (this.classList.contains('math-keypad')) return rect(468, 768)
+      if (this.tagName === 'INPUT') return rect(600, 648)
+      if (this.tagName === 'FORM') return rect(560, 700)
+      return rect(0, 0)
+    })
+    try {
+      renderWithKeypad(<Line />)
+      tapBox(line())
+      tap('abc keyboard')
+      move({ height: window.innerHeight - 380 }, 'resize')
+      act(() => void vi.advanceTimersByTime(200))
+      fireEvent.click(screen.getByRole('button', { name: 'show math keypad' }))
+      scrollBy.mockClear()
+      // Scrolling on an iPhone: a height that is the same but for some hundredths moves nothing.
+      move({ height: window.innerHeight - 380.02 }, 'resize')
+      act(() => void vi.advanceTimersByTime(200))
+      expect(scrollBy).not.toHaveBeenCalled()
+      move({ height: window.innerHeight }, 'resize')
+      act(() => void vi.advanceTimersByTime(200))
+      // As in the test above: the form's end (700) to 460.
+      expect(scrollBy).toHaveBeenCalledExactlyOnceWith({ top: 240, behavior: 'smooth' })
+      // Later the height belongs to her browser (its bars come and go as she scrolls): the page stays where she is.
+      scrollBy.mockClear()
+      act(() => void vi.advanceTimersByTime(3000))
+      move({ height: window.innerHeight - 60 }, 'resize')
+      act(() => void vi.advanceTimersByTime(200))
+      expect(scrollBy).not.toHaveBeenCalled()
+    } finally {
+      vi.useRealTimers()
+      removeView()
+    }
+  })
+
   it('a keypad whose height is no whole number counts less, not more: what sits on it leaves no gap', () => {
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
       const height = this.classList.contains('math-keypad') ? 326.72 : 0

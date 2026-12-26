@@ -246,6 +246,29 @@ function KeypadPanel({ target, docked }: { target: KeypadTarget; docked: boolean
 }
 
 /**
+ * Calls `then` when the shown part of the page has got another height, as the phone's own keyboard comes or goes, and
+ * stands still. (On an iPhone scrolling changes it, too, by hundredths of a pixel.) Gives the function that ends it.
+ */
+function onShownHeight(then: () => void, forMs = Number.POSITIVE_INFINITY): () => void {
+  const view = window.visualViewport
+  if (!view) return () => {}
+  const until = Date.now() + forMs
+  let height = view.height
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const onResize = () => {
+    if (Math.abs(view.height - height) < 2 || Date.now() > until) return
+    height = view.height
+    clearTimeout(timer)
+    timer = setTimeout(then, 80)
+  }
+  view.addEventListener('resize', onResize)
+  return () => {
+    clearTimeout(timer)
+    view.removeEventListener('resize', onResize)
+  }
+}
+
+/**
  * While a box is on the phone's keyboard (abc): a slim bar right above that keyboard whose 123 key
  * brings the keypad back. It keeps its own room (`--keypad-h`) like the keypad, so the composer and the
  * box stay above it, and once the keyboard has opened (the visual viewport shrinks) the box is brought
@@ -257,20 +280,7 @@ function AbcBar({ target }: { target: KeypadTarget }) {
   useMeasuredHeight(bar)
   const el = target.el
 
-  useEffect(() => {
-    const vv = window.visualViewport
-    if (!vv) return
-    let timer: ReturnType<typeof setTimeout> | undefined
-    const onResize = () => {
-      clearTimeout(timer)
-      timer = setTimeout(() => revealAboveKeypad(el, useKeypadStore.getState().height, 'open'), 80)
-    }
-    vv.addEventListener('resize', onResize)
-    return () => {
-      clearTimeout(timer)
-      vv.removeEventListener('resize', onResize)
-    }
-  }, [el])
+  useEffect(() => onShownHeight(() => revealAboveKeypad(el, useKeypadStore.getState().height, 'open')), [el])
 
   // The bar and the composer have moved with the keyboard: once they stand still, the caret goes where the box is now.
   useEffect(() => {
@@ -360,9 +370,13 @@ export function MathKeypad() {
     return () => root.removeAttribute('data-keypad-open')
   }, [open, docked])
 
-  // The focused box scrolls into view above the keypad.
+  // The focused box scrolls into view above the keypad. After 123 the phone's own keyboard is still there for a moment:
+  // once it is gone, again, for the whole height of the screen.
   useLayoutEffect(() => {
-    if (open && targetEl && height > 0) revealAboveKeypad(targetEl, height, 'open')
+    if (!open || !targetEl || height <= 0) return
+    const reveal = () => revealAboveKeypad(targetEl, height, 'open')
+    reveal()
+    return onShownHeight(reveal, 1500)
   }, [open, targetEl, height])
 
   // After a Check, once the page has answered, bring the message about her answer into view.

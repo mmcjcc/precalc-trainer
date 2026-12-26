@@ -103,6 +103,28 @@ function span(el: Element): Span {
 
 const MARGIN = 8
 
+/**
+ * The part of the page that the screen shows, in the numbers of getBoundingClientRect: the window, or with a phone's own
+ * keyboard open the shorter part above it. An iPhone moves that part down the window before it scrolls the page. Some
+ * browsers count an element's place from the window and Apple's from the shown part, so the page itself says where it is.
+ */
+export function shownSpan(): Span {
+  const view = window.visualViewport
+  if (!view) return { top: 0, bottom: window.innerHeight }
+  const top = view.offsetTop === 0 ? 0 : view.pageTop + document.documentElement.getBoundingClientRect().top
+  return { top, bottom: top + view.height }
+}
+
+/**
+ * Scroll the page by `delta` px. Where the shown part has moved down the window, by naming the place it goes to: what
+ * scrollBy counts from is one more thing browsers do not agree on.
+ */
+export function scrollPageBy(delta: number): void {
+  const view = window.visualViewport
+  if (view && view.offsetTop !== 0 && view.scale <= 1.01) window.scrollTo({ top: Math.round(view.pageTop + delta), behavior: 'smooth' })
+  else window.scrollBy({ top: delta, behavior: 'smooth' })
+}
+
 /** Scroll an element (a pane) by `delta` px; jsdom and old browsers have no Element.scrollBy. */
 function scrollElementBy(el: HTMLElement, delta: number): void {
   if (typeof el.scrollBy === 'function') el.scrollBy({ top: delta, behavior: 'smooth' })
@@ -151,12 +173,9 @@ function revealLastLines(el: HTMLInputElement, keypadHeight: number): void {
     if (end > window.scrollY + 1) window.scrollTo({ top: end, behavior: 'smooth' })
     return
   }
-  const vv = window.visualViewport
-  const viewTop = vv?.offsetTop ?? 0
-  const viewHeight = vv?.height ?? window.innerHeight
-  const bandBottom = viewTop + viewHeight - keypadHeight - composer.getBoundingClientRect().height - LINE_GAP
+  const bandBottom = shownSpan().bottom - keypadHeight - composer.getBoundingClientRect().height - LINE_GAP
   const delta = Math.round(last.getBoundingClientRect().bottom - bandBottom)
-  if (delta !== 0) window.scrollBy({ top: delta, behavior: 'smooth' })
+  if (delta !== 0) scrollPageBy(delta)
 }
 
 /**
@@ -184,14 +203,11 @@ export function revealAboveKeypad(el: HTMLInputElement, keypadHeight: number, re
   }
   const region = el.closest('[data-keypad-region]') ?? el.closest('section') ?? el.closest('form') ?? el
   const block = el.closest('form') ?? el
-  // The part of the page on screen: the visual viewport (above the phone keyboard, when it is open).
-  const vv = window.visualViewport
-  const viewTop = vv?.offsetTop ?? 0
-  const viewHeight = vv?.height ?? window.innerHeight
-  const band = { top: viewTop + MARGIN, bottom: viewTop + viewHeight - keypadHeight - MARGIN }
+  const shown = shownSpan()
+  const band = { top: shown.top + MARGIN, bottom: shown.bottom - keypadHeight - MARGIN }
   const dock = document.querySelector('[data-keypad-dock]')
   if (dock && !dock.contains(el)) band.bottom -= dock.getBoundingClientRect().height
   if (band.bottom - band.top < 48) return
   const delta = revealDelta(span(el), span(region.contains(block) ? block : el), span(region), band)
-  if (delta !== 0) window.scrollBy({ top: delta, behavior: 'smooth' })
+  if (delta !== 0) scrollPageBy(delta)
 }

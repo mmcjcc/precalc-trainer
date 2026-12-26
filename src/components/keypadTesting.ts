@@ -34,11 +34,12 @@ export function removePointer(): void {
  * its keyboard, which makes the page no shorter.
  */
 export function installView() {
-  const view = Object.assign(new EventTarget(), { offsetTop: 0, height: window.innerHeight, scale: 1 })
+  const view = Object.assign(new EventTarget(), { offsetTop: 0, pageTop: 0, height: window.innerHeight, scale: 1 })
   Object.defineProperty(window, 'visualViewport', { value: view, configurable: true })
   return (to: Partial<Pick<typeof view, 'offsetTop' | 'height' | 'scale'>>, by: 'scroll' | 'resize' = 'scroll') =>
     act(() => {
       Object.assign(view, to)
+      view.pageTop = window.scrollY + view.offsetTop
       view.dispatchEvent(new Event(by))
     })
 }

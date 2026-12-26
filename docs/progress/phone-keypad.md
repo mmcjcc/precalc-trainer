@@ -106,3 +106,23 @@ Built by one Claude agent (about 0.62M tokens, 80 minutes). Checked on the Andro
 Fixed in review: a function key (ln, √, log_) types its own ")", and she taps ")" to close it anyway; that left a
 stray bracket ("x ln(2)|))") the parser rejected. A closing bracket typed just before the same bracket now steps
 over it, as a code editor does (`insertKey`, tested).
+
+## iPhone and iPad (2026-12-26)
+
+Found by using the store app with a finger in Apple's simulators (iOS 26.5, `scripts/ios-check` in the store fork). Safari is
+built on the same WebKit, so the site has the same rules:
+
+- **A tap on a box that has the caret already may bring no click.** iOS keeps it (Paste, AutoFill); the page gets
+  `pointerdown`, `pointerup` and `touchend`. So `useMathKeypad` opens the keypad 250 ms after the finger went up, unless the
+  click did it before.
+- **A tablet that is turned gets the page's other layout**, and its new box takes the caret before React has told the hook
+  about it. A layout effect hands the open keypad on to the new box.
+- **iOS makes the page no shorter for its own keyboard.** The screen shows a part of the window (`visualViewport`) and
+  moves it down the window first. In that state:
+  - `getBoundingClientRect` counts from the shown part, not from the window as in other browsers, while `position: fixed`
+    keeps to the window. The keypad's scrolling added `offsetTop` twice, and the page slid up and down for seconds.
+    `shownSpan()` and `scrollPageBy()` in `keypadDom.ts` hold for both ways; everything that scrolls for the keypad uses them.
+  - The band under the clock and the pinned problem follow with `--view-top` (`useViewTop`).
+  - Near the end of the page `innerHeight` shrinks although the window does not (`useVisualViewportOffset`).
+  - The caret is drawn by iOS and stays behind when the box moves: `redrawCaret`.
+- `keypadDom.test.ts` has a small model of such a screen, for both ways of counting.

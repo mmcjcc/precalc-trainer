@@ -6,6 +6,7 @@
  * the box and the whole verdict (with the Stuck? chip) when they fit; else the box at the top of the band and as
  * much of the verdict as fits under it. The band starts under the pinned problem strip.
  */
+import { scrollPageBy, shownSpan } from '@/components/keypadDom'
 import { useKeypadStore } from '@/components/keypadStore'
 
 const MARGIN = 8
@@ -27,11 +28,9 @@ export function revealVerdictAboveKeypad(strip: HTMLElement | null): void {
   )
   const last = notes[notes.length - 1]
   if (!last) return
-  const vv = window.visualViewport
-  const viewTop = vv?.offsetTop ?? 0
-  const viewHeight = vv?.height ?? window.innerHeight
-  const stripBottom = strip?.isConnected ? strip.getBoundingClientRect().bottom : viewTop
-  const band = { top: Math.max(viewTop, stripBottom) + MARGIN, bottom: viewTop + viewHeight - s.height - MARGIN }
+  const shown = shownSpan()
+  const stripBottom = strip?.isConnected ? strip.getBoundingClientRect().bottom : shown.top
+  const band = { top: Math.max(shown.top, stripBottom) + MARGIN, bottom: shown.bottom - s.height - MARGIN }
   if (band.bottom - band.top < 48) return
   const box = el.getBoundingClientRect()
   const whole = { top: box.top, bottom: Math.max(box.bottom, last.getBoundingClientRect().bottom) }
@@ -43,5 +42,5 @@ export function revealVerdictAboveKeypad(strip: HTMLElement | null): void {
     delta = box.top - band.top
   }
   delta = Math.round(delta)
-  if (delta !== 0) window.scrollBy({ top: delta, behavior: 'smooth' })
+  if (delta !== 0) scrollPageBy(delta)
 }
