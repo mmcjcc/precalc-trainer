@@ -152,7 +152,7 @@ function Board({ set, onAgain }: { set: StudySet; onAgain: () => void }) {
         {best !== undefined ? ` Best ${formatMatchTime(best)}.` : ''}
       </p>
       <p className="text-sm text-navy/80">{selected ? 'Now tap its definition.' : 'Tap a term, then its definition.'}</p>
-      <ul className="grid grid-cols-2 gap-2">
+      <ul className="grid grid-cols-2 gap-2 min-[560px]:grid-cols-3">
         {tiles
           .filter((tile) => !gone.has(tile.key) || leaving.includes(tile.key))
           .map((tile) => {
