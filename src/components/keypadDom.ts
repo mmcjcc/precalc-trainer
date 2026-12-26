@@ -233,10 +233,12 @@ export function revealAboveKeypad(el: HTMLInputElement, keypadHeight: number, re
   const region = el.closest('[data-keypad-region]') ?? el.closest('section') ?? el.closest('form') ?? el
   const block = el.closest('form') ?? el
   const shown = shownSpan()
-  const band = { top: shown.top + MARGIN, bottom: shown.bottom - keypadHeight - MARGIN }
   const dock = document.querySelector('[data-keypad-dock]')
-  if (dock && !dock.contains(el)) band.bottom -= dock.getBoundingClientRect().height
-  if (band.bottom - band.top < 48) return
+  const over = keypadHeight + (dock && !dock.contains(el) ? dock.getBoundingClientRect().height : 0)
+  // Sideways with its own keyboard open a phone shows 60 px of the page: the box needs them, not the margins.
+  const margin = Math.min(MARGIN, (shown.bottom - over - shown.top - 48) / 2)
+  if (margin < 0) return
+  const band = { top: shown.top + margin, bottom: shown.bottom - over - margin }
   const delta = revealDelta(span(el), span(region.contains(block) ? block : el), span(region), band)
   if (delta !== 0) scrollPageBy(delta)
 }

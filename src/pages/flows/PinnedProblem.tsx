@@ -114,39 +114,55 @@ export function useScrolledPast(ref: RefObject<HTMLElement | null>, enabled: boo
   return past
 }
 
-/** What a row of her work takes at least (px). */
+/** What a row of her work takes at least, and a box with its rim (px). */
 const LINE_ROOM = 60
+const BOX_ROOM = 56
+/** The strip may lie this far over the composer: its padding and the edge of its first row (px). */
+const OVERLAP = 8
 
 /**
- * True when her newest line of work has no room between this strip and the composer on its keys: a phone held sideways, or
- * a small one with its own keyboard open. Then the strip shows her that line, for the next one follows from it, and not from
- * the problem.
+ * What the strip has to do while keys are up, by the room between it and them:
+ *  - 'problem': there is room for her work, so it shows the problem;
+ *  - 'line': her newest line has no room between the strip and the composer (a phone held sideways). The strip shows her that
+ *    line, for the next one follows from it and not from the problem;
+ *  - 'away': not even the strip has room. It would cover the message about her line, or the box she writes in (a phone held
+ *    sideways with its own keyboard open), so it goes.
  */
-export function useNoRoomForWork(enabled: boolean): boolean {
-  const keys = useKeypadStore((s) => (s.target ? s.height : 0))
-  const [none, setNone] = useState(false)
+export type StripRole = 'problem' | 'line' | 'away'
+
+export function useStripRole(enabled: boolean): StripRole {
+  const up = useKeypadStore((s) => s.target !== null)
+  const keys = useKeypadStore((s) => s.height)
+  const [role, setRole] = useState<StripRole>('problem')
   useEffect(() => {
-    const composer = enabled ? document.querySelector('[data-keypad-scroll="end"][data-keypad-dock]') : null
-    if (!composer) {
-      setNone(false)
+    if (!enabled || !up) {
+      setRole('problem')
       return
     }
+    const composer = document.querySelector('[data-keypad-scroll="end"][data-keypad-dock]')
     const measure = () => {
       const shown = window.visualViewport?.height ?? window.innerHeight
-      setNone(shown - safeAreaTop() - STRIP_ROOM - keys - composer.getBoundingClientRect().height < LINE_ROOM)
+      // The strip itself is as high as index.css makes it, and lower in a low window.
+      const room = shown - safeAreaTop() - (window.innerHeight < 480 ? 37 : 45) - keys
+      if (!composer) {
+        setRole(room < BOX_ROOM ? 'away' : 'problem')
+        return
+      }
+      const left = room - composer.getBoundingClientRect().height
+      setRole(left < -OVERLAP ? 'away' : left < LINE_ROOM ? 'line' : 'problem')
     }
     measure()
     const view = window.visualViewport ?? window
     view.addEventListener('resize', measure)
     // The composer folds, and its lines come and go.
-    const resized = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null
-    resized?.observe(composer)
+    const resized = composer && typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null
+    if (composer) resized?.observe(composer)
     return () => {
       view.removeEventListener('resize', measure)
       resized?.disconnect()
     }
-  }, [enabled, keys])
-  return none
+  }, [enabled, up, keys])
+  return role
 }
 
 /** A tap on the strip leaves focus in her box (the keypad stays up, so the problem opens in a sheet). */
@@ -157,7 +173,7 @@ const keepFocus = {
 
 /**
  * The pinned problem: a slim strip at the top of the screen (under the status bar) while the gold problem card is
- * scrolled out of view. A tap brings the card back. With `line` it shows her newest line instead (useNoRoomForWork).
+ * scrolled out of view. A tap brings the card back. With `line` it shows her newest line instead (useStripRole).
  */
 export function PinnedProblemStrip({
   summary,

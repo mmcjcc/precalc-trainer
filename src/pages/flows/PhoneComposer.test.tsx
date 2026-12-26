@@ -168,6 +168,32 @@ it('on a phone on its side the resting composer does not cover the problem: it i
   expect(low.slice(0, low.indexOf('\n}'))).toMatch(/\.composer-sticky\[data-rest\] \{ position: static; transform: none !important; \}/)
 })
 
+it('a phone on its side, 350 px high: the strip, the folded composer with its message, and the keypad all fit', () => {
+  const block = (query: string) => {
+    const at = CSS.indexOf(`${query} {`)
+    expect(at, query).toBeGreaterThan(0)
+    return CSS.slice(at, CSS.indexOf('\n}', at))
+  }
+  const num = (text: string, what: RegExp) => Number(what.exec(text)![1])
+  const side = block('@media (orientation: landscape) and (max-height: 500px)')
+  const low = block('@media (max-height: 479.98px)')
+  const wide = block('@media (min-width: 560px) and (max-height: 479.98px)')
+  // The row of letters over three rows of keys.
+  const key = num(side, /\.kp-key \{ height: (\d+)px; min-height: \1px; \}/)
+  const rows = (side.match(/"[^"]+"/g) ?? []).length
+  expect(rows).toBe(3)
+  const keys = 1 + 2 * 6 + (rows + 1) * key + rows * 5
+  expect(keys).toBe(188)
+  // The verdict and Stuck? stand beside the preview: the composer is one row and the box.
+  expect(wide).toMatch(/\[data-composer-status\] \{ grid-area: 1 \/ 2; /)
+  expect(wide).toMatch(/\[aria-label="Preview"\] \{ grid-area: 1 \/ 1; /)
+  const composerHeight = 1 + 4 + Math.max(2 + 36, 40) + 8 + 48 + 8
+  const stripRow = num(low, /\.pinned-problem button \{ min-height: (\d+)px; \}/) + 1
+  expect(stripRow + composerHeight + keys).toBeLessThanOrEqual(350)
+  // The tools unfolded over the keypad are taller than what is left: they scroll.
+  expect(low).toMatch(/\.composer-sticky:not\(\[data-rest\], \[data-folded\]\) \{ max-height: calc\(100dvh - var\(--keypad-h, 0px\).*overflow-y: auto; \}/)
+})
+
 describe.each([
   [375, 812],
   [360, 640],

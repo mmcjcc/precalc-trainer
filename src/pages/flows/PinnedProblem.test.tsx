@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
-import { render, renderHook, screen } from '@testing-library/react'
+import { act, render, renderHook, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { resetKeypadForTests, useKeypadStore } from '@/components/keypadStore'
 import { installView, removeView } from '@/components/keypadTesting'
-import { PinnedProblemStrip, pinnedSummary, useNoRoomForWork, useScrolledPast } from './PinnedProblem'
+import { PinnedProblemStrip, pinnedSummary, useScrolledPast, useStripRole } from './PinnedProblem'
 
 describe('pinnedSummary: the problem in one line', () => {
   it('a statement that is math becomes KaTeX', () => {
@@ -68,7 +68,8 @@ describe('useScrolledPast', () => {
   })
 })
 
-describe('useNoRoomForWork: is there room for her newest line between the strip and the composer?', () => {
+describe('useStripRole: what the strip does while keys are up', () => {
+  const { innerHeight } = window
   /** The composer as the phone has it, this high. */
   function composer(height: number) {
     const el = document.body.appendChild(document.createElement('div'))
@@ -80,37 +81,47 @@ describe('useNoRoomForWork: is there room for her newest line between the strip 
   beforeEach(resetKeypadForTests)
   afterEach(() => {
     document.body.innerHTML = ''
+    window.innerHeight = innerHeight
     removeView()
     resetKeypadForTests()
   })
 
-  // The sizes of an iPhone 17 in Safari: the part of the page that shows, the keypad or our bar with 123, the composer.
+  // The window, the part of it that shows, the keypad (or our bar with 123) and the composer, as measured on an iPhone 17 in
+  // Safari and in the app on an Android phone of the same width.
   it.each([
-    ['upright, on the keypad', 714, 302, 138, false],
-    ['upright, on its own keyboard', 404, 53, 138, false],
-    ['on its side, on the keypad', 402, 218, 138, true],
-    ['on its side, on its own keyboard', 170, 44, 96, true],
-  ])('%s', (_, shown, height, room, none) => {
+    ['an iPhone upright, on the keypad', 714, 714, 302, 151, 'problem'],
+    ['an iPhone upright, on its own keyboard', 714, 404, 53, 151, 'problem'],
+    ['an iPhone on its side, on the keypad', 402, 402, 202, 109, 'line'],
+    ['an iPhone on its side, on its own keyboard', 402, 170, 40, 109, 'away'],
+    ['an Android phone on its side, on the keypad', 350, 350, 188, 109, 'line'],
+    ['an Android phone on its side, on its own keyboard', 113, 113, 49, 109, 'away'],
+    ['on its side with the tools unfolded', 350, 350, 188, 162, 'away'],
+    ['on its side, a box in a card instead of the composer', 350, 350, 188, 0, 'problem'],
+    ['the same on its own keyboard: the strip would lie over the box', 113, 113, 49, 0, 'away'],
+  ])('%s: %#', (_, inner, shown, height, room, role) => {
+    window.innerHeight = inner
     installView()({ height: shown })
-    composer(room)
+    if (room) composer(room)
     keys(height)
-    expect(renderHook(() => useNoRoomForWork(true)).result.current).toBe(none)
+    expect(renderHook(() => useStripRole(true)).result.current).toBe(role)
   })
 
-  it('follows the phone as it is turned; nothing where there is no composer, or no line of work yet', () => {
+  it('follows the phone as it is turned, and shows the problem when the keys go', () => {
     const view = installView()
     view({ height: 714 })
-    composer(138)
+    composer(151)
     keys(218)
-    const { result, rerender } = renderHook(({ on }) => useNoRoomForWork(on), { initialProps: { on: true } })
-    expect(result.current).toBe(false)
-    view({ height: 402 }, 'resize')
-    expect(result.current).toBe(true)
+    const { result, rerender } = renderHook(({ on }) => useStripRole(on), { initialProps: { on: true } })
+    expect(result.current).toBe('problem')
+    view({ height: 420 }, 'resize')
+    expect(result.current).toBe('line')
+    view({ height: 380 }, 'resize')
+    expect(result.current).toBe('away')
+    act(() => useKeypadStore.setState({ target: null, height: 0 }))
+    expect(result.current).toBe('problem')
+    act(() => keys(218))
     rerender({ on: false })
-    expect(result.current).toBe(false)
-    document.body.innerHTML = ''
-    rerender({ on: true })
-    expect(result.current).toBe(false)
+    expect(result.current).toBe('problem')
   })
 })
 
