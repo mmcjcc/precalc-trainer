@@ -3,8 +3,9 @@
  * the browser tab's title (components/PageAnnouncer.tsx) and the About page (pages/About.tsx).
  */
 import { STORE } from '@/edition'
+import { SITE_NAME, STORE_NAME } from '@/names'
 
-export const APP_NAME = STORE ? 'High School Helper' : 'Math & Science Trainer'
+export const APP_NAME = STORE ? STORE_NAME : SITE_NAME
 
 /** The name as the start of a file's name: "math-science-trainer-backup-2026-12-26.json". */
 export const FILE_NAME = APP_NAME.toLowerCase().replace(/[^a-z]+/g, '-')

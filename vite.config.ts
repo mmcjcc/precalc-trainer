@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { fileURLToPath, URL } from 'node:url'
 import { satBankPlugin } from './src/content/sat/bankShip.ts'
-import { withoutGoogleFonts } from './src/fonts/storePage.ts'
+import { storePage } from './src/fonts/storePage.ts'
 import { TEST_TWINS } from './src/testing/twins.ts'
 
 /**
@@ -72,13 +72,13 @@ const woff2Only: Plugin = {
   },
 }
 
-/** The store app's page asks Google for nothing (src/fonts/storePage.ts). */
-const storePage = (): Plugin => {
+/** The store app's page asks Google for nothing and has the store app's name (src/fonts/storePage.ts). */
+const forTheStore = (): Plugin => {
   let store = false
   return {
     name: 'store-page',
     configResolved: (config) => void (store = config.env.VITE_EDITION === 'store'),
-    transformIndexHtml: { order: 'pre', handler: (html) => (store ? withoutGoogleFonts(html) : html) },
+    transformIndexHtml: { order: 'pre', handler: (html) => (store ? storePage(html) : html) },
   }
 }
 
@@ -90,7 +90,7 @@ const storePage = (): Plugin => {
 const engineFileWithoutEffects = (id: string) => /\/src\/engine\/(?!math\.ts|numberMath\.ts)/.test(id.replaceAll('\\', '/'))
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), satBankPlugin(), neverCacheGlobs, freshSeeds, freshCatalog, woff2Only, storePage()],
+  plugins: [react(), tailwindcss(), satBankPlugin(), neverCacheGlobs, freshSeeds, freshCatalog, woff2Only, forTheStore()],
   resolve: {
     // The app loads its content and some pages when they are needed; the tests have them at once. Vitest sets VITEST
     // before it reads this file. The first alias that fits is taken, so these come before '@' (`test.alias` comes after).

@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { FONT_FROM_GOOGLE } from '@/appInfo'
-import { withoutGoogleFonts } from './storePage'
+import { storePage } from './storePage'
 
 const root = process.cwd()
 const read = (path: string) => readFileSync(join(root, path), 'utf8')
@@ -37,9 +37,11 @@ describe('where Inter comes from', () => {
     expect(css).toMatch(/span\.katex \{ font-family: KaTeX_Main,[^;]*system-ui, sans-serif; \}/)
   })
 
-  it('the store app asks Google for nothing, and its page keeps everything else', () => {
-    const page = withoutGoogleFonts(read('index.html'))
+  it('the store app asks Google for nothing and has its own name, and its page keeps everything else', () => {
+    const page = storePage(read('index.html'))
     expect(page).not.toMatch(HOSTS)
+    expect(page).toContain('<title>High School Helper</title>')
+    expect(page).not.toContain('Math & Science Trainer')
     for (const kept of ['/favicon.svg', '/apple-touch-icon.png', '/manifest.webmanifest', '/start-check.js', '/config.js', '/src/main.tsx', '<title>']) expect(page).toContain(kept)
   })
 })

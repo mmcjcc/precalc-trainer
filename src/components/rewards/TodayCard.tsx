@@ -27,10 +27,10 @@ const DOT: Record<WeekDayState, string> = {
   future: 'border border-dashed border-navy-100 bg-white',
 }
 
-/** Monday to Sunday: a filled dot for each day she met her goal, a "z" for a rest day. */
+/** Monday to Sunday: a filled dot for each day she met her goal, a "z" for a rest day. The dots move closer on a 320 px screen. */
 export function WeekDots({ week }: { week: StreakView['week'] }) {
   return (
-    <ol aria-label="This week" className="flex gap-1.5">
+    <ol aria-label="This week" className="flex w-full max-w-44 justify-between">
       {week.map((d, i) => (
         <li key={d.day} className="flex flex-col items-center gap-0.5" data-day-state={d.state}>
           <span aria-hidden className="text-[10px] font-semibold text-navy/80">
