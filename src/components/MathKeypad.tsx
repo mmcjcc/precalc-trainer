@@ -362,22 +362,52 @@ export function MathKeypad() {
   }, [shown, height, docked])
 
   // While the keypad covers the bottom of the screen, the page keeps no safe-area band under it (index.css): it pads
-  // itself for the navigation bar, and the phone's composer sits right on it.
+  // itself for the navigation bar, and the phone's composer sits right on it. The same with the phone's own keyboard and
+  // the abc bar on top of it.
   useLayoutEffect(() => {
-    if (!open || docked) return
+    if (!shown || docked) return
     const root = document.documentElement
     root.setAttribute('data-keypad-open', '')
     return () => root.removeAttribute('data-keypad-open')
-  }, [open, docked])
+  }, [shown, docked])
 
-  // The focused box scrolls into view above the keypad. After 123 the phone's own keyboard is still there for a moment:
-  // once it is gone, again, for the whole height of the screen.
+  const leftAbc = useRef(Number.NEGATIVE_INFINITY)
+  useLayoutEffect(() => {
+    if (!shown || open) return
+    return () => {
+      leftAbc.current = Date.now()
+    }
+  }, [shown, open])
+
+  // The focused box scrolls into view above the keypad. After 123 the phone's own keyboard is still there for a moment, and
+  // the bit of screen above it is no measure: her last line would go far too high. So it waits until that keyboard is gone
+  // (or a little, for a tablet with a keyboard of keys, where none was there).
   useLayoutEffect(() => {
     if (!open || !targetEl || height <= 0) return
     const reveal = () => revealAboveKeypad(targetEl, height, 'open')
-    reveal()
-    return onShownHeight(reveal, 1500)
+    let soon: ReturnType<typeof setTimeout> | undefined
+    if (Date.now() - leftAbc.current > 1000) reveal()
+    else soon = setTimeout(reveal, 600)
+    const end = onShownHeight(() => {
+      clearTimeout(soon)
+      reveal()
+    }, 2500)
+    return () => {
+      clearTimeout(soon)
+      end()
+    }
   }, [open, targetEl, height])
+
+  // A Check is a Check however she makes it: with the keypad's key, with the page's own button or with Enter on the phone's
+  // keyboard. Each of them sends the box's form.
+  useEffect(() => {
+    if (!targetEl) return
+    const onSubmit = (e: Event) => {
+      if (e.target === targetEl.form) useKeypadStore.getState().checked()
+    }
+    document.addEventListener('submit', onSubmit, true)
+    return () => document.removeEventListener('submit', onSubmit, true)
+  }, [targetEl])
 
   // After a Check, once the page has answered, bring the message about her answer into view.
   const seenChecks = useRef(checks)
@@ -386,7 +416,7 @@ export function MathKeypad() {
     seenChecks.current = checks
     const timer = setTimeout(() => {
       const s = useKeypadStore.getState()
-      if (s.target && (s.modes[s.target.id] ?? 'keypad') === 'keypad') revealAboveKeypad(s.target.el, s.height, 'check')
+      if (s.target) revealAboveKeypad(s.target.el, s.height, 'check')
     }, 60)
     return () => clearTimeout(timer)
   }, [checks])

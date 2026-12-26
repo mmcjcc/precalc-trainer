@@ -452,8 +452,10 @@ describe('on a touch screen (coarse pointer)', () => {
       tap('abc keyboard')
       move({ height: window.innerHeight - 380 }, 'resize')
       act(() => void vi.advanceTimersByTime(200))
-      fireEvent.click(screen.getByRole('button', { name: 'show math keypad' }))
       scrollBy.mockClear()
+      fireEvent.click(screen.getByRole('button', { name: 'show math keypad' }))
+      // Not yet: what the phone's keyboard still leaves of the screen is no measure for the keypad.
+      expect(scrollBy).not.toHaveBeenCalled()
       // Scrolling on an iPhone: a height that is the same but for some hundredths moves nothing.
       move({ height: window.innerHeight - 380.02 }, 'resize')
       act(() => void vi.advanceTimersByTime(200))
@@ -471,6 +473,30 @@ describe('on a touch screen (coarse pointer)', () => {
     } finally {
       vi.useRealTimers()
       removeView()
+    }
+  })
+
+  it('123 where no phone’s keyboard was open (a tablet with keys of its own): a moment later', () => {
+    const scrollBy = vi.fn()
+    window.scrollBy = scrollBy as unknown as typeof window.scrollBy
+    vi.useFakeTimers()
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      const rect = (top: number, bottom: number) => ({ top, bottom, height: bottom - top, left: 0, right: 360, width: 360, x: 0, y: top, toJSON: () => ({}) }) as DOMRect
+      if (this.classList.contains('math-keypad')) return rect(468, 768)
+      if (this.tagName === 'INPUT') return rect(600, 648)
+      if (this.tagName === 'FORM') return rect(560, 700)
+      return rect(0, 0)
+    })
+    try {
+      renderWithKeypad(<Line />)
+      tapBox(line())
+      tap('abc keyboard')
+      scrollBy.mockClear()
+      fireEvent.click(screen.getByRole('button', { name: 'show math keypad' }))
+      act(() => void vi.advanceTimersByTime(3000))
+      expect(scrollBy).toHaveBeenCalledExactlyOnceWith({ top: 240, behavior: 'smooth' })
+    } finally {
+      vi.useRealTimers()
     }
   })
 
@@ -532,6 +558,62 @@ describe('on a touch screen (coarse pointer)', () => {
     expect(onSubmit).toHaveBeenCalledTimes(1)
     await waitFor(() => expect(scrollTo).toHaveBeenCalledWith({ top: 2000 - window.innerHeight, behavior: 'smooth' }))
     delete (document.documentElement as { scrollHeight?: number }).scrollHeight
+  })
+})
+
+/** Her last line ends at 700, the composer (100 px) stands on what is open at the bottom of a window 768 px tall. */
+function placeWork(open: { keypad: number; bar: number }) {
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+    const rect = (top: number, bottom: number) => ({ top, bottom, height: bottom - top, left: 0, right: 360, width: 360, x: 0, y: top, toJSON: () => ({}) }) as DOMRect
+    if (this.classList.contains('math-keypad')) return rect(768 - open.keypad, 768)
+    if (this.classList.contains('kp-abc-bar')) return rect(768 - open.bar, 768)
+    if (this.hasAttribute('data-keypad-region')) return rect(300, 400)
+    if (this.hasAttribute('data-work-line')) return rect(640, 700)
+    return rect(0, 0)
+  })
+}
+
+describe('a Check that is not the keypad’s: her newest line comes into view all the same', () => {
+  const page = (
+    <>
+      <p data-work-line="">2x = 6</p>
+      <Composer>
+        <Line />
+      </Composer>
+    </>
+  )
+
+  it.each([
+    ['the page’s own button, with the keypad open', false],
+    ['Enter on the phone’s own keyboard', true],
+  ])('%s', (_, abc) => {
+    const scrollBy = vi.fn()
+    window.scrollBy = scrollBy as unknown as typeof window.scrollBy
+    placeWork({ keypad: 300, bar: 55 })
+    vi.useFakeTimers()
+    try {
+      renderWithKeypad(page)
+      tapBox(line())
+      if (abc) tap('abc keyboard')
+      act(() => void vi.advanceTimersByTime(1000))
+      scrollBy.mockClear()
+      // Both send the box's form: a browser does it for Enter in a box, too.
+      if (abc) fireEvent.submit(line().form!)
+      else fireEvent.click(within(line().form!).getByRole('button', { name: /Check/ }))
+      act(() => void vi.advanceTimersByTime(300))
+      // Down to 4 px above the composer.
+      expect(scrollBy).toHaveBeenCalledExactlyOnceWith({ top: 700 - (768 - (abc ? 55 : 300) - 100 - 4), behavior: 'smooth' })
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('with the phone’s keyboard and our bar, too, the page keeps no band of its own under the composer', () => {
+    renderWithKeypad(page)
+    tapBox(line())
+    expect(document.documentElement.hasAttribute('data-keypad-open')).toBe(true)
+    tap('abc keyboard')
+    expect(document.documentElement.hasAttribute('data-keypad-open')).toBe(true)
   })
 })
 

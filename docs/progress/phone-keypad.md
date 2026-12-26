@@ -126,3 +126,19 @@ built on the same WebKit, so the site has the same rules:
   - Near the end of the page `innerHeight` shrinks although the window does not (`useVisualViewportOffset`).
   - The caret is drawn by iOS and stays behind when the box moves: `redrawCaret`.
 - `keypadDom.test.ts` has a small model of such a screen, for both ways of counting.
+
+## The phone's own keyboard (abc), everywhere (2026-12-26)
+
+- **A Check is a Check however she makes it.** The page used to bring her newest line above the composer only after the
+  keypad's own Check key. The page's button and Enter on the phone's keyboard send the box's form, so `MathKeypad` listens
+  for that `submit` and does the same.
+- **123 waits** until the phone's keyboard is gone (at most 600 ms if none was there) before it scrolls. The bit of screen
+  above that keyboard is no measure, and on a phone held sideways her last line went far too high.
+- **The page keeps no safe-area band under the composer** with the abc bar either (`data-keypad-open`): at the end of a page
+  a strip of the page showed between the composer and the bar.
+- **A tablet held sideways:** Android makes the window shorter for the keyboard, under 480 px. The layout stays all the same
+  (`useBreakpoint.ts`): the phone layout's box would be a new one without the focus, and the keyboard went away as soon as
+  it came. On an iPad the window stays and the screen shows less of it. The panes end above the keyboard and above the abc
+  bar (`useFillHeight` in `PageLayout.tsx`, and in `Grapher.tsx`), however little is left. `tabletKeyboard.test.tsx`.
+- **Try it:** Safari on an iPhone and an iPad, with a finger, in Apple's simulators: `git push origin HEAD:safari-check`
+  (`scripts/safari-check`). Android: the store app on the emulator (`docs/store` in the store fork).

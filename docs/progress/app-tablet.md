@@ -99,7 +99,8 @@ The layout follows the window, never the device or its user agent (`components/u
 
 - **The tablet layout starts at 840 px wide AND 480 px tall.** The brief puts phones on their side in 600-839; a big phone
   on its side is 915-932 px wide but only about 430 tall, where two panes over a docked keypad leave her work about 70 px.
-  One query to change (`TABLET_LAYOUT_MIN_HEIGHT`).
+  One query to change (`TABLET_LAYOUT_MIN_HEIGHT`). Since 2026-12-26 a window that only a tablet's own keyboard makes
+  that short keeps the tablet layout (docs/progress/phone-keypad.md).
 - **Computers get the rail**, not the old top navigation (the brief's tablet layout includes computers), and the rail is on
   every screen in that layout, the problem screen too (the old wide layout kept its navigation everywhere). The rail has the
   top navigation's extras after the five (Ask, Sandbox). The brand link is the app's mark at the top of the rail.
@@ -124,8 +125,8 @@ The layout follows the window, never the device or its user agent (`components/u
 - **Container queries** where a box should follow its column, not the window: the even/odd flow's two columns side by
   side from 36rem of room (a computer's work pane, not a tablet's), the Monsters' tiles per row. A class change in
   `EvenOddFlow.tsx`, nothing else in the flow.
-- **The grapher's wide layout** now starts at the same window (`tab:` in index.css, a custom variant matching the layout's
-  query), so it changes with the rail, not at 768.
+- **The grapher's wide layout** now starts at the same window, so it changes with the rail, not at 768. (Since 2026-12-26
+  it asks `useBreakpoint()`; the `tab:` variant in index.css is gone.)
 - **jsdom without matchMedia is the tablet layout** (it was the "desktop" wide layout): every existing wide-screen test now
   runs in it, and passed with two exceptions, whose layout moved.
 
@@ -215,7 +216,7 @@ On the Android emulator (phone) and a tablet emulator or a wide browser window:
    a reload brings the drawing back. With a finger on a phone: Scratch from the tools row opens the sheet, drawing does not
    scroll the sheet, closing and opening keeps the drawing.
 9. iPad Safari with the keyboard instead of the keypad (abc): the panes shrink with the visual viewport and the 123 bar
-   stays over the keyboard.
+   stays over the keyboard. (Tried in the simulator since 2026-12-26: `scripts/safari-check`.)
 
 ## Files
 

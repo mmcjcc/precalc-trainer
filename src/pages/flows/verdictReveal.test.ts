@@ -72,13 +72,20 @@ describe('after a Check on the keypad, the verdict under the part comes into vie
     expect(scrollBy).not.toHaveBeenCalled()
   })
 
-  it('no keypad, or the box on the phone keyboard (abc): nothing to do', () => {
+  it('no keypad: nothing to do', () => {
     part([300, 348], [420, 600])
     useKeypadStore.setState({ height: 0 })
     revealVerdictAboveKeypad(null)
-    useKeypadStore.setState({ height: 300, modes: { k: 'abc' } })
-    revealVerdictAboveKeypad(null)
     expect(scrollBy).not.toHaveBeenCalled()
+  })
+
+  it('the box on the phone’s keyboard (abc): above our bar, which stands on that keyboard', () => {
+    part([200, 248], [320, 500])
+    useKeypadStore.setState({ height: 55, modes: { k: 'abc' } })
+    // Android makes the window shorter for its keyboard.
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: 440 })
+    revealVerdictAboveKeypad(null)
+    expect(scrollBy).toHaveBeenCalledWith({ top: 500 - (440 - 55 - 8), behavior: 'smooth' })
   })
 
   it('a part with no verdict yet (Check moved her to the next part): nothing to do', () => {

@@ -2,7 +2,7 @@
 # project). Only by hand:
 #   gh workflow run safari --ref <branch>       (once this file is on main)
 #   git push origin HEAD:safari-check           (from any branch, before that)
-# What it does: scripts/safari-check. The pictures and notes: gh run download <id> --name safari-check --dir <folder>
+# What it does: scripts/safari-check. The pictures and notes: gh run download <id> --dir <folder>
 name: safari
 
 on:
@@ -19,14 +19,21 @@ concurrency:
 
 jobs:
   safari:
-    name: iPhone and iPad
+    # Each on a Mac of its own: two simulators at a time made one Mac so slow that it missed its own pictures.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { device: iPhone 17, folder: safari-iphone }
+          - { device: iPad (A16), folder: safari-ipad }
+    name: ${{ matrix.device }}
     runs-on: macos-26
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
-      # Apple's simulators take a while to start for the first time: let the first one do it meanwhile.
-      - run: xcrun simctl boot "iPhone 17"
+      # Apple's simulators take a while to start for the first time: let it do that meanwhile.
+      - run: xcrun simctl boot "${{ matrix.device }}"
 
       - uses: actions/setup-node@v4
         with:
@@ -44,12 +51,12 @@ jobs:
             || { grep -E "error:|FAILED" touch.log | sort -u | head -40; tail -20 touch.log; exit 1; }
 
       - name: Use the site in Safari with a finger
-        run: python3 scripts/safari-check/run.py dist out touch "iPhone 17" "iPad (A16)"
+        run: python3 scripts/safari-check/run.py dist out touch "${{ matrix.device }}"
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: safari-check
+          name: ${{ matrix.folder }}
           path: |
             out
             touch.log

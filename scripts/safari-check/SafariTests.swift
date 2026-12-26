@@ -2,8 +2,8 @@ import UIKit
 import XCTest
 
 /// Uses the site in Safari with a finger: the math keypad, Apple's own keyboard and back, Safari's bars coming and going, the
-/// device turned. run.py has opened a problem; the names are the ones a screen reader gets. Pictures go to the folder in
-/// CHECK_PICTURES, lines with "CHECK" into the log.
+/// device turned, the swipe back. run.py has opened a problem; the names are the ones a screen reader gets. Pictures go to
+/// the folder in CHECK_PICTURES, lines with "CHECK" into the log.
 @MainActor
 final class SafariTests: XCTestCase {
 
@@ -31,6 +31,9 @@ final class SafariTests: XCTestCase {
             try see(box, "the box for the next line", 20)
             pause(2)
             picture("01-open")
+            // A new Safari shows a tip in a bubble, and the first tap anywhere only closes that.
+            page.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)).tap()
+            pause(2)
         }
 
         step("the math keypad") {
@@ -45,6 +48,7 @@ final class SafariTests: XCTestCase {
             skipTheReason()
             pause(1.5)
             picture("03-kept")
+            try overTheBox()
         }
 
         step("Apple's keyboard") {
@@ -58,13 +62,14 @@ final class SafariTests: XCTestCase {
             if intro.exists { intro.tap(); pause(1) }
             pause(2)
             picture("04-abc")
-            if !box.isHittable { throw Trouble("Apple's keyboard covers the box") }
+            try overTheKeyboard()
             box.typeText("e^(2x) = 6")
             try wrote("e^(2x)=6")
             box.typeText("\n")
             skipTheReason()
             pause(2)
             picture("05-abc-kept")
+            try overTheBox()
         }
 
         step("the math keypad again") {
@@ -100,12 +105,35 @@ final class SafariTests: XCTestCase {
             try see(safari.keyboards.firstMatch, "Apple's keyboard")
             pause(2)
             picture("12-side-abc")
-            if !box.isHittable { throw Trouble("Apple's keyboard covers the box") }
+            try overTheKeyboard()
             button("show math keypad").tap()
-            pause(2)
+            pause(3)
+            picture("12b-side-keypad-again")
             XCUIDevice.shared.orientation = .portrait
             pause(2.5)
             picture("13-upright")
+        }
+
+        // Which finger does it here, the app's own test wants to know: there, too, a swipe from the edge goes back.
+        step("the swipe back") {
+            if button("hide keypad").exists { button("hide keypad").tap() }
+            for _ in 0..<3 { page.swipeDown(velocity: .fast) }
+            pause(1.5)
+            page.links.matching(NSPredicate(format: "label BEGINSWITH 'Close, back to'")).firstMatch.tap()
+            if button("Leave").waitForExistence(timeout: 3) { button("Leave").tap() }
+            pause(2.5)
+            if box.exists { throw Trouble("the problem is still open") }
+            picture("14-another-page")
+            for way in 0..<4 {
+                swipeFromTheEdge(way)
+                if box.waitForExistence(timeout: 4) {
+                    say("note swipe \(way) went back")
+                    picture("15-swiped-back")
+                    return
+                }
+                picture("15-swipe-\(way)")
+            }
+            throw Trouble("no swipe went back")
         }
 
         say("done")
@@ -127,6 +155,39 @@ final class SafariTests: XCTestCase {
     }
 
     private func button(_ name: String) -> XCUIElement { page.buttons[name].firstMatch }
+
+    /// The box stands above our bar with 123, and that above Apple's keyboard. (`isHittable` says yes to a box under the bar.)
+    private func overTheKeyboard() throws {
+        let bar = button("show math keypad").frame
+        let keys = safari.keyboards.firstMatch.frame
+        say("note the box \(box.frame), the key 123 \(bar), Apple's keyboard \(keys)")
+        if box.frame.maxY > bar.minY || bar.maxY > keys.minY { throw Trouble("the box is not above the bar and Apple's keyboard") }
+    }
+
+    /// Her newest line, by its "accepted", stands above the composer, whose top row has Stuck? in it.
+    private func overTheBox() throws {
+        let rows = page.descendants(matching: .any).matching(NSPredicate(format: "label == 'accepted'"))
+        guard rows.count > 0 else { throw Trouble("no line was kept") }
+        let line = rows.element(boundBy: rows.count - 1).frame
+        let stuck = button("Stuck?")
+        let top = stuck.exists ? stuck.frame.minY : box.frame.minY
+        say("note her newest line \(line), the composer from \(top)")
+        if line.maxY > top || line.minY < 60 { throw Trouble("her newest line is not in sight") }
+    }
+
+    /// One finger from the left edge across most of the screen, faster or slower.
+    private func swipeFromTheEdge(_ way: Int) {
+        let size = safari.frame.size
+        let corner = safari.coordinate(withNormalizedOffset: .zero)
+        let y = size.height * 0.45
+        let to = corner.withOffset(CGVector(dx: size.width * 0.85, dy: y))
+        switch way {
+        case 0: corner.withOffset(CGVector(dx: 0, dy: y)).press(forDuration: 0.05, thenDragTo: to)
+        case 1: corner.withOffset(CGVector(dx: 2, dy: y)).press(forDuration: 0, thenDragTo: to, withVelocity: .fast, thenHoldForDuration: 0)
+        case 2: corner.withOffset(CGVector(dx: 2, dy: y)).press(forDuration: 0.1, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 0.2)
+        default: corner.withOffset(CGVector(dx: 8, dy: y)).press(forDuration: 0, thenDragTo: to, withVelocity: .default, thenHoldForDuration: 0.1)
+        }
+    }
 
     private func wrote(_ line: String) throws {
         let found = (box.value as? String ?? "").replacingOccurrences(of: " ", with: "")

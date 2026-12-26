@@ -1,10 +1,10 @@
 /**
- * After a Check on the math keypad in a parts flow (a box in a part's card, not the composer), bring the verdict
- * under the part's box into the band of screen above the keypad. The keypad itself scrolls the box and its card
- * into view, but when a card with a long lesson does not fit it keeps only the box, which can leave the verdict
- * behind the keypad. This runs after the keypad's own scroll and works from where the page is at that moment:
- * the box and the whole verdict (with the Stuck? chip) when they fit; else the box at the top of the band and as
- * much of the verdict as fits under it. The band starts under the pinned problem strip.
+ * After a Check with the math keypad (or the phone's own keyboard and our bar on it) open in a parts flow, in a box of a
+ * part's card and not in the composer, bring the verdict under the part's box into the band of screen above the keypad.
+ * The keypad itself scrolls the box and its card into view, but when a card with a long lesson does not fit it keeps only
+ * the box, which can leave the verdict behind the keypad. This runs after the keypad's own scroll and works from where
+ * the page is at that moment: the box and the whole verdict (with the Stuck? chip) when they fit; else the box at the top
+ * of the band and as much of the verdict as fits under it. The band starts under the pinned problem strip.
  */
 import { scrollPageBy, shownSpan } from '@/components/keypadDom'
 import { useKeypadStore } from '@/components/keypadStore'
@@ -16,7 +16,7 @@ export const VERDICT_REVEAL_MS = 140
 export function revealVerdictAboveKeypad(strip: HTMLElement | null): void {
   const s = useKeypadStore.getState()
   const target = s.target
-  if (!target || s.height <= 0 || (s.modes[target.id] ?? 'keypad') !== 'keypad') return
+  if (!target || s.height <= 0) return
   const el = target.el
   // The composer shows its own verdict line; this is for the parts flows' boxes.
   if (!el.isConnected || el.closest('[data-keypad-dock]')) return

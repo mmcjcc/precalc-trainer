@@ -5,7 +5,7 @@
  */
 import { act, cleanup, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { useKeypadStore, resetKeypadForTests } from './keypadStore'
+import { resetKeypadForTests, useKeypadStore } from './keypadStore'
 import { installView, removeView } from './keypadTesting'
 import { resetWindowSize, setWindowSize, WINDOWS } from './layoutTesting'
 import { PageLayout } from './PageLayout'
@@ -16,17 +16,12 @@ function Screen() {
   return useLayout() === 'phone' ? <input key="phone" aria-label="Next line" /> : <input key="tablet" aria-label="Next line" />
 }
 
+const Layout = () => <p>{useLayout()}</p>
 const box = () => screen.getByLabelText<HTMLInputElement>('Next line')
 
-let minutes = 0
-beforeEach(() => {
-  resetKeypadForTests()
-  // Each test a minute after the one before, whose box is long left.
-  vi.useFakeTimers({ now: Date.now() + ++minutes * 60_000 })
-})
+beforeEach(resetKeypadForTests)
 afterEach(() => {
   cleanup()
-  vi.useRealTimers()
   removeView()
   resetWindowSize()
   resetKeypadForTests()
@@ -43,55 +38,55 @@ describe('Android: the keyboard makes the window shorter', () => {
     setWindowSize(width, height - 380)
     expect(box()).toBe(mine)
     expect(document.activeElement).toBe(mine)
-    // She taps beside the box: the keyboard takes a moment to go.
+    // She taps beside the box: the keyboard takes a moment to go, and may go in steps.
     act(() => mine.blur())
-    act(() => void vi.advanceTimersByTime(300))
+    expect(box()).toBe(mine)
+    setWindowSize(width, height - 330)
     expect(box()).toBe(mine)
     setWindowSize(width, height)
-    act(() => void vi.advanceTimersByTime(3000))
     expect(box()).toBe(mine)
   })
 
-  it('a page that opens while the keyboard is still going gets the tablet layout, too', () => {
+  it('what appears while the keyboard is still going has the tablet layout, too', () => {
     setWindowSize(width, height)
-    const first = render(<Screen />)
-    const mine = box()
-    act(() => mine.focus())
-    setWindowSize(width, height - 380)
-    act(() => mine.blur())
-    first.unmount()
     render(<Screen />)
-    const next = box()
-    setWindowSize(width, height)
-    act(() => void vi.advanceTimersByTime(3000))
-    expect(box()).toBe(next)
+    act(() => box().focus())
+    setWindowSize(width, height - 380)
+    act(() => box().blur())
+    render(<Layout />)
+    expect(screen.getByText('tablet')).toBeTruthy()
   })
 
-  it('a window that is really short gets the phone layout once she has left the box', () => {
+  it('a window that is really short has the phone layout, and a box in it changes nothing', () => {
     setWindowSize(width, height)
     render(<Screen />)
     const mine = box()
-    act(() => mine.focus())
-    setWindowSize(width, height - 380)
-    act(() => mine.blur())
-    act(() => void vi.advanceTimersByTime(3000))
-    expect(box()).not.toBe(mine)
-  })
-
-  it('without a box in use a short window gets the phone layout at once, and so does a turned phone with one', () => {
-    setWindowSize(1111, 800)
-    render(<Screen />)
-    const mine = box()
-    setWindowSize(1111, 430)
+    setWindowSize(width, 430)
     const other = box()
     expect(other).not.toBe(mine)
-    cleanup()
+    act(() => other.focus())
+    render(<Layout />)
+    expect(screen.getByText('phone')).toBeTruthy()
+    // Her keyboard opens in it.
+    setWindowSize(width, 210)
+    expect(box()).toBe(other)
+    expect(screen.getByText('phone')).toBeTruthy()
+  })
+
+  it('so has a phone turned on its side with a box in use, and a computer’s window made short', () => {
     setWindowSize(430, 933)
     render(<Screen />)
-    const upright = box()
-    act(() => upright.focus())
+    const phone = box()
+    act(() => phone.focus())
     setWindowSize(933, 430)
-    expect(box()).toBe(upright)
+    expect(box()).toBe(phone)
+    cleanup()
+    setWindowSize(1300, 800, { coarse: false })
+    render(<Screen />)
+    const mine = box()
+    act(() => mine.focus())
+    setWindowSize(1300, 430, { coarse: false })
+    expect(box()).not.toBe(mine)
   })
 })
 

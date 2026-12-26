@@ -24,42 +24,49 @@ const DESKTOP = `(min-width: 1024px) and (min-height: ${TABLET_LAYOUT_MIN_HEIGHT
 /**
  * On Android a tablet's own keyboard makes the window shorter, often under 480 px. That is no phone on its side: in the
  * other layout the box she types in would be a new one, without the focus, and the keyboard would go away again. So a
- * window that matched at this width still does while she is in a text box, and for the moment a keyboard takes to go.
+ * window that had the tablet layout keeps it when it only got shorter, on a touch screen and with her in a text box.
+ *
+ * The answer belongs to the window's size, not to where the focus is at the moment: every part of the page gets the same
+ * one, whenever it asks, until the window changes again.
  */
-const matchedAt = new Map<string, number>()
-const KEYBOARD_GOES_MS = 1000
-let leftBox = Number.NEGATIVE_INFINITY
+const before = new Map<string, { width: number; height: number }>()
+let latest = { width: 0, height: 0, keyboard: false }
 
-function isTextBox(el: EventTarget | null): boolean {
-  return el instanceof HTMLElement && (el.isContentEditable || el.matches('input, textarea'))
+function shorterForKeyboard(): boolean {
+  const { innerWidth: width, innerHeight: height } = window
+  if (width !== latest.width || height !== latest.height) {
+    const at = document.activeElement
+    const typing = at instanceof HTMLElement && (at.isContentEditable || at.matches('input, textarea')) && window.matchMedia('(pointer: coarse)').matches
+    // A keyboard that goes away may do so in steps.
+    const going = latest.keyboard && width === latest.width && height > latest.height
+    latest = { width, height, keyboard: typing || going }
+  }
+  return latest.keyboard
 }
 
 function matches(query: string): boolean {
+  const { innerWidth: width, innerHeight: height } = window
   if (window.matchMedia(query).matches) {
-    matchedAt.set(query, window.innerWidth)
+    before.set(query, { width, height })
+    latest = { width, height, keyboard: false }
     return true
   }
-  return matchedAt.get(query) === window.innerWidth && (isTextBox(document.activeElement) || Date.now() - leftBox < KEYBOARD_GOES_MS)
+  const was = before.get(query)
+  if (was && was.width === width && was.height > height && shorterForKeyboard()) return true
+  before.delete(query)
+  return false
 }
 
-/** Calls `update` now, when the window starts or stops to match one of the queries, and once a keyboard has had the time to go. */
+/** Calls `update` now and whenever the window changes. */
 function onWindow(queries: readonly string[], update: () => void): () => void {
   const mqs = queries.map((q) => window.matchMedia(q))
-  let timer: ReturnType<typeof setTimeout> | undefined
-  const onLeave = (e: FocusEvent) => {
-    if (!isTextBox(e.target)) return
-    leftBox = Date.now()
-    clearTimeout(timer)
-    timer = setTimeout(update, KEYBOARD_GOES_MS + 50)
-  }
   // The window may have changed between the first render and the effect that calls this (a rotation, a test resizing it).
   update()
   for (const mq of mqs) mq.addEventListener('change', update)
-  document.addEventListener('focusout', onLeave)
+  window.addEventListener('resize', update)
   return () => {
-    clearTimeout(timer)
     for (const mq of mqs) mq.removeEventListener('change', update)
-    document.removeEventListener('focusout', onLeave)
+    window.removeEventListener('resize', update)
   }
 }
 
