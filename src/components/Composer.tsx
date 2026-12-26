@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useDockedComposer } from './appChrome'
+import { LOW_WINDOW } from './keypadDom'
 import { useKeypadStore } from './keypadStore'
 import { useLayout } from './useBreakpoint'
 
@@ -38,7 +39,8 @@ export function useVisualViewportOffset(enabled: boolean): number {
  * The phone composer's extras (the verdict line, the nudge, Stuck?, the combo, the tools row, a flow's notes) fold to one
  * line while the keypad is up, so the line she writes, her last lines of work and the problem strip keep the screen
  * (docs/progress/app-tablet.md). A tap on that line (or its ⌄ button) unfolds them; they fold again after her next
- * Check, and whenever the keypad goes down or comes back.
+ * Check, and whenever the keypad goes down or comes back. In a low window they push her box out of sight, so there they
+ * fold as she goes on typing, too.
  */
 export interface ComposerFold {
   /** A phone composer (the extras are wrapped so they can fold). */
@@ -123,6 +125,9 @@ export function Composer({ children, toolbar, banner, status }: Props) {
             : 'rounded-2xl border border-navy-100 bg-white p-3'
         }
         style={mobile && offset ? { transform: `translateY(${offset}px)` } : undefined}
+        onInput={() => {
+          if (window.innerHeight < LOW_WINDOW) setOpen(false)
+        }}
       >
         {banner && <ComposerExtra>{banner}</ComposerExtra>}
         {toolbar && (

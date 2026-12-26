@@ -194,6 +194,23 @@ it('a phone on its side, 350 px high: the strip, the folded composer with its me
   expect(low).toMatch(/\.composer-sticky:not\(\[data-rest\], \[data-folded\]\) \{ max-height: calc\(100dvh - var\(--keypad-h, 0px\).*overflow-y: auto; \}/)
 })
 
+it(
+  'on a phone on its side the unfolded tools hide her box: they fold as she types',
+  async () => {
+    setWindowSize(825, 350)
+    renderAt(PATH)
+    await screen.findByRole('textbox', { name: 'Next line' }, LAZY)
+    tapBox(line())
+    expect(composer().hasAttribute('data-folded')).toBe(true)
+    fireEvent.click(composer().querySelector('[data-fold-toggle]')!)
+    expect(composer().hasAttribute('data-folded')).toBe(false)
+    tap('7')
+    expect(line().value).toBe('7')
+    expect(composer().hasAttribute('data-folded')).toBe(true)
+  },
+  FLOW_TIMEOUT,
+)
+
 describe.each([
   [375, 812],
   [360, 640],
