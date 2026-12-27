@@ -459,7 +459,7 @@ span.katex { font-family: KaTeX_Main, "Times New Roman", serif, system-ui, sans-
   width: 7px;
   height: 7px;
   border-radius: 9999px;
-  background: var(--color-coral);
+  background: var(--color-navy); /* ink, and never red: Google's age rating asks about blood */
   opacity: 0;
   animation: splat-drop 620ms ease-out 560ms both;
 }
