@@ -126,9 +126,9 @@ export default defineConfig({
     include: ['src/**/*.test.{ts,tsx}', 'server/src/**/*.test.ts'],
     setupFiles: ['./src/test-setup.ts'],
 
-    // The suite runs many 300-seed sweeps in parallel; on the OneDrive dev box a few of them pass
-    // 5 s under full load although each takes 1-3 s alone. 20 s still catches a real hang.
-    testTimeout: 20_000,
+    // The suite runs many sweeps of 300 to 2,000 seeds in parallel. How long one takes depends on the machine: a test of 13 s needed
+    // more than 20 s on a slow day at GitHub and stopped a deploy. 60 s still catches a real hang.
+    testTimeout: 60_000,
     // On the dev box: keep the transformed files between runs (node_modules/.experimental-vitest-cache). Most of a run
     // there is reading and transforming, not testing. CI starts empty each time and is the gate.
     experimental: { fsModuleCache: !process.env.CI },
