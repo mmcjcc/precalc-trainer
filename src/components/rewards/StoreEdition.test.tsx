@@ -14,41 +14,22 @@ vi.mock('@/edition', () => ({
 }))
 
 beforeEach(() => {
-  // The old SAT sets, as they are until the new practice is live (pages/sat/Sat.test.tsx has what comes after).
+  // As if the new exam practice were shut (pages/sat/SatStore.test.tsx has it open): nothing of the old one may show instead.
   setSatGateForTests(false)
   resetStoreForTests()
 })
 
 describe('the store app', () => {
-  it('SAT sets leave Test mode as she set it, on or off, and the page carries the SAT notice', { timeout: 120_000 }, () => {
-    for (const testMode of [false, true]) {
-      resetStoreForTests()
-      localStorage.removeItem('pct.review.sat')
-      localStorage.removeItem('pct.review.sat-algebra')
-      useStore.getState().setSettings({ courseId: 'sat', testMode })
-      const home = () =>
-        render(
-          <MemoryRouter>
-            <Home />
-          </MemoryRouter>,
-        )
-      const first = home()
-      expect(screen.getAllByText(/SAT® is a trademark registered by the College Board/)).toHaveLength(1)
-      // The switch starts where her setting is: turn it to the other one.
-      fireEvent.click(screen.getByRole('switch', { name: 'Optional timer' }))
-      fireEvent.click(screen.getByRole('button', { name: 'Start SAT practice set' }))
-      expect(JSON.parse(localStorage.getItem('pct.review.sat')!)).toMatchObject({ timed: !testMode })
-      expect(useStore.getState().settings.testMode).toBe(testMode)
-      first.unmount()
-
-      const second = home()
-      fireEvent.click(screen.getByRole('button', { name: 'Practice Algebra' }))
-      expect(JSON.parse(localStorage.getItem('pct.review.sat-algebra')!)).toMatchObject({ timed: false })
-      expect(useStore.getState().settings.testMode).toBe(testMode)
-      second.unmount()
-    }
-    localStorage.removeItem('pct.review.sat')
-    localStorage.removeItem('pct.review.sat-algebra')
+  it('the exam class has none of the old sets, whose page uses the College Board’s names for its parts', { timeout: 60_000 }, () => {
+    useStore.getState().setSettings({ courseId: 'sat' })
+    render(
+      <MemoryRouter>
+        <Home />
+      </MemoryRouter>,
+    )
+    expect(document.querySelector('[data-sat-home]')).toBeNull()
+    expect(document.body.textContent).not.toMatch(/Advanced Math|Problem-Solving/)
+    expect(screen.getAllByText(/SAT® is a trademark registered by the College Board/)).toHaveLength(1)
   })
 
   it('shows the rewards on Home by default, and the Settings switch can turn them off', { timeout: 120_000 }, () => {
