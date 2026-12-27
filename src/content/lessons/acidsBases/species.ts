@@ -96,7 +96,7 @@ export const FACTS: Record<string, Known> = {
   H3PO4: { called: 'phosphoric acid', met: 'Many colas contain phosphoric acid, H₃PO₄.' },
   H2S: { called: 'hydrogen sulfide', met: 'Rotten eggs smell of hydrogen sulfide, H₂S.' },
   'HSO4^-': { called: 'hydrogen sulfate ions', met: 'Some toilet bowl cleaners contain the hydrogen sulfate ion, HSO₄⁻.', holds: -3 },
-  'HSO3^-': { called: 'hydrogen sulfite ions', met: 'The hydrogen sulfite ion, HSO₃⁻, helps to keep wine from spoiling.', holds: 1.9 },
+  'HSO3^-': { called: 'hydrogen sulfite ions', met: 'The hydrogen sulfite ion, HSO₃⁻, helps to keep dried apricots from turning brown.', holds: 1.9 },
   'HCO3^-': { called: 'hydrogen carbonate ions', met: 'Baking soda contains the hydrogen carbonate ion, HCO₃⁻.', holds: 6.4 },
   'H2PO4^-': { called: 'dihydrogen phosphate ions', met: 'Many baking powders contain the dihydrogen phosphate ion, H₂PO₄⁻.', holds: 2.1 },
   'HPO4^2-': { called: 'hydrogen phosphate ions', met: 'Every cell of your body contains the hydrogen phosphate ion, HPO₄²⁻.', holds: 7.2 },
