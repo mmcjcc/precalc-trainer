@@ -168,7 +168,7 @@ function generate(seed: number, knobs: DifficultyKnobs = {}): ProblemInstance {
 export const formulaTemplate: TemplateDef = {
   id: 'tr.formula',
   title: 'Describe g from its formula',
-  description: 'Both f and g are written out, as on a worksheet: read the shifts, stretches and reflections off the formula of g, up to four at once.',
+  description: 'Both f and g are written out: read the shifts, stretches and reflections off the formula of g, up to four at once.',
   version: VERSION,
   knobs: [],
   generate,

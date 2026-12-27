@@ -6,7 +6,7 @@ import { featuresOf } from './answers'
 import { slopeAt, valueAt } from './curve'
 import { formatPoint, formatQuarter, isQuarter, joinPoints, near } from './format'
 import { canonicalEntries, GF_PATTERN_IDS, gradeGraphFeatures, type GfAnswer, type GfEntries } from './grade'
-import { WORKSHEET_TURNS, worksheetInstance } from './generate'
+import { SAMPLE_TURNS, sampleInstance } from './generate'
 
 function answerOf(seed: number): GfAnswer {
   const p = generateProblem('graphFeatures', 'gf.features', seed)
@@ -179,33 +179,33 @@ describe('gf.features generator', () => {
   }, 30_000)
 })
 
-describe('worksheet answers', () => {
-  const inst = worksheetInstance()
+describe('the fixed graph’s answers', () => {
+  const inst = sampleInstance()
   if (inst.answer.type !== 'graphFeatures') throw new Error('type')
   const ans = inst.answer
 
-  it('matches her worksheet', () => {
+  it('are the ones read off by hand', () => {
     expect(ans.shape).toBe('W')
     expect(ans.leftEnd).toBe('up')
     expect(ans.rightEnd).toBe('up')
-    expect(ans.turns).toEqual(WORKSHEET_TURNS)
-    expect(ans.increasing).toBe('(-2.5, 2) U (7.25, inf)')
-    expect(ans.decreasing).toBe('(-inf, -2.5) U (2, 7.25)')
+    expect(ans.turns).toEqual(SAMPLE_TURNS)
+    expect(ans.increasing).toBe('(-3, 1) U (6.5, inf)')
+    expect(ans.decreasing).toBe('(-inf, -3) U (1, 6.5)')
     expect(ans.globalMax).toBe('none')
-    expect(ans.globalMin).toBe('(7.25, -9.25)')
-    expect(ans.localMax).toBe('(2, 3.25)')
-    expect(ans.localMin).toBe('(-2.5, -5.5) and (7.25, -9.25)')
-    expect(featuresOf(WORKSHEET_TURNS).increasing).toBe(ans.increasing)
+    expect(ans.globalMin).toBe('(6.5, -7)')
+    expect(ans.localMax).toBe('(1, 5)')
+    expect(ans.localMin).toBe('(-3, -4.5) and (6.5, -7)')
+    expect(featuresOf(SAMPLE_TURNS).increasing).toBe(ans.increasing)
   })
 
   it('accepts commas, fractions, None, and extra spaces', () => {
     const grade = gradeGraphFeatures(ans, {
-      increasing: ' (-2.5, 2)  U  (7.25, inf) ',
-      decreasing: '(-inf, -5/2) or (2, 29/4)',
+      increasing: ' (-3, 1)  U  (6.5, inf) ',
+      decreasing: '(-inf, -3) or (1, 13/2)',
       globalMax: 'None',
-      globalMin: '(29/4, -37/4)',
-      localMax: '(2, 3.25)',
-      localMin: '(-5/2, -11/2), (29/4, -37/4)',
+      globalMin: '(13/2, -7)',
+      localMax: '(1, 5)',
+      localMin: '(-3, -9/2), (13/2, -7)',
     })
     expect(grade.correct).toBe(true)
     expect(grade.patterns).toEqual([])
@@ -246,30 +246,30 @@ describe('gf_ mistakes', () => {
 
   it('names the U between her local minimums, and the corrected "and" is right', () => {
     const ans = answerOf(1)
-    // The fixed worksheet is asserted above; here a generated W or any shape still teaches U.
-    const inst = worksheetInstance()
+    // The fixed graph is asserted above; here a generated W or any shape still teaches U.
+    const inst = sampleInstance()
     if (inst.answer.type !== 'graphFeatures') throw new Error('type')
     const sheet = inst.answer
-    const wrong = gradeGraphFeatures(sheet, withFields(sheet, { localMin: '(-2.5, -5.5) U (7.25, -9.25)' }))
+    const wrong = gradeGraphFeatures(sheet, withFields(sheet, { localMin: '(-3, -4.5) U (6.5, -7)' }))
     expect(wrong.fields.find((f) => f.id === 'localMin')?.pattern?.id).toBe('gf_union_between_points')
     expect(wrong.fields.filter((f) => f.id !== 'localMin').every((f) => f.status === 'ok')).toBe(true)
     expect(wrong.patterns.map((p) => p.id)).toEqual(['gf_union_between_points'])
-    expect(wrong.patterns[0]!.witness).toContain('(7.25, -9.25)')
+    expect(wrong.patterns[0]!.witness).toContain('(6.5, -7)')
     expect(wrong.patterns[0]!.witness).toMatch(/backwards/)
-    const fixed = gradeGraphFeatures(sheet, withFields(sheet, { localMin: '(-2.5, -5.5) and (7.25, -9.25)' }))
+    const fixed = gradeGraphFeatures(sheet, withFields(sheet, { localMin: '(-3, -4.5) and (6.5, -7)' }))
     expect(fixed.correct).toBe(true)
     // A generated problem's right answer still does not trip the pattern.
     expect(gradeGraphFeatures(ans, canonicalEntries(ans)).patterns).toEqual([])
   })
 
   it('keeps notation mistakes for interval typos, and a plain message has no pattern id', () => {
-    const inst = worksheetInstance()
+    const inst = sampleInstance()
     if (inst.answer.type !== 'graphFeatures') throw new Error('type')
     const ans = inst.answer
     const cases: [GfEntries, ErrorPatternId][] = [
       [withFields(ans, { decreasing: bracketInfinity(ans.decreasing) }), 'infinity_bracket'],
       [withFields(ans, { increasing: ans.increasing.split(' U ')[0]! }), 'dropped_union'],
-      [withFields(ans, { increasing: '(7.25, -2.5) U (2, inf)' }), 'backwards_interval'],
+      [withFields(ans, { increasing: '(6.5, -3) U (1, inf)' }), 'backwards_interval'],
     ]
     for (const [entries, id] of cases) {
       const grade = gradeGraphFeatures(ans, entries)

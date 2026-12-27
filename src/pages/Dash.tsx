@@ -1,5 +1,5 @@
 /**
- * Monster Dash: the earn-to-play mini-game. A monster she has caught runs and jumps over
+ * The earn-to-play mini-game (GAME_NAME). A monster she has caught runs and jumps over
  * subject-flavored obstacles (components/dash/DashGame.tsx); finishing a practice set with nothing
  * skipped earns one play that day (store/dash.ts), and the best score sticks for good. Rewards off
  * hides the game everywhere; this page then just says how to turn it on.
@@ -15,6 +15,7 @@ import { SPECIES } from '@/components/monsters/species'
 import { useFullScreenPage } from '@/components/appChrome'
 import { DashGame } from '@/components/dash/DashGame'
 import { useSideways } from '@/components/useBreakpoint'
+import { GAME_NAME } from '@/names'
 import { DASH_DAY_CAP, dashBestOf, dashTokens, dayKey, useEvents, useRewards, useRewardsOn, useStore } from '@/store'
 
 type Screen = { kind: 'menu' } | { kind: 'running'; seed: number } | { kind: 'over'; score: number; recorded: boolean }
@@ -70,7 +71,7 @@ export default function DashPage() {
   if (!rewardsOn && !testMode) {
     return (
       <div className="mx-auto max-w-xl px-4 py-6">
-        <h1 className="text-xl font-bold text-navy">Monster Dash</h1>
+        <h1 className="text-xl font-bold text-navy">{GAME_NAME}</h1>
         <p className="mt-2 text-navy-600">The game lives with the rewards. Turn rewards on in Settings to play.</p>
         <Link to="/settings" className="mt-3 inline-block font-semibold text-navy underline">
           Open Settings
@@ -112,7 +113,7 @@ export default function DashPage() {
   return (
     <div className={`mx-auto max-w-2xl px-4 ${bare ? '' : 'py-6'}`}>
       <div className={bare ? 'sr-only' : 'flex items-baseline justify-between gap-3'}>
-        <h1 className="text-xl font-bold text-navy">Monster Dash</h1>
+        <h1 className="text-xl font-bold text-navy">{GAME_NAME}</h1>
         <p className="text-sm text-navy-600" data-dash-tokens>
           {testMode ? 'practice mode — nothing saved' : `${tokenWord(tokens)} left today${best > 0 ? ` · best ${best}` : ''}`}
         </p>

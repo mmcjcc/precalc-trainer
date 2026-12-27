@@ -151,7 +151,7 @@ export function BulkPaste({ draft, label = 'Paste your notes' }: { draft: BulkDr
       <label className="flex flex-col gap-1">
         <span className="font-semibold text-navy">{label}</span>
         <span className="text-sm text-navy/80">
-          One card per line, like <span className="font-semibold">term - definition</span>. A list copied from Quizlet, Google Docs or a spreadsheet works too.
+          One card per line, like <span className="font-semibold">term - definition</span>. A list copied from another flashcard app, a document or a spreadsheet works too.
         </span>
         <textarea
           value={text}

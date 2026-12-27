@@ -11,7 +11,7 @@ export const PHASE_CHANGES: LessonDef = {
   id: 'phaseChanges',
   subject: 'Chemistry',
   title: 'Phase changes, heating curves and phase diagrams',
-  blurb: 'Vapor pressure and boiling, reading a heating curve, and which phase a point on a phase diagram is in. Chapter 13.',
+  blurb: 'Vapor pressure and boiling, reading a heating curve, and which phase a point on a phase diagram is in.',
   order: 8.971,
   templates: [VAPOR, HEATING, DIAGRAM],
   cards: CARDS,

@@ -560,7 +560,7 @@ const SET_LEAST = 3
 const SET_RIGHT = 1 / 3
 
 /**
- * What noteSetDone gets (it pays a Monster Dash play), or null when the run is no set she finished: ended early, too
+ * What noteSetDone gets (it pays a play in the running game), or null when the run is no set she finished: ended early, too
  * short, nearly all wrong, or half of it tapped through. A question that was changed under her is not part of the set.
  */
 function setDone(run: SatRunState): { setId: string; done: string[]; skipped: number } | null {

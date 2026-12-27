@@ -41,7 +41,8 @@ about itself (`TutorStatus`: which company, log in a file or in memory, on or of
 The tutor's question box now says "Your questions and the answers are saved, and a parent can read them." The Problem box
 on the Ask page says the same of the problem and the class.
 
-The SAT sentence says nothing about where the questions come from: `ld.worksheet` is four problems from a class handout.
+The SAT sentence says nothing about where the questions come from: `ld.worksheet` was four problems from a class handout.
+(Since 2026-12-26 its four are our own.)
 
 The report shows the text before it is copied: the last page she had open other than Home, Settings and About
 (`src/about/lastPage.ts`, memory only), a "Last problem" link when that page is not the problem itself (on a phone the way

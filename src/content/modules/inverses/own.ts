@@ -56,7 +56,7 @@ const MODULE = 'inverses' as const
 const KIND: OwnKind = {
   id: 'inverse',
   label: 'Find the inverse',
-  example: 'f(x) = cbrt(5x - 2) + 4',
+  example: 'f(x) = cbrt(4x - 3) + 2',
   input: 'either',
   vars: ['x', 'y'],
 }
@@ -268,7 +268,7 @@ function whyNot(f: MathNode): OwnResult {
   if (feat.fractionalPower) return fail('root_power', 'This has a fractional power of ', math('x'), ' in it, and ', `${FIT}.`)
   if (feat.fns.includes('abs')) return fail('absolute_value', 'This has an absolute value of ', math('x'), ' in it, which is not one-to-one, and ', `${FIT}.`)
   if (feat.fns.includes('cbrt')) {
-    return fail('cube_root_form', 'Here I check a cube root on its own plus a number, like ', math('cbrt(5x - 2) + 4'), ', with nothing multiplying it and only ', math('x'), ' to the first power inside.')
+    return fail('cube_root_form', 'Here I check a cube root on its own plus a number, like ', math('cbrt(4x - 3) + 2'), ', with nothing multiplying it and only ', math('x'), ' to the first power inside.')
   }
   if (feat.fns.length) return fail('function', `This has ${fnWords(feat.fns[0]!)} of `, math('x'), ' in it, and ', `${FIT}.`)
   if (feat.constants.length || feat.constFns.length) {

@@ -239,7 +239,7 @@ interface Actions {
    */
   openChest: (day: string, now?: number) => ChestReward | null
   /**
-   * One finished Monster Dash run (pages/Dash.tsx): logs `dash_run` — spending one of today's play
+   * One finished run in the running game (pages/Dash.tsx): logs `dash_run` — spending one of today's play
    * tokens (src/dash/tokens.ts) — and keeps the best score. False when no token is left today.
    */
   noteDashRun: (input: { runner: string; score: number; now?: number }) => boolean

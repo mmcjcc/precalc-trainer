@@ -10,6 +10,7 @@ import {
 } from '@/content'
 import { seedToBase36 } from '@/content/rng'
 import { satOpen } from '@/content/sat/gate'
+import { STORE } from '@/edition'
 import { useFullScreenPage } from '@/components/appChrome'
 import { ProblemGate } from '@/components/ContentGate'
 import { SatNotice } from '@/components/sat/SatNotice'
@@ -128,7 +129,7 @@ function StartScreen({ review, onStart }: { review: ReviewDef; onStart: (session
           {review.title}
         </h1>
         <p className="text-navy/80">
-          {review.satKind === 'sat-mixed'
+          {!STORE && review.satKind === 'sat-mixed'
             ? 'Problems are drawn from all four SAT Math domains weighted like the test (35% Algebra, 35% Advanced Math, 15% Problem-Solving and Data Analysis, 15% Geometry and Trigonometry), with at least one problem from each domain.'
             : review.satKind === 'sat-domain'
               ? `${count} problems drawn from this domain's mapped problem types, leaning toward ones you've missed or haven't tried.`

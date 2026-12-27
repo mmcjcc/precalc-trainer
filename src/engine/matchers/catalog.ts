@@ -468,55 +468,55 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
     title: 'U joins intervals, not points',
     lesson:
       'U joins intervals — sets of numbers. Between points that line reads as two intervals, and a point written that way can run backwards. A list of points uses "and" or a comma.',
-    example: '(-2.5, -5.5) U (7.25, -9.25) ✗ → (-2.5, -5.5) and (7.25, -9.25)',
+    example: '(-3, -4.5) U (6.5, -7) ✗ → (-3, -4.5) and (6.5, -7)',
   },
   gf_y_for_intervals: {
     id: 'gf_y_for_intervals',
     title: 'Increasing uses x-values',
     lesson:
       'Increasing and decreasing are about the x-axis: the inputs where the graph climbs or falls. The heights (y-values) name the points, not the intervals.',
-    example: '(-5.5, 3.25) U (-9.25, inf) ✗ → (-2.5, 2) U (7.25, inf)',
+    example: '(-4.5, 5) U (-7, inf) ✗ → (-3, 1) U (6.5, inf)',
   },
   gf_brackets_at_turns: {
     id: 'gf_brackets_at_turns',
     title: 'Parentheses at a turning point',
     lesson:
       'At a turning point the graph is flat for an instant, so it is not strictly increasing or decreasing there. Those x-values get parentheses, not brackets.',
-    example: '[-2.5, 2] U [7.25, inf) ✗ → (-2.5, 2) U (7.25, inf)',
+    example: '[-3, 1] U [6.5, inf) ✗ → (-3, 1) U (6.5, inf)',
   },
   gf_swapped_inc_dec: {
     id: 'gf_swapped_inc_dec',
     title: 'Increasing and decreasing are swapped',
     lesson:
       'Increasing is where the graph climbs as you read left to right. Decreasing is where it falls. The two intervals trade places if those words are swapped.',
-    example: 'increasing (-inf, -2.5) U (2, 7.25) ✗ → (-2.5, 2) U (7.25, inf)',
+    example: 'increasing (-inf, -3) U (1, 6.5) ✗ → (-3, 1) U (6.5, inf)',
   },
   gf_global_on_ray: {
     id: 'gf_global_on_ray',
     title: 'No highest point if it keeps rising',
     lesson:
       'A global max is the highest point the graph ever reaches. If an end climbs forever toward +∞, there is no highest point — write none. If an end falls forever toward −∞, there is no global min.',
-    example: 'global max (2, 3.25) ✗ → none',
+    example: 'global max (1, 5) ✗ → none',
   },
   gf_global_not_local: {
     id: 'gf_global_not_local',
     title: 'A global max or min is also local',
     lesson:
       'A turning point that is the global min is still a local min, and the same for a max. It belongs in the local list too.',
-    example: 'local min only (-2.5, -5.5) ✗ → (-2.5, -5.5) and (7.25, -9.25)',
+    example: 'local min only (-3, -4.5) ✗ → (-3, -4.5) and (6.5, -7)',
   },
   gf_not_turning_point: {
     id: 'gf_not_turning_point',
     title: 'Only the turning points',
     lesson:
       'A local max or min is a labeled turning point, where the graph changes from climbing to falling or back. A point that is not a turn does not count.',
-    example: 'local max (0, 0) ✗ → (2, 3.25)',
+    example: 'local max (0, 0) ✗ → (1, 5)',
   },
   gf_swapped_coordinates: {
     id: 'gf_swapped_coordinates',
     title: 'x first, then y',
     lesson: 'A point is (x, y): how far across, then how high. Reading the label backwards swaps the coordinates.',
-    example: '(-5.5, -2.5) ✗ → (-2.5, -5.5)',
+    example: '(-4.5, -3) ✗ → (-3, -4.5)',
   },
   // --- domain, range, composition (content maps FunctionMistakeKind → fn_*; engine writes the witness) ---
   fn_domain_forgot_denominator: {
@@ -849,13 +849,13 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
     id: 'lt_no_conversion',
     title: 'Convert nanometers to meters first',
     lesson: 'The speed of light is in meters per second, so a wavelength in nanometers has to become meters before you divide. Multiply by 10⁻⁹: the decimal point jumps nine places left.',
-    example: '620 nm → 620 m ✗ → 6.20 × 10⁻⁷ m',
+    example: '515 nm → 515 m ✗ → 5.15 × 10⁻⁷ m',
   },
   lt_conversion_backwards: {
     id: 'lt_conversion_backwards',
     title: '10⁻⁹ goes with nanometers, not 10⁹',
     lesson: 'A nanometer is a billionth of a meter, so nm becomes m by multiplying by 10⁻⁹. Multiplying by 10⁹, or dividing by 10⁻⁹ when you meant the other way, sends the decimal point the wrong direction.',
-    example: '620 nm → 6.20 × 10¹¹ m ✗ → 6.20 × 10⁻⁷ m',
+    example: '515 nm → 5.15 × 10¹¹ m ✗ → 5.15 × 10⁻⁷ m',
   },
   lt_multiplied: {
     id: 'lt_multiplied',
@@ -1232,19 +1232,19 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
     id: 'op_wrong_function',
     title: 'That value belongs to the other function',
     lesson: 'f and g are different functions, so their outputs are not interchangeable. Read the letter the question names, at that same input.',
-    example: 'f(−5) = 4 when g was asked ✗ → g(−5) = −3',
+    example: 'f(−1) = −2 when g was asked ✗ → g(−1) = 4',
   },
   op_sign_flipped: {
     id: 'op_sign_flipped',
     title: 'Below the x-axis is negative',
     lesson: 'A point under the x-axis has a negative height. Dropping the sign turns that output into its opposite.',
-    example: 'g(3) = 1 ✗ → g(3) = −1',
+    example: 'g(5) = 3 ✗ → g(5) = −3',
   },
   op_difference_reversed: {
     id: 'op_difference_reversed',
     title: 'g − f is not f − g',
     lesson: 'Subtraction cares about order. g(a) minus f(a) is the opposite of f(a) minus g(a), so swapping the two functions flips the sign.',
-    example: 'f(−4) − g(−4) = −5 ✗ → g(−4) − f(−4) = 5',
+    example: 'f(3) − g(3) = −8 ✗ → g(3) − f(3) = 8',
   },
   op_quotient_flipped: {
     id: 'op_quotient_flipped',
@@ -1256,37 +1256,37 @@ export const ERROR_PATTERNS: Record<ErrorPatternId, ErrorPatternInfo> = {
     id: 'op_order_reversed',
     title: 'f ∘ g means f on the outside',
     lesson: '(f ∘ g)(a) is f(g(a)): the inside function goes first, then the outside one. g(f(a)) is (g ∘ f)(a), the other order.',
-    example: '2x^2 + 4x + 1 for (g ∘ f) ✗ → 4x^2 + 8x + 3',
+    example: '3x^2 + 10 for (g ∘ f) ✗ → 9x^2 + 6x + 4',
   },
   op_product_for_composition: {
     id: 'op_product_for_composition',
     title: 'The circle is not multiplication',
     lesson: 'The circle in f ∘ g means composition: the inside output goes into the outside function. Multiplying the two outputs is a product, not a composition.',
-    example: 'f(4) · f(4) = 9 ✗ → f(f(4)) = 8',
+    example: 'f(4) · f(4) = 36 ✗ → f(f(4)) = 2',
   },
   op_composition_for_product: {
     id: 'op_composition_for_product',
     title: 'Side by side means multiply',
     lesson: '(fg)(a) and (gg)(a) have no circle, so they are products. Putting one function inside the other is a composition, a different calculation.',
-    example: 'g(g(2)) = 3 ✗ → g(2) · g(2) = 64',
+    example: 'g(g(4)) = 1 ✗ → g(4) · g(4) = 49',
   },
   op_undefined_missed: {
     id: 'op_undefined_missed',
     title: 'That value does not exist',
     lesson: 'If the input is not in the table, the curve has already stopped, or a denominator is 0, there is no number to give. The answer is the word undefined.',
-    example: '(f ∘ g)(−5) = 2 ✗ → undefined',
+    example: '(f ∘ g)(−7) = 2 ✗ → undefined',
   },
   op_minus_not_distributed: {
     id: 'op_minus_not_distributed',
     title: 'The minus sign reaches every term',
     lesson: 'Subtracting a function subtracts every term of it, not only the first. The signs of the other terms change too.',
-    example: '−3x^2 − 2x + 10 ✗ → −3x^2 + 18x − 6',
+    example: '(2x^2 + 5x − 4) − (x^2 − 3x + 6): x^2 + 2x + 2 ✗ → x^2 + 8x − 10',
   },
   op_inner_not_squared: {
     id: 'op_inner_not_squared',
     title: 'Square the whole inside',
     lesson: '(px + q)^2 is p^2 x^2 plus the cross term 2pq x plus q^2. Squaring each term on its own leaves that middle term out.',
-    example: '(8x + 2)^2 = 64x^2 + 4 ✗ → 64x^2 + 32x + 4',
+    example: '(5x + 3)^2 = 25x^2 + 9 ✗ → 25x^2 + 30x + 9',
   },
   // --- rational functions (precalculus Unit 2) ---
   rf_hole_as_asymptote: {

@@ -28,6 +28,10 @@ export const FONT_FROM_GOOGLE: boolean = !STORE
 export const SAT_NOTICE =
   'SAT® is a trademark registered by the College Board, which is not affiliated with, and does not endorse, this app.'
 
+/** Whose names the calculators have: on the About page, and the last line of the text for Google Play. */
+export const CALC_NOTICE =
+  'TI-84 Plus and TI-Nspire are trademarks of Texas Instruments, which is not affiliated with, and does not endorse, this app.'
+
 /**
  * What the app calls the exam practice. The exam's name belongs to the College Board. The family site simply says it. The
  * store app is for strangers and keeps to their rules for the name: it is in no title, button or link, and where a sentence

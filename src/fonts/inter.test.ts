@@ -42,6 +42,7 @@ describe('where Inter comes from', () => {
     expect(page).not.toMatch(HOSTS)
     expect(page).toContain('<title>High School Helper</title>')
     expect(page).not.toContain('Math & Science Trainer')
-    for (const kept of ['/favicon.svg', '/apple-touch-icon.png', '/manifest.webmanifest', '/start-check.js', '/config.js', '/src/main.tsx', '<title>']) expect(page).toContain(kept)
+    expect(page).not.toContain('manifest')
+    for (const kept of ['/favicon.svg', '/apple-touch-icon.png', '/start-check.js', '/config.js', '/src/main.tsx', '<title>']) expect(page).toContain(kept)
   })
 })

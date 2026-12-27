@@ -1,6 +1,6 @@
 /**
  * light.freq — ν = c / λ. Wavelength usually in nm (visible colors), sometimes already in m.
- * Across seeds: two-figure nm like 620, trailing-point nm like 700., and metres in scientific notation.
+ * Across seeds: two-figure nm like 610, trailing-point nm like 700., and metres in scientific notation.
  */
 import type { Rng } from '@/content/rng'
 import { prettySigFig } from '@/engine'
@@ -68,9 +68,9 @@ function fromMetres(rng: Rng, kind: 'scientific' | 'radio-standard'): LightDraft
 
 const scenarios = (): LightScenario[] => [
   {
-    id: 'book-orange',
+    id: 'orange-light',
     weight: 3,
-    draw: () => fromNm('620', 'Orange light has a wavelength of 620 nm.', 'book-orange'),
+    draw: () => fromNm('610', 'Orange light has a wavelength of 610 nm.', 'orange-light'),
   },
   {
     id: 'trailing-point',
@@ -125,10 +125,10 @@ export const freqTemplate = makeLightTemplate({
   id: 'light.freq',
   title: 'Frequency from wavelength',
   description: 'ν = c / λ. Visible wavelengths in nm, plus infrared, ultraviolet, microwave and radio in m.',
-  version: 1,
+  version: 2,
   knobs: [],
   instructions: INSTRUCTIONS,
   nudge: NUDGE_NM,
   scenarios,
-  fallback: fromNm('620', 'Orange light has a wavelength of 620 nm.', 'book-orange'),
+  fallback: fromNm('610', 'Orange light has a wavelength of 610 nm.', 'orange-light'),
 })

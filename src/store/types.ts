@@ -396,7 +396,7 @@ export type Ev =
     })
   | (EvBase & {
       /**
-       * One finished Monster Dash run (pages/Dash.tsx). Spends one of the day's play tokens, which finished
+       * One finished run in the running game (pages/Dash.tsx). Spends one of the day's play tokens, which finished
        * sets earn (src/dash/tokens.ts). No skill and no XP; the compaction drops it with its 60-day-old
        * neighbors — the best score survives in `RewardsState.dashBest`.
        */
@@ -505,7 +505,7 @@ export interface RewardsState {
    */
   caught?: string[]
   /**
-   * Monster Dash: the best score of any finished run, kept here so it outlives the compaction of old
+   * The running game: the best score of any finished run, kept here so it outlives the compaction of old
    * `dash_run` events. Absent: no run yet (or a slice from before the game).
    */
   dashBest?: number

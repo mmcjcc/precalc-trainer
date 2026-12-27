@@ -14,9 +14,9 @@ import { revenueDraft, type RevenueOptions } from './revenue'
 import { wallDraft, type WallOptions } from './wall'
 
 const first = <T,>(list: readonly T[]) => list[0]!
-const wall = (o: Partial<WallOptions> & Pick<WallOptions, 'P'>) => finishDraft(wallDraft({ unit: 'ft', divider: false, across: 'x', context: 'pigpen', places: null, ...o }), first)
+const wall = (o: Partial<WallOptions> & Pick<WallOptions, 'P'>) => finishDraft(wallDraft({ unit: 'ft', divider: false, across: 'x', context: 'pasture', places: null, ...o }), first)
 const pens = (o: Partial<PensOptions> & Pick<PensOptions, 'n' | 'P'>) =>
-  finishDraft(pensDraft({ unit: 'ft', wall: false, across: 'x', ask: 'combined', context: 'corral', places: null, ...o }), first)
+  finishDraft(pensDraft({ unit: 'ft', wall: false, across: 'x', ask: 'combined', context: 'paddock', places: null, ...o }), first)
 const numbers = (o: NumbersOptions) => finishDraft(numbersDraft(o), first)
 const revenue = (o: RevenueOptions) => finishDraft(revenueDraft(o), first)
 
@@ -31,7 +31,7 @@ const right = (a: OptimizationAnswer, id: string, typed: string, route: 'x' | 'y
 const named = (a: OptimizationAnswer, id: string, typed: string, mistake: string, route: 'x' | 'y' = 'x') => expect(grade(a, id, typed, route), `${id}: ${typed}`).toMatchObject({ verdict: 'mistake', mistake })
 const note = (a: OptimizationAnswer, id: string, typed: string) => expect(grade(a, id, typed).verdict, `${id}: ${typed}`).toBe('invalid')
 
-describe('the worksheet: a pigpen against a stone wall, 500 ft of fencing', () => {
+describe('a pasture beside a hedge, 500 ft of fencing', () => {
   const a = wall({ P: 500 })
 
   it('1. secondary 500 = 2x + y, in any equivalent form', () => {
@@ -93,7 +93,7 @@ describe('the worksheet: a pigpen against a stone wall, 500 ft of fencing', () =
   })
 })
 
-describe('the worksheet: three corrals side by side, 400 ft of fencing (4x + 6y = 400)', () => {
+describe('three paddocks in a row, 400 ft of fencing (4x + 6y = 400)', () => {
   const a = pens({ n: 3, P: 400 })
 
   it('10. secondary 4x + 6y = 400 and primary A = 3xy', () => {
@@ -133,7 +133,7 @@ describe('the worksheet: three corrals side by side, 400 ft of fencing (4x + 6y 
 })
 
 describe('more fences, worked by hand', () => {
-  it('15. two corrals, 600 ft: 3x + 4y = 600, x = 100, y = 75, 15,000 ft²', () => {
+  it('15. two paddocks, 600 ft: 3x + 4y = 600, x = 100, y = 75, 15,000 ft²', () => {
     const a = pens({ n: 2, P: 600 })
     right(a, 'secondary', '3x + 4y = 600')
     right(a, 'primary', 'A = 2xy')

@@ -13,7 +13,7 @@ export const UNIT_CONVERSION: LessonDef = {
   id: 'unitConversion',
   subject: 'Chemistry',
   title: 'Units, density and temperature',
-  blurb: 'Metric prefixes, conversions with several steps, density, Celsius, Kelvin and Fahrenheit, accuracy and percent error. Chapter 3.',
+  blurb: 'Metric prefixes, conversions with several steps, density, Celsius, Kelvin and Fahrenheit, accuracy and percent error.',
   // After significant figures (6), where courses.ts lists it, and before atoms (7).
   order: 6.5,
   templates: [PREFIX, CONVERT, DENSITY, TEMPERATURE, ERROR],

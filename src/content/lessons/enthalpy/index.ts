@@ -11,7 +11,7 @@ export const ENTHALPY: LessonDef = {
   id: 'enthalpy',
   subject: 'Chemistry',
   title: 'Enthalpy of reaction',
-  blurb: 'Heat as part of a balanced equation, Hess’s law, and heats of formation. Chapter 17.',
+  blurb: 'Heat as part of a balanced equation, Hess’s law, and heats of formation.',
   order: 8.979,
   templates: [EQUATION, HESS, FORMATION_HEATS],
   cards: CARDS,

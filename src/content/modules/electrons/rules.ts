@@ -40,7 +40,7 @@ export const LT_RULES: RuleCard[] = [
     id: LT_RULE_IDS.convert,
     title: 'Convert nanometers to meters first',
     body: 'c is in meters per second, so λ has to be in meters before you use it. 1 nm = 10⁻⁹ m, exactly: multiply the nanometers by 10⁻⁹ (the decimal point jumps nine places left). Do not multiply by 10⁹, and do not skip the conversion.',
-    example: '620 nm → 6.20 × 10⁻⁷ m     not 620 m, and not 6.20 × 10¹¹ m',
+    example: '515 nm → 5.15 × 10⁻⁷ m     not 515 m, and not 5.15 × 10¹¹ m',
   },
   {
     id: LT_RULE_IDS.energy,

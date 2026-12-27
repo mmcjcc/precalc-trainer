@@ -2,7 +2,7 @@ import { registerModule, retireTemplate } from '@/content/registry'
 import type { ModuleDef } from '@/content/types'
 import { SD_MODULE_ID } from './build'
 import { factorTemplate } from './factor'
-import { longTemplate, worksheetTemplate } from './long'
+import { fourTemplate, longTemplate } from './long'
 import { SD_RULES } from './rules'
 import { tableTemplate } from './table'
 import { valueTemplate } from './value'
@@ -12,7 +12,7 @@ export { LD_ROUND, SD_FIRST_KEY, SD_KEYS, cellKey, divisionWork, gradeDivisionSt
 export type { SdCell, SdPart, SdTableEntries } from './grade'
 export { SD_MODULE_ID, factorSlip, sdPrompt, sdSelfTest, sdStageOf, sdTrapKinds } from './build'
 export type { PolyDivisionAnswer, PolyDivisionQuestion, PolyDivisionStage, PolyDivisionStageId } from './build'
-export { LD_WORKSHEET, ldProblem } from './long'
+export { LD_FOUR, ldProblem } from './long'
 
 /**
  * Dividing polynomials (precalculus Unit 2, polynomial half). Synthetic division, three templates: the
@@ -37,4 +37,4 @@ export const polyDivisionModule: ModuleDef = {
 }
 
 registerModule(polyDivisionModule)
-retireTemplate({ moduleId: SD_MODULE_ID, template: worksheetTemplate, successor: longTemplate.id })
+retireTemplate({ moduleId: SD_MODULE_ID, template: fourTemplate, successor: longTemplate.id })

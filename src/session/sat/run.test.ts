@@ -283,7 +283,7 @@ describe('the end', () => {
     expect(s().satResults).toEqual([])
     expect(localStorage.getItem(SAT_RUN_KEY)).toBeNull()
   })
-  it('ten quick taps are no finished set (no Monster Dash play)', () => {
+  it('ten quick taps are no finished set (no play in the running game)', () => {
     finishRun(playThrough(fresh(), [], 2), NOW)
     expect(s().satResults).toHaveLength(1)
     expect(s().events.some((e) => e.t === 'set_done')).toBe(false)

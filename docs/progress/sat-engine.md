@@ -534,7 +534,7 @@ Every finding was real. Each has a test that failed before the fix, except the t
 - **Old answers**: a slot has `checkedAt`. At the end, answers checked more than 60 days ago are not handed to the log again. A mark
   "logged" would be wrong when storage was full: the run is saved then, the log is not.
 - **Day streak**: answers from an earlier day never move it back. A last day in the future (a clock that ran ahead) still resets.
-- **`set_done`** (Monster Dash play, set quests) needs three counted questions and a third of them right. Questions updated under
+- **`set_done`** (a play in the running game, set quests) needs three counted questions and a third of them right. Questions updated under
   her are left out of the count.
 - **Letters**: see Decisions. The guesser who picks the least used letter now gets 0.25 to 0.27 overall and 0.21 to 0.29 on the last
   question, over all 28 skills with practice questions (250 runs each, before the Quick 10 change below; the kept test ran after it).

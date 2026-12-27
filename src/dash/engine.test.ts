@@ -1,5 +1,5 @@
 /**
- * Monster Dash's pure game, replayed. The auto-player proves every seed is playable to the speed
+ * The running game, replayed. The auto-player proves every seed is playable to the speed
  * cap: the spawn gap's floor keeps a cleared jump from landing inside the next obstacle, and a
  * late, just-in-time jumper must therefore survive as long as it keeps jumping.
  */

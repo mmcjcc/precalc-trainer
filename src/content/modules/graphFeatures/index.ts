@@ -6,7 +6,7 @@ import { GF_RULES } from './rules'
 export { GF_RULE_IDS, GF_RULES } from './rules'
 export { canonicalEntries, gradeGraphFeatures, GF_PATTERN_IDS } from './grade'
 export type { GfAnswer, GfEntries, GfFieldGrade, GfGrade } from './grade'
-export { worksheetInstance, WORKSHEET_TURNS } from './generate'
+export { sampleInstance, SAMPLE_TURNS } from './generate'
 export { slopeAt, valueAt } from './curve'
 
 /**

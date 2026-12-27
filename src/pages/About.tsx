@@ -9,7 +9,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { lastPage, lastProblem } from '@/about/lastPage'
-import { APP_NAME, EXAM, FONT_FROM_GOOGLE, SAT_NOTICE, STORE_CONTACT, VERSION } from '@/appInfo'
+import { APP_NAME, CALC_NOTICE, EXAM, FONT_FROM_GOOGLE, SAT_NOTICE, STORE_CONTACT, VERSION } from '@/appInfo'
 import { STORE } from '@/edition'
 import { attemptPath } from '@/problem/ownUrl'
 import type { TutorStatus } from '@/shared/tutor'
@@ -277,6 +277,10 @@ export function AboutPage() {
           {STORE && 'The exam practice is for the SAT® exam. Every question in it is our own. '}
           {SAT_NOTICE}
         </p>
+      </Card>
+
+      <Card title="Calculator steps">
+        <p>The calculator steps are written for the TI-84 Plus CE and the TI-Nspire CX II. {CALC_NOTICE}</p>
       </Card>
 
       {canReport && <ReportCard />}

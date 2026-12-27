@@ -6,10 +6,9 @@ Branch `sat-language` in `C:\work\satrw`, forked from e1b74cd.
 
 A new class `satrw` "SAT Reading & Writing" with the four section domains as units; phase 1 fills
 the two generable ones (Expression of Ideas → `rwTransitions`; Standard English Conventions →
-`rwBoundaries`, `rwFormSense`). Every item is a digital-SAT-style blank completion ("Which choice
-completes the text so that it conforms to the conventions of Standard English?" / "…with the most
-logical transition?") with four options, exactly one correct, each wrong option carrying a named
-`rw_` mistake and a nudge. New `satrw` answer type + `SatRwFlow` (modeled on the house choice
+`rwBoundaries`, `rwFormSense`). Every item is a short text with a blank and four options, exactly one
+correct, each wrong option carrying a named `rw_` mistake and a nudge. (The question above the text has
+had words of our own since 2026-12-24: `language.ts`.) New `satrw` answer type + `SatRwFlow` (modeled on the house choice
 flows), options shuffled deterministically per seed so the right letter varies. New monster species
 "The Clause Splicer" appended to species.ts. The two reading domains stay empty until an authored
 item bank exists — generated prose cannot honestly test reading comprehension.

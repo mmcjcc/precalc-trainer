@@ -103,7 +103,7 @@ export interface OptFigureSpec {
   whole: boolean
   /** A wall along the top edge: no fence there. */
   wall: boolean
-  /** The wall's name, drawn on it: "stone wall", "barn". */
+  /** The wall's name, drawn on it: "hedge", "barn". */
   wallLabel: string
   /** The letter of the sides across the row (the ends and the dividers), and of the sides along it. */
   across: 'x' | 'y'
@@ -1462,12 +1462,12 @@ export type AnswerSpec =
       question: 'table' | 'value' | 'factor' | 'long'
       /**
        * f(x) in standard form, app syntax: "2x^3 - 3x^2 - 5". For `long` it is the quotient to work out,
-       * as her worksheet prints it: "(x^3 + 3x^2 + 2x - 5)/(x^2 + 1)".
+       * as one fraction: "(x^3 + 2x^2 + 4x - 1)/(x^2 + 3)".
        */
       f: string
       /** The number that makes the divisor zero, exact app syntax: "2", "-2". Empty for `long`. */
       c: string
-      /** The divisor as it is shown, app syntax: "x - 2", "x + 2" (never "x - (-2)"); "x^2 + 1" for `long`. */
+      /** The divisor as it is shown, app syntax: "x - 2", "x + 2" (never "x - (-2)"); "x^2 + 3" for `long`. */
       divisor: string
       /**
        * Long division only: the ENGINE's `longDivision(dividend, divisor)`, round by round. Grade every box

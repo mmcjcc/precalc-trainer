@@ -525,7 +525,7 @@
     "truth": "fact",
     "stimulus": {
       "kind": "text",
-      "text": "In the Niassa reserve in Mozambique, a small wild bird called the honeyguide leads people to bees' nests. Both sides gain: the people take the honey, and the bird eats the wax that is left behind. Yao honey hunters ask for the bird's help with a special call, a loud trill followed by a grunt. To test the call, researchers walked through the reserve while they played recordings. When the recording was of ordinary words or of another bird, a honeyguide led them about a third of the time. When it was the Yao call, that figure rose to about two-thirds."
+      "text": "In the Niassa reserve in Mozambique, a small wild bird called the honeyguide leads people to bees' nests. Both sides gain: the people take the honey, and the bird eats the wax that is left behind. Yao honey hunters ask for the bird's help with a special call: a rolled \"brrr\" that ends in a short \"hm.\" To test the call, researchers walked through the reserve while they played recordings. When the recording was of ordinary words or of another bird, a honeyguide led them about a third of the time. When it was the Yao call, that figure rose to about two-thirds."
     },
     "question": "What does the text say about the call that Yao honey hunters use?",
     "choices": [
@@ -576,9 +576,10 @@
           "alsoDefensible": []
         }
       ],
-      "facts": "confirmed by the fact checker in an earlier version; the text has not changed since, only the choices",
+      "facts": "confirmed by the fact checker in an earlier version; since then the choices have changed, and in the text the words for the sound of the call",
       "tone": "nothing flagged by the readers; no separate reading of the whole bank",
-      "date": "2026-12-24"
+      "date": "2026-12-24",
+      "corrected": "2026-12-26, after the last read, in the text only: the sound of the call in other words; no choice and no reason is about it"
     }
   },
   {

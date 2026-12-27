@@ -2,6 +2,8 @@ import { defineConfig } from 'vitest/config'
 import type { Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
+import { rmSync } from 'node:fs'
+import { join } from 'node:path'
 import { fileURLToPath, URL } from 'node:url'
 import { satBankPlugin } from './src/content/sat/bankShip.ts'
 import { storePage } from './src/fonts/storePage.ts'
@@ -79,6 +81,9 @@ const forTheStore = (): Plugin => {
     name: 'store-page',
     configResolved: (config) => void (store = config.env.VITE_EDITION === 'store'),
     transformIndexHtml: { order: 'pre', handler: (html) => (store ? storePage(html) : html) },
+    writeBundle: ({ dir }) => {
+      if (store && dir) rmSync(join(dir, 'manifest.webmanifest'), { force: true })
+    },
   }
 }
 

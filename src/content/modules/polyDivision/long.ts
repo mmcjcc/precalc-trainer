@@ -66,8 +66,9 @@ interface LdBuild {
   /** Highest power first. */
   dividend: readonly number[]
   divisor: readonly number[]
-  /** What the problem is built around: "full", "placeholder", "signs", "worksheet". */
+  /** What the problem is built around: "full", "placeholder", "signs", "four". */
   scenario: string
+  version?: number
 }
 
 /** The slip a problem leans toward, by where the division is most likely to go wrong. Plain text: the catalog has no names for these yet. */
@@ -106,6 +107,7 @@ export function ldProblem(dividend: readonly number[], divisor: readonly number[
 
 function buildLong(b: LdBuild): ProblemInstance {
   const where = `${b.templateId}/${b.seed}`
+  const version = b.version ?? VERSION
   const problem = ldProblem(b.dividend, b.divisor)
   if (problem) throw new Error(`${where}: ${problem}`)
   const d = longDivision(polyText(b.dividend), polyText(b.divisor))!
@@ -132,11 +134,11 @@ function buildLong(b: LdBuild): ProblemInstance {
   const rounds = d.rounds.map((r, i) => `round ${i + 1}: ${polyShow(r.term)}, product ${polyShow(r.product)}, leaving ${polyShow(r.difference)}`)
 
   return {
-    id: problemId(SD_MODULE_ID, b.templateId, VERSION, b.seed),
+    id: problemId(SD_MODULE_ID, b.templateId, version, b.seed),
     moduleId: SD_MODULE_ID,
     templateId: b.templateId,
     skill: b.templateId,
-    genVersion: VERSION,
+    genVersion: version,
     seed: b.seed >>> 0,
     knobs: b.knobs,
     kind: 'polyDivision',
@@ -182,9 +184,9 @@ const INSTRUCTIONS =
 // ---------------------------------------------------------------------------
 
 /**
- * `full`: a divisor with all three terms. `placeholder`: the divisor skips its x term (x^2 + 1 on her
- * worksheet), so the product skips a column. `signs`: negative terms in the divisor and the quotient, so
- * the subtraction turns on its signs.
+ * `full`: a divisor with all three terms. `placeholder`: the divisor skips its x term (x^2 + 3), so the
+ * product skips a column. `signs`: negative terms in the divisor and the quotient, so the subtraction
+ * turns on its signs.
  */
 const SCENARIOS: readonly { id: 'full' | 'placeholder' | 'signs'; weight: number }[] = [
   { id: 'full', weight: 4 },
@@ -238,16 +240,17 @@ export const longTemplate: TemplateDef = {
 // skill; kept so a saved attempt, a link and the history of it still open.
 // ---------------------------------------------------------------------------
 
-/** The four divisions: dividend and divisor, highest power first. */
-export const LD_WORKSHEET: readonly { n: number; dividend: readonly number[]; divisor: readonly number[] }[] = [
-  { n: 5, dividend: [1, 3, 2, -5], divisor: [1, 0, 1] },
-  { n: 6, dividend: [2, -3, 4, 7], divisor: [1, -1, 2] },
-  { n: 7, dividend: [3, 5, -2, 6], divisor: [1, 2, -3] },
-  { n: 8, dividend: [4, -7, 3, -8], divisor: [1, -3, 4] },
+/** The four divisions: dividend and divisor, highest power first. Version 2 (2026-12-26): other numbers. */
+export const LD_FOUR: readonly { dividend: readonly number[]; divisor: readonly number[] }[] = [
+  { dividend: [1, 2, 4, -1], divisor: [1, 0, 3] },
+  { dividend: [2, -5, 10, -7], divisor: [1, -1, 4] },
+  { dividend: [3, 8, -3, -5], divisor: [1, 2, -4] },
+  { dividend: [4, -13, 9, 7], divisor: [1, -3, 2] },
 ]
+const FOUR_VERSION = 2
 
-function generateWorksheet(seed: number, knobs: DifficultyKnobs = {}): ProblemInstance {
-  const w = LD_WORKSHEET[(seed >>> 0) % LD_WORKSHEET.length]!
+function generateFour(seed: number, knobs: DifficultyKnobs = {}): ProblemInstance {
+  const w = LD_FOUR[(seed >>> 0) % LD_FOUR.length]!
   return buildLong({
     templateId: 'ld.worksheet',
     seed,
@@ -256,15 +259,16 @@ function generateWorksheet(seed: number, knobs: DifficultyKnobs = {}): ProblemIn
     instructions: INSTRUCTIONS,
     dividend: w.dividend,
     divisor: w.divisor,
-    scenario: 'worksheet',
+    scenario: 'four',
+    version: FOUR_VERSION,
   })
 }
 
-export const worksheetTemplate: TemplateDef = {
+export const fourTemplate: TemplateDef = {
   id: 'ld.worksheet',
   title: 'Long division, four set problems',
   description: 'Four long divisions of a cubic by a quadratic, each worked one checked step at a time.',
-  version: VERSION,
+  version: FOUR_VERSION,
   knobs: [],
-  generate: generateWorksheet,
+  generate: generateFour,
 }

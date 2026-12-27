@@ -11,7 +11,7 @@ export const ACIDS_BASES: LessonDef = {
   id: 'acidsBases',
   subject: 'Chemistry',
   title: 'Acids, bases and conjugate pairs',
-  blurb: 'Who gives the proton and who takes it, conjugate pairs, and strong against weak. Chapter 21.',
+  blurb: 'Who gives the proton and who takes it, conjugate pairs, and strong against weak.',
   order: 8.988,
   templates: [CONJUGATE, ROLES, STRENGTH],
   cards: CARDS,

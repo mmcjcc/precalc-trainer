@@ -2,7 +2,11 @@
  * The SAT skill map. Math: the four content domains and their 19 skills. Reading and Writing: its four domains and 11
  * skills, in lists of their own, because the class sets, the reviews and the quests walk the math lists.
  * The questions of a skill are the item files in content/sat/items; `types` only names the class lessons behind it.
+ *
+ * The family site calls the domains and skills what the College Board calls them, so that they match a score report. The
+ * store app has names of its own (courses.store.test.ts); "Algebra", "Area and volume" and "Circles" are plain words.
  */
+import { STORE } from '@/edition'
 import type { ModuleId } from '@/shared/types'
 import { getModule, hasModule } from '../registry'
 import type { SatMathSkillId, SatRwSkillId, SatSkillId } from './types'
@@ -15,7 +19,6 @@ export interface SatDomainDef {
   unitId: string
   /** Review id for the 8-problem domain practice set. */
   reviewId: string
-  /** Official College Board domain name. */
   title: string
   /** Share of the SAT Math section (sums to 1). */
   share: number
@@ -32,7 +35,6 @@ export interface SatSkillDef {
   id: SatMathSkillId
   section: 'math'
   domainId: SatDomainId
-  /** Official College Board skill name. */
   title: string
   /** The class lessons behind this skill, in curriculum (`ModuleDef.order`) order; empty when no class teaches it. */
   types: readonly SatTypeRef[]
@@ -73,7 +75,7 @@ export const SAT_DOMAINS: readonly SatDomainDef[] = [
     id: 'advanced-math',
     unitId: 'sat-advanced-math',
     reviewId: 'sat-advanced-math',
-    title: 'Advanced Math',
+    title: STORE ? 'Quadratics and functions' : 'Advanced Math',
     share: 0.35,
     shareLabel: 'About 35%',
   },
@@ -81,7 +83,7 @@ export const SAT_DOMAINS: readonly SatDomainDef[] = [
     id: 'data-analysis',
     unitId: 'sat-data-analysis',
     reviewId: 'sat-data-analysis',
-    title: 'Problem-Solving and Data Analysis',
+    title: STORE ? 'Percents, data and chance' : 'Problem-Solving and Data Analysis',
     share: 0.15,
     shareLabel: 'About 15%',
   },
@@ -89,7 +91,7 @@ export const SAT_DOMAINS: readonly SatDomainDef[] = [
     id: 'geometry-trig',
     unitId: 'sat-geometry-trig',
     reviewId: 'sat-geometry-trig',
-    title: 'Geometry and Trigonometry',
+    title: STORE ? 'Geometry and trig' : 'Geometry and Trigonometry',
     share: 0.15,
     shareLabel: 'About 15%',
   },
@@ -107,14 +109,14 @@ export const SAT_SKILLS: readonly SatSkillDef[] = [
     id: 'alg.linear-eq-1v',
     section: 'math',
     domainId: 'algebra',
-    title: 'Linear equations in one variable',
+    title: STORE ? 'Solving linear equations' : 'Linear equations in one variable',
     types: [],
   },
   {
     id: 'alg.linear-functions',
     section: 'math',
     domainId: 'algebra',
-    title: 'Linear functions',
+    title: STORE ? 'Lines and linear functions' : 'Linear functions',
     // Slopes of parallel and perpendicular lines, equations of lines.
     types: [
       { moduleId: 'geoParallel', templateIds: ['gl3.slopes'] },
@@ -124,7 +126,7 @@ export const SAT_SKILLS: readonly SatSkillDef[] = [
     id: 'alg.linear-eq-2v',
     section: 'math',
     domainId: 'algebra',
-    title: 'Linear equations in two variables',
+    title: STORE ? 'Linear equations with x and y' : 'Linear equations in two variables',
     types: [
       { moduleId: 'geoParallel', templateIds: ['gl3.slopes'] },
     ],
@@ -133,7 +135,7 @@ export const SAT_SKILLS: readonly SatSkillDef[] = [
     id: 'alg.systems-linear',
     section: 'math',
     domainId: 'algebra',
-    title: 'Systems of two linear equations in two variables',
+    title: STORE ? 'Systems of equations' : 'Systems of two linear equations in two variables',
     types: [
       { moduleId: 'linearSystems', templateIds: ['sy.two', 'sy.words'] },
     ],
@@ -142,7 +144,7 @@ export const SAT_SKILLS: readonly SatSkillDef[] = [
     id: 'alg.linear-inequalities',
     section: 'math',
     domainId: 'algebra',
-    title: 'Linear inequalities in one or two variables',
+    title: STORE ? 'Inequalities' : 'Linear inequalities in one or two variables',
     types: [
       { moduleId: 'inequalities', templateIds: ['ineq.linear', 'ineq.distribute', 'ineq.fraction', 'ineq.compound'] },
     ],
@@ -153,7 +155,7 @@ export const SAT_SKILLS: readonly SatSkillDef[] = [
     id: 'adv.equivalent-expressions',
     section: 'math',
     domainId: 'advanced-math',
-    title: 'Equivalent expressions',
+    title: STORE ? 'Rewriting expressions' : 'Equivalent expressions',
     types: [
       { moduleId: 'composition', templateIds: ['comp.expr'] },
       { moduleId: 'factoring', templateIds: ['fa.gcf', 'fa.squares', 'fa.cubes', 'fa.trinomial', 'fa.grouping', 'fa.complete'] },
@@ -164,7 +166,7 @@ export const SAT_SKILLS: readonly SatSkillDef[] = [
     id: 'adv.nonlinear-equations',
     section: 'math',
     domainId: 'advanced-math',
-    title: 'Nonlinear equations in one variable and systems of equations in two variables',
+    title: STORE ? 'Quadratic and other equations' : 'Nonlinear equations in one variable and systems of equations in two variables',
     types: [
       { moduleId: 'polyZeros', templateIds: ['pz.zeros'] },
       { moduleId: 'rationalFns', templateIds: ['rf.equation'] },
@@ -175,7 +177,7 @@ export const SAT_SKILLS: readonly SatSkillDef[] = [
     id: 'adv.nonlinear-functions',
     section: 'math',
     domainId: 'advanced-math',
-    title: 'Nonlinear functions (quadratic, exponential, polynomial, rational, radical, absolute value)',
+    title: STORE ? 'Curves: quadratic, exponential and more' : 'Nonlinear functions (quadratic, exponential, polynomial, rational, radical, absolute value)',
     types: [
       { moduleId: 'graphFeatures', templateIds: ['gf.features'] },
       { moduleId: 'composition', templateIds: ['comp.value'] },
@@ -191,7 +193,7 @@ export const SAT_SKILLS: readonly SatSkillDef[] = [
     id: 'psda.ratios-rates',
     section: 'math',
     domainId: 'data-analysis',
-    title: 'Ratios, rates, proportional relationships and units',
+    title: STORE ? 'Ratios, rates and units' : 'Ratios, rates, proportional relationships and units',
     types: [
       { moduleId: 'geoRatios', templateIds: ['gr.proportion'] },
     ],
@@ -200,42 +202,42 @@ export const SAT_SKILLS: readonly SatSkillDef[] = [
     id: 'psda.percentages',
     section: 'math',
     domainId: 'data-analysis',
-    title: 'Percentages',
+    title: STORE ? 'Percents' : 'Percentages',
     types: [],
   },
   {
     id: 'psda.one-var-data',
     section: 'math',
     domainId: 'data-analysis',
-    title: 'One-variable data (distributions, center and spread)',
+    title: STORE ? 'Averages and spread' : 'One-variable data (distributions, center and spread)',
     types: [],
   },
   {
     id: 'psda.two-var-data',
     section: 'math',
     domainId: 'data-analysis',
-    title: 'Two-variable data (models and scatterplots)',
+    title: STORE ? 'Scatterplots and trends' : 'Two-variable data (models and scatterplots)',
     types: [],
   },
   {
     id: 'psda.probability',
     section: 'math',
     domainId: 'data-analysis',
-    title: 'Probability and conditional probability',
+    title: STORE ? 'Probability' : 'Probability and conditional probability',
     types: [],
   },
   {
     id: 'psda.inference',
     section: 'math',
     domainId: 'data-analysis',
-    title: 'Inference from sample statistics and margin of error',
+    title: STORE ? 'Samples and margin of error' : 'Inference from sample statistics and margin of error',
     types: [],
   },
   {
     id: 'psda.claims',
     section: 'math',
     domainId: 'data-analysis',
-    title: 'Evaluating statistical claims (observational studies and experiments)',
+    title: STORE ? 'Studies and experiments' : 'Evaluating statistical claims (observational studies and experiments)',
     types: [],
   },
 
@@ -255,7 +257,7 @@ export const SAT_SKILLS: readonly SatSkillDef[] = [
     id: 'geo.lines-angles-triangles',
     section: 'math',
     domainId: 'geometry-trig',
-    title: 'Lines, angles and triangles',
+    title: STORE ? 'Angles and triangles' : 'Lines, angles and triangles',
     types: [
       { moduleId: 'geoSegments', templateIds: ['gs.addition', 'gs.midpoint', 'gs.coord'] },
       { moduleId: 'geoAngles', templateIds: ['ga.addition', 'ga.bisector', 'ga.pairs', 'ga.words'] },
@@ -272,7 +274,7 @@ export const SAT_SKILLS: readonly SatSkillDef[] = [
     id: 'geo.right-triangles-trig',
     section: 'math',
     domainId: 'geometry-trig',
-    title: 'Right triangles and trigonometry',
+    title: STORE ? 'Right triangles and trig' : 'Right triangles and trigonometry',
     types: [
       { moduleId: 'rightTriangle', templateIds: ['rt.ratios', 'rt.special', 'rt.side', 'rt.angle'] },
       { moduleId: 'unitCircle', templateIds: ['uc.exact'] },
@@ -299,25 +301,25 @@ export const SAT_SKILLS: readonly SatSkillDef[] = [
 
 /** In test order. */
 export const SAT_RW_DOMAINS: readonly SatRwDomainDef[] = [
-  { id: 'craft', unitId: 'satrw-craft', title: 'Craft and Structure', share: 0.28, shareLabel: 'About 28%' },
-  { id: 'info', unitId: 'satrw-info', title: 'Information and Ideas', share: 0.26, shareLabel: 'About 26%' },
-  { id: 'conventions', unitId: 'satrw-conventions', title: 'Standard English Conventions', share: 0.26, shareLabel: 'About 26%' },
-  { id: 'expression', unitId: 'satrw-expression', title: 'Expression of Ideas', share: 0.2, shareLabel: 'About 20%' },
+  { id: 'craft', unitId: 'satrw-craft', title: STORE ? 'Words and how texts work' : 'Craft and Structure', share: 0.28, shareLabel: 'About 28%' },
+  { id: 'info', unitId: 'satrw-info', title: STORE ? 'What a text says' : 'Information and Ideas', share: 0.26, shareLabel: 'About 26%' },
+  { id: 'conventions', unitId: 'satrw-conventions', title: STORE ? 'Grammar and punctuation' : 'Standard English Conventions', share: 0.26, shareLabel: 'About 26%' },
+  { id: 'expression', unitId: 'satrw-expression', title: STORE ? 'Putting ideas together' : 'Expression of Ideas', share: 0.2, shareLabel: 'About 20%' },
 ]
 
 /** The skills of the Reading and Writing section, in test order. The order inside a domain is ours. */
 export const SAT_RW_SKILLS: readonly SatRwSkillDef[] = [
-  { id: 'rw.wic', section: 'rw', domainId: 'craft', title: 'Words in context', types: [] },
-  { id: 'rw.tsp', section: 'rw', domainId: 'craft', title: 'Text structure and purpose', types: [] },
-  { id: 'rw.ctc', section: 'rw', domainId: 'craft', title: 'Cross-text connections', types: [] },
-  { id: 'rw.cid', section: 'rw', domainId: 'info', title: 'Central ideas and details', types: [] },
-  { id: 'rw.coe-text', section: 'rw', domainId: 'info', title: 'Command of evidence: texts', types: [] },
-  { id: 'rw.coe-data', section: 'rw', domainId: 'info', title: 'Command of evidence: tables and graphs', types: [] },
-  { id: 'rw.inf', section: 'rw', domainId: 'info', title: 'Inferences', types: [] },
-  { id: 'rw.boundaries', section: 'rw', domainId: 'conventions', title: 'Boundaries', types: [{ moduleId: 'rwBoundaries' as ModuleId, templateIds: ['rb.join', 'rb.inside'] }] },
-  { id: 'rw.form', section: 'rw', domainId: 'conventions', title: 'Form, structure and sense', types: [{ moduleId: 'rwFormSense' as ModuleId, templateIds: ['rf.agree', 'rf.pronoun'] }] },
-  { id: 'rw.trans', section: 'rw', domainId: 'expression', title: 'Transitions', types: [{ moduleId: 'rwTransitions' as ModuleId, templateIds: ['rt.pick'] }] },
-  { id: 'rw.rs', section: 'rw', domainId: 'expression', title: 'Rhetorical synthesis', types: [] },
+  { id: 'rw.wic', section: 'rw', domainId: 'craft', title: STORE ? 'The word that fits' : 'Words in context', types: [] },
+  { id: 'rw.tsp', section: 'rw', domainId: 'craft', title: STORE ? 'How a text is built, and why' : 'Text structure and purpose', types: [] },
+  { id: 'rw.ctc', section: 'rw', domainId: 'craft', title: STORE ? 'Two texts on one topic' : 'Cross-text connections', types: [] },
+  { id: 'rw.cid', section: 'rw', domainId: 'info', title: STORE ? 'Main ideas and details' : 'Central ideas and details', types: [] },
+  { id: 'rw.coe-text', section: 'rw', domainId: 'info', title: STORE ? 'Evidence from a text' : 'Command of evidence: texts', types: [] },
+  { id: 'rw.coe-data', section: 'rw', domainId: 'info', title: STORE ? 'Evidence from a table or graph' : 'Command of evidence: tables and graphs', types: [] },
+  { id: 'rw.inf', section: 'rw', domainId: 'info', title: STORE ? 'What follows from a text' : 'Inferences', types: [] },
+  { id: 'rw.boundaries', section: 'rw', domainId: 'conventions', title: STORE ? 'Punctuating sentences' : 'Boundaries', types: [{ moduleId: 'rwBoundaries' as ModuleId, templateIds: ['rb.join', 'rb.inside'] }] },
+  { id: 'rw.form', section: 'rw', domainId: 'conventions', title: STORE ? 'Verbs, pronouns and agreement' : 'Form, structure and sense', types: [{ moduleId: 'rwFormSense' as ModuleId, templateIds: ['rf.agree', 'rf.pronoun'] }] },
+  { id: 'rw.trans', section: 'rw', domainId: 'expression', title: STORE ? 'Transition words' : 'Transitions', types: [{ moduleId: 'rwTransitions' as ModuleId, templateIds: ['rt.pick'] }] },
+  { id: 'rw.rs', section: 'rw', domainId: 'expression', title: STORE ? 'From notes to a sentence' : 'Rhetorical synthesis', types: [] },
 ]
 
 /** Any skill of either section. */

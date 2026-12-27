@@ -1,7 +1,7 @@
 /**
  * gf.features — a seeded graph with labelled turning points.
  *
- * W: local min, local max, local min, both ends up (her worksheet shape).
+ * W: local min, local max, local min, both ends up.
  * M: the mirror, both ends down.
  * S: one local max and one local min, ends going opposite ways.
  * Coordinates are quarter-units in [-8, 8], x-values at least 3 apart, and no x-value equals a y-value
@@ -21,11 +21,11 @@ const NO_CALC: CalcPanels = { ti84: [], nspire: [] }
 const NUDGE =
   'Trace the curve left to right. Where it climbs, those x-values are increasing; where it falls, decreasing. Parentheses at each labeled turn, and ∞ always gets a parenthesis.'
 
-/** Her worksheet: both ends up, turns (-2.5, -5.5), (2, 3.25), (7.25, -9.25). */
-export const WORKSHEET_TURNS: Turn[] = [
-  { x: -2.5, y: -5.5, kind: 'min' },
-  { x: 2, y: 3.25, kind: 'max' },
-  { x: 7.25, y: -9.25, kind: 'min' },
+/** One fixed graph for the tests, the one the rule cards name: both ends up, turns (-3, -4.5), (1, 5), (6.5, -7). */
+export const SAMPLE_TURNS: Turn[] = [
+  { x: -3, y: -4.5, kind: 'min' },
+  { x: 1, y: 5, kind: 'max' },
+  { x: 6.5, y: -7, kind: 'min' },
 ]
 
 export function instanceFromTurns(turns: readonly GraphFeaturesTurn[], seed: number, knobs: DifficultyKnobs = {}): ProblemInstance {
@@ -47,7 +47,7 @@ export function instanceFromTurns(turns: readonly GraphFeaturesTurn[], seed: num
     knobs,
     kind: 'graphFeatures',
     title: 'Read the graph',
-    instructions: 'Determine the following items for this function. Use interval notation for increasing and decreasing.',
+    instructions: 'Read these off the graph. Write where it is increasing and where it is decreasing in interval notation.',
     statementText: 'the graph',
     vars: ['x'],
     start: null,
@@ -100,9 +100,9 @@ export function instanceFromTurns(turns: readonly GraphFeaturesTurn[], seed: num
   }
 }
 
-/** The worksheet graph, for the flow test. Not a seed of the random generator (y = -9.25 sits just outside [-8, 8]). */
-export function worksheetInstance(): ProblemInstance {
-  return instanceFromTurns(WORKSHEET_TURNS, 0)
+/** The fixed graph as a problem, for the flow test: not a draw of the random generator. */
+export function sampleInstance(): ProblemInstance {
+  return instanceFromTurns(SAMPLE_TURNS, 0)
 }
 
 function pickXs(rng: Rng, n: 2 | 3): number[] {

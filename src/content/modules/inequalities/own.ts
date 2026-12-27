@@ -64,7 +64,7 @@ export const OWN_INEQ_BOUND = 50
 const KIND: OwnKind = {
   id: 'solve',
   label: 'Solve an inequality',
-  example: '-13x - 20 >= -3(2x - 5)',
+  example: '-9x - 17 >= -2(3x - 5)',
   input: 'relation',
   vars: ['x', 'y', 'n'],
 }

@@ -1137,7 +1137,7 @@ export interface GraphSample {
   y: number
 }
 
-/** A labelled point drawn on a sampled graph, e.g. a turning point "(-2.5, -5.5)". */
+/** A labelled point drawn on a sampled graph, e.g. a turning point "(-3, -4.5)". */
 export interface GraphMarker {
   x: number
   y: number

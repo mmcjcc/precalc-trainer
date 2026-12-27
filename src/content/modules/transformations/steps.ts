@@ -43,7 +43,7 @@ function generate(seed: number, knobs: DifficultyKnobs = {}): ProblemInstance {
 export const stepsTemplate: TemplateDef = {
   id: 'tr.steps',
   title: 'Write g from several steps',
-  description: 'Up to four transformations are given in words, as on a worksheet: stack them into one formula, with each number in the right place.',
+  description: 'Up to four transformations are given in words: stack them into one formula, with each number in the right place.',
   version: VERSION,
   knobs: [],
   generate,

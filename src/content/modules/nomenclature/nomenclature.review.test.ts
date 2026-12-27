@@ -110,11 +110,12 @@ describe('texts shown on every problem never contain an answer a template can ge
     expect(shown).toBeGreaterThan(100)
   }, HEAVY)
 
-  it('the polyatomic ion reference is the textbook’s whole table, with the bromine and iodine families beside it', () => {
+  it('the polyatomic ion reference has every ion the app knows, once: in the table, or in the bromine and iodine families under it', () => {
     const rows = polyatomicReference().flatMap((g) => g.rows)
-    const textbook = POLYATOMIC_IONS.filter((r) => r.inTextbook)
-    expect(rows).toHaveLength(textbook.length)
-    for (const r of textbook) expect(rows.some((row) => row.formula === r.formula && row.charge === r.charge), r.name).toBe(true)
+    const shown = [...rows, ...halogenFamilyReference()]
+    expect(shown).toHaveLength(POLYATOMIC_IONS.length)
+    for (const r of POLYATOMIC_IONS) expect(shown.filter((row) => row.formula === r.formula && row.charge === r.charge), r.name).toHaveLength(1)
+    expect(rows.map((r) => r.name)).toEqual(expect.arrayContaining(['hydronium', 'thiocyanate', 'hydrogen sulfite', 'bromate']))
     expect(polyatomicReference().map((g) => g.charge)).toEqual(['1−', '2−', '3−', '1+', '2+'])
     expect(rows.find((r) => r.formula === 'SO4')).toMatchObject({ name: 'sulfate', display: 'SO₄²⁻', charge: -2 })
     expect(rows.find((r) => r.formula === 'Hg2')?.name).toBe('mercury(I) (dimercury)')

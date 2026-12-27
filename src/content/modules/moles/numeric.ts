@@ -73,7 +73,7 @@ const WHOLE = 'Type a whole number, like 3.'
 const COUNTS = 'Type a whole number of 1 or more in every box.'
 const COARSE = 'That is the right size, but give it to the hundredths place, the way the atomic masses are written.'
 const UNROUNDED =
-  'That is the sum with the unrounded masses. This chapter rounds each atomic mass to the hundredths first, as the problem lists them — add those.'
+  'That is the sum with the unrounded masses. This unit rounds each atomic mass to the hundredths first, as the problem lists them — add those.'
 const NOT_LOWEST = 'Those counts still share a common factor. An empirical formula is the smallest whole-number ratio, so divide them down.'
 const TWO_CENTS = rat(2n, 100n)
 

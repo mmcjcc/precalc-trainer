@@ -11,7 +11,7 @@ export const LIMITING_REACTANTS: LessonDef = {
   id: 'limitingReactants',
   subject: 'Chemistry',
   title: 'Limiting reactants and percent yield',
-  blurb: 'Which reactant runs out first, how much product that allows, what is left over, and how the real yield compares. Chapter 12.',
+  blurb: 'Which reactant runs out first, how much product that allows, what is left over, and how the real yield compares.',
   order: 8.961,
   templates: [LIMITING, EXCESS, YIELD],
   cards: CARDS,

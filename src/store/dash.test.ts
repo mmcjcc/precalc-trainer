@@ -1,4 +1,4 @@
-/** Monster Dash tokens: finished sets earn the day's plays, runs spend them, the best score sticks. */
+/** The running game's tokens: finished sets earn the day's plays, runs spend them, the best score sticks. */
 import { beforeEach, describe, expect, it } from 'vitest'
 import { DASH_DAY_CAP, dashBestOf, dashEarned, dashSpent, dashTokens } from './dash'
 import { mergeRewards, normalizeRewards } from './rewards'

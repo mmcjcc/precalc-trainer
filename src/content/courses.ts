@@ -41,6 +41,29 @@ export interface CourseDef {
 }
 
 /**
+ * A chemistry unit. The family's class goes through its textbook, so its units have the book's numbers and titles. The
+ * store app belongs to no book: it counts its own units and has its own titles. The ids are the same in both, because
+ * saved work is filed under them.
+ */
+const chem = (chapter: number, title: string, storeTitle: string, moduleIds: string[]): UnitDef => ({
+  id: `ch${chapter}`,
+  label: STORE ? `Unit ${chapter - 1}` : `Chapter ${chapter}`,
+  title: STORE ? storeTitle : title,
+  moduleIds,
+})
+
+/**
+ * A part of the exam, with its name from sat/skills.ts. The family site says "Domain", as the College Board does; the
+ * store app has its own words.
+ */
+const part = (n: number, unitId: string, moduleIds: string[] = []): UnitDef => {
+  const math = SAT_DOMAINS.find((d) => d.unitId === unitId)
+  const def = math ?? SAT_RW_DOMAINS.find((d) => d.unitId === unitId)
+  if (!def) throw new Error(`courses: no part of the exam is called ${unitId}`)
+  return { id: unitId, label: STORE ? `Part ${n}` : `Domain ${n}`, title: def.title, ...(math ? { reviewId: math.reviewId } : {}), moduleIds }
+}
+
+/**
  * sigFigs never names a chapter in its module comments (atoms says ch. 4, electrons
  * and quantum numbers say ch. 5, both matching the units below). Chapter 3 / Measurements
  * is the curriculum place for significant figures.
@@ -128,7 +151,7 @@ export const COURSES: readonly CourseDef[] = [
       {
         id: 'unit11',
         label: 'Unit 11',
-        title: 'Limits and an introduction to calculus',
+        title: 'Limits and a first look at calculus',
         moduleIds: ['limits', 'derivativeIntro'],
       },
     ],
@@ -138,150 +161,30 @@ export const COURSES: readonly CourseDef[] = [
     title: 'Chemistry',
     short: 'Chemistry',
     units: [
-      {
-        id: 'ch2',
-        label: 'Chapter 2',
-        title: 'Matter and change',
-        moduleIds: ['matter'],
-      },
-      {
-        id: 'ch3',
-        label: 'Chapter 3',
-        title: 'Measurements',
-        moduleIds: ['sigFigs', 'unitConversion'],
-      },
-      {
-        id: 'ch4',
-        label: 'Chapter 4',
-        title: 'Atomic structure',
-        moduleIds: ['atoms'],
-      },
-      {
-        id: 'ch5',
-        label: 'Chapter 5',
-        title: 'Electrons in atoms',
-        moduleIds: ['electrons', 'quantumNumbers'],
-      },
-      {
-        id: 'ch6',
-        label: 'Chapter 6',
-        title: 'The periodic table',
-        moduleIds: ['periodic'],
-      },
-      {
-        id: 'ch7',
-        label: 'Chapter 7',
-        title: 'Chemical nomenclature',
-        moduleIds: ['ionicNames', 'molecularAcids'],
-      },
-      {
-        id: 'ch8',
-        label: 'Chapter 8',
-        title: 'Ionic and metallic bonding',
-        moduleIds: ['ionicBonding'],
-      },
-      {
-        id: 'ch9',
-        label: 'Chapter 9',
-        title: 'Covalent bonding',
-        moduleIds: ['covalentBonding'],
-      },
-      {
-        id: 'ch10',
-        label: 'Chapter 10',
-        title: 'The mole',
-        moduleIds: ['moles', 'chemFormulas'],
-      },
-      {
-        id: 'ch11',
-        label: 'Chapter 11',
-        title: 'Chemical reactions',
-        moduleIds: ['reactions'],
-      },
-      {
-        id: 'ch12',
-        label: 'Chapter 12',
-        title: 'Stoichiometry',
-        moduleIds: ['stoichiometry', 'limitingReactants'],
-      },
-      {
-        id: 'ch13',
-        label: 'Chapter 13',
-        title: 'States of matter',
-        moduleIds: ['statesOfMatter', 'phaseChanges'],
-      },
-      {
-        id: 'ch14',
-        label: 'Chapter 14',
-        title: 'The behavior of gases',
-        moduleIds: ['gasLaws', 'idealGas'],
-      },
-      {
-        id: 'ch15',
-        label: 'Chapter 15',
-        title: 'Water',
-        moduleIds: ['aqueous'],
-      },
-      {
-        id: 'ch16',
-        label: 'Chapter 16',
-        title: 'Solutions',
-        moduleIds: ['solutions', 'colligative', 'netIonic'],
-      },
-      {
-        id: 'ch17',
-        label: 'Chapter 17',
-        title: 'Thermochemistry',
-        moduleIds: ['heatFlow', 'enthalpy'],
-      },
-      {
-        id: 'ch18',
-        label: 'Chapter 18',
-        title: 'Kinetics',
-        moduleIds: ['reactionRates'],
-      },
-      {
-        id: 'ch19',
-        label: 'Chapter 19',
-        title: 'Equilibrium',
-        moduleIds: ['equilibrium', 'solubilityProduct'],
-      },
-      {
-        id: 'ch20',
-        label: 'Chapter 20',
-        title: 'Entropy and free energy',
-        moduleIds: ['freeEnergy'],
-      },
-      {
-        id: 'ch21',
-        label: 'Chapter 21',
-        title: 'Acids and bases',
-        moduleIds: ['acidsBases', 'phScale', 'acidStrength', 'titration'],
-      },
-      {
-        id: 'ch22',
-        label: 'Chapter 22',
-        title: 'Oxidation-reduction reactions',
-        moduleIds: ['redox'],
-      },
-      {
-        id: 'ch23',
-        label: 'Chapter 23',
-        title: 'Electrochemistry',
-        moduleIds: ['electrochem'],
-      },
-      {
-        id: 'ch24',
-        label: 'Chapter 24',
-        title: 'Nuclear chemistry',
-        moduleIds: ['nuclear'],
-      },
-      {
-        id: 'ch25',
-        label: 'Chapter 25',
-        title: 'Organic chemistry',
-        moduleIds: ['hydrocarbons'],
-      },
+      chem(2, 'Matter and change', 'Matter and how it changes', ['matter']),
+      chem(3, 'Measurements', 'Measuring and units', ['sigFigs', 'unitConversion']),
+      chem(4, 'Atomic structure', 'Inside the atom', ['atoms']),
+      chem(5, 'Electrons in atoms', 'Electrons and light', ['electrons', 'quantumNumbers']),
+      chem(6, 'The periodic table', 'Reading the periodic table', ['periodic']),
+      chem(7, 'Chemical nomenclature', 'Names and formulas', ['ionicNames', 'molecularAcids']),
+      chem(8, 'Ionic and metallic bonding', 'Ionic bonds and metals', ['ionicBonding']),
+      chem(9, 'Covalent bonding', 'Covalent bonds and shapes', ['covalentBonding']),
+      chem(10, 'The mole', 'Moles and percent composition', ['moles', 'chemFormulas']),
+      chem(11, 'Chemical reactions', 'Writing and balancing equations', ['reactions']),
+      chem(12, 'Stoichiometry', 'Stoichiometry and limiting reactants', ['stoichiometry', 'limitingReactants']),
+      chem(13, 'States of matter', 'Solids, liquids and phase changes', ['statesOfMatter', 'phaseChanges']),
+      chem(14, 'The behavior of gases', 'Gas laws', ['gasLaws', 'idealGas']),
+      chem(15, 'Water', 'Dissolving in water', ['aqueous']),
+      chem(16, 'Solutions', 'Concentration and precipitates', ['solutions', 'colligative', 'netIonic']),
+      chem(17, 'Thermochemistry', 'Heat and enthalpy', ['heatFlow', 'enthalpy']),
+      chem(18, 'Kinetics', 'Reaction rates', ['reactionRates']),
+      chem(19, 'Equilibrium', 'Equilibrium and solubility', ['equilibrium', 'solubilityProduct']),
+      chem(20, 'Entropy and free energy', 'Free energy and entropy', ['freeEnergy']),
+      chem(21, 'Acids and bases', 'Acids, bases and pH', ['acidsBases', 'phScale', 'acidStrength', 'titration']),
+      chem(22, 'Oxidation-reduction reactions', 'Redox reactions', ['redox']),
+      chem(23, 'Electrochemistry', 'Electrochemical cells', ['electrochem']),
+      chem(24, 'Nuclear chemistry', 'Nuclear reactions and half-life', ['nuclear']),
+      chem(25, 'Organic chemistry', 'Carbon compounds', ['hydrocarbons']),
     ],
   },
   {
@@ -371,34 +274,10 @@ export const COURSES: readonly CourseDef[] = [
     },
     short: EXAM.short,
     units: [
-      {
-        id: 'sat-algebra',
-        label: 'Domain 1',
-        title: 'Algebra',
-        reviewId: 'sat-algebra',
-        moduleIds: [],
-      },
-      {
-        id: 'sat-advanced-math',
-        label: 'Domain 2',
-        title: 'Advanced Math',
-        reviewId: 'sat-advanced-math',
-        moduleIds: [],
-      },
-      {
-        id: 'sat-data-analysis',
-        label: 'Domain 3',
-        title: 'Problem-Solving and Data Analysis',
-        reviewId: 'sat-data-analysis',
-        moduleIds: [],
-      },
-      {
-        id: 'sat-geometry-trig',
-        label: 'Domain 4',
-        title: 'Geometry and Trigonometry',
-        reviewId: 'sat-geometry-trig',
-        moduleIds: [],
-      },
+      part(1, 'sat-algebra'),
+      part(2, 'sat-advanced-math'),
+      part(3, 'sat-data-analysis'),
+      part(4, 'sat-geometry-trig'),
     ],
   },
   {
@@ -406,30 +285,10 @@ export const COURSES: readonly CourseDef[] = [
     title: EXAM.reading,
     short: EXAM.readingShort,
     units: [
-      {
-        id: 'satrw-info',
-        label: 'Domain 1',
-        title: 'Information and Ideas',
-        moduleIds: [],
-      },
-      {
-        id: 'satrw-craft',
-        label: 'Domain 2',
-        title: 'Craft and Structure',
-        moduleIds: [],
-      },
-      {
-        id: 'satrw-expression',
-        label: 'Domain 3',
-        title: 'Expression of Ideas',
-        moduleIds: ['rwTransitions'],
-      },
-      {
-        id: 'satrw-conventions',
-        label: 'Domain 4',
-        title: 'Standard English Conventions',
-        moduleIds: ['rwBoundaries', 'rwFormSense'],
-      },
+      part(1, 'satrw-info'),
+      part(2, 'satrw-craft'),
+      part(3, 'satrw-expression', ['rwTransitions']),
+      part(4, 'satrw-conventions', ['rwBoundaries', 'rwFormSense']),
     ],
   },
 ]

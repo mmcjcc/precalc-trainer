@@ -10,11 +10,11 @@ export function colourName(nm: number): string {
   if (nm < 495) return 'blue'
   if (nm < 570) return 'green'
   if (nm < 590) return 'yellow'
-  if (nm <= 620) return 'orange' // her book calls 620 nm orange
+  if (nm <= 620) return 'orange'
   return 'red'
 }
 
-/** Two significant figures, 380–750 nm, trailing zero is a placeholder (like 620). */
+/** Two significant figures, 380–750 nm, trailing zero is a placeholder (like 610). */
 export const TWO_FIG_NM: readonly string[] = (() => {
   const out: string[] = []
   for (let n = 380; n <= 750; n += 10) if (n % 100 !== 0) out.push(String(n))
@@ -88,7 +88,7 @@ export interface FrequencyExample {
 }
 
 export const FREQUENCIES: readonly FrequencyExample[] = [
-  { text: '5.75e14', scene: 'Green light has a frequency of %s Hz.', nmOk: true },
+  { text: '5.60e14', scene: 'Green light has a frequency of %s Hz.', nmOk: true },
   { text: '4.50e14', scene: 'Red light has a frequency of %s Hz.', nmOk: true },
   { text: '6.50e14', scene: 'Blue light has a frequency of %s Hz.', nmOk: true },
   { text: '5.09e14', scene: 'Yellow light, like a sodium lamp, has a frequency of %s Hz.', nmOk: true },

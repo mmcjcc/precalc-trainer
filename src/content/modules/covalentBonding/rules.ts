@@ -85,7 +85,7 @@ export const CB_RULES: readonly RuleCard[] = [
   {
     id: 'cb.multiple',
     title: 'Single, double and triple bonds',
-    body: 'Atoms can share more than one pair: a single bond is one shared pair, a double bond two, a triple bond three. Count electrons by doubling the pairs — every shared pair is two electrons. More shared pairs also pull the atoms closer, so the bond gets shorter and stronger (that is as far as this chapter takes it).',
+    body: 'Atoms can share more than one pair: a single bond is one shared pair, a double bond two, a triple bond three. Count electrons by doubling the pairs — every shared pair is two electrons. More shared pairs also pull the atoms closer, so the bond gets shorter and stronger (that is as far as this unit takes it).',
     example: 'HBr drawn sharing two pairs ✗ → one shared pair joins H to Br',
   },
   {

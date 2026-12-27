@@ -590,7 +590,7 @@ const COURSE_SPECIES: readonly Species[] = [
   },
   {
     id: 'phantom',
-    name: 'The Phantom',
+    name: 'The Answer Ghost',
     personality: 'Haunts your answers: keeps the fake ones, spooks off the real ones.',
     family: 'Ghost-answer slips: extraneous answers kept, real ones dropped, a solution lost by dividing, an angle left out of the range.',
     subject: 'math',

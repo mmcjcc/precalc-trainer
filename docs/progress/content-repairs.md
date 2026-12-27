@@ -15,7 +15,7 @@ From the usability punch list: items 4, 6, 13, 15, 16 (the gaps it names first),
 
 **Speaking to the student (item 4, C9, C12).** Module descriptions, chemistry prompts, nomenclature messages, the prism and pyramid notes and the parent's tutor card. Two notes that were wrong for the part they sat on (a cube's edge, a height from a volume) were rewritten. "The figure is there before you answer" is deleted.
 
-**`ld.worksheet` is retired.** `retireTemplate` in `src/content/registry.ts`: a retired type is in no list (module page, sets, reviews, rings), and its id still builds, so a saved problem, a link and the history work. Progress shows its row by name under its class; "practice this" opens `ld.long`.
+**`ld.worksheet` is retired.** `retireTemplate` in `src/content/registry.ts`: a retired type is in no list (module page, sets, reviews, rings), and its id still builds, so a saved problem, a link and the history work. Progress shows its row by name under its class; "practice this" opens `ld.long`. Since 2026-12-26 it is version 2, with four other divisions.
 
 **Graphs in words (item 13).** `src/components/graphWords.ts` describes piecewise graphs and pairs of graphs from the points they are drawn from. It says where each piece starts and stops and which dots are filled, not what a filled dot means. The tests answer the questions from the words alone.
 

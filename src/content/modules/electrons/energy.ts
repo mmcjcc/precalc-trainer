@@ -1,6 +1,6 @@
 /**
  * light.energy — E = hν from a frequency, and E = hc / λ from a wavelength (one muldiv chain,
- * no intermediate rounding). The book's 5.75 × 10^14 Hz and the 700. nm chain are fixed seeds.
+ * no intermediate rounding). A green LED's 5.60 × 10^14 Hz and the 700. nm chain are fixed scenes.
  */
 import { prettySigFig } from '@/engine'
 import { colourName, FREQUENCIES, metreWave, nmValue, TRAILING_NM, TWO_FIG_NM, visibleFrequency } from './bands'
@@ -69,13 +69,14 @@ function fromMetres(text: string, context: string): LightDraft {
   }
 }
 
-const bookFreq = FREQUENCIES[0]! // 5.75e14, the book's photon energy
+const green = FREQUENCIES[0]! // 5.60e14
+const GREEN_LED = 'A green LED gives off light with a frequency of 5.60 × 10¹⁴ Hz.'
 
 const scenarios = (): LightScenario[] => [
   {
-    id: 'book-frequency',
+    id: 'green-led',
     weight: 3,
-    draw: () => fromFrequency(bookFreq.text, 'Light of frequency 5.75 × 10¹⁴ Hz falls on a metal.', 'book-frequency'),
+    draw: () => fromFrequency(green.text, GREEN_LED, 'green-led'),
   },
   {
     id: 'visible-frequency',
@@ -89,7 +90,7 @@ const scenarios = (): LightScenario[] => [
     id: 'other-frequency',
     weight: 2,
     draw: (rng) => {
-      const ex = rng.pick(FREQUENCIES.filter((f) => f.text !== bookFreq.text))
+      const ex = rng.pick(FREQUENCIES.filter((f) => f.text !== green.text))
       return fromFrequency(ex.text, fill(ex.scene, ex.text), 'from-frequency')
     },
   },
@@ -99,9 +100,9 @@ const scenarios = (): LightScenario[] => [
     draw: () => fromNm('700.', 'Deep red light has a wavelength of 700. nm.', 'trailing-point'),
   },
   {
-    id: 'book-orange',
+    id: 'orange-light',
     weight: 2,
-    draw: () => fromNm('620', 'Orange light has a wavelength of 620 nm.', 'book-orange'),
+    draw: () => fromNm('610', 'Orange light has a wavelength of 610 nm.', 'orange-light'),
   },
   {
     id: 'two-figures',
@@ -133,10 +134,10 @@ export const energyTemplate = makeLightTemplate({
   id: 'light.energy',
   title: 'Energy of a photon',
   description: 'E = hν from a frequency, and E = hc / λ from a wavelength, rounded once.',
-  version: 1,
+  version: 2,
   knobs: [],
   instructions: INSTRUCTIONS,
   nudge: NUDGE_F,
   scenarios,
-  fallback: fromFrequency(bookFreq.text, 'Light of frequency 5.75 × 10¹⁴ Hz falls on a metal.', 'book-frequency'),
+  fallback: fromFrequency(green.text, GREEN_LED, 'green-led'),
 })

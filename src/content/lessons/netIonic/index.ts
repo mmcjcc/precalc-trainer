@@ -11,7 +11,7 @@ export const NET_IONIC: LessonDef = {
   id: 'netIonic',
   subject: 'Chemistry',
   title: 'Precipitates and net ionic equations',
-  blurb: 'What is soluble, what falls out, which ions only watch, and how much forms from milliliters of solution. Chapter 16.',
+  blurb: 'What is soluble, what falls out, which ions only watch, and how much forms from milliliters of solution.',
   order: 8.977,
   templates: [SOLUBLE, EQUATION, MASS],
   cards: CARDS,

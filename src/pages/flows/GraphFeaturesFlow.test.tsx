@@ -3,7 +3,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import { useRef } from 'react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { worksheetInstance } from '@/content/modules/graphFeatures/generate'
+import { sampleInstance } from '@/content/modules/graphFeatures/generate'
 import type { ProblemInstance } from '@/content/types'
 import { useAttemptLifecycle, useCompletion } from '@/problem/useAttempt'
 import { problemPath } from '@/problem/url'
@@ -21,8 +21,8 @@ function renderAt(path: string) {
   )
 }
 
-/** The worksheet is not a random seed (its lowest point sits just outside [-8, 8]), so mount the flow on that instance. */
-function WorksheetPage({ instance }: { instance: ProblemInstance }) {
+/** The fixed graph is not a random seed, so mount the flow on that instance. */
+function SamplePage({ instance }: { instance: ProblemInstance }) {
   const takeSecs = useRef(() => 0)
   const { completion, finish } = useCompletion(instance, 'Turning points', () => takeSecs.current())
   const { attempt: live } = useAttemptLifecycle(instance, '', !completion)
@@ -32,11 +32,11 @@ function WorksheetPage({ instance }: { instance: ProblemInstance }) {
   return <GraphFeaturesFlow instance={instance} attempt={attempt} flags="" templateTitle="Turning points" completion={completion} finish={finish} />
 }
 
-function renderWorksheet() {
-  const instance = worksheetInstance()
+function renderSample() {
+  const instance = sampleInstance()
   return render(
     <MemoryRouter>
-      <WorksheetPage instance={instance} />
+      <SamplePage instance={instance} />
     </MemoryRouter>,
   )
 }
@@ -53,7 +53,7 @@ describe('GraphFeaturesFlow', () => {
   it('shows a generated graph up front and hides the calculator', () => {
     renderAt(problemPath('graphFeatures', 'gf.features', 1))
     expect(screen.getByRole('heading', { name: 'Read the graph' })).toBeTruthy()
-    expect(screen.getByText(/Use interval notation for increasing and decreasing/)).toBeTruthy()
+    expect(screen.getByText(/where it is increasing and where it is decreasing in interval notation/)).toBeTruthy()
     expect(screen.getAllByRole('img', { name: /Turning points/ }).length).toBeGreaterThan(0)
     expect(screen.queryByRole('button', { name: 'Show the graph' })).toBeNull()
     expect(screen.queryByRole('heading', { name: 'Calculator' })).toBeNull()
@@ -62,25 +62,25 @@ describe('GraphFeaturesFlow', () => {
     expect(screen.getByLabelText('Local min')).toBeTruthy()
   })
 
-  it('accepts her worksheet except U between the local minimums, then the "and" version finishes', () => {
-    renderWorksheet()
-    expect(screen.getAllByRole('img', { name: /\(−2\.5, −5\.5\).*\(2, 3\.25\).*\(7\.25, −9\.25\).*Both ends go up/ }).length).toBeGreaterThan(0)
-    expect(screen.getAllByText('(−2.5, −5.5)').length).toBeGreaterThan(0)
-    expect(screen.getAllByText('(2, 3.25)').length).toBeGreaterThan(0)
-    expect(screen.getAllByText('(7.25, −9.25)').length).toBeGreaterThan(0)
+  it('takes everything except U between the local minimums, then the "and" version finishes', () => {
+    renderSample()
+    expect(screen.getAllByRole('img', { name: /\(−3, −4\.5\).*\(1, 5\).*\(6\.5, −7\).*Both ends go up/ }).length).toBeGreaterThan(0)
+    expect(screen.getAllByText('(−3, −4.5)').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('(1, 5)').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('(6.5, −7)').length).toBeGreaterThan(0)
 
-    typeField('Increasing', '(-2.5, 2) U (7.25, inf)')
-    typeField('Decreasing', '(-inf, -2.5) U (2, 7.25)')
+    typeField('Increasing', '(-3, 1) U (6.5, inf)')
+    typeField('Decreasing', '(-inf, -3) U (1, 6.5)')
     typeField('Global max', 'none')
-    typeField('Global min', '(7.25, -9.25)')
-    typeField('Local max', '(2, 3.25)')
-    typeField('Local min', '(-2.5, -5.5) U (7.25, -9.25)')
+    typeField('Global min', '(6.5, -7)')
+    typeField('Local max', '(1, 5)')
+    typeField('Local min', '(-3, -4.5) U (6.5, -7)')
     fireEvent.click(screen.getByRole('button', { name: 'Check' }))
 
     const alert = screen.getByRole('alert')
     expect(alert.textContent).toContain('U joins intervals, not points')
     expect(alert.textContent).toContain('U joins intervals')
-    expect(alert.textContent).toContain('(7.25, −9.25)')
+    expect(alert.textContent).toContain('(6.5, −7)')
     expect(alert.textContent).toMatch(/backwards/)
     expect(screen.getAllByText(/Looks right\./)).toHaveLength(5)
     expect(screen.getByLabelText('Local min').getAttribute('aria-invalid')).toBe('true')
@@ -95,14 +95,14 @@ describe('GraphFeaturesFlow', () => {
     const hints = screen.getByRole('heading', { name: 'Hints' }).closest('section')!
     expect(within(hints).getByText('Which joiner?')).toBeTruthy()
     expect(hints.textContent).toContain('U joins intervals (sets of numbers)')
-    expect(hints.textContent).toContain('(−∞, −5] ∪ (2, 7]')
-    expect(hints.textContent).toContain('{x | x ≤ −5 or 2 < x ≤ 7}')
-    expect(hints.textContent).toContain('(−2.5, −5.5) and (7.25, −9.25)')
+    expect(hints.textContent).toContain('(−∞, −4] ∪ (1, 6]')
+    expect(hints.textContent).toContain('{x | x ≤ −4 or 1 < x ≤ 6}')
+    expect(hints.textContent).toContain('(−3, −4.5) and (6.5, −7)')
 
-    typeField('Local min', '(-2.5, -5.5) and (7.25, -9.25)')
+    typeField('Local min', '(-3, -4.5) and (6.5, -7)')
     fireEvent.click(screen.getByRole('button', { name: 'Check' }))
     expect(screen.getByRole('heading', { name: /Problem finished/ })).toBeTruthy()
-    expect(screen.getByText(/Increasing on \(−2\.5, 2\) ∪ \(7\.25, ∞\)/)).toBeTruthy()
+    expect(screen.getByText(/Increasing on \(−3, 1\) ∪ \(6\.5, ∞\)/)).toBeTruthy()
     expect((screen.getByLabelText('Local min') as HTMLInputElement).disabled).toBe(true)
     const done = useStore.getState().events.find((e) => e.t === 'problem_done')
     expect(done).toMatchObject({ finalCorrect: false, revealed: 0 })

@@ -82,7 +82,7 @@ describe.each(TEMPLATES)('%s over 300 seeds', (templateId) => {
       const { p, a } = gen(templateId, seed)
       expect(generateProblem('electrons', templateId, seed)).toEqual(p)
       expect(() => JSON.stringify(p)).not.toThrow()
-      expect(p.id).toBe(`electrons/${templateId}@1/${seed.toString(36)}`)
+      expect(p.id).toBe(`electrons/${templateId}@${templateId === 'light.spectrum' ? 1 : 2}/${seed.toString(36)}`)
       expect(p.moduleId).toBe('electrons')
       expect(p.kind).toBe('electrons')
       expect(p.graph).toEqual({ kind: 'none' })
@@ -134,12 +134,12 @@ describe('deliberate variety across the first 300 seeds', () => {
   }
 
   it('includes two-figure nm, a trailing point, metres, scientific answers, and an answer in nm', () => {
-    some('two-figure nm like 620', (a) => {
+    some('two-figure nm like 610', (a) => {
       if (a.question.kind !== 'light' || !a.question.wavelengthInNm || !a.question.wavelengthText) return false
       const n = parseSigFigNumeral(a.question.wavelengthText)
       return n.ok && n.numeral.sigFigs === 2 && a.question.given.unit === 'nm'
     })
-    some('620 nm orange light (the book example)', (a) => a.context.includes('Orange light') && a.context.includes('620 nm'))
+    some('610 nm orange light', (a) => a.context.includes('Orange light') && a.context.includes('610 nm'))
     some('trailing point 700. nm', (a) => a.question.kind === 'light' && a.question.wavelengthText === '700.')
     some('sodium 589.0 nm', (a) => a.context.includes('Sodium street lamps') && a.context.includes('589.0 nm'))
     some('wavelength already in m', (a) => a.question.kind === 'light' && a.question.formula === 'freq' && !a.question.wavelengthInNm)
@@ -158,7 +158,7 @@ describe('deliberate variety across the first 300 seeds', () => {
   })
 })
 
-describe('book worked answers', () => {
+describe('answers worked by hand', () => {
   function findLight(pred: (q: ElectronsLightQuestion) => boolean): ElectronsLightQuestion {
     for (const id of CALC) {
       for (const seed of SEEDS) {
@@ -166,32 +166,32 @@ describe('book worked answers', () => {
         if (a.question.kind === 'light' && pred(a.question)) return a.question
       }
     }
-    throw new Error('missing book problem')
+    throw new Error('missing problem')
   }
 
-  it('620 nm → 4.8 × 10^14 Hz, and 4.84 × 10^14 is a figures slip, not an lt_ mistake', () => {
-    const q = findLight((x) => x.formula === 'freq' && x.wavelengthText === '620')
+  it('610 nm → 4.9 × 10^14 Hz, and 4.92 × 10^14 is a figures slip, not an lt_ mistake', () => {
+    const q = findLight((x) => x.formula === 'freq' && x.wavelengthText === '610')
     expect(q.task).toEqual({
       kind: 'muldiv',
-      terms: [{ text: '3.00e8' }, { text: '620' }, { text: '1e-9', exact: true, note: 'defined: 1 nm = 10⁻⁹ m' }],
+      terms: [{ text: '3.00e8' }, { text: '610' }, { text: '1e-9', exact: true, note: 'defined: 1 nm = 10⁻⁹ m' }],
       ops: ['/', '/'],
     } satisfies SigFigTask)
-    expect(gradeLightAnswer(q, '4.8e14').status).toBe('correct')
-    expect(gradeLightAnswer(q, '4.8 x 10^14').status).toBe('correct')
-    const extra = gradeLightAnswer(q, '4.84e14')
-    const sf = gradeSigFigAnswer(q.task, '4.84e14')
+    expect(gradeLightAnswer(q, '4.9e14').status).toBe('correct')
+    expect(gradeLightAnswer(q, '4.9 x 10^14').status).toBe('correct')
+    const extra = gradeLightAnswer(q, '4.92e14')
+    const sf = gradeSigFigAnswer(q.task, '4.92e14')
     expect(extra.status).toBe('wrong')
     expect(extra.pattern?.id ?? 'plain').not.toMatch(/^lt_/)
     expect(extra.pattern?.id).toBe(sf.pattern?.id)
     expect(extra.message).toBe(sf.message)
-    expect(gradeLightAnswer(q, '4.8e5').pattern?.id).toBe('lt_no_conversion')
+    expect(gradeLightAnswer(q, '4.9e5').pattern?.id).toBe('lt_no_conversion')
   })
 
-  it('5.75 × 10^14 Hz → 3.81 × 10^-19 J, and dividing h by ν is lt_energy_divided', () => {
-    const q = findLight((x) => x.formula === 'energy-freq' && x.frequencyText === '5.75e14')
-    expect(q.task).toEqual({ kind: 'muldiv', terms: [{ text: '6.626e-34' }, { text: '5.75e14' }], ops: ['*'] })
-    expect(gradeLightAnswer(q, '3.81e-19').status).toBe('correct')
-    expect(gradeLightAnswer(q, '1.15e-48').pattern?.id).toBe('lt_energy_divided')
+  it('5.60 × 10^14 Hz → 3.71 × 10^-19 J, and dividing h by ν is lt_energy_divided', () => {
+    const q = findLight((x) => x.formula === 'energy-freq' && x.frequencyText === '5.60e14')
+    expect(q.task).toEqual({ kind: 'muldiv', terms: [{ text: '6.626e-34' }, { text: '5.60e14' }], ops: ['*'] })
+    expect(gradeLightAnswer(q, '3.71e-19').status).toBe('correct')
+    expect(gradeLightAnswer(q, '1.18e-48').pattern?.id).toBe('lt_energy_divided')
   })
 
   it('700. nm → 2.84 × 10^-19 J', () => {

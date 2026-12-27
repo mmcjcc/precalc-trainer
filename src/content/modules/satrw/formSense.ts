@@ -62,7 +62,7 @@ function progress(): ProgressInfo {
 export const rwFormSenseModule: ModuleDef = {
   id: 'rwFormSense' as ModuleId,
   subject: 'English',
-  title: 'Form, structure, and sense: agreement',
+  title: 'Agreement: verbs, pronouns and owners',
   blurb: 'Match verbs to their real subjects and times, and match pronouns and apostrophes to the nouns they belong to.',
   order: 51,
   templates: [

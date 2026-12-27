@@ -11,7 +11,7 @@ export const PH_SCALE: LessonDef = {
   id: 'phScale',
   subject: 'Chemistry',
   title: 'The pH scale',
-  blurb: 'Move among [H⁺], [OH⁻], pH and pOH, find the pH of a strong acid or base, and compare two pH values. Chapter 21.',
+  blurb: 'Move among [H⁺], [OH⁻], pH and pOH, find the pH of a strong acid or base, and compare two pH values.',
   order: 8.989,
   templates: [CONVERT, SOLUTION, STEPS],
   cards: CARDS,

@@ -13,7 +13,7 @@ export const REACTION_RATES: LessonDef = {
   id: 'reactionRates',
   subject: 'Chemistry',
   title: 'Reaction rates',
-  blurb: 'How fast a reaction goes and why: average rates, energy diagrams, rate laws from trial data, and two-step mechanisms. Chapter 18.',
+  blurb: 'How fast a reaction goes and why: average rates, energy diagrams, rate laws from trial data, and two-step mechanisms.',
   order: 8.98,
   templates: [RATE, ENERGY, FACTORS, RATE_LAW, MECHANISM],
   cards: CARDS,

@@ -12,7 +12,7 @@ export const TITRATION: LessonDef = {
   id: 'titration',
   subject: 'Chemistry',
   title: 'Neutralization, titration and buffers',
-  blurb: 'Balance a neutralization, work a titration from buret readings, read a titration curve, and tell salts and buffers apart. Chapter 21.',
+  blurb: 'Balance a neutralization, work a titration from buret readings, read a titration curve, and tell salts and buffers apart.',
   order: 8.9894,
   templates: [NEUTRALIZE, SOLVE, CURVE, SALT],
   cards: CARDS,

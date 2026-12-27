@@ -81,8 +81,8 @@ export const PARALLELOGRAM_RULES: RuleCard[] = [
   },
   {
     id: UNIT5_RULE_IDS.pgramTests,
-    title: 'Five ways to prove a parallelogram',
-    body: 'A quadrilateral is a parallelogram if both pairs of opposite sides are parallel (the definition), if both pairs of opposite sides are congruent, if one pair of opposite sides is both congruent and parallel, if both pairs of opposite angles are congruent, or if the diagonals bisect each other. Only the marks count. One pair parallel and the other pair congruent is not one of the five.',
+    title: 'Is it a parallelogram?',
+    body: 'Any one of these five is enough: the diagonals bisect each other; both pairs of opposite angles are congruent; both pairs of opposite sides are congruent; one pair of opposite sides is both parallel and congruent; or, by definition, both pairs of opposite sides are parallel. Only the marks count. One pair parallel and the other pair congruent is not one of the five.',
     example: 'arrows: parallel sides; ticks: congruent segments; arcs: congruent angles',
   },
   {

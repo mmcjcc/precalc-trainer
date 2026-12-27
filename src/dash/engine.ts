@@ -1,5 +1,5 @@
 /**
- * Monster Dash: the pure game. A caught monster runs right (the world scrolls left) and one input
+ * The running game itself, pure. A caught monster runs right (the world scrolls left) and one input
  * makes it jump over subject-flavored obstacles. Everything here is deterministic from the seed and
  * the inputs, so the tests can replay whole runs; drawing lives in components/dash/DashGame.tsx.
  *

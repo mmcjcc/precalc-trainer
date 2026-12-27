@@ -9,7 +9,7 @@ import { allTemplates, courseOfSkill, generateProblem, getModule, getReview, get
 import type { AnswerSpec, ProblemInstance } from '@/content/types'
 import { longDivision } from '@/engine'
 import { polyShow } from '@/content/modules/polynomials/patterns'
-import { LD_CARD_EXAMPLE, LD_ROUND, LD_WORKSHEET, SD_FIRST_KEY, SD_KEYS, SD_RULES, divisionWork, gradeDivisionStage, ldProblem, sdStageOf } from './index'
+import { LD_CARD_EXAMPLE, LD_FOUR, LD_ROUND, SD_FIRST_KEY, SD_KEYS, SD_RULES, divisionWork, gradeDivisionStage, ldProblem, sdStageOf } from './index'
 
 type LdAnswer = Extract<AnswerSpec, { type: 'polyDivision' }>
 
@@ -131,7 +131,7 @@ describe('ld.long', () => {
     expect(cards.join(' ')).toContain('quotient 2x + 1, remainder −7x + 2')
     const example = `(${d.dividend})/(${d.divisor})`
     for (const p of problems) expect(ld(p).f).not.toBe(example)
-    for (const w of LD_WORKSHEET) expect(ld(generateProblem('polyDivision', 'ld.worksheet', w.n - 5)).f).not.toBe(example)
+    for (const seed of LD_FOUR.keys()) expect(ld(generateProblem('polyDivision', 'ld.worksheet', seed)).f).not.toBe(example)
   })
 
   it('is the same problem for the same seed, and mostly a different one for a different seed', () => {
@@ -154,7 +154,7 @@ describe('grading the parts in order', () => {
   const a = ld(generateProblem('polyDivision', 'ld.worksheet', 4))
 
   it('a product is not checked while the term is wrong', () => {
-    const wrongTerm = gradeDivisionStage(a, 'ldStep1', { [SD_KEYS.ldTerm(0)]: '1', [SD_KEYS.ldProduct(0)]: 'x^2 + 1' })
+    const wrongTerm = gradeDivisionStage(a, 'ldStep1', { [SD_KEYS.ldTerm(0)]: '1', [SD_KEYS.ldProduct(0)]: 'x^2 + 3' })
     expect(wrongTerm.parts).toHaveLength(1)
     expect(wrongTerm.parts[0]!.grade.verdict).toBe('wrong')
     const wrongProduct = gradeDivisionStage(a, 'ldStep1', { [SD_KEYS.ldTerm(0)]: 'x', [SD_KEYS.ldProduct(0)]: 'x^3' })
@@ -169,10 +169,10 @@ describe('grading the parts in order', () => {
   })
 
   it('her work reaches the tutor as lines in the order she did it', () => {
-    expect(divisionWork('long', 3, '', { [SD_KEYS.ldTerm(0)]: 'x', [SD_KEYS.ldProduct(0)]: 'x^3 + x', [SD_KEYS.ldDifference(0)]: ' 2x^2 + 2x - 5 ', [SD_KEYS.ldQuotient]: '' })).toEqual([
+    expect(divisionWork('long', 3, '', { [SD_KEYS.ldTerm(0)]: 'x', [SD_KEYS.ldProduct(0)]: 'x^3 + 3x', [SD_KEYS.ldDifference(0)]: ' -x^2 + 4x - 1 ', [SD_KEYS.ldQuotient]: '' })).toEqual([
       'round 1, next term of the quotient: x',
-      'round 1, term times the divisor: x^3 + x',
-      'round 1, after subtracting: 2x^2 + 2x - 5',
+      'round 1, term times the divisor: x^3 + 3x',
+      'round 1, after subtracting: -x^2 + 4x - 1',
     ])
     expect(divisionWork('long', 3, '', undefined)).toEqual([])
   })
@@ -180,10 +180,10 @@ describe('grading the parts in order', () => {
 
 describe('ld.worksheet: four fixed problems, retired', () => {
   const WORKED = [
-    { n: 5, f: '(x^3 + 3x^2 + 2x - 5)/(x^2 + 1)', quotient: 'x + 3', remainder: 'x - 8' },
-    { n: 6, f: '(2x^3 - 3x^2 + 4x + 7)/(x^2 - x + 2)', quotient: '2x - 1', remainder: '-x + 9' },
-    { n: 7, f: '(3x^3 + 5x^2 - 2x + 6)/(x^2 + 2x - 3)', quotient: '3x - 1', remainder: '9x + 3' },
-    { n: 8, f: '(4x^3 - 7x^2 + 3x - 8)/(x^2 - 3x + 4)', quotient: '4x + 5', remainder: '2x - 28' },
+    { seed: 0, f: '(x^3 + 2x^2 + 4x - 1)/(x^2 + 3)', quotient: 'x + 2', remainder: 'x - 7' },
+    { seed: 1, f: '(2x^3 - 5x^2 + 10x - 7)/(x^2 - x + 4)', quotient: '2x - 3', remainder: '-x + 5' },
+    { seed: 2, f: '(3x^3 + 8x^2 - 3x - 5)/(x^2 + 2x - 4)', quotient: '3x + 2', remainder: '5x + 3' },
+    { seed: 3, f: '(4x^3 - 13x^2 + 9x + 7)/(x^2 - 3x + 2)', quotient: '4x - 1', remainder: '-2x + 9' },
   ]
 
   it('is retired: in no list, but a saved problem, a link and the history still work', () => {
@@ -198,19 +198,22 @@ describe('ld.worksheet: four fixed problems, retired', () => {
     expect(() => getTemplate('polyZeros', 'ld.worksheet')).toThrow(/Unknown template/)
     expect(ids).toContain(old.successor)
     expect(courseOfSkill('ld.worksheet')).toEqual(courseOfSkill('ld.long'))
-    expect(LD_WORKSHEET.map((w) => w.n)).toEqual([5, 6, 7, 8])
-    for (const w of LD_WORKSHEET) expect(ldProblem(w.dividend, w.divisor)).toBeNull()
+    expect(LD_FOUR).toHaveLength(WORKED.length)
+    for (const w of LD_FOUR) expect(ldProblem(w.dividend, w.divisor)).toBeNull()
+    // Other numbers than version 1 had, so work saved under a version 1 id is never shown on them.
+    expect(old.template.version).toBe(2)
+    expect(generateProblem('polyDivision', 'ld.worksheet', 0).id).toContain('ld.worksheet@2')
   })
 
-  it.each(WORKED)('seed for problem $n is the printed problem with the answers worked by hand', (w) => {
-    const seed = w.n - 5
+  it.each(WORKED)('seed $seed is its division with the answers worked by hand', (w) => {
+    const seed = w.seed
     const p = generateProblem('polyDivision', 'ld.worksheet', seed)
     const a = ld(p)
     expect(p.title).toBe('Long division')
     expect(a.f).toBe(w.f)
     expect(a.quotientText).toBe(w.quotient)
     expect(a.remainderText).toBe(w.remainder)
-    // The four cycle: the next "new problem" of the template is the next worksheet problem.
+    // The four cycle: the next "new problem" of the template is the next of the four.
     expect(ld(generateProblem('polyDivision', 'ld.worksheet', seed + 4)).f).toBe(w.f)
     const entries = rightEntries(a)
     for (const stage of a.stages) expect(gradeDivisionStage(a, stage.id, entries).parts.every((part) => part.grade.verdict === 'correct'), stage.id).toBe(true)

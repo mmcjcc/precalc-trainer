@@ -11,7 +11,7 @@ export const STOICHIOMETRY: LessonDef = {
   id: 'stoichiometry',
   subject: 'Chemistry',
   title: 'Stoichiometry: mole ratios, mass and gas volume',
-  blurb: 'Read mole ratios off a balanced equation, then go from grams of one substance to grams or liters of another. Chapter 12.',
+  blurb: 'Read mole ratios off a balanced equation, then go from grams of one substance to grams or liters of another.',
   order: 8.96,
   templates: [RATIO, MASS_MASS, GAS],
   cards: CARDS,

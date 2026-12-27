@@ -57,7 +57,7 @@ function shown(text: string | undefined, fallback: string): string {
   return text ? prettySigFig(text) : fallback
 }
 
-/** After ÷, a number with a power of ten needs parentheses: "h ÷ 5.75 × 10¹⁴" reads as (h ÷ 5.75) × 10¹⁴. */
+/** After ÷, a number with a power of ten needs parentheses: "h ÷ 5.60 × 10¹⁴" reads as (h ÷ 5.60) × 10¹⁴. */
 function paren(display: string): string {
   return display.includes('×') ? `(${display})` : display
 }

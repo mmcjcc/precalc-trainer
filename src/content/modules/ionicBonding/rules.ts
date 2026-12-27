@@ -53,7 +53,7 @@ export const IB_RULES: readonly RuleCard[] = [
   {
     id: 'ib.octet',
     title: 'Count the outer shell, then aim for a noble gas',
-    body: 'Valence electrons are the electrons of the highest shell only — a filled d subshell underneath is not part of the count. An atom of this chapter moves just enough of them to match the nearest noble gas: a full outer shell.',
+    body: 'Valence electrons are the electrons of the highest shell only — a filled d subshell underneath is not part of the count. An atom in this unit moves just enough of them to match the nearest noble gas: a full outer shell.',
     example: 'Cs keeps its single outer electron ✗ → it sheds it to match the noble gas before it',
   },
   {
@@ -65,7 +65,7 @@ export const IB_RULES: readonly RuleCard[] = [
   {
     id: 'ib.config',
     title: 'The ion wears the new configuration',
-    body: 'Write the configuration of the ion as it is after the move, not of the atom it came from. A simple ion of this chapter matches a noble gas, so its noble-gas shorthand is short.',
+    body: 'Write the configuration of the ion as it is after the move, not of the atom it came from. A simple ion in this unit matches a noble gas, so its noble-gas shorthand is short.',
     example: 'Cs⁺ written with the atom’s own configuration ✗ → drop the electron it handed over first',
   },
   {

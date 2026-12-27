@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /**
- * Long division on the problem screen (PolyDivisionFlow, question `long`): worksheet problem 5 worked
- * the way she started it on paper, then put right, one checked part at a time. The graders are the
+ * Long division on the problem screen (PolyDivisionFlow, question `long`): a division worked with the
+ * slips of a first try, then put right, one checked part at a time. The graders are the
  * engine's (engine/polynomials/long.test.ts); this is what the screen shows and records.
  */
 import { fireEvent, render, screen } from '@testing-library/react'
@@ -41,14 +41,14 @@ beforeEach(() => {
   resetStoreForTests()
 })
 
-describe('PolyDivisionFlow: long division (ld.worksheet, problem 5)', () => {
-  // Seed 4 is the first of the four again: (x^3 + 3x^2 + 2x - 5)/(x^2 + 1).
+describe('PolyDivisionFlow: long division (ld.worksheet, the first of its four)', () => {
+  // Seed 4 is the first of the four again: (x^3 + 2x^2 + 4x - 1)/(x^2 + 3).
   const SEED = 4
   const path = problemPath('polyDivision', 'ld.worksheet', SEED)
 
-  it('is the worksheet problem, and shows nothing of a part she has not reached', { timeout: FLOW_TIMEOUT }, () => {
+  it('is that division, and shows nothing of a part she has not reached', { timeout: FLOW_TIMEOUT }, () => {
     const p = generateProblem('polyDivision', 'ld.worksheet', SEED)
-    expect(p.statementText).toBe('(x^3 + 3x^2 + 2x - 5)/(x^2 + 1)')
+    expect(p.statementText).toBe('(x^3 + 2x^2 + 4x - 1)/(x^2 + 3)')
     renderAt(path)
     expect(screen.getByText('Divide with long division, one round at a time. Then give the quotient and the remainder.')).toBeTruthy()
     expect(part(1, 'Divide, then multiply')).toBeTruthy()
@@ -61,7 +61,7 @@ describe('PolyDivisionFlow: long division (ld.worksheet, problem 5)', () => {
   })
 
   it(
-    'her paper start is answered step by step: the wrong first term, then the subtraction, through to the quotient and remainder',
+    'her slips are answered step by step: the wrong first term, then the subtraction, through to the quotient and remainder',
     { timeout: FLOW_TIMEOUT },
     () => {
       renderAt(path)
@@ -71,9 +71,9 @@ describe('PolyDivisionFlow: long division (ld.worksheet, problem 5)', () => {
       expect(screen.getByText(NOT_AN_ATTEMPT, { exact: false })).toBeTruthy()
       expect(events('final_answer')).toHaveLength(0)
 
-      // What she wrote on top of her page: 1. Only the term is judged; the product waits for it.
+      // A first term of 1. Only the term is judged; the product waits for it.
       type('First term of the quotient', '1')
-      type('That term times the divisor', 'x^2 + 1')
+      type('That term times the divisor', 'x^2 + 3')
       click('Check this step')
       let alert = screen.getByRole('alert')
       expect(alert.textContent).toContain('Look only at the leading terms')
@@ -88,54 +88,54 @@ describe('PolyDivisionFlow: long division (ld.worksheet, problem 5)', () => {
       alert = screen.getByRole('alert')
       expect(alert.textContent).toContain('first term of the divisor only')
 
-      type('That term times the divisor', 'x^3 + x')
+      type('That term times the divisor', 'x^3 + 3x')
       click('Check this step')
       expect(part(2, 'Subtract')).toBeTruthy()
       expect(screen.getByText('The term and its product are right.')).toBeTruthy()
-      // The subtraction is laid out with the empty column of x^2 + 1.
+      // The subtraction is laid out with the empty column of x^2 + 3.
       const layout = document.querySelector('[data-ld-layout]')
       expect(layout).toBeTruthy()
       expect(layout!.querySelector('[aria-label]')?.getAttribute('aria-label') ?? layout!.textContent).toContain('like terms lined up')
 
-      // The line on her page: unlike terms subtracted.
-      type('What is left', '2x^2 + 2x - 5')
+      // Unlike terms subtracted: the 3x taken from 2x^2.
+      type('What is left', '-x^2 + 4x - 1')
       click('Check the subtraction')
       expect(screen.getByRole('alert').textContent).toContain('skips a power')
       expect(part(3, 'Divide, then multiply again')).toBeNull()
 
-      type('What is left', '3x^2 + x - 5')
+      type('What is left', '2x^2 + x - 1')
       click('Check the subtraction')
       expect(part(3, 'Divide, then multiply again')).toBeTruthy()
-      expect(screen.getByText(/What is left is 3x\^2 \+ x − 5\./)).toBeTruthy()
+      expect(screen.getByText(/What is left is 2x\^2 \+ x − 1\./)).toBeTruthy()
 
-      type('Next term of the quotient', '3')
+      type('Next term of the quotient', '2')
       const products = screen.getAllByLabelText('That term times the divisor') as HTMLInputElement[]
       expect(products[0]!.disabled).toBe(true)
-      fireEvent.change(products[1]!, { target: { value: '3x^2 + 3' } })
+      fireEvent.change(products[1]!, { target: { value: '2x^2 + 6' } })
       click('Check this step')
       expect(part(4, 'Subtract again')).toBeTruthy()
 
       const lefts = screen.getAllByLabelText('What is left') as HTMLInputElement[]
-      // The minus sign not carried to the 3: -5 + 3.
-      fireEvent.change(lefts[1]!, { target: { value: 'x - 2' } })
+      // The minus sign not carried to the 6: -1 + 6.
+      fireEvent.change(lefts[1]!, { target: { value: 'x + 5' } })
       click('Check the subtraction')
       expect(screen.getByRole('alert').textContent).toContain('minus sign belongs to every term')
-      fireEvent.change(lefts[1]!, { target: { value: 'x - 8' } })
+      fireEvent.change(lefts[1]!, { target: { value: 'x - 7' } })
       click('Check the subtraction')
       expect(part(5, 'Quotient and remainder')).toBeTruthy()
       expect(events('problem_done')).toHaveLength(0)
 
       // The two answers swapped, then right.
-      type('Quotient', 'x - 8')
-      type('Remainder', 'x + 3')
+      type('Quotient', 'x - 7')
+      type('Remainder', 'x + 2')
       click('Check answers')
       expect(screen.getAllByRole('alert').map((el) => el.textContent).join(' ')).toContain('That is the quotient')
-      type('Quotient', 'x + 3')
-      type('Remainder', 'x - 8')
+      type('Quotient', 'x + 2')
+      type('Remainder', 'x - 7')
       click('Check answers')
       expect(events('problem_done')).toHaveLength(1)
       expect(screen.getByRole('heading', { name: 'The whole division' })).toBeTruthy()
-      expect(screen.getAllByText(/quotient x \+ 3, remainder x − 8/).length).toBeGreaterThan(0)
+      expect(screen.getAllByText(/quotient x \+ 2, remainder x − 7/).length).toBeGreaterThan(0)
       // Every check that was an attempt is on the record, the wrong ones included.
       const finals = events('final_answer') as { correct: boolean }[]
       expect(finals.filter((e) => !e.correct).length).toBeGreaterThanOrEqual(4)
@@ -150,12 +150,12 @@ describe('PolyDivisionFlow: long division (ld.worksheet, problem 5)', () => {
     expect(hints().textContent).toContain('first term of the dividend')
     click('Show the rule')
     expect(hints().textContent).toContain('Each round starts with the leading terms only')
-    expect(hints().textContent).not.toMatch(/3x(?:\^2|²) \+ x − 5/)
-    expect(hints().textContent).not.toContain('x − 8')
+    expect(hints().textContent).not.toMatch(/2x(?:\^2|²) \+ x − 1/)
+    expect(hints().textContent).not.toContain('x − 7')
     // The last rung explains this part and stops there: nothing of the subtraction that comes next.
     click(/^Explain the answer/)
     expect(hints().textContent).toContain('x³ ÷ x² = x')
-    expect(hints().textContent).toContain('x · (x² + 1) = x³ + x')
-    expect(hints().textContent).not.toMatch(/3x(?:\^2|²) \+ x − 5/)
+    expect(hints().textContent).toContain('x · (x² + 3) = x³ + 3x')
+    expect(hints().textContent).not.toMatch(/2x(?:\^2|²) \+ x − 1/)
   })
 })

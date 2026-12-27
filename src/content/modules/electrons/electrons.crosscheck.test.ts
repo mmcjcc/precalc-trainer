@@ -18,14 +18,14 @@ const SEEDS = Array.from({ length: 300 }, (_, i) => i + 1)
 /** 300 generated problems per check: slow under a full parallel run, like the other seed sweeps. */
 const SWEEP = { timeout: 120_000 }
 
-/** '620' | '700.' | '1.55 x 10^-6' | '5.75e14' | '3.00' -> number */
+/** '610' | '700.' | '1.55 x 10^-6' | '5.60e14' | '3.00' -> number */
 function num(text: string): number {
   const n = Number(text.replace(/\s*(x|×|\*)\s*10\^/, 'e').replace(/\.$/, ''))
   if (!Number.isFinite(n)) throw new Error(`unreadable numeral ${text}`)
   return n
 }
 
-/** Visible colours by wavelength in nm; her book calls 620 nm orange. */
+/** Visible colours by wavelength in nm; orange goes up to 620. */
 function colourAt(nm: number): string | null {
   if (nm < 380 || nm > 750) return null
   if (nm < 450) return 'violet'

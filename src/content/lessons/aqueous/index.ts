@@ -10,7 +10,7 @@ export const AQUEOUS: LessonDef = {
   id: 'aqueous',
   subject: 'Chemistry',
   title: 'Water, electrolytes and mixtures',
-  blurb: 'What dissolves in water, which solutes split into ions and how many, and telling a solution from a colloid or a suspension. Chapter 15.',
+  blurb: 'What dissolves in water, which solutes split into ions and how many, and telling a solution from a colloid or a suspension.',
   order: 8.974,
   templates: [IONS, MIXTURES],
   cards: CARDS,

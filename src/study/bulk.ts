@@ -1,6 +1,6 @@
 /**
  * Paste to cards: she pastes notes or a list and each line becomes a card. The separator between a
- * term and its definition is found for her (a tab from Quizlet or a spreadsheet, " - ", ": ",
+ * term and its definition is found for her (a tab from a spreadsheet or another flashcard app, " - ", ": ",
  * " = ", an arrow), or she picks it; text with no separators at all is read as a term line
  * followed by its definition line. Pure: the page shows the result as a preview before anything
  * is added, so a wrong guess costs nothing.
@@ -155,7 +155,7 @@ export function parseBulkCards(text: string, split: BulkSplit = 'auto', room: nu
 /** What the page says under the paste box. */
 export const BULK_SPLIT_LABELS: Readonly<Record<BulkSplit, string>> = {
   auto: 'Find it for me',
-  tab: 'A tab (Quizlet, a spreadsheet)',
+  tab: 'A tab (a spreadsheet, another flashcard app)',
   dash: 'A dash: term - definition',
   colon: 'A colon: term: definition',
   equals: 'An equals sign: term = definition',

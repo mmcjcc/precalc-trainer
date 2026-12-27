@@ -58,15 +58,15 @@ beforeEach(() => {
 // 60s: chemistry problems now mount the 118-cell periodic-table rail panel,
 // so every Testing Library query in these journeys scans those nodes too.
 describe('ElectronFlow: a light calculation', { timeout: 60_000 }, () => {
-  const laser = findAnswer('light.freq', (a) => a.context.includes('Orange light has a wavelength of 620 nm') && a.question.kind === 'light' && a.question.wavelengthText === '620')
+  const laser = findAnswer('light.freq', (a) => a.context.includes('Orange light has a wavelength of 610 nm') && a.question.kind === 'light' && a.question.wavelengthText === '610')
 
   it('shows the context, the wavelength large, the constants, and no graph or calculator', () => {
     renderAt(problemPath('electrons', 'light.freq', laser.seed))
     expect(screen.getByText(laser.a.question.kind === 'light' ? laser.a.question.given.display : '')).toBeTruthy()
-    expect(screen.getByText(/Orange light has a wavelength of 620 nm/)).toBeTruthy()
+    expect(screen.getByText(/Orange light has a wavelength of 610 nm/)).toBeTruthy()
     const given = screen.getByRole('group', { name: 'Given' })
     expect(given.querySelector('span')?.className).toContain('text-3xl')
-    expect(given.textContent).toContain('620')
+    expect(given.textContent).toContain('610')
     expect(given.textContent).toContain('nm')
     const constants = screen.getByRole('complementary', { name: 'Constants' })
     expect(constants.textContent).toContain('3 significant figures')
@@ -82,13 +82,13 @@ describe('ElectronFlow: a light calculation', { timeout: 60_000 }, () => {
 
   it('names the nanometer slip, then accepts the fix, and records both', () => {
     renderAt(problemPath('electrons', 'light.freq', laser.seed))
-    type('Your answer', '4.8')
+    type('Your answer', '4.9')
     type('Power of ten', '5')
-    expect(screen.getByText(/reads as 4\.8 × 10⁵/)).toBeTruthy()
+    expect(screen.getByText(/reads as 4\.9 × 10⁵/)).toBeTruthy()
     click('Check answer')
     const alert = screen.getByRole('alert')
     expect(alert.textContent).toContain('Convert nanometers to meters first')
-    expect(alert.textContent).toContain('620 nm')
+    expect(alert.textContent).toContain('610 nm')
     expect(alert.textContent).toContain('Example:')
     expect(finals()).toMatchObject([{ correct: false, pattern: 'lt_no_conversion', via: 'text' }])
 
@@ -101,7 +101,7 @@ describe('ElectronFlow: a light calculation', { timeout: 60_000 }, () => {
     const hints = screen.getByRole('heading', { name: 'Hints' }).closest('section')!
     expect(within(hints).getByText('Convert nanometers to meters first')).toBeTruthy()
 
-    type('Your answer', '4.8')
+    type('Your answer', '4.9')
     type('Power of ten', '14')
     click('Check answer')
     expect(finals()).toMatchObject([{ correct: false }, { correct: true }])
@@ -113,12 +113,12 @@ describe('ElectronFlow: a light calculation', { timeout: 60_000 }, () => {
 
   it('restores the coefficient and power of ten after a reload', () => {
     const view = renderAt(problemPath('electrons', 'light.freq', laser.seed))
-    type('Your answer', '4.8')
+    type('Your answer', '4.9')
     type('Power of ten', '14')
     view.unmount()
-    expect(useStore.getState().attempt?.final).toMatchObject({ sfText: '4.8', sfPower: '14' })
+    expect(useStore.getState().attempt?.final).toMatchObject({ sfText: '4.9', sfPower: '14' })
     renderAt(problemPath('electrons', 'light.freq', laser.seed))
-    expect((screen.getByLabelText('Your answer') as HTMLInputElement).value).toBe('4.8')
+    expect((screen.getByLabelText('Your answer') as HTMLInputElement).value).toBe('4.9')
     expect((screen.getByLabelText('Power of ten') as HTMLInputElement).value).toBe('14')
     click('Check answer')
     expect(screen.getByRole('heading', { name: /Problem complete/ })).toBeTruthy()

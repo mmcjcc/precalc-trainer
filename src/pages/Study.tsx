@@ -81,7 +81,7 @@ export function StudyPage() {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               aria-label="New set title"
-              placeholder="Chemistry chapter 5"
+              placeholder="Chemistry vocabulary"
               maxLength={80}
               className={fieldClass}
             />

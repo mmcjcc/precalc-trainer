@@ -85,7 +85,7 @@ export const RX_RULES: readonly RuleCard[] = [
   {
     id: 'rx.word',
     title: 'From words to a skeleton equation',
-    body: 'Write each named substance as its formula: an element as its free form (the seven pair-forming elements with a two), a compound from its name with the naming rules of chapter 7. Reactants go on the left of the arrow, products on the right. Coefficients come later; a skeleton equation is only the formulas.',
+    body: 'Write each named substance as its formula: an element as its free form (the seven pair-forming elements with a two), a compound from its name with the naming rules. Reactants go on the left of the arrow, products on the right. Coefficients come later; a skeleton equation is only the formulas.',
     example: 'lithium + fluorine gas → lithium fluoride written Li + F → LiF ✗ → Li + F₂ → LiF',
   },
 ]

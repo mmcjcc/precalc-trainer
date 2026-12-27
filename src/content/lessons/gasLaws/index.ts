@@ -10,7 +10,7 @@ export const GAS_LAWS: LessonDef = {
   id: 'gasLaws',
   subject: 'Chemistry',
   title: 'The gas laws',
-  blurb: 'Pressure, volume, temperature and moles: which rise together, which trade off, and why every temperature must be in kelvin. Chapter 14.',
+  blurb: 'Pressure, volume, temperature and moles: which rise together, which trade off, and why every temperature must be in kelvin.',
   order: 8.972,
   templates: [LAW, COMBINED],
   cards: CARDS,

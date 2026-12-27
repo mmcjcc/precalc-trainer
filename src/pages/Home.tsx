@@ -832,7 +832,7 @@ function HomeScreen() {
             <SatHub key={satSection} section={satSection} />
           </Suspense>
         </ErrorBoundary>
-      ) : isSat ? (
+      ) : isSat && !STORE ? (
         <SatPrepSection selectedUnitId={unit.id} primary={!phone} />
       ) : modules.length > 0 ? (
         <>

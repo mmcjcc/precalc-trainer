@@ -11,7 +11,7 @@ export const HEAT_FLOW: LessonDef = {
   id: 'heatFlow',
   subject: 'Chemistry',
   title: 'Heat, calorimetry and phase changes',
-  blurb: 'Which way heat flows, q = mcΔT for any unknown, what a coffee-cup calorimeter tells, and the energy of melting and boiling. Chapter 17.',
+  blurb: 'Which way heat flows, q = mcΔT for any unknown, what a coffee-cup calorimeter tells, and the energy of melting and boiling.',
   order: 8.978,
   templates: [SPECIFIC, CALORIMETER, PHASE],
   cards: CARDS,

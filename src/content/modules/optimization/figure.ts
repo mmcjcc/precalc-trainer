@@ -11,12 +11,12 @@ export interface PenFigureOptions {
   /** A single pen with a divider (drawn as two halves, one side along the whole row). */
   divider?: boolean
   wall: boolean
-  /** The wall's name: "stone wall", "barn". */
+  /** The wall's name: "hedge", "barn". */
   wallLabel: string
   /** The letter of the sides across the row (the ends and dividers) and of the sides along it. */
   across: 'x' | 'y'
   along: 'x' | 'y'
-  /** "pen", "corral", "kennel". */
+  /** "pen", "paddock", "kennel". */
   noun: string
 }
 

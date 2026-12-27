@@ -11,7 +11,7 @@ function pairs(text: string, split?: Parameters<typeof parseBulkCards>[1]) {
 }
 
 describe('paste to cards', () => {
-  it('reads a Quizlet or spreadsheet export: a tab between term and definition', () => {
+  it('reads the export of a spreadsheet or a flashcard app: a tab between term and definition', () => {
     const r = parseBulkCards('hola\thello\nadiós\tgoodbye\r\ngracias\tthank you\n')
     expect(r.split).toBe('tab')
     expect(r.cards).toEqual([

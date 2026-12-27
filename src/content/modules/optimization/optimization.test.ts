@@ -55,7 +55,7 @@ describe('the optimization module', () => {
       [/play area/, 160],
       [/kennel/, 240],
       [/community garden/, 480],
-      [/farmer|rancher/, 1500],
+      [/pony club|riding school|petting zoo/, 1500],
     ]
     const seen = new Set<number>()
     for (const t of ['opt.wall', 'opt.pens']) {

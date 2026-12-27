@@ -34,26 +34,26 @@ function draft(text: string, context: string, answerInNm: boolean, trap: string)
   }
 }
 
-const book = FREQUENCIES[1]! // 4.50e14, the anchor wavelength
+const red = FREQUENCIES[1]! // 4.50e14
 
 export const wavelengthTemplate = makeLightTemplate({
   id: 'light.wavelength',
   title: 'Wavelength from frequency',
   description: 'λ = c / ν, answered in meters or in nanometers.',
-  version: 1,
+  version: 2,
   knobs: [],
   instructions: INSTRUCTIONS,
   nudge: NUDGE_M,
   scenarios: () => [
     {
-      id: 'book-nm',
+      id: 'red-nm',
       weight: 2,
-      draw: () => draft(book.text, fill(book.scene, book.text), true, 'answer-in-nm'),
+      draw: () => draft(red.text, fill(red.scene, red.text), true, 'answer-in-nm'),
     },
     {
-      id: 'book-m',
+      id: 'red-m',
       weight: 2,
-      draw: () => draft(book.text, fill(book.scene, book.text), false, 'answer-in-m'),
+      draw: () => draft(red.text, fill(red.scene, red.text), false, 'answer-in-m'),
     },
     {
       id: 'visible-nm',
@@ -96,5 +96,5 @@ export const wavelengthTemplate = makeLightTemplate({
       },
     },
   ],
-  fallback: draft(book.text, fill(book.scene, book.text), true, 'answer-in-nm'),
+  fallback: draft(red.text, fill(red.scene, red.text), true, 'answer-in-nm'),
 })

@@ -13,7 +13,7 @@ export const FREE_ENERGY: LessonDef = {
   id: 'freeEnergy',
   subject: 'Chemistry',
   title: 'Entropy and free energy',
-  blurb: 'Which way disorder goes, ΔS° from a table, ΔG = ΔH − TΔS with its units, and the temperature where a reaction changes its mind. Chapter 20.',
+  blurb: 'Which way disorder goes, ΔS° from a table, ΔG = ΔH − TΔS with its units, and the temperature where a reaction changes its mind.',
   order: 8.986,
   templates: [ENTROPY_WAY, DELTA_S, GIBBS, TEMPERATURE, EQUILIBRIUM],
   cards: CARDS,

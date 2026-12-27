@@ -12,7 +12,7 @@ export const ELECTROCHEM: LessonDef = {
   id: 'electrochem',
   subject: 'Chemistry',
   title: 'Cells and cell potentials',
-  blurb: 'Anode and cathode, which way the electrons run, E°cell from a table, whether a reaction goes by itself, and electrolysis. Chapter 23.',
+  blurb: 'Anode and cathode, which way the electrons run, E°cell from a table, whether a reaction goes by itself, and electrolysis.',
   order: 8.992,
   templates: [CELL, POTENTIAL, REACT, ELECTROLYSIS],
   cards: CARDS,

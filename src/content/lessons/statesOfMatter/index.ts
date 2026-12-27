@@ -11,7 +11,7 @@ export const STATES_OF_MATTER: LessonDef = {
   id: 'statesOfMatter',
   subject: 'Chemistry',
   title: 'Particles, pressure and solids',
-  blurb: 'What temperature says about moving particles, pressure in atm, mmHg and kPa, and the four kinds of crystal. Chapter 13.',
+  blurb: 'What temperature says about moving particles, pressure in atm, mmHg and kPa, and the four kinds of crystal.',
   order: 8.97,
   templates: [KINETIC, PRESSURE, SOLID],
   cards: CARDS,

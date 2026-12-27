@@ -22,7 +22,7 @@ export type SdRuleKey = keyof typeof SD_RULE_IDS
 /**
  * The one division every long-division card's example comes from: (2x^3 + x^2 − 3x + 4) ÷ (x^2 + 2),
  * quotient 2x + 1, remainder −7x + 2. No problem is ever this division (long.ts refuses to draw it, and
- * it is not on her worksheet), so a card never shows the answer of the problem it is opened on.
+ * it is none of the four set problems), so a card never shows the answer of the problem it is opened on.
  */
 export const LD_CARD_EXAMPLE = { dividend: [2, 1, -3, 4], divisor: [1, 0, 2] } as const
 

@@ -235,7 +235,7 @@ function drawElectrons(rng: Rng): Drawn {
     ? bondTypeStage('salt', salt.formula, saltShown, rng)
     : bondTypeStage('molecule', m.formula, show(m), rng)
   const prompt = saltSubject
-    ? `${capName(salt.name)} (${saltShown}) is a crystal from last chapter; ${m.name} (${show(m)}) is this chapter’s molecule. Decide how the crystal holds together, then count inside the molecule.`
+    ? `${capName(salt.name)} (${saltShown}) is a crystal; ${m.name} (${show(m)}) is a molecule. Decide how the crystal holds together, then count inside the molecule.`
     : `${ELECTRON_OPENERS[opener]!(m)} Decide how it holds together, then count what is inside.`
   const rest = m.central ? electronsCentralDrafts(m) : electronsDiatomicDrafts(m, rng)
   return {
@@ -362,7 +362,7 @@ const SHAPE_MOLECULE_OPENERS: readonly ((m: CbMolecule) => string)[] = [
   (m) => `Build ${m.name} (${show(m)}) in your head, electron groups and all.`,
   (m) => `A model kit question: what does one molecule of ${m.name}, ${show(m)}, look like?`,
   (m) => `Picture the central atom of ${show(m)} with everything that crowds around it.`,
-  (m) => `${capName(m.name)}, ${show(m)}, has a shape the chapter names exactly.`,
+  (m) => `${capName(m.name)}, ${show(m)}, has a shape with an exact name.`,
 ]
 
 const SHAPE_STATED_OPENERS: readonly ((bonded: number, lone: number) => string)[] = [

@@ -10,7 +10,7 @@ export const MATTER: LessonDef = {
   id: 'matter',
   subject: 'Chemistry',
   title: 'Classifying matter and changes',
-  blurb: 'Element, compound or mixture, physical or chemical, and how to pull a mixture apart. Chapter 2.',
+  blurb: 'Element, compound or mixture, physical or chemical, and how to pull a mixture apart.',
   // The first chemistry module: after vectors (5.99955) and before significant figures (6).
   order: 5.9996,
   templates: [CLASSIFY, CHANGE],

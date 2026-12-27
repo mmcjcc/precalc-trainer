@@ -7,6 +7,7 @@ import { MonsterArt } from '@/components/monsters/MonsterArt'
 import { MonsterCardDialog, RareSparkles, SquashPips } from '@/components/monsters/MonsterCard'
 import { SPECIES } from '@/components/monsters/species'
 import { useBreakpoint } from '@/components/useBreakpoint'
+import { GAME_NAME } from '@/names'
 import { useRewards, useRewardsOn } from '@/store'
 
 /** A monster's tile in words (its accessible name): rare or not, its species, its mistake, how it stands. */
@@ -128,7 +129,7 @@ export function MonstersPage() {
           <p className="max-w-2xl text-sm text-navy/80">
             Caught monsters can run:{' '}
             <Link to="/dash" className="font-semibold text-navy underline" data-dash-link>
-              play Monster Dash
+              play {GAME_NAME}
             </Link>
             . Finishing a set earns a play.
           </p>

@@ -12,7 +12,7 @@ export const REDOX: LessonDef = {
   id: 'redox',
   subject: 'Chemistry',
   title: 'Oxidation and reduction',
-  blurb: 'Oxidation numbers, what is oxidized and what is reduced, and balancing with half-reactions. Chapter 22.',
+  blurb: 'Oxidation numbers, what is oxidized and what is reduced, and balancing with half-reactions.',
   order: 8.99,
   templates: [NUMBER, CHANGE, HALF, BALANCE],
   cards: CARDS,

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * The Monster Dash page (pages/Dash.tsx): hidden behind the rewards switch, a runner only once a
+ * The running game's page (pages/Dash.tsx): hidden behind the rewards switch, a runner only once a
  * monster is caught, plays earned by the day's finished sets (store/dash.ts), the game mounted on
  * Play. The game itself is proven in src/dash/engine.test.ts; jsdom has no 2d canvas.
  */
@@ -9,6 +9,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { fullScreenPageIsShown } from '@/components/appChrome'
 import { resetWindowSize, setWindowSize } from '@/components/layoutTesting'
+import { GAME_NAME } from '@/names'
 import { resetStoreForTests, useStore, type Ev } from '@/store'
 import DashPage from './Dash'
 
@@ -103,7 +104,7 @@ describe('plays', () => {
     it('a run has the screen to itself, and on its side only the picture is on it', () => {
       setWindowSize(825, 350)
       renderPage('/dash?test=1')
-      const title = () => screen.getByRole('heading', { level: 1, name: 'Monster Dash' }).parentElement!
+      const title = () => screen.getByRole('heading', { level: 1, name: GAME_NAME }).parentElement!
       expect(fullScreenPageIsShown()).toBe(false)
       expect(title().className).not.toContain('sr-only')
       fireEvent.click(screen.getByRole('button', { name: 'Play' }))

@@ -503,7 +503,7 @@ function wordStage(s: RxSpecies): BuiltStage {
     kind: 'text',
     label: `Formula for ${name}`,
     hint: FORMULA_HINT,
-    nudge: 'Work the formula out from the name, the way chapter 7 does: the ions and their charges, or the prefixes.',
+    nudge: 'Work the formula out from the name: the ions and their charges, or the prefixes.',
     ruleCard: 'rx.word',
     check: { kind: 'named-formula', name },
   }

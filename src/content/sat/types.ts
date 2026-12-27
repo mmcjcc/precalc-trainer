@@ -193,7 +193,7 @@ export type SatSpeciesId =
   | 'shifty' // Shifty: directions
   | 'patch' // The Patchwork
   | 'slope' // The Slope Slider
-  | 'phantom' // The Phantom
+  | 'phantom' // The Answer Ghost
   | 'crunch' // The Coefficient Cruncher: arithmetic and unfinished steps
   | 'hole' // The Hole Digger
   | 'imag' // The Imaginary Friend

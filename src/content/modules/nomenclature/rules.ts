@@ -192,14 +192,16 @@ function row(r: (typeof POLYATOMIC_IONS)[number]): PolyatomicRow {
   return { name, formula: r.formula, display: formulaDisplay(`${r.formula}^${size === 1 ? '' : size}${sign}`), charge: r.charge }
 }
 
-/** The textbook's "Common Polyatomic Ions" table, grouped by charge as CK-12 prints it. */
+/** The bromine and iodine families, named by the same per-/-ate/-ite/hypo- pattern as chlorine's. Bromate, the common one, is in the table. */
+const byPattern = (name: string) => name !== 'bromate' && /^(?:per|hypo)?(?:brom|iod)(?:ate|ite)$/.test(name)
+
+/** The table beside the exercises: every polyatomic ion the app knows, grouped by charge, without the two families under it. */
 export function polyatomicReference(): { charge: string; rows: PolyatomicRow[] }[] {
-  const textbook = POLYATOMIC_IONS.filter((r) => r.inTextbook)
-  const charges = [...new Set(textbook.map((r) => r.charge))].sort((a, b) => (Math.sign(a) === Math.sign(b) ? Math.abs(a) - Math.abs(b) : a < 0 ? -1 : 1))
-  return charges.map((q) => ({ charge: chargeLabel(q), rows: textbook.filter((r) => r.charge === q).map(row) }))
+  const ions = POLYATOMIC_IONS.filter((r) => !byPattern(r.name)).sort((a, b) => a.name.localeCompare(b.name))
+  const charges = [...new Set(ions.map((r) => r.charge))].sort((a, b) => (Math.sign(a) === Math.sign(b) ? Math.abs(a) - Math.abs(b) : a < 0 ? -1 : 1))
+  return charges.map((q) => ({ charge: chargeLabel(q), rows: ions.filter((r) => r.charge === q).map(row) }))
 }
 
-/** The bromine and iodine families: not in the textbook's table, named by the same per-/-ate/-ite/hypo- pattern. */
 export function halogenFamilyReference(): PolyatomicRow[] {
-  return POLYATOMIC_IONS.filter((r) => !r.inTextbook && /^(?:per|hypo)?(?:brom|iod)(?:ate|ite)$/.test(r.name)).map(row)
+  return POLYATOMIC_IONS.filter((r) => byPattern(r.name)).map(row)
 }

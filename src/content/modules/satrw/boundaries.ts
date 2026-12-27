@@ -66,7 +66,7 @@ function progress(): ProgressInfo {
 export const rwBoundariesModule: ModuleDef = {
   id: 'rwBoundaries' as ModuleId,
   subject: 'English',
-  title: 'Boundaries: joining and punctuating clauses',
+  title: 'Joining and punctuating clauses',
   blurb: 'Join complete sentences and the parts that lean on them, and set off extra information with marks in pairs.',
   order: 50,
   templates: [

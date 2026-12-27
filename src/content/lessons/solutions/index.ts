@@ -14,7 +14,7 @@ export const SOLUTIONS: LessonDef = {
   id: 'solutions',
   subject: 'Chemistry',
   title: 'Solubility and concentration',
-  blurb: 'Solubility curves, gases under pressure, percent, molarity, dilution and molality. Chapter 16.',
+  blurb: 'Solubility curves, gases under pressure, percent, molarity, dilution and molality.',
   order: 8.975,
   templates: [CURVE, HENRY, PERCENT, MOLARITY, DILUTION, MOLALITY],
   cards: CARDS,

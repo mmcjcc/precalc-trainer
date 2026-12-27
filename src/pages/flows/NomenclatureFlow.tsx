@@ -225,7 +225,7 @@ function GradeNote({ feedback }: { feedback: Feedback }) {
   return <SigFigRejection message={shown.message} patterns={[]} />
 }
 
-/** The textbook's polyatomic ion table, open on request beside the exercises. */
+/** The polyatomic ions, open on request beside the exercises. */
 function PolyatomicTable() {
   const groups = useMemo(() => polyatomicReference(), [])
   const halogens = useMemo(() => halogenFamilyReference(), [])

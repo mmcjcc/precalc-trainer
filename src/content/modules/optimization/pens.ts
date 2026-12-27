@@ -1,7 +1,7 @@
 /**
- * opt.pens: n identical pens side by side (n = 2, 3, 4) sharing the fences between them, as on the worksheet: n + 1
- * fences across the row and 2n along it, or n along it when a wall runs down the other long side. The problem asks
- * for the largest combined area, or the largest area of each pen.
+ * opt.pens: n pens of the same size in one row (n = 2, 3, 4) sharing the fences between them: n + 1 fences across the
+ * row and 2n along it, or n along it when a wall runs down the other long side. The problem asks for the largest
+ * combined area, or the largest area of each pen.
  */
 import type { Rng } from '@/content/rng'
 import { q } from '@/engine/optim'
@@ -14,13 +14,13 @@ import { OPT_RULE_IDS } from './rules'
 import { countWord, linText, m, quadText } from './text'
 import { allClean, fenceWords, HINT_EQ_SECONDARY, primaryHint, roundingSentence, UNIT_WORDS, type LengthUnit } from './words'
 
-export type PensContext = 'corral' | 'kennel' | 'plot' | 'pen'
+export type PensContext = 'paddock' | 'kennel' | 'plot' | 'pen'
 
 const CONTEXT: Record<PensContext, { noun: string; who: string; wall: string }> = {
-  corral: { noun: 'corral', who: 'A rancher', wall: 'barn' },
+  paddock: { noun: 'paddock', who: 'A riding school', wall: 'barn' },
   kennel: { noun: 'kennel', who: 'An animal shelter', wall: 'shelter wall' },
   plot: { noun: 'garden plot', who: 'A community garden', wall: 'brick wall' },
-  pen: { noun: 'pen', who: 'A farmer', wall: 'stone wall' },
+  pen: { noun: 'pen', who: 'A petting zoo', wall: 'shed' },
 }
 
 export interface PensOptions {
@@ -55,17 +55,17 @@ export function pensDraft(o: PensOptions): OptDraft {
   const right = lineEquation(line)
   const primary = primaryEquation(model)
   const between = N - 1
-  // "both corrals", "all three corrals"
+  // "both paddocks", "all three paddocks"
   const allOf = N === 2 ? `both ${nounN}` : `all ${countWord(N)} ${nounN}`
   const capitalAllOf = allOf[0]!.toUpperCase() + allOf.slice(1)
   const betweenWords = N === 2 ? 'the two ends and the one between them' : `the two ends and the ones between ${nounN}`
-  const opening = o.wall
-    ? `${ctx.who} has ${m(String(o.P))} ${u.short} of fencing to build ${countWord(N)} identical rectangular ${nounN} side by side along a ${ctx.wall}. The ${ctx.wall} is the back of every ${ctx.noun}, so it needs no fence, and neighbors share the fence between them.`
-    : `${ctx.who} has ${m(String(o.P))} ${u.short} of fencing to build ${countWord(N)} identical rectangular ${nounN} side by side in a row, sharing the fences between neighbors.`
+  const row = `${ctx.who} has ${m(String(o.P))} ${u.short} of fencing and wants ${countWord(N)} rectangular ${nounN} of the same size in one row`
+  const shared = `${nounN[0]!.toUpperCase()}${nounN.slice(1)} that touch share the fence between them.`
+  const opening = o.wall ? `${row} along a ${ctx.wall}. The ${ctx.wall} is the back of every ${ctx.noun}, so that side needs no fence. ${shared}` : `${row}. ${shared}`
   const lettering = o.wall
     ? `In the figure, $${o.across}$ is each fence across the row, from the ${ctx.wall} to the front (${betweenWords}), and $${along}$ is the front side of each ${ctx.noun}.`
     : `In the figure, $${o.across}$ is each fence across the row (${betweenWords}) and $${along}$ is the length of each ${ctx.noun} along the row.`
-  const question = o.ask === 'combined' ? `What dimensions of each ${ctx.noun} give the largest combined area, and what is that area?` : `What dimensions give each ${ctx.noun} the largest area, and what is that area?`
+  const question = `How long and how wide should each ${ctx.noun} be so that ${o.ask === 'combined' ? 'the combined area' : 'its area'} is as large as possible, and what is that area?`
   const prompt = `${opening} ${lettering} ${question}${clean ? '' : ` ${roundingSentence(places)}`}`
 
   const slips: LineSlip[] = [
@@ -222,7 +222,7 @@ function cleanStep(n: number, wall: boolean): number {
 }
 
 /** The most fencing in each story. Kennels and garden plots are small. */
-const MOST: Record<PensContext, number> = { corral: 1500, pen: 1500, plot: 480, kennel: 240 }
+const MOST: Record<PensContext, number> = { paddock: 1500, pen: 1500, plot: 480, kennel: 240 }
 
 export function drawPens(rng: Rng): OptDraft {
   const n = rng.pick([2, 2, 3, 3, 3, 4] as const)
@@ -230,7 +230,7 @@ export function drawPens(rng: Rng): OptDraft {
   const across: 'x' | 'y' = rng.chance(0.8) ? 'x' : 'y'
   const ask = rng.chance(0.65) ? 'combined' : 'each'
   const unit: LengthUnit = rng.chance(0.8) ? 'ft' : 'm'
-  const context = unit === 'm' ? rng.pick(['corral', 'pen'] as const) : rng.pick(['corral', 'kennel', 'plot', 'pen'] as const)
+  const context = unit === 'm' ? rng.pick(['paddock', 'pen'] as const) : rng.pick(['paddock', 'kennel', 'plot', 'pen'] as const)
   const most = MOST[context]
   let P: number
   if (rng.chance(0.55)) {

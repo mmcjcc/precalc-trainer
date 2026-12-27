@@ -11,7 +11,7 @@ export const COLLIGATIVE: LessonDef = {
   id: 'colligative',
   subject: 'Chemistry',
   title: 'Colligative properties',
-  blurb: 'Dissolved particles lower the freezing point and raise the boiling point: how much, for which solute, and what that says about a molar mass. Chapter 16.',
+  blurb: 'Dissolved particles lower the freezing point and raise the boiling point: how much, for which solute, and what that says about a molar mass.',
   order: 8.976,
   templates: [RANK, CHANGE, MOLAR_MASS],
   cards: CARDS,

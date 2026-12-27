@@ -11,7 +11,7 @@ export const ACID_STRENGTH: LessonDef = {
   id: 'acidStrength',
   subject: 'Chemistry',
   title: 'Weak acids and Ka',
-  blurb: 'Ka from a measured pH, pH from Ka, percent ionized, and which of two acids is stronger. Chapter 21.',
+  blurb: 'Ka from a measured pH, pH from Ka, percent ionized, and which of two acids is stronger.',
   order: 8.9892,
   templates: [FROM_PH, TO_PH, COMPARE],
   cards: CARDS,

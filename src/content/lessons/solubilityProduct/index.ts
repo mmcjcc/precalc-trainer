@@ -11,7 +11,7 @@ export const SOLUBILITY_PRODUCT: LessonDef = {
   id: 'solubilityProduct',
   subject: 'Chemistry',
   title: 'Solubility equilibrium',
-  blurb: 'Ksp from solubility and back, the common ion, and whether a solid forms when two solutions meet. Chapter 19.',
+  blurb: 'Ksp from solubility and back, the common ion, and whether a solid forms when two solutions meet.',
   order: 8.984,
   templates: [KSP_FROM_S, SOLUBILITY, PRECIPITATE],
   cards: CARDS,

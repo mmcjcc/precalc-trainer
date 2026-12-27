@@ -1,5 +1,5 @@
 /**
- * Monster Dash tokens: Blooket-style earn-to-play, by the day. Finishing a practice set with
+ * The running game's tokens: earn to play, by the day. Finishing a practice set with
  * nothing skipped earns one play that same local day (capped); a finished run spends one. Both
  * sides are read straight from the event log (`set_done`, `dash_run`), so there is no counter to
  * drift — and because the economy is daily, the 60-day compaction (which deletes old events) can

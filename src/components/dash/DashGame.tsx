@@ -1,5 +1,5 @@
 /**
- * The Monster Dash canvas: one run of the pure game (src/dash/engine.ts) drawn 8-bit — a 320x180
+ * The running game's canvas: one run of the pure game (src/dash/engine.ts) drawn 8-bit — a 320x180
  * world scaled up with `image-rendering: pixelated`, the runner rasterized from her monster's own
  * art (src/dash/sprite.ts). One input: tap, click, Space or ArrowUp. The run starts on the first
  * input and `onDone(score)` fires once when it ends, or when she stops it (null: before her first
@@ -8,6 +8,7 @@
 import { useEffect, useRef } from 'react'
 import { createDash, dashScore, DASH_H, DASH_W, GROUND_Y, OBSTACLE_BOX, RUNNER_SIZE, RUNNER_X, stepDash, type DashObstacle, type DashState } from '@/dash/engine'
 import { loadDashSprite } from '@/dash/sprite'
+import { GAME_NAME } from '@/names'
 
 const SKY = '#fffdf2'
 const GROUND = '#e7ebf7'
@@ -182,7 +183,7 @@ export function DashGame({ runner, seed, bare = false, onDone }: DashGameProps) 
         width={DASH_W}
         height={DASH_H}
         data-dash-canvas
-        aria-label="Monster Dash: tap, click, or press Space to jump over the obstacles"
+        aria-label={`${GAME_NAME}: tap, click, or press Space to jump over the obstacles`}
         className="dash-canvas mx-auto block w-full touch-none select-none rounded-xl border border-navy-100"
         style={{ imageRendering: 'pixelated' }}
       />

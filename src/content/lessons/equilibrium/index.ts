@@ -13,7 +13,7 @@ export const EQUILIBRIUM: LessonDef = {
   id: 'equilibrium',
   subject: 'Chemistry',
   title: 'Chemical equilibrium',
-  blurb: 'Write K, find its value, compare it with Q, and predict which way a disturbed mixture shifts. Chapter 19.',
+  blurb: 'Write K, find its value, compare it with Q, and predict which way a disturbed mixture shifts.',
   order: 8.982,
   templates: [EXPRESSION, CONSTANT, TABLE, QUOTIENT, SHIFT],
   cards: CARDS,

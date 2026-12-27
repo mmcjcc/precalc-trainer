@@ -1,7 +1,7 @@
 /**
- * opt.wall: one rectangular pen against a wall, three sides fenced (the worksheet's pigpen), or against a wall with a
- * dividing fence from the wall to the far side. The figure names the sides x and y, sometimes x for the sides that
- * meet the wall and sometimes for the side across from it.
+ * opt.wall: one rectangular pen against a wall or a hedge, three sides fenced, sometimes with a dividing fence from the
+ * wall to the far side. The figure names the sides x and y, sometimes x for the sides that meet the wall and sometimes
+ * for the side across from it.
  */
 import type { Rng } from '@/content/rng'
 import { q } from '@/engine/optim'
@@ -13,10 +13,10 @@ import { OPT_RULE_IDS } from './rules'
 import { countWord, linText, m, quadText } from './text'
 import { allClean, fenceWords, HINT_EQ_SECONDARY, primaryHint, roundingSentence, UNIT_WORDS, type LengthUnit } from './words'
 
-export type WallContext = 'pigpen' | 'garden' | 'dogrun' | 'play'
+export type WallContext = 'pasture' | 'garden' | 'dogrun' | 'play'
 
 const CONTEXT: Record<WallContext, { noun: string; wall: string; opening: (P: string, u: string) => string }> = {
-  pigpen: { noun: 'pen', wall: 'stone wall', opening: (P, u) => `A farmer has ${P} ${u} of fencing to build a rectangular pigpen against an existing stone wall. The wall is one side of the pen, so only the other three sides need fencing.` },
+  pasture: { noun: 'pasture', wall: 'hedge', opening: (P, u) => `A pony club has ${P} ${u} of fencing for a rectangular pasture beside a long hedge. The hedge closes one side, so the fence goes around the other three.` },
   garden: { noun: 'garden', wall: 'barn', opening: (P, u) => `A gardener has ${P} ${u} of fencing for a rectangular garden along the side of a barn. The barn is one side of the garden, and the fence runs along the other three.` },
   dogrun: { noun: 'dog run', wall: 'house wall', opening: (P, u) => `A family has ${P} ${u} of fencing to build a rectangular dog run against the back wall of their house. The house wall is one side, so the fence covers the other three.` },
   play: { noun: 'play area', wall: 'school wall', opening: (P, u) => `A school has ${P} ${u} of fencing for a rectangular play area against the gym’s outside wall. The wall is one side, so the fence covers the other three.` },
@@ -50,7 +50,7 @@ export function wallDraft(o: WallOptions): OptDraft {
     ? `In the figure, $${o.across}$ is each side that meets the ${ctx.wall}, the dividing fence included, and $${along}$ is the side across from the ${ctx.wall}.`
     : `In the figure, $${o.across}$ is each side that meets the ${ctx.wall} and $${along}$ is the side across from it.`
   const divider = o.divider ? ` A fence from the ${ctx.wall} to the far side will divide the ${ctx.noun} into two parts.` : ''
-  const prompt = `${ctx.opening(m(String(o.P)), u.short)}${divider} ${lettering} What dimensions give the largest area, and what is that area?${clean ? '' : ` ${roundingSentence(places)}`}`
+  const prompt = `${ctx.opening(m(String(o.P)), u.short)}${divider} ${lettering} How long should each side be so that the area is as large as possible, and what is that area?${clean ? '' : ` ${roundingSentence(places)}`}`
   const right = lineEquation(line)
   const slips: LineSlip[] = [
     {
@@ -100,7 +100,7 @@ export function wallDraft(o: WallOptions): OptDraft {
       ],
       formatHint: HINT_EQ_SECONDARY,
       rightNote: 'Right: that is how the fencing is used.',
-      wrongNote: 'That does not add up the fence in the figure. Count each fenced side once, and leave the wall side out.',
+      wrongNote: `That does not add up the fence in the figure. Count each fenced side once, and leave the ${ctx.wall} side out.`,
       forms: [right.text],
       slips,
       extra: [
@@ -159,13 +159,13 @@ export function wallDraft(o: WallOptions): OptDraft {
 const UNITS: readonly LengthUnit[] = ['ft', 'ft', 'ft', 'ft', 'ft', 'ft', 'm', 'm', 'yd']
 
 /** Fencing from … to, in the units each story uses. The side along the wall takes half of it, and no family's house is 400 ft long. */
-const FENCING: Record<WallContext, readonly [number, number]> = { pigpen: [80, 1000], garden: [60, 240], dogrun: [40, 120], play: [60, 160] }
+const FENCING: Record<WallContext, readonly [number, number]> = { pasture: [80, 1000], garden: [60, 240], dogrun: [40, 120], play: [60, 160] }
 
 export function drawWall(rng: Rng): OptDraft {
   const divider = rng.chance(0.4)
   const across: 'x' | 'y' = rng.chance(0.7) ? 'x' : 'y'
   const unit = rng.pick(UNITS)
-  const context: WallContext = unit === 'm' ? 'play' : unit === 'yd' ? 'pigpen' : rng.pick(['pigpen', 'garden', 'dogrun', 'pigpen'] as const)
+  const context: WallContext = unit === 'm' ? 'play' : unit === 'yd' ? 'pasture' : rng.pick(['pasture', 'garden', 'dogrun', 'pasture'] as const)
   const [least, most] = FENCING[context]
   const step = divider ? (rng.chance(0.65) ? 6 : 10) : rng.chance(0.75) ? 4 : 2
   const P = step * rng.int(Math.ceil(least / step), Math.floor(most / step))

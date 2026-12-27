@@ -13,7 +13,7 @@ export const IDEAL_GAS: LessonDef = {
   id: 'idealGas',
   subject: 'Chemistry',
   title: 'The ideal gas law and mixtures',
-  blurb: 'PV = nRT for any one quantity, molar mass and density of a gas, reactions away from STP, partial pressures and how fast gases spread. Chapter 14.',
+  blurb: 'PV = nRT for any one quantity, molar mass and density of a gas, reactions away from STP, partial pressures and how fast gases spread.',
   order: 8.973,
   templates: [IDEAL, MOLAR_MASS_OF_GAS, STOICH, DALTON, GRAHAM],
   cards: CARDS,
