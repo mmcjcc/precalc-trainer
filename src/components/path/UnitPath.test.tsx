@@ -182,7 +182,7 @@ describe('the stops', () => {
         // A unit that only waits for lessons still being written is not shown at all (courses.ts).
         for (const unit of shownUnits(course)) {
           const view = renderHome(`/c/${course.id}/${unit.id}`)
-          expect(screen.getByRole('button', { name: new RegExp(`^${unit.label} · `), pressed: true })).toBeTruthy()
+          expect(document.querySelector('[data-unit-picker]')!.getAttribute('aria-label')).toMatch(new RegExp(`^${unit.label}: `))
           const types = modulesInUnit(unit).flatMap((m) => m.templates)
           if (modulesInUnit(unit).length === 0) {
             expect(unitPath(course, unit, new Map())).toEqual([])
@@ -244,7 +244,7 @@ describe('You are here', () => {
     expect(pathList().querySelectorAll('[data-here]')).toHaveLength(0)
     expect(screen.getByText(/^Your next set starts in Unit 1 · Functions and their graphs, with/).textContent).toContain('Linear inequality')
     fireEvent.click(screen.getByRole('button', { name: 'Show that unit' }))
-    expect(screen.getByRole('button', { name: /^Unit 1 · /, pressed: true })).toBeTruthy()
+    expect(document.querySelector('[data-unit-picker]')!.getAttribute('aria-label')).toMatch(/^Unit 1: /)
     expect(stop('ineq.linear').hasAttribute('data-here')).toBe(true)
     fireEvent.click(screen.getByRole('button', { name: 'Start a set' }))
     expect(loadActiveSet()!.problems[0]!.templateId).toBe('ineq.linear')
@@ -458,7 +458,7 @@ describe('a stop that levelled up', () => {
 })
 
 describe('Home around the path', () => {
-  it('keeps its other cards in their places: the path and the module list come after the unit chips and the review card', { timeout: PAGE_TIMEOUT }, () => {
+  it('keeps its other parts in their places: the path and the module list come after the unit row and the two tiles', { timeout: PAGE_TIMEOUT }, () => {
     useStore.getState().startAttempt({
       problemId: 'inequalities/ineq.linear@1/abc',
       moduleId: 'inequalities',
@@ -475,9 +475,9 @@ describe('Home around the path', () => {
       screen.getByRole('button', { name: 'Start a set' }),
       screen.getByRole('link', { name: 'Continue' }),
       screen.getByRole('group', { name: 'Classes' }),
-      screen.getByRole('region', { name: 'Practice weak spots' }),
-      screen.getByRole('group', { name: 'Honors Precalculus units' }),
-      screen.getByRole('region', { name: 'Unit 1 review' }),
+      document.querySelector('[data-unit-picker]')!,
+      screen.getByRole('button', { name: /^Practice weak spots/ }),
+      document.querySelector('[data-unit-review]')!,
       screen.getByRole('region', { name: 'Unit 1 · Functions and their graphs' }),
       screen.getByRole('region', { name: 'Topics in this unit' }),
       screen.getByRole('link', { name: /^About this app/ }),

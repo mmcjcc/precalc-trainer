@@ -296,9 +296,9 @@ describe('getting there', () => {
     const cards = within(within(tasks).getByRole('list', { name: 'Mistakes to squash' })).getAllByRole('listitem')
     for (const li of cards) expect(li.querySelector('svg[data-monster]')!.getAttribute('aria-hidden')).toBe('true')
     expect(cards[0]!.querySelector('svg[data-monster="no_sign_flip"]')).toBeTruthy()
-    expect(within(tasks).getByRole('link', { name: 'The whole collection' }).getAttribute('href')).toBe('/monsters')
+    expect(within(tasks).getByRole('link', { name: 'All monsters' }).getAttribute('href')).toBe('/monsters')
     act(() => {
-      fireEvent.click(within(tasks).getByRole('link', { name: 'The whole collection' }))
+      fireEvent.click(within(tasks).getByRole('link', { name: 'All monsters' }))
     })
   })
 })

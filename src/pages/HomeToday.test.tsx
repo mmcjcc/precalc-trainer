@@ -6,10 +6,11 @@
  * (`/c...`, the Practice tab): the class and the unit as two rows that open their lists, two tiles, the path, the topics.
  * A wide screen keeps both side by side, with its filled buttons.
  */
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { getCourse } from '@/content'
+import { setSatGateForTests } from '@/content/sat/gate'
 import { installPointer, removePointer } from '@/components/keypadTesting'
 import { markSlotDone, newActiveSet, nextInSet, noteSetAttempt, saveActiveSet, type ActiveSet } from '@/session/activeSet'
 import { buildSet } from '@/session/buildSet'
@@ -250,23 +251,68 @@ describe('Practice on a phone: the class on a page of its own', () => {
 })
 
 describe('Home on a wide screen', () => {
-  it('keeps today’s layout (the paragraph, filled buttons), plus the Start a set button', { timeout: PAGE_TIMEOUT }, () => {
+  it('has today beside the class: one gold main action on the card, everything else quiet', { timeout: PAGE_TIMEOUT }, () => {
     seedSetAndOtherWork()
     renderHome()
     const title = screen.getByRole('heading', { level: 1, name: 'Math & Science Trainer' })
-    expect(title.className).toContain('text-3xl')
-    expect(screen.getByText(/Practice that checks your work as you go/)).toBeTruthy()
-    const start = screen.getByRole('button', { name: 'Start a set' })
-    const primary = primaryActions()
-    expect(primary).toContain(start)
-    expect(primary).toContain(screen.getByRole('link', { name: 'Continue' }))
-    expect(primary).toContain(screen.getByRole('link', { name: 'Resume your set · 2 of 3' }))
-    expect(primary).toContain(screen.getByRole('button', { name: 'Practice weak spots' }))
-    // The module cards' filled "Random problem" buttons gave way to the path: its stops are not filled actions there
-    // either, and the module pages are a list of links.
-    const stops = [...document.querySelectorAll<HTMLElement>('[data-path-stop]')]
-    expect(stops.length).toBeGreaterThan(0)
-    for (const stop of stops) expect(primary).not.toContain(stop)
-    expect(screen.getByRole('region', { name: 'Topics in this unit' })).toBeTruthy()
+    expect(title.className).toContain('text-2xl')
+    // The app's mark is on the rail, and the paragraph about the app is the welcome page's.
+    expect(title.querySelector('[data-brand-mark]')).toBeNull()
+    expect(screen.queryByText(/Practice that checks your work as you go/)).toBeNull()
+    const today = document.querySelector<HTMLElement>('[data-home-column="today"]')!
+    const start = within(today).getByRole('button', { name: 'Start a set' })
+    expect(mainActions()).toEqual([start])
+    expect(start.className.split(/\s+/)).toEqual(expect.arrayContaining(['bg-gold', 'text-navy', 'btn-chunky', 'min-h-14']))
+    // The classes are buttons in the other column: the card names the one whose set its button starts.
+    const hero = start.closest<HTMLElement>('[data-home-hero]')!
+    expect(hero.querySelector('[data-hero-class]')!.textContent).toBe(PRECALC)
+    expect(hero.querySelector('[data-class-switcher]')).toBeNull()
+    // What she can pick up again is in the same column, outlined: nothing on the page is filled like a second main action.
+    const resume = [screen.getByRole('link', { name: 'Continue' }), screen.getByRole('link', { name: 'Resume your set · 2 of 3' })]
+    for (const link of resume) expect(today.contains(link)).toBe(true)
+    expect(primaryActions()).toEqual([])
+    // The class's column: the classes as tiles, the unit as one row, two tiles, the path, the topics.
+    const column = document.querySelector<HTMLElement>('[data-home-column="class"]')!
+    const classes = within(within(column).getByRole('group', { name: 'Classes' })).getAllByRole('button')
+    expect(classes.filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.textContent)).toEqual([PRECALC])
+    expect(column.querySelector('[data-class-switcher]')).toBeNull()
+    expect(column.querySelector('[data-unit-picker]')!.getAttribute('aria-haspopup')).toBe('dialog')
+    const tiles = column.querySelector<HTMLElement>('[data-class-actions]')!
+    expect(within(tiles).getByRole('button', { name: /^Practice weak spots/ })).toBeTruthy()
+    expect(column.querySelectorAll('[data-path-stop]').length).toBeGreaterThan(0)
+    expect(within(column).getByRole('region', { name: 'Topics in this unit' })).toBeTruthy()
+  })
+
+  it('the unit’s row opens the list of units as a dialog; the one she chooses is remembered and its path shown', { timeout: PAGE_TIMEOUT }, () => {
+    renderHome('/c/precalc/unit1')
+    const row = () => document.querySelector<HTMLElement>('[data-unit-picker]')!
+    expect(row().getAttribute('aria-label')).toMatch(/^Unit 1: .+\. Change unit$/)
+    fireEvent.click(row())
+    const list = screen.getByRole('dialog', { name: `${PRECALC} units` })
+    expect(list.closest('[data-sheet]')!.getAttribute('data-sheet')).toBe('dialog')
+    const units = within(within(list).getByRole('list', { name: `${PRECALC} units` })).getAllByRole('button')
+    expect(units.filter((b) => b.getAttribute('aria-pressed') === 'true')).toHaveLength(1)
+    expect(units[0]!.getAttribute('aria-label')).toMatch(/^Unit 1: .+, \d+ of \d+ types solid$/)
+    fireEvent.click(units[1]!)
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(useStore.getState().settings.unitByCourse?.precalc).toBe('unit2')
+    expect(row().getAttribute('aria-label')).toMatch(/^Unit 2: /)
+    expect(screen.getByRole('list', { name: 'Path through Unit 2' })).toBeTruthy()
+  })
+
+  it('the exam class has its own page beside today: the card has no button of its own, and none at all with rewards off', { timeout: PAGE_TIMEOUT }, async () => {
+    setSatGateForTests(true)
+    try {
+      renderHome('/c/sat')
+      // The exam's page loads by itself: wait until it is there.
+      await waitFor(() => expect(screen.queryByText(/Getting the practice questions/)).toBeNull(), { timeout: 20000 })
+      const today = document.querySelector<HTMLElement>('[data-home-column="today"]')!
+      expect(within(today).queryByRole('button', { name: 'Start a set' })).toBeNull()
+      expect(today.querySelector('[data-home-hero]')).toBeNull()
+      expect(document.querySelector('[data-unit-picker]')).toBeNull()
+      expect(document.querySelector('[data-class-actions]')).toBeNull()
+    } finally {
+      setSatGateForTests(null)
+    }
   })
 })

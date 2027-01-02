@@ -3,7 +3,7 @@
  * The first run on the live site: a new student gets the picker and starts at the first unit; a student who was here
  * before finds Home exactly as she left it (session/firstRun.ts).
  */
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { questInputOf } from '@/components/quests/useQuests'
@@ -29,10 +29,10 @@ function renderHome() {
   )
 }
 
-/** The unit Home shows for a class: its one pressed chip. */
+/** The unit Home shows for a class: what the unit's row says ("Chapter 2: Matter and change"), the class's tile pressed. */
 function unitShown(course: string): string {
-  const group = screen.getByRole('group', { name: `${getCourse(course)!.title} units` })
-  return within(group).getByRole('button', { pressed: true }).textContent ?? ''
+  expect(screen.getByRole('button', { name: getCourse(course)!.title, pressed: true })).toBeTruthy()
+  return (document.querySelector('[data-unit-picker]')!.getAttribute('aria-label') ?? '').replace(/\. Change unit$/, '')
 }
 
 const old: Ev = { t: 'drill_answer', at: FIRST_UNIT_SINCE - 30 * DAY, skill: 'powers-roots', correct: true, kind: 'legal' }
@@ -47,10 +47,10 @@ describe('a new student on the live site', () => {
     expect((screen.getByRole('radio', { name: /TI-84/ }) as HTMLInputElement).checked).toBe(true)
     fireEvent.click(screen.getByRole('button', { name: /^Chemistry/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Not sure? Start at the beginning' }))
-    expect(unitShown('chemistry')).toMatch(/^Chapter 2 /)
+    expect(unitShown('chemistry')).toMatch(/^Chapter 2: /)
     // Another class she never opened starts at its beginning too.
     fireEvent.click(screen.getByRole('button', { name: 'Honors Geometry' }))
-    expect(unitShown('geometry')).toMatch(/^Unit 1 /)
+    expect(unitShown('geometry')).toMatch(/^Unit 1: /)
   })
 
   it('SAT Prep asks for no unit and opens its practice', SLOW, async () => {
@@ -69,7 +69,7 @@ describe('a student who was here before', () => {
     renderHome()
     expect(screen.queryByRole('heading', WELCOME)).toBeNull()
     expect(screen.getByRole('button', { name: 'Honors Geometry', pressed: true })).toBeTruthy()
-    expect(unitShown('geometry')).toMatch(/^Unit 4 /)
+    expect(unitShown('geometry')).toMatch(/^Unit 4: /)
   })
 
   it('with work but nothing chosen, still opens where it always did', SLOW, () => {
@@ -77,7 +77,7 @@ describe('a student who was here before', () => {
     useStore.setState({ events: [old] })
     renderHome()
     expect(screen.queryByRole('heading', WELCOME)).toBeNull()
-    expect(unitShown('precalc')).toMatch(/^Unit 7 /)
+    expect(unitShown('precalc')).toMatch(/^Unit 7: /)
   })
 })
 

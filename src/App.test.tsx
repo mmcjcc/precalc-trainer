@@ -43,7 +43,7 @@ describe('App routes', () => {
     renderAt('/')
     expect(screen.getByRole('heading', { level: 1, name: 'Math & Science Trainer' })).toBeTruthy()
     expect(screen.getByRole('link', { name: 'Math & Science Trainer' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Practice weak spots' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /^Practice weak spots/ })).toBeTruthy()
     // A returning student with no unit chosen lands where defaultUnit says: its path (a stop per problem type) and its module pages.
     const landing = defaultUnit(getCourse('precalc')!, false)
     const path = screen.getByRole('list', { name: `Path through ${landing.label}` })
@@ -60,7 +60,7 @@ describe('App routes', () => {
     expect(within(nav).getByRole('link', { name: 'Home' }).getAttribute('aria-current')).toBe('page')
     expect(within(nav).getByRole('link', { name: 'Progress' }).getAttribute('aria-current')).toBeNull()
     expect(screen.getByRole('button', { name: 'Chemistry', pressed: true })).toBeTruthy()
-    expect(screen.getByRole('button', { name: /Chapter 5/, pressed: true })).toBeTruthy()
+    expect(document.querySelector('[data-unit-picker]')!.getAttribute('aria-label')).toMatch(/^Chapter 5: /)
   })
 
   it('shows a Continue card that links back to the unfinished problem', () => {
@@ -188,7 +188,7 @@ describe('PIN gate', () => {
     window.__PRECALC_CONFIG__ = { pinHash: '' }
     render(<App />)
     expect(screen.queryByLabelText('PIN')).toBeNull()
-    expect(screen.getByRole('button', { name: 'Practice weak spots' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /^Practice weak spots/ })).toBeTruthy()
   })
 })
 

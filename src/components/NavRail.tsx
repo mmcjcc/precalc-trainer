@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { APP_NAME } from '@/appInfo'
 import { StudyIcon, withStudy } from '@/study/nav'
 import { NavIconSvg, railOf, type NavItem } from './navItems'
+import { BrandMark } from './today/BrandMark'
 import { FITTING_NAME, useFittingNames } from './useFittingNames'
 
 /**
@@ -37,11 +38,9 @@ export function NavRail({ items }: { items: readonly NavItem[] }) {
       <Link
         to="/"
         aria-label={APP_NAME}
-        className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-navy text-gold hover:bg-navy-600"
+        className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl hover:opacity-90"
       >
-        <svg aria-hidden focusable="false" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M5 12.5l4.2 4.2L19 7" />
-        </svg>
+        <BrandMark size={48} />
       </Link>
       <nav aria-label="Main">
         <ul className="flex flex-col items-stretch gap-1">
@@ -57,7 +56,7 @@ export function NavRail({ items }: { items: readonly NavItem[] }) {
                   <span
                     aria-hidden
                     data-tab-marker={active ? '' : undefined}
-                    className={`flex h-8 w-14 items-center justify-center rounded-full ${active ? 'bg-navy-100 text-navy' : 'text-navy/80'}`}
+                    className={`flex h-8 w-14 items-center justify-center rounded-full ${active ? 'bg-navy text-white' : 'text-navy/80'}`}
                   >
                     {item.to === '/study' ? <StudyIcon /> : <NavIconSvg icon={item.icon} />}
                   </span>

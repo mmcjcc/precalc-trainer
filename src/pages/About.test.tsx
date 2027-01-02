@@ -187,7 +187,7 @@ describe('the page announces itself', () => {
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Chemistry', pressed: true }))
 
     fireEvent.click(screen.getByRole('button', { name: 'Honors Precalculus' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Practice weak spots' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Practice weak spots/ }))
     const heading = await waitFor(() => {
       const h = document.querySelector('#main h1')
       expect(h && h.textContent !== APP).toBe(true)

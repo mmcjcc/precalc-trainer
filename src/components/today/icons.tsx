@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react'
 
 /**
- * The small pictures of the phone's Home, Practice and More pages: 24 px line icons in the current text color, and the
- * colored square each one stands on. All of them are decoration: the words beside an icon say what it is.
+ * The small pictures of Home, the phone's Practice and More pages and the tablet layout's class column: 24 px line
+ * icons in the current text color, and the colored square each one stands on. All of them are decoration: the words
+ * beside an icon say what it is.
  */
 export type BadgeTone = 'navy' | 'gold' | 'coral' | 'ok' | 'white' | 'soft'
 

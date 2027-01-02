@@ -1,7 +1,7 @@
 import { STORE } from '@/edition'
 
 /**
- * The app's own mark beside its name (the phone's Home, the welcome page): the picture of its icon. The store app's is a
+ * The app's own mark: beside its name (the phone's Home, the welcome page) and on top of the rail. The picture of its icon. The store app's is a
  * square-root sign whose hook is a check mark, over an x (android/app/src/main/res/drawable/ic_launcher_mark.xml); the
  * family web app's is its favicon's line (public/favicon.svg). Decoration: the name stands beside it.
  */

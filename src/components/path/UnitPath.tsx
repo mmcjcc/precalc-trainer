@@ -324,19 +324,17 @@ export function UnitPath({ course, unit, phone, onShowUnit }: { course: CourseDe
 
   return (
     <section aria-labelledby={headingId} className="space-y-2" data-unit-path="">
-      {/* The phone's Practice page names the unit right above (its picker): here the name is for a screen reader only. */}
-      <header className={phone ? 'rounded-3xl bg-navy-50 p-4' : 'rounded-2xl border border-navy-100 bg-navy-50 p-4'}>
-        <h2 id={headingId} className={phone ? 'sr-only' : 'text-lg font-semibold text-navy'}>
+      {/* The page names the unit right above (its picker): here the name is for a screen reader only. */}
+      <header className="rounded-3xl bg-navy-50 p-4">
+        <h2 id={headingId} className="sr-only">
           {unit.label} · {unit.title}
         </h2>
-        <p className={phone ? 'font-semibold text-navy' : 'mt-0.5 text-sm text-navy'} data-path-solid="">
+        <p className="font-semibold text-navy" data-path-solid="">
           {solidLine(stops)}
         </p>
-        {phone && (
-          <span aria-hidden className="mt-2 block h-2 w-full overflow-hidden rounded-full bg-white">
-            <span className="block h-full rounded-full bg-navy" style={{ width: `${Math.round((stops.filter((s) => isSolid(s.ring.level)).length / stops.length) * 100)}%` }} />
-          </span>
-        )}
+        <span aria-hidden className="mt-2 block h-2 w-full overflow-hidden rounded-full bg-white">
+          <span className="block h-full rounded-full bg-navy" style={{ width: `${Math.round((stops.filter((s) => isSolid(s.ring.level)).length / stops.length) * 100)}%` }} />
+        </span>
         {hereStop && (
           <div className="mt-1 flex flex-wrap items-center gap-x-3">
             <p id={hereLineId} className="text-sm text-navy">

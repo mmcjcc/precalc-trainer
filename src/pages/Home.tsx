@@ -1,4 +1,4 @@
-import { Suspense, useCallback, useEffect, useId, useMemo, useRef, useState, type RefObject } from 'react'
+import { Suspense, useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { APP_NAME } from '@/appInfo'
 import { A2HSCard } from '@/components/A2HSCard'
@@ -8,14 +8,14 @@ import { STORE } from '@/edition'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { PageScreen } from '@/components/ErrorScreens'
 import { UnitPath } from '@/components/path/UnitPath'
-import { PhoneTasks, TodayHero, TodayPart } from '@/components/rewards/TodayCard'
+import { TodayHero, TodayTasks } from '@/components/rewards/TodayCard'
 import { SatContinueCard } from '@/components/sat/ContinueCard'
 import { SatNotice } from '@/components/sat/SatNotice'
 import { ResumeSetCard, StartSetButton } from '@/components/set/TodaySet'
 import { StickyColumn } from '@/components/StickyColumn'
 import { BrandMark } from '@/components/today/BrandMark'
 import { ClassSwitcher } from '@/components/today/ClassSwitcher'
-import { Icon, IconBadge } from '@/components/today/icons'
+import { Chevron, ClassBadge, Icon, IconBadge } from '@/components/today/icons'
 import { UnitCard } from '@/components/today/UnitCard'
 import { UnitPicker } from '@/components/today/UnitPicker'
 import { useBreakpoint } from '@/components/useBreakpoint'
@@ -27,7 +27,6 @@ import {
   getModule,
   getReview,
   unitReviewId,
-  getSatDomainByUnit,
   getTemplate,
   hasModule,
   modulesInUnit,
@@ -89,12 +88,10 @@ function percent(rate: number): string {
 }
 
 /**
- * An action's look: filled (primary) or outlined. A phone's Home has one primary action, "Start a set"; there every
- * other action is outlined. A wide screen keeps its filled buttons.
+ * An action's look on Home: outlined. The page has one filled action, "Start a set", in gold on the Today card
+ * (docs/progress/phone-look.md); everything else is quiet beside it, in both layouts.
  */
-function actionLook(primary: boolean): string {
-  return primary ? 'bg-navy text-white hover:bg-navy-600' : 'border border-navy-100 bg-white text-navy hover:bg-navy-50'
-}
+const QUIET = 'border border-navy-100 bg-white text-navy hover:bg-navy-50'
 
 /** A fresh seed with the template's default difficulty. */
 function randomProblemPath(moduleId: string, template: TemplateDef): string {
@@ -187,7 +184,7 @@ function courseTemplates(course: CourseDef): { module: ModuleDef; template: Temp
   return out
 }
 
-function ContinueCard({ attempt, primary }: { attempt: Attempt; primary: boolean }) {
+function ContinueCard({ attempt }: { attempt: Attempt }) {
   const k = attempt.steps.length
   // Her own problem reopens on its own route (`/own/...`), named as hers.
   const href = attemptPath(attempt)
@@ -203,7 +200,7 @@ function ContinueCard({ attempt, primary }: { attempt: Attempt; primary: boolean
         {k === 0 ? 'Not started yet' : `${k} ${k === 1 ? 'step' : 'steps'} done`}
         {Number.isFinite(last) ? ` · ${k === 0 ? 'opened' : 'last worked on'} ${relativeDays(last)}` : ''}
       </p>
-      <Link to={href} className={`mt-3 inline-flex min-h-11 items-center gap-1 rounded-xl px-4 font-semibold ${actionLook(primary)}`}>
+      <Link to={href} className={`mt-3 inline-flex min-h-11 items-center gap-1 rounded-xl px-4 font-semibold ${QUIET}`}>
         Continue <span aria-hidden>→</span>
       </Link>
     </section>
@@ -215,20 +212,24 @@ function AskAnythingCard() {
   const tutor = useTutorStatus()
   if (!tutor.status?.configured) return null
   return (
-    <Link to="/ask" className="block rounded-2xl border border-navy-100 bg-white p-4 hover:border-navy">
-      <span className="font-semibold text-navy">Ask about any problem: type a problem from your homework</span>
+    <Link to="/ask" className="flex min-h-14 items-center gap-3 rounded-3xl bg-navy-50 p-2.5 pr-4 text-navy hover:bg-navy-100">
+      <IconBadge tone="navy" small>
+        <Icon name="chat" size={20} />
+      </IconBadge>
+      <span className="min-w-0 flex-1 font-semibold">Ask about any problem: type a problem from your homework</span>
+      <Chevron />
     </Link>
   )
 }
 
-/** A tile of the phone's Practice page: two stand side by side under the unit, one alone takes the row. */
+/** A tile under the unit (the phone's Practice page, the tablet layout's class column): two stand side by side, one alone takes the row. */
 const TILE = 'flex min-h-24 w-full flex-col items-start gap-1.5 rounded-3xl bg-navy-50 p-4 text-left text-navy hover:bg-navy-100 only:col-span-2'
 
-function WeakSpots({ course, primary, compact = false }: { course: CourseDef; primary: boolean; compact?: boolean }) {
+/** One problem from the selected class, most often of a type that trips her up: a tile, beside the unit's review. */
+function WeakSpots({ course }: { course: CourseDef }) {
   const events = useEvents()
   const navigate = useNavigate()
   const entries = useMemo(() => courseTemplates(course), [course])
-  const titleId = useId()
   const weakest = useMemo(() => {
     let best: { title: string; rate: number } | null = null
     for (const { template } of entries) {
@@ -252,32 +253,14 @@ function WeakSpots({ course, primary, compact = false }: { course: CourseDef; pr
     navigate(randomProblemPath(entry.module.id, entry.template))
   }
 
-  if (compact) {
-    return (
-      <button type="button" onClick={go} data-weak-spots="" className={TILE}>
-        <IconBadge tone="coral" small>
-          <Icon name="target" size={20} />
-        </IconBadge>
-        <span className="block font-semibold">Practice weak spots</span>
-        <span className="block text-sm text-navy/80">{weakest ? `Hardest lately: ${weakest.title}` : 'A problem of a type that trips you up'}</span>
-      </button>
-    )
-  }
-
   return (
-    <section aria-labelledby={titleId} className="rounded-2xl border border-navy-100 bg-navy-50 p-4">
-      <h2 id={titleId} className="text-lg font-semibold text-navy">
-        Practice weak spots
-      </h2>
-      <p className="mt-1 text-sm text-navy/80">
-        {weakest
-          ? `A random problem from ${course.title}, most often of a type that trips you up. The hardest for you lately: “${weakest.title}”, ${percent(weakest.rate)} right on the first try.`
-          : `A random problem from ${course.title}, most often of a type that trips you up. Types you haven't tried yet get a fair share too.`}
-      </p>
-      <button type="button" onClick={go} className={`mt-3 min-h-11 rounded-xl px-4 font-semibold ${actionLook(primary)}`}>
-        Practice weak spots
-      </button>
-    </section>
+    <button type="button" onClick={go} data-weak-spots="" className={TILE}>
+      <IconBadge tone="coral" small>
+        <Icon name="target" size={20} />
+      </IconBadge>
+      <span className="block font-semibold">Practice weak spots</span>
+      <span className="block text-sm text-navy/80">{weakest ? `Hardest lately: ${weakest.title}` : 'A problem of a type that trips you up'}</span>
+    </button>
   )
 }
 
@@ -297,49 +280,27 @@ function DrillSummary() {
   )
 }
 
-function ReviewCard({ reviewId, unitLabel, primary, compact = false }: { reviewId: string; unitLabel: string; primary: boolean; compact?: boolean }) {
+/** The unit's mixed review (a set for the unit's test): a tile, beside the weak spots. */
+function ReviewCard({ reviewId, unitLabel }: { reviewId: string; unitLabel: string }) {
   const review = getReview(reviewId)
   const session = useMemo(() => (review ? loadReview(review.id) : null), [review])
-  const titleId = useId()
   if (!review) return null
   const inProgress = session != null && session.index < session.problems.length
   const finished = session != null && session.index >= session.problems.length
-  const label = inProgress
-    ? `Continue — problem ${session.index + 1} of ${session.problems.length}`
-    : finished
-      ? 'See the last set'
-      : 'Start the review'
-  if (compact) {
-    return (
-      <Link to={`/review/${review.id}`} data-unit-review="" className={TILE}>
-        <IconBadge tone="gold" small>
-          <Icon name="flag" size={20} />
-        </IconBadge>
-        <span className="block font-semibold">{review.title}</span>
-        <span className="block text-sm text-navy/80">
-          {inProgress ? `Continue: problem ${session.index + 1} of ${session.problems.length}` : finished ? 'See the last set' : `A mixed set for the ${unitLabel} test`}
-        </span>
-      </Link>
-    )
-  }
   return (
-    <section aria-labelledby={titleId} className="rounded-2xl border border-coral bg-white p-4">
-      <p className="text-xs font-semibold uppercase tracking-wide text-coral-700">For the {unitLabel} test</p>
-      <h2 id={titleId} className="mt-1 text-lg font-semibold text-navy">
-        {review.title}
-      </h2>
-      <p className="mt-1 text-sm text-navy/80">
-        One mixed set from the unit. Every topic that fits comes up, then extra problems lean toward the ones that have
-        been giving you trouble.
-      </p>
-      <Link to={`/review/${review.id}`} className={`mt-3 inline-flex min-h-11 items-center gap-1 rounded-xl px-4 font-semibold ${actionLook(primary)}`}>
-        {label} <span aria-hidden>→</span>
-      </Link>
-    </section>
+    <Link to={`/review/${review.id}`} data-unit-review="" className={TILE}>
+      <IconBadge tone="gold" small>
+        <Icon name="flag" size={20} />
+      </IconBadge>
+      <span className="block font-semibold">{review.title}</span>
+      <span className="block text-sm text-navy/80">
+        {inProgress ? `Continue: problem ${session.index + 1} of ${session.problems.length}` : finished ? 'See the last set' : `A mixed set for the ${unitLabel} test`}
+      </span>
+    </Link>
   )
 }
 
-function SatPracticeSetCard({ primary }: { primary: boolean }) {
+function SatPracticeSetCard() {
   const navigate = useNavigate()
   const settings = useSettings()
   const saved = useMemo(() => loadReview(SAT_PRACTICE_REVIEW_ID), [])
@@ -435,7 +396,7 @@ function SatPracticeSetCard({ primary }: { primary: boolean }) {
         <button
           type="button"
           onClick={startMixedSet}
-          className={`min-h-11 rounded-xl px-4 font-semibold ${actionLook(primary)}`}
+          className={`min-h-11 rounded-xl px-4 font-semibold ${QUIET}`}
         >
           Start SAT practice set
         </button>
@@ -452,15 +413,7 @@ function SatPracticeSetCard({ primary }: { primary: boolean }) {
   )
 }
 
-function SatDomainCard({
-  domain,
-  selected,
-  primary,
-}: {
-  domain: SatDomainDef
-  selected: boolean
-  primary: boolean
-}) {
+function SatDomainCard({ domain, selected }: { domain: SatDomainDef; selected: boolean }) {
   const navigate = useNavigate()
   const titleId = useId()
   const skills = useMemo(() => skillsInDomain(domain.id), [domain.id])
@@ -501,7 +454,7 @@ function SatDomainCard({
       <button
         type="button"
         onClick={startDomainPractice}
-        className={`min-h-11 rounded-xl px-4 font-semibold ${actionLook(primary)}`}
+        className={`min-h-11 rounded-xl px-4 font-semibold ${QUIET}`}
       >
         Practice {domain.title}
       </button>
@@ -509,7 +462,7 @@ function SatDomainCard({
   )
 }
 
-function SatPrepSection({ selectedUnitId, primary }: { selectedUnitId: string; primary: boolean }) {
+function SatPrepSection({ selectedUnitId }: { selectedUnitId: string }) {
   const headerId = useId()
 
   // A container: when the class column is wide enough (a desktop window), the About and practice-set cards sit
@@ -530,17 +483,12 @@ function SatPrepSection({ selectedUnitId, primary }: { selectedUnitId: string; p
           </p>
         </section>
 
-        <SatPracticeSetCard primary={primary} />
+        <SatPracticeSetCard />
       </div>
 
       <div className="grid gap-4 @4xl:grid-cols-2" data-sat-domains="">
         {SAT_DOMAINS.map((domain) => (
-          <SatDomainCard
-            key={domain.id}
-            domain={domain}
-            selected={domain.unitId === selectedUnitId}
-            primary={primary}
-          />
+          <SatDomainCard key={domain.id} domain={domain} selected={domain.unitId === selectedUnitId} />
         ))}
       </div>
     </div>
@@ -589,20 +537,6 @@ function UnitModules({ modules }: { modules: ModuleDef[] }) {
       </ul>
     </section>
   )
-}
-
-/** The class and unit chips scroll sideways on a phone: brings the selected one into view (the row only, never the page). */
-function useSelectedChipInView(selected: string | undefined): RefObject<HTMLDivElement | null> {
-  const ref = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    const row = ref.current
-    const chip = row?.querySelector<HTMLElement>('[aria-pressed="true"]')
-    if (!row || !chip || row.scrollWidth <= row.clientWidth) return
-    const r = row.getBoundingClientRect()
-    const c = chip.getBoundingClientRect()
-    row.scrollLeft += c.left - r.left - (r.width - c.width) / 2
-  }, [selected])
-  return ref
 }
 
 /**
@@ -690,9 +624,6 @@ function HomeScreen() {
     if (shownClass) prefetchClass(shownClass)
   }, [shownClass])
 
-  const classRow = useSelectedChipInView(selection?.course.id)
-  const unitRow = useSelectedChipInView(selection?.unit.id)
-
   if (!selection) {
     return <p className="text-navy">No classes are ready yet.</p>
   }
@@ -750,59 +681,61 @@ function HomeScreen() {
   )
   const resumed = activeSet ? resumeSet(activeSet) : null
 
-  /** What she comes for: Start a set, or the work she can go on with. */
-  const actions = (
-    <>
-      <SatContinueCard primary={!phone} />
-      {setCount > 0 && !satHub && (
-        <div className={phone ? 'space-y-1' : 'max-w-sm space-y-1'}>
-          <StartSetButton count={setCount} onStart={startASet} />
-          {stepModule && (
-            <button
-              type="button"
-              onClick={solveStepByStep}
-              data-step-link=""
-              className="inline-flex min-h-11 w-full items-center justify-center font-semibold text-navy underline"
-            >
-              Or solve one problem step by step
-            </button>
-          )}
-        </div>
-      )}
-      {activeSet && resumed && (
-        <ResumeSetCard position={resumePosition(activeSet)} total={activeSet.problems.length} status={resumed.status} primary={!phone} />
-      )}
-      {/* A saved attempt this build cannot open (a retired module or template) is not offered (attemptListed.ts). */}
-      {attempt && !attemptInSet && attemptListed(attempt) && <ContinueCard attempt={attempt} primary={!phone} />}
-    </>
+  // Home's one main action, in gold on the Today card. The exam's practice starts on its own page (the hub).
+  const startButton = setCount > 0 && !satHub ? <StartSetButton count={setCount} onStart={startASet} /> : null
+  const stepLink = startButton && stepModule && (
+    <button
+      type="button"
+      onClick={solveStepByStep}
+      data-step-link=""
+      className="inline-flex min-h-11 w-full items-center justify-center font-semibold text-navy underline"
+    >
+      Or solve one problem step by step
+    </button>
   )
-  // The tablet layout: two columns, today's part (the goal, Start a set, Resume, the quests and mistakes) beside the
-  // class's part (its units, the path, the modules), in the same order as the phone's one column.
-  const today = (
+  /**
+   * Today (docs/progress/phone-look.md): one card in the primary colour with the day's goal, the streak, the week and
+   * the page's one main action (`main`), then what she can go on with. The phone's Home page and the tablet layout's
+   * left column are both made of it. `top`: the class, the way the layout shows it on the card.
+   */
+  const todayPart = (top: ReactNode, main: ReactNode) => (
     <>
-      <header className="space-y-2">
-        <h1 className={`${phone ? 'text-2xl' : 'text-3xl'} font-semibold text-navy`}>{APP_NAME}</h1>
-        {!phone && (
-          <p className="max-w-2xl text-navy/80">
-            Practice that checks your work as you go. In math, every line is checked against the one before it; in science, every answer is checked with its units and figures. A mistake gets named the moment it happens.
-          </p>
-        )}
-      </header>
-
       <SaveNotice />
-      {rewards ? <TodayPart>{actions}</TodayPart> : actions}
-      {/* An installed phone app has no "add to home screen" step. */}
-      {!STORE && <A2HSCard quiet={phone} />}
+      <div className="space-y-1">
+        {rewards ? (
+          <TodayHero top={top} restDays={!phone}>
+            {main}
+          </TodayHero>
+        ) : main == null ? null : (
+          // Rewards off: the card says what its button starts. With no button (the exam class in the tablet layout,
+          // whose own page is beside it) there is nothing for it to say.
+          <section aria-labelledby={plainHeroId} data-home-hero="" className="home-hero space-y-4">
+            {top}
+            <div className="space-y-1">
+              <h2 id={plainHeroId} className="text-2xl font-bold text-white">
+                Today’s practice
+              </h2>
+              <p className="text-sm text-white/90">Every line you write is checked as you go.</p>
+            </div>
+            {main}
+          </section>
+        )}
+        {stepLink}
+      </div>
+      <SatContinueCard />
+      {activeSet && resumed && <ResumeSetCard position={resumePosition(activeSet)} total={activeSet.problems.length} status={resumed.status} />}
+      {/* A saved attempt this build cannot open (a retired module or template) is not offered (attemptListed.ts). */}
+      {attempt && !attemptInSet && attemptListed(attempt) && <ContinueCard attempt={attempt} />}
     </>
   )
+  // The class: which one and which unit, two things to practise in it, then the unit as a road and its topics. The
+  // phone's Practice page and the tablet layout's right column.
   const classPart = (
     <>
-      {/* A container: on a narrow column (a phone, a tablet) the class and unit rows scroll sideways; on a wide
-          desktop column they wrap instead (review 2026-10-26: the SAT domain pills scrolled while half the window
-          sat empty). */}
+      {/* A container: the class tiles follow this column's width, not the window's. */}
       <div className="@container space-y-3">
-        {/* The phone: the class and the unit on one card, each a row that opens its list (a sheet). */}
-        {phone && (
+        {phone ? (
+          // The phone: the class and the unit on one card, each a row that opens its list (a sheet).
           <div className="divide-y-2 divide-navy-100 overflow-hidden rounded-2xl border-2 border-navy-100 bg-white" data-class-unit="">
             <div>
               <ClassSwitcher courses={courses} course={course} onSelect={selectCourse} look="row" />
@@ -813,74 +746,52 @@ function HomeScreen() {
               </div>
             )}
           </div>
+        ) : (
+          <>
+            {/* A wide screen has room for the classes themselves, one click each, with the class's picture: equal
+                tiles, all in one row where the column is wide enough, two by two where it is not (a long name takes
+                two lines). A row that scrolled sideways hid half of them behind a scroll bar. */}
+            <div
+              role="group"
+              aria-label="Classes"
+              className="grid grid-cols-2 gap-2 @[40rem]:auto-cols-fr @[40rem]:grid-flow-col @[40rem]:grid-cols-none"
+            >
+              {courses.map((c) => {
+                const selected = c.id === course.id
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => selectCourse(c.id)}
+                    className={`flex min-h-12 w-full items-center gap-2.5 rounded-2xl py-1.5 pl-1.5 pr-3 text-left font-semibold leading-tight ${
+                      selected ? 'bg-navy text-white' : 'bg-navy-50 text-navy hover:bg-navy-100'
+                    }`}
+                  >
+                    <ClassBadge courseId={c.id} small />
+                    <span className="min-w-0">{c.title}</span>
+                  </button>
+                )
+              })}
+            </div>
+            {/* The unit is one row that opens the list of units (a dialog in this layout), each with how much of it is solid. */}
+            {!satHub && (
+              <div className="overflow-hidden rounded-2xl border-2 border-navy-100 bg-white" data-class-unit="">
+                <UnitPicker course={course} unit={unit} onSelect={selectUnit} />
+              </div>
+            )}
+          </>
         )}
-        {!phone && <div
-          ref={classRow}
-          role="group"
-          aria-label="Classes"
-          className="flex flex-nowrap gap-2 overflow-x-auto py-1 @4xl:flex-wrap @4xl:overflow-x-visible"
-        >
-          {courses.map((c) => {
-            const selected = c.id === course.id
-            return (
-              <button
-                key={c.id}
-                type="button"
-                aria-pressed={selected}
-                onClick={() => selectCourse(c.id)}
-                className={`min-h-11 min-w-11 shrink-0 whitespace-nowrap rounded-xl px-4 text-sm font-semibold ${
-                  selected ? 'bg-navy text-white' : 'border border-navy-100 bg-white text-navy hover:bg-navy-50'
-                }`}
-              >
-                {c.title}
-              </button>
-            )
-          })}
-        </div>}
 
         <AskAnythingCard />
-
-        {!satHub && !phone && <WeakSpots course={course} primary />}
-
-        {!satHub && !phone && <div
-          ref={unitRow}
-          role="group"
-          aria-label={`${course.title} units`}
-          className="flex flex-nowrap gap-2 overflow-x-auto py-1 @4xl:flex-wrap @4xl:overflow-x-visible"
-        >
-          {shownUnits(course).map((u) => {
-            const pressed = u.id === unit.id
-            const empty = modulesInUnit(u).length === 0 && !getSatDomainByUnit(u.id)
-            return (
-              <button
-                key={u.id}
-                type="button"
-                aria-pressed={pressed}
-                onClick={() => selectUnit(u.id)}
-                // A long name on a narrow screen, or with large text, goes on two lines inside the row's width.
-                className={`inline-flex min-h-11 min-w-11 max-w-full shrink-0 items-center rounded-xl px-4 py-1 text-left text-sm font-semibold ${
-                  pressed ? 'bg-navy text-white' : 'border border-navy-100 bg-white text-navy hover:bg-navy-50'
-                }`}
-              >
-                {u.label} · {u.title}
-                {empty && (
-                  <span className={`ml-2 text-xs font-semibold uppercase tracking-wide ${pressed ? 'text-white/80' : 'text-navy/80'}`}>
-                    Coming soon
-                  </span>
-                )}
-              </button>
-            )
-          })}
-        </div>}
       </div>
 
-      {phone && !satHub && (
+      {!satHub && (
         <div className="grid grid-cols-2 gap-3" data-class-actions="">
-          <WeakSpots course={course} primary={false} compact />
-          {reviewId && <ReviewCard reviewId={reviewId} unitLabel={unit.label} primary={false} compact />}
+          <WeakSpots course={course} />
+          {reviewId && <ReviewCard reviewId={reviewId} unitLabel={unit.label} />}
         </div>
       )}
-      {reviewId && !phone && <ReviewCard reviewId={reviewId} unitLabel={unit.label} primary />}
 
       {satHub ? (
         // A boundary of its own: when the hub or its questions do not load, the classes above stay, to choose another.
@@ -890,7 +801,7 @@ function HomeScreen() {
           </Suspense>
         </ErrorBoundary>
       ) : isSat && !STORE ? (
-        <SatPrepSection selectedUnitId={unit.id} primary={!phone} />
+        <SatPrepSection selectedUnitId={unit.id} />
       ) : modules.length > 0 ? (
         <>
           {/* The unit as a road she walks (components/path), then the module pages. Keyed: the path decides on mount
@@ -913,19 +824,17 @@ function HomeScreen() {
     </>
   )
   if (phone) {
-    const start =
-      setCount > 0 && !satHub ? (
-        <StartSetButton count={setCount} onStart={startASet} onDark />
-      ) : (
-        <Link
-          to={`/c/${course.id}/${unit.id}`}
-          data-primary-action=""
-          className="btn-chunky flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-gold px-4 text-lg font-bold text-navy hover:bg-gold-100"
-        >
-          Open the practice <span aria-hidden>→</span>
-        </Link>
-      )
     const classPill = <ClassSwitcher courses={courses} course={course} onSelect={selectCourse} look="pill" />
+    // With no set to start here (the exam class), the card's button opens the Practice page.
+    const openPractice = (
+      <Link
+        to={`/c/${course.id}/${unit.id}`}
+        data-primary-action=""
+        className="btn-chunky flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-gold px-4 text-lg font-bold text-navy hover:bg-gold-100"
+      >
+        Open the practice <span aria-hidden>→</span>
+      </Link>
+    )
     return classPage ? (
       <div className="mx-auto max-w-4xl space-y-4" data-columns={1} data-home-page="class">
         <header>
@@ -941,51 +850,34 @@ function HomeScreen() {
             {APP_NAME}
           </h1>
         </header>
-        <SaveNotice />
-        <div className="space-y-1">
-          {rewards ? (
-            <TodayHero top={classPill}>{start}</TodayHero>
-          ) : (
-            <section aria-labelledby={plainHeroId} data-home-hero="" className="home-hero space-y-4">
-              {classPill}
-              <div className="space-y-1">
-                <h2 id={plainHeroId} className="text-2xl font-bold text-white">
-                  Today’s practice
-                </h2>
-                <p className="text-sm text-white/90">Every line you write is checked as you go.</p>
-              </div>
-              {start}
-            </section>
-          )}
-          {setCount > 0 && !satHub && stepModule && (
-            <button
-              type="button"
-              onClick={solveStepByStep}
-              data-step-link=""
-              className="inline-flex min-h-11 w-full items-center justify-center font-semibold text-navy underline"
-            >
-              Or solve one problem step by step
-            </button>
-          )}
-        </div>
-        <SatContinueCard primary={false} />
-        {activeSet && resumed && (
-          <ResumeSetCard position={resumePosition(activeSet)} total={activeSet.problems.length} status={resumed.status} primary={false} />
-        )}
-        {attempt && !attemptInSet && attemptListed(attempt) && <ContinueCard attempt={attempt} primary={false} />}
+        {todayPart(classPill, startButton ?? openPractice)}
         {/* The exam's practice has its own page: the card above already opens it. */}
         {!satHub && <UnitCard course={course} unit={unit} />}
-        {rewards && <PhoneTasks />}
+        {rewards && <TodayTasks />}
+        {/* An installed phone app has no "add to home screen" step. */}
         {!STORE && <A2HSCard quiet />}
       </div>
     )
   }
+  // The tablet layout (840 px and more, docs/progress/phone-look.md): today beside the class, the same parts in two
+  // columns under the rail. The app's mark is on the rail; the classes are buttons in the other column, so the card
+  // only names the class whose set its button starts.
   return (
     <div className="mx-auto grid max-w-[88rem] grid-cols-[minmax(0,22rem)_minmax(0,1fr)] items-start gap-8" data-columns={2}>
-      <StickyColumn className="space-y-6" data-home-column="today">
-        {today}
+      <StickyColumn className="space-y-4" data-home-column="today">
+        <header>
+          <h1 className="text-2xl font-bold text-navy">{APP_NAME}</h1>
+        </header>
+        {todayPart(
+          <p className="text-sm font-semibold text-white/90" data-hero-class="">
+            {course.title}
+          </p>,
+          startButton,
+        )}
+        {rewards && <TodayTasks />}
+        {!STORE && <A2HSCard quiet />}
       </StickyColumn>
-      <div className="space-y-6" data-home-column="class">
+      <div className="space-y-4" data-home-column="class">
         {classPart}
       </div>
     </div>

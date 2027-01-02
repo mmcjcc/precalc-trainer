@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { BottomSheet } from '@/components/BottomSheet'
 import { isSolid, pathStops, unitPath } from '@/components/path/pathModel'
 import { getSatDomainByUnit, modulesInUnit, shownUnits, type CourseDef, type UnitDef } from '@/content'
@@ -6,9 +6,10 @@ import { skillRings, useEvents } from '@/store'
 import { Chevron } from './icons'
 
 /**
- * The unit she looks at, on the phone's Practice page: one row with the unit's name under the class's row (the page puts
- * the two on one card), and a tap opens the list of the class's units (a sheet from the bottom), each with how much of
- * it is solid. A row of eleven long names that scrolls sideways showed one and a half of them.
+ * The unit she looks at, in both layouts: one row with the unit's name (on a phone under the class's row, on one card
+ * with it; in the tablet layout under the class tiles), and a tap opens the list of the class's units, each with how
+ * much of it is solid: a sheet from the bottom on a phone, a dialog in the tablet layout (components/BottomSheet). A row
+ * of eleven long names that scrolled sideways showed one and a half of them.
  */
 export function UnitPicker({ course, unit, onSelect }: { course: CourseDef; unit: UnitDef; onSelect: (unitId: string) => void }) {
   const [open, setOpen] = useState(false)
@@ -42,9 +43,16 @@ export function UnitPicker({ course, unit, onSelect }: { course: CourseDef; unit
   )
 }
 
-/** Mounted only while the sheet is open: the rings of every unit are worked out then, not with the page. */
+/**
+ * Mounted only while the sheet is open: the rings of every unit are worked out then, not with the page. A long list
+ * (a class of twenty chapters) opens with the unit she is in on screen.
+ */
 function UnitRows({ course, unit, onSelect }: { course: CourseDef; unit: UnitDef; onSelect: (unitId: string) => void }) {
   const events = useEvents()
+  const current = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    current.current?.scrollIntoView?.({ block: 'center' })
+  }, [])
   const rows = useMemo(() => {
     const rings = skillRings(events)
     return shownUnits(course).map((u) => {
@@ -57,13 +65,15 @@ function UnitRows({ course, unit, onSelect }: { course: CourseDef; unit: UnitDef
       }
     })
   }, [course, events])
+  // The list scrolls by itself, under the sheet's title and its close button.
   return (
-    <ul className="space-y-2" aria-label={`${course.title} units`}>
+    <ul className="relative max-h-[62dvh] space-y-2 overflow-y-auto overscroll-contain" aria-label={`${course.title} units`}>
       {rows.map(({ unit: u, total, solid, empty }) => {
         const pressed = u.id === unit.id
         return (
           <li key={u.id}>
             <button
+              ref={pressed ? current : undefined}
               type="button"
               aria-pressed={pressed}
               // Three short pieces side by side and one under the other: said in one sentence.

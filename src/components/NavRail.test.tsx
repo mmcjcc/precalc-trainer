@@ -63,10 +63,13 @@ describe('the tablet layout: the rail', () => {
       }
       const current = within(nav).getByRole('link', { name: 'Progress' })
       expect(current.getAttribute('aria-current')).toBe('page')
-      expect(current.querySelector('[data-tab-marker]')).toBeTruthy()
+      // The current page's pill is filled with the primary colour, like the phone's tab.
+      expect(current.querySelector('[data-tab-marker]')!.className.split(/\s+/)).toEqual(expect.arrayContaining(['bg-navy', 'text-white']))
       expect(nav.querySelectorAll('[aria-current]')).toHaveLength(1)
-      // The app's mark goes Home; the page starts right of the rail (index.css reads --rail-w).
-      expect(within(rail()!).getByRole('link', { name: 'Math & Science Trainer' }).getAttribute('href')).toBe('/')
+      // The app's own mark goes Home; the page starts right of the rail (index.css reads --rail-w).
+      const home = within(rail()!).getByRole('link', { name: 'Math & Science Trainer' })
+      expect(home.getAttribute('href')).toBe('/')
+      expect(home.querySelector('[data-brand-mark]')!.getAttribute('aria-hidden')).toBe('true')
       expect(railWidth()).toContain('5rem')
       expect(main().getAttribute('data-layout')).toBe('tablet')
     },

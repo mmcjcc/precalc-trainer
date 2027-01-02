@@ -24,7 +24,7 @@ export function whereText(run: SatRunState, now = Date.now()): string {
 }
 
 /** The SAT set she left open: on Home, whichever class is chosen (so the hub, which is on Home, has it on top too). */
-export function SatContinueCard({ primary }: { primary: boolean }) {
+export function SatContinueCard() {
   const titleId = useId()
   const [run] = useState(() => (satOpen() ? loadRun() : null))
   if (!run || run.finishedAt !== undefined) return null
@@ -37,9 +37,7 @@ export function SatContinueCard({ primary }: { primary: boolean }) {
       <p className="mt-1 text-sm text-navy/80">{whereText(run)}</p>
       <Link
         to="/sat/run"
-        className={`mt-3 inline-flex min-h-11 items-center gap-1 rounded-xl px-4 font-semibold ${
-          primary ? 'bg-navy text-white hover:bg-navy-600' : 'border border-navy-100 bg-white text-navy hover:bg-navy-50'
-        }`}
+        className="mt-3 inline-flex min-h-11 items-center gap-1 rounded-xl border border-navy-100 bg-white px-4 font-semibold text-navy hover:bg-navy-50"
       >
         Continue <span aria-hidden>→</span>
       </Link>

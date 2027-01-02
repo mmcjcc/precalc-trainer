@@ -2,7 +2,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { getCourse, modulesInUnit, type CourseDef, type UnitDef } from '@/content'
+import { getCourse, modulesInUnit, shownUnits, type CourseDef, type UnitDef } from '@/content'
 import { setSatGateForTests } from '@/content/sat/gate'
 import { defaultUnit } from '@/session/firstRun'
 import { returningStudent } from '@/session/firstRunTesting'
@@ -61,10 +61,36 @@ function titlesOf(unit: UnitDef): string[] {
   return modulesInUnit(unit).map((module) => module.title)
 }
 
-/** The landing unit's button is the pressed one. */
+/** The unit's row in the class column: it names the unit Home shows, and a click opens the list of units (a dialog in this layout). */
+const unitRow = () => document.querySelector<HTMLElement>('[data-unit-picker]')!
+
+/** The row, once it shows the unit whose name matches ("Unit 3: Title. Change unit"). */
+function shownUnit(name: RegExp): HTMLElement {
+  expect(unitRow().getAttribute('aria-label')).toMatch(name)
+  return unitRow()
+}
+
+/** Opens the list of units and returns its rows, one button per unit, the shown one pressed. */
+function unitRows(): HTMLElement[] {
+  fireEvent.click(unitRow())
+  return within(within(screen.getByRole('dialog')).getByRole('list')).getAllByRole('button')
+}
+
+const closeUnits = () => fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Close' }))
+
+/** Chooses a unit from the list. */
+function chooseUnit(name: RegExp) {
+  fireEvent.click(unitRows().find((row) => name.test(row.getAttribute('aria-label')!))!)
+  expect(screen.queryByRole('dialog')).toBeNull()
+}
+
+/** The tile of the unit's mixed review, where the unit has one. */
+const reviewTile = () => document.querySelector<HTMLElement>('[data-unit-review]')
+
+/** The landing unit is the one the row shows. */
 function expectLanding(course: CourseDef) {
   const unit = landing(course)
-  expect(screen.getByRole('button', { name: (name) => name === `${unit.label} · ${unit.title}`, pressed: true })).toBeTruthy()
+  expect(unitRow().getAttribute('aria-label')).toBe(`${unit.label}: ${unit.title}. Change unit`)
   expect(moduleTitles()).toEqual(titlesOf(unit))
 }
 
@@ -122,7 +148,7 @@ beforeEach(() => {
 })
 
 describe('Home: classes and units', () => {
-  it('shows one button per ready class (including SAT Math Prep); the rows scroll on a narrow column and wrap on a wide one', () => {
+  it('shows one button per ready class (including SAT Math Prep), none behind a scroll bar; the units are one row that opens their list', () => {
     renderHome()
     expect(screen.getByRole('heading', { level: 1, name: 'Math & Science Trainer' })).toBeTruthy()
     const tabs = within(screen.getByRole('group', { name: 'Classes' })).getAllByRole('button')
@@ -134,16 +160,20 @@ describe('Home: classes and units', () => {
       'SAT Reading & Writing',
     ])
     expect(screen.queryByRole('button', { name: 'Geometry' })).toBeNull()
-    // The rows sit in a container: they scroll sideways on a phone's or tablet's column and wrap from @4xl (a
-    // desktop window's class column), so no pill hides in overflow there (review 2026-10-26).
-    expect(screen.getByRole('group', { name: 'Classes' }).closest('.\\@container')).toBeTruthy()
+    // The classes are tiles in a container: two by two on a narrow column, all in one row on a wide one. Nothing
+    // scrolls sideways, so no class hides behind a scroll bar (review 2026-10-26).
     const tablist = screen.getByRole('group', { name: 'Classes' })
-    expect(tablist.className).toMatch(/overflow-x-auto/)
-    expect(tablist.className).toMatch(/@4xl:flex-wrap/)
-    for (const tab of tabs) expect(tab.className).toMatch(/min-h-11/)
-    const units = screen.getByRole('group', { name: 'Honors Precalculus units' })
-    expect(units.className).toMatch(/overflow-x-auto/)
-    expect(units.className).toMatch(/@4xl:flex-wrap/)
+    expect(tablist.closest('.\\@container')).toBeTruthy()
+    expect(tablist.className).toMatch(/grid-cols-2/)
+    expect(tablist.className).not.toMatch(/overflow-x-auto/)
+    for (const tab of tabs) expect(tab.className).toMatch(/min-h-12/)
+    // The units are one row that opens their list, each with how much of it is solid: no row of buttons to scroll.
+    expect(screen.queryByRole('group', { name: 'Honors Precalculus units' })).toBeNull()
+    expect(unitRow().getAttribute('aria-haspopup')).toBe('dialog')
+    const rows = unitRows()
+    expect(rows).toHaveLength(shownUnits(precalc).length)
+    expect(rows.filter((row) => row.getAttribute('aria-pressed') === 'true')).toHaveLength(1)
+    expect(screen.getByRole('dialog', { name: 'Honors Precalculus units' })).toBeTruthy()
   })
 
   it('has a toggle button per class, all in the Tab order; choosing one shows its last unit to a returning student', () => {
@@ -164,7 +194,7 @@ describe('Home: classes and units', () => {
 
     fireEvent.click(button('SAT Reading & Writing'))
     expect(button('SAT Reading & Writing').getAttribute('aria-pressed')).toBe('true')
-    expect(screen.queryByRole('heading', { name: 'Unit 1 review' })).toBeNull()
+    expect(reviewTile()?.textContent ?? '').not.toMatch(/^Unit 1 review/)
     for (const b of within(classes).getAllByRole('button')) expect(b.tabIndex).toBe(0)
   })
 
@@ -195,152 +225,134 @@ describe('Home: classes and units', () => {
     renderHome('/c/geometry')
     expect(screen.getByRole('button', { name: 'Honors Geometry', pressed: true })).toBeTruthy()
     expectLanding(geometry)
-    const unit1 = screen.getByRole('button', { name: /Unit 1\b/ })
-    const unit2 = screen.getByRole('button', { name: /Unit 2/ })
-    const unit3 = screen.getByRole('button', { name: /Unit 3/ })
-    const unit4 = screen.getByRole('button', { name: /Unit 4/ })
-    const unit5 = screen.getByRole('button', { name: /Unit 5/ })
-    const unit6 = screen.getByRole('button', { name: /Unit 6/ })
-    const unit7 = screen.getByRole('button', { name: /Unit 7/ })
-    const unit8 = screen.getByRole('button', { name: /Unit 8/ })
-    const unit9 = screen.getByRole('button', { name: /Unit 9/ })
-    const unit10 = screen.getByRole('button', { name: /Unit 10/ })
-    const unit11 = screen.getByRole('button', { name: /Unit 11/ })
-    const unit12 = screen.getByRole('button', { name: /Unit 12/ })
-    expect(unit1.textContent).not.toMatch(/Coming soon/)
-    expect(unit2.textContent).not.toMatch(/Coming soon/)
-    expect(unit3.textContent).not.toMatch(/Coming soon/)
-    expect(unit4.textContent).not.toMatch(/Coming soon/)
-    expect(unit5.textContent).not.toMatch(/Coming soon/)
-    expect(unit6.textContent).not.toMatch(/Coming soon/)
-    expect(unit7.textContent).not.toMatch(/Coming soon/)
-    expect(unit8.textContent).not.toMatch(/Coming soon/)
-    expect(unit9.textContent).not.toMatch(/Coming soon/)
-    expect(unit10.textContent).not.toMatch(/Coming soon/)
-    expect(unit11.textContent).not.toMatch(/Coming soon/)
-    expect(unit12.textContent).not.toMatch(/Coming soon/)
-    expect(unit10.getAttribute('aria-pressed')).toBe('false')
-    expect(unit11.getAttribute('aria-pressed')).toBe('false')
-    expect(unit9.getAttribute('aria-pressed')).toBe('false')
-    expect(unit1.textContent).toMatch(/Tools of geometry/)
-    expect(unit2.textContent).toMatch(/Reasoning and proof/)
-    expect(unit3.textContent).toMatch(/Parallel and perpendicular lines/)
-    expect(unit4.textContent).toMatch(/Unit 4 · Triangles/)
-    expect(unit5.textContent).toMatch(/Quadrilaterals/)
-    expect(unit6.textContent).toMatch(/Similarity/)
-    expect(unit7.textContent).toMatch(/Right triangles/)
-    expect(unit8.textContent).toMatch(/Circles/)
-    expect(unit9.textContent).toMatch(/Areas of plane figures/)
-    expect(unit10.textContent).toMatch(/Surface area and volume/)
-    expect(unit11.textContent).toMatch(/Coordinate geometry/)
-    expect(unit12.textContent).toMatch(/Transformations/)
+    const titles = [
+      'Tools of geometry',
+      'Reasoning and proof',
+      'Parallel and perpendicular lines',
+      'Triangles',
+      'Quadrilaterals',
+      'Similarity',
+      'Right triangles',
+      'Circles',
+      'Areas of plane figures',
+      'Surface area and volume',
+      'Coordinate geometry',
+      'Transformations',
+    ]
+    const rows = unitRows()
+    expect(rows.map((row) => row.getAttribute('aria-label')!.replace(/, \d+ of \d+ types? solid$/, ''))).toEqual(titles.map((title, i) => `Unit ${i + 1}: ${title}`))
+    for (const row of rows) expect(row.textContent).not.toMatch(/Coming soon/)
+    expect(rows.filter((row) => row.getAttribute('aria-pressed') === 'true')).toHaveLength(1)
+    for (const n of [8, 9, 10]) expect(rows[n]!.getAttribute('aria-pressed')).toBe('false')
+    closeUnits()
     expect(screen.queryByText(/Nothing to practice here yet/)).toBeNull()
-    fireEvent.click(unit1)
+    chooseUnit(/Unit 1\b/)
     expect(moduleTitles()).toEqual(['Segments, midpoints and distance', 'Angles and angle pairs'])
-    fireEvent.click(unit2)
+    chooseUnit(/Unit 2\b/)
     expect(moduleTitles()).toEqual(['Conditionals and logic', 'Properties and proofs'])
-    fireEvent.click(unit3)
+    chooseUnit(/Unit 3\b/)
     expect(moduleTitles()).toEqual(['Parallel lines and transversals', 'Angles of triangles and polygons'])
-    fireEvent.click(unit4)
+    chooseUnit(/Unit 4\b/)
     expect(moduleTitles()).toEqual(['Congruent triangles', 'Isosceles and equilateral triangles', 'Proving triangles congruent', 'Medians, altitudes and centers', 'Inequalities in triangles'])
-    fireEvent.click(unit5)
+    chooseUnit(/Unit 5\b/)
     expect(moduleTitles()).toEqual(unit5Titles)
-    fireEvent.click(unit6)
+    chooseUnit(/Unit 6\b/)
     expect(moduleTitles()).toEqual(unit6Titles)
-    fireEvent.click(unit7)
+    chooseUnit(/Unit 7\b/)
     expect(moduleTitles()).toEqual(unit7Titles)
-    fireEvent.click(unit8)
+    chooseUnit(/Unit 8\b/)
     expect(moduleTitles()).toEqual(unit8Titles)
-    fireEvent.click(unit9)
+    chooseUnit(/Unit 9\b/)
     expect(moduleTitles()).toEqual(unit9Titles)
-    fireEvent.click(unit10)
+    chooseUnit(/Unit 10\b/)
     expect(moduleTitles()).toEqual(unit10Titles)
-    fireEvent.click(unit11)
+    chooseUnit(/Unit 11\b/)
     expect(moduleTitles()).toEqual(unit11Titles)
-    fireEvent.click(unit12)
+    chooseUnit(/Unit 12\b/)
     expect(moduleTitles()).toEqual(unit12Titles)
   })
 
-  it('shows only the selected unit, with the review card on precalc Unit 1 only', () => {
+  it('shows only the selected unit, with the Unit 1 review tile on precalc Unit 1 only', () => {
     renderHome()
     // A returning student with no unit chosen lands on the last one she knew (Unit 7). Unit 1 is one press away.
     expectLanding(precalc)
     expect(moduleTitles()).toEqual(precalcUnit7Titles)
     expect(moduleTitles()[0]).toBe('Laws of sines and cosines')
-    expect(screen.getByRole('button', { name: /Unit 7/, pressed: true }).textContent).toMatch(/Applications of trigonometry/)
-    fireEvent.click(screen.getByRole('button', { name: /Unit 6/ }))
+    expect(shownUnit(/Unit 7/).textContent).toMatch(/Applications of trigonometry/)
+    chooseUnit(/Unit 6/)
     expect(moduleTitles()).toEqual(precalcUnit6Titles)
     expect(moduleTitles()).toEqual(['Fundamental trig identities', 'Sum, difference, double and half angles', 'Solving trigonometric equations'])
     expect(signposts()).toEqual(precalcUnit6Titles)
-    expect(screen.getByRole('button', { name: /Unit 6/, pressed: true }).textContent).toMatch(/Analytic trigonometry/)
-    fireEvent.click(screen.getByRole('button', { name: /Unit 5/ }))
+    expect(shownUnit(/Unit 6/).textContent).toMatch(/Analytic trigonometry/)
+    chooseUnit(/Unit 5/)
     expect(moduleTitles()).toEqual(precalcUnit5Titles)
     expect(moduleTitles()).toEqual(['Graphs of sine and cosine', 'Graphs of tangent, cotangent, secant and cosecant', 'Inverse trigonometric functions'])
     expect(signposts()).toEqual(precalcUnit5Titles)
-    expect(screen.getByRole('button', { name: /Unit 5/, pressed: true }).textContent).toMatch(/Graphs of the trigonometric functions/)
-    fireEvent.click(screen.getByRole('button', { name: /Unit 4/ }))
+    expect(shownUnit(/Unit 5/).textContent).toMatch(/Graphs of the trigonometric functions/)
+    chooseUnit(/Unit 4/)
     expect(moduleTitles()).toEqual(unit4Titles)
     expect(moduleTitles()).toEqual(['Angles and radian measure', 'Right triangle trigonometry', 'The unit circle and trig functions of any angle'])
-    expect(screen.getByRole('button', { name: /Unit 4/, pressed: true }).textContent).toMatch(/Trigonometric functions/)
-    expect(screen.queryByRole('heading', { name: 'Unit 1 review' })).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: /Unit 1\b/ }))
+    expect(shownUnit(/Unit 4/).textContent).toMatch(/Trigonometric functions/)
+    expect(reviewTile()?.textContent ?? '').not.toMatch(/^Unit 1 review/)
+    chooseUnit(/Unit 1\b/)
     expect(moduleTitles()).toEqual(unit1Titles)
     expect(moduleTitles().at(-1)).toBe('Difference quotient')
     expect(moduleTitles().indexOf('Domain and range')).toBe(moduleTitles().indexOf('Reading a graph') + 1)
     // The path signposts every module with problem types, in the same order; the drill is in the list only.
     expect(signposts()).toEqual(unit1Titles.filter((title) => title !== 'Properties drill'))
     expect(moduleTitles()).toContain('Properties drill')
-    // The review card comes before the path (its first signpost) and the module list.
-    const review = screen.getByRole('heading', { name: 'Unit 1 review' })
+    // The review's tile comes before the path (its first signpost) and the module list.
+    const review = reviewTile()!
+    expect(review.textContent).toMatch(/^Unit 1 review/)
     const firstModule = screen.getAllByRole('heading', { level: 3 })[0]!
     expect(review.compareDocumentPosition(firstModule) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(review.compareDocumentPosition(moduleList()!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(screen.getByRole('link', { name: /Start the review/ }).getAttribute('href')).toBe('/review/unit1')
+    expect(review.getAttribute('href')).toBe('/review/unit1')
 
     fireEvent.click(screen.getByRole('button', { name: 'Chemistry' }))
-    expect(screen.queryByRole('heading', { name: 'Unit 1 review' })).toBeNull()
+    expect(reviewTile()?.textContent ?? '').not.toMatch(/^Unit 1 review/)
     expect(screen.queryByRole('heading', { name: 'Difference quotient' })).toBeNull()
     expectLanding(chemistry)
-    fireEvent.click(screen.getByRole('button', { name: /Chapter 11/ }))
+    chooseUnit(/Chapter 11/)
     expect(moduleTitles()).toEqual(ch11Titles)
     expect(signposts()).toEqual(ch11Titles)
     expect(moduleLinks()).toEqual(['/m/reactions'])
 
-    fireEvent.click(screen.getByRole('button', { name: /Chapter 10/ }))
+    chooseUnit(/Chapter 10/)
     expect(moduleTitles()).toEqual(ch10Titles)
     expect(signposts()).toEqual(ch10Titles)
     expect(moduleLinks()).toEqual(['/m/moles', '/m/chemFormulas'])
 
-    fireEvent.click(screen.getByRole('button', { name: /Chapter 9/ }))
+    chooseUnit(/Chapter 9/)
     expect(moduleTitles()).toEqual(ch9Titles)
     expect(signposts()).toEqual(ch9Titles)
     expect(moduleLinks()).toEqual(['/m/covalentBonding'])
 
-    fireEvent.click(screen.getByRole('button', { name: /Chapter 8/ }))
+    chooseUnit(/Chapter 8/)
     expect(moduleTitles()).toEqual(ch8Titles)
     expect(signposts()).toEqual(ch8Titles)
     expect(moduleLinks()).toEqual(['/m/ionicBonding'])
 
-    fireEvent.click(screen.getByRole('button', { name: /Chapter 7/ }))
+    chooseUnit(/Chapter 7/)
     expect(moduleTitles()).toEqual(ch7Titles)
     expect(moduleLinks()).toEqual(['/m/ionicNames', '/m/molecularAcids'])
 
-    fireEvent.click(screen.getByRole('button', { name: /Chapter 6/ }))
+    chooseUnit(/Chapter 6/)
     expect(moduleTitles()).toEqual(['The periodic table'])
     expect(moduleLinks()).toEqual(['/m/periodic'])
 
-    fireEvent.click(screen.getByRole('button', { name: /Chapter 3/ }))
+    chooseUnit(/Chapter 3/)
     expect(moduleTitles()).toEqual(['Significant figures', 'Units, density and temperature'])
     expect(moduleLinks()).toEqual(['/m/sigFigs', '/m/unitConversion'])
-    expect(screen.queryByRole('heading', { name: 'Unit 1 review' })).toBeNull()
+    expect(reviewTile()?.textContent ?? '').not.toMatch(/^Unit 1 review/)
 
-    fireEvent.click(screen.getByRole('button', { name: /Chapter 4/ }))
+    chooseUnit(/Chapter 4/)
     expect(moduleTitles()).toEqual(['Atomic structure'])
     expect(moduleLinks()).toEqual(['/m/atoms'])
 
     fireEvent.click(screen.getByRole('button', { name: 'Honors Precalculus' }))
     // Unit 2 has modules now (completing the square first), so it is no longer "coming soon".
-    fireEvent.click(screen.getByRole('button', { name: /Unit 2/ }))
+    chooseUnit(/Unit 2/)
     expect(moduleTitles()).toEqual(unit2Titles)
     expect(moduleTitles()).toContain('Completing the square')
     expect(screen.queryByText('Nothing to practice here yet: this unit is being built.')).toBeNull()
@@ -348,11 +360,11 @@ describe('Home: classes and units', () => {
     // The factoring review comes first in Unit 2, before completing the square.
     expect(moduleLinks()[0]).toBe('/m/factoring')
     expect(moduleTitles()[0]).toBe('Factoring polynomials')
-    expect(screen.queryByRole('heading', { name: 'Unit 1 review' })).toBeNull()
+    expect(reviewTile()?.textContent ?? '').not.toMatch(/^Unit 1 review/)
     expect(screen.queryByRole('heading', { name: 'Difference quotient' })).toBeNull()
-    expect(screen.getByRole('button', { name: /Unit 2/, pressed: true }).textContent).not.toMatch(/Coming soon/)
+    expect(shownUnit(/Unit 2/).textContent).not.toMatch(/Coming soon/)
 
-    fireEvent.click(screen.getByRole('button', { name: /Unit 3/ }))
+    chooseUnit(/Unit 3/)
     expect(moduleTitles()).toEqual(unit3Titles)
     expect(moduleTitles()).toEqual([
       'Logarithms and exponential form',
@@ -363,21 +375,21 @@ describe('Home: classes and units', () => {
     ])
     expect(signposts()).toEqual(unit3Titles)
     expect(moduleLinks()).toContain('/m/logForms')
-    expect(screen.getByRole('button', { name: /Unit 3/, pressed: true }).textContent).not.toMatch(/Coming soon/)
-    expect(screen.queryByRole('heading', { name: 'Unit 1 review' })).toBeNull()
+    expect(shownUnit(/Unit 3/).textContent).not.toMatch(/Coming soon/)
+    expect(reviewTile()?.textContent ?? '').not.toMatch(/^Unit 1 review/)
   })
 
   it('keeps the choice in the store across a remount and a reload of saved settings', async () => {
     const first = renderHome()
     fireEvent.click(screen.getByRole('button', { name: 'Chemistry' }))
-    fireEvent.click(screen.getByRole('button', { name: /Chapter 4/ }))
+    chooseUnit(/Chapter 4/)
     expect(useStore.getState().settings.courseId).toBe('chemistry')
     expect(useStore.getState().settings.unitByCourse).toEqual({ chemistry: 'ch4' })
     first.unmount()
 
     const second = renderHome()
     expect(screen.getByRole('button', { name: 'Chemistry', pressed: true })).toBeTruthy()
-    expect(screen.getByRole('button', { name: /Chapter 4/, pressed: true })).toBeTruthy()
+    expect(shownUnit(/Chapter 4/)).toBeTruthy()
     expect(moduleTitles()).toEqual(['Atomic structure'])
     const saved = localStorage.getItem(STORAGE_KEYS.settings)
     expect(saved).toMatch(/"courseId":"chemistry"/)
@@ -389,7 +401,7 @@ describe('Home: classes and units', () => {
     await useStore.persist.rehydrate()
     renderHome()
     expect(screen.getByRole('button', { name: 'Chemistry', pressed: true })).toBeTruthy()
-    expect(screen.getByRole('button', { name: /Chapter 4/, pressed: true })).toBeTruthy()
+    expect(shownUnit(/Chapter 4/)).toBeTruthy()
     expect(moduleTitles()).toEqual(['Atomic structure'])
     expect(useStore.getState().settings.calculator).toBe('ti84')
   })
@@ -420,9 +432,9 @@ describe('Home: classes and units', () => {
   it('opens /c/chemistry/ch5 on that class and unit, and an unknown id falls back', () => {
     const linked = renderHome('/c/chemistry/ch5')
     expect(screen.getByRole('button', { name: 'Chemistry', pressed: true })).toBeTruthy()
-    expect(screen.getByRole('button', { name: /Chapter 5/, pressed: true })).toBeTruthy()
+    expect(shownUnit(/Chapter 5/)).toBeTruthy()
     expect(moduleTitles()).toEqual(['Electrons and light', 'Quantum numbers and orbitals'])
-    expect(screen.queryByRole('heading', { name: 'Unit 1 review' })).toBeNull()
+    expect(reviewTile()?.textContent ?? '').not.toMatch(/^Unit 1 review/)
     expect(useStore.getState().settings.courseId).toBe('chemistry')
     expect(useStore.getState().settings.unitByCourse?.chemistry).toBe('ch5')
     linked.unmount()
@@ -460,32 +472,26 @@ describe('Home: classes and units', () => {
     expect(continueLink.compareDocumentPosition(tablist) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(continueLink.getAttribute('href')).toBe('/p/inequalities/ineq.linear/abc')
 
-    const weak = screen.getByRole('region', { name: 'Practice weak spots' })
-    expect(weak.textContent).toMatch(/from Honors Precalculus/)
-    // It belongs to the selected class, so it sits under the class tabs and above the unit switcher.
+    const weak = screen.getByRole('button', { name: /^Practice weak spots/ })
+    // It belongs to the selected class: a tile under the class tiles and the unit's row.
     expect(tablist.compareDocumentPosition(weak) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    const units = screen.getByRole('group', { name: 'Honors Precalculus units' })
-    expect(weak.compareDocumentPosition(units) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(unitRow().compareDocumentPosition(weak) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
 
     const random = vi.spyOn(Math, 'random').mockReturnValue(0)
     try {
-      fireEvent.click(screen.getByRole('button', { name: 'Practice weak spots' }))
+      fireEvent.click(screen.getByRole('button', { name: /^Practice weak spots/ }))
       expect(screen.getByTestId('path').textContent).toMatch(/^\/p\/numberLine\//)
     } finally {
       random.mockRestore()
     }
   })
 
-  it('names the selected class on weak spots and will not leave that class', () => {
+  it('weak spots will not leave the selected class', () => {
     renderHome()
     fireEvent.click(screen.getByRole('button', { name: 'Chemistry' }))
-    const weak = screen.getByRole('region', { name: 'Practice weak spots' })
-    expect(weak.textContent).toMatch(/from Chemistry/)
-    expect(weak.textContent).not.toMatch(/Honors Precalculus/)
-
     const random = vi.spyOn(Math, 'random').mockReturnValue(0)
     try {
-      fireEvent.click(screen.getByRole('button', { name: 'Practice weak spots' }))
+      fireEvent.click(screen.getByRole('button', { name: /^Practice weak spots/ }))
       const path = screen.getByTestId('path').textContent ?? ''
       expect(path.startsWith('/p/matter/')).toBe(true)
       expect(path.includes('ineq')).toBe(false)
@@ -567,15 +573,15 @@ describe('Home: classes and units', () => {
   it('remembers SAT Math Prep and its selected domain unit across visits, without showing Coming soon on domain tabs', () => {
     const first = renderHome()
     fireEvent.click(screen.getByRole('button', { name: 'SAT Math Prep' }))
-    const unitGroup = screen.getByRole('group', { name: 'SAT Math Prep units' })
-    expect(unitGroup.textContent).not.toMatch(/Coming soon/)
-    fireEvent.click(within(unitGroup).getByRole('button', { name: /Domain 2/ }))
+    for (const row of unitRows()) expect(row.textContent).not.toMatch(/Coming soon/)
+    closeUnits()
+    chooseUnit(/Domain 2/)
     expect(useStore.getState().settings.courseId).toBe('sat')
     expect(useStore.getState().settings.unitByCourse?.sat).toBe('sat-advanced-math')
     first.unmount()
 
     renderHome()
     expect(screen.getByRole('button', { name: 'SAT Math Prep', pressed: true })).toBeTruthy()
-    expect(screen.getByRole('button', { name: /Domain 2/, pressed: true })).toBeTruthy()
+    expect(shownUnit(/Domain 2/)).toBeTruthy()
   })
 })

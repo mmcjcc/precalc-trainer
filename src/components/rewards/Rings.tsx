@@ -10,7 +10,7 @@ const TONE: Record<Tone, string> = { navy: 'stroke-navy', ok: 'stroke-ok', gold:
 /**
  * A progress ring (SVG). Decorative: the caller gives it a role and words (color is never the only signal). A value
  * that changes sweeps there (CSS transition; reduced motion makes it a jump), from empty too: the arc is always drawn,
- * invisible at 0. `onDark`: the ring stands on the primary colour (the phone's Today card), so its track is light.
+ * invisible at 0. `onDark`: the ring stands on the primary colour (Home's Today card), so its track is light.
  */
 export function Ring({ value, size, tone, children, onDark = false }: { value: number; size: number; tone: Tone; children?: ReactNode; onDark?: boolean }) {
   const stroke = Math.max(4, Math.round(size / 10))

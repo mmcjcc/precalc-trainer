@@ -11,10 +11,10 @@ export function setLengthWords(count: number): string {
 
 /**
  * Home's main action: one big "Start a set" with how long a set is under it. It builds a set from the class selected
- * on Home (pages/set/startSet.ts). It takes the width it is given; the page decides how wide that is. `onDark`: it
- * stands on the phone's Today card, in gold on the primary colour.
+ * on Home (pages/set/startSet.ts). It takes the width it is given; the page decides how wide that is. It stands on
+ * Home's Today card in both layouts: gold on the primary colour.
  */
-export function StartSetButton({ count, onStart, onDark = false }: { count: number; onStart: () => void; onDark?: boolean }) {
+export function StartSetButton({ count, onStart }: { count: number; onStart: () => void }) {
   const lineId = useId()
   return (
     <div className="space-y-1.5" data-start-set="">
@@ -23,13 +23,11 @@ export function StartSetButton({ count, onStart, onDark = false }: { count: numb
         onClick={onStart}
         aria-describedby={lineId}
         data-primary-action=""
-        className={`btn-chunky flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl px-4 text-lg ${
-          onDark ? 'bg-gold font-bold text-navy hover:bg-gold-100' : 'bg-navy font-semibold text-white hover:bg-navy-600'
-        }`}
+        className="btn-chunky flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-gold px-4 text-lg font-bold text-navy hover:bg-gold-100"
       >
         Start a set <span aria-hidden>→</span>
       </button>
-      <p id={lineId} className={`text-center text-sm ${onDark ? 'text-white/85' : 'text-navy/80'}`}>
+      <p id={lineId} className="text-center text-sm text-white/85">
         {setLengthWords(count)}
       </p>
     </div>
@@ -37,20 +35,18 @@ export function StartSetButton({ count, onStart, onDark = false }: { count: numb
 }
 
 /**
- * "Resume your set · 2 of 3": the set she left, with its dots. `primary` gives its link the filled style; a phone's
- * Home keeps that for "Start a set" alone.
+ * "Resume your set · 2 of 3": the set she left, with its dots. Its link is outlined: Home keeps the filled look for
+ * "Start a set" alone.
  */
 export function ResumeSetCard({
   position,
   total,
   status,
-  primary,
 }: {
   /** The problem she will see, 1-based. */
   position: number
   total: number
   status: readonly SetSlotStatus[]
-  primary: boolean
 }) {
   const titleId = useId()
   return (
@@ -64,9 +60,7 @@ export function ResumeSetCard({
       </div>
       <Link
         to="/set"
-        className={`mt-3 inline-flex min-h-11 items-center gap-1 rounded-xl px-4 font-semibold ${
-          primary ? 'bg-navy text-white hover:bg-navy-600' : 'border border-navy-100 bg-white text-navy hover:bg-navy-50'
-        }`}
+        className="mt-3 inline-flex min-h-11 items-center gap-1 rounded-xl border border-navy-100 bg-white px-4 font-semibold text-navy hover:bg-navy-50"
       >
         Resume your set · {position} of {total} <span aria-hidden>→</span>
       </Link>
