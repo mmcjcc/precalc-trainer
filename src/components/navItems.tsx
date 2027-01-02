@@ -1,12 +1,14 @@
 /**
- * The app's destinations (docs/progress/phone-monsters.md, docs/progress/app-grapher.md, docs/progress/app-tablet.md).
- * The bottom tab bar (the phone layout) shows five, on every screen and in both editions: Home, Monsters, Graph,
- * Progress, Settings. The navigation rail (the tablet layout, 840 px and more) shows the same five in the same order,
- * then Ask while the tutor is configured (it has the room). The drill has neither: it keeps its route and is reached from
- * its module in Unit 1 and from Progress; Ask is on Home too. The Sandbox is a page for whoever works on the checker: its
- * route stays, and nothing in the app links to it.
+ * The app's destinations (docs/progress/phone-monsters.md, docs/progress/app-grapher.md, docs/progress/app-tablet.md,
+ * docs/progress/phone-look.md).
+ * The bottom tab bar (the phone layout) shows five, on every screen and in both editions: Home (today), Practice (the
+ * class: its units, the path, the topics), Monsters, Progress and More (the grapher, the study sets, Settings, About).
+ * The navigation rail (the tablet layout, 840 px and more) has the room for every page: Home (today and the class side
+ * by side), Study, Monsters, Graph, Progress, Settings, then Ask while the tutor is configured. The drill has neither: it
+ * keeps its route and is reached from its module in Unit 1 and from Progress; Ask is on the class page too. The Sandbox
+ * is a page for whoever works on the checker: its route stays, and nothing in the app links to it.
  */
-export type NavIcon = 'home' | 'monsters' | 'graph' | 'progress' | 'settings' | 'ask'
+export type NavIcon = 'home' | 'practice' | 'monsters' | 'graph' | 'progress' | 'settings' | 'ask' | 'more'
 
 export interface NavItem {
   to: string
@@ -25,9 +27,22 @@ const TABS: readonly NavItem[] = [
 ]
 const ASK: NavItem = { to: '/ask', label: 'Ask', icon: 'ask' }
 
+/** The class page: Home's class part on a page of its own (the phone layout). */
+export const PRACTICE = '/c'
+/** The phone's page for what has no tab there: the grapher, the study sets, Settings, About. */
+export const MORE = '/more'
+
+const PHONE_TABS: readonly NavItem[] = [
+  { to: '/', label: 'Home', icon: 'home', end: true },
+  { to: PRACTICE, label: 'Practice', icon: 'practice' },
+  { to: '/monsters', label: 'Monsters', icon: 'monsters' },
+  { to: '/progress', label: 'Progress', icon: 'progress' },
+  { to: MORE, label: 'More', icon: 'more' },
+]
+
 /** The phone's bottom tab bar: the five, always. */
 export function tabItems(): readonly NavItem[] {
-  return TABS
+  return PHONE_TABS
 }
 
 /** The navigation rail (tablet layout): the five, then Ask (tutor configured). */
@@ -35,8 +50,12 @@ export function navItems(askOn: boolean): NavItem[] {
   return [...TABS, ...(askOn ? [ASK] : [])]
 }
 
-/** Pages Home leads to without a tab of their own: the tab bar marks Home on them. */
-const UNDER_HOME = ['/drill', '/ask', '/sandbox', '/sat']
+/** Pages the class leads to without a tab of their own: the tab bar marks Practice on them (Home, where there is no such tab). */
+const UNDER_CLASS = ['/drill', '/ask', '/sat', '/own']
+/** Pages the More page leads to (the phone layout). */
+const UNDER_MORE = ['/graph', '/study', '/settings', '/about', '/privacy', '/tutor-log']
+
+const under = (pathname: string, pages: readonly string[]) => pages.some((p) => pathname === p || pathname.startsWith(`${p}/`))
 
 /** Top navigation: Home stays current on `/` and on a class deep link (`/c/...`). Other items match their path. */
 export function isNavActive(pathname: string, to: string, end?: boolean): boolean {
@@ -46,14 +65,21 @@ export function isNavActive(pathname: string, to: string, end?: boolean): boolea
 }
 
 /**
- * The tab a page belongs to, so the tab bar always marks one: Home for a class, a module page, the unit review, the
- * drill, Ask and the Sandbox, Settings for the tutor log and the About page (Settings links to them).
+ * The tab a page belongs to, so the tab bar always marks one. The phone's five: Practice for a class, a module page, the
+ * unit review, the drill, Ask and her own problem; More for the grapher, the study sets, Settings, About and the tutor's
+ * log; Home for today and the Sandbox. A list without Practice (the rail's) marks Home for the class pages, and Settings
+ * for the tutor log and the About page (Settings links to them).
  */
 export function tabOf(pathname: string, items: readonly NavItem[]): string | null {
-  if (pathname === '/' || pathname === '/c' || /^\/(c|m|review)\//.test(pathname)) return '/'
-  if (UNDER_HOME.some((p) => pathname === p || pathname.startsWith(`${p}/`))) return '/'
-  if (pathname === '/about' || pathname === '/tutor-log' || pathname.startsWith('/tutor-log/')) return items.some((i) => i.to === '/settings') ? '/settings' : null
-  return items.find((i) => i.to !== '/' && isNavActive(pathname, i.to, i.end))?.to ?? null
+  const has = (to: string) => items.some((i) => i.to === to)
+  if (pathname === '/') return '/'
+  if (pathname === '/c' || /^\/(c|m|review)\//.test(pathname) || under(pathname, UNDER_CLASS)) return has(PRACTICE) ? PRACTICE : '/'
+  if (pathname === '/sandbox') return '/'
+  const own = items.find((i) => i.to !== '/' && i.to !== PRACTICE && isNavActive(pathname, i.to, i.end))?.to
+  if (own) return own
+  if (has(MORE) && under(pathname, UNDER_MORE)) return MORE
+  if (pathname === '/about' || pathname === '/tutor-log' || pathname.startsWith('/tutor-log/')) return has('/settings') ? '/settings' : null
+  return null
 }
 
 /**
@@ -84,6 +110,23 @@ export function NavIconSvg({ icon }: { icon: NavIcon }) {
         <svg {...common}>
           <path d="M3 10.5 12 3l9 7.5" />
           <path d="M5 9.5V20h5v-6h4v6h5V9.5" />
+        </svg>
+      )
+    case 'practice':
+      // A pencil over the line it is writing.
+      return (
+        <svg {...common}>
+          <path d="M4.5 16.5 15.5 5.5l3 3-11 11H4.5z" />
+          <path d="m13.5 7.5 3 3" />
+          <path d="M13 20h7" />
+        </svg>
+      )
+    case 'more':
+      return (
+        <svg {...common}>
+          <circle cx="5.5" cy="12" r="1.6" fill="currentColor" stroke="none" />
+          <circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none" />
+          <circle cx="18.5" cy="12" r="1.6" fill="currentColor" stroke="none" />
         </svg>
       )
     case 'monsters':

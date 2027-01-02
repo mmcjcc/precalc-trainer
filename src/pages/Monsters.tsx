@@ -122,24 +122,27 @@ export function MonstersPage() {
           Every mistake the checker names is a monster. Make one and you catch it; three clean problems of that type squash
           it.
         </p>
-        <p className="text-lg font-semibold text-navy" data-monster-tally="">
-          {tallyLine(collection)}
-        </p>
-        {rewards && !none && (
-          <p className="max-w-2xl text-sm text-navy/80">
-            Caught monsters can run:{' '}
-            <Link to="/dash" className="font-semibold text-navy underline" data-dash-link>
-              play {GAME_NAME}
-            </Link>
-            . Finishing a set earns a play.
+        {/* The tally and what to do with it: on a phone a band of its own in the mistakes' colour (docs/progress/phone-look.md). */}
+        <div className={phone ? 'mt-3 space-y-1 rounded-3xl bg-coral-100 p-4' : 'space-y-1'} data-monster-band="">
+          <p className="text-lg font-semibold text-navy" data-monster-tally="">
+            {tallyLine(collection)}
           </p>
-        )}
-        {none && (
-          <p className="max-w-2xl text-sm text-navy/80">
-            None caught yet. The first time the checker names one of your mistakes, its monster shows up right there in the
-            check, and lands here.
-          </p>
-        )}
+          {rewards && !none && (
+            <p className="max-w-2xl text-sm text-navy/80">
+              Caught monsters can run:{' '}
+              <Link to="/dash" className="font-semibold text-navy underline" data-dash-link>
+                play {GAME_NAME}
+              </Link>
+              . Finishing a set earns a play.
+            </p>
+          )}
+          {none && (
+            <p className="max-w-2xl text-sm text-navy/80">
+              None caught yet. The first time the checker names one of your mistakes, its monster shows up right there in the
+              check, and lands here.
+            </p>
+          )}
+        </div>
       </header>
       {/* One column on a phone, two in the tablet layout (components/CardColumns.tsx). */}
       <CardColumns gap={3}>

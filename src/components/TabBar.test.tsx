@@ -2,8 +2,9 @@
 /**
  * Navigation by window size: in the phone layout the menu screens get the bottom tab bar, and a problem screen or a
  * running set gets none; the tablet layout (840 px and more) has the navigation rail everywhere. The tab bar is Home,
- * Study, Monsters, Graph, Progress, Settings on every screen; the rail shows the same six first, then Ask (tutor configured)
- * and the Sandbox (family app) (docs/progress/phone-monsters.md, docs/progress/app-grapher.md, docs/progress/app-tablet.md).
+ * Practice, Monsters, Progress, More on every screen (docs/progress/phone-look.md); the rail shows Home, Study, Monsters,
+ * Graph, Progress, Settings, then Ask (tutor configured) (docs/progress/phone-monsters.md, docs/progress/app-grapher.md,
+ * docs/progress/app-tablet.md).
  */
 import { act, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
@@ -56,22 +57,23 @@ afterEach(() => {
 })
 
 describe('a phone: the bottom tab bar on menu screens', () => {
-  it('Home: Home, Study, Monsters, Graph, Progress, Settings, icons and labels, 48 px tall, Home marked; no top navigation', { timeout: PAGE_TIMEOUT }, () => {
+  it('Home: Home, Practice, Monsters, Progress, More, icons and labels, 48 px tall, Home marked; no top navigation', { timeout: PAGE_TIMEOUT }, () => {
     installPointer(true)
     renderAt('/')
     const bar = tabBar()!
     expect(bar).toBeTruthy()
     expect(bar.getAttribute('aria-label')).toBe('Main')
     const links = within(bar).getAllByRole('link')
-    expect(links.map((a) => a.textContent)).toEqual(['Home', 'Study', 'Monsters', 'Graph', 'Progress', 'Settings'])
-    expect(links.map((a) => a.getAttribute('href'))).toEqual(['/', '/study', '/monsters', '/graph', '/progress', '/settings'])
+    expect(links.map((a) => a.textContent)).toEqual(['Home', 'Practice', 'Monsters', 'Progress', 'More'])
+    expect(links.map((a) => a.getAttribute('href'))).toEqual(['/', '/c', '/monsters', '/progress', '/more'])
     for (const a of links) {
       expect(a.className).toContain('min-h-12')
       expect(a.querySelector('svg')).toBeTruthy()
     }
     const home = within(bar).getByRole('link', { name: 'Home' })
     expect(home.getAttribute('aria-current')).toBe('page')
-    expect(home.querySelector('[data-tab-marker]')).toBeTruthy()
+    // The marker is a filled pill in the primary colour, its icon in white.
+    expect(home.querySelector('[data-tab-marker]')!.className.split(/\s+/)).toEqual(expect.arrayContaining(['bg-navy', 'text-white']))
     expect(bar.querySelectorAll('[aria-current]')).toHaveLength(1)
     expect(bar.querySelectorAll('[data-tab-marker]')).toHaveLength(1)
     // The top text navigation is gone on a phone: one "Main" navigation, the bar.
@@ -83,12 +85,17 @@ describe('a phone: the bottom tab bar on menu screens', () => {
 
   it.each([
     ['/monsters', 'Monsters'],
-    ['/graph', 'Graph'],
     ['/progress', 'Progress'],
-    ['/settings', 'Settings'],
-    ['/tutor-log', 'Settings'],
-    ['/m/inequalities', 'Home'],
-    ['/c/chemistry/ch5', 'Home'],
+    // The class, and what it leads to: Practice.
+    ['/c', 'Practice'],
+    ['/c/chemistry/ch5', 'Practice'],
+    ['/m/inequalities', 'Practice'],
+    // What has no tab on a phone is a row of the More page.
+    ['/more', 'More'],
+    ['/graph', 'More'],
+    ['/settings', 'More'],
+    ['/tutor-log', 'More'],
+    ['/about', 'More'],
     ['/sandbox', 'Home'],
   ])('%s shows the bar with %s marked', (path, current) => {
     installPointer(true)
@@ -99,11 +106,11 @@ describe('a phone: the bottom tab bar on menu screens', () => {
     expect(brand()).toBeNull()
   }, PAGE_TIMEOUT)
 
-  it('the Drill (a lazy page) keeps its route and has the bar from its first frame, Home marked', { timeout: PAGE_TIMEOUT }, async () => {
+  it('the Drill (a lazy page) keeps its route and has the bar from its first frame, Practice marked', { timeout: PAGE_TIMEOUT }, async () => {
     installPointer(true)
     renderAt('/drill')
     expect(await screen.findByRole('heading', { level: 1, name: 'Properties drill' }, LAZY)).toBeTruthy()
-    expect(within(tabBar()!).getByRole('link', { name: 'Home' }).getAttribute('aria-current')).toBe('page')
+    expect(within(tabBar()!).getByRole('link', { name: 'Practice' }).getAttribute('aria-current')).toBe('page')
     expect(within(tabBar()!).queryByRole('link', { name: 'Drill' })).toBeNull()
   })
 })
@@ -124,17 +131,17 @@ describe('the names under the icons, with the largest text of the phone', () => 
   })
 
   it.each([
-    ['the tab bar', '[data-tab-bar]', 390],
-    ['the rail', '[data-nav-rail]', 1024],
-  ] as const)('%s: all of them get smaller until the widest fits whole, measured in bold', (_, selector, width) => {
+    ['the tab bar', '[data-tab-bar]', 390, ['Home', 'Practice', 'Monsters', 'Progress', 'More']],
+    ['the rail', '[data-nav-rail]', 1024, ['Home', 'Study', 'Monsters', 'Graph', 'Progress', 'Settings']],
+  ] as const)('%s: all of them get smaller until the widest fits whole, measured in bold', (_, selector, width, shown) => {
     const place = measured()
     setWindowSize(width, 800, { coarse: true })
     renderAt('/')
     const bar = document.querySelector<HTMLElement>(selector)!
-    // "Monsters", "Progress" and "Settings": 106 px in bold for a place of 68.
+    // The names of eight letters ("Monsters", "Progress", and "Practice" or "Settings"): 106 px in bold for a place of 68.
     expect(bar.style.getPropertyValue('--name-fit')).toBe('0.64')
     const names = [...bar.querySelectorAll<HTMLElement>('[data-name]')]
-    expect(names.map((name) => name.textContent).slice(0, 6)).toEqual(['Home', 'Study', 'Monsters', 'Graph', 'Progress', 'Settings'])
+    expect(names.map((name) => name.textContent).slice(0, shown.length)).toEqual([...shown])
     for (const name of names) {
       expect(name.className).toContain('[scale:var(--name-fit,1)]')
       expect(name.style.fontWeight).toBe('')
@@ -200,10 +207,10 @@ describe('the tablet layout (jsdom’s own window) has the navigation rail', () 
   })
 })
 
-describe('six tabs on a phone', () => {
-  it('fit a 360 px screen: Study is one of them, and the longest label still fits a tab', () => {
-    const items = withStudy(tabItems())
-    expect(items.map((t) => t.label)).toEqual(['Home', 'Study', 'Monsters', 'Graph', 'Progress', 'Settings'])
+describe('five tabs on a phone', () => {
+  it('fit a 360 px screen, and the longest label still fits a tab', () => {
+    const items = tabItems()
+    expect(items.map((t) => t.label)).toEqual(['Home', 'Practice', 'Monsters', 'Progress', 'More'])
     // The bar's side padding is 4 px each side; each tab is flex-1 with 2 px of padding each side.
     const tabWidth = (360 - 8) / items.length
     // Inter at 12 px, overestimated on purpose: 8 px a capital, 9.5 px an m or w, 6.6 px any other letter.
@@ -217,30 +224,37 @@ describe('six tabs on a phone', () => {
 describe('which item is current', () => {
   const items = tabItems()
 
-  it('the tab bar always marks the page’s tab; the top navigation is as it was', () => {
-    expect(items.map((i) => i.label)).toEqual(['Home', 'Monsters', 'Graph', 'Progress', 'Settings'])
-    // The rail: the five, then Ask while the tutor is configured. Nothing links to the Sandbox.
+  it('the tab bar always marks the page’s tab; the rail is as it was', () => {
+    expect(items.map((i) => i.label)).toEqual(['Home', 'Practice', 'Monsters', 'Progress', 'More'])
+    expect(items.map((i) => i.to)).toEqual(['/', '/c', '/monsters', '/progress', '/more'])
+    // The rail: its five, then Ask while the tutor is configured. Nothing links to the Sandbox.
     expect(navItems(true).map((i) => i.label)).toEqual(['Home', 'Monsters', 'Graph', 'Progress', 'Settings', 'Ask'])
     expect(navItems(false).map((i) => i.label)).toEqual(['Home', 'Monsters', 'Graph', 'Progress', 'Settings'])
     expect(tabOf('/', items)).toBe('/')
-    expect(tabOf('/c/precalc/unit2', items)).toBe('/')
-    expect(tabOf('/m/inequalities', items)).toBe('/')
-    expect(tabOf('/review/unit1', items)).toBe('/')
     expect(tabOf('/monsters', items)).toBe('/monsters')
-    expect(tabOf('/graph', items)).toBe('/graph')
-    // Pages without a tab of their own, reached from Home: the drill, Ask, the Sandbox.
-    expect(tabOf('/ask', items)).toBe('/')
-    expect(tabOf('/drill', items)).toBe('/')
+    expect(tabOf('/progress', items)).toBe('/progress')
+    // The class and what it leads to: its units, a module page, the unit review, the drill, Ask, her own problem, the exam's pages.
+    for (const path of ['/c', '/c/precalc/unit2', '/m/inequalities', '/review/unit1', '/drill', '/ask', '/own/inequalities', '/sat/skill/x']) {
+      expect(tabOf(path, items)).toBe('/c')
+    }
+    // What the More page leads to.
+    for (const path of ['/more', '/graph', '/study', '/study/abc/learn', '/settings', '/about', '/tutor-log', '/tutor-log/3']) {
+      expect(tabOf(path, items)).toBe('/more')
+    }
     expect(tabOf('/sandbox', items)).toBe('/')
-    expect(tabOf('/tutor-log', items)).toBe('/settings')
-    expect(tabOf('/about', items)).toBe('/settings')
-    // Study is added by the bar and the rail, after Home. A study page marks Study.
-    const shown = withStudy(items)
+    expect(tabOf('/nowhere', items)).toBeNull()
+    // The rail's list has neither Practice nor More: the class's pages mark Home, Settings has About and the tutor's log,
+    // and Study (added by the rail, after Home) and the grapher are items of their own.
+    const shown = withStudy(navItems(false))
     expect(shown.map((i) => i.label)).toEqual(['Home', 'Study', 'Monsters', 'Graph', 'Progress', 'Settings'])
+    for (const path of ['/c/precalc/unit2', '/m/inequalities', '/review/unit1', '/drill', '/ask', '/sandbox']) expect(tabOf(path, shown)).toBe('/')
+    expect(tabOf('/tutor-log', shown)).toBe('/settings')
+    expect(tabOf('/about', shown)).toBe('/settings')
+    expect(tabOf('/graph', shown)).toBe('/graph')
     expect(tabOf('/study', shown)).toBe('/study')
     expect(tabOf('/study/abc/learn', shown)).toBe('/study')
-    expect(railOf('/study/abc/match', withStudy(navItems(false)))).toBe('/study')
-    expect(tabOf('/nowhere', items)).toBeNull()
+    expect(railOf('/study/abc/match', shown)).toBe('/study')
+    expect(tabOf('/nowhere', shown)).toBeNull()
     // The top navigation: unchanged (a module page marks nothing there).
     expect(isNavActive('/m/inequalities', '/', true)).toBe(false)
     expect(isNavActive('/c/chemistry', '/', true)).toBe(true)

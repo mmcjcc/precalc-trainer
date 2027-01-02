@@ -1,5 +1,5 @@
 import { Suspense, useCallback, useEffect, useId, useMemo, useRef, useState, type RefObject } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { APP_NAME } from '@/appInfo'
 import { A2HSCard } from '@/components/A2HSCard'
 import { focusPageHeading } from '@/components/PageAnnouncer'
@@ -8,11 +8,16 @@ import { STORE } from '@/edition'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { PageScreen } from '@/components/ErrorScreens'
 import { UnitPath } from '@/components/path/UnitPath'
-import { TodayPart } from '@/components/rewards/TodayCard'
+import { PhoneTasks, TodayHero, TodayPart } from '@/components/rewards/TodayCard'
 import { SatContinueCard } from '@/components/sat/ContinueCard'
 import { SatNotice } from '@/components/sat/SatNotice'
 import { ResumeSetCard, StartSetButton } from '@/components/set/TodaySet'
 import { StickyColumn } from '@/components/StickyColumn'
+import { BrandMark } from '@/components/today/BrandMark'
+import { ClassSwitcher } from '@/components/today/ClassSwitcher'
+import { Icon, IconBadge } from '@/components/today/icons'
+import { UnitCard } from '@/components/today/UnitCard'
+import { UnitPicker } from '@/components/today/UnitPicker'
 import { useBreakpoint } from '@/components/useBreakpoint'
 import {
   COURSES,
@@ -216,7 +221,10 @@ function AskAnythingCard() {
   )
 }
 
-function WeakSpots({ course, primary }: { course: CourseDef; primary: boolean }) {
+/** A tile of the phone's Practice page: two stand side by side under the unit, one alone takes the row. */
+const TILE = 'flex min-h-24 w-full flex-col items-start gap-1.5 rounded-3xl bg-navy-50 p-4 text-left text-navy hover:bg-navy-100 only:col-span-2'
+
+function WeakSpots({ course, primary, compact = false }: { course: CourseDef; primary: boolean; compact?: boolean }) {
   const events = useEvents()
   const navigate = useNavigate()
   const entries = useMemo(() => courseTemplates(course), [course])
@@ -242,6 +250,18 @@ function WeakSpots({ course, primary }: { course: CourseDef; primary: boolean })
     const skill = pickWeakSpot(weights, Math.random())
     const entry = entries.find((e) => e.template.id === skill) ?? entries[0]!
     navigate(randomProblemPath(entry.module.id, entry.template))
+  }
+
+  if (compact) {
+    return (
+      <button type="button" onClick={go} data-weak-spots="" className={TILE}>
+        <IconBadge tone="coral" small>
+          <Icon name="target" size={20} />
+        </IconBadge>
+        <span className="block font-semibold">Practice weak spots</span>
+        <span className="block text-sm text-navy/80">{weakest ? `Hardest lately: ${weakest.title}` : 'A problem of a type that trips you up'}</span>
+      </button>
+    )
   }
 
   return (
@@ -277,7 +297,7 @@ function DrillSummary() {
   )
 }
 
-function ReviewCard({ reviewId, unitLabel, primary }: { reviewId: string; unitLabel: string; primary: boolean }) {
+function ReviewCard({ reviewId, unitLabel, primary, compact = false }: { reviewId: string; unitLabel: string; primary: boolean; compact?: boolean }) {
   const review = getReview(reviewId)
   const session = useMemo(() => (review ? loadReview(review.id) : null), [review])
   const titleId = useId()
@@ -289,6 +309,19 @@ function ReviewCard({ reviewId, unitLabel, primary }: { reviewId: string; unitLa
     : finished
       ? 'See the last set'
       : 'Start the review'
+  if (compact) {
+    return (
+      <Link to={`/review/${review.id}`} data-unit-review="" className={TILE}>
+        <IconBadge tone="gold" small>
+          <Icon name="flag" size={20} />
+        </IconBadge>
+        <span className="block font-semibold">{review.title}</span>
+        <span className="block text-sm text-navy/80">
+          {inProgress ? `Continue: problem ${session.index + 1} of ${session.problems.length}` : finished ? 'See the last set' : `A mixed set for the ${unitLabel} test`}
+        </span>
+      </Link>
+    )
+  }
   return (
     <section aria-labelledby={titleId} className="rounded-2xl border border-coral bg-white p-4">
       <p className="text-xs font-semibold uppercase tracking-wide text-coral-700">For the {unitLabel} test</p>
@@ -601,9 +634,14 @@ function HomeScreen() {
   const rewards = useRewardsOn()
   const navigate = useNavigate()
   const { courseId: routeCourseId, unitId: routeUnitId } = useParams()
+  const { pathname } = useLocation()
+  const plainHeroId = useId()
   const fromTheFirst = useStore(startsAtFirstUnit)
-  // On a phone Home is a Today screen: a short title, one primary action ("Start a set"), Resume, then the lists.
+  // On a phone Home is two pages (docs/progress/phone-look.md): today (`/`: one card with the day's goal and "Start a
+  // set", what she can resume, her unit in a few lines, the quests and the mistakes) and the class (`/c...`, the Practice
+  // tab: the units, the path, the topics). The tablet layout has both side by side on either address.
   const phone = useBreakpoint() === 'mobile'
+  const classPage = pathname === '/c' || pathname.startsWith('/c/')
   // The set she left (read once per visit: the set page is where it changes).
   const [activeSet] = useState<ActiveSet | null>(() => {
     const set = loadActiveSet()
@@ -763,7 +801,20 @@ function HomeScreen() {
           desktop column they wrap instead (review 2026-10-26: the SAT domain pills scrolled while half the window
           sat empty). */}
       <div className="@container space-y-3">
-        <div
+        {/* The phone: the class and the unit on one card, each a row that opens its list (a sheet). */}
+        {phone && (
+          <div className="divide-y-2 divide-navy-100 overflow-hidden rounded-2xl border-2 border-navy-100 bg-white" data-class-unit="">
+            <div>
+              <ClassSwitcher courses={courses} course={course} onSelect={selectCourse} look="row" />
+            </div>
+            {!satHub && (
+              <div>
+                <UnitPicker course={course} unit={unit} onSelect={selectUnit} />
+              </div>
+            )}
+          </div>
+        )}
+        {!phone && <div
           ref={classRow}
           role="group"
           aria-label="Classes"
@@ -785,13 +836,13 @@ function HomeScreen() {
               </button>
             )
           })}
-        </div>
+        </div>}
 
         <AskAnythingCard />
 
-        {!satHub && <WeakSpots course={course} primary={!phone} />}
+        {!satHub && !phone && <WeakSpots course={course} primary />}
 
-        {!satHub && <div
+        {!satHub && !phone && <div
           ref={unitRow}
           role="group"
           aria-label={`${course.title} units`}
@@ -823,7 +874,13 @@ function HomeScreen() {
         </div>}
       </div>
 
-      {reviewId && <ReviewCard reviewId={reviewId} unitLabel={unit.label} primary={!phone} />}
+      {phone && !satHub && (
+        <div className="grid grid-cols-2 gap-3" data-class-actions="">
+          <WeakSpots course={course} primary={false} compact />
+          {reviewId && <ReviewCard reviewId={reviewId} unitLabel={unit.label} primary={false} compact />}
+        </div>
+      )}
+      {reviewId && !phone && <ReviewCard reviewId={reviewId} unitLabel={unit.label} primary />}
 
       {satHub ? (
         // A boundary of its own: when the hub or its questions do not load, the classes above stay, to choose another.
@@ -855,12 +912,75 @@ function HomeScreen() {
       </p>
     </>
   )
-  return phone ? (
-    <div className="mx-auto max-w-4xl space-y-4" data-columns={1}>
-      {today}
-      {classPart}
-    </div>
-  ) : (
+  if (phone) {
+    const start =
+      setCount > 0 && !satHub ? (
+        <StartSetButton count={setCount} onStart={startASet} onDark />
+      ) : (
+        <Link
+          to={`/c/${course.id}/${unit.id}`}
+          data-primary-action=""
+          className="btn-chunky flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-gold px-4 text-lg font-bold text-navy hover:bg-gold-100"
+        >
+          Open the practice <span aria-hidden>→</span>
+        </Link>
+      )
+    const classPill = <ClassSwitcher courses={courses} course={course} onSelect={selectCourse} look="pill" />
+    return classPage ? (
+      <div className="mx-auto max-w-4xl space-y-4" data-columns={1} data-home-page="class">
+        <header>
+          <h1 className="text-3xl font-semibold text-navy">Practice</h1>
+        </header>
+        {classPart}
+      </div>
+    ) : (
+      <div className="mx-auto max-w-4xl space-y-4" data-columns={1} data-home-page="today">
+        <header>
+          <h1 className="flex items-center gap-2.5 text-xl font-bold text-navy">
+            <BrandMark />
+            {APP_NAME}
+          </h1>
+        </header>
+        <SaveNotice />
+        <div className="space-y-1">
+          {rewards ? (
+            <TodayHero top={classPill}>{start}</TodayHero>
+          ) : (
+            <section aria-labelledby={plainHeroId} data-home-hero="" className="home-hero space-y-4">
+              {classPill}
+              <div className="space-y-1">
+                <h2 id={plainHeroId} className="text-2xl font-bold text-white">
+                  Today’s practice
+                </h2>
+                <p className="text-sm text-white/90">Every line you write is checked as you go.</p>
+              </div>
+              {start}
+            </section>
+          )}
+          {setCount > 0 && !satHub && stepModule && (
+            <button
+              type="button"
+              onClick={solveStepByStep}
+              data-step-link=""
+              className="inline-flex min-h-11 w-full items-center justify-center font-semibold text-navy underline"
+            >
+              Or solve one problem step by step
+            </button>
+          )}
+        </div>
+        <SatContinueCard primary={false} />
+        {activeSet && resumed && (
+          <ResumeSetCard position={resumePosition(activeSet)} total={activeSet.problems.length} status={resumed.status} primary={false} />
+        )}
+        {attempt && !attemptInSet && attemptListed(attempt) && <ContinueCard attempt={attempt} primary={false} />}
+        {/* The exam's practice has its own page: the card above already opens it. */}
+        {!satHub && <UnitCard course={course} unit={unit} />}
+        {rewards && <PhoneTasks />}
+        {!STORE && <A2HSCard quiet />}
+      </div>
+    )
+  }
+  return (
     <div className="mx-auto grid max-w-[88rem] grid-cols-[minmax(0,22rem)_minmax(0,1fr)] items-start gap-8" data-columns={2}>
       <StickyColumn className="space-y-6" data-home-column="today">
         {today}

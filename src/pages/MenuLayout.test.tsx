@@ -61,19 +61,40 @@ describe.each([
     expect(root.className).toMatch(/max-w-(4xl|\[88rem\])/)
     const title = screen.getByRole('heading', { level: 1, name: 'Math & Science Trainer' })
     const start = screen.getByRole('button', { name: 'Start a set' })
-    const classes = screen.getByRole('group', { name: 'Classes' })
+    // The title, then Start a set, either way.
+    expect(title.compareDocumentPosition(start) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     if (n === 2) {
+      const classes = screen.getByRole('group', { name: 'Classes' })
       const today = document.querySelector<HTMLElement>('[data-home-column="today"]')!
       const klass = document.querySelector<HTMLElement>('[data-home-column="class"]')!
       expect(today.contains(title) && today.contains(start)).toBe(true)
       expect(klass.contains(classes)).toBe(true)
       expect(klass.querySelector('[data-path-stop]')).toBeTruthy()
+      expect(start.compareDocumentPosition(classes) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     } else {
+      // The phone layout: Home is today alone. The class (its units, the path) is the Practice page (docs/progress/phone-look.md).
       expect(document.querySelector('[data-home-column]')).toBeNull()
+      expect(root.getAttribute('data-home-page')).toBe('today')
+      expect(screen.queryByRole('group', { name: 'Classes' })).toBeNull()
+      expect(document.querySelector('[data-path-stop]')).toBeNull()
+      expect(document.querySelector('[data-class-switcher]')).toBeTruthy()
     }
-    // The same order either way: the title, Start a set, then the classes.
-    expect(title.compareDocumentPosition(start) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(start.compareDocumentPosition(classes) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('the class page: Home’s class part in the tablet layout as ever, a page of its own on a phone', { timeout: PAGE_TIMEOUT }, () => {
+    renderAt('/c/precalc/unit1', '/c/:courseId/:unitId', <Home />)
+    const root = document.querySelector<HTMLElement>('[data-columns]')!
+    expect(root.getAttribute('data-columns')).toBe(String(n))
+    expect(document.querySelector('[data-path-stop]')).toBeTruthy()
+    if (n === 2) {
+      expect(screen.getByRole('button', { name: 'Start a set' })).toBeTruthy()
+      expect(screen.getByRole('group', { name: 'Classes' })).toBeTruthy()
+    } else {
+      expect(root.getAttribute('data-home-page')).toBe('class')
+      expect(screen.getByRole('heading', { level: 1, name: 'Practice' })).toBeTruthy()
+      expect(screen.queryByRole('button', { name: 'Start a set' })).toBeNull()
+      expect(document.querySelector('[data-class-unit]')).toBeTruthy()
+    }
   })
 
   it('the module page: its problem types as cards in the page’s columns', { timeout: PAGE_TIMEOUT }, () => {

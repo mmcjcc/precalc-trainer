@@ -31,12 +31,13 @@ import {
 } from '@/store'
 
 
-function Stat({ label, value, note }: { label: string; value: string; note: string }) {
+/** One number of the four at the top. `onDark`: the phone layout has the four on one card in the primary colour (docs/progress/phone-look.md). */
+function Stat({ label, value, note, onDark = false }: { label: string; value: string; note: string; onDark?: boolean }) {
   return (
-    <div className="rounded-2xl border border-navy-100 bg-white p-4">
-      <p className="text-sm font-semibold text-navy/80">{label}</p>
-      <p className="mt-1 text-3xl font-semibold text-navy">{value}</p>
-      <p className="mt-1 text-xs text-navy/80">{note}</p>
+    <div className={onDark ? 'min-w-0' : 'rounded-2xl border border-navy-100 bg-white p-4'}>
+      <p className={`text-sm font-semibold ${onDark ? 'text-white/85' : 'text-navy/80'}`}>{label}</p>
+      <p className={`mt-1 text-3xl ${onDark ? 'font-bold text-gold' : 'font-semibold text-navy'}`}>{value}</p>
+      <p className={`mt-1 text-xs ${onDark ? 'text-white/85' : 'text-navy/80'}`}>{note}</p>
     </div>
   )
 }
@@ -511,14 +512,20 @@ export function ProgressPage() {
 
       <SaveNotice />
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Stat label="Day streak" value={String(streak.days)} note={streak.note} />
-        <Stat label="Finished" value={String(habits.done)} note={minutes > 0 ? `about ${minutes} min of focused work` : 'problems worked to the end'} />
-        <Stat label="Left unfinished" value={String(habits.abandoned)} note="problems started and set aside" />
+      <div className={phone ? 'home-hero grid grid-cols-2 gap-x-4 gap-y-5' : 'grid grid-cols-2 gap-3 md:grid-cols-4'} data-progress-stats="">
+        <Stat label="Day streak" value={String(streak.days)} note={streak.note} onDark={phone} />
+        <Stat
+          label="Finished"
+          value={String(habits.done)}
+          note={minutes > 0 ? `about ${minutes} min of focused work` : 'problems worked to the end'}
+          onDark={phone}
+        />
+        <Stat label="Left unfinished" value={String(habits.abandoned)} note="problems started and set aside" onDark={phone} />
         <Stat
           label="Drill"
           value={drill.rate === null ? '—' : `${Math.round(drill.rate * 100)}%`}
           note={drill.denominator === 0 ? 'not tried yet' : `${drill.numerator} of ${drill.denominator} right`}
+          onDark={phone}
         />
       </div>
 

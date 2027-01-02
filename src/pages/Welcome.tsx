@@ -1,6 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { APP_NAME } from '@/appInfo'
 import { focusPageHeading } from '@/components/PageAnnouncer'
+import { BrandMark } from '@/components/today/BrandMark'
+import { Chevron, ClassBadge } from '@/components/today/icons'
 import { COURSES, unitsWithModules, type CourseDef } from '@/content'
 import { satOpen } from '@/content/sat/gate'
 import { classTypes } from '@/session/buildSet'
@@ -40,10 +42,10 @@ function CalculatorChoice() {
   const setSettings = useStore((s) => s.setSettings)
   const name = useId()
   return (
-    <fieldset>
-      <legend className="text-lg font-semibold text-navy">Which calculator do you use?</legend>
-      <p className="mt-0.5 text-sm text-navy/80">Calculator steps show its keys. Not sure, or neither? Leave it: you can change it in Settings.</p>
-      <div className="mt-2 grid grid-cols-2 gap-1 rounded-xl border border-navy-100 bg-white p-1">
+    <fieldset className="rounded-3xl bg-navy-50 p-4">
+      <legend className="float-left w-full font-semibold text-navy">Which calculator do you use?</legend>
+      <p className="clear-both pt-0.5 text-sm text-navy/80">Calculator steps show its keys. Not sure, or neither? Leave it: you can change it in Settings.</p>
+      <div className="mt-2 grid grid-cols-2 gap-1 rounded-xl bg-white p-1">
         {CALC_IDS.map((id) => {
           const checked = calculator === id
           return (
@@ -101,11 +103,13 @@ export function Welcome() {
   if (!course) {
     return (
       <section aria-labelledby="welcome-title" className="mx-auto max-w-md space-y-5">
-        <header className="space-y-2">
-          <h1 id="welcome-title" className="text-2xl font-semibold text-navy">
+        {/* The first thing a new student sees: the app's colour and its mark, then two short questions. */}
+        <header className="home-hero space-y-3">
+          <BrandMark size={44} onDark />
+          <h1 id="welcome-title" className="text-2xl font-bold text-white">
             Welcome to {APP_NAME}
           </h1>
-          <p className="text-navy/80">
+          <p className="text-white/90">
             Practice that checks your work as you go and names a mistake the moment it happens.
           </p>
         </header>
@@ -117,10 +121,17 @@ export function Welcome() {
               <button
                 type="button"
                 onClick={() => pickCourse(c)}
-                className="flex min-h-16 w-full flex-col items-start gap-1 rounded-2xl border-2 border-navy-100 bg-white px-4 py-3 text-left hover:border-navy hover:bg-navy-50"
+                className="flex min-h-16 w-full items-center gap-3 rounded-3xl bg-navy-50 p-3 pr-4 text-left hover:bg-navy-100"
               >
-                <span className="text-lg font-semibold text-navy">{c.title}</span>
-                <span className="text-sm text-navy/80">{courseBlurb(c)}</span>
+                <ClassBadge courseId={c.id} />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-lg font-semibold text-navy">{c.title}</span>
+                  {/* What the class covers, all of it for a screen reader; the eye gets two lines. */}
+                  <span className="line-clamp-2 text-sm text-navy/80">{courseBlurb(c)}</span>
+                </span>
+                <span className="text-navy">
+                  <Chevron />
+                </span>
               </button>
             </li>
           ))}
@@ -145,7 +156,7 @@ export function Welcome() {
         <button
           type="button"
           onClick={() => choose(course, units[0]!.id)}
-          className="flex min-h-12 w-full items-center justify-center rounded-xl bg-navy px-4 font-semibold text-white hover:bg-navy-600"
+          className="btn-chunky flex min-h-14 w-full items-center justify-center rounded-2xl bg-navy px-4 text-lg font-semibold text-white hover:bg-navy-600"
         >
           Not sure? Start at the beginning
         </button>
@@ -157,13 +168,10 @@ export function Welcome() {
               type="button"
               onClick={() => choose(course, u.id)}
               aria-label={`${u.label}: ${u.title}`}
-              className="flex min-h-14 w-full items-center gap-2 rounded-2xl border-2 border-navy-100 bg-white px-4 py-2 text-left font-semibold text-navy hover:border-navy hover:bg-navy-50"
+              className="block min-h-14 w-full rounded-2xl bg-navy-50 px-4 py-2.5 text-left text-navy hover:bg-navy-100"
             >
-              <span className="shrink-0">{u.label}</span>
-              <span aria-hidden className="text-navy/40">
-                ·
-              </span>
-              <span className="font-medium">{u.title}</span>
+              <span className="block text-xs font-bold uppercase tracking-wide text-navy/80">{u.label}</span>
+              <span className="block font-semibold leading-snug">{u.title}</span>
             </button>
           </li>
         ))}

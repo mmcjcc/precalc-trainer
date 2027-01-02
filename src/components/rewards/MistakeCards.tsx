@@ -68,6 +68,50 @@ export function MistakeCardView({ card, practice = false }: { card: MistakeCard;
   )
 }
 
+/**
+ * The phone's Home: her open mistakes as a row of monsters, each with its mistake's name and its dots. A tap opens a
+ * fresh problem of its type, as the cards do. Three fit a phone; the Monsters tab has all of them.
+ */
+export function MonsterStrip({ cards, label }: { cards: readonly MistakeCard[]; label: string }) {
+  return (
+    <ul aria-label={label} className="grid grid-cols-3 gap-2" data-monster-strip="">
+      {cards.slice(0, 3).map((card) => (
+        <li key={card.key} className="flex min-w-0">
+          <MonsterTile card={card} />
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function MonsterTile({ card }: { card: MistakeCard }) {
+  const href = useMemo(() => practicePath(card.skill), [card.skill])
+  const body = (
+    <>
+      <MonsterArt id={card.pattern} size={52} className="shrink-0" />
+      <span className="line-clamp-2 text-center text-xs font-semibold leading-snug text-navy">{patternTitle(card.pattern)}</span>
+      <span className="mt-auto flex items-center gap-1.5 pt-0.5 text-xs text-navy">
+        <SquashDots clean={card.clean} />
+        <span className="sr-only">
+          {skillTitle(card.skill)}: {card.clean} of {SQUASH_AFTER}
+        </span>
+      </span>
+    </>
+  )
+  // The picture, the mistake and the dots are one thing to tap: its name is one sentence.
+  const words = `${patternTitle(card.pattern)}. ${skillTitle(card.skill)}: ${card.clean} of ${SQUASH_AFTER} clean problems to squash it`
+  const box = 'flex min-h-11 w-full min-w-0 flex-col items-center gap-1 rounded-2xl bg-white p-2.5'
+  return href ? (
+    <Link to={href} aria-label={`${words}. Practice`} data-mistake-card={card.key} className={`${box} hover:bg-navy-50`}>
+      {body}
+    </Link>
+  ) : (
+    <div role="group" aria-label={words} data-mistake-card={card.key} className={box}>
+      {body}
+    </div>
+  )
+}
+
 export function MistakeCardList({ cards, practice = false, label }: { cards: readonly MistakeCard[]; practice?: boolean; label: string }) {
   // Two across only when the list itself is wide (a container query, not the screen's width): in the tablet layout
   // Home's Today column is about 22rem, and two cards there wrapped their titles one letter a line (review 2026-10-22).

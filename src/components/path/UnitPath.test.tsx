@@ -301,7 +301,7 @@ describe('a stop’s sheet and popover', () => {
     fireEvent.keyDown(close, { key: 'Tab', shiftKey: true })
     expect(document.activeElement).toBe(about)
     // Focus that wanders outside comes back in.
-    act(() => screen.getByRole('button', { name: 'Start a set' }).focus())
+    act(() => screen.getByRole('button', { name: /^Practice weak spots/ }).focus())
     expect(dialog.contains(document.activeElement)).toBe(true)
     fireEvent.keyDown(document.activeElement!, { key: 'Escape' })
     expect(screen.queryByRole('dialog')).toBeNull()

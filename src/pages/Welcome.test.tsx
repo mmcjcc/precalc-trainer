@@ -57,7 +57,9 @@ describe('the store app’s first run', () => {
 
   it('offers every class; the exam practice asks for no unit and opens at once', { timeout: 120_000 }, async () => {
     renderHome()
-    const classes = screen.getAllByRole('listitem').map((li) => li.querySelector('span')!.textContent)
+    // Each class: its picture (decoration), its name, and two lines of what it covers.
+    const classes = screen.getAllByRole('listitem').map((li) => li.querySelector('span.text-lg')!.textContent)
+    for (const li of screen.getAllByRole('listitem')) expect(li.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true')
     expect(classes).toEqual(['Precalculus', 'Chemistry', 'Geometry', 'College Exam Prep'])
     const exam = screen.getByRole('button', { name: /^College Exam Prep/ })
     expect(exam.textContent).toMatch(/Math, and Reading and Writing: .*practice tests/)

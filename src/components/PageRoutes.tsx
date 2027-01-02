@@ -9,7 +9,7 @@ import { prefetchAround } from '@/pages/prefetch'
 import { Loading } from './ContentGate'
 
 /** Home and its class and unit links are one page: choosing a class there must not start it again. */
-const pageOf = (path: string) => (path.startsWith('/c/') ? '/' : path)
+const pageOf = (path: string) => (path === '/c' || path.startsWith('/c/') ? '/' : path)
 
 /** In place of `<Routes>`, with the same children. */
 export function PageRoutes({ children }: { children: ReactNode }) {

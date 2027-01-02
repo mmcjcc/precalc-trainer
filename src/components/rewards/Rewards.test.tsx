@@ -269,12 +269,34 @@ describe('the top of Home', () => {
     expect(items[1]!.textContent).toContain('1 of 3')
     expect(items[2]!.textContent).toContain(ERROR_PATTERNS.dropped_union.title)
     expect(within(items[0]!).getByRole('link').getAttribute('href')).toMatch(/^\/p\/inequalities\/ineq\.linear\//)
+    // On a phone the three are a row of monsters, each with its mistake's name and its dots.
+    expect(cards.hasAttribute('data-monster-strip')).toBe(true)
     // The whole collection is the Monsters tab (components/monsters).
-    expect(within(tasks).getByRole('link', { name: 'The whole collection' }).getAttribute('href')).toBe('/monsters')
+    expect(within(tasks).getByRole('link', { name: 'All monsters' }).getAttribute('href')).toBe('/monsters')
+  })
+
+  it('a streak on a phone: “N-day streak” and the week’s days on the card in the primary colour; the rest days are the tablet’s line', { timeout: PAGE_TIMEOUT }, () => {
+    installPointer(true)
+    rewardsOn()
+    const events: Ev[] = []
+    for (let d = -3; d <= 0; d++) events.push(done(`w${d}a`, 'warmup', dayAt(d), { mode: 'timed' }), done(`w${d}b`, 'warmup', dayAt(d, 10), { mode: 'timed' }))
+    useStore.setState({ events })
+    renderHome()
+    const today = screen.getByRole('region', { name: 'Today' })
+    expect(today.hasAttribute('data-home-hero')).toBe(true)
+    expect(within(today).getByText(/^4-day streak · \d of 7 this week$/)).toBeTruthy()
+    expect(within(today).getByText('Today’s goal is met. Anything more is a bonus.')).toBeTruthy()
+    const days = within(within(today).getByRole('list', { name: 'This week' })).getAllByRole('listitem')
+    expect(days).toHaveLength(7)
+    // A day she met her goal is gold there, with navy on it.
+    for (const d of days.filter((x) => x.getAttribute('data-day-state') === 'met')) expect(d.querySelector('.bg-gold.text-navy')).toBeTruthy()
+    // The main action stands on the same card.
+    expect(within(today).getByRole('button', { name: 'Start a set' }).className.split(/\s+/)).toContain('bg-gold')
+    expect(within(today).queryByText(/rest days? saved/)).toBeNull()
   })
 
   it('a streak: “N-day streak”, the week’s days, and the rest days saved', { timeout: PAGE_TIMEOUT }, () => {
-    installPointer(true)
+    // No phone here: the tablet layout's Today card.
     rewardsOn()
     const events: Ev[] = []
     for (let d = -3; d <= 0; d++) events.push(done(`w${d}a`, 'warmup', dayAt(d), { mode: 'timed' }), done(`w${d}b`, 'warmup', dayAt(d, 10), { mode: 'timed' }))

@@ -1,6 +1,5 @@
 import { useLayoutEffect, useRef } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { StudyIcon, withStudy } from '@/study/nav'
 import { NavIconSvg, tabOf, type NavItem } from './navItems'
 import { FITTING_NAME, useFittingNames } from './useFittingNames'
 
@@ -11,13 +10,13 @@ import { FITTING_NAME, useFittingNames } from './useFittingNames'
 export const TABBAR_HEIGHT = 'calc(3.5rem + env(safe-area-inset-bottom, 0px))'
 
 /**
- * The bottom tab bar: the app's destinations within thumb reach, each an icon and a short label, at least 48 px
- * tall, the current one marked (aria-current and a pill behind its icon, its label bold). The app shell shows it on a
+ * The bottom tab bar: the phone's five destinations within thumb reach, each an icon and a short label, at least 48 px
+ * tall, the current one marked (aria-current, its icon on a filled pill, its label bold). The app shell shows it on a
  * phone's menu screens; it does not know the screen size itself.
  */
 export function TabBar({ items }: { items: readonly NavItem[] }) {
   const { pathname } = useLocation()
-  const shown = withStudy(items)
+  const shown = items
   const current = tabOf(pathname, shown)
   const bar = useRef<HTMLElement>(null)
   useFittingNames(bar)
@@ -45,11 +44,11 @@ export function TabBar({ items }: { items: readonly NavItem[] }) {
                 <span
                   aria-hidden
                   data-tab-marker={active ? '' : undefined}
-                  className={`flex h-7 w-14 max-w-full items-center justify-center rounded-full ${active ? 'bg-navy-100 text-navy' : 'text-navy/80'}`}
+                  className={`flex h-7 w-14 max-w-full items-center justify-center rounded-full ${active ? 'bg-navy text-white' : 'text-navy/80'}`}
                 >
-                  {item.to === '/study' ? <StudyIcon /> : <NavIconSvg icon={item.icon} />}
+                  <NavIconSvg icon={item.icon} />
                 </span>
-                {/* Six tabs: "Monsters", bold on its own page, needs all of a tab's 58 px on a 360 px phone. */}
+                {/* Large text: "Monsters", bold on its own page, may need all of a tab's width on a 320 px phone. */}
                 <span
                   data-name=""
                   className={`${FITTING_NAME} text-xs max-[359px]:text-[11px] max-[359px]:tracking-tight ${active ? 'font-bold text-navy' : 'font-medium text-navy/80'}`}

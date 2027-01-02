@@ -128,7 +128,7 @@ describe('the phone layout: the tab bar', () => {
     expect(rail()).toBeNull()
     expect(railWidth()).toBe('')
     const bar = tabBar()!
-    expect(within(bar).getAllByRole('link').map((a) => a.textContent)).toEqual(['Home', 'Study', 'Monsters', 'Graph', 'Progress', 'Settings'])
+    expect(within(bar).getAllByRole('link').map((a) => a.textContent)).toEqual(['Home', 'Practice', 'Monsters', 'Progress', 'More'])
     expect(within(bar).getByRole('link', { name: 'Progress' }).getAttribute('aria-current')).toBe('page')
     expect(main().getAttribute('data-layout')).toBe('phone')
   }, PAGE_TIMEOUT)
@@ -153,7 +153,8 @@ describe('the phone layout: the tab bar', () => {
     expect(rail()).toBeTruthy()
     setWindowSize(...WINDOWS.upright)
     expect(rail()).toBeNull()
-    expect(within(tabBar()!).getByRole('link', { name: 'Settings' }).getAttribute('aria-current')).toBe('page')
+    // Settings has no tab on a phone: it is a row of the More page.
+    expect(within(tabBar()!).getByRole('link', { name: 'More' }).getAttribute('aria-current')).toBe('page')
     setWindowSize(...WINDOWS.landscape)
     expect(tabBar()).toBeNull()
     expect(rail()).toBeTruthy()

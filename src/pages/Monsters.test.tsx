@@ -256,7 +256,7 @@ describe('getting there', () => {
     renderAt('/monsters')
     expect(await screen.findByRole('heading', { level: 1, name: 'Monsters' }, LAZY)).toBeTruthy()
     const bar = document.querySelector<HTMLElement>('[data-tab-bar]')!
-    expect(within(bar).getAllByRole('link').map((a) => a.textContent)).toEqual(['Home', 'Study', 'Monsters', 'Graph', 'Progress', 'Settings'])
+    expect(within(bar).getAllByRole('link').map((a) => a.textContent)).toEqual(['Home', 'Practice', 'Monsters', 'Progress', 'More'])
     expect(within(bar).getByRole('link', { name: 'Monsters' }).getAttribute('aria-current')).toBe('page')
   })
 

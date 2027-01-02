@@ -70,7 +70,7 @@ afterEach(() => {
 })
 
 describe('the Graph tab', () => {
-  it('opens /graph (a lazy page) on a phone with the five tabs, Graph marked', { timeout: PAGE_TIMEOUT }, async () => {
+  it('opens /graph (a lazy page) on a phone with the five tabs, More marked (the grapher is a row there)', { timeout: PAGE_TIMEOUT }, async () => {
     installPointer(true)
     render(
       <MemoryRouter initialEntries={['/graph']}>
@@ -79,8 +79,8 @@ describe('the Graph tab', () => {
     )
     expect(await screen.findByRole('heading', { level: 1, name: 'Graph' }, LAZY)).toBeTruthy()
     const bar = document.querySelector<HTMLElement>('[data-tab-bar]')!
-    expect(within(bar).getAllByRole('link').map((a) => a.textContent)).toEqual(['Home', 'Study', 'Monsters', 'Graph', 'Progress', 'Settings'])
-    expect(within(bar).getByRole('link', { name: 'Graph' }).getAttribute('aria-current')).toBe('page')
+    expect(within(bar).getAllByRole('link').map((a) => a.textContent)).toEqual(['Home', 'Practice', 'Monsters', 'Progress', 'More'])
+    expect(within(bar).getByRole('link', { name: 'More' }).getAttribute('aria-current')).toBe('page')
   })
 })
 

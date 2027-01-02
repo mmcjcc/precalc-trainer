@@ -3,16 +3,16 @@ import { useMotionAllowed } from '@/components/juice/motion'
 import type { SkillRingInfo } from '@/store'
 import { RING_WORD } from './words'
 
-type Tone = 'navy' | 'ok'
+type Tone = 'navy' | 'ok' | 'gold'
 
-const TONE: Record<Tone, string> = { navy: 'stroke-navy', ok: 'stroke-ok' }
+const TONE: Record<Tone, string> = { navy: 'stroke-navy', ok: 'stroke-ok', gold: 'stroke-gold' }
 
 /**
  * A progress ring (SVG). Decorative: the caller gives it a role and words (color is never the only signal). A value
  * that changes sweeps there (CSS transition; reduced motion makes it a jump), from empty too: the arc is always drawn,
- * invisible at 0.
+ * invisible at 0. `onDark`: the ring stands on the primary colour (the phone's Today card), so its track is light.
  */
-export function Ring({ value, size, tone, children }: { value: number; size: number; tone: Tone; children?: ReactNode }) {
+export function Ring({ value, size, tone, children, onDark = false }: { value: number; size: number; tone: Tone; children?: ReactNode; onDark?: boolean }) {
   const stroke = Math.max(4, Math.round(size / 10))
   const r = (size - stroke) / 2
   const c = 2 * Math.PI * r
@@ -20,7 +20,7 @@ export function Ring({ value, size, tone, children }: { value: number; size: num
   return (
     <span className="relative inline-flex shrink-0 items-center justify-center" style={{ width: size, height: size }}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true" focusable="false" className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} className="stroke-navy-100" />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} className={onDark ? 'stroke-white/20' : 'stroke-navy-100'} />
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -45,7 +45,22 @@ export function Ring({ value, size, tone, children }: { value: number; size: num
  * just did) makes the ring sweep from there to now where it appears after a change: the finish sheet, the set's
  * results, Home after a problem. What it says is always the XP now.
  */
-export function GoalRing({ xp, target, size = 88, label = 'Today’s goal', from }: { xp: number; target: number; size?: number; label?: string; from?: number }) {
+export function GoalRing({
+  xp,
+  target,
+  size = 88,
+  label = 'Today’s goal',
+  from,
+  onDark = false,
+}: {
+  xp: number
+  target: number
+  size?: number
+  label?: string
+  from?: number
+  /** On the primary colour: a gold arc and white numbers. */
+  onDark?: boolean
+}) {
   const met = xp >= target
   const shown = useSlide(from === undefined ? xp / target : Math.min(from, xp) / target, xp / target)
   return (
@@ -58,9 +73,9 @@ export function GoalRing({ xp, target, size = 88, label = 'Today’s goal', from
       aria-valuetext={`${xp} of ${target} XP${met ? ', goal met' : ''}`}
       className="inline-flex"
     >
-      <Ring value={shown} size={size} tone={met ? 'ok' : 'navy'}>
-        <span className={`font-bold text-navy ${size >= 80 ? 'text-2xl' : 'text-lg'}`}>{xp}</span>
-        <span className="mt-0.5 text-[11px] text-navy/80">of {target} XP</span>
+      <Ring value={shown} size={size} tone={onDark ? 'gold' : met ? 'ok' : 'navy'} onDark={onDark}>
+        <span className={`font-bold ${onDark ? 'text-white' : 'text-navy'} ${size >= 80 ? 'text-2xl' : 'text-lg'}`}>{xp}</span>
+        <span className={`mt-0.5 text-[11px] ${onDark ? 'text-white/85' : 'text-navy/80'}`}>of {target} XP</span>
       </Ring>
     </span>
   )

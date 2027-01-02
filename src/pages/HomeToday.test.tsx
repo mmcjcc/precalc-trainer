@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
 /**
- * Home as a Today screen on a phone: a short title, the rewards' Today card (rewards on), ONE big primary button
- * "Start a set" with its line, then Resume (the active set, or the unfinished problem), then the class and unit
- * lists. A wide screen keeps today's layout, plus the button.
+ * Home on a phone is two pages (docs/progress/phone-look.md). Today (`/`): the app's mark and name, one card in the
+ * primary colour with the class, the day's goal (rewards on) and ONE main action, "Start a set", in gold; then Resume
+ * (the active set, or the unfinished problem), her unit in a few lines, the quests and her mistakes. The class
+ * (`/c...`, the Practice tab): the class and the unit as two rows that open their lists, two tiles, the path, the topics.
+ * A wide screen keeps both side by side, with its filled buttons.
  */
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { getCourse } from '@/content'
@@ -16,16 +18,26 @@ import { emptyRewards, resetStoreForTests, useStore } from '@/store'
 import { Home } from './Home'
 
 const PAGE_TIMEOUT = 120_000
+/** The classes' names as this edition has them. */
+const PRECALC = getCourse('precalc')!.title
+const CHEM = getCourse('chemistry')!.title
+const classButton = (title: string) => screen.getByRole('button', { name: `Class: ${title}. Change class` })
 
-function renderHome() {
+function renderHome(path = '/') {
   return render(
-    <MemoryRouter initialEntries={['/']}>
+    <MemoryRouter initialEntries={[path]}>
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/c" element={<Home />} />
+        <Route path="/c/:courseId" element={<Home />} />
+        <Route path="/c/:courseId/:unitId" element={<Home />} />
       </Routes>
     </MemoryRouter>,
   )
 }
+
+/** What the page marks as its main action. */
+const mainActions = () => [...document.querySelectorAll<HTMLElement>('[data-primary-action]')]
 
 /** Filled buttons and links that are actions (a selected class tab or unit chip is a choice, not an action). */
 function primaryActions(): HTMLElement[] {
@@ -71,25 +83,36 @@ afterEach(() => {
 })
 
 describe('Home on a phone: the Today screen', () => {
-  it('a short title, then ONE primary button, Start a set, with its line; no sales paragraph', { timeout: PAGE_TIMEOUT }, () => {
+  it('the app’s mark and name, then ONE main action, Start a set, in gold on the card, with its line; no sales paragraph, no lists', { timeout: PAGE_TIMEOUT }, () => {
     installPointer(true)
     renderHome()
     const title = screen.getByRole('heading', { level: 1, name: 'Math & Science Trainer' })
-    expect(title.className).toContain('text-2xl')
+    expect(title.className).toContain('text-xl')
+    expect(title.querySelector('[data-brand-mark]')!.getAttribute('aria-hidden')).toBe('true')
     expect(screen.queryByText(/Practice that checks your work as you go/)).toBeNull()
     const start = screen.getByRole('button', { name: 'Start a set' })
     expect(start.getAttribute('aria-describedby')).toBeTruthy()
     expect(document.getElementById(start.getAttribute('aria-describedby')!)?.textContent).toBe('3 problems, about 5 minutes')
-    expect(primaryActions()).toEqual([start])
-    // The class and unit lists are still there, their buttons outlined; the unit's path (it replaced the module
-    // cards) adds no primary action: its stops are nodes, not filled buttons.
-    expect(screen.getByRole('group', { name: 'Classes' })).toBeTruthy()
-    expect(document.querySelectorAll('[data-path-stop]').length).toBeGreaterThan(0)
-    expect(screen.getByRole('region', { name: 'Topics in this unit' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Practice weak spots' })).toBeTruthy()
+    // The one main action: gold with navy on it, on the card in the primary colour. Nothing else on the page is filled.
+    expect(mainActions()).toEqual([start])
+    expect(start.className.split(/\s+/)).toEqual(expect.arrayContaining(['bg-gold', 'text-navy', 'btn-chunky', 'min-h-14']))
+    expect(start.closest('[data-home-hero]')).toBeTruthy()
+    expect(primaryActions()).toEqual([])
+    // Rewards off: the card has no goal ring, and says what the button starts.
+    expect(screen.queryByRole('progressbar')).toBeNull()
+    expect(screen.getByRole('region', { name: 'Today’s practice' }).contains(start)).toBe(true)
+    // The class's lists, the path and the topics are the Practice page's. Home has her unit in a few lines and the way there.
+    expect(screen.queryByRole('group', { name: 'Classes' })).toBeNull()
+    expect(document.querySelectorAll('[data-path-stop]')).toHaveLength(0)
+    expect(screen.queryByRole('region', { name: 'Topics in this unit' })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Practice weak spots/ })).toBeNull()
+    const unit = document.querySelector<HTMLElement>('[data-home-unit]')!
+    expect(unit.querySelector('[data-unit-solid]')!.textContent).toMatch(/^\d+ of \d+ types solid$/)
+    expect(unit.querySelector('[data-unit-next]')!.textContent).toMatch(/^Your next set starts (in Unit \d+, )?with .+\.$/)
+    expect(within(unit).getByRole('link', { name: 'Pick a topic' }).getAttribute('href')).toMatch(/^\/c\/precalc\/unit\d+$/)
   })
 
-  it('rewards on: today’s goal, then Start a set, then Resume your set · 2 of 3, then the other unfinished problem, then the quests and mistakes, then the classes', { timeout: PAGE_TIMEOUT }, () => {
+  it('rewards on: today’s card with Start a set on it, then Resume your set · 2 of 3, then the other unfinished problem, then her unit, then the quests and mistakes', { timeout: PAGE_TIMEOUT }, () => {
     installPointer(true)
     useStore.getState().setSettings({ rewards: true })
     seedSetAndOtherWork()
@@ -98,16 +121,18 @@ describe('Home on a phone: the Today screen', () => {
     const start = screen.getByRole('button', { name: 'Start a set' })
     const resume = screen.getByRole('link', { name: 'Resume your set · 2 of 3' })
     const other = screen.getByRole('link', { name: 'Continue' })
+    const unit = document.querySelector<HTMLElement>('[data-home-unit]')!
     const tasks = screen.getByRole('region', { name: 'Quests and mistakes' })
-    const classes = screen.getByRole('group', { name: 'Classes' })
     expect(resume.getAttribute('href')).toBe('/set')
-    expect(follows(today, start)).toBe(true)
-    expect(follows(start, resume)).toBe(true)
+    expect(today.contains(start)).toBe(true)
+    expect(within(today).getByRole('progressbar', { name: 'Today’s goal' })).toBeTruthy()
+    expect(follows(today, resume)).toBe(true)
     expect(follows(resume, other)).toBe(true)
-    expect(follows(other, tasks)).toBe(true)
-    expect(follows(tasks, classes)).toBe(true)
-    // Still one primary action: Resume and Continue are outlined.
-    expect(primaryActions()).toEqual([start])
+    expect(follows(other, unit)).toBe(true)
+    expect(follows(unit, tasks)).toBe(true)
+    // Still one main action: Resume and Continue are outlined.
+    expect(mainActions()).toEqual([start])
+    expect(primaryActions()).toEqual([])
   })
 
   it('rewards off: the button and Resume still show', { timeout: PAGE_TIMEOUT }, () => {
@@ -117,6 +142,28 @@ describe('Home on a phone: the Today screen', () => {
     expect(screen.queryByRole('region', { name: 'Today' })).toBeNull()
     expect(screen.getByRole('button', { name: 'Start a set' })).toBeTruthy()
     expect(screen.getByRole('link', { name: 'Resume your set · 2 of 3' })).toBeTruthy()
+    expect(screen.queryByRole('region', { name: 'Quests and mistakes' })).toBeNull()
+  })
+
+  it('the class on the card opens the list of classes; the one she chooses is remembered and shown at once', { timeout: PAGE_TIMEOUT }, () => {
+    installPointer(true)
+    renderHome()
+    const pill = classButton(PRECALC)
+    expect(pill.textContent).toBe(PRECALC)
+    expect(pill.closest('[data-home-hero]')).toBeTruthy()
+    expect(pill.className).toContain('min-h-11')
+    fireEvent.click(pill)
+    const sheet = screen.getByRole('dialog', { name: 'Which class?' })
+    const choices = within(within(sheet).getByRole('list', { name: 'Classes' })).getAllByRole('button')
+    expect(choices.length).toBeGreaterThan(1)
+    expect(choices.filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.textContent)).toEqual([`${PRECALC}✓`])
+    // Each class has its picture, which is decoration.
+    for (const b of choices) expect(b.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true')
+    fireEvent.click(within(sheet).getByRole('button', { name: CHEM }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(useStore.getState().settings.courseId).toBe('chemistry')
+    expect(classButton(CHEM)).toBeTruthy()
+    expect(document.querySelector('[data-home-unit]')!.textContent).toContain(CHEM)
   })
 
   it('a set whose results she has seen is not offered again', { timeout: PAGE_TIMEOUT }, () => {
@@ -125,6 +172,80 @@ describe('Home on a phone: the Today screen', () => {
     saveActiveSet({ ...set, index: 3, status: ['done', 'done', 'skipped'] })
     renderHome()
     expect(screen.queryByRole('link', { name: /^Resume your set/ })).toBeNull()
+  })
+})
+
+describe('Practice on a phone: the class on a page of its own', () => {
+  it('/c: the class and the unit as two rows on one card, two tiles, then the path and the topics; nothing of today', { timeout: PAGE_TIMEOUT }, () => {
+    installPointer(true)
+    useStore.getState().setSettings({ rewards: true })
+    renderHome('/c')
+    expect(screen.getByRole('heading', { level: 1, name: 'Practice' })).toBeTruthy()
+    expect(document.querySelector('[data-home-hero]')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Start a set' })).toBeNull()
+    expect(screen.queryByRole('region', { name: 'Quests and mistakes' })).toBeNull()
+    const card = document.querySelector<HTMLElement>('[data-class-unit]')!
+    const rows = within(card).getAllByRole('button')
+    expect(rows).toHaveLength(2)
+    expect(rows[0]).toBe(classButton(PRECALC))
+    expect(rows[0]!.textContent).toBe(PRECALC)
+    expect(rows[1]!.hasAttribute('data-unit-picker')).toBe(true)
+    for (const row of rows) {
+      expect(row.getAttribute('aria-haspopup')).toBe('dialog')
+      expect(row.className).toContain('min-h-14')
+    }
+    const tiles = document.querySelector<HTMLElement>('[data-class-actions]')!
+    expect(within(tiles).getByRole('button', { name: /^Practice weak spots/ })).toBeTruthy()
+    expect(within(tiles).getByRole('link', { name: /review/i }).getAttribute('href')).toMatch(/^\/review\//)
+    const path = document.querySelector<HTMLElement>('[data-unit-path]')!
+    expect(path.querySelectorAll('[data-path-stop]').length).toBeGreaterThan(0)
+    // The unit's name stands in its row right above: the path's own heading is for a screen reader.
+    expect(within(path).getByRole('heading', { level: 2, name: /^Unit \d+ · / }).className).toContain('sr-only')
+    expect(path.querySelector('[data-path-solid]')!.textContent).toMatch(/^\d+ of \d+ types solid$/)
+    expect(screen.getByRole('region', { name: 'Topics in this unit' })).toBeTruthy()
+    expect(follows(card, tiles)).toBe(true)
+    expect(follows(tiles, path)).toBe(true)
+    // No filled action here either: the tiles are tinted, the stops are nodes.
+    expect(primaryActions()).toEqual([])
+  })
+
+  it('the unit’s row opens the list of units, each with how much of it is solid; the one she chooses is remembered and its path shown', { timeout: PAGE_TIMEOUT }, () => {
+    installPointer(true)
+    renderHome('/c')
+    fireEvent.click(document.querySelector<HTMLElement>('[data-unit-picker]')!)
+    const picker = document.querySelector<HTMLElement>('[data-unit-picker]')!
+    expect(picker.getAttribute('aria-label')).toMatch(/^Unit \d+: .+\. Change unit$/)
+    const sheet = screen.getByRole('dialog', { name: `${PRECALC} units` })
+    const units = within(within(sheet).getByRole('list', { name: `${PRECALC} units` })).getAllByRole('button')
+    expect(units.length).toBeGreaterThan(3)
+    expect(units.filter((b) => b.getAttribute('aria-pressed') === 'true')).toHaveLength(1)
+    expect(units[0]!.textContent).toMatch(/^Unit 1\d+ of \d+ solid/)
+    // Said in one sentence: the pieces stand side by side.
+    expect(units[0]!.getAttribute('aria-label')).toMatch(/^Unit 1: .+, \d+ of \d+ types solid$/)
+    fireEvent.click(units[1]!)
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(useStore.getState().settings.unitByCourse?.precalc).toBe('unit2')
+    expect(document.querySelector('[data-unit-picker]')!.textContent).toContain('Unit 2')
+    expect(screen.getByRole('list', { name: 'Path through Unit 2' })).toBeTruthy()
+  })
+
+  it('the class’s row opens the same list of classes as the card on Home', { timeout: PAGE_TIMEOUT }, () => {
+    installPointer(true)
+    renderHome('/c')
+    fireEvent.click(classButton(PRECALC))
+    const sheet = screen.getByRole('dialog', { name: 'Which class?' })
+    fireEvent.click(within(sheet).getByRole('button', { name: CHEM }))
+    expect(useStore.getState().settings.courseId).toBe('chemistry')
+    expect(classButton(CHEM)).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 1, name: 'Practice' })).toBeTruthy()
+  })
+
+  it('a link to a class and a unit opens Practice on that unit', { timeout: PAGE_TIMEOUT }, () => {
+    installPointer(true)
+    renderHome('/c/precalc/unit2')
+    expect(screen.getByRole('heading', { level: 1, name: 'Practice' })).toBeTruthy()
+    expect(document.querySelector('[data-unit-picker]')!.textContent).toContain('Unit 2')
+    expect(screen.getByRole('list', { name: 'Path through Unit 2' })).toBeTruthy()
   })
 })
 

@@ -11,9 +11,10 @@ export function setLengthWords(count: number): string {
 
 /**
  * Home's main action: one big "Start a set" with how long a set is under it. It builds a set from the class selected
- * on Home (pages/set/startSet.ts). It takes the width it is given; the page decides how wide that is.
+ * on Home (pages/set/startSet.ts). It takes the width it is given; the page decides how wide that is. `onDark`: it
+ * stands on the phone's Today card, in gold on the primary colour.
  */
-export function StartSetButton({ count, onStart }: { count: number; onStart: () => void }) {
+export function StartSetButton({ count, onStart, onDark = false }: { count: number; onStart: () => void; onDark?: boolean }) {
   const lineId = useId()
   return (
     <div className="space-y-1.5" data-start-set="">
@@ -22,11 +23,13 @@ export function StartSetButton({ count, onStart }: { count: number; onStart: () 
         onClick={onStart}
         aria-describedby={lineId}
         data-primary-action=""
-        className="btn-chunky flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-navy px-4 text-lg font-semibold text-white hover:bg-navy-600"
+        className={`btn-chunky flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl px-4 text-lg ${
+          onDark ? 'bg-gold font-bold text-navy hover:bg-gold-100' : 'bg-navy font-semibold text-white hover:bg-navy-600'
+        }`}
       >
         Start a set <span aria-hidden>→</span>
       </button>
-      <p id={lineId} className="text-center text-sm text-navy/80">
+      <p id={lineId} className={`text-center text-sm ${onDark ? 'text-white/85' : 'text-navy/80'}`}>
         {setLengthWords(count)}
       </p>
     </div>

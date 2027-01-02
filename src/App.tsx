@@ -34,6 +34,7 @@ import {
   TutorLogPage,
 } from '@/pages/lazyPages'
 import { ModulePage } from '@/pages/Module'
+import { MorePage } from '@/pages/More'
 import { PinPage } from '@/pages/Pin'
 
 import { loadActiveSet } from '@/session/activeSet'
@@ -178,7 +179,7 @@ function UnlockedShell() {
   // Home is a dashboard of cards, so on a desktop it gets a wider page (its cards then pair up side by side);
   // reading pages (a problem, a review, Settings) keep the book-ish 6xl measure. Review 2026-10-26: at 1900 px
   // a third of the window was empty gutter while Home's class column was squeezed to 720 px.
-  const home = pathname === '/' || pathname.startsWith('/c/')
+  const home = pathname === '/' || pathname === '/c' || pathname.startsWith('/c/')
   const problem = fullScreenPage || isFullScreenPath(pathname)
   // On a phone on its side the grapher (its rows beside the plane) and a study round take the whole width.
   const column = useSideways() && (pathname === '/graph' || round) ? 'px-4 pt-2' : 'max-w-2xl px-4 pt-4'
@@ -205,6 +206,7 @@ function UnlockedShell() {
             <Route path="/" element={<Home />} />
             <Route path="/c/:courseId/:unitId" element={<Home />} />
             <Route path="/c/:courseId" element={<Home />} />
+            <Route path="/c" element={<Home />} />
             <Route path="/m/:moduleId" element={<ModulePage />} />
             <Route path="/p/:moduleId/:templateId/:seed" element={<ProblemRoute key="p"><ProblemPage /></ProblemRoute>} />
             <Route path="/g/:moduleId/:templateId/:seed" element={<LegacyGeneratedRedirect />} />
@@ -229,6 +231,7 @@ function UnlockedShell() {
             <Route path="/graph" element={<GrapherPage />} />
             <Route path="/progress" element={<ProgressPage />} />
             <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/more" element={<MorePage />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="/ask" element={<AskPage />} />
             <Route path="/tutor-log" element={<TutorLogPage />} />

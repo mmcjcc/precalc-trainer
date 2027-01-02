@@ -520,7 +520,7 @@ describe('study sets', () => {
     expect(row.className).toBe('contents')
   })
 
-  it('the phone tab bar marks Study', { timeout: 120_000 }, () => {
+  it('the phone tab bar marks More on the study sets: they are a row of that page', { timeout: 120_000 }, () => {
     setWindowSize(...WINDOWS.phone)
     render(
       <MemoryRouter initialEntries={['/study']}>
@@ -531,10 +531,10 @@ describe('study sets', () => {
     const bar = document.querySelector('[data-tab-bar]')
     expect(bar).toBeTruthy()
     const links = within(bar as HTMLElement).getAllByRole('link')
-    expect(links.map((link) => link.textContent)).toEqual(['Home', 'Study', 'Monsters', 'Graph', 'Progress', 'Settings'])
-    const study = within(bar as HTMLElement).getByRole('link', { name: 'Study' })
-    expect(study.getAttribute('href')).toBe('/study')
-    expect(study.getAttribute('aria-current')).toBe('page')
-    expect(study.querySelector('svg')).toBeTruthy()
+    expect(links.map((link) => link.textContent)).toEqual(['Home', 'Practice', 'Monsters', 'Progress', 'More'])
+    const more = within(bar as HTMLElement).getByRole('link', { name: 'More' })
+    expect(more.getAttribute('href')).toBe('/more')
+    expect(more.getAttribute('aria-current')).toBe('page')
+    expect(more.querySelector('svg')).toBeTruthy()
   })
 })

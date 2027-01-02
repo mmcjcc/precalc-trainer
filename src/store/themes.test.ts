@@ -46,7 +46,6 @@ const MARK_ALPHAS = [0.7, 0.6, 0.5, 0.4]
 /** Not text: the arrow that opens a row (3:1 is enough for a sign), and the dots between two things. */
 const MARKS: Record<string, readonly string[]> = {
   'pages/progress/ProblemTypes.tsx': ['text-navy/60'],
-  'pages/Welcome.tsx': ['text-navy/40'],
   'study/FlashMode.tsx': ['text-navy/40'],
 }
 const navy = THEMES.navy.tokens

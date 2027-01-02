@@ -306,9 +306,25 @@ span.katex { font-family: KaTeX_Main, "Times New Roman", serif, system-ui, sans-
   -webkit-tap-highlight-color: transparent;
 }
 .btn-chunky.bg-coral { --chunky-edge: #c9464c; }
+.btn-chunky.bg-gold { --chunky-edge: #c9b54f; }
 .btn-chunky.kp-key { --chunky-depth: 3px; }
 .btn-chunky:focus-visible { box-shadow: 0 var(--chunky-depth) 0 var(--chunky-edge), 0 0 0 1px var(--color-navy); }
 .btn-chunky:active:not(:disabled) { transform: translateY(var(--chunky-depth)); box-shadow: 0 0 0 var(--chunky-edge); }
+
+/* The phone's Home (pages/Home.tsx): today's card in the primary colour, darker toward its foot, with two soft discs of
+   light in its corner. The colours are the theme's (a chest's colour theme changes them with everything else). All of it
+   is the card's own background: nothing is clipped and no layer of its own is made, so the sheet that the class's name
+   opens from inside the card lies over the tab bar like every other sheet. */
+.home-hero {
+  border-radius: 1.75rem;
+  padding: 1.25rem;
+  color: #fff;
+  background:
+    radial-gradient(circle at calc(100% - 2rem) -1rem, rgb(255 255 255 / 0.08) 0 7.5rem, transparent calc(7.5rem + 1px)),
+    radial-gradient(circle at calc(100% - 9.5rem) -2.5rem, rgb(255 255 255 / 0.06) 0 4.5rem, transparent calc(4.5rem + 1px)),
+    linear-gradient(165deg, var(--color-navy) 35%, var(--color-navy-800) 130%);
+  box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--color-navy-800) 70%, transparent);
+}
 
 /* A kept line (components/WorkedColumn.tsx): it flashes green once and its check pops. */
 @keyframes juice-flash {
